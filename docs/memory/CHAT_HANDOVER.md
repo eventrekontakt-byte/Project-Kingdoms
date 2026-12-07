@@ -14,3 +14,5 @@ Grafika proceduralna miasta i roboczy zoom. Actions runtime i Pages dla 82de985:
 
 ## ASSET-001–003
 FTL 191 definicji, 46 typów z 138 SVG r2, 48 starszych zachowane. OTL/CTL szkielety. ASSET-003: ATL 1.0, 21 materiałów / 60 SVG (podłogi, ściany, drzwi open/closed/locked, schody up/down), galeria i niezależne wybory w czterech rzeczywistych wnętrzach Asset Viewer; logiczne floorTile zachowane, progi orientowane według portali. FTL 1.1 bez zmian, ASSET-002 CI i Pages b7ea0c1 success. Nowe testy rozszerzone, wynik do sprawdzenia. Bez zmian runtime, map i zapisów; review, Android/offline otwarte.
+
+Korekta ASSET-003: pod przezroczystym progiem renderowane podłoże, parkiet nazwany zgodnie z rzeczywistym wzorem plecionkowym.

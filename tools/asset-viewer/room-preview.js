@@ -22,7 +22,7 @@ export async function setupRoomPreview(base,ftl){
    const mask=rasterize(f.geometry,f.width,f.height),wall=new Set(f.walls.flatMap(w=>[...rasterize(w.geometry,f.width,f.height)])),doors=new Map();
    for(const p of portals)for(const [a,b] of [[p.a,p.b],[p.b,p.a]])if(a.sceneId===f.id)for(const lane of portalEndpointCells(a)){const {x,y}=lane.trigger;doors.set(y*f.width+x,{tile:p.type==="door"?"door":Number(b.sceneId.split(".f").pop())>f.level?"stairs-up":"stairs-down",dx:lane.arrival.x-x,dy:lane.arrival.y-y});}
    let materialTiles=0;
-   for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++){const k=y*f.width+x,portal=doors.get(k),tile=portal?.tile||(!mask.has(k)?"void":wall.has(k)?"wall":f.floorTile);if(architecture?.draw(c,materials,tile,x,y,portal))materialTiles++;else drawInteriorTile(c,tile,x,y,f.floorTile);}
+   for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++){const k=y*f.width+x,portal=doors.get(k),tile=portal?.tile||(!mask.has(k)?"void":wall.has(k)?"wall":f.floorTile);if(tile==="door"&&materials?.door){if(!architecture.draw(c,materials,f.floorTile,x,y,null))drawInteriorTile(c,f.floorTile,x,y,f.floorTile);}if(architecture?.draw(c,materials,tile,x,y,portal))materialTiles++;else drawInteriorTile(c,tile,x,y,f.floorTile);}
    canvas.dataset.materialTiles=String(materialTiles);
    for(const o of f.decorations||[])if(o.mount==="floor")drawDecoration(c,o);
    let count=0;
