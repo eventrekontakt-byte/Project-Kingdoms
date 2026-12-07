@@ -25,4 +25,4 @@ Eksploracja 2D, ruch/kolizje, wnętrza i kondygnacje, kamera, zoom, automatyczny
 CITY-VIS-001: grafika i zoom, Actions runtime i Pages success dla 82de985.
 
 FTL 1.1, ATL 1.0, OTL 1.2.
-ASSET-007: CTL 1.2 — 26 proceduralnych nakładek, 6 warstw, 5 palet, 8 presetów, 2184 dopasowania (nie pliki). Kreator w Asset Viewer, eksport PNG 32/64 px; zachowano 84 bazowe SVG, 870 aktualnych statycznych SVG ogółem. ASSET-005 i 006 CI/Pages success. Nowe testy generatora i kreatora przygotowane; wynik do weryfikacji. Bez zmian map, runtime, zapisów i mechaniki. Review/Android/offline otwarte. Następne ASSET-008 animacje i spójność warstw.
+ASSET-008: CTL 1.3 — 7 klipów, 35 pozycji klatek, 2940 proceduralnych dopasowań sylwetki/kierunku; rig kończyn i nakładek, kreator z odtwarzaniem, krokiem, tempem i eksportem PNG/paska. 870 statycznych SVG zachowane. ASSET-007 CI i Pages success. Testy generatora i przeglądarki rozszerzone, wynik do sprawdzenia. Review, możliwe przycięcia wyposażenia, siedzenie/sen bez mebli, brak IK i mechaniki. Bez zmian map/runtime/zapisów. Następne ASSET-009 etapowa integracja z silnikiem, fallback i Android/offline.

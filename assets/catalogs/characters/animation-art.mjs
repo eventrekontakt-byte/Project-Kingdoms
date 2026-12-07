@@ -1,0 +1,57 @@
+// CTL 1.3 review animation rig; pure, deterministic, no game state or DOM.
+import {bodyRig,selectedLayers} from "./layer-art.mjs";
+const fmt=n=>String(Math.round(n*1000)/1000);
+const trans=(x,y)=>"translate("+fmt(x)+" "+fmt(y)+")";
+const rotate=(a,x,y)=>"rotate("+fmt(a)+" "+fmt(x)+" "+fmt(y)+")";
+const scaleAt=(x,y,sx,sy)=>trans(x,y)+" scale("+fmt(sx)+" "+fmt(sy)+") "+trans(-x,-y);
+const group=(s,t="")=>s?'<g'+(t?' transform="'+t+'"':'')+'>'+s+'</g>':"";
+export function splitBody(source){
+ const g=source.match(/<g(?:\s[^>]*)?>([\s\S]*)<\/g>/),defs=source.match(/<defs>[\s\S]*?<\/defs>/)?.[0]||"";
+ if(!g)throw Error("CTL body group missing");
+ const a=g[1].match(/<(?:ellipse|rect|path)\b[^>]*\/>/g)||[];
+ if(a.join("")!==g[1]||a.length<20||!a[0].includes("#19191455")||!a[10].includes('url(#shirt)'))throw Error("CTL body structure changed");
+ const arm=a.findIndex((v,i)=>i>10&&v.startsWith("<path")&&v.includes('fill="url(#skin)"'));
+ if(arm<13||!a[arm+1]?.startsWith("<ellipse")||!a[arm+2]?.startsWith("<rect")||!a[arm+3]?.startsWith("<rect"))throw Error("CTL arm/head structure changed");
+ return {defs,shadow:a[0],leftLeg:a.slice(1,4).join(""),rightLeg:a.slice(4,7).join(""),leftArm:a.slice(7,10).join(""),torso:a.slice(10,arm).join(""),rightArm:a.slice(arm,arm+3).join(""),head:a.slice(arm+3).join("")};
+}
+function overlayInner(svg){
+ const g=svg.match(/<g(?:\s[^>]*)?>([\s\S]*)<\/g>/);
+ if(!g)throw Error("CTL overlay group missing");
+ return g[1]; // outer west mirror applied once after composition
+}
+export function framePose(clip,index,rig){
+ if(!Number.isInteger(index)||index<0||index>=clip.frames)throw Error("Invalid CTL frame");
+ const t=index/clip.frames*Math.PI*2,s=Math.sin(t),q=Math.cos(t),k=rig.k;
+ const p={bob:0,leftLeg:0,rightLeg:0,leftArm:0,rightArm:0,head:0,lean:0,legScale:1,rest:false};
+ switch(clip.id){
+ case "idle":p.bob=-.32*k*(1-q);p.head=1.5*s;break;
+ case "walk":p.bob=-.75*k*Math.abs(s);p.leftLeg=(rig.side?27:9)*s;p.rightLeg=-p.leftLeg;p.leftArm=-p.leftLeg*.65;p.rightArm=-p.leftArm;p.head=1.5*s;break;
+ case "run":p.bob=-1.2*k*Math.abs(s);p.leftLeg=(rig.side?41:15)*s;p.rightLeg=-p.leftLeg;p.leftArm=-p.leftLeg*.85;p.rightArm=-p.leftArm;p.lean=rig.side?-6:0;p.head=2*s;break;
+ case "work":p.rightArm=[0,-32,-65,-18,18,0][index];p.leftArm=[0,5,12,8,-5,0][index];p.bob=[0,-.5,-.9,.45,.6,0][index]*k;p.head=[0,-3,-5,4,3,0][index];break;
+ case "combat":p.rightArm=[0,40,65,-80,-30,0][index];p.leftArm=[0,-8,-15,12,5,0][index];p.lean=[0,4,7,-8,-4,0][index];p.bob=[0,-.3,-.6,.4,.3,0][index]*k;break;
+ case "sit":p.legScale=.45;p.bob=(rig.f-rig.hip)*(1-p.legScale);p.leftLeg=rig.side?-26:-9;p.rightLeg=rig.side?-36:9;p.leftArm=-8;p.rightArm=8;break;
+ case "sleep":p.rest=true;p.bob=.22*k*(1-q);break;
+ default:throw Error("Unknown CTL clip "+clip.id);
+ }
+ return p;
+}
+export function renderAnimationFrame(lib,body,direction,source,selection,paletteId,clipId,index,parts=null){
+ const clip=lib.animationCatalog.clips.find(x=>x.id===clipId);if(!clip)throw Error("Unknown animation");
+ const r=bodyRig(body,direction),{S,c,f,k,hip,shoulder,neck,torsoW,waist,armW,side,flip}=r,p=framePose(clip,index,r),b=parts||splitBody(source);
+ const leftHip=c-(side?torsoW*.27*.20:waist*.28),rightHip=c+(side?torsoW*.27*.20:waist*.28);
+ const leftShoulder=side?c-2.1*k:c-(torsoW/2-armW*.25),rightShoulder=side?c+2.6*k:c+(torsoW/2-armW*.25);
+ const upper=trans(0,p.bob)+" "+rotate(p.lean,c,hip),head=upper+" "+rotate(p.head,c,neck);
+ const armL=upper+" "+rotate(p.leftArm,leftShoulder,shoulder+k),armR=upper+" "+rotate(p.rightArm,rightShoulder,shoulder+k);
+ function leg(x,angle){
+  // Feet rise with the upper body during gait; sit shortens the leg span before offset.
+  const dy=clip.id==="sit"?p.bob: p.bob*.55;
+  return trans(0,dy)+" "+rotate(angle,x,hip)+" "+scaleAt(x,hip,1,p.legScale);
+ }
+ const layers=Object.fromEntries(selectedLayers(lib,body,direction,selection,paletteId).map(l=>[l.layer,overlayInner(l.svg)]));
+ let figure=group(b.leftLeg,leg(leftHip,p.leftLeg))+group(b.rightLeg,leg(rightHip,p.rightLeg))+group(b.leftArm,armL)+group(b.torso,upper)+group(layers.clothing,upper)+group(layers.armor,upper)+group(b.rightArm,armR)+group(b.head,head)+group(layers.hair,head)+group(layers.headgear,head)+group(layers.accessories,upper);
+ if(!p.rest)figure+=group(layers.heldEquipment,armR);
+ let shadow=b.shadow;
+ if(p.rest){const centerY=(r.H-r.ry+f)/2;figure=group(figure,trans(c, S/2)+" rotate(90) "+trans(-c,-centerY));shadow='<ellipse cx="'+c+'" cy="'+fmt(S/2+3*k)+'" rx="'+fmt(S*.43)+'" ry="'+fmt(torsoW*.55)+'" fill="#19191455"/>';}
+ const mirror=flip?trans(S,0)+" scale(-1 1)":"";
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="'+S+'" height="'+S+'" viewBox="0 0 '+S+' '+S+'">'+b.defs+group(shadow+figure,mirror)+'</svg>';
+}
