@@ -17,5 +17,5 @@ Następna partia: potwierdzenie Pages i Android/offline, odbiór wizualny r2 ora
 
 CITY-VIS-001: do odbioru wygląd i wydajność oprawy proceduralnej, zoom, Android/offline; zweryfikować nowy test w Actions.
 
-ASSET-001/002: ASSET-002: FTL 1.1.0, art r2 — 46 wersjonowanych typów ×3 = 138 SVG; poprzednie 48 plików zachowane. Cztery rzeczywiste kondygnacje Miasta 1 w Asset Viewer (dom, karczma, sklep, warsztat), wybór stylu całej sceny i mebla, zoom, porównanie legacy. Bez zmian runtime, MTL, map i zapisów. Testy katalogu i podglądu przygotowane, wyniki do weryfikacji; status review.
-Następne: odbiór r2, ASSET-003 podłogi/ściany/drzwi/schody, OTL, CTL, integracja runtime i offline.
+ASSET-001–003: ASSET-003: ATL 1.0, 21 materiałów / 60 SVG (podłogi, ściany, drzwi open/closed/locked, schody up/down), galeria i niezależne wybory w czterech rzeczywistych wnętrzach Asset Viewer; logiczne floorTile zachowane, progi orientowane według portali. FTL 1.1 bez zmian, ASSET-002 CI i Pages b7ea0c1 success. Nowe testy rozszerzone, wynik do sprawdzenia. Bez zmian runtime, map i zapisów; review, Android/offline otwarte.
+Następne: ASSET-004 dekoracje podłogowe/ścienne i powierzchniowe OTL, ASSET-005 przedmioty, CTL, odbiór i integracja runtime/offline.

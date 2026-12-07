@@ -17,3 +17,6 @@ ID assetu: ftl.<typ>.v<wersja MTL>, wariant id prosty, bez spacji. Referencja do
 Ścieżki assets/catalogs oraz assets/sprites, zasoby lokalne, bez zależności CDN. Cache tylko potrzebnych zasobów/atlasów; docelowo wersjonowana paczka offline MFS, bez kasowania zapisów. Testy: zgodność źródła, unikalność ID, obrys i obrót, przezroczystość, istniejące pliki, brak zmiany nawigacji, wizualny odbiór na PC/Android, wydajność i offline. Roboczy podgląd odrębny od gry; dopiero zaakceptowane warianty integrować z runtime.
 ## 8. Zakres ASSET-001
 FTL indeks wszystkich 191 definicji r15 (wersje zachowane); 48 próbnych SVG dla 16 typów; 4 kolekcje wizualne. OTL/CTL szkielety bez gotowych sprite'ów. Brak zmian MTL, map, silnika lub cache gry.
+
+## 9. ASSET-003 — ATL 1.0
+Architectural Texture Library: wersjonowane grafiki kafli podłóg, ścian, drzwi i schodów. Materiały podłogi wybierane tylko w ramach istniejącego logicznego floorTile. Ściany zachowują maski MFS; nie tworzymy okien/otworów bez logicznego odpowiednika. Drzwi: open/closed/locked, orientacja progu z kierunku podejścia. Schody: up/down. Trzy tekstury materiału podłogi/ściany dobierane deterministycznie wg współrzędnych. W Asset Viewer niezależne przełączniki i presety pomieszczeń, legacy wyłącza warstwę ATL i FTL. Nie jest to integracja runtime ani nowy standard MFS. 21 materiałów, 60 SVG, status review.

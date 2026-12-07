@@ -1,0 +1,554 @@
+{
+  "schemaVersion": "1.0",
+  "catalog": "ATL",
+  "catalogVersion": "1.0.0",
+  "status": "review",
+  "purpose": "Architectural Texture Library; visual variants only",
+  "tilePixels": 32,
+  "defaultsByTile": {
+    "wood": "atl.wood.oak",
+    "stone": "atl.stone.flagstone",
+    "marble": "atl.marble.ivory"
+  },
+  "roomPresets": {
+    "home": {
+      "floor": "auto",
+      "wall": "atl.wall.timber",
+      "door": "atl.door.plank",
+      "stairs": "atl.stairs.timber"
+    },
+    "inn": {
+      "floor": "auto",
+      "wall": "atl.wall.plaster",
+      "door": "atl.door.plank",
+      "stairs": "atl.stairs.timber"
+    },
+    "shop": {
+      "floor": "auto",
+      "wall": "atl.wall.ashlar",
+      "door": "atl.door.ironbound",
+      "stairs": "atl.stairs.stone"
+    },
+    "workshop": {
+      "floor": "auto",
+      "wall": "atl.wall.fieldstone",
+      "door": "atl.door.ironbound",
+      "stairs": "atl.stairs.stone"
+    }
+  },
+  "entries": [
+    {
+      "id": "atl.wood.pine",
+      "category": "floor",
+      "logicalTile": "wood",
+      "name": "Jasna sosna",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/wood/pine/v1.svg"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/wood/pine/v2.svg"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/wood/pine/v3.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.wood.oak",
+      "category": "floor",
+      "logicalTile": "wood",
+      "name": "Dębowe deski",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/wood/oak/v1.svg"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/wood/oak/v2.svg"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/wood/oak/v3.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.wood.dark_oak",
+      "category": "floor",
+      "logicalTile": "wood",
+      "name": "Ciemny dąb",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/wood/dark_oak/v1.svg"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/wood/dark_oak/v2.svg"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/wood/dark_oak/v3.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.wood.parquet",
+      "category": "floor",
+      "logicalTile": "wood",
+      "name": "Parkiet jodełkowy",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/wood/parquet/v1.svg"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/wood/parquet/v2.svg"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/wood/parquet/v3.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.stone.flagstone",
+      "category": "floor",
+      "logicalTile": "stone",
+      "name": "Nieregularne płyty",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/stone/flagstone/v1.svg"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/stone/flagstone/v2.svg"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/stone/flagstone/v3.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.stone.limestone",
+      "category": "floor",
+      "logicalTile": "stone",
+      "name": "Jasny wapień",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/stone/limestone/v1.svg"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/stone/limestone/v2.svg"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/stone/limestone/v3.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.stone.slate",
+      "category": "floor",
+      "logicalTile": "stone",
+      "name": "Ciemny łupek",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/stone/slate/v1.svg"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/stone/slate/v2.svg"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/stone/slate/v3.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.marble.ivory",
+      "category": "floor",
+      "logicalTile": "marble",
+      "name": "Marmur jasny",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/marble/ivory/v1.svg"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/marble/ivory/v2.svg"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/marble/ivory/v3.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.marble.veined",
+      "category": "floor",
+      "logicalTile": "marble",
+      "name": "Marmur żyłkowany",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/marble/veined/v1.svg"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/marble/veined/v2.svg"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/marble/veined/v3.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.marble.mosaic",
+      "category": "floor",
+      "logicalTile": "marble",
+      "name": "Mozaika kamienna",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/marble/mosaic/v1.svg"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/marble/mosaic/v2.svg"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/marble/mosaic/v3.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.wall.fieldstone",
+      "category": "wall",
+      "logicalTile": "wall",
+      "name": "Mur z kamienia polnego",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/wall/fieldstone/v1.svg"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/wall/fieldstone/v2.svg"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/wall/fieldstone/v3.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.wall.ashlar",
+      "category": "wall",
+      "logicalTile": "wall",
+      "name": "Mur ciosowy",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/wall/ashlar/v1.svg"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/wall/ashlar/v2.svg"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/wall/ashlar/v3.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.wall.brick",
+      "category": "wall",
+      "logicalTile": "wall",
+      "name": "Mur ceglany",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/wall/brick/v1.svg"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/wall/brick/v2.svg"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/wall/brick/v3.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.wall.timber",
+      "category": "wall",
+      "logicalTile": "wall",
+      "name": "Ściana z bali",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/wall/timber/v1.svg"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/wall/timber/v2.svg"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/wall/timber/v3.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.wall.plaster",
+      "category": "wall",
+      "logicalTile": "wall",
+      "name": "Tynk i belki",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/wall/plaster/v1.svg"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/wall/plaster/v2.svg"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/wall/plaster/v3.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.door.plank",
+      "category": "door",
+      "logicalTile": "door",
+      "name": "Drzwi z desek",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "open",
+          "sprite": "assets/sprites/architecture/door/plank/open.svg"
+        },
+        {
+          "id": "closed",
+          "sprite": "assets/sprites/architecture/door/plank/closed.svg"
+        },
+        {
+          "id": "locked",
+          "sprite": "assets/sprites/architecture/door/plank/locked.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.door.ironbound",
+      "category": "door",
+      "logicalTile": "door",
+      "name": "Drzwi okute",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "open",
+          "sprite": "assets/sprites/architecture/door/ironbound/open.svg"
+        },
+        {
+          "id": "closed",
+          "sprite": "assets/sprites/architecture/door/ironbound/closed.svg"
+        },
+        {
+          "id": "locked",
+          "sprite": "assets/sprites/architecture/door/ironbound/locked.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.door.carved",
+      "category": "door",
+      "logicalTile": "door",
+      "name": "Drzwi zdobione",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "open",
+          "sprite": "assets/sprites/architecture/door/carved/open.svg"
+        },
+        {
+          "id": "closed",
+          "sprite": "assets/sprites/architecture/door/carved/closed.svg"
+        },
+        {
+          "id": "locked",
+          "sprite": "assets/sprites/architecture/door/carved/locked.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.stairs.timber",
+      "category": "stairs",
+      "logicalTile": "stairs",
+      "name": "Schody drewniane",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "up",
+          "sprite": "assets/sprites/architecture/stairs/timber/up.svg"
+        },
+        {
+          "id": "down",
+          "sprite": "assets/sprites/architecture/stairs/timber/down.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.stairs.stone",
+      "category": "stairs",
+      "logicalTile": "stairs",
+      "name": "Schody kamienne",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "up",
+          "sprite": "assets/sprites/architecture/stairs/stone/up.svg"
+        },
+        {
+          "id": "down",
+          "sprite": "assets/sprites/architecture/stairs/stone/down.svg"
+        }
+      ]
+    },
+    {
+      "id": "atl.stairs.marble",
+      "category": "stairs",
+      "logicalTile": "stairs",
+      "name": "Schody marmurowe",
+      "status": "review",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "up",
+          "sprite": "assets/sprites/architecture/stairs/marble/up.svg"
+        },
+        {
+          "id": "down",
+          "sprite": "assets/sprites/architecture/stairs/marble/down.svg"
+        }
+      ]
+    }
+  ]
+}

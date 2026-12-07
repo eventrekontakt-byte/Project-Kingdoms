@@ -11,3 +11,8 @@ console.log("FTL "+f.entries.length+" versioned definitions; "+n+" SVGs; OTL/CTL
 const preview=await read("assets/catalogs/furniture/room-previews-v1.json");
 for(const r of preview.rooms){const scene=await read(r.path);assert.equal(scene.id,r.sceneId);for(const obj of scene.objects){const e=f.entries.find(x=>x.sourceRef.id===obj.templateRef.id&&x.sourceRef.version===obj.templateRef.version);assert.ok(e?.variants.length===3,obj.id);const g=obj.geometry;assert.deepEqual([g.w,g.h],obj.rotation%180?[e.footprint.h,e.footprint.w]:[e.footprint.w,e.footprint.h],obj.id);}}
 console.log("Four real room previews: all furniture variants and rotated footprints verified");
+
+const atl=await read("assets/catalogs/architecture/ATL_1.0.json");
+assert.equal(atl.entries.length,21);assert.equal(new Set(atl.entries.map(e=>e.id)).size,atl.entries.length);let atlCount=0;
+for(const e of atl.entries){assert.deepEqual(e.footprint,{w:1,h:1});assert.equal(e.status,"review");assert.deepEqual(e.variants.map(v=>v.id),e.category==="door"?["open","closed","locked"]:e.category==="stairs"?["up","down"]:["v1","v2","v3"]);for(const v of e.variants){const svg=await readFile(new URL("../"+v.sprite,import.meta.url),"utf8");assert.ok(svg.includes('viewBox="0 0 32 32"'));assert.ok(!/NaN|Infinity|<script/.test(svg));atlCount++;}}
+assert.equal(atlCount,60);for(const [tile,id] of Object.entries(atl.defaultsByTile))assert.ok(atl.entries.some(e=>e.id===id&&e.logicalTile===tile));console.log("ATL "+atl.entries.length+" materials, "+atlCount+" SVGs verified");
