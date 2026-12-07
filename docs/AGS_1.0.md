@@ -1,0 +1,19 @@
+# AGS 1.0 — Asset Graphics Standard
+Status: standard roboczy do odbioru wizualnego, ASSET-001. 2026-12-07.
+Źródła nadrzędne: GMS 1.0 (M02, M14, M29), MDS 1.0 (§3.4, §7), MFS 1.0 (§2, §4, §10, §14–17, §26). AGS nie zastępuje reguł mechaniki i geometrii.
+## 1. Rozdzielenie danych
+MTL/MFS definiują typ, wersję, obrys, maski, blokowanie, dostęp, pojemność, stanowiska, rotację i instancję. FTL/OTL/CTL definiują wyłącznie warstwę wyglądu. Ten sam przedmiot może mieć wiele grafik bez zmiany mechaniki. Wariant zmienia wygląd, a nie funkcję, cenę, stan techniczny lub własność. Obiekt wymagający innego obrysu lub stanowisk potrzebuje odrębnej logicznej definicji. Nie podwajamy instancji, nie modyfikujemy map ani zapisów przy podmianie art.
+## 2. Skala i orientacja
+Lokalny kafel = 1×1 m umownie i 32×32 px przy 100% zoomu. ISS ×2 dotyczy obrysu wnętrza, nie mebli/aktorów. Współrzędne od góry, x w prawo, y w dół. SVG/PNG w przestrzeni 32 px na kafel, przezroczyste tło, bazowy prostokąt 0,0,w*32,h*32. Kotwica kafelkowa w lewym górnym rogu; pozycja obiektu z MFS; obrót wokół środka obwiedni, zgodny z MFS 0/90/180/270, wymiary zamieniane przy 90/270. Nie obracać całego pokoju dla grafiki. Postaci: kotwica stóp u dołu obrysu; cztery jawne kierunki, grafiki ponad obrysem tylko z metadanymi przesunięcia; nie zmieniają kolizji.
+## 3. Styl
+Roboczy styl: stylizowany top-down semi-pixel, ograniczona paleta, czytelna sylwetka, światło od góry/lewej, delikatny cień, faktury czytelne na telefonie. Bez jednolitego koloru wszystkich mebli. Warianty plain/artisan/ornate to decyzje wizualne, nie klasy społeczne ani statystyki. Stan zużycia, materiały, region/kultura, kolor jako niezależne przyszłe osie; nie przypisywać ich automatycznie rasom. Obecne próbki SVG są roboczymi wektorami, nie finalnymi bitmapami.
+## 4. Warstwy
+Podłoże → dywany i dekoracje podłogowe → ściany/drzwi i ich widoczny stan → meble/obiekty wg istniejącej kolejności renderera → dekoracje na powierzchniach → aktorzy i ich wyposażenie wg porządku sceny → interfejs. Warstwy ścienne i host/slot dekoracji podlegają MFS, nie wolno zasłaniać przejść. Kolizje zawsze z logiki; stany drzwi i bram z runtime. Stanowiska interakcji pozostają bez zmian. Cień nie jest kolizją.
+## 5. Katalogi
+FTL: wersjonowane referencje do MTL Furniture (id+version), kategorie, obrys, orientacje, warianty; wariant ma stabilne id i ścieżkę zasobu. OTL: dekoracje, drobne przedmioty, infrastruktura i późniejsze przedmioty ekwipunku; nie dubluje FTL, logiczny właściciel typu wskazany jawnie. CTL: postacie modułowe, portret niezależny od sprite'a, ciało/ubranie/pancerz/włosy/głowa/akcesoria/wyposażenie; 7 ras GMS, obrysy 1×1 oraz 2×2 zgodnie z MDS. Warianty animacji i warstw muszą mieć zgodne kotwice i kierunki.
+## 6. Wersjonowanie i wybór
+ID assetu: ftl.<typ>.v<wersja MTL>, wariant id prosty, bez spacji. Referencja docelowa {catalogId, variantId}; nie jest jeszcze polem runtime ani schematu MFS. Zapis wyboru po osobnej integracji z migracją: stabilne identyfikatory, deterministyczny fallback na renderer dotychczasowy, nie losować przy każdym odczycie. Brak pliku nie usuwa przedmiotu. Wariant status planned (bez pliku), review (istnieje, bez odbioru) lub approved (odbiór). Nie traktować statusu review jako produkcyjnego.
+## 7. Dostawa i QA
+Ścieżki assets/catalogs oraz assets/sprites, zasoby lokalne, bez zależności CDN. Cache tylko potrzebnych zasobów/atlasów; docelowo wersjonowana paczka offline MFS, bez kasowania zapisów. Testy: zgodność źródła, unikalność ID, obrys i obrót, przezroczystość, istniejące pliki, brak zmiany nawigacji, wizualny odbiór na PC/Android, wydajność i offline. Roboczy podgląd odrębny od gry; dopiero zaakceptowane warianty integrować z runtime.
+## 8. Zakres ASSET-001
+FTL indeks wszystkich 191 definicji r15 (wersje zachowane); 48 próbnych SVG dla 16 typów; 4 kolekcje wizualne. OTL/CTL szkielety bez gotowych sprite'ów. Brak zmian MTL, map, silnika lub cache gry.

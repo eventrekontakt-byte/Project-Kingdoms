@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "catalog": "OTL",
+  "catalogVersion": "1.0.0",
+  "status": "draft",
+  "categories": [
+    "decorations_floor",
+    "decorations_wall",
+    "surface_props",
+    "outdoor_infrastructure",
+    "pickup_items",
+    "tools",
+    "weapons_equipment",
+    "food_goods",
+    "resources",
+    "workstation_accessories"
+  ],
+  "rules": {
+    "sourceAuthority": "MFS/MTL or future GMS item definitions",
+    "noDuplicateFurniture": true,
+    "mounts": [
+      "floor",
+      "wall",
+      "surface",
+      "world",
+      "inventory"
+    ],
+    "surfaceProps": "existing host, slot and size constraints from MFS"
+  },
+  "entries": []
+}

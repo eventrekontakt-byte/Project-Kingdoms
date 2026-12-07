@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0",
+  "status": "review",
+  "purpose": "Visual collections, not room geometry or new MTL templates",
+  "collections": [
+    {
+      "id": "home",
+      "name": "Dom",
+      "assetIds": [
+        "ftl.bed_single.v2",
+        "ftl.bed_double.v2",
+        "ftl.chair.v2",
+        "ftl.table_small.v2",
+        "ftl.wardrobe.v2",
+        "ftl.chest.v2",
+        "ftl.stove.v2"
+      ]
+    },
+    {
+      "id": "inn",
+      "name": "Karczma",
+      "assetIds": [
+        "ftl.bed_single.v2",
+        "ftl.bench.v2",
+        "ftl.table_large.v2",
+        "ftl.bar.v2",
+        "ftl.barrel.v1",
+        "ftl.stove.v2"
+      ]
+    },
+    {
+      "id": "shop",
+      "name": "Sklep",
+      "assetIds": [
+        "ftl.counter.v2",
+        "ftl.shelf.v2",
+        "ftl.crate.v1",
+        "ftl.chest.v2",
+        "ftl.table_small.v2"
+      ]
+    },
+    {
+      "id": "workshop",
+      "name": "Warsztat",
+      "assetIds": [
+        "ftl.workbench.v2",
+        "ftl.anvil.v2",
+        "ftl.shelf.v2",
+        "ftl.crate.v1",
+        "ftl.stool.v1"
+      ]
+    }
+  ]
+}

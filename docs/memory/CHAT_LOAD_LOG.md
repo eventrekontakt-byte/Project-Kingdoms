@@ -87,3 +87,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 - 2026-11-25 | CITY-001b | Integracja runtime r2 i testy GitHub Actions. Odczyt loadera, game.js, zapisów, świata, minimapy, SW, dokumentów CMS; pełny test Node i smoke Chromium 853×394 sukces. Odbiór fizycznego Androida/offline niepotwierdzony. Checkpoint po partii, bez wymuszania zmiany czatu.
 
 - 2026-12-07 | Alpha 0.3.46 | CITY-VIS-001: renderer, dane r2, zasady CMS; partia graficzna i zoom, bez masowego audytu. Obciążenie wysokie, checkpoint w repozytorium; odbiór wizualny otwarty.
+
+- 2026-12-07 | ASSET-001: AGS 1.0 roboczy; FTL 191 wersjonowanych referencji MTL r15, 48 SVG review (16 typów ×3), cztery kolekcje; OTL/CTL szkielety; tools/asset-viewer. Nie podpięto do silnika; nie zmieniono map, MTL, kolizji, zapisów ani wersji Alpha 0.3.46. Odbiór wizualny, test Node katalogów i integracja runtime/offline otwarte. Obciążenie kontekstu: wysokie; checkpoint repo.

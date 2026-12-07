@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
+const m=await read("templates/mtl/catalog-v15.json"),f=await read("assets/catalogs/furniture/FTL_1.0.json"),o=await read("assets/catalogs/objects/OTL_1.0.json"),c=await read("assets/catalogs/characters/CTL_1.0.json"),sets=await read("assets/catalogs/furniture/interior-collections-v1.json");
+assert.equal(f.entries.length,m.furniture.length);assert.equal(new Set(f.entries.map(e=>e.id)).size,f.entries.length);
+let n=0;
+for(const e of f.entries){const src=m.furniture.find(x=>x.id===e.sourceRef.id&&x.version===e.sourceRef.version);assert.ok(src,e.id);assert.deepEqual(e.footprint,{w:src.w,h:src.h});assert.deepEqual(e.orientations,src.orientations);assert.equal(new Set(e.variants.map(v=>v.id)).size,e.variants.length);
+for(const v of e.variants){assert.equal(v.status,"review");assert.ok(v.sprite.startsWith("assets/sprites/furniture/"));const svg=await readFile(new URL("../"+v.sprite,import.meta.url),"utf8");assert.ok(svg.includes('viewBox="0 0 '+src.w*32+' '+src.h*32+'"'));assert.ok(!/<script|https?:\/\/(?!www.w3.org)/.test(svg));n++;}}
+assert.equal(n,48);assert.equal(c.races.length,7);assert.equal(o.entries.length,0);for(const s of sets.collections)for(const id of s.assetIds)assert.ok(f.entries.some(e=>e.id===id));
+console.log("FTL "+f.entries.length+" versioned definitions; "+n+" SVGs; OTL/CTL skeletons; 4 collections");

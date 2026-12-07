@@ -1,0 +1,4340 @@
+{
+  "schemaVersion": "1.0",
+  "catalog": "FTL",
+  "catalogVersion": "1.0.0",
+  "status": "review",
+  "source": "templates/mtl/catalog-v15.json",
+  "sourceVersion": "0.15.0",
+  "coordinateSystem": "MDS/MFS",
+  "styles": [
+    {
+      "id": "plain",
+      "name": "Prosty"
+    },
+    {
+      "id": "artisan",
+      "name": "Rzemieślniczy"
+    },
+    {
+      "id": "ornate",
+      "name": "Ozdobny"
+    }
+  ],
+  "entries": [
+    {
+      "id": "ftl.bed_single.v2",
+      "sourceRef": {
+        "id": "bed_single",
+        "version": 2
+      },
+      "name": "Łóżko jednoosobowe",
+      "category": "sleep",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/bed_single/v2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/bed_single/v2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/bed_single/v2/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.bed_double.v2",
+      "sourceRef": {
+        "id": "bed_double",
+        "version": 2
+      },
+      "name": "Łóżko dwuosobowe",
+      "category": "sleep",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/bed_double/v2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/bed_double/v2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/bed_double/v2/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.chair.v2",
+      "sourceRef": {
+        "id": "chair",
+        "version": 2
+      },
+      "name": "Krzesło",
+      "category": "seating",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/chair/v2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/chair/v2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/chair/v2/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.armchair.v2",
+      "sourceRef": {
+        "id": "armchair",
+        "version": 2
+      },
+      "name": "Fotel",
+      "category": "seating",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.bench.v2",
+      "sourceRef": {
+        "id": "bench",
+        "version": 2
+      },
+      "name": "Ława",
+      "category": "seating",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/bench/v2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/bench/v2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/bench/v2/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.table_small.v2",
+      "sourceRef": {
+        "id": "table_small",
+        "version": 2
+      },
+      "name": "Mały stół",
+      "category": "tables",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/table_small/v2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/table_small/v2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/table_small/v2/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.table_large.v2",
+      "sourceRef": {
+        "id": "table_large",
+        "version": 2
+      },
+      "name": "Duży stół",
+      "category": "tables",
+      "footprint": {
+        "w": 2,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/table_large/v2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/table_large/v2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/table_large/v2/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.desk.v2",
+      "sourceRef": {
+        "id": "desk",
+        "version": 2
+      },
+      "name": "Biurko",
+      "category": "tables",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.wardrobe.v2",
+      "sourceRef": {
+        "id": "wardrobe",
+        "version": 2
+      },
+      "name": "Szafa",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/wardrobe/v2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/wardrobe/v2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/wardrobe/v2/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.chest.v2",
+      "sourceRef": {
+        "id": "chest",
+        "version": 2
+      },
+      "name": "Skrzynia",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/chest/v2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/chest/v2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/chest/v2/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.shelf.v2",
+      "sourceRef": {
+        "id": "shelf",
+        "version": 2
+      },
+      "name": "Regał",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/shelf/v2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/shelf/v2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/shelf/v2/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.counter.v2",
+      "sourceRef": {
+        "id": "counter",
+        "version": 2
+      },
+      "name": "Lada",
+      "category": "tables",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/counter/v2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/counter/v2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/counter/v2/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.bar.v2",
+      "sourceRef": {
+        "id": "bar",
+        "version": 2
+      },
+      "name": "Bar",
+      "category": "tables",
+      "footprint": {
+        "w": 1,
+        "h": 4
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/bar/v2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/bar/v2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/bar/v2/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.fireplace.v2",
+      "sourceRef": {
+        "id": "fireplace",
+        "version": 2
+      },
+      "name": "Kominek",
+      "category": "heating",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.stove.v2",
+      "sourceRef": {
+        "id": "stove",
+        "version": 2
+      },
+      "name": "Piec",
+      "category": "heating",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/stove/v2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/stove/v2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/stove/v2/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.anvil.v2",
+      "sourceRef": {
+        "id": "anvil",
+        "version": 2
+      },
+      "name": "Kowadło",
+      "category": "craft",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/anvil/v2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/anvil/v2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/anvil/v2/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.workbench.v2",
+      "sourceRef": {
+        "id": "workbench",
+        "version": 2
+      },
+      "name": "Stół warsztatowy",
+      "category": "seating",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/workbench/v2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/workbench/v2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/workbench/v2/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.forge.v2",
+      "sourceRef": {
+        "id": "forge",
+        "version": 2
+      },
+      "name": "Palenisko kuźnicze",
+      "category": "heating",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.alchemy.v2",
+      "sourceRef": {
+        "id": "alchemy",
+        "version": 2
+      },
+      "name": "Stanowisko alchemiczne",
+      "category": "craft",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.loom.v2",
+      "sourceRef": {
+        "id": "loom",
+        "version": 2
+      },
+      "name": "Krosno",
+      "category": "craft",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.weapon_rack.v2",
+      "sourceRef": {
+        "id": "weapon_rack",
+        "version": 2
+      },
+      "name": "Stojak na broń",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.bath.v2",
+      "sourceRef": {
+        "id": "bath",
+        "version": 2
+      },
+      "name": "Wanna",
+      "category": "hygiene",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.altar.v2",
+      "sourceRef": {
+        "id": "altar",
+        "version": 2
+      },
+      "name": "Ołtarz",
+      "category": "sacred",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.throne.v2",
+      "sourceRef": {
+        "id": "throne",
+        "version": 2
+      },
+      "name": "Tron",
+      "category": "seating",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.washstand.v1",
+      "sourceRef": {
+        "id": "washstand",
+        "version": 1
+      },
+      "name": "Umywalka z misą",
+      "category": "hygiene",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.dresser.v1",
+      "sourceRef": {
+        "id": "dresser",
+        "version": 1
+      },
+      "name": "Komoda",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.bookcase.v1",
+      "sourceRef": {
+        "id": "bookcase",
+        "version": 1
+      },
+      "name": "Regał z książkami",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.coat_rack.v1",
+      "sourceRef": {
+        "id": "coat_rack",
+        "version": 1
+      },
+      "name": "Wieszak",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.side_table.v1",
+      "sourceRef": {
+        "id": "side_table",
+        "version": 1
+      },
+      "name": "Stolik pomocniczy",
+      "category": "tables",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.food_rack.v1",
+      "sourceRef": {
+        "id": "food_rack",
+        "version": 1
+      },
+      "name": "Półka na żywność",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.barrel.v1",
+      "sourceRef": {
+        "id": "barrel",
+        "version": 1
+      },
+      "name": "Beczka",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/barrel/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/barrel/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/barrel/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.crate.v1",
+      "sourceRef": {
+        "id": "crate",
+        "version": 1
+      },
+      "name": "Skrzynia transportowa",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/crate/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/crate/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/crate/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.sack.v1",
+      "sourceRef": {
+        "id": "sack",
+        "version": 1
+      },
+      "name": "Worek zboża",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.kneeler.v1",
+      "sourceRef": {
+        "id": "kneeler",
+        "version": 1
+      },
+      "name": "Klęcznik",
+      "category": "seating",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.lectern.v1",
+      "sourceRef": {
+        "id": "lectern",
+        "version": 1
+      },
+      "name": "Pulpit",
+      "category": "tables",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.school_desk.v1",
+      "sourceRef": {
+        "id": "school_desk",
+        "version": 1
+      },
+      "name": "Ławka szkolna",
+      "category": "tables",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.reading_desk.v1",
+      "sourceRef": {
+        "id": "reading_desk",
+        "version": 1
+      },
+      "name": "Stół czytelniczy",
+      "category": "tables",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.medical_bed.v1",
+      "sourceRef": {
+        "id": "medical_bed",
+        "version": 1
+      },
+      "name": "Łóżko lecznicze",
+      "category": "sleep",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.medicine_cabinet.v1",
+      "sourceRef": {
+        "id": "medicine_cabinet",
+        "version": 1
+      },
+      "name": "Szafka lekarska",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.healing_table.v1",
+      "sourceRef": {
+        "id": "healing_table",
+        "version": 1
+      },
+      "name": "Stół zabiegowy",
+      "category": "tables",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.training_dummy.v1",
+      "sourceRef": {
+        "id": "training_dummy",
+        "version": 1
+      },
+      "name": "Manekin treningowy",
+      "category": "military",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.armor_rack.v1",
+      "sourceRef": {
+        "id": "armor_rack",
+        "version": 1
+      },
+      "name": "Stojak na zbroję",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.tool_rack.v1",
+      "sourceRef": {
+        "id": "tool_rack",
+        "version": 1
+      },
+      "name": "Wieszak narzędziowy",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.carpentry_bench.v1",
+      "sourceRef": {
+        "id": "carpentry_bench",
+        "version": 1
+      },
+      "name": "Stół stolarski",
+      "category": "seating",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.brewing_vat.v1",
+      "sourceRef": {
+        "id": "brewing_vat",
+        "version": 1
+      },
+      "name": "Kadź warzelnicza",
+      "category": "craft",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.feed_trough.v1",
+      "sourceRef": {
+        "id": "feed_trough",
+        "version": 1
+      },
+      "name": "Koryto",
+      "category": "agriculture",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.hay_rack.v1",
+      "sourceRef": {
+        "id": "hay_rack",
+        "version": 1
+      },
+      "name": "Paśnik",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.horse_stall.v1",
+      "sourceRef": {
+        "id": "horse_stall",
+        "version": 1
+      },
+      "name": "Stanowisko stajenne",
+      "category": "agriculture",
+      "footprint": {
+        "w": 2,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.grain_bin.v1",
+      "sourceRef": {
+        "id": "grain_bin",
+        "version": 1
+      },
+      "name": "Zasobnik zbożowy",
+      "category": "storage",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.council_table.v1",
+      "sourceRef": {
+        "id": "council_table",
+        "version": 1
+      },
+      "name": "Stół narad",
+      "category": "tables",
+      "footprint": {
+        "w": 2,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.notice_board.v1",
+      "sourceRef": {
+        "id": "notice_board",
+        "version": 1
+      },
+      "name": "Tablica ogłoszeń",
+      "category": "specialized",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.display_case.v1",
+      "sourceRef": {
+        "id": "display_case",
+        "version": 1
+      },
+      "name": "Gablota",
+      "category": "trade",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.cooking_prep.v1",
+      "sourceRef": {
+        "id": "cooking_prep",
+        "version": 1
+      },
+      "name": "Stół kuchenny",
+      "category": "specialized",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.linen_cabinet.v1",
+      "sourceRef": {
+        "id": "linen_cabinet",
+        "version": 1
+      },
+      "name": "Szafa na bieliznę",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.stool.v1",
+      "sourceRef": {
+        "id": "stool",
+        "version": 1
+      },
+      "name": "Taboret",
+      "category": "seating",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.rocking_chair.v1",
+      "sourceRef": {
+        "id": "rocking_chair",
+        "version": 1
+      },
+      "name": "Fotel bujany",
+      "category": "seating",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.writing_desk.v1",
+      "sourceRef": {
+        "id": "writing_desk",
+        "version": 1
+      },
+      "name": "Sekretarzyk",
+      "category": "tables",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.cupboard.v1",
+      "sourceRef": {
+        "id": "cupboard",
+        "version": 1
+      },
+      "name": "Kredens",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.shoe_rack.v1",
+      "sourceRef": {
+        "id": "shoe_rack",
+        "version": 1
+      },
+      "name": "Półka na obuwie",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.water_tub.v1",
+      "sourceRef": {
+        "id": "water_tub",
+        "version": 1
+      },
+      "name": "Balia",
+      "category": "hygiene",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.plant_stand.v1",
+      "sourceRef": {
+        "id": "plant_stand",
+        "version": 1
+      },
+      "name": "Stojak na roślinę",
+      "category": "specialized",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.spinning_wheel.v1",
+      "sourceRef": {
+        "id": "spinning_wheel",
+        "version": 1
+      },
+      "name": "Kołowrotek",
+      "category": "craft",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.tool_chest.v1",
+      "sourceRef": {
+        "id": "tool_chest",
+        "version": 1
+      },
+      "name": "Skrzynia narzędziowa",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.wood_pile.v1",
+      "sourceRef": {
+        "id": "wood_pile",
+        "version": 1
+      },
+      "name": "Stos drewna",
+      "category": "specialized",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.butcher_block.v1",
+      "sourceRef": {
+        "id": "butcher_block",
+        "version": 1
+      },
+      "name": "Pień rzeźniczy",
+      "category": "trade",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.cheese_press.v1",
+      "sourceRef": {
+        "id": "cheese_press",
+        "version": 1
+      },
+      "name": "Prasa do sera",
+      "category": "craft",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.sewing_table.v1",
+      "sourceRef": {
+        "id": "sewing_table",
+        "version": 1
+      },
+      "name": "Stół krawiecki",
+      "category": "tables",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.strongbox.v1",
+      "sourceRef": {
+        "id": "strongbox",
+        "version": 1
+      },
+      "name": "Kuferek",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.water_jug_stand.v1",
+      "sourceRef": {
+        "id": "water_jug_stand",
+        "version": 1
+      },
+      "name": "Stojak na wodę",
+      "category": "specialized",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.oil_press.v1",
+      "sourceRef": {
+        "id": "oil_press",
+        "version": 1
+      },
+      "name": "Prasa do oleju",
+      "category": "craft",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.jewelry_case.v1",
+      "sourceRef": {
+        "id": "jewelry_case",
+        "version": 1
+      },
+      "name": "Gablotka jubilerska",
+      "category": "specialized",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.fabric_rack.v1",
+      "sourceRef": {
+        "id": "fabric_rack",
+        "version": 1
+      },
+      "name": "Regał tkanin",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.spice_rack.v1",
+      "sourceRef": {
+        "id": "spice_rack",
+        "version": 1
+      },
+      "name": "Regał przypraw",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.bread_display.v1",
+      "sourceRef": {
+        "id": "bread_display",
+        "version": 1
+      },
+      "name": "Witryna pieczywa",
+      "category": "trade",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.fish_display.v1",
+      "sourceRef": {
+        "id": "fish_display",
+        "version": 1
+      },
+      "name": "Stół rybny",
+      "category": "trade",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.butcher_display.v1",
+      "sourceRef": {
+        "id": "butcher_display",
+        "version": 1
+      },
+      "name": "Lada mięsna",
+      "category": "trade",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.hairdresser_chair.v1",
+      "sourceRef": {
+        "id": "hairdresser_chair",
+        "version": 1
+      },
+      "name": "Fotel balwierza",
+      "category": "seating",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.service_mirror.v1",
+      "sourceRef": {
+        "id": "service_mirror",
+        "version": 1
+      },
+      "name": "Toaletka z lustrem",
+      "category": "hygiene",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.repair_bench.v1",
+      "sourceRef": {
+        "id": "repair_bench",
+        "version": 1
+      },
+      "name": "Stół naprawczy",
+      "category": "seating",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.reception_desk.v1",
+      "sourceRef": {
+        "id": "reception_desk",
+        "version": 1
+      },
+      "name": "Recepcja",
+      "category": "tables",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.travel_luggage.v1",
+      "sourceRef": {
+        "id": "travel_luggage",
+        "version": 1
+      },
+      "name": "Stojak na bagaż",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.tea_station.v1",
+      "sourceRef": {
+        "id": "tea_station",
+        "version": 1
+      },
+      "name": "Stół herbaciany",
+      "category": "trade",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.tasting_table.v1",
+      "sourceRef": {
+        "id": "tasting_table",
+        "version": 1
+      },
+      "name": "Stół degustacyjny",
+      "category": "tables",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.screen_divider.v1",
+      "sourceRef": {
+        "id": "screen_divider",
+        "version": 1
+      },
+      "name": "Parawan",
+      "category": "specialized",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.scribe_station.v1",
+      "sourceRef": {
+        "id": "scribe_station",
+        "version": 1
+      },
+      "name": "Pulpit pisarza",
+      "category": "specialized",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.lockbox_rack.v1",
+      "sourceRef": {
+        "id": "lockbox_rack",
+        "version": 1
+      },
+      "name": "Regał depozytowy",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.pottery_wheel.v1",
+      "sourceRef": {
+        "id": "pottery_wheel",
+        "version": 1
+      },
+      "name": "Koło garncarskie",
+      "category": "craft",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.pottery_kiln.v1",
+      "sourceRef": {
+        "id": "pottery_kiln",
+        "version": 1
+      },
+      "name": "Piec garncarski",
+      "category": "heating",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.drying_rack.v1",
+      "sourceRef": {
+        "id": "drying_rack",
+        "version": 1
+      },
+      "name": "Suszarnia wyrobów",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.tanning_vat.v1",
+      "sourceRef": {
+        "id": "tanning_vat",
+        "version": 1
+      },
+      "name": "Kadź garbarska",
+      "category": "craft",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.hide_frame.v1",
+      "sourceRef": {
+        "id": "hide_frame",
+        "version": 1
+      },
+      "name": "Rama do skór",
+      "category": "specialized",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.dye_vat.v1",
+      "sourceRef": {
+        "id": "dye_vat",
+        "version": 1
+      },
+      "name": "Kadź farbiarska",
+      "category": "craft",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.fulling_table.v1",
+      "sourceRef": {
+        "id": "fulling_table",
+        "version": 1
+      },
+      "name": "Stół foluszniczy",
+      "category": "tables",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.saw_bench.v1",
+      "sourceRef": {
+        "id": "saw_bench",
+        "version": 1
+      },
+      "name": "Stół z piłą",
+      "category": "seating",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.lathe.v1",
+      "sourceRef": {
+        "id": "lathe",
+        "version": 1
+      },
+      "name": "Tokarka nożna",
+      "category": "craft",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.grindstone.v1",
+      "sourceRef": {
+        "id": "grindstone",
+        "version": 1
+      },
+      "name": "Kamień szlifierski",
+      "category": "craft",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.bellows.v1",
+      "sourceRef": {
+        "id": "bellows",
+        "version": 1
+      },
+      "name": "Miech kowalski",
+      "category": "craft",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.casting_mold.v1",
+      "sourceRef": {
+        "id": "casting_mold",
+        "version": 1
+      },
+      "name": "Stanowisko odlewnicze",
+      "category": "craft",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.stone_bench.v1",
+      "sourceRef": {
+        "id": "stone_bench",
+        "version": 1
+      },
+      "name": "Stół kamieniarski",
+      "category": "seating",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.millstone.v1",
+      "sourceRef": {
+        "id": "millstone",
+        "version": 1
+      },
+      "name": "Żarna młyńskie",
+      "category": "craft",
+      "footprint": {
+        "w": 3,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.flour_chute.v1",
+      "sourceRef": {
+        "id": "flour_chute",
+        "version": 1
+      },
+      "name": "Zsyp mąki",
+      "category": "specialized",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.candle_mold.v1",
+      "sourceRef": {
+        "id": "candle_mold",
+        "version": 1
+      },
+      "name": "Stół form świec",
+      "category": "craft",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.paper_press.v1",
+      "sourceRef": {
+        "id": "paper_press",
+        "version": 1
+      },
+      "name": "Prasa papiernicza",
+      "category": "craft",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.glass_furnace.v1",
+      "sourceRef": {
+        "id": "glass_furnace",
+        "version": 1
+      },
+      "name": "Piec szklarski",
+      "category": "heating",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.shield_stand.v1",
+      "sourceRef": {
+        "id": "shield_stand",
+        "version": 1
+      },
+      "name": "Stojak na tarcze",
+      "category": "military",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.spear_stand.v1",
+      "sourceRef": {
+        "id": "spear_stand",
+        "version": 1
+      },
+      "name": "Stojak na włócznie",
+      "category": "military",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.helmet_rack.v1",
+      "sourceRef": {
+        "id": "helmet_rack",
+        "version": 1
+      },
+      "name": "Półka na hełmy",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.armor_mannequin.v1",
+      "sourceRef": {
+        "id": "armor_mannequin",
+        "version": 1
+      },
+      "name": "Manekin zbroi",
+      "category": "military",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.archery_target.v1",
+      "sourceRef": {
+        "id": "archery_target",
+        "version": 1
+      },
+      "name": "Tarcza treningowa",
+      "category": "military",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.practice_post.v1",
+      "sourceRef": {
+        "id": "practice_post",
+        "version": 1
+      },
+      "name": "Słup ćwiczebny",
+      "category": "military",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.tactical_table.v1",
+      "sourceRef": {
+        "id": "tactical_table",
+        "version": 1
+      },
+      "name": "Stół strategiczny",
+      "category": "tables",
+      "footprint": {
+        "w": 2,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.dispatch_desk.v1",
+      "sourceRef": {
+        "id": "dispatch_desk",
+        "version": 1
+      },
+      "name": "Biurko meldunkowe",
+      "category": "tables",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.supply_crate.v1",
+      "sourceRef": {
+        "id": "supply_crate",
+        "version": 1
+      },
+      "name": "Skrzynia zaopatrzenia",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.military_locker.v1",
+      "sourceRef": {
+        "id": "military_locker",
+        "version": 1
+      },
+      "name": "Szafka żołnierska",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.bunk_bed.v1",
+      "sourceRef": {
+        "id": "bunk_bed",
+        "version": 1
+      },
+      "name": "Łóżko piętrowe",
+      "category": "sleep",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.guard_bench.v1",
+      "sourceRef": {
+        "id": "guard_bench",
+        "version": 1
+      },
+      "name": "Ława wartownicza",
+      "category": "seating",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.signal_brazier.v1",
+      "sourceRef": {
+        "id": "signal_brazier",
+        "version": 1
+      },
+      "name": "Palenisko sygnałowe",
+      "category": "military",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.watch_desk.v1",
+      "sourceRef": {
+        "id": "watch_desk",
+        "version": 1
+      },
+      "name": "Pulpit obserwacyjny",
+      "category": "tables",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.medical_supply.v1",
+      "sourceRef": {
+        "id": "medical_supply",
+        "version": 1
+      },
+      "name": "Szafka opatrunkowa",
+      "category": "specialized",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.prison_cot.v1",
+      "sourceRef": {
+        "id": "prison_cot",
+        "version": 1
+      },
+      "name": "Prycza",
+      "category": "sleep",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.stone_altar.v1",
+      "sourceRef": {
+        "id": "stone_altar",
+        "version": 1
+      },
+      "name": "Kamienny ołtarz",
+      "category": "sacred",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.gilded_altar.v1",
+      "sourceRef": {
+        "id": "gilded_altar",
+        "version": 1
+      },
+      "name": "Złocony ołtarz",
+      "category": "sacred",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.ritual_bench.v1",
+      "sourceRef": {
+        "id": "ritual_bench",
+        "version": 1
+      },
+      "name": "Ława świątynna",
+      "category": "seating",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.prayer_stool.v1",
+      "sourceRef": {
+        "id": "prayer_stool",
+        "version": 1
+      },
+      "name": "Stołek modlitewny",
+      "category": "seating",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.reliquary_cabinet.v1",
+      "sourceRef": {
+        "id": "reliquary_cabinet",
+        "version": 1
+      },
+      "name": "Szafa relikwiarzy",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.offering_table.v1",
+      "sourceRef": {
+        "id": "offering_table",
+        "version": 1
+      },
+      "name": "Stół ofiarny",
+      "category": "tables",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.holy_water_basin.v1",
+      "sourceRef": {
+        "id": "holy_water_basin",
+        "version": 1
+      },
+      "name": "Misa obrzędowa",
+      "category": "sacred",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.ritual_lectern.v1",
+      "sourceRef": {
+        "id": "ritual_lectern",
+        "version": 1
+      },
+      "name": "Pulpit obrzędowy",
+      "category": "tables",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.vestment_chest.v1",
+      "sourceRef": {
+        "id": "vestment_chest",
+        "version": 1
+      },
+      "name": "Skrzynia szat",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.noble_canopy_bed.v1",
+      "sourceRef": {
+        "id": "noble_canopy_bed",
+        "version": 1
+      },
+      "name": "Łoże z baldachimem",
+      "category": "sleep",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.noble_settee.v1",
+      "sourceRef": {
+        "id": "noble_settee",
+        "version": 1
+      },
+      "name": "Szezlong",
+      "category": "seating",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.noble_writing_desk.v1",
+      "sourceRef": {
+        "id": "noble_writing_desk",
+        "version": 1
+      },
+      "name": "Biurko szlacheckie",
+      "category": "tables",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.noble_wardrobe.v1",
+      "sourceRef": {
+        "id": "noble_wardrobe",
+        "version": 1
+      },
+      "name": "Szafa rzeźbiona",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.banquet_table.v1",
+      "sourceRef": {
+        "id": "banquet_table",
+        "version": 1
+      },
+      "name": "Stół biesiadny",
+      "category": "tables",
+      "footprint": {
+        "w": 2,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.audience_throne.v1",
+      "sourceRef": {
+        "id": "audience_throne",
+        "version": 1
+      },
+      "name": "Tron audiencyjny",
+      "category": "seating",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.treasury_chest.v1",
+      "sourceRef": {
+        "id": "treasury_chest",
+        "version": 1
+      },
+      "name": "Skrzynia skarbca",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.noble_bookcase.v1",
+      "sourceRef": {
+        "id": "noble_bookcase",
+        "version": 1
+      },
+      "name": "Regał gabinetowy",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.silver_cabinet.v1",
+      "sourceRef": {
+        "id": "silver_cabinet",
+        "version": 1
+      },
+      "name": "Kredens na srebra",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.grain_sack.v1",
+      "sourceRef": {
+        "id": "grain_sack",
+        "version": 1
+      },
+      "name": "Worek z ziarnem",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.grain_chest.v1",
+      "sourceRef": {
+        "id": "grain_chest",
+        "version": 1
+      },
+      "name": "Skrzynia zbożowa",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.feed_barrel.v1",
+      "sourceRef": {
+        "id": "feed_barrel",
+        "version": 1
+      },
+      "name": "Beczka z paszą",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.hay_bale.v1",
+      "sourceRef": {
+        "id": "hay_bale",
+        "version": 1
+      },
+      "name": "Bela siana",
+      "category": "agriculture",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.hay_stack.v1",
+      "sourceRef": {
+        "id": "hay_stack",
+        "version": 1
+      },
+      "name": "Stos siana",
+      "category": "agriculture",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.farm_bench.v1",
+      "sourceRef": {
+        "id": "farm_bench",
+        "version": 1
+      },
+      "name": "Ława gospodarcza",
+      "category": "seating",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.farm_table.v1",
+      "sourceRef": {
+        "id": "farm_table",
+        "version": 1
+      },
+      "name": "Stół gospodarski",
+      "category": "tables",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.farm_tool_rack.v1",
+      "sourceRef": {
+        "id": "farm_tool_rack",
+        "version": 1
+      },
+      "name": "Stojak narzędzi rolnych",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.hand_quern.v1",
+      "sourceRef": {
+        "id": "hand_quern",
+        "version": 1
+      },
+      "name": "Żarna ręczne",
+      "category": "specialized",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.chicken_perch.v1",
+      "sourceRef": {
+        "id": "chicken_perch",
+        "version": 1
+      },
+      "name": "Grzęda",
+      "category": "agriculture",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.nest_box.v1",
+      "sourceRef": {
+        "id": "nest_box",
+        "version": 1
+      },
+      "name": "Gniazda kur",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.cow_stall.v1",
+      "sourceRef": {
+        "id": "cow_stall",
+        "version": 1
+      },
+      "name": "Stanowisko krowy",
+      "category": "agriculture",
+      "footprint": {
+        "w": 2,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.horse_trough.v1",
+      "sourceRef": {
+        "id": "horse_trough",
+        "version": 1
+      },
+      "name": "Koryto stajenne",
+      "category": "agriculture",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.saddle_rack.v1",
+      "sourceRef": {
+        "id": "saddle_rack",
+        "version": 1
+      },
+      "name": "Stojak na siodło",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.harness_rack.v1",
+      "sourceRef": {
+        "id": "harness_rack",
+        "version": 1
+      },
+      "name": "Wieszak uprzęży",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.harvest_sorting_table.v1",
+      "sourceRef": {
+        "id": "harvest_sorting_table",
+        "version": 1
+      },
+      "name": "Stół sortowania plonów",
+      "category": "tables",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.farm_cart.v1",
+      "sourceRef": {
+        "id": "farm_cart",
+        "version": 1
+      },
+      "name": "Wózek ręczny",
+      "category": "agriculture",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.log_stack.v1",
+      "sourceRef": {
+        "id": "log_stack",
+        "version": 1
+      },
+      "name": "Stos bali",
+      "category": "agriculture",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.plank_stack.v1",
+      "sourceRef": {
+        "id": "plank_stack",
+        "version": 1
+      },
+      "name": "Stos desek",
+      "category": "agriculture",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.rural_brew_vat.v1",
+      "sourceRef": {
+        "id": "rural_brew_vat",
+        "version": 1
+      },
+      "name": "Kadź warzelna",
+      "category": "craft",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.malt_bin.v1",
+      "sourceRef": {
+        "id": "malt_bin",
+        "version": 1
+      },
+      "name": "Skrzynia słodowa",
+      "category": "storage",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.hide_drying_frame.v1",
+      "sourceRef": {
+        "id": "hide_drying_frame",
+        "version": 1
+      },
+      "name": "Rama suszenia skór",
+      "category": "specialized",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.tanning_worktable.v1",
+      "sourceRef": {
+        "id": "tanning_worktable",
+        "version": 1
+      },
+      "name": "Stół garbarski",
+      "category": "tables",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.farm_ladder.v1",
+      "sourceRef": {
+        "id": "farm_ladder",
+        "version": 1
+      },
+      "name": "Drabina gospodarcza",
+      "category": "agriculture",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.milk_pail.v1",
+      "sourceRef": {
+        "id": "milk_pail",
+        "version": 1
+      },
+      "name": "Konew na mleko",
+      "category": "agriculture",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.root_bin.v1",
+      "sourceRef": {
+        "id": "root_bin",
+        "version": 1
+      },
+      "name": "Skrzynia warzywna",
+      "category": "storage",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.farm_cupboard.v1",
+      "sourceRef": {
+        "id": "farm_cupboard",
+        "version": 1
+      },
+      "name": "Kredens wiejski",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.feed_rack.v1",
+      "sourceRef": {
+        "id": "feed_rack",
+        "version": 1
+      },
+      "name": "Regał paszowy",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.stone_sarcophagus.v1",
+      "sourceRef": {
+        "id": "stone_sarcophagus",
+        "version": 1
+      },
+      "name": "Sarkofag kamienny",
+      "category": "sacred",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.burial_chest.v1",
+      "sourceRef": {
+        "id": "burial_chest",
+        "version": 1
+      },
+      "name": "Skrzynia grobowa",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.crypt_altar.v1",
+      "sourceRef": {
+        "id": "crypt_altar",
+        "version": 1
+      },
+      "name": "Ołtarz krypty",
+      "category": "sacred",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.vault_safe.v1",
+      "sourceRef": {
+        "id": "vault_safe",
+        "version": 1
+      },
+      "name": "Sejf skarbcowy",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.wine_cask.v1",
+      "sourceRef": {
+        "id": "wine_cask",
+        "version": 1
+      },
+      "name": "Beczka wina",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.cellar_rack.v1",
+      "sourceRef": {
+        "id": "cellar_rack",
+        "version": 1
+      },
+      "name": "Regał piwniczny",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.prison_bench.v1",
+      "sourceRef": {
+        "id": "prison_bench",
+        "version": 1
+      },
+      "name": "Ława więzienna",
+      "category": "seating",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.detention_cot.v1",
+      "sourceRef": {
+        "id": "detention_cot",
+        "version": 1
+      },
+      "name": "Prycza lochu",
+      "category": "sleep",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.archive_shelf.v1",
+      "sourceRef": {
+        "id": "archive_shelf",
+        "version": 1
+      },
+      "name": "Regał archiwalny",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.stone_worktable.v1",
+      "sourceRef": {
+        "id": "stone_worktable",
+        "version": 1
+      },
+      "name": "Stół podziemny",
+      "category": "tables",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.ore_crate.v1",
+      "sourceRef": {
+        "id": "ore_crate",
+        "version": 1
+      },
+      "name": "Skrzynia rudy",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.mining_tool_rack.v1",
+      "sourceRef": {
+        "id": "mining_tool_rack",
+        "version": 1
+      },
+      "name": "Stojak kilofów",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.ritual_basin.v1",
+      "sourceRef": {
+        "id": "ritual_basin",
+        "version": 1
+      },
+      "name": "Kamienna misa",
+      "category": "sacred",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.supply_cask.v1",
+      "sourceRef": {
+        "id": "supply_cask",
+        "version": 1
+      },
+      "name": "Beczka zapasów",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.relic_pedestal.v1",
+      "sourceRef": {
+        "id": "relic_pedestal",
+        "version": 1
+      },
+      "name": "Postument relikwii",
+      "category": "sacred",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.sealing_desk.v1",
+      "sourceRef": {
+        "id": "sealing_desk",
+        "version": 1
+      },
+      "name": "Stół pieczęci",
+      "category": "tables",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.hand_quern.v2",
+      "sourceRef": {
+        "id": "hand_quern",
+        "version": 2
+      },
+      "name": "Żarna ręczne",
+      "category": "specialized",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.harvest_sorting_table.v2",
+      "sourceRef": {
+        "id": "harvest_sorting_table",
+        "version": 2
+      },
+      "name": "Stół sortowania plonów",
+      "category": "tables",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.tanning_worktable.v2",
+      "sourceRef": {
+        "id": "tanning_worktable",
+        "version": 2
+      },
+      "name": "Stół garbarski",
+      "category": "tables",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.cow_stall.v2",
+      "sourceRef": {
+        "id": "cow_stall",
+        "version": 2
+      },
+      "name": "Stanowisko krowy",
+      "category": "agriculture",
+      "footprint": {
+        "w": 2,
+        "h": 3
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.chicken_perch.v2",
+      "sourceRef": {
+        "id": "chicken_perch",
+        "version": 2
+      },
+      "name": "Grzęda",
+      "category": "agriculture",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.nest_box.v2",
+      "sourceRef": {
+        "id": "nest_box",
+        "version": 2
+      },
+      "name": "Gniazda kur",
+      "category": "storage",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.offering_table.v2",
+      "sourceRef": {
+        "id": "offering_table",
+        "version": 2
+      },
+      "name": "Stół ofiarny",
+      "category": "tables",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.ritual_lectern.v2",
+      "sourceRef": {
+        "id": "ritual_lectern",
+        "version": 2
+      },
+      "name": "Pulpit obrzędowy",
+      "category": "tables",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "ftl.farm_ladder.v2",
+      "sourceRef": {
+        "id": "farm_ladder",
+        "version": 2
+      },
+      "name": "Drabina gospodarcza",
+      "category": "agriculture",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    }
+  ]
+}

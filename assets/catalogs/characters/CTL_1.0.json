@@ -1,0 +1,107 @@
+{
+  "schemaVersion": "1.0",
+  "catalog": "CTL",
+  "catalogVersion": "1.0.0",
+  "status": "draft",
+  "races": [
+    {
+      "id": "human",
+      "name": "Człowiek",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "status": "planned"
+    },
+    {
+      "id": "dwarf",
+      "name": "Krasnolud",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "status": "planned"
+    },
+    {
+      "id": "elf",
+      "name": "Elf",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "status": "planned"
+    },
+    {
+      "id": "goblin",
+      "name": "Goblin",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "status": "planned"
+    },
+    {
+      "id": "orc",
+      "name": "Ork",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "status": "planned"
+    },
+    {
+      "id": "troll",
+      "name": "Troll",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ogre",
+      "name": "Ogr",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "status": "planned"
+    }
+  ],
+  "directions": [
+    "south",
+    "west",
+    "east",
+    "north"
+  ],
+  "layers": [
+    "shadow",
+    "body",
+    "clothing",
+    "armor",
+    "hair",
+    "headgear",
+    "accessories",
+    "heldEquipment"
+  ],
+  "animations": [
+    "idle",
+    "walk",
+    "run",
+    "work",
+    "combat",
+    "sit",
+    "sleep"
+  ],
+  "portrait": "separate modular portrait",
+  "rules": {
+    "raceDoesNotDetermine": [
+      "occupation",
+      "culture",
+      "state",
+      "morality"
+    ],
+    "appearanceDoesNotSetGameplayStats": true
+  },
+  "entries": []
+}

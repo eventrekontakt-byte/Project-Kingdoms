@@ -22,4 +22,6 @@ Eksploracja 2D, ruch/kolizje, wnętrza i kondygnacje, kamera, zoom, automatyczny
 - [Aktywny backlog](BACKLOG.md), [plan](ROADMAP.md), [decyzje](DECISIONS.md).
 - Nie wracać do masowego meblowania B11 ani nowej ogólnej listy wymiarowej; korygować konkretne rzeczywiste błędy. Miasto 1 r2 w rejestrze gry; integracja podstawowa z zachowaniem legacy. Pełny odbiór r15 i r2 nadal otwarty.
 
-CITY-VIS-001: Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury, baszty, infrastruktura; bufor Canvas; zoom roboczy 1–300% tylko w city_001, przycisk Całe miasto, pozostałe mapy 100–300%. Bez zmian geometrii i kolizji. Dodano regresję zoomu do testu Chromium. Wyniki tej partii należy sprawdzić w Actions; odbiór wizualny i Android/offline nadal otwarte.
+CITY-VIS-001: grafika i zoom, Actions runtime i Pages success dla 82de985.
+
+ASSET-001: AGS 1.0 roboczy; FTL 191 wersjonowanych referencji MTL r15, 48 SVG review (16 typów ×3), cztery kolekcje; OTL/CTL szkielety; tools/asset-viewer. Nie podpięto do silnika; nie zmieniono map, MTL, kolizji, zapisów ani wersji Alpha 0.3.46. Odbiór wizualny, test Node katalogów i integracja runtime/offline otwarte.

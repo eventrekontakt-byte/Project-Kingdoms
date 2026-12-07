@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-07 | Alpha 0.3.46 | CITY-VIS-001
+2026-12-07 | Alpha 0.3.46 | ASSET-001
 ## Kierunek
 D016/D017: samodzielne partie, organiczna mapa. Użytkownik zlecił integrację nowego Miasta 1 z grą. R1 i MTL r15 zachowane; nie wracać do masowego audytu/koncepcji.
 ## Stan
@@ -10,4 +10,7 @@ GitHub Actions 45656555044 i 45656775026: sukces Node (city-r2-runtime, mfs-core
 Weryfikacja wdrożenia Pages po aktualizacji main, fizyczny Android/offline, odbiór wizualny i road017 RDS_STYLE, pełny F3 i IDS_PROGRAM/RDS_VEHICLES, DNS, bramki r15 według ../MTL_R15_CLOSURE_0.3.44.md. Nie ogłaszać pełnej certyfikacji. Sprawdź HEAD i aktualny Actions.
 
 ## CITY-VIS-001
-Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury, baszty, infrastruktura; bufor Canvas; zoom roboczy 1–300% tylko w city_001, przycisk Całe miasto, pozostałe mapy 100–300%. Bez zmian geometrii i kolizji. Dodano regresję zoomu do testu Chromium. Wyniki tej partii należy sprawdzić w Actions; odbiór wizualny i Android/offline nadal otwarte.
+Grafika proceduralna miasta i roboczy zoom. Actions runtime i Pages dla 82de985: success; Android/offline nadal otwarte.
+
+## ASSET-001
+ASSET-001: AGS 1.0 roboczy; FTL 191 wersjonowanych referencji MTL r15, 48 SVG review (16 typów ×3), cztery kolekcje; OTL/CTL szkielety; tools/asset-viewer. Nie podpięto do silnika; nie zmieniono map, MTL, kolizji, zapisów ani wersji Alpha 0.3.46. Odbiór wizualny, test Node katalogów i integracja runtime/offline otwarte.

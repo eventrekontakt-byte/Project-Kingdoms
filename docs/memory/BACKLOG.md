@@ -16,3 +16,5 @@
 Następna partia: potwierdzenie Pages i Android/offline, odbiór wizualny r2 oraz konkretne poprawki. Pełne F3 i DNS osobno. R15 zamrożona, dług odbiorowy w ../MTL_R15_CLOSURE_0.3.44.md.
 
 CITY-VIS-001: do odbioru wygląd i wydajność oprawy proceduralnej, zoom, Android/offline; zweryfikować nowy test w Actions.
+
+ASSET-001: AGS/FTL/OTL/CTL przygotowane do review. ASSET-002: odbiór próbek, rozszerzenie art i integracja wariantów z rendererem oraz Map Viewer; walidacja, Android/offline.
