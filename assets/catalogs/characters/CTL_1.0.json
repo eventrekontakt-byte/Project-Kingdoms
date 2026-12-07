@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0",
   "catalog": "CTL",
-  "catalogVersion": "1.0.0",
-  "status": "draft",
+  "catalogVersion": "1.1.0",
+  "status": "review",
   "races": [
     {
       "id": "human",
@@ -11,7 +11,13 @@
         "w": 1,
         "h": 1
       },
-      "status": "planned"
+      "status": "review",
+      "visualProfile": {
+        "status": "provisional",
+        "heightPx": 28,
+        "shouldersPx": 15,
+        "skinDefault": "#bd906d"
+      }
     },
     {
       "id": "dwarf",
@@ -20,7 +26,13 @@
         "w": 1,
         "h": 1
       },
-      "status": "planned"
+      "status": "review",
+      "visualProfile": {
+        "status": "provisional",
+        "heightPx": 23,
+        "shouldersPx": 18,
+        "skinDefault": "#c09372"
+      }
     },
     {
       "id": "elf",
@@ -29,7 +41,13 @@
         "w": 1,
         "h": 1
       },
-      "status": "planned"
+      "status": "review",
+      "visualProfile": {
+        "status": "provisional",
+        "heightPx": 29,
+        "shouldersPx": 13,
+        "skinDefault": "#d0ab8e"
+      }
     },
     {
       "id": "goblin",
@@ -38,7 +56,13 @@
         "w": 1,
         "h": 1
       },
-      "status": "planned"
+      "status": "review",
+      "visualProfile": {
+        "status": "provisional",
+        "heightPx": 21,
+        "shouldersPx": 12,
+        "skinDefault": "#819454"
+      }
     },
     {
       "id": "orc",
@@ -47,7 +71,13 @@
         "w": 1,
         "h": 1
       },
-      "status": "planned"
+      "status": "review",
+      "visualProfile": {
+        "status": "provisional",
+        "heightPx": 29,
+        "shouldersPx": 20,
+        "skinDefault": "#748b63"
+      }
     },
     {
       "id": "troll",
@@ -56,7 +86,13 @@
         "w": 2,
         "h": 2
       },
-      "status": "planned"
+      "status": "review",
+      "visualProfile": {
+        "status": "provisional",
+        "heightPx": 55,
+        "shouldersPx": 31,
+        "skinDefault": "#78918b"
+      }
     },
     {
       "id": "ogre",
@@ -65,7 +101,13 @@
         "w": 2,
         "h": 2
       },
-      "status": "planned"
+      "status": "review",
+      "visualProfile": {
+        "status": "provisional",
+        "heightPx": 55,
+        "shouldersPx": 42,
+        "skinDefault": "#ab9475"
+      }
     }
   ],
   "directions": [
@@ -101,7 +143,590 @@
       "state",
       "morality"
     ],
-    "appearanceDoesNotSetGameplayStats": true
+    "appearanceDoesNotSetGameplayStats": true,
+    "bodyProportions": "Provisional art choices, not canonical heights or gameplay modifiers",
+    "baseGarment": "Neutral fitted undergarment baked into review body, separate outer garments planned; no profession or culture"
   },
-  "entries": []
+  "entries": [
+    {
+      "id": "ctl.body.human.slender",
+      "raceId": "human",
+      "build": "slender",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "canvas": {
+        "w": 32,
+        "h": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 29
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/human/slender/south.svg",
+        "west": "assets/sprites/characters/body/human/slender/west.svg",
+        "east": "assets/sprites/characters/body/human/slender/east.svg",
+        "north": "assets/sprites/characters/body/human/slender/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.human.balanced",
+      "raceId": "human",
+      "build": "balanced",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "canvas": {
+        "w": 32,
+        "h": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 29
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/human/balanced/south.svg",
+        "west": "assets/sprites/characters/body/human/balanced/west.svg",
+        "east": "assets/sprites/characters/body/human/balanced/east.svg",
+        "north": "assets/sprites/characters/body/human/balanced/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.human.broad",
+      "raceId": "human",
+      "build": "broad",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "canvas": {
+        "w": 32,
+        "h": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 29
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/human/broad/south.svg",
+        "west": "assets/sprites/characters/body/human/broad/west.svg",
+        "east": "assets/sprites/characters/body/human/broad/east.svg",
+        "north": "assets/sprites/characters/body/human/broad/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.dwarf.slender",
+      "raceId": "dwarf",
+      "build": "slender",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "canvas": {
+        "w": 32,
+        "h": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 29
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/dwarf/slender/south.svg",
+        "west": "assets/sprites/characters/body/dwarf/slender/west.svg",
+        "east": "assets/sprites/characters/body/dwarf/slender/east.svg",
+        "north": "assets/sprites/characters/body/dwarf/slender/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.dwarf.balanced",
+      "raceId": "dwarf",
+      "build": "balanced",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "canvas": {
+        "w": 32,
+        "h": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 29
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/dwarf/balanced/south.svg",
+        "west": "assets/sprites/characters/body/dwarf/balanced/west.svg",
+        "east": "assets/sprites/characters/body/dwarf/balanced/east.svg",
+        "north": "assets/sprites/characters/body/dwarf/balanced/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.dwarf.broad",
+      "raceId": "dwarf",
+      "build": "broad",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "canvas": {
+        "w": 32,
+        "h": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 29
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/dwarf/broad/south.svg",
+        "west": "assets/sprites/characters/body/dwarf/broad/west.svg",
+        "east": "assets/sprites/characters/body/dwarf/broad/east.svg",
+        "north": "assets/sprites/characters/body/dwarf/broad/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.elf.slender",
+      "raceId": "elf",
+      "build": "slender",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "canvas": {
+        "w": 32,
+        "h": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 29
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/elf/slender/south.svg",
+        "west": "assets/sprites/characters/body/elf/slender/west.svg",
+        "east": "assets/sprites/characters/body/elf/slender/east.svg",
+        "north": "assets/sprites/characters/body/elf/slender/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.elf.balanced",
+      "raceId": "elf",
+      "build": "balanced",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "canvas": {
+        "w": 32,
+        "h": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 29
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/elf/balanced/south.svg",
+        "west": "assets/sprites/characters/body/elf/balanced/west.svg",
+        "east": "assets/sprites/characters/body/elf/balanced/east.svg",
+        "north": "assets/sprites/characters/body/elf/balanced/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.elf.broad",
+      "raceId": "elf",
+      "build": "broad",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "canvas": {
+        "w": 32,
+        "h": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 29
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/elf/broad/south.svg",
+        "west": "assets/sprites/characters/body/elf/broad/west.svg",
+        "east": "assets/sprites/characters/body/elf/broad/east.svg",
+        "north": "assets/sprites/characters/body/elf/broad/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.goblin.slender",
+      "raceId": "goblin",
+      "build": "slender",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "canvas": {
+        "w": 32,
+        "h": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 29
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/goblin/slender/south.svg",
+        "west": "assets/sprites/characters/body/goblin/slender/west.svg",
+        "east": "assets/sprites/characters/body/goblin/slender/east.svg",
+        "north": "assets/sprites/characters/body/goblin/slender/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.goblin.balanced",
+      "raceId": "goblin",
+      "build": "balanced",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "canvas": {
+        "w": 32,
+        "h": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 29
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/goblin/balanced/south.svg",
+        "west": "assets/sprites/characters/body/goblin/balanced/west.svg",
+        "east": "assets/sprites/characters/body/goblin/balanced/east.svg",
+        "north": "assets/sprites/characters/body/goblin/balanced/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.goblin.broad",
+      "raceId": "goblin",
+      "build": "broad",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "canvas": {
+        "w": 32,
+        "h": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 29
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/goblin/broad/south.svg",
+        "west": "assets/sprites/characters/body/goblin/broad/west.svg",
+        "east": "assets/sprites/characters/body/goblin/broad/east.svg",
+        "north": "assets/sprites/characters/body/goblin/broad/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.orc.slender",
+      "raceId": "orc",
+      "build": "slender",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "canvas": {
+        "w": 32,
+        "h": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 29
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/orc/slender/south.svg",
+        "west": "assets/sprites/characters/body/orc/slender/west.svg",
+        "east": "assets/sprites/characters/body/orc/slender/east.svg",
+        "north": "assets/sprites/characters/body/orc/slender/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.orc.balanced",
+      "raceId": "orc",
+      "build": "balanced",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "canvas": {
+        "w": 32,
+        "h": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 29
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/orc/balanced/south.svg",
+        "west": "assets/sprites/characters/body/orc/balanced/west.svg",
+        "east": "assets/sprites/characters/body/orc/balanced/east.svg",
+        "north": "assets/sprites/characters/body/orc/balanced/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.orc.broad",
+      "raceId": "orc",
+      "build": "broad",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "canvas": {
+        "w": 32,
+        "h": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 29
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/orc/broad/south.svg",
+        "west": "assets/sprites/characters/body/orc/broad/west.svg",
+        "east": "assets/sprites/characters/body/orc/broad/east.svg",
+        "north": "assets/sprites/characters/body/orc/broad/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.troll.slender",
+      "raceId": "troll",
+      "build": "slender",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "canvas": {
+        "w": 64,
+        "h": 64
+      },
+      "anchor": {
+        "x": 32,
+        "y": 61
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/troll/slender/south.svg",
+        "west": "assets/sprites/characters/body/troll/slender/west.svg",
+        "east": "assets/sprites/characters/body/troll/slender/east.svg",
+        "north": "assets/sprites/characters/body/troll/slender/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.troll.balanced",
+      "raceId": "troll",
+      "build": "balanced",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "canvas": {
+        "w": 64,
+        "h": 64
+      },
+      "anchor": {
+        "x": 32,
+        "y": 61
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/troll/balanced/south.svg",
+        "west": "assets/sprites/characters/body/troll/balanced/west.svg",
+        "east": "assets/sprites/characters/body/troll/balanced/east.svg",
+        "north": "assets/sprites/characters/body/troll/balanced/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.troll.broad",
+      "raceId": "troll",
+      "build": "broad",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "canvas": {
+        "w": 64,
+        "h": 64
+      },
+      "anchor": {
+        "x": 32,
+        "y": 61
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/troll/broad/south.svg",
+        "west": "assets/sprites/characters/body/troll/broad/west.svg",
+        "east": "assets/sprites/characters/body/troll/broad/east.svg",
+        "north": "assets/sprites/characters/body/troll/broad/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.ogre.slender",
+      "raceId": "ogre",
+      "build": "slender",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "canvas": {
+        "w": 64,
+        "h": 64
+      },
+      "anchor": {
+        "x": 32,
+        "y": 61
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/ogre/slender/south.svg",
+        "west": "assets/sprites/characters/body/ogre/slender/west.svg",
+        "east": "assets/sprites/characters/body/ogre/slender/east.svg",
+        "north": "assets/sprites/characters/body/ogre/slender/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.ogre.balanced",
+      "raceId": "ogre",
+      "build": "balanced",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "canvas": {
+        "w": 64,
+        "h": 64
+      },
+      "anchor": {
+        "x": 32,
+        "y": 61
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/ogre/balanced/south.svg",
+        "west": "assets/sprites/characters/body/ogre/balanced/west.svg",
+        "east": "assets/sprites/characters/body/ogre/balanced/east.svg",
+        "north": "assets/sprites/characters/body/ogre/balanced/north.svg"
+      }
+    },
+    {
+      "id": "ctl.body.ogre.broad",
+      "raceId": "ogre",
+      "build": "broad",
+      "status": "review",
+      "layer": "body",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "canvas": {
+        "w": 64,
+        "h": 64
+      },
+      "anchor": {
+        "x": 32,
+        "y": 61
+      },
+      "pose": "idle",
+      "directions": {
+        "south": "assets/sprites/characters/body/ogre/broad/south.svg",
+        "west": "assets/sprites/characters/body/ogre/broad/west.svg",
+        "east": "assets/sprites/characters/body/ogre/broad/east.svg",
+        "north": "assets/sprites/characters/body/ogre/broad/north.svg"
+      }
+    }
+  ],
+  "builds": [
+    {
+      "id": "slender",
+      "name": "Smukła"
+    },
+    {
+      "id": "balanced",
+      "name": "Średnia"
+    },
+    {
+      "id": "broad",
+      "name": "Masywna"
+    }
+  ],
+  "source": [
+    "GMS 1.0 M02",
+    "MDS 1.0 §3.4"
+  ],
+  "layerContract": {
+    "canvas": "32px per footprint tile, transparent",
+    "anchor": "feet baseline, same for all directions and builds of a race",
+    "layerOrder": [
+      "shadow",
+      "body",
+      "clothing",
+      "armor",
+      "hair",
+      "headgear",
+      "accessories",
+      "heldEquipment"
+    ],
+    "basePose": "idle",
+    "futureLayers": "outer clothing, armor, hair and equipment must match entry canvas, anchor and direction; neutral base garment remains review-only"
+  }
 }

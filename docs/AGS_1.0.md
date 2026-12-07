@@ -26,3 +26,6 @@ Indeks 196 definicji dekoracji MTL r15, 95 z trzema wariantami, 285 SVG. Podłog
 
 ## 11. ASSET-005 — OTL 1.2
 Pełne pokrycie 196 istniejących dekoracji MTL: 588 SVG, po trzy warianty. Nowe 303 pliki obejmują pozostałe 101 definicji (wojsko, sakralne, rolnictwo, rzemiosło, podziemia i pozostałe). Dziesięć grup tematycznych w galerii; grupa jest metadanymi wyszukiwania, nie mechaniką. Warianty części przedmiotów to różnice materiału/koloru, nie odrębne konstrukcje. Bez zmian host/slot/size i danych MFS. Nie obejmuje nowego systemu ekwipunku, przedmiotów do podnoszenia ani zewnętrznej infrastruktury. Status review.
+
+## 12. ASSET-006 — CTL 1.1
+GMS M02: siedem cywilizowanych ras, niezależność kultury i profesji; dokładne różnice fizyczne otwarte. MDS §3.4: pięć ras 1×1 i troll/ogr 2×2. Robocze sylwetki: 3 budowy × 7 ras × 4 kierunki, 84 SVG idle; proporcje w pikselach to decyzja artystyczna do review, nie kanon wzrostu. Przezroczysty canvas 32 lub 64 px; wspólna kotwica stóp (w/2,h−3). Neutralny bazowy ubiór i cień w sprite roboczym, warstwy zewnętrzne i osobny cień do wydzielenia przy kolejnej rewizji. Portrety, płeć/wiek, fryzury, palety skóry, animacja i runtime otwarte. Nie zmieniono mechaniki ras ani map.
