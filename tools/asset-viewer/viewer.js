@@ -1,4 +1,4 @@
-import {setupRoomPreview} from "./room-preview.js?v=1.3.0";
+import {setupRoomPreview} from "./room-preview.js?v=1.4.0";
 const $=id=>document.getElementById(id);
 try{
  const base=new URL("../../",location.href),read=async p=>{const r=await fetch(new URL(p,base));if(!r.ok)throw Error(p);return r.json();};

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "catalog": "OTL",
-  "catalogVersion": "1.1.0",
+  "catalogVersion": "1.2.0",
   "status": "review",
   "source": "templates/mtl/catalog-v15.json",
   "sourceVersion": "0.15.0",
@@ -69,7 +69,8 @@
           "sprite": "assets/sprites/objects/rug_small/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.rug_long.v1",
@@ -105,7 +106,8 @@
           "sprite": "assets/sprites/objects/rug_long/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.rug_large.v1",
@@ -141,7 +143,8 @@
           "sprite": "assets/sprites/objects/rug_large/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.floor_mat.v1",
@@ -177,7 +180,8 @@
           "sprite": "assets/sprites/objects/floor_mat/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.wall_banner.v1",
@@ -213,7 +217,8 @@
           "sprite": "assets/sprites/objects/wall_banner/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.wall_tapestry.v1",
@@ -249,7 +254,8 @@
           "sprite": "assets/sprites/objects/wall_tapestry/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.wall_picture.v1",
@@ -285,7 +291,8 @@
           "sprite": "assets/sprites/objects/wall_picture/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.wall_lantern.v1",
@@ -321,7 +328,8 @@
           "sprite": "assets/sprites/objects/wall_lantern/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.wall_shield.v1",
@@ -357,7 +365,8 @@
           "sprite": "assets/sprites/objects/wall_shield/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "military"
     },
     {
       "id": "otl.wall_wreath.v1",
@@ -373,8 +382,28 @@
         "h": 1
       },
       "blocking": false,
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_wreath/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_wreath/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_wreath/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.prop_plate.v1",
@@ -417,7 +446,8 @@
           "sprite": "assets/sprites/objects/prop_plate/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_cup.v1",
@@ -458,7 +488,8 @@
           "sprite": "assets/sprites/objects/prop_cup/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_bread.v1",
@@ -500,7 +531,8 @@
           "sprite": "assets/sprites/objects/prop_bread/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_bowl.v1",
@@ -542,7 +574,8 @@
           "sprite": "assets/sprites/objects/prop_bowl/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_spoon.v1",
@@ -583,7 +616,8 @@
           "sprite": "assets/sprites/objects/prop_spoon/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_candle.v1",
@@ -628,7 +662,8 @@
           "sprite": "assets/sprites/objects/prop_candle/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.prop_mug.v1",
@@ -669,7 +704,8 @@
           "sprite": "assets/sprites/objects/prop_mug/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_cheese.v1",
@@ -710,7 +746,8 @@
           "sprite": "assets/sprites/objects/prop_cheese/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_fruit_bowl.v1",
@@ -751,7 +788,8 @@
           "sprite": "assets/sprites/objects/prop_fruit_bowl/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_pitcher.v1",
@@ -792,7 +830,8 @@
           "sprite": "assets/sprites/objects/prop_pitcher/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_jug.v1",
@@ -834,7 +873,8 @@
           "sprite": "assets/sprites/objects/prop_jug/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_book_closed.v1",
@@ -877,7 +917,8 @@
           "sprite": "assets/sprites/objects/prop_book_closed/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "writing"
     },
     {
       "id": "otl.prop_flower_vase.v1",
@@ -919,7 +960,8 @@
           "sprite": "assets/sprites/objects/prop_flower_vase/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.prop_ledger.v1",
@@ -942,8 +984,28 @@
         "counter",
         "writing_desk"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ledger/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ledger/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ledger/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "writing"
     },
     {
       "id": "otl.prop_quill.v1",
@@ -986,7 +1048,8 @@
           "sprite": "assets/sprites/objects/prop_quill/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "writing"
     },
     {
       "id": "otl.prop_inkpot.v1",
@@ -1027,7 +1090,8 @@
           "sprite": "assets/sprites/objects/prop_inkpot/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_parchment.v1",
@@ -1070,7 +1134,8 @@
           "sprite": "assets/sprites/objects/prop_parchment/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "writing"
     },
     {
       "id": "otl.prop_seal.v1",
@@ -1111,7 +1176,8 @@
           "sprite": "assets/sprites/objects/prop_seal/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "writing"
     },
     {
       "id": "otl.prop_book_open.v1",
@@ -1156,7 +1222,8 @@
           "sprite": "assets/sprites/objects/prop_book_open/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "writing"
     },
     {
       "id": "otl.prop_slate.v1",
@@ -1176,8 +1243,28 @@
       "allowedHosts": [
         "school_desk"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_slate/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_slate/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_slate/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "writing"
     },
     {
       "id": "otl.prop_chalk.v1",
@@ -1197,8 +1284,28 @@
       "allowedHosts": [
         "school_desk"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_chalk/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_chalk/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_chalk/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "writing"
     },
     {
       "id": "otl.prop_map_scroll.v1",
@@ -1218,8 +1325,28 @@
       "allowedHosts": [
         "council_table"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_map_scroll/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_map_scroll/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_map_scroll/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "writing"
     },
     {
       "id": "otl.prop_goblet.v1",
@@ -1261,7 +1388,8 @@
           "sprite": "assets/sprites/objects/prop_goblet/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_coin_purse.v1",
@@ -1302,7 +1430,8 @@
           "sprite": "assets/sprites/objects/prop_coin_purse/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "trade"
     },
     {
       "id": "otl.prop_scale.v1",
@@ -1342,7 +1471,8 @@
           "sprite": "assets/sprites/objects/prop_scale/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "trade"
     },
     {
       "id": "otl.prop_cloth_roll.v1",
@@ -1383,7 +1513,8 @@
           "sprite": "assets/sprites/objects/prop_cloth_roll/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "trade"
     },
     {
       "id": "otl.prop_bottle.v1",
@@ -1426,7 +1557,8 @@
           "sprite": "assets/sprites/objects/prop_bottle/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.prop_hammer.v1",
@@ -1468,7 +1600,8 @@
           "sprite": "assets/sprites/objects/prop_hammer/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_tongs.v1",
@@ -1509,7 +1642,8 @@
           "sprite": "assets/sprites/objects/prop_tongs/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_iron_ingot.v1",
@@ -1529,8 +1663,28 @@
       "allowedHosts": [
         "workbench"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_iron_ingot/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_iron_ingot/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_iron_ingot/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_tool_knife.v1",
@@ -1572,7 +1726,8 @@
           "sprite": "assets/sprites/objects/prop_tool_knife/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_leather_roll.v1",
@@ -1592,8 +1747,28 @@
       "allowedHosts": [
         "workbench"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_leather_roll/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_leather_roll/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_leather_roll/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_saw.v1",
@@ -1633,7 +1808,8 @@
           "sprite": "assets/sprites/objects/prop_saw/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_wood_shavings.v1",
@@ -1673,7 +1849,8 @@
           "sprite": "assets/sprites/objects/prop_wood_shavings/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_wood_block.v1",
@@ -1693,8 +1870,28 @@
       "allowedHosts": [
         "carpentry_bench"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wood_block/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wood_block/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wood_block/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_chopping_board.v1",
@@ -1734,7 +1931,8 @@
           "sprite": "assets/sprites/objects/prop_chopping_board/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_vegetables.v1",
@@ -1774,7 +1972,8 @@
           "sprite": "assets/sprites/objects/prop_vegetables/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_dough.v1",
@@ -1794,8 +1993,28 @@
       "allowedHosts": [
         "cooking_prep"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_dough/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_dough/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_dough/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_flour_bowl.v1",
@@ -1815,8 +2034,28 @@
       "allowedHosts": [
         "cooking_prep"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_flour_bowl/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_flour_bowl/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_flour_bowl/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_pot.v1",
@@ -1856,7 +2095,8 @@
           "sprite": "assets/sprites/objects/prop_pot/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_potion_red.v1",
@@ -1896,7 +2136,8 @@
           "sprite": "assets/sprites/objects/prop_potion_red/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "sacred"
     },
     {
       "id": "otl.prop_potion_blue.v1",
@@ -1936,7 +2177,8 @@
           "sprite": "assets/sprites/objects/prop_potion_blue/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "sacred"
     },
     {
       "id": "otl.prop_mortar.v1",
@@ -1957,8 +2199,28 @@
         "alchemy",
         "healing_table"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_mortar/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_mortar/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_mortar/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "medicine"
     },
     {
       "id": "otl.prop_herbs.v1",
@@ -1979,8 +2241,28 @@
         "alchemy",
         "healing_table"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_herbs/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_herbs/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_herbs/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "medicine"
     },
     {
       "id": "otl.prop_crystal.v1",
@@ -2021,7 +2303,8 @@
           "sprite": "assets/sprites/objects/prop_crystal/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "sacred"
     },
     {
       "id": "otl.prop_vial.v1",
@@ -2043,8 +2326,28 @@
         "healing_table",
         "medicine_cabinet"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_vial/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_vial/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_vial/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "sacred"
     },
     {
       "id": "otl.prop_bandage.v1",
@@ -2065,8 +2368,28 @@
         "healing_table",
         "medicine_cabinet"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_bandage/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_bandage/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_bandage/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "medicine"
     },
     {
       "id": "otl.prop_medicine_bottle.v1",
@@ -2087,8 +2410,28 @@
         "healing_table",
         "medicine_cabinet"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_medicine_bottle/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_medicine_bottle/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_medicine_bottle/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "medicine"
     },
     {
       "id": "otl.prop_comb.v1",
@@ -2128,7 +2471,8 @@
           "sprite": "assets/sprites/objects/prop_comb/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "medicine"
     },
     {
       "id": "otl.prop_mirror_small.v1",
@@ -2168,7 +2512,8 @@
           "sprite": "assets/sprites/objects/prop_mirror_small/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "medicine"
     },
     {
       "id": "otl.prop_folded_cloth.v1",
@@ -2211,7 +2556,8 @@
           "sprite": "assets/sprites/objects/prop_folded_cloth/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "trade"
     },
     {
       "id": "otl.prop_jewels.v1",
@@ -2252,7 +2598,8 @@
           "sprite": "assets/sprites/objects/prop_jewels/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "trade"
     },
     {
       "id": "otl.prop_incense.v1",
@@ -2272,8 +2619,28 @@
       "allowedHosts": [
         "altar"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_incense/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_incense/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_incense/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "sacred"
     },
     {
       "id": "otl.prop_soap.v1",
@@ -2313,7 +2680,8 @@
           "sprite": "assets/sprites/objects/prop_soap/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "medicine"
     },
     {
       "id": "otl.prop_jar.v1",
@@ -2355,7 +2723,8 @@
           "sprite": "assets/sprites/objects/prop_jar/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.prop_basket_small.v1",
@@ -2395,7 +2764,8 @@
           "sprite": "assets/sprites/objects/prop_basket_small/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.prop_scroll.v1",
@@ -2435,7 +2805,8 @@
           "sprite": "assets/sprites/objects/prop_scroll/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "writing"
     },
     {
       "id": "otl.prop_rope_coil.v1",
@@ -2475,7 +2846,8 @@
           "sprite": "assets/sprites/objects/prop_rope_coil/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.hide_rug.v1",
@@ -2511,7 +2883,8 @@
           "sprite": "assets/sprites/objects/hide_rug/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.reed_mat.v1",
@@ -2547,7 +2920,8 @@
           "sprite": "assets/sprites/objects/reed_mat/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.wall_mirror.v1",
@@ -2583,7 +2957,8 @@
           "sprite": "assets/sprites/objects/wall_mirror/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "medicine"
     },
     {
       "id": "otl.wall_herbs.v1",
@@ -2619,7 +2994,8 @@
           "sprite": "assets/sprites/objects/wall_herbs/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "medicine"
     },
     {
       "id": "otl.wall_clock.v1",
@@ -2655,7 +3031,8 @@
           "sprite": "assets/sprites/objects/wall_clock/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.wall_sword.v1",
@@ -2691,7 +3068,8 @@
           "sprite": "assets/sprites/objects/wall_sword/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "military"
     },
     {
       "id": "otl.wall_cross.v1",
@@ -2707,8 +3085,28 @@
         "h": 1
       },
       "blocking": false,
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_cross/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_cross/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_cross/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "sacred"
     },
     {
       "id": "otl.wall_map.v1",
@@ -2744,7 +3142,8 @@
           "sprite": "assets/sprites/objects/wall_map/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "writing"
     },
     {
       "id": "otl.prop_ring.v1",
@@ -2784,7 +3183,8 @@
           "sprite": "assets/sprites/objects/prop_ring/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "trade"
     },
     {
       "id": "otl.prop_necklace.v1",
@@ -2824,7 +3224,8 @@
           "sprite": "assets/sprites/objects/prop_necklace/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "trade"
     },
     {
       "id": "otl.prop_spice_bag.v1",
@@ -2865,7 +3266,8 @@
           "sprite": "assets/sprites/objects/prop_spice_bag/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "trade"
     },
     {
       "id": "otl.prop_fabric_stack.v1",
@@ -2886,8 +3288,28 @@
         "fabric_rack",
         "counter"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_fabric_stack/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_fabric_stack/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_fabric_stack/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "trade"
     },
     {
       "id": "otl.prop_fish.v1",
@@ -2927,7 +3349,8 @@
           "sprite": "assets/sprites/objects/prop_fish/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_meat.v1",
@@ -2967,7 +3390,8 @@
           "sprite": "assets/sprites/objects/prop_meat/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_pastry.v1",
@@ -3008,7 +3432,8 @@
           "sprite": "assets/sprites/objects/prop_pastry/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_razor.v1",
@@ -3028,8 +3453,28 @@
       "allowedHosts": [
         "service_mirror"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_razor/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_razor/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_razor/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_scissors.v1",
@@ -3050,8 +3495,28 @@
         "service_mirror",
         "repair_bench"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_scissors/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_scissors/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_scissors/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_tea_cup.v1",
@@ -3072,8 +3537,28 @@
         "tea_station",
         "tasting_table"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_tea_cup/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_tea_cup/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_tea_cup/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_key.v1",
@@ -3114,7 +3599,8 @@
           "sprite": "assets/sprites/objects/prop_key/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.prop_letter.v1",
@@ -3135,8 +3621,28 @@
         "scribe_station",
         "reception_desk"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_letter/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_letter/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_letter/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "writing"
     },
     {
       "id": "otl.prop_thread.v1",
@@ -3157,8 +3663,28 @@
         "repair_bench",
         "fabric_rack"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_thread/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_thread/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_thread/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_ticket.v1",
@@ -3180,8 +3706,28 @@
         "lockbox_rack",
         "reception_desk"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ticket/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ticket/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ticket/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "trade"
     },
     {
       "id": "otl.prop_clay_lump.v1",
@@ -3202,8 +3748,28 @@
         "pottery_wheel",
         "drying_rack"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_clay_lump/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_clay_lump/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_clay_lump/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_clay_pot.v1",
@@ -3224,8 +3790,28 @@
         "drying_rack",
         "pottery_wheel"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_clay_pot/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_clay_pot/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_clay_pot/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_ceramic_bowl.v1",
@@ -3245,8 +3831,28 @@
       "allowedHosts": [
         "drying_rack"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ceramic_bowl/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ceramic_bowl/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ceramic_bowl/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_hide.v1",
@@ -3267,8 +3873,28 @@
         "hide_frame",
         "fulling_table"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_hide/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_hide/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_hide/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_dye_powder.v1",
@@ -3289,8 +3915,28 @@
         "dye_vat",
         "fulling_table"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_dye_powder/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_dye_powder/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_dye_powder/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_yarn.v1",
@@ -3311,8 +3957,28 @@
         "loom",
         "fulling_table"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_yarn/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_yarn/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_yarn/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_wood_plank.v1",
@@ -3354,7 +4020,8 @@
           "sprite": "assets/sprites/objects/prop_wood_plank/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_chisel.v1",
@@ -3396,7 +4063,8 @@
           "sprite": "assets/sprites/objects/prop_chisel/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_horseshoe.v1",
@@ -3418,8 +4086,28 @@
         "grindstone",
         "casting_mold"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_horseshoe/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_horseshoe/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_horseshoe/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.prop_metal_blank.v1",
@@ -3441,8 +4129,28 @@
         "casting_mold",
         "grindstone"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_metal_blank/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_metal_blank/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_metal_blank/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_stone_block.v1",
@@ -3462,8 +4170,28 @@
       "allowedHosts": [
         "stone_bench"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_stone_block/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_stone_block/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_stone_block/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_flour_sack.v1",
@@ -3484,8 +4212,28 @@
         "flour_chute",
         "millstone"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_flour_sack/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_flour_sack/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_flour_sack/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_wax_block.v1",
@@ -3505,8 +4253,28 @@
       "allowedHosts": [
         "candle_mold"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wax_block/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wax_block/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wax_block/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_candle_bundle.v1",
@@ -3526,8 +4294,28 @@
       "allowedHosts": [
         "candle_mold"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_candle_bundle/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_candle_bundle/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_candle_bundle/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.prop_paper_sheet.v1",
@@ -3547,8 +4335,28 @@
       "allowedHosts": [
         "paper_press"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_paper_sheet/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_paper_sheet/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_paper_sheet/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "writing"
     },
     {
       "id": "otl.prop_glass_blank.v1",
@@ -3569,8 +4377,28 @@
         "glass_furnace",
         "drying_rack"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_glass_blank/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_glass_blank/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_glass_blank/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_guard_helmet.v1",
@@ -3592,8 +4420,28 @@
         "armor_mannequin",
         "military_locker"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_guard_helmet/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_guard_helmet/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_guard_helmet/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "military"
     },
     {
       "id": "otl.prop_guard_shield.v1",
@@ -3614,8 +4462,28 @@
         "shield_stand",
         "supply_crate"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_guard_shield/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_guard_shield/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_guard_shield/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "military"
     },
     {
       "id": "otl.prop_orders.v1",
@@ -3637,8 +4505,28 @@
         "tactical_table",
         "watch_desk"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_orders/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_orders/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_orders/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "military"
     },
     {
       "id": "otl.prop_sealed_dispatch.v1",
@@ -3659,8 +4547,28 @@
         "dispatch_desk",
         "watch_desk"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_sealed_dispatch/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_sealed_dispatch/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_sealed_dispatch/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "military"
     },
     {
       "id": "otl.prop_tactical_map.v1",
@@ -3680,8 +4588,28 @@
       "allowedHosts": [
         "tactical_table"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_tactical_map/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_tactical_map/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_tactical_map/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "military"
     },
     {
       "id": "otl.prop_map_marker.v1",
@@ -3701,8 +4629,28 @@
       "allowedHosts": [
         "tactical_table"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_map_marker/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_map_marker/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_map_marker/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "military"
     },
     {
       "id": "otl.prop_ration.v1",
@@ -3724,8 +4672,28 @@
         "table_large",
         "table_small"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ration/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ration/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ration/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "military"
     },
     {
       "id": "otl.prop_water_flask.v1",
@@ -3747,8 +4715,28 @@
         "guard_bench",
         "military_locker"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_water_flask/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_water_flask/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_water_flask/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "military"
     },
     {
       "id": "otl.prop_guard_badge.v1",
@@ -3769,8 +4757,28 @@
         "dispatch_desk",
         "watch_desk"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_guard_badge/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_guard_badge/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_guard_badge/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "military"
     },
     {
       "id": "otl.prop_bandage_roll.v1",
@@ -3791,8 +4799,28 @@
         "medical_supply",
         "healing_table"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_bandage_roll/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_bandage_roll/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_bandage_roll/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "medicine"
     },
     {
       "id": "otl.prop_trumpet.v1",
@@ -3813,8 +4841,28 @@
         "watch_desk",
         "dispatch_desk"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_trumpet/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_trumpet/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_trumpet/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "military"
     },
     {
       "id": "otl.prop_boots.v1",
@@ -3835,8 +4883,28 @@
         "military_locker",
         "supply_crate"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_boots/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_boots/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_boots/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "military"
     },
     {
       "id": "otl.ritual_carpet.v1",
@@ -3872,7 +4940,8 @@
           "sprite": "assets/sprites/objects/ritual_carpet/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.procession_runner.v1",
@@ -3908,7 +4977,8 @@
           "sprite": "assets/sprites/objects/procession_runner/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.noble_carpet.v1",
@@ -3944,7 +5014,8 @@
           "sprite": "assets/sprites/objects/noble_carpet/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.silk_runner.v1",
@@ -3980,7 +5051,8 @@
           "sprite": "assets/sprites/objects/silk_runner/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.wall_sun_emblem.v1",
@@ -4016,7 +5088,8 @@
           "sprite": "assets/sprites/objects/wall_sun_emblem/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "sacred"
     },
     {
       "id": "otl.wall_moon_emblem.v1",
@@ -4052,7 +5125,8 @@
           "sprite": "assets/sprites/objects/wall_moon_emblem/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "sacred"
     },
     {
       "id": "otl.wall_family_crest.v1",
@@ -4088,7 +5162,8 @@
           "sprite": "assets/sprites/objects/wall_family_crest/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "trade"
     },
     {
       "id": "otl.wall_dynasty_tapestry.v1",
@@ -4124,7 +5199,8 @@
           "sprite": "assets/sprites/objects/wall_dynasty_tapestry/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.wall_ancestor_portrait.v1",
@@ -4160,7 +5236,8 @@
           "sprite": "assets/sprites/objects/wall_ancestor_portrait/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.wall_gilded_lamp.v1",
@@ -4196,7 +5273,8 @@
           "sprite": "assets/sprites/objects/wall_gilded_lamp/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.prop_ritual_cup.v1",
@@ -4220,8 +5298,28 @@
         "stone_altar",
         "gilded_altar"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ritual_cup/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ritual_cup/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ritual_cup/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "sacred"
     },
     {
       "id": "otl.prop_prayer_book.v1",
@@ -4252,8 +5350,28 @@
         "gilded_altar",
         "offering_table"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_prayer_book/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_prayer_book/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_prayer_book/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "sacred"
     },
     {
       "id": "otl.prop_relic.v1",
@@ -4278,8 +5396,28 @@
         "gilded_altar",
         "offering_table"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_relic/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_relic/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_relic/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "sacred"
     },
     {
       "id": "otl.prop_sacred_oil.v1",
@@ -4306,8 +5444,28 @@
         "gilded_altar",
         "offering_table"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_sacred_oil/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_sacred_oil/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_sacred_oil/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "sacred"
     },
     {
       "id": "otl.prop_incense_burner.v1",
@@ -4329,8 +5487,28 @@
         "stone_altar",
         "gilded_altar"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_incense_burner/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_incense_burner/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_incense_burner/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "sacred"
     },
     {
       "id": "otl.prop_wax_seal.v1",
@@ -4352,8 +5530,28 @@
         "council_table",
         "noble_writing_desk"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wax_seal/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wax_seal/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wax_seal/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "trade"
     },
     {
       "id": "otl.prop_signet_ring.v1",
@@ -4373,8 +5571,28 @@
       "allowedHosts": [
         "jewelry_case"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_signet_ring/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_signet_ring/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_signet_ring/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "trade"
     },
     {
       "id": "otl.prop_silver_goblet.v1",
@@ -4418,7 +5636,8 @@
           "sprite": "assets/sprites/objects/prop_silver_goblet/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_crown.v1",
@@ -4441,8 +5660,28 @@
         "reliquary_cabinet",
         "treasury_chest"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_crown/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_crown/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_crown/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "sacred"
     },
     {
       "id": "otl.prop_illuminated_book.v1",
@@ -4469,8 +5708,28 @@
         "gilded_altar",
         "offering_table"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_illuminated_book/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_illuminated_book/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_illuminated_book/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "sacred"
     },
     {
       "id": "otl.prop_pearl_necklace.v1",
@@ -4490,8 +5749,28 @@
       "allowedHosts": [
         "jewelry_case"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_pearl_necklace/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_pearl_necklace/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_pearl_necklace/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_silk_fold.v1",
@@ -4514,8 +5793,28 @@
         "linen_cabinet",
         "crate"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_silk_fold/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_silk_fold/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_silk_fold/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "trade"
     },
     {
       "id": "otl.prop_wheat_sheaf.v1",
@@ -4540,8 +5839,28 @@
         "grain_chest",
         "root_bin"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wheat_sheaf/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wheat_sheaf/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wheat_sheaf/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.prop_barley.v1",
@@ -4566,8 +5885,28 @@
         "grain_chest",
         "root_bin"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_barley/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_barley/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_barley/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.prop_oats.v1",
@@ -4592,8 +5931,28 @@
         "grain_chest",
         "root_bin"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_oats/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_oats/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_oats/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.prop_flax.v1",
@@ -4618,8 +5977,28 @@
         "grain_chest",
         "root_bin"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_flax/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_flax/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_flax/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.prop_cabbage.v1",
@@ -4643,8 +6022,28 @@
         "grain_chest",
         "root_bin"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_cabbage/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_cabbage/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_cabbage/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_onion.v1",
@@ -4668,8 +6067,28 @@
         "grain_chest",
         "root_bin"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_onion/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_onion/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_onion/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_carrot.v1",
@@ -4693,8 +6112,28 @@
         "grain_chest",
         "root_bin"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_carrot/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_carrot/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_carrot/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_peas.v1",
@@ -4718,8 +6157,28 @@
         "grain_chest",
         "root_bin"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_peas/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_peas/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_peas/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_apple.v1",
@@ -4766,7 +6225,8 @@
           "sprite": "assets/sprites/objects/prop_apple/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_pear.v1",
@@ -4813,7 +6273,8 @@
           "sprite": "assets/sprites/objects/prop_pear/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_egg.v1",
@@ -4860,7 +6321,8 @@
           "sprite": "assets/sprites/objects/prop_egg/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_milk.v1",
@@ -4906,7 +6368,8 @@
           "sprite": "assets/sprites/objects/prop_milk/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_butter.v1",
@@ -4953,7 +6416,8 @@
           "sprite": "assets/sprites/objects/prop_butter/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_hay.v1",
@@ -4978,8 +6442,28 @@
         "grain_chest",
         "root_bin"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_hay/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_hay/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_hay/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.prop_seed_bag.v1",
@@ -5004,8 +6488,28 @@
         "grain_chest",
         "root_bin"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_seed_bag/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_seed_bag/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_seed_bag/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.prop_grain_bowl.v1",
@@ -5029,8 +6533,28 @@
         "grain_chest",
         "root_bin"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_grain_bowl/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_grain_bowl/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_grain_bowl/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.prop_malt.v1",
@@ -5054,8 +6578,28 @@
         "grain_chest",
         "root_bin"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_malt/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_malt/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_malt/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.prop_hops.v1",
@@ -5080,8 +6624,28 @@
         "grain_chest",
         "root_bin"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_hops/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_hops/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_hops/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.prop_wood_wedge.v1",
@@ -5125,7 +6689,8 @@
           "sprite": "assets/sprites/objects/prop_wood_wedge/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_peg.v1",
@@ -5169,7 +6734,8 @@
           "sprite": "assets/sprites/objects/prop_peg/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_harness.v1",
@@ -5194,8 +6760,28 @@
         "grain_chest",
         "root_bin"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_harness/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_harness/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_harness/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.prop_brush.v1",
@@ -5219,8 +6805,28 @@
         "grain_chest",
         "root_bin"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_brush/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_brush/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_brush/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_feed_scoop.v1",
@@ -5245,8 +6851,28 @@
         "grain_chest",
         "root_bin"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_feed_scoop/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_feed_scoop/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_feed_scoop/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.prop_farm_bucket.v1",
@@ -5270,8 +6896,28 @@
         "grain_chest",
         "root_bin"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_farm_bucket/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_farm_bucket/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_farm_bucket/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.prop_leather_strip.v1",
@@ -5295,8 +6941,28 @@
         "grain_chest",
         "root_bin"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_leather_strip/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_leather_strip/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_leather_strip/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_dried_hide.v1",
@@ -5323,8 +6989,28 @@
         "grain_chest",
         "root_bin"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_dried_hide/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_dried_hide/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_dried_hide/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.wall_rake.v1",
@@ -5340,8 +7026,28 @@
         "h": 1
       },
       "blocking": false,
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_rake/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_rake/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_rake/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.wall_pitchfork.v1",
@@ -5357,8 +7063,28 @@
         "h": 1
       },
       "blocking": false,
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_pitchfork/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_pitchfork/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_pitchfork/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.wall_sickle.v1",
@@ -5374,8 +7100,28 @@
         "h": 1
       },
       "blocking": false,
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_sickle/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_sickle/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_sickle/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.wall_harness.v1",
@@ -5391,8 +7137,28 @@
         "h": 1
       },
       "blocking": false,
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_harness/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_harness/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_harness/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.wall_dried_onions.v1",
@@ -5428,7 +7194,8 @@
           "sprite": "assets/sprites/objects/wall_dried_onions/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.wall_farm_rope.v1",
@@ -5464,7 +7231,8 @@
           "sprite": "assets/sprites/objects/wall_farm_rope/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.wall_horse_shoe.v1",
@@ -5480,8 +7248,28 @@
         "h": 1
       },
       "blocking": false,
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_horse_shoe/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_horse_shoe/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_horse_shoe/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.wall_grain_sheaf.v1",
@@ -5497,8 +7285,28 @@
         "h": 1
       },
       "blocking": false,
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_grain_sheaf/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_grain_sheaf/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_grain_sheaf/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "rural"
     },
     {
       "id": "otl.farm_mat.v1",
@@ -5534,7 +7342,8 @@
           "sprite": "assets/sprites/objects/farm_mat/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.hay_mat.v1",
@@ -5570,7 +7379,8 @@
           "sprite": "assets/sprites/objects/hay_mat/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.wall_crypt_lamp.v1",
@@ -5586,8 +7396,28 @@
         "h": 1
       },
       "blocking": false,
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_crypt_lamp/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_crypt_lamp/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_crypt_lamp/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "underground"
     },
     {
       "id": "otl.wall_memorial.v1",
@@ -5603,8 +7433,28 @@
         "h": 1
       },
       "blocking": false,
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_memorial/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_memorial/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_memorial/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "underground"
     },
     {
       "id": "otl.wall_chain.v1",
@@ -5620,8 +7470,28 @@
         "h": 1
       },
       "blocking": false,
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_chain/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_chain/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_chain/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "underground"
     },
     {
       "id": "otl.wall_mining_pick.v1",
@@ -5637,8 +7507,28 @@
         "h": 1
       },
       "blocking": false,
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_mining_pick/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_mining_pick/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_mining_pick/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.wall_vault_seal.v1",
@@ -5674,7 +7564,8 @@
           "sprite": "assets/sprites/objects/wall_vault_seal/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "trade"
     },
     {
       "id": "otl.wall_ancient_symbol.v1",
@@ -5690,8 +7581,28 @@
         "h": 1
       },
       "blocking": false,
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_ancient_symbol/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_ancient_symbol/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_ancient_symbol/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "sacred"
     },
     {
       "id": "otl.wall_damp_mark.v1",
@@ -5707,8 +7618,28 @@
         "h": 1
       },
       "blocking": false,
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_damp_mark/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_damp_mark/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_damp_mark/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "underground"
     },
     {
       "id": "otl.wall_cellar_rope.v1",
@@ -5744,7 +7675,8 @@
           "sprite": "assets/sprites/objects/wall_cellar_rope/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "underground"
     },
     {
       "id": "otl.crypt_mat.v1",
@@ -5780,7 +7712,8 @@
           "sprite": "assets/sprites/objects/crypt_mat/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.cellar_mat.v1",
@@ -5816,7 +7749,8 @@
           "sprite": "assets/sprites/objects/cellar_mat/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "interior"
     },
     {
       "id": "otl.prop_bone.v1",
@@ -5842,8 +7776,28 @@
         "sealing_desk",
         "archive_shelf"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_bone/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_bone/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_bone/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "underground"
     },
     {
       "id": "otl.prop_burial_urn.v1",
@@ -5872,8 +7826,28 @@
         "sealing_desk",
         "archive_shelf"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_burial_urn/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_burial_urn/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_burial_urn/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "underground"
     },
     {
       "id": "otl.prop_relic_fragment.v1",
@@ -5900,8 +7874,28 @@
         "sealing_desk",
         "archive_shelf"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_relic_fragment/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_relic_fragment/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_relic_fragment/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "sacred"
     },
     {
       "id": "otl.prop_old_coin.v1",
@@ -5927,8 +7921,28 @@
         "sealing_desk",
         "archive_shelf"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_old_coin/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_old_coin/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_old_coin/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "trade"
     },
     {
       "id": "otl.prop_ore.v1",
@@ -5954,8 +7968,28 @@
         "sealing_desk",
         "archive_shelf"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ore/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ore/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ore/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "craft"
     },
     {
       "id": "otl.prop_gemstone.v1",
@@ -5983,8 +8017,28 @@
         "sealing_desk",
         "archive_shelf"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_gemstone/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_gemstone/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_gemstone/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "trade"
     },
     {
       "id": "otl.prop_old_scroll.v1",
@@ -6010,8 +8064,28 @@
         "stone_worktable",
         "sealing_desk"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_old_scroll/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_old_scroll/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_old_scroll/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "writing"
     },
     {
       "id": "otl.prop_wine_flask.v1",
@@ -6061,7 +8135,8 @@
           "sprite": "assets/sprites/objects/prop_wine_flask/v1/ornate.svg"
         }
       ],
-      "fallback": "existing-interior-renderer"
+      "fallback": "existing-interior-renderer",
+      "theme": "food"
     },
     {
       "id": "otl.prop_cellar_key.v1",
@@ -6088,8 +8163,28 @@
         "sealing_desk",
         "archive_shelf"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_cellar_key/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_cellar_key/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_cellar_key/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "underground"
     },
     {
       "id": "otl.prop_mine_lamp.v1",
@@ -6120,8 +8215,70 @@
         "sealing_desk",
         "archive_shelf"
       ],
-      "variants": [],
-      "fallback": "existing-interior-renderer"
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_mine_lamp/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_mine_lamp/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_mine_lamp/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer",
+      "theme": "underground"
+    }
+  ],
+  "themes": [
+    {
+      "id": "military",
+      "name": "Wojsko i straż"
+    },
+    {
+      "id": "sacred",
+      "name": "Religia, magia i ceremonie"
+    },
+    {
+      "id": "rural",
+      "name": "Rolnictwo i gospodarstwo"
+    },
+    {
+      "id": "craft",
+      "name": "Rzemiosło i surowce"
+    },
+    {
+      "id": "food",
+      "name": "Żywność i kuchnia"
+    },
+    {
+      "id": "trade",
+      "name": "Handel i kosztowności"
+    },
+    {
+      "id": "writing",
+      "name": "Dokumenty i nauka"
+    },
+    {
+      "id": "medicine",
+      "name": "Medycyna i higiena"
+    },
+    {
+      "id": "underground",
+      "name": "Krypty i podziemia"
+    },
+    {
+      "id": "interior",
+      "name": "Wystrój i wyposażenie domowe"
     }
   ]
 }

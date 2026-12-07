@@ -1,7 +1,7 @@
 import {rasterize,portalEndpointCells} from "../../engine/mfs/core.js?v=0.3.29";
 import {drawInteriorTile,drawInteriorFurniture,drawDecoration,drawSurfaceProp} from "../../engine/mfs/interior-renderer.js?v=0.3.39";
 import {setupArchitecture} from "./architecture.js?v=1.0.0";
-import {setupObjects} from "./objects.js?v=1.1.0";
+import {setupObjects} from "./objects.js?v=1.2.0";
 const read=async (base,p)=>{const r=await fetch(new URL(p,base));if(!r.ok)throw Error(p);return r.json();};
 export async function setupRoomPreview(base,ftl){
  const $=id=>document.getElementById(id),[data,portals]=await Promise.all([read(base,"assets/catalogs/furniture/room-previews-v1.json"),read(base,"maps/city_001_r2/portals.json")]);

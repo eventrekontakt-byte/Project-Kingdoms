@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-07 | Alpha 0.3.46 | ASSET-004
+2026-12-07 | Alpha 0.3.46 | ASSET-005
 ## Kierunek
 D016/D017: samodzielne partie, organiczna mapa. Użytkownik zlecił integrację nowego Miasta 1 z grą. R1 i MTL r15 zachowane; nie wracać do masowego audytu/koncepcji.
 ## Stan
@@ -12,5 +12,5 @@ Weryfikacja wdrożenia Pages po aktualizacji main, fizyczny Android/offline, odb
 ## CITY-VIS-001
 Grafika proceduralna miasta i roboczy zoom. Actions runtime i Pages dla 82de985: success; Android/offline nadal otwarte.
 
-## ASSET-001–004
-FTL 191 definicji, 46 typów/138 SVG r2, 48 starszych zachowane; ATL 21 materiałów/60 SVG; CTL szkielet. ASSET-004: OTL 1.1, 196 definicji MTL r15, 95 z grafikami (285 SVG); wszystkie 110 dekoracji czterech kondygnacji mają odpowiedniki. Niezależny styl, wybór instancji, galeria i fallback; nie zmieniono host/slot/size, map, runtime, zapisów. ASSET-003 CI i Pages 6b66441 success. Nowe testy rozszerzone, wynik do sprawdzenia. Review/Android/offline otwarte.
+## ASSET-001–005
+FTL 191 definicji, 46 typów/138 SVG r2, 48 starszych zachowane; ATL 21 materiałów/60 SVG; CTL szkielet. ASSET-005: OTL 1.2 pełne pokrycie 196/196 dekoracji MTL r15, 588 SVG (303 nowe, 101 typów), 10 grup tematycznych i filtr galerii; bez zmian map, runtime, zapisów lub mechaniki przedmiotów. ASSET-004 Actions i Pages e237f45 success. Rozszerzone testy do weryfikacji. FTL 138 + ATL 60 + OTL 588 = 786 aktualnych SVG. Review/Android/offline otwarte; następne CTL sylwetki siedmiu ras, zgodnie z GMS/MDS.

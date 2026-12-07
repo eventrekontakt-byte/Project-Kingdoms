@@ -23,3 +23,6 @@ Architectural Texture Library: wersjonowane grafiki kafli podłóg, ścian, drzw
 
 ## 10. ASSET-004 — OTL 1.1
 Indeks 196 definicji dekoracji MTL r15, 95 z trzema wariantami, 285 SVG. Podłoga i ściana: obrót wokół środka obrysu MFS. Surface: rozmiar i slot z instancji, obrót w lokalnym układzie, host/allowedHosts niezmienione; sprite w 32×32 to grafika znormalizowana do istniejącego size. Warstwy floor → FTL → surface → wall jak dotychczas. OTL nie zastępuje ekwipunku GMS; nowe typy przedmiotów poza dekoracjami wymagają osobnego etapu. Podgląd, nie runtime.
+
+## 11. ASSET-005 — OTL 1.2
+Pełne pokrycie 196 istniejących dekoracji MTL: 588 SVG, po trzy warianty. Nowe 303 pliki obejmują pozostałe 101 definicji (wojsko, sakralne, rolnictwo, rzemiosło, podziemia i pozostałe). Dziesięć grup tematycznych w galerii; grupa jest metadanymi wyszukiwania, nie mechaniką. Warianty części przedmiotów to różnice materiału/koloru, nie odrębne konstrukcje. Bez zmian host/slot/size i danych MFS. Nie obejmuje nowego systemu ekwipunku, przedmiotów do podnoszenia ani zewnętrznej infrastruktury. Status review.
