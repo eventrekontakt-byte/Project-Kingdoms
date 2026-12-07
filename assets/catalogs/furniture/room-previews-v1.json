@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0",
+  "status": "review",
+  "rooms": [
+    {
+      "id": "home",
+      "name": "Dom rodzinny",
+      "sceneId": "city_001.b008.f0",
+      "path": "maps/city_001_r2/interiors/b008/f0.json",
+      "style": "plain"
+    },
+    {
+      "id": "inn",
+      "name": "Karczma",
+      "sceneId": "city_001.b019.f0",
+      "path": "maps/city_001_r2/interiors/b019/f0.json",
+      "style": "artisan"
+    },
+    {
+      "id": "shop",
+      "name": "Sklep korzenny",
+      "sceneId": "city_001.b031.f0",
+      "path": "maps/city_001_r2/interiors/b031/f0.json",
+      "style": "artisan"
+    },
+    {
+      "id": "workshop",
+      "name": "Warsztat stolarski",
+      "sceneId": "city_001.b037.f0",
+      "path": "maps/city_001_r2/interiors/b037/f0.json",
+      "style": "artisan"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "catalog": "FTL",
-  "catalogVersion": "1.0.0",
+  "catalogVersion": "1.1.0",
   "status": "review",
   "source": "templates/mtl/catalog-v15.json",
   "sourceVersion": "0.15.0",
@@ -44,19 +44,22 @@
           "id": "plain",
           "style": "plain",
           "status": "review",
-          "sprite": "assets/sprites/furniture/bed_single/v2/plain.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/bed_single/v2/r2/plain.svg"
         },
         {
           "id": "artisan",
           "style": "artisan",
           "status": "review",
-          "sprite": "assets/sprites/furniture/bed_single/v2/artisan.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/bed_single/v2/r2/artisan.svg"
         },
         {
           "id": "ornate",
           "style": "ornate",
           "status": "review",
-          "sprite": "assets/sprites/furniture/bed_single/v2/ornate.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/bed_single/v2/r2/ornate.svg"
         }
       ],
       "fallback": "existing-interior-renderer"
@@ -84,19 +87,22 @@
           "id": "plain",
           "style": "plain",
           "status": "review",
-          "sprite": "assets/sprites/furniture/bed_double/v2/plain.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/bed_double/v2/r2/plain.svg"
         },
         {
           "id": "artisan",
           "style": "artisan",
           "status": "review",
-          "sprite": "assets/sprites/furniture/bed_double/v2/artisan.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/bed_double/v2/r2/artisan.svg"
         },
         {
           "id": "ornate",
           "style": "ornate",
           "status": "review",
-          "sprite": "assets/sprites/furniture/bed_double/v2/ornate.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/bed_double/v2/r2/ornate.svg"
         }
       ],
       "fallback": "existing-interior-renderer"
@@ -124,19 +130,22 @@
           "id": "plain",
           "style": "plain",
           "status": "review",
-          "sprite": "assets/sprites/furniture/chair/v2/plain.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/chair/v2/r2/plain.svg"
         },
         {
           "id": "artisan",
           "style": "artisan",
           "status": "review",
-          "sprite": "assets/sprites/furniture/chair/v2/artisan.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/chair/v2/r2/artisan.svg"
         },
         {
           "id": "ornate",
           "style": "ornate",
           "status": "review",
-          "sprite": "assets/sprites/furniture/chair/v2/ornate.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/chair/v2/r2/ornate.svg"
         }
       ],
       "fallback": "existing-interior-renderer"
@@ -159,7 +168,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/armchair/v2/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/armchair/v2/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/armchair/v2/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -185,19 +216,22 @@
           "id": "plain",
           "style": "plain",
           "status": "review",
-          "sprite": "assets/sprites/furniture/bench/v2/plain.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/bench/v2/r2/plain.svg"
         },
         {
           "id": "artisan",
           "style": "artisan",
           "status": "review",
-          "sprite": "assets/sprites/furniture/bench/v2/artisan.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/bench/v2/r2/artisan.svg"
         },
         {
           "id": "ornate",
           "style": "ornate",
           "status": "review",
-          "sprite": "assets/sprites/furniture/bench/v2/ornate.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/bench/v2/r2/ornate.svg"
         }
       ],
       "fallback": "existing-interior-renderer"
@@ -225,19 +259,22 @@
           "id": "plain",
           "style": "plain",
           "status": "review",
-          "sprite": "assets/sprites/furniture/table_small/v2/plain.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/table_small/v2/r2/plain.svg"
         },
         {
           "id": "artisan",
           "style": "artisan",
           "status": "review",
-          "sprite": "assets/sprites/furniture/table_small/v2/artisan.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/table_small/v2/r2/artisan.svg"
         },
         {
           "id": "ornate",
           "style": "ornate",
           "status": "review",
-          "sprite": "assets/sprites/furniture/table_small/v2/ornate.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/table_small/v2/r2/ornate.svg"
         }
       ],
       "fallback": "existing-interior-renderer"
@@ -265,19 +302,22 @@
           "id": "plain",
           "style": "plain",
           "status": "review",
-          "sprite": "assets/sprites/furniture/table_large/v2/plain.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/table_large/v2/r2/plain.svg"
         },
         {
           "id": "artisan",
           "style": "artisan",
           "status": "review",
-          "sprite": "assets/sprites/furniture/table_large/v2/artisan.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/table_large/v2/r2/artisan.svg"
         },
         {
           "id": "ornate",
           "style": "ornate",
           "status": "review",
-          "sprite": "assets/sprites/furniture/table_large/v2/ornate.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/table_large/v2/r2/ornate.svg"
         }
       ],
       "fallback": "existing-interior-renderer"
@@ -300,7 +340,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/desk/v2/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/desk/v2/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/desk/v2/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -326,19 +388,22 @@
           "id": "plain",
           "style": "plain",
           "status": "review",
-          "sprite": "assets/sprites/furniture/wardrobe/v2/plain.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/wardrobe/v2/r2/plain.svg"
         },
         {
           "id": "artisan",
           "style": "artisan",
           "status": "review",
-          "sprite": "assets/sprites/furniture/wardrobe/v2/artisan.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/wardrobe/v2/r2/artisan.svg"
         },
         {
           "id": "ornate",
           "style": "ornate",
           "status": "review",
-          "sprite": "assets/sprites/furniture/wardrobe/v2/ornate.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/wardrobe/v2/r2/ornate.svg"
         }
       ],
       "fallback": "existing-interior-renderer"
@@ -366,19 +431,22 @@
           "id": "plain",
           "style": "plain",
           "status": "review",
-          "sprite": "assets/sprites/furniture/chest/v2/plain.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/chest/v2/r2/plain.svg"
         },
         {
           "id": "artisan",
           "style": "artisan",
           "status": "review",
-          "sprite": "assets/sprites/furniture/chest/v2/artisan.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/chest/v2/r2/artisan.svg"
         },
         {
           "id": "ornate",
           "style": "ornate",
           "status": "review",
-          "sprite": "assets/sprites/furniture/chest/v2/ornate.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/chest/v2/r2/ornate.svg"
         }
       ],
       "fallback": "existing-interior-renderer"
@@ -406,19 +474,22 @@
           "id": "plain",
           "style": "plain",
           "status": "review",
-          "sprite": "assets/sprites/furniture/shelf/v2/plain.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/shelf/v2/r2/plain.svg"
         },
         {
           "id": "artisan",
           "style": "artisan",
           "status": "review",
-          "sprite": "assets/sprites/furniture/shelf/v2/artisan.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/shelf/v2/r2/artisan.svg"
         },
         {
           "id": "ornate",
           "style": "ornate",
           "status": "review",
-          "sprite": "assets/sprites/furniture/shelf/v2/ornate.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/shelf/v2/r2/ornate.svg"
         }
       ],
       "fallback": "existing-interior-renderer"
@@ -446,19 +517,22 @@
           "id": "plain",
           "style": "plain",
           "status": "review",
-          "sprite": "assets/sprites/furniture/counter/v2/plain.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/counter/v2/r2/plain.svg"
         },
         {
           "id": "artisan",
           "style": "artisan",
           "status": "review",
-          "sprite": "assets/sprites/furniture/counter/v2/artisan.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/counter/v2/r2/artisan.svg"
         },
         {
           "id": "ornate",
           "style": "ornate",
           "status": "review",
-          "sprite": "assets/sprites/furniture/counter/v2/ornate.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/counter/v2/r2/ornate.svg"
         }
       ],
       "fallback": "existing-interior-renderer"
@@ -486,19 +560,22 @@
           "id": "plain",
           "style": "plain",
           "status": "review",
-          "sprite": "assets/sprites/furniture/bar/v2/plain.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/bar/v2/r2/plain.svg"
         },
         {
           "id": "artisan",
           "style": "artisan",
           "status": "review",
-          "sprite": "assets/sprites/furniture/bar/v2/artisan.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/bar/v2/r2/artisan.svg"
         },
         {
           "id": "ornate",
           "style": "ornate",
           "status": "review",
-          "sprite": "assets/sprites/furniture/bar/v2/ornate.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/bar/v2/r2/ornate.svg"
         }
       ],
       "fallback": "existing-interior-renderer"
@@ -521,7 +598,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/fireplace/v2/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/fireplace/v2/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/fireplace/v2/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -547,19 +646,22 @@
           "id": "plain",
           "style": "plain",
           "status": "review",
-          "sprite": "assets/sprites/furniture/stove/v2/plain.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/stove/v2/r2/plain.svg"
         },
         {
           "id": "artisan",
           "style": "artisan",
           "status": "review",
-          "sprite": "assets/sprites/furniture/stove/v2/artisan.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/stove/v2/r2/artisan.svg"
         },
         {
           "id": "ornate",
           "style": "ornate",
           "status": "review",
-          "sprite": "assets/sprites/furniture/stove/v2/ornate.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/stove/v2/r2/ornate.svg"
         }
       ],
       "fallback": "existing-interior-renderer"
@@ -587,19 +689,22 @@
           "id": "plain",
           "style": "plain",
           "status": "review",
-          "sprite": "assets/sprites/furniture/anvil/v2/plain.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/anvil/v2/r2/plain.svg"
         },
         {
           "id": "artisan",
           "style": "artisan",
           "status": "review",
-          "sprite": "assets/sprites/furniture/anvil/v2/artisan.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/anvil/v2/r2/artisan.svg"
         },
         {
           "id": "ornate",
           "style": "ornate",
           "status": "review",
-          "sprite": "assets/sprites/furniture/anvil/v2/ornate.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/anvil/v2/r2/ornate.svg"
         }
       ],
       "fallback": "existing-interior-renderer"
@@ -627,19 +732,22 @@
           "id": "plain",
           "style": "plain",
           "status": "review",
-          "sprite": "assets/sprites/furniture/workbench/v2/plain.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/workbench/v2/r2/plain.svg"
         },
         {
           "id": "artisan",
           "style": "artisan",
           "status": "review",
-          "sprite": "assets/sprites/furniture/workbench/v2/artisan.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/workbench/v2/r2/artisan.svg"
         },
         {
           "id": "ornate",
           "style": "ornate",
           "status": "review",
-          "sprite": "assets/sprites/furniture/workbench/v2/ornate.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/workbench/v2/r2/ornate.svg"
         }
       ],
       "fallback": "existing-interior-renderer"
@@ -662,7 +770,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/forge/v2/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/forge/v2/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/forge/v2/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -725,7 +855,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/weapon_rack/v2/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/weapon_rack/v2/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/weapon_rack/v2/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -809,7 +961,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/washstand/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/washstand/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/washstand/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -830,7 +1004,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/dresser/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/dresser/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/dresser/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -851,7 +1047,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/bookcase/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/bookcase/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/bookcase/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -872,7 +1090,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/coat_rack/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/coat_rack/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/coat_rack/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -914,7 +1154,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/food_rack/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/food_rack/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/food_rack/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -940,19 +1202,22 @@
           "id": "plain",
           "style": "plain",
           "status": "review",
-          "sprite": "assets/sprites/furniture/barrel/v1/plain.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/barrel/v1/r2/plain.svg"
         },
         {
           "id": "artisan",
           "style": "artisan",
           "status": "review",
-          "sprite": "assets/sprites/furniture/barrel/v1/artisan.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/barrel/v1/r2/artisan.svg"
         },
         {
           "id": "ornate",
           "style": "ornate",
           "status": "review",
-          "sprite": "assets/sprites/furniture/barrel/v1/ornate.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/barrel/v1/r2/ornate.svg"
         }
       ],
       "fallback": "existing-interior-renderer"
@@ -980,19 +1245,22 @@
           "id": "plain",
           "style": "plain",
           "status": "review",
-          "sprite": "assets/sprites/furniture/crate/v1/plain.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/crate/v1/r2/plain.svg"
         },
         {
           "id": "artisan",
           "style": "artisan",
           "status": "review",
-          "sprite": "assets/sprites/furniture/crate/v1/artisan.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/crate/v1/r2/artisan.svg"
         },
         {
           "id": "ornate",
           "style": "ornate",
           "status": "review",
-          "sprite": "assets/sprites/furniture/crate/v1/ornate.svg"
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/crate/v1/r2/ornate.svg"
         }
       ],
       "fallback": "existing-interior-renderer"
@@ -1015,7 +1283,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/sack/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/sack/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/sack/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -1225,7 +1515,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/tool_rack/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/tool_rack/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/tool_rack/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -1246,7 +1558,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/carpentry_bench/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/carpentry_bench/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/carpentry_bench/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -1414,7 +1748,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/display_case/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/display_case/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/display_case/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -1435,7 +1791,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/cooking_prep/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/cooking_prep/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/cooking_prep/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -1477,7 +1855,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/stool/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/stool/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/stool/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -1498,7 +1898,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/rocking_chair/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/rocking_chair/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/rocking_chair/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -1519,7 +1941,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/writing_desk/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/writing_desk/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/writing_desk/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -1540,7 +1984,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/cupboard/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/cupboard/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/cupboard/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -1603,7 +2069,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/plant_stand/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/plant_stand/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/plant_stand/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -1645,7 +2133,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/tool_chest/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/tool_chest/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/tool_chest/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -1666,7 +2176,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/wood_pile/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/wood_pile/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/wood_pile/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -1771,7 +2303,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/water_jug_stand/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/water_jug_stand/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/water_jug_stand/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -1855,7 +2409,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/spice_rack/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/spice_rack/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/spice_rack/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -2317,7 +2893,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/lathe/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/lathe/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/lathe/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -3388,7 +3986,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/farm_tool_rack/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/farm_tool_rack/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/farm_tool_rack/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -3619,7 +4239,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/plank_stack/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/plank_stack/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/plank_stack/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -3787,7 +4429,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/farm_cupboard/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/farm_cupboard/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/farm_cupboard/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -3892,7 +4556,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/vault_safe/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/vault_safe/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/vault_safe/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -3913,7 +4599,29 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/wine_cask/v1/r2/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/wine_cask/v1/r2/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "artRevision": 2,
+          "sprite": "assets/sprites/furniture/wine_cask/v1/r2/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {

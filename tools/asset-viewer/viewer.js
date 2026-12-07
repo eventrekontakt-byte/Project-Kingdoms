@@ -1,7 +1,9 @@
+import {setupRoomPreview} from "./room-preview.js?v=1.1.0";
 const $=id=>document.getElementById(id);
 try{
  const base=new URL("../../",location.href),read=async p=>{const r=await fetch(new URL(p,base));if(!r.ok)throw Error(p);return r.json();};
  const [ftl,sets]=await Promise.all([read("assets/catalogs/furniture/FTL_1.0.json"),read("assets/catalogs/furniture/interior-collections-v1.json")]);
+ setupRoomPreview(base,ftl).catch(e=>{$("roomStatus").textContent="Błąd: "+e.message;});
  for(const s of sets.collections){const o=document.createElement("option");o.value=s.id;o.textContent=s.name;$("collection").append(o);}
  const element=(tag,value)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;return e;};
  function render(){

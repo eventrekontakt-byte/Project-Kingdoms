@@ -13,7 +13,15 @@
         "ftl.table_small.v2",
         "ftl.wardrobe.v2",
         "ftl.chest.v2",
-        "ftl.stove.v2"
+        "ftl.stove.v2",
+        "ftl.table_large.v2",
+        "ftl.washstand.v1",
+        "ftl.dresser.v1",
+        "ftl.coat_rack.v1",
+        "ftl.bookcase.v1",
+        "ftl.rocking_chair.v1",
+        "ftl.plant_stand.v1",
+        "ftl.farm_cupboard.v1"
       ]
     },
     {
@@ -25,7 +33,15 @@
         "ftl.table_large.v2",
         "ftl.bar.v2",
         "ftl.barrel.v1",
-        "ftl.stove.v2"
+        "ftl.stove.v2",
+        "ftl.cooking_prep.v1",
+        "ftl.food_rack.v1",
+        "ftl.chair.v2",
+        "ftl.cupboard.v1",
+        "ftl.water_jug_stand.v1",
+        "ftl.wine_cask.v1",
+        "ftl.table_small.v2",
+        "ftl.shelf.v2"
       ]
     },
     {
@@ -36,7 +52,13 @@
         "ftl.shelf.v2",
         "ftl.crate.v1",
         "ftl.chest.v2",
-        "ftl.table_small.v2"
+        "ftl.table_small.v2",
+        "ftl.barrel.v1",
+        "ftl.sack.v1",
+        "ftl.food_rack.v1",
+        "ftl.spice_rack.v1",
+        "ftl.display_case.v1",
+        "ftl.vault_safe.v1"
       ]
     },
     {
@@ -47,7 +69,16 @@
         "ftl.anvil.v2",
         "ftl.shelf.v2",
         "ftl.crate.v1",
-        "ftl.stool.v1"
+        "ftl.stool.v1",
+        "ftl.carpentry_bench.v1",
+        "ftl.tool_rack.v1",
+        "ftl.desk.v2",
+        "ftl.chair.v2",
+        "ftl.wood_pile.v1",
+        "ftl.tool_chest.v1",
+        "ftl.farm_tool_rack.v1",
+        "ftl.lathe.v1",
+        "ftl.plank_stack.v1"
       ]
     }
   ]
