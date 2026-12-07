@@ -20,3 +20,6 @@ FTL indeks wszystkich 191 definicji r15 (wersje zachowane); 48 próbnych SVG dla
 
 ## 9. ASSET-003 — ATL 1.0
 Architectural Texture Library: wersjonowane grafiki kafli podłóg, ścian, drzwi i schodów. Materiały podłogi wybierane tylko w ramach istniejącego logicznego floorTile. Ściany zachowują maski MFS; nie tworzymy okien/otworów bez logicznego odpowiednika. Drzwi: open/closed/locked, orientacja progu z kierunku podejścia. Schody: up/down. Trzy tekstury materiału podłogi/ściany dobierane deterministycznie wg współrzędnych. W Asset Viewer niezależne przełączniki i presety pomieszczeń, legacy wyłącza warstwę ATL i FTL. Nie jest to integracja runtime ani nowy standard MFS. 21 materiałów, 60 SVG, status review.
+
+## 10. ASSET-004 — OTL 1.1
+Indeks 196 definicji dekoracji MTL r15, 95 z trzema wariantami, 285 SVG. Podłoga i ściana: obrót wokół środka obrysu MFS. Surface: rozmiar i slot z instancji, obrót w lokalnym układzie, host/allowedHosts niezmienione; sprite w 32×32 to grafika znormalizowana do istniejącego size. Warstwy floor → FTL → surface → wall jak dotychczas. OTL nie zastępuje ekwipunku GMS; nowe typy przedmiotów poza dekoracjami wymagają osobnego etapu. Podgląd, nie runtime.

@@ -1,8 +1,15 @@
 {
   "schemaVersion": "1.0",
   "catalog": "OTL",
-  "catalogVersion": "1.0.0",
-  "status": "draft",
+  "catalogVersion": "1.1.0",
+  "status": "review",
+  "source": "templates/mtl/catalog-v15.json",
+  "sourceVersion": "0.15.0",
+  "styles": [
+    "plain",
+    "artisan",
+    "ornate"
+  ],
   "categories": [
     "decorations_floor",
     "decorations_wall",
@@ -27,5 +34,6094 @@
     ],
     "surfaceProps": "existing host, slot and size constraints from MFS"
   },
-  "entries": []
+  "entries": [
+    {
+      "id": "otl.rug_small.v1",
+      "sourceRef": {
+        "id": "rug_small",
+        "version": 1
+      },
+      "name": "Dywanik",
+      "mount": "floor",
+      "category": "decorations_floor",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/rug_small/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/rug_small/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/rug_small/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.rug_long.v1",
+      "sourceRef": {
+        "id": "rug_long",
+        "version": 1
+      },
+      "name": "Chodnik",
+      "mount": "floor",
+      "category": "decorations_floor",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/rug_long/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/rug_long/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/rug_long/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.rug_large.v1",
+      "sourceRef": {
+        "id": "rug_large",
+        "version": 1
+      },
+      "name": "Dywan ozdobny",
+      "mount": "floor",
+      "category": "decorations_floor",
+      "footprint": {
+        "w": 3,
+        "h": 4
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/rug_large/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/rug_large/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/rug_large/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.floor_mat.v1",
+      "sourceRef": {
+        "id": "floor_mat",
+        "version": 1
+      },
+      "name": "Mata",
+      "mount": "floor",
+      "category": "decorations_floor",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/floor_mat/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/floor_mat/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/floor_mat/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_banner.v1",
+      "sourceRef": {
+        "id": "wall_banner",
+        "version": 1
+      },
+      "name": "Chorągiew",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_banner/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_banner/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_banner/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_tapestry.v1",
+      "sourceRef": {
+        "id": "wall_tapestry",
+        "version": 1
+      },
+      "name": "Gobelin",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_tapestry/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_tapestry/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_tapestry/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_picture.v1",
+      "sourceRef": {
+        "id": "wall_picture",
+        "version": 1
+      },
+      "name": "Obraz",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_picture/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_picture/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_picture/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_lantern.v1",
+      "sourceRef": {
+        "id": "wall_lantern",
+        "version": 1
+      },
+      "name": "Latarnia ścienna",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_lantern/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_lantern/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_lantern/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_shield.v1",
+      "sourceRef": {
+        "id": "wall_shield",
+        "version": 1
+      },
+      "name": "Tarcza ozdobna",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_shield/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_shield/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_shield/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_wreath.v1",
+      "sourceRef": {
+        "id": "wall_wreath",
+        "version": 1
+      },
+      "name": "Wianek",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_plate.v1",
+      "sourceRef": {
+        "id": "prop_plate",
+        "version": 1
+      },
+      "name": "Talerz",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "table_small",
+        "table_large",
+        "bar",
+        "cupboard"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_plate/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_plate/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_plate/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_cup.v1",
+      "sourceRef": {
+        "id": "prop_cup",
+        "version": 1
+      },
+      "name": "Kubek",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "table_small",
+        "water_jug_stand"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_cup/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_cup/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_cup/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_bread.v1",
+      "sourceRef": {
+        "id": "prop_bread",
+        "version": 1
+      },
+      "name": "Chleb",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "table_small",
+        "table_large",
+        "food_rack"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_bread/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_bread/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_bread/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_bowl.v1",
+      "sourceRef": {
+        "id": "prop_bowl",
+        "version": 1
+      },
+      "name": "Miska",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "table_small",
+        "side_table",
+        "cupboard"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_bowl/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_bowl/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_bowl/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_spoon.v1",
+      "sourceRef": {
+        "id": "prop_spoon",
+        "version": 1
+      },
+      "name": "Łyżka",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "table_small",
+        "table_large"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_spoon/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_spoon/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_spoon/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_candle.v1",
+      "sourceRef": {
+        "id": "prop_candle",
+        "version": 1
+      },
+      "name": "Świeca",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "table_small",
+        "table_large",
+        "side_table",
+        "reading_desk",
+        "dresser",
+        "altar"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_candle/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_candle/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_candle/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_mug.v1",
+      "sourceRef": {
+        "id": "prop_mug",
+        "version": 1
+      },
+      "name": "Kufel",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "table_large",
+        "bar"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_mug/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_mug/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_mug/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_cheese.v1",
+      "sourceRef": {
+        "id": "prop_cheese",
+        "version": 1
+      },
+      "name": "Ser",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "table_large",
+        "food_rack"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_cheese/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_cheese/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_cheese/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_fruit_bowl.v1",
+      "sourceRef": {
+        "id": "prop_fruit_bowl",
+        "version": 1
+      },
+      "name": "Misa owoców",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "table_large",
+        "food_rack"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_fruit_bowl/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_fruit_bowl/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_fruit_bowl/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_pitcher.v1",
+      "sourceRef": {
+        "id": "prop_pitcher",
+        "version": 1
+      },
+      "name": "Dzban",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "table_large",
+        "bar"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_pitcher/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_pitcher/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_pitcher/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_jug.v1",
+      "sourceRef": {
+        "id": "prop_jug",
+        "version": 1
+      },
+      "name": "Dzbanek",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "side_table",
+        "washstand",
+        "water_jug_stand"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_jug/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_jug/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_jug/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_book_closed.v1",
+      "sourceRef": {
+        "id": "prop_book_closed",
+        "version": 1
+      },
+      "name": "Zamknięta książka",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "side_table",
+        "school_desk",
+        "shelf",
+        "bookcase"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_book_closed/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_book_closed/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_book_closed/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_flower_vase.v1",
+      "sourceRef": {
+        "id": "prop_flower_vase",
+        "version": 1
+      },
+      "name": "Wazon z kwiatami",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "side_table",
+        "dresser",
+        "altar"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_flower_vase/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_flower_vase/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_flower_vase/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_ledger.v1",
+      "sourceRef": {
+        "id": "prop_ledger",
+        "version": 1
+      },
+      "name": "Księga rachunkowa",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "desk",
+        "council_table",
+        "counter",
+        "writing_desk"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_quill.v1",
+      "sourceRef": {
+        "id": "prop_quill",
+        "version": 1
+      },
+      "name": "Pióro",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "desk",
+        "reading_desk",
+        "school_desk",
+        "writing_desk"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_quill/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_quill/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_quill/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_inkpot.v1",
+      "sourceRef": {
+        "id": "prop_inkpot",
+        "version": 1
+      },
+      "name": "Kałamarz",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "desk",
+        "writing_desk"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_inkpot/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_inkpot/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_inkpot/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_parchment.v1",
+      "sourceRef": {
+        "id": "prop_parchment",
+        "version": 1
+      },
+      "name": "Pergamin",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "desk",
+        "reading_desk",
+        "council_table",
+        "lectern"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_parchment/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_parchment/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_parchment/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_seal.v1",
+      "sourceRef": {
+        "id": "prop_seal",
+        "version": 1
+      },
+      "name": "Pieczęć",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "desk",
+        "council_table"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_seal/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_seal/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_seal/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_book_open.v1",
+      "sourceRef": {
+        "id": "prop_book_open",
+        "version": 1
+      },
+      "name": "Otwarta książka",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "desk",
+        "reading_desk",
+        "alchemy",
+        "lectern",
+        "bookcase",
+        "writing_desk"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_book_open/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_book_open/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_book_open/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_slate.v1",
+      "sourceRef": {
+        "id": "prop_slate",
+        "version": 1
+      },
+      "name": "Tabliczka",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "school_desk"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_chalk.v1",
+      "sourceRef": {
+        "id": "prop_chalk",
+        "version": 1
+      },
+      "name": "Kreda",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "school_desk"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_map_scroll.v1",
+      "sourceRef": {
+        "id": "prop_map_scroll",
+        "version": 1
+      },
+      "name": "Mapa",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "council_table"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_goblet.v1",
+      "sourceRef": {
+        "id": "prop_goblet",
+        "version": 1
+      },
+      "name": "Kielich",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "council_table",
+        "bar",
+        "altar"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_goblet/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_goblet/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_goblet/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_coin_purse.v1",
+      "sourceRef": {
+        "id": "prop_coin_purse",
+        "version": 1
+      },
+      "name": "Sakiewka",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "counter",
+        "strongbox"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_coin_purse/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_coin_purse/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_coin_purse/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_scale.v1",
+      "sourceRef": {
+        "id": "prop_scale",
+        "version": 1
+      },
+      "name": "Waga szalkowa",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "counter"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_scale/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_scale/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_scale/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_cloth_roll.v1",
+      "sourceRef": {
+        "id": "prop_cloth_roll",
+        "version": 1
+      },
+      "name": "Bela materiału",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "counter",
+        "display_case"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_cloth_roll/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_cloth_roll/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_cloth_roll/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_bottle.v1",
+      "sourceRef": {
+        "id": "prop_bottle",
+        "version": 1
+      },
+      "name": "Butelka",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "counter",
+        "bar",
+        "display_case",
+        "shelf"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_bottle/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_bottle/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_bottle/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_hammer.v1",
+      "sourceRef": {
+        "id": "prop_hammer",
+        "version": 1
+      },
+      "name": "Młotek",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "workbench",
+        "carpentry_bench",
+        "tool_chest"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_hammer/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_hammer/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_hammer/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_tongs.v1",
+      "sourceRef": {
+        "id": "prop_tongs",
+        "version": 1
+      },
+      "name": "Szczypce",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "workbench",
+        "tool_chest"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_tongs/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_tongs/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_tongs/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_iron_ingot.v1",
+      "sourceRef": {
+        "id": "prop_iron_ingot",
+        "version": 1
+      },
+      "name": "Sztabka żelaza",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "workbench"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_tool_knife.v1",
+      "sourceRef": {
+        "id": "prop_tool_knife",
+        "version": 1
+      },
+      "name": "Nóż roboczy",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "workbench",
+        "carpentry_bench",
+        "cooking_prep"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_tool_knife/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_tool_knife/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_tool_knife/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_leather_roll.v1",
+      "sourceRef": {
+        "id": "prop_leather_roll",
+        "version": 1
+      },
+      "name": "Zwinięta skóra",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "workbench"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_saw.v1",
+      "sourceRef": {
+        "id": "prop_saw",
+        "version": 1
+      },
+      "name": "Piła",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "carpentry_bench"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_saw/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_saw/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_saw/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_wood_shavings.v1",
+      "sourceRef": {
+        "id": "prop_wood_shavings",
+        "version": 1
+      },
+      "name": "Wióry",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "carpentry_bench"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wood_shavings/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wood_shavings/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wood_shavings/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_wood_block.v1",
+      "sourceRef": {
+        "id": "prop_wood_block",
+        "version": 1
+      },
+      "name": "Klocek drewna",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "carpentry_bench"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_chopping_board.v1",
+      "sourceRef": {
+        "id": "prop_chopping_board",
+        "version": 1
+      },
+      "name": "Deska do krojenia",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "cooking_prep"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_chopping_board/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_chopping_board/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_chopping_board/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_vegetables.v1",
+      "sourceRef": {
+        "id": "prop_vegetables",
+        "version": 1
+      },
+      "name": "Warzywa",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "cooking_prep"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_vegetables/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_vegetables/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_vegetables/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_dough.v1",
+      "sourceRef": {
+        "id": "prop_dough",
+        "version": 1
+      },
+      "name": "Ciasto",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "cooking_prep"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_flour_bowl.v1",
+      "sourceRef": {
+        "id": "prop_flour_bowl",
+        "version": 1
+      },
+      "name": "Misa mąki",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "cooking_prep"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_pot.v1",
+      "sourceRef": {
+        "id": "prop_pot",
+        "version": 1
+      },
+      "name": "Garnek",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "cooking_prep"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_pot/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_pot/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_pot/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_potion_red.v1",
+      "sourceRef": {
+        "id": "prop_potion_red",
+        "version": 1
+      },
+      "name": "Czerwony eliksir",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "alchemy"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_potion_red/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_potion_red/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_potion_red/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_potion_blue.v1",
+      "sourceRef": {
+        "id": "prop_potion_blue",
+        "version": 1
+      },
+      "name": "Niebieski eliksir",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "alchemy"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_potion_blue/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_potion_blue/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_potion_blue/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_mortar.v1",
+      "sourceRef": {
+        "id": "prop_mortar",
+        "version": 1
+      },
+      "name": "Moździerz",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "alchemy",
+        "healing_table"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_herbs.v1",
+      "sourceRef": {
+        "id": "prop_herbs",
+        "version": 1
+      },
+      "name": "Zioła",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "alchemy",
+        "healing_table"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_crystal.v1",
+      "sourceRef": {
+        "id": "prop_crystal",
+        "version": 1
+      },
+      "name": "Kryształ",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "alchemy",
+        "display_case"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_crystal/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_crystal/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_crystal/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_vial.v1",
+      "sourceRef": {
+        "id": "prop_vial",
+        "version": 1
+      },
+      "name": "Fiolka",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "alchemy",
+        "healing_table",
+        "medicine_cabinet"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_bandage.v1",
+      "sourceRef": {
+        "id": "prop_bandage",
+        "version": 1
+      },
+      "name": "Bandaż",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "healing_table",
+        "medicine_cabinet"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_medicine_bottle.v1",
+      "sourceRef": {
+        "id": "prop_medicine_bottle",
+        "version": 1
+      },
+      "name": "Butelka lekarstwa",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "healing_table",
+        "medicine_cabinet"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_comb.v1",
+      "sourceRef": {
+        "id": "prop_comb",
+        "version": 1
+      },
+      "name": "Grzebień",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "dresser"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_comb/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_comb/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_comb/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_mirror_small.v1",
+      "sourceRef": {
+        "id": "prop_mirror_small",
+        "version": 1
+      },
+      "name": "Lusterko",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "dresser"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_mirror_small/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_mirror_small/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_mirror_small/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_folded_cloth.v1",
+      "sourceRef": {
+        "id": "prop_folded_cloth",
+        "version": 1
+      },
+      "name": "Złożona tkanina",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "dresser",
+        "washstand",
+        "linen_cabinet",
+        "crate"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_folded_cloth/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_folded_cloth/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_folded_cloth/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_jewels.v1",
+      "sourceRef": {
+        "id": "prop_jewels",
+        "version": 1
+      },
+      "name": "Biżuteria",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "display_case",
+        "strongbox"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_jewels/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_jewels/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_jewels/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_incense.v1",
+      "sourceRef": {
+        "id": "prop_incense",
+        "version": 1
+      },
+      "name": "Kadzidło",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "altar"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_soap.v1",
+      "sourceRef": {
+        "id": "prop_soap",
+        "version": 1
+      },
+      "name": "Mydło",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "washstand"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_soap/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_soap/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_soap/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_jar.v1",
+      "sourceRef": {
+        "id": "prop_jar",
+        "version": 1
+      },
+      "name": "Słój",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "food_rack",
+        "shelf",
+        "cupboard"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_jar/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_jar/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_jar/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_basket_small.v1",
+      "sourceRef": {
+        "id": "prop_basket_small",
+        "version": 1
+      },
+      "name": "Koszyk",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "shelf"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_basket_small/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_basket_small/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_basket_small/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_scroll.v1",
+      "sourceRef": {
+        "id": "prop_scroll",
+        "version": 1
+      },
+      "name": "Zwój",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "bookcase"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_scroll/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_scroll/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_scroll/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_rope_coil.v1",
+      "sourceRef": {
+        "id": "prop_rope_coil",
+        "version": 1
+      },
+      "name": "Zwinięta lina",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "crate"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_rope_coil/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_rope_coil/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_rope_coil/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.hide_rug.v1",
+      "sourceRef": {
+        "id": "hide_rug",
+        "version": 1
+      },
+      "name": "Skóra zwierzęcia",
+      "mount": "floor",
+      "category": "decorations_floor",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/hide_rug/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/hide_rug/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/hide_rug/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.reed_mat.v1",
+      "sourceRef": {
+        "id": "reed_mat",
+        "version": 1
+      },
+      "name": "Mata trzcinowa",
+      "mount": "floor",
+      "category": "decorations_floor",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/reed_mat/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/reed_mat/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/reed_mat/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_mirror.v1",
+      "sourceRef": {
+        "id": "wall_mirror",
+        "version": 1
+      },
+      "name": "Lustro ścienne",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_mirror/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_mirror/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_mirror/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_herbs.v1",
+      "sourceRef": {
+        "id": "wall_herbs",
+        "version": 1
+      },
+      "name": "Suszone zioła",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_herbs/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_herbs/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_herbs/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_clock.v1",
+      "sourceRef": {
+        "id": "wall_clock",
+        "version": 1
+      },
+      "name": "Zegar ścienny",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_clock/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_clock/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_clock/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_sword.v1",
+      "sourceRef": {
+        "id": "wall_sword",
+        "version": 1
+      },
+      "name": "Miecz ceremonialny",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_sword/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_sword/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_sword/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_cross.v1",
+      "sourceRef": {
+        "id": "wall_cross",
+        "version": 1
+      },
+      "name": "Symbol sakralny",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_map.v1",
+      "sourceRef": {
+        "id": "wall_map",
+        "version": 1
+      },
+      "name": "Mapa ścienna",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_map/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_map/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_map/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_ring.v1",
+      "sourceRef": {
+        "id": "prop_ring",
+        "version": 1
+      },
+      "name": "Pierścień",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.29,
+      "allowedHosts": [
+        "jewelry_case"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ring/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ring/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_ring/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_necklace.v1",
+      "sourceRef": {
+        "id": "prop_necklace",
+        "version": 1
+      },
+      "name": "Naszyjnik",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "jewelry_case"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_necklace/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_necklace/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_necklace/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_spice_bag.v1",
+      "sourceRef": {
+        "id": "prop_spice_bag",
+        "version": 1
+      },
+      "name": "Sakiewka przypraw",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.35,
+      "allowedHosts": [
+        "spice_rack",
+        "counter"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_spice_bag/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_spice_bag/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_spice_bag/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_fabric_stack.v1",
+      "sourceRef": {
+        "id": "prop_fabric_stack",
+        "version": 1
+      },
+      "name": "Stos tkanin",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.38,
+      "allowedHosts": [
+        "fabric_rack",
+        "counter"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_fish.v1",
+      "sourceRef": {
+        "id": "prop_fish",
+        "version": 1
+      },
+      "name": "Ryba",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.37,
+      "allowedHosts": [
+        "fish_display"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_fish/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_fish/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_fish/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_meat.v1",
+      "sourceRef": {
+        "id": "prop_meat",
+        "version": 1
+      },
+      "name": "Porcja mięsa",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "butcher_display"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_meat/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_meat/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_meat/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_pastry.v1",
+      "sourceRef": {
+        "id": "prop_pastry",
+        "version": 1
+      },
+      "name": "Wypiek",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.34,
+      "allowedHosts": [
+        "bread_display",
+        "counter"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_pastry/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_pastry/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_pastry/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_razor.v1",
+      "sourceRef": {
+        "id": "prop_razor",
+        "version": 1
+      },
+      "name": "Brzytwa",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.33,
+      "allowedHosts": [
+        "service_mirror"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_scissors.v1",
+      "sourceRef": {
+        "id": "prop_scissors",
+        "version": 1
+      },
+      "name": "Nożyczki",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "service_mirror",
+        "repair_bench"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_tea_cup.v1",
+      "sourceRef": {
+        "id": "prop_tea_cup",
+        "version": 1
+      },
+      "name": "Czarka herbaty",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.32,
+      "allowedHosts": [
+        "tea_station",
+        "tasting_table"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_key.v1",
+      "sourceRef": {
+        "id": "prop_key",
+        "version": 1
+      },
+      "name": "Klucz",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.33,
+      "allowedHosts": [
+        "reception_desk",
+        "lockbox_rack"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_key/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_key/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_key/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_letter.v1",
+      "sourceRef": {
+        "id": "prop_letter",
+        "version": 1
+      },
+      "name": "List",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.34,
+      "allowedHosts": [
+        "scribe_station",
+        "reception_desk"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_thread.v1",
+      "sourceRef": {
+        "id": "prop_thread",
+        "version": 1
+      },
+      "name": "Szpulka nici",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.32,
+      "allowedHosts": [
+        "repair_bench",
+        "fabric_rack"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_ticket.v1",
+      "sourceRef": {
+        "id": "prop_ticket",
+        "version": 1
+      },
+      "name": "Kwit",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.32,
+      "allowedHosts": [
+        "scribe_station",
+        "lockbox_rack",
+        "reception_desk"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_clay_lump.v1",
+      "sourceRef": {
+        "id": "prop_clay_lump",
+        "version": 1
+      },
+      "name": "Bryła gliny",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "pottery_wheel",
+        "drying_rack"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_clay_pot.v1",
+      "sourceRef": {
+        "id": "prop_clay_pot",
+        "version": 1
+      },
+      "name": "Gliniany dzban",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "drying_rack",
+        "pottery_wheel"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_ceramic_bowl.v1",
+      "sourceRef": {
+        "id": "prop_ceramic_bowl",
+        "version": 1
+      },
+      "name": "Misa ceramiczna",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "drying_rack"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_hide.v1",
+      "sourceRef": {
+        "id": "prop_hide",
+        "version": 1
+      },
+      "name": "Skóra",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "hide_frame",
+        "fulling_table"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_dye_powder.v1",
+      "sourceRef": {
+        "id": "prop_dye_powder",
+        "version": 1
+      },
+      "name": "Barwnik",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "dye_vat",
+        "fulling_table"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_yarn.v1",
+      "sourceRef": {
+        "id": "prop_yarn",
+        "version": 1
+      },
+      "name": "Motek przędzy",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "loom",
+        "fulling_table"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_wood_plank.v1",
+      "sourceRef": {
+        "id": "prop_wood_plank",
+        "version": 1
+      },
+      "name": "Deska",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "saw_bench",
+        "carpentry_bench",
+        "lathe"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wood_plank/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wood_plank/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wood_plank/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_chisel.v1",
+      "sourceRef": {
+        "id": "prop_chisel",
+        "version": 1
+      },
+      "name": "Dłuto",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "stone_bench",
+        "carpentry_bench",
+        "lathe"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_chisel/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_chisel/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_chisel/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_horseshoe.v1",
+      "sourceRef": {
+        "id": "prop_horseshoe",
+        "version": 1
+      },
+      "name": "Podkowa",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "anvil",
+        "grindstone",
+        "casting_mold"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_metal_blank.v1",
+      "sourceRef": {
+        "id": "prop_metal_blank",
+        "version": 1
+      },
+      "name": "Półfabrykat metalowy",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "anvil",
+        "casting_mold",
+        "grindstone"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_stone_block.v1",
+      "sourceRef": {
+        "id": "prop_stone_block",
+        "version": 1
+      },
+      "name": "Kostka kamienna",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "stone_bench"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_flour_sack.v1",
+      "sourceRef": {
+        "id": "prop_flour_sack",
+        "version": 1
+      },
+      "name": "Worek mąki",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "flour_chute",
+        "millstone"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_wax_block.v1",
+      "sourceRef": {
+        "id": "prop_wax_block",
+        "version": 1
+      },
+      "name": "Blok wosku",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "candle_mold"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_candle_bundle.v1",
+      "sourceRef": {
+        "id": "prop_candle_bundle",
+        "version": 1
+      },
+      "name": "Pęk świec",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "candle_mold"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_paper_sheet.v1",
+      "sourceRef": {
+        "id": "prop_paper_sheet",
+        "version": 1
+      },
+      "name": "Arkusz papieru",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "paper_press"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_glass_blank.v1",
+      "sourceRef": {
+        "id": "prop_glass_blank",
+        "version": 1
+      },
+      "name": "Półprodukt szklany",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "glass_furnace",
+        "drying_rack"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_guard_helmet.v1",
+      "sourceRef": {
+        "id": "prop_guard_helmet",
+        "version": 1
+      },
+      "name": "Hełm",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "helmet_rack",
+        "armor_mannequin",
+        "military_locker"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_guard_shield.v1",
+      "sourceRef": {
+        "id": "prop_guard_shield",
+        "version": 1
+      },
+      "name": "Mała tarcza",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "shield_stand",
+        "supply_crate"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_orders.v1",
+      "sourceRef": {
+        "id": "prop_orders",
+        "version": 1
+      },
+      "name": "Rozkazy",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "dispatch_desk",
+        "tactical_table",
+        "watch_desk"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_sealed_dispatch.v1",
+      "sourceRef": {
+        "id": "prop_sealed_dispatch",
+        "version": 1
+      },
+      "name": "Zapieczętowany meldunek",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "dispatch_desk",
+        "watch_desk"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_tactical_map.v1",
+      "sourceRef": {
+        "id": "prop_tactical_map",
+        "version": 1
+      },
+      "name": "Mapa taktyczna",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "tactical_table"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_map_marker.v1",
+      "sourceRef": {
+        "id": "prop_map_marker",
+        "version": 1
+      },
+      "name": "Znacznik mapy",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "tactical_table"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_ration.v1",
+      "sourceRef": {
+        "id": "prop_ration",
+        "version": 1
+      },
+      "name": "Racja żywnościowa",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "supply_crate",
+        "table_large",
+        "table_small"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_water_flask.v1",
+      "sourceRef": {
+        "id": "prop_water_flask",
+        "version": 1
+      },
+      "name": "Bukłak",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "supply_crate",
+        "guard_bench",
+        "military_locker"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_guard_badge.v1",
+      "sourceRef": {
+        "id": "prop_guard_badge",
+        "version": 1
+      },
+      "name": "Odznaka straży",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "dispatch_desk",
+        "watch_desk"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_bandage_roll.v1",
+      "sourceRef": {
+        "id": "prop_bandage_roll",
+        "version": 1
+      },
+      "name": "Bandaż zwijany",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "medical_supply",
+        "healing_table"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_trumpet.v1",
+      "sourceRef": {
+        "id": "prop_trumpet",
+        "version": 1
+      },
+      "name": "Trąbka sygnałowa",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "watch_desk",
+        "dispatch_desk"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_boots.v1",
+      "sourceRef": {
+        "id": "prop_boots",
+        "version": 1
+      },
+      "name": "Buty wojskowe",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "military_locker",
+        "supply_crate"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.ritual_carpet.v1",
+      "sourceRef": {
+        "id": "ritual_carpet",
+        "version": 1
+      },
+      "name": "Dywan obrzędowy",
+      "mount": "floor",
+      "category": "decorations_floor",
+      "footprint": {
+        "w": 3,
+        "h": 4
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ritual_carpet/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ritual_carpet/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ritual_carpet/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.procession_runner.v1",
+      "sourceRef": {
+        "id": "procession_runner",
+        "version": 1
+      },
+      "name": "Chodnik procesyjny",
+      "mount": "floor",
+      "category": "decorations_floor",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/procession_runner/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/procession_runner/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/procession_runner/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.noble_carpet.v1",
+      "sourceRef": {
+        "id": "noble_carpet",
+        "version": 1
+      },
+      "name": "Dywan heraldyczny",
+      "mount": "floor",
+      "category": "decorations_floor",
+      "footprint": {
+        "w": 3,
+        "h": 4
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/noble_carpet/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/noble_carpet/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/noble_carpet/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.silk_runner.v1",
+      "sourceRef": {
+        "id": "silk_runner",
+        "version": 1
+      },
+      "name": "Chodnik jedwabny",
+      "mount": "floor",
+      "category": "decorations_floor",
+      "footprint": {
+        "w": 1,
+        "h": 3
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/silk_runner/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/silk_runner/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/silk_runner/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_sun_emblem.v1",
+      "sourceRef": {
+        "id": "wall_sun_emblem",
+        "version": 1
+      },
+      "name": "Symbol słońca",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_sun_emblem/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_sun_emblem/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_sun_emblem/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_moon_emblem.v1",
+      "sourceRef": {
+        "id": "wall_moon_emblem",
+        "version": 1
+      },
+      "name": "Symbol księżyca",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_moon_emblem/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_moon_emblem/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_moon_emblem/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_family_crest.v1",
+      "sourceRef": {
+        "id": "wall_family_crest",
+        "version": 1
+      },
+      "name": "Herb rodowy",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_family_crest/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_family_crest/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_family_crest/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_dynasty_tapestry.v1",
+      "sourceRef": {
+        "id": "wall_dynasty_tapestry",
+        "version": 1
+      },
+      "name": "Arras dynastyczny",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_dynasty_tapestry/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_dynasty_tapestry/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_dynasty_tapestry/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_ancestor_portrait.v1",
+      "sourceRef": {
+        "id": "wall_ancestor_portrait",
+        "version": 1
+      },
+      "name": "Portret przodka",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_ancestor_portrait/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_ancestor_portrait/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_ancestor_portrait/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_gilded_lamp.v1",
+      "sourceRef": {
+        "id": "wall_gilded_lamp",
+        "version": 1
+      },
+      "name": "Złocona lampa",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_gilded_lamp/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_gilded_lamp/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_gilded_lamp/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_ritual_cup.v1",
+      "sourceRef": {
+        "id": "prop_ritual_cup",
+        "version": 1
+      },
+      "name": "Kielich obrzędowy",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "council_table",
+        "bar",
+        "altar",
+        "stone_altar",
+        "gilded_altar"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_prayer_book.v1",
+      "sourceRef": {
+        "id": "prop_prayer_book",
+        "version": 1
+      },
+      "name": "Księga modlitw",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "desk",
+        "reading_desk",
+        "alchemy",
+        "lectern",
+        "bookcase",
+        "writing_desk",
+        "ritual_lectern",
+        "noble_writing_desk",
+        "noble_bookcase",
+        "stone_altar",
+        "gilded_altar",
+        "offering_table"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_relic.v1",
+      "sourceRef": {
+        "id": "prop_relic",
+        "version": 1
+      },
+      "name": "Relikwiarz",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "alchemy",
+        "display_case",
+        "reliquary_cabinet",
+        "stone_altar",
+        "gilded_altar",
+        "offering_table"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_sacred_oil.v1",
+      "sourceRef": {
+        "id": "prop_sacred_oil",
+        "version": 1
+      },
+      "name": "Olej obrzędowy",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "counter",
+        "bar",
+        "display_case",
+        "shelf",
+        "reliquary_cabinet",
+        "stone_altar",
+        "gilded_altar",
+        "offering_table"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_incense_burner.v1",
+      "sourceRef": {
+        "id": "prop_incense_burner",
+        "version": 1
+      },
+      "name": "Trybularz",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "altar",
+        "stone_altar",
+        "gilded_altar"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_wax_seal.v1",
+      "sourceRef": {
+        "id": "prop_wax_seal",
+        "version": 1
+      },
+      "name": "Pieczęć rodowa",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "desk",
+        "council_table",
+        "noble_writing_desk"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_signet_ring.v1",
+      "sourceRef": {
+        "id": "prop_signet_ring",
+        "version": 1
+      },
+      "name": "Sygnet",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.29,
+      "allowedHosts": [
+        "jewelry_case"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_silver_goblet.v1",
+      "sourceRef": {
+        "id": "prop_silver_goblet",
+        "version": 1
+      },
+      "name": "Srebrny puchar",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "council_table",
+        "bar",
+        "altar",
+        "stone_altar",
+        "gilded_altar"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_silver_goblet/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_silver_goblet/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_silver_goblet/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_crown.v1",
+      "sourceRef": {
+        "id": "prop_crown",
+        "version": 1
+      },
+      "name": "Korona",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "display_case",
+        "strongbox",
+        "reliquary_cabinet",
+        "treasury_chest"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_illuminated_book.v1",
+      "sourceRef": {
+        "id": "prop_illuminated_book",
+        "version": 1
+      },
+      "name": "Iluminowana księga",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "side_table",
+        "school_desk",
+        "shelf",
+        "bookcase",
+        "noble_bookcase",
+        "stone_altar",
+        "gilded_altar",
+        "offering_table"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_pearl_necklace.v1",
+      "sourceRef": {
+        "id": "prop_pearl_necklace",
+        "version": 1
+      },
+      "name": "Naszyjnik perłowy",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "jewelry_case"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_silk_fold.v1",
+      "sourceRef": {
+        "id": "prop_silk_fold",
+        "version": 1
+      },
+      "name": "Jedwab",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "dresser",
+        "washstand",
+        "linen_cabinet",
+        "crate"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_wheat_sheaf.v1",
+      "sourceRef": {
+        "id": "prop_wheat_sheaf",
+        "version": 1
+      },
+      "name": "Snop pszenicy",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "alchemy",
+        "healing_table",
+        "farm_table",
+        "harvest_sorting_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_barley.v1",
+      "sourceRef": {
+        "id": "prop_barley",
+        "version": 1
+      },
+      "name": "Jęczmień",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "alchemy",
+        "healing_table",
+        "farm_table",
+        "harvest_sorting_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_oats.v1",
+      "sourceRef": {
+        "id": "prop_oats",
+        "version": 1
+      },
+      "name": "Owies",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "alchemy",
+        "healing_table",
+        "farm_table",
+        "harvest_sorting_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_flax.v1",
+      "sourceRef": {
+        "id": "prop_flax",
+        "version": 1
+      },
+      "name": "Len",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.32,
+      "allowedHosts": [
+        "repair_bench",
+        "fabric_rack",
+        "farm_table",
+        "harvest_sorting_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_cabbage.v1",
+      "sourceRef": {
+        "id": "prop_cabbage",
+        "version": 1
+      },
+      "name": "Kapusta",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "cooking_prep",
+        "harvest_sorting_table",
+        "farm_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_onion.v1",
+      "sourceRef": {
+        "id": "prop_onion",
+        "version": 1
+      },
+      "name": "Cebula",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "cooking_prep",
+        "harvest_sorting_table",
+        "farm_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_carrot.v1",
+      "sourceRef": {
+        "id": "prop_carrot",
+        "version": 1
+      },
+      "name": "Marchew",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "cooking_prep",
+        "harvest_sorting_table",
+        "farm_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_peas.v1",
+      "sourceRef": {
+        "id": "prop_peas",
+        "version": 1
+      },
+      "name": "Groch",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "cooking_prep",
+        "harvest_sorting_table",
+        "farm_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_apple.v1",
+      "sourceRef": {
+        "id": "prop_apple",
+        "version": 1
+      },
+      "name": "Jabłko",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "table_large",
+        "food_rack",
+        "nest_box",
+        "feed_rack",
+        "farm_table",
+        "harvest_sorting_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_apple/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_apple/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_apple/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_pear.v1",
+      "sourceRef": {
+        "id": "prop_pear",
+        "version": 1
+      },
+      "name": "Gruszka",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "table_large",
+        "food_rack",
+        "nest_box",
+        "feed_rack",
+        "farm_table",
+        "harvest_sorting_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_pear/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_pear/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_pear/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_egg.v1",
+      "sourceRef": {
+        "id": "prop_egg",
+        "version": 1
+      },
+      "name": "Jajo",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "table_small",
+        "side_table",
+        "cupboard",
+        "farm_table",
+        "farm_cupboard",
+        "harvest_sorting_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_egg/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_egg/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_egg/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_milk.v1",
+      "sourceRef": {
+        "id": "prop_milk",
+        "version": 1
+      },
+      "name": "Dzban mleka",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "side_table",
+        "washstand",
+        "water_jug_stand",
+        "farm_table",
+        "harvest_sorting_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_milk/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_milk/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_milk/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_butter.v1",
+      "sourceRef": {
+        "id": "prop_butter",
+        "version": 1
+      },
+      "name": "Masło",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "table_large",
+        "food_rack",
+        "nest_box",
+        "feed_rack",
+        "farm_table",
+        "harvest_sorting_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_butter/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_butter/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_butter/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_hay.v1",
+      "sourceRef": {
+        "id": "prop_hay",
+        "version": 1
+      },
+      "name": "Garść siana",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "alchemy",
+        "healing_table",
+        "farm_table",
+        "harvest_sorting_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_seed_bag.v1",
+      "sourceRef": {
+        "id": "prop_seed_bag",
+        "version": 1
+      },
+      "name": "Woreczek nasion",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.35,
+      "allowedHosts": [
+        "spice_rack",
+        "counter",
+        "farm_table",
+        "harvest_sorting_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_grain_bowl.v1",
+      "sourceRef": {
+        "id": "prop_grain_bowl",
+        "version": 1
+      },
+      "name": "Miska ziarna",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "cooking_prep",
+        "harvest_sorting_table",
+        "farm_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_malt.v1",
+      "sourceRef": {
+        "id": "prop_malt",
+        "version": 1
+      },
+      "name": "Słód",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "cooking_prep",
+        "harvest_sorting_table",
+        "farm_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_hops.v1",
+      "sourceRef": {
+        "id": "prop_hops",
+        "version": 1
+      },
+      "name": "Chmiel",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "alchemy",
+        "healing_table",
+        "farm_table",
+        "harvest_sorting_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_wood_wedge.v1",
+      "sourceRef": {
+        "id": "prop_wood_wedge",
+        "version": 1
+      },
+      "name": "Klin drewniany",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "carpentry_bench",
+        "farm_table",
+        "harvest_sorting_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wood_wedge/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wood_wedge/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wood_wedge/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_peg.v1",
+      "sourceRef": {
+        "id": "prop_peg",
+        "version": 1
+      },
+      "name": "Kołek",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "carpentry_bench",
+        "farm_table",
+        "harvest_sorting_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_peg/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_peg/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_peg/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_harness.v1",
+      "sourceRef": {
+        "id": "prop_harness",
+        "version": 1
+      },
+      "name": "Uprząż",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "crate",
+        "hay_bale",
+        "farm_table",
+        "harvest_sorting_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_brush.v1",
+      "sourceRef": {
+        "id": "prop_brush",
+        "version": 1
+      },
+      "name": "Szczotka",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "dresser",
+        "farm_table",
+        "harvest_sorting_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_feed_scoop.v1",
+      "sourceRef": {
+        "id": "prop_feed_scoop",
+        "version": 1
+      },
+      "name": "Szufelka paszy",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "table_small",
+        "table_large",
+        "farm_table",
+        "harvest_sorting_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_farm_bucket.v1",
+      "sourceRef": {
+        "id": "prop_farm_bucket",
+        "version": 1
+      },
+      "name": "Wiadro",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "cooking_prep",
+        "harvest_sorting_table",
+        "farm_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_leather_strip.v1",
+      "sourceRef": {
+        "id": "prop_leather_strip",
+        "version": 1
+      },
+      "name": "Pas skóry",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "workbench",
+        "farm_table",
+        "harvest_sorting_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_dried_hide.v1",
+      "sourceRef": {
+        "id": "prop_dried_hide",
+        "version": 1
+      },
+      "name": "Skóra suszona",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "hide_frame",
+        "fulling_table",
+        "hide_drying_frame",
+        "tanning_worktable",
+        "farm_table",
+        "harvest_sorting_table",
+        "grain_chest",
+        "root_bin"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_rake.v1",
+      "sourceRef": {
+        "id": "wall_rake",
+        "version": 1
+      },
+      "name": "Grabie",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_pitchfork.v1",
+      "sourceRef": {
+        "id": "wall_pitchfork",
+        "version": 1
+      },
+      "name": "Widły",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_sickle.v1",
+      "sourceRef": {
+        "id": "wall_sickle",
+        "version": 1
+      },
+      "name": "Sierp",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_harness.v1",
+      "sourceRef": {
+        "id": "wall_harness",
+        "version": 1
+      },
+      "name": "Uprząż",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_dried_onions.v1",
+      "sourceRef": {
+        "id": "wall_dried_onions",
+        "version": 1
+      },
+      "name": "Warkocz cebuli",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_dried_onions/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_dried_onions/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_dried_onions/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_farm_rope.v1",
+      "sourceRef": {
+        "id": "wall_farm_rope",
+        "version": 1
+      },
+      "name": "Zwinięta lina",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_farm_rope/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_farm_rope/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_farm_rope/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_horse_shoe.v1",
+      "sourceRef": {
+        "id": "wall_horse_shoe",
+        "version": 1
+      },
+      "name": "Podkowa",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_grain_sheaf.v1",
+      "sourceRef": {
+        "id": "wall_grain_sheaf",
+        "version": 1
+      },
+      "name": "Snop na ścianie",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.farm_mat.v1",
+      "sourceRef": {
+        "id": "farm_mat",
+        "version": 1
+      },
+      "name": "Mata słomiana",
+      "mount": "floor",
+      "category": "decorations_floor",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/farm_mat/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/farm_mat/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/farm_mat/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.hay_mat.v1",
+      "sourceRef": {
+        "id": "hay_mat",
+        "version": 1
+      },
+      "name": "Ściółka",
+      "mount": "floor",
+      "category": "decorations_floor",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/hay_mat/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/hay_mat/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/hay_mat/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_crypt_lamp.v1",
+      "sourceRef": {
+        "id": "wall_crypt_lamp",
+        "version": 1
+      },
+      "name": "Lampa krypty",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_memorial.v1",
+      "sourceRef": {
+        "id": "wall_memorial",
+        "version": 1
+      },
+      "name": "Tablica nagrobna",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_chain.v1",
+      "sourceRef": {
+        "id": "wall_chain",
+        "version": 1
+      },
+      "name": "Łańcuch",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_mining_pick.v1",
+      "sourceRef": {
+        "id": "wall_mining_pick",
+        "version": 1
+      },
+      "name": "Kilof",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_vault_seal.v1",
+      "sourceRef": {
+        "id": "wall_vault_seal",
+        "version": 1
+      },
+      "name": "Pieczęć skarbca",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_vault_seal/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_vault_seal/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_vault_seal/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_ancient_symbol.v1",
+      "sourceRef": {
+        "id": "wall_ancient_symbol",
+        "version": 1
+      },
+      "name": "Znak starożytny",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_damp_mark.v1",
+      "sourceRef": {
+        "id": "wall_damp_mark",
+        "version": 1
+      },
+      "name": "Zacieki",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.wall_cellar_rope.v1",
+      "sourceRef": {
+        "id": "wall_cellar_rope",
+        "version": 1
+      },
+      "name": "Lina piwniczna",
+      "mount": "wall",
+      "category": "decorations_wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_cellar_rope/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_cellar_rope/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wall_cellar_rope/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.crypt_mat.v1",
+      "sourceRef": {
+        "id": "crypt_mat",
+        "version": 1
+      },
+      "name": "Całun kamienny",
+      "mount": "floor",
+      "category": "decorations_floor",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/crypt_mat/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/crypt_mat/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/crypt_mat/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.cellar_mat.v1",
+      "sourceRef": {
+        "id": "cellar_mat",
+        "version": 1
+      },
+      "name": "Mata piwniczna",
+      "mount": "floor",
+      "category": "decorations_floor",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/cellar_mat/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/cellar_mat/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/cellar_mat/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_bone.v1",
+      "sourceRef": {
+        "id": "prop_bone",
+        "version": 1
+      },
+      "name": "Kość",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "carpentry_bench",
+        "stone_sarcophagus",
+        "crypt_altar",
+        "relic_pedestal",
+        "stone_worktable",
+        "sealing_desk",
+        "archive_shelf"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_burial_urn.v1",
+      "sourceRef": {
+        "id": "prop_burial_urn",
+        "version": 1
+      },
+      "name": "Urna",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "food_rack",
+        "shelf",
+        "cupboard",
+        "cellar_rack",
+        "stone_sarcophagus",
+        "crypt_altar",
+        "relic_pedestal",
+        "stone_worktable",
+        "sealing_desk",
+        "archive_shelf"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_relic_fragment.v1",
+      "sourceRef": {
+        "id": "prop_relic_fragment",
+        "version": 1
+      },
+      "name": "Fragment relikwii",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "alchemy",
+        "display_case",
+        "stone_sarcophagus",
+        "crypt_altar",
+        "relic_pedestal",
+        "stone_worktable",
+        "sealing_desk",
+        "archive_shelf"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_old_coin.v1",
+      "sourceRef": {
+        "id": "prop_old_coin",
+        "version": 1
+      },
+      "name": "Stara moneta",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.29,
+      "allowedHosts": [
+        "jewelry_case",
+        "stone_sarcophagus",
+        "crypt_altar",
+        "relic_pedestal",
+        "stone_worktable",
+        "sealing_desk",
+        "archive_shelf"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_ore.v1",
+      "sourceRef": {
+        "id": "prop_ore",
+        "version": 1
+      },
+      "name": "Bryłka rudy",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "workbench",
+        "stone_sarcophagus",
+        "crypt_altar",
+        "relic_pedestal",
+        "stone_worktable",
+        "sealing_desk",
+        "archive_shelf"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_gemstone.v1",
+      "sourceRef": {
+        "id": "prop_gemstone",
+        "version": 1
+      },
+      "name": "Kamień szlachetny",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "display_case",
+        "strongbox",
+        "vault_safe",
+        "stone_sarcophagus",
+        "crypt_altar",
+        "relic_pedestal",
+        "stone_worktable",
+        "sealing_desk",
+        "archive_shelf"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_old_scroll.v1",
+      "sourceRef": {
+        "id": "prop_old_scroll",
+        "version": 1
+      },
+      "name": "Stary zwój",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "bookcase",
+        "archive_shelf",
+        "stone_sarcophagus",
+        "crypt_altar",
+        "relic_pedestal",
+        "stone_worktable",
+        "sealing_desk"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_wine_flask.v1",
+      "sourceRef": {
+        "id": "prop_wine_flask",
+        "version": 1
+      },
+      "name": "Butelka wina",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "counter",
+        "bar",
+        "display_case",
+        "shelf",
+        "cellar_rack",
+        "stone_sarcophagus",
+        "crypt_altar",
+        "relic_pedestal",
+        "stone_worktable",
+        "sealing_desk",
+        "archive_shelf"
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wine_flask/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wine_flask/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/prop_wine_flask/v1/ornate.svg"
+        }
+      ],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_cellar_key.v1",
+      "sourceRef": {
+        "id": "prop_cellar_key",
+        "version": 1
+      },
+      "name": "Klucz piwnicy",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.33,
+      "allowedHosts": [
+        "reception_desk",
+        "lockbox_rack",
+        "stone_sarcophagus",
+        "crypt_altar",
+        "relic_pedestal",
+        "stone_worktable",
+        "sealing_desk",
+        "archive_shelf"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    },
+    {
+      "id": "otl.prop_mine_lamp.v1",
+      "sourceRef": {
+        "id": "prop_mine_lamp",
+        "version": 1
+      },
+      "name": "Lampka górnicza",
+      "mount": "surface",
+      "category": "surface_props",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "size": 0.36,
+      "allowedHosts": [
+        "table_small",
+        "table_large",
+        "side_table",
+        "reading_desk",
+        "dresser",
+        "altar",
+        "stone_sarcophagus",
+        "crypt_altar",
+        "relic_pedestal",
+        "stone_worktable",
+        "sealing_desk",
+        "archive_shelf"
+      ],
+      "variants": [],
+      "fallback": "existing-interior-renderer"
+    }
+  ]
 }
