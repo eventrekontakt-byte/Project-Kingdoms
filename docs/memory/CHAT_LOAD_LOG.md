@@ -85,3 +85,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 - 2026-11-25 | CITY-001 r2 | Odczyt handover/reguł, danych r1 i walidatorów; 96 parceli, 79 transformacji budynków, 74 obrócone pliki, 53 bez zmian; 10 wnętrz reprezentatywnych, kontrola drzew/portali/geometrii. Timeouty i GraphQL przy zapisie/aktualizacji ref; zapis porcjowany. Obciążenie wysokie, checkpoint, zmiany rozmowy nie wymuszamy. Bez testów rzeczywistego runtime.
 
 - 2026-11-25 | CITY-001b | Integracja runtime r2 i testy GitHub Actions. Odczyt loadera, game.js, zapisów, świata, minimapy, SW, dokumentów CMS; pełny test Node i smoke Chromium 853×394 sukces. Odbiór fizycznego Androida/offline niepotwierdzony. Checkpoint po partii, bez wymuszania zmiany czatu.
+
+- 2026-12-07 | Alpha 0.3.46 | CITY-VIS-001: renderer, dane r2, zasady CMS; partia graficzna i zoom, bez masowego audytu. Obciążenie wysokie, checkpoint w repozytorium; odbiór wizualny otwarty.

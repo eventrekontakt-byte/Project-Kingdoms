@@ -1,3 +1,4 @@
+import {drawCityArtwork,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.46";
 import {drawMfsInterior} from "./mfs/interior-renderer.js?v=0.3.39";
 import {validateWorld} from "./mfs/validator.js?v=0.3.35";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
@@ -101,7 +102,7 @@ function hud(){
  if(p.map==="city_001")$("coordinates").textContent+=` • wysokość ${(p.z*.5).toFixed(1)} m`;
  if(p.map==="site-city1")$("coordinates").textContent+=` • poziom Z=${(p.z??elevationAt(p.map,p.x,p.y,p.floor))} (${((p.z??elevationAt(p.map,p.x,p.y,p.floor))*ELEVATION_UNIT_METERS).toFixed(1)} m)`;
  $("clock").textContent=`Dzień ${state.clock.day} • ${String(state.clock.hour).padStart(2,"0")}:${String(state.clock.minute).padStart(2,"0")}${state.paused?" • PAUZA":""}`;
- $("zoomLabel").textContent=Math.round(state.camera.zoom*100)+"%";
+ $("zoomLabel").textContent=Math.round(state.camera.zoom*100)+"%";$("fitCity").disabled=p.map!=="city_001";
  const npcStats=$("npcStats");
  if(npcStats&&cityBundle){npcStats.textContent="Miasto 1 r2: "+cityBackground.length+" uproszczonych NPC tła; pełna symulacja mieszkańców w przygotowaniu.";}else if(npcStats){
   const watched=currentAmbientFocus(ambient),active=ambient.actors.filter(n=>n.simulationLevel>0).length;
@@ -132,18 +133,19 @@ function ensureValidPosition(){
 function draw(){
  ensureValidPosition();
  if(!Number.isInteger(state.player.z))state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);
+ if(state.player.map!=="city_001")state.camera.zoom=clampZoom(state.camera.zoom);
  const {w,h,size}=geometry();if(!w||!h)return;ctx.clearRect(0,0,w,h);
  const p=state.player;
  const {x:cx,y:cy}=state.camera,{w:mw,h:mh}=mapSize(p.map);
  const left=Math.max(0,Math.floor(cx-w/(2*size))-1),right=Math.min(mw-1,Math.ceil(cx+w/(2*size))+1);
  const top=Math.max(0,Math.floor(cy-h/(2*size))-1),bottom=Math.min(mh-1,Math.ceil(cy+h/(2*size))+1);
  const mfsInterior=mfsScene(p.map);if(mfsInterior&&mfsInterior.floorTile){ctx.save();ctx.translate(w/2-cx*size,h/2-cy*size);ctx.scale(size,size);drawMfsInterior(ctx,mfsInterior,{l:left,r:right,t:top,b:bottom});ctx.restore();}
+ else if(p.map==="city_001"&&cityBundle)drawCityArtwork(ctx,cityBundle,cx,cy,w,h,size,state.doors,left,right,top,bottom);
  else for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
   const t=tileAt(p.map,p.floor,x,y),sx=Math.floor((x-cx)*size+w/2),sy=Math.floor((y-cy)*size+h/2);
   ctx.fillStyle=COLORS[t]||"#333";ctx.fillRect(sx,sy,Math.ceil(size)+1,Math.ceil(size)+1);
   ctx.strokeStyle="#0a182b38";ctx.strokeRect(sx,sy,size,size);
   if(p.map==="site-city1")drawCityTerrain(ctx,t,x,y,sx,sy,size);
-  if(p.map==="city_001"&&cityBundle){const b=cityBundle.buildingCells.get(y*mw+x);if(t==="wall"&&b){const g=b.geometry,edge=x===g.x||y===g.y||x===g.x+g.w-1||y===g.y+g.h-1;ctx.fillStyle=edge?"#76564a":((b.rotation%180?x:y)%2?"#aa6751":"#a0604c");ctx.fillRect(sx,sy,Math.ceil(size)+1,Math.ceil(size)+1);}else if(t==="wall"){ctx.fillStyle="#898a83";ctx.fillRect(sx,sy,Math.ceil(size)+1,Math.ceil(size)+1);}else if(t==="road"){ctx.fillStyle="#b49a75";ctx.fillRect(sx,sy,Math.ceil(size)+1,Math.ceil(size)+1);}}
   if(p.map==="mfs_test_001"){const sc=mfsScene(p.map);if(sc){for(const r of sc.records.values())if(r.ownershipMode==="standard"&&r.geometry.type==="rect"){const a=r.geometry;if(x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h&&(x===a.x||x===a.x+a.w-1||y===a.y||y===a.y+a.h-1)){ctx.strokeStyle="#c2df85";ctx.lineWidth=1;ctx.strokeRect(sx+1,sy+1,size-2,size-2);break;}}}}
   if(t==="tree"){ctx.fillStyle="#1d4229";ctx.beginPath();ctx.arc(sx+size/2,sy+size/2,size*.29,0,Math.PI*2);ctx.fill();}
   if(t==="object"&&p.map!==TAVERN_MAP){const object=objectAt(p.map,p.floor,x,y);const opened=state.objects[object?.id]?.opened;ctx.fillStyle=opened?"#5b4b38":"#d8a45a";ctx.fillRect(sx+size*.2,sy+size*.2,size*.6,size*.6);}
@@ -194,7 +196,7 @@ function drawNPCs(cx,cy,w,h,size,actors=npcs){
   if(sx<-size||sy<-size||sx>w+size||sy>h+size)continue;
   const bob=walking?Math.abs(Math.sin(t*Math.PI*2))*1.25:0;
   const stride=walking?Math.sin(t*Math.PI*2)*2.6:0;
-  const scale=Math.max(7,Math.min(size*.88,30))/24;
+  const scale=Math.max(state.player.map==="city_001"?1.5:7,Math.min(size*.88,30))/24;
   ctx.save();ctx.translate(sx,sy);ctx.scale(scale,scale);ctx.lineCap="round";
   // Ground shadow beneath the moving feet.
   ctx.fillStyle="#07141b80";ctx.beginPath();ctx.ellipse(0,10,8,2.6,0,0,Math.PI*2);ctx.fill();
@@ -681,7 +683,8 @@ canvas.addEventListener("pointerup",e=>{if(!drag||drag.id!==e.pointerId)return;
 });
 canvas.addEventListener("pointercancel",()=>drag=null);
 canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?1:-1);},{passive:false});
-function zoom(delta){state.camera.zoom=clampZoom(Math.round((state.camera.zoom+delta*.25)*100)/100);draw();refreshMinimap(true);}
+function zoom(delta){state.camera.zoom=state.player.map==="city_001"?stepCityZoom(state.camera.zoom,delta):clampZoom(Math.round((state.camera.zoom+delta*.25)*100)/100);draw();refreshMinimap(true);}
+$("fitCity").addEventListener("click",()=>{if(state.player.map!=="city_001")return;const {w,h}=geometry(),{w:mw,h:mh}=mapSize(state.player.map);state.camera.zoom=cityFitZoom(w,h,mw,mh);state.camera.x=visual.cameraTargetX=mw/2;state.camera.y=visual.cameraTargetY=mh/2;visual.manualPan=true;path=[];draw();refreshMinimap(true);});
 
 $("plotModeBtn").addEventListener("click",()=>{
  if(state.player.map!==START.map){notify("Zarządzanie działkami jest dostępne w Mieście 1");return;}
@@ -701,7 +704,7 @@ function restore(){const data=loadGame();if(!data){notify("Brak zgodnego zapisu"
  closeNPCDialogue();minimap.resetTarget();resetAmbientPopulation(ambient);restoreNPCState(npcs,data.npcState);
  if(blocked(data.player.map,data.player.floor,data.player.x,data.player.y)){notify("Nieprawidłowa pozycja zapisu");return;}
  Object.assign(state.player,data.player);state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);Object.assign(state.clock,data.clock);state.buildingEdits=data.buildingEdits||{};state.objects=data.objects||defaultObjects();state.inventory=data.inventory||[];state.plotEdits=data.plotEdits||{};state.gateStates=data.gateStates||{};state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();state.crimes=data.crimes||0;state.reputation=data.reputation||0;state.doors=data.doors||defaultDoors();state.worldRegion="pogranicze";state.worldPosition=data.worldPosition&&Number.isInteger(data.worldPosition.x)&&Number.isInteger(data.worldPosition.y)?{...data.worldPosition}:{...WORLD_START};state.worldTravelMinutes=data.worldTravelMinutes||0;
- state.camera.zoom=clampZoom(data.camera?.zoom);
+ state.camera.zoom=state.player.map==="city_001"?clampCityZoom(data.camera?.zoom):clampZoom(data.camera?.zoom);
  restoreAmbientState(ambient,data.ambientState,performance.now(),state.player,npcs,state.gateStates);
  state.controlMode=data.controlMode==="joystick"?"joystick":"dpad";state.paused=Boolean(data.paused);
  snapVisual();controls.setMode(state.controlMode);path=[];primePopulation();draw();if(data.worldMode)strategic.open();else strategic.close();notify(data.cityMigrated?"Wczytano kampanię — przeniesiono bohatera do Miasta 1 r2":"Wczytano kampanię");

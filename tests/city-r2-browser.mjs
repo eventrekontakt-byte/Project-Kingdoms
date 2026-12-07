@@ -7,6 +7,12 @@ try{
  await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
  await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"),{},{timeout:60000});
  assert.match(await page.locator("#plotStats").textContent(),/Działki: 96.*zabudowane: 72.*wolne: 24/);
+ await page.evaluate(()=>document.querySelector("#fitCity").click());
+ assert.ok(parseInt(await page.locator("#zoomLabel").textContent())<20,"whole city fits mobile viewport");
+ await page.evaluate(()=>document.querySelector("#zoomIn").click());
+ assert.ok(parseInt(await page.locator("#zoomLabel").textContent())<100,"incremental overview zoom");
+ await page.evaluate(()=>{for(let i=0;i<24;i++)document.querySelector("#zoomIn").click();document.querySelector("#centerCamera").click();});
+ assert.equal(await page.locator("#zoomLabel").textContent(),"300%");
  await page.keyboard.press("ArrowRight");await page.waitForFunction(()=>document.querySelector("#coordinates").textContent.includes("7, 75"));
  await page.evaluate(()=>document.querySelector("#fastTravelTavern").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("Karczma"));
  await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));
