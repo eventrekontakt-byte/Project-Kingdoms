@@ -1,9 +1,11 @@
 import {setupRoomPreview} from "./room-preview.js?v=1.4.0";
 import {setupCharacters} from "./characters.js?v=1.1.0";
+import {setupCharacterCreator} from "./character-creator.js?v=1.2.0";
 const $=id=>document.getElementById(id);
 try{
  const base=new URL("../../",location.href),read=async p=>{const r=await fetch(new URL(p,base));if(!r.ok)throw Error(p);return r.json();};
  const [ftl,sets]=await Promise.all([read("assets/catalogs/furniture/FTL_1.0.json"),read("assets/catalogs/furniture/interior-collections-v1.json")]);
+ setupCharacterCreator(base).catch(e=>{$("creatorStatus").textContent="Błąd: "+e.message;});
  setupCharacters(base).catch(e=>{$("ctlStatus").textContent="Błąd: "+e.message;});
  setupRoomPreview(base,ftl).catch(e=>{$("roomStatus").textContent="Błąd: "+e.message;});
  for(const s of sets.collections){const o=document.createElement("option");o.value=s.id;o.textContent=s.name;$("collection").append(o);}

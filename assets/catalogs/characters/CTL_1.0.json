@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "catalog": "CTL",
-  "catalogVersion": "1.1.0",
+  "catalogVersion": "1.2.0",
   "status": "review",
   "races": [
     {
@@ -727,6 +727,382 @@
       "heldEquipment"
     ],
     "basePose": "idle",
-    "futureLayers": "outer clothing, armor, hair and equipment must match entry canvas, anchor and direction; neutral base garment remains review-only"
+    "futureLayers": "outer clothing, armor, hair and equipment must match entry canvas, anchor and direction; neutral base garment remains review-only",
+    "overlayVersion": "ctl-layer-v1",
+    "overlayRendering": "Transparent vector layers generated deterministically for selected body entry and direction; one optional choice per layer; no stats, inventory, race or occupation restrictions."
+  },
+  "overlayCatalog": {
+    "version": "1.0.0",
+    "generator": "assets/catalogs/characters/layer-art.mjs",
+    "layers": [
+      "clothing",
+      "armor",
+      "hair",
+      "headgear",
+      "accessories",
+      "heldEquipment"
+    ],
+    "options": [
+      {
+        "id": "tunic",
+        "layer": "clothing",
+        "name": "Tunika",
+        "color": "#8d7957",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "artisan",
+        "layer": "clothing",
+        "name": "Fartuch rzemieślnika",
+        "color": "#8d6443",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "merchant",
+        "layer": "clothing",
+        "name": "Kaftan kupiecki",
+        "color": "#527b78",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "robe",
+        "layer": "clothing",
+        "name": "Szata uczonego",
+        "color": "#605e88",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "noble",
+        "layer": "clothing",
+        "name": "Kaftan szlachecki",
+        "color": "#8e4350",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "traveler",
+        "layer": "clothing",
+        "name": "Strój podróżny",
+        "color": "#6e7450",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "leather",
+        "layer": "armor",
+        "name": "Pancerz skórzany",
+        "color": "#77563b",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "mail",
+        "layer": "armor",
+        "name": "Kolczuga",
+        "color": "#8f9b9b",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "plate",
+        "layer": "armor",
+        "name": "Pancerz płytowy",
+        "color": "#a8b3b0",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "short",
+        "layer": "hair",
+        "name": "Krótkie włosy",
+        "color": "#65442f",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "long",
+        "layer": "hair",
+        "name": "Długie włosy",
+        "color": "#60402e",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "braided",
+        "layer": "hair",
+        "name": "Warkocz",
+        "color": "#8e693e",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "beard",
+        "layer": "hair",
+        "name": "Broda",
+        "color": "#674b39",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "hood",
+        "layer": "headgear",
+        "name": "Kaptur",
+        "color": "#65745b",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "cap",
+        "layer": "headgear",
+        "name": "Czapka",
+        "color": "#90714b",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "helmet",
+        "layer": "headgear",
+        "name": "Hełm",
+        "color": "#9faeae",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "crown",
+        "layer": "headgear",
+        "name": "Korona",
+        "color": "#c9a35a",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "belt_pouch",
+        "layer": "accessories",
+        "name": "Pas z sakwą",
+        "color": "#8c6441",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "brooch",
+        "layer": "accessories",
+        "name": "Brosza",
+        "color": "#c8ab69",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "satchel",
+        "layer": "accessories",
+        "name": "Torba podróżna",
+        "color": "#8f6845",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "sword",
+        "layer": "heldEquipment",
+        "name": "Miecz",
+        "color": "#b5c3c0",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "shield",
+        "layer": "heldEquipment",
+        "name": "Tarcza",
+        "color": "#597b72",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "staff",
+        "layer": "heldEquipment",
+        "name": "Kostur",
+        "color": "#8b6842",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "hammer",
+        "layer": "heldEquipment",
+        "name": "Młotek",
+        "color": "#9ba6a2",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "lantern",
+        "layer": "heldEquipment",
+        "name": "Latarnia",
+        "color": "#c5a35d",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "book",
+        "layer": "heldEquipment",
+        "name": "Księga",
+        "color": "#8c4c4a",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      }
+    ],
+    "palettes": [
+      {
+        "id": "default",
+        "name": "Domyślna",
+        "colors": {}
+      },
+      {
+        "id": "forest",
+        "name": "Leśna",
+        "colors": {
+          "clothing": "#65774d",
+          "hair": "#5b4834",
+          "headgear": "#65774d"
+        }
+      },
+      {
+        "id": "burgundy",
+        "name": "Burgund",
+        "colors": {
+          "clothing": "#883f50",
+          "hair": "#49372f",
+          "headgear": "#743b44"
+        }
+      },
+      {
+        "id": "blue",
+        "name": "Błękit i stal",
+        "colors": {
+          "clothing": "#4f718e",
+          "hair": "#9c784e",
+          "headgear": "#526780"
+        }
+      },
+      {
+        "id": "earth",
+        "name": "Ziemista",
+        "colors": {
+          "clothing": "#92714c",
+          "hair": "#765038",
+          "headgear": "#92714c"
+        }
+      }
+    ],
+    "presets": [
+      {
+        "id": "villager",
+        "name": "Mieszkaniec",
+        "selection": {
+          "clothing": "tunic",
+          "hair": "short",
+          "accessories": "belt_pouch"
+        }
+      },
+      {
+        "id": "craftsman",
+        "name": "Rzemieślnik",
+        "selection": {
+          "clothing": "artisan",
+          "hair": "beard",
+          "heldEquipment": "hammer"
+        }
+      },
+      {
+        "id": "merchant",
+        "name": "Kupiec",
+        "selection": {
+          "clothing": "merchant",
+          "hair": "long",
+          "headgear": "cap",
+          "accessories": "satchel"
+        }
+      },
+      {
+        "id": "guard",
+        "name": "Strażnik",
+        "selection": {
+          "clothing": "tunic",
+          "armor": "mail",
+          "hair": "short",
+          "headgear": "helmet",
+          "heldEquipment": "sword"
+        }
+      },
+      {
+        "id": "knight",
+        "name": "Rycerz",
+        "selection": {
+          "clothing": "noble",
+          "armor": "plate",
+          "headgear": "helmet",
+          "heldEquipment": "shield"
+        }
+      },
+      {
+        "id": "scholar",
+        "name": "Uczony",
+        "selection": {
+          "clothing": "robe",
+          "hair": "long",
+          "accessories": "brooch",
+          "heldEquipment": "book"
+        }
+      },
+      {
+        "id": "traveler",
+        "name": "Podróżnik",
+        "selection": {
+          "clothing": "traveler",
+          "armor": "leather",
+          "hair": "braided",
+          "headgear": "hood",
+          "accessories": "satchel",
+          "heldEquipment": "staff"
+        }
+      },
+      {
+        "id": "noble",
+        "name": "Arystokrata",
+        "selection": {
+          "clothing": "noble",
+          "hair": "long",
+          "headgear": "crown",
+          "accessories": "brooch"
+        }
+      }
+    ]
   }
 }
