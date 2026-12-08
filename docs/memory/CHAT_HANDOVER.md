@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-08 | Alpha 0.3.53 | ASSET-010D
+2026-12-08 | Alpha 0.3.54 | UI-001
 ## Kierunek
 D016/D017: samodzielne partie, organiczna mapa. Użytkownik zlecił integrację nowego Miasta 1 z grą. R1 i MTL r15 zachowane; nie wracać do masowego audytu/koncepcji.
 ## Stan
@@ -29,4 +29,6 @@ ASSET-010C: CTL idle/walk, 4 kierunki, lazy cache, fallback, depth drzew; CI/Pag
 
 ASSET-MANAGER-002: CTL edytor rig-aware, 26 bazowych nakładek, presety, manifest, CI/Pages success 5218e5b.
 
-ASSET-010D | Alpha 0.3.53: crop widocznego wycinka kompozytu miasta, sortowanie głębokości infrastruktury (drzewa, krzewy, studnie, stoiska, ławki) i mebli wraz z props na gospodarzach; dachy/mury nadal statyczne w rzucie z góry. CTL cache ścisły limit, priorytet gracza, warm bez podwójnego rysowania; HUD rzadziej podczas idle, brak rysowania bohatera poza kadrem. SW core 252 adresy zamiast ~1995, instalacja partiami, wersjonowane moduły cache-first, pozostałe network-first/fallback; przycisk pakietu offline pobiera aktywne sprite'y 5 bibliotek + override, status i ponawianie. Historyczne narzędzia/mapy online i cache na żądanie, nie w core. Test Node crop/depth/cache oraz Chromium z rzeczywistym SW, pobranie pełnego pakietu, odłączenie sieci, reload, ruch, nowe wnętrze, zapis. Mapy/schema10 bez zmian. ASSET-MANAGER-002 CI/Pages success 5218e5b. Aktualne CI/Pages do potwierdzenia, fizyczny Android i realna autoryzacja tokenem otwarte. Następne GAMEPLAY-001 (kreator postaci i kampanii wg GMS/GDD).
+ASSET-010D: crop/depth/cache, SW core 252 + pełny pakiet offline, CI/Pages i Chromium offline success cadd669.
+
+UI-001 | Alpha 0.3.54: dwa interfejsy wspólnego runtime i kampanii, DEV domyślny po otwarciu, przełącznik bez reload. DEV zakładki Stan/Mapa/Testy/Zasoby/Gra, diagnostyka runtime, linki Asset Manager/Map Viewer/MTL. Gracz: pełny viewport, HUD lokacji/czasu, osobna stylistyka, menu Podróż/Ustawienia/Kampania, bez dev działek/testów/raportów/roboczego zoomu; po przełączeniu wyłączony plotMode, zoom min 100%, rezerwacje i pozycja zachowane. Desktop DEV dokowany od 1000px z myszą, mobile overlay. Nie jest to granica bezpieczeństwa, tylko UI. SW nowy shell, save schema10/mapy/mechaniki bez zmian. ASSET-010D CI/Pages success cadd669 (Chromium offline także). Nowe testy 3 viewportów, CI/Pages do potwierdzenia. Następne GAMEPLAY-001, fizyczny Android/odbiór UI nadal otwarty.

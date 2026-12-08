@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-07 | Alpha 0.3.53 | main | CMS 1.0.
+2026-12-07 | Alpha 0.3.54 | main | CMS 1.0.
 Punkt odniesienia: galeria r15 commit 5bc4e43; historia sprzed CMS: d20880ca620a092901f985d411e06597dda3c486.
 
 ## Stan
@@ -41,4 +41,6 @@ ASSET-010C: CI/Pages success ec55032.
 
 ASSET-MANAGER-002: CI/Pages success 5218e5b.
 
-ASSET-010D | Alpha 0.3.53: crop widocznego wycinka kompozytu miasta, sortowanie głębokości infrastruktury (drzewa, krzewy, studnie, stoiska, ławki) i mebli wraz z props na gospodarzach; dachy/mury nadal statyczne w rzucie z góry. CTL cache ścisły limit, priorytet gracza, warm bez podwójnego rysowania; HUD rzadziej podczas idle, brak rysowania bohatera poza kadrem. SW core 252 adresy zamiast ~1995, instalacja partiami, wersjonowane moduły cache-first, pozostałe network-first/fallback; przycisk pakietu offline pobiera aktywne sprite'y 5 bibliotek + override, status i ponawianie. Historyczne narzędzia/mapy online i cache na żądanie, nie w core. Test Node crop/depth/cache oraz Chromium z rzeczywistym SW, pobranie pełnego pakietu, odłączenie sieci, reload, ruch, nowe wnętrze, zapis. Mapy/schema10 bez zmian. ASSET-MANAGER-002 CI/Pages success 5218e5b. Aktualne CI/Pages do potwierdzenia, fizyczny Android i realna autoryzacja tokenem otwarte. Następne GAMEPLAY-001 (kreator postaci i kampanii wg GMS/GDD).
+ASSET-010D: CI/Pages i Chromium offline success cadd669.
+
+UI-001 | Alpha 0.3.54: dwa interfejsy wspólnego runtime i kampanii, DEV domyślny po otwarciu, przełącznik bez reload. DEV zakładki Stan/Mapa/Testy/Zasoby/Gra, diagnostyka runtime, linki Asset Manager/Map Viewer/MTL. Gracz: pełny viewport, HUD lokacji/czasu, osobna stylistyka, menu Podróż/Ustawienia/Kampania, bez dev działek/testów/raportów/roboczego zoomu; po przełączeniu wyłączony plotMode, zoom min 100%, rezerwacje i pozycja zachowane. Desktop DEV dokowany od 1000px z myszą, mobile overlay. Nie jest to granica bezpieczeństwa, tylko UI. SW nowy shell, save schema10/mapy/mechaniki bez zmian. ASSET-010D CI/Pages success cadd669 (Chromium offline także). Nowe testy 3 viewportów, CI/Pages do potwierdzenia. Następne GAMEPLAY-001, fizyczny Android/odbiór UI nadal otwarty.

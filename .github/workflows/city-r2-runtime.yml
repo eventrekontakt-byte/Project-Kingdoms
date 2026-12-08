@@ -25,4 +25,5 @@ jobs:
           python3 -m http.server 8000 > /tmp/kingdoms-http.log 2>&1 &
           node tests/city-r2-browser.mjs
           node tests/asset-viewer-browser.mjs
+          node tests/interface-browser.mjs
           node tests/offline-browser.mjs

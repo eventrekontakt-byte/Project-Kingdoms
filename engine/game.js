@@ -1,3 +1,4 @@
+import {setupInterface} from "../ui/interface.js?v=1.0.0";
 import {drawCityArtwork,cityDepthItems,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.53";
 import {prepareNature} from "./nature-artwork.js?v=0.3.50";
 import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "./character-artwork.js?v=0.3.53";
@@ -121,6 +122,7 @@ function hud(){
  }
  if(p.map==="interior-city1-karczma")$("coordinates").textContent=`Karczma: ${p.x},${p.y} • piętro ${p.floor} • mapa ${mapSize(p.map).w}×${mapSize(p.map).h}`;
  $("pauseBtn").textContent=state.paused?"Wznów":"Pauza";
+ interfaceUI.update({location:$("location").textContent,clock:$("clock").textContent,scene:p.map,world:strategic?.active(),canvas:canvas.dataset});
  refreshMinimap();
 }
 function resize(){const box=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
@@ -144,7 +146,7 @@ let lastHudAt=-Infinity;
 function draw(animationOnly=false){
  ensureValidPosition();
  if(!Number.isInteger(state.player.z))state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);
- if(state.player.map!=="city_001")state.camera.zoom=clampZoom(state.camera.zoom);
+ if(state.player.map!=="city_001"||document.body.dataset.interface==="player")state.camera.zoom=clampZoom(state.camera.zoom);
  const {w,h,size}=geometry();if(!w||!h)return;ctx.clearRect(0,0,w,h);
  const p=state.player;
  if(p.map!=="city_001"){for(const k of ["natureArt","natureExisting","natureDetails"])delete canvas.dataset[k];}
@@ -718,8 +720,8 @@ canvas.addEventListener("pointerup",e=>{if(!drag||drag.id!==e.pointerId)return;
 });
 canvas.addEventListener("pointercancel",()=>drag=null);
 canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?1:-1);},{passive:false});
-function zoom(delta){state.camera.zoom=state.player.map==="city_001"?stepCityZoom(state.camera.zoom,delta):clampZoom(Math.round((state.camera.zoom+delta*.25)*100)/100);draw();refreshMinimap(true);}
-$("fitCity").addEventListener("click",()=>{if(state.player.map!=="city_001")return;const {w,h}=geometry(),{w:mw,h:mh}=mapSize(state.player.map);state.camera.zoom=cityFitZoom(w,h,mw,mh);state.camera.x=visual.cameraTargetX=mw/2;state.camera.y=visual.cameraTargetY=mh/2;visual.manualPan=true;path=[];draw();refreshMinimap(true);});
+function zoom(delta){state.camera.zoom=state.player.map==="city_001"&&document.body.dataset.interface!=="player"?stepCityZoom(state.camera.zoom,delta):clampZoom(Math.round((state.camera.zoom+delta*.25)*100)/100);draw();refreshMinimap(true);}
+$("fitCity").addEventListener("click",()=>{if(state.player.map!=="city_001"||document.body.dataset.interface==="player")return;const {w,h}=geometry(),{w:mw,h:mh}=mapSize(state.player.map);state.camera.zoom=cityFitZoom(w,h,mw,mh);state.camera.x=visual.cameraTargetX=mw/2;state.camera.y=visual.cameraTargetY=mh/2;visual.manualPan=true;path=[];draw();refreshMinimap(true);});
 
 $("plotModeBtn").addEventListener("click",()=>{
  if(state.player.map!==START.map){notify("Zarządzanie działkami jest dostępne w Mieście 1");return;}
@@ -751,7 +753,12 @@ $("confirmNew").addEventListener("close",()=>{if($("confirmNew").returnValue!=="
  closeNPCDialogue();minimap.resetTarget();resetAmbientPopulation(ambient);npcs.splice(0,npcs.length,...createNPCs());
  Object.assign(state.player,START,{z:elevationAt(START.map,START.x,START.y,START.floor)});state.gateStates={};state.buildingEdits={};Object.assign(state.clock,{day:1,hour:8,minute:0});state.objects=defaultObjects();state.plotEdits={};state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();state.inventory=[];state.crimes=0;state.reputation=0;state.doors=defaultDoors();state.worldRegion="pogranicze";state.worldPosition={...WORLD_START};state.worldTravelMinutes=0;state.paused=false;document.getElementById("worldMapOverlay").hidden=true;path=[];snapVisual();primePopulation();draw();notify("Rozpoczęto nową kampanię");
 });
-$("menuBtn").addEventListener("click",()=>$("sidePanel").classList.toggle("open"));
+const interfaceUI=setupInterface({onMode:mode=>{
+ if(mode==="player"){if(state.plotMode){state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();}
+  if(state.camera.zoom<1){state.camera.zoom=1;visual.manualPan=false;visual.cameraTargetX=visual.x;visual.cameraTargetY=visual.y;state.camera.x=visual.x;state.camera.y=visual.y;}
+ }
+ draw();refreshMinimap(true);
+}});
 $("mfsTestBtn").disabled=!mfsTest;
 const validationSummary=$("mfsValidationSummary"),validationDetail=$("mfsValidationDetail");
 const testReport=mfsReports.find(r=>r.mapId==="mfs_test_001");
@@ -762,7 +769,7 @@ if(testReport){
 $("mfsReportBtn").disabled=!mfsReports.length;
 $("mfsReportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(mfsReports,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="mfs-validation-0.3.30.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 $("mfsTestStatus").textContent=mfsTest?"3 działki · 1 kamienica · 3 kondygnacje · mapa JSON":("MFS niedostępny: "+(mfsError?.message||"brak mapy"));
-function travelMfs(point,label){closeNPCDialogue();minimap.resetTarget();Object.assign(state.player,point,{z:elevationAt(point.map,point.x,point.y,point.floor)});path=[];if(strategic.active())strategic.close();$("sidePanel").classList.remove("open");snapVisual();primePopulation();draw();notify(label);}
+function travelMfs(point,label){closeNPCDialogue();minimap.resetTarget();Object.assign(state.player,point,{z:elevationAt(point.map,point.x,point.y,point.floor)});path=[];if(strategic.active())strategic.close();interfaceUI.closeOnOverlay();snapVisual();primePopulation();draw();notify(label);}
 $("mfsTestBtn").addEventListener("click",()=>{if(mfsTest)travelMfs(mfsTest.spawn,"Poligon MFS");});
 $("mfsReturnBtn").addEventListener("click",()=>travelMfs(START,"Miasto 1"));
 $("fastTravelTavern").addEventListener("click",()=>{
@@ -770,13 +777,13 @@ $("fastTravelTavern").addEventListener("click",()=>{
  Object.assign(state.player,{map:TAVERN_MAP,floor:0,x:16,y:25,z:0});
  path=[];state.camera.x=16.5;state.camera.y=25.5;state.camera.zoom=clampZoom(state.camera.zoom);
  if(!$("worldMapOverlay").hidden)strategic.close();
- $("sidePanel").classList.remove("open");snapVisual();draw();notify("Szybka podróż: Karczma 01");
+ interfaceUI.closeOnOverlay();snapVisual();draw();notify("Szybka podróż: Karczma 01");
 });
 const visitPoints={keep:{x:24,y:21},house:{x:34,y:12},inn:{x:38,y:23},warehouse:{x:10,y:31}};
 document.querySelectorAll("[data-visit]").forEach(button=>button.addEventListener("click",()=>{
  const point=visitPoints[button.dataset.visit];if(!point)return;
  Object.assign(state.player,{map:"overworld",floor:0,...point});path=[];snapVisual();draw();
- $("sidePanel").classList.remove("open");notify("Podejdź do żółtych drzwi, aby wejść.");
+ interfaceUI.closeOnOverlay();notify("Podejdź do żółtych drzwi, aby wejść.");
 }));
 function showObjectPanel(object){
  let panel=document.getElementById("objectPanel");
@@ -855,6 +862,7 @@ const strategic=setupWorldMap({
  onExit:()=>{snapVisual();draw();},
  onStep:minutes=>{updateClock(minutes);hud();}
 });
+$("openWorldMap").addEventListener("click",()=>interfaceUI.closeOnOverlay());
 $("worldMapMobile").addEventListener("click",()=>$("openWorldMap").click());
 const minimap=setupMinimap({getFrame:()=>({player:state.player,camera:state.camera,view:geometry(),fixed:npcs,ambient:cityBundle?cityBackground:ambient.actors,focusId:ambient.focusId,gateStates:state.gateStates,route:path,hidden:!$("worldMapOverlay").hidden}),onRoute:minimapRoute,onCancel:()=>{path=[];draw();},onCenterMain:()=>{visual.manualPan=false;visual.cameraTargetX=visual.x;visual.cameraTargetY=visual.y;draw();}});
 const controls=setupControls(dir=>move(dir),mode=>{state.controlMode=mode;});
@@ -892,7 +900,7 @@ setInterval(()=>{
 },220);
 new ResizeObserver(resize).observe(canvas);
 snapVisual();refreshPlotPanel();primePopulation();resize();requestAnimationFrame(animateVisual);
-if(cityBundle){$("status").textContent="Alpha 0.3.53 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
+if(cityBundle){$("status").textContent="Alpha 0.3.54 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
 
 // Optional NTL graphics load after the first playable frame; legacy artwork remains available.
 if(cityBundle)prepareNature(cityBundle,{base:new URL("../",import.meta.url)}).then(art=>{natureArt=art;if(state.player.map==="city_001")draw();});
