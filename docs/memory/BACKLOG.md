@@ -17,5 +17,5 @@ Następna partia: potwierdzenie Pages i Android/offline, odbiór wizualny r2 ora
 
 CITY-VIS-001: do odbioru wygląd i wydajność oprawy proceduralnej, zoom, Android/offline; zweryfikować nowy test w Actions.
 
-ASSET-001–008: ASSET-008: CTL 1.3 — 7 klipów, 35 pozycji klatek, 2940 proceduralnych dopasowań sylwetki/kierunku; rig kończyn i nakładek, kreator z odtwarzaniem, krokiem, tempem i eksportem PNG/paska. 870 statycznych SVG zachowane. ASSET-007 CI i Pages success. Testy generatora i przeglądarki rozszerzone, wynik do sprawdzenia. Review, możliwe przycięcia wyposażenia, siedzenie/sen bez mebli, brak IK i mechaniki. Bez zmian map/runtime/zapisów. Następne ASSET-009 etapowa integracja z silnikiem, fallback i Android/offline.
-Następne ASSET-009: etapowa integracja FTL/ATL/OTL i CTL, fallback, cache, testy; osobno brakujące FTL, infrastruktura, portrety, sloty, ekwipunek wg GMS.
+ASSET-001–009: ASSET-009: NTL 1.0 — 71 typów, 297 SVG, 26 typów ze stanami zbioru; sekcja #nature w istniejącym Asset Viewer, filtry i wybór wariantów. 1167 aktualnych statycznych SVG ogółem. ASSET-008 CI/Pages success. Nowe testy katalogu i przeglądarki do weryfikacji. Bez mechaniki zbierania, zmian map/runtime/zapisów. Rozmiary dodatkowe i stylistyka do review. Integracja przesunięta na ASSET-010 zgodnie z poleceniem; zbieranie później.
+Następne: odbiór NTL, mechanika zbioru do osobnej partii; ASSET-010 etapowa integracja FTL/ATL/OTL/CTL/NTL, fallback i offline. Pozostałe FTL, infrastruktura, portrety, ekwipunek otwarte.

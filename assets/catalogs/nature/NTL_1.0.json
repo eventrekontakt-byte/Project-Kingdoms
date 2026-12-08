@@ -1,0 +1,4364 @@
+{
+  "schemaVersion": "1.0",
+  "catalog": "NTL",
+  "catalogVersion": "1.0.0",
+  "status": "review",
+  "tilePixels": 32,
+  "categories": [
+    {
+      "id": "trees",
+      "name": "Drzewa i pnie"
+    },
+    {
+      "id": "shrubs",
+      "name": "Krzewy i zarośla"
+    },
+    {
+      "id": "rocks",
+      "name": "Kamienie i skały"
+    },
+    {
+      "id": "gatherables",
+      "name": "Rośliny i zasoby zbieralne"
+    },
+    {
+      "id": "ground_details",
+      "name": "Detale terenu"
+    }
+  ],
+  "rules": {
+    "scope": "visual catalog only",
+    "blockingHint": "proposal only, no collision changes",
+    "interactionType": "future design tag, no harvesting or spawning implementation",
+    "biomes": "provisional placement tags",
+    "states": "visual previews, not resource timers"
+  },
+  "entries": [
+    {
+      "id": "tree_oak",
+      "name": "Dąb",
+      "category": "trees",
+      "subcategory": "deciduous",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blockingHint": true,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "plains",
+        "village"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_oak/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_oak/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_oak/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": "tree_birch",
+      "name": "Brzoza",
+      "category": "trees",
+      "subcategory": "deciduous",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blockingHint": true,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "plains",
+        "marsh"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_birch/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_birch/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_birch/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": "tree_willow",
+      "name": "Wierzba",
+      "category": "trees",
+      "subcategory": "deciduous",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blockingHint": true,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "marsh",
+        "riverbank",
+        "village"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_willow/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_willow/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_willow/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": "tree_maple",
+      "name": "Klon",
+      "category": "trees",
+      "subcategory": "deciduous",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blockingHint": true,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "village",
+        "park"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_maple/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_maple/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_maple/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": "tree_poplar",
+      "name": "Topola",
+      "category": "trees",
+      "subcategory": "deciduous",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "blockingHint": true,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "plains",
+        "riverbank",
+        "roadside"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_poplar/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_poplar/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_poplar/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": "tree_pine",
+      "name": "Sosna",
+      "category": "trees",
+      "subcategory": "conifer",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blockingHint": true,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "hills",
+        "mountain"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_pine/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_pine/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_pine/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": "tree_spruce",
+      "name": "Świerk",
+      "category": "trees",
+      "subcategory": "conifer",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blockingHint": true,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "hills",
+        "mountain"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_spruce/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_spruce/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_spruce/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": "tree_fir",
+      "name": "Jodła",
+      "category": "trees",
+      "subcategory": "conifer",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blockingHint": true,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "mountain"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_fir/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_fir/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_fir/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": "tree_yew",
+      "name": "Cis",
+      "category": "trees",
+      "subcategory": "conifer",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "blockingHint": true,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "ruins",
+        "garden"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_yew/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_yew/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_yew/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": "tree_apple",
+      "name": "Jabłoń",
+      "category": "trees",
+      "subcategory": "orchard",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blockingHint": true,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "orchard",
+        "village",
+        "garden"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_apple/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_apple/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_apple/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": "tree_pear",
+      "name": "Grusza",
+      "category": "trees",
+      "subcategory": "orchard",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blockingHint": true,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "orchard",
+        "village",
+        "garden"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_pear/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_pear/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_pear/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": "tree_dead",
+      "name": "Martwe drzewo",
+      "category": "trees",
+      "subcategory": "special",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "blockingHint": true,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "wasteland",
+        "swamp",
+        "burned"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_dead/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_dead/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_dead/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": "tree_stump",
+      "name": "Pień po ścięciu",
+      "category": "trees",
+      "subcategory": "special",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": true,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "village",
+        "camp"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_stump/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_stump/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_stump/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "tree_log_fallen",
+      "name": "Powalone drzewo",
+      "category": "trees",
+      "subcategory": "special",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blockingHint": true,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "swamp",
+        "mountain"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_log_fallen/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_log_fallen/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_log_fallen/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "shrub_generic",
+      "name": "Zwykły krzew",
+      "category": "shrubs",
+      "subcategory": "basic",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "plains",
+        "village"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/shrub_generic/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/shrub_generic/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/shrub_generic/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "shrub_dense",
+      "name": "Gęsty krzew",
+      "category": "shrubs",
+      "subcategory": "basic",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "plains",
+        "garden"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/shrub_dense/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/shrub_dense/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/shrub_dense/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "shrub_thorn",
+      "name": "Ciernisty krzew",
+      "category": "shrubs",
+      "subcategory": "thorn",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "roadside",
+        "wasteland"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/shrub_thorn/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/shrub_thorn/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/shrub_thorn/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "shrub_dry",
+      "name": "Suchy krzew",
+      "category": "shrubs",
+      "subcategory": "dry",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "wasteland",
+        "steppe",
+        "roadside"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/shrub_dry/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/shrub_dry/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/shrub_dry/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "bush_hazel",
+      "name": "Leszczyna",
+      "category": "shrubs",
+      "subcategory": "hazel",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "plains",
+        "village"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/bush_hazel/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/bush_hazel/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/bush_hazel/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "fern_common",
+      "name": "Paproć",
+      "category": "shrubs",
+      "subcategory": "fern",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "marsh",
+        "riverbank"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/fern_common/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/fern_common/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/fern_common/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "undergrowth_low",
+      "name": "Niskie zarośla",
+      "category": "shrubs",
+      "subcategory": "undergrowth",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "plains"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/undergrowth_low/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/undergrowth_low/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/undergrowth_low/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "undergrowth_dense",
+      "name": "Gęste zarośla",
+      "category": "shrubs",
+      "subcategory": "undergrowth",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "swamp"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/undergrowth_dense/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/undergrowth_dense/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/undergrowth_dense/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "berry_bush_blueberry",
+      "name": "Krzew jagodowy",
+      "category": "shrubs",
+      "subcategory": "berry",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "forest",
+        "hills"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/shrubs/berry_bush_blueberry/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/shrubs/berry_bush_blueberry/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/shrubs/berry_bush_blueberry/ready.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/shrubs/berry_bush_blueberry/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/shrubs/berry_bush_blueberry/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/shrubs/berry_bush_blueberry/harvested.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/shrubs/berry_bush_blueberry/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/shrubs/berry_bush_blueberry/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/shrubs/berry_bush_blueberry/regrowing.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "berry_bush_raspberry",
+      "name": "Krzew malinowy",
+      "category": "shrubs",
+      "subcategory": "berry",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "forest",
+        "plains",
+        "village"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/shrubs/berry_bush_raspberry/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/shrubs/berry_bush_raspberry/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/shrubs/berry_bush_raspberry/ready.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/shrubs/berry_bush_raspberry/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/shrubs/berry_bush_raspberry/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/shrubs/berry_bush_raspberry/harvested.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/shrubs/berry_bush_raspberry/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/shrubs/berry_bush_raspberry/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/shrubs/berry_bush_raspberry/regrowing.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "rock_small",
+      "name": "Mały kamień",
+      "category": "rocks",
+      "subcategory": "stone",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "all_outdoor"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_small/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_small/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_small/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "rock_medium",
+      "name": "Średni kamień",
+      "category": "rocks",
+      "subcategory": "stone",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "all_outdoor"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_medium/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_medium/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_medium/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "rock_cluster",
+      "name": "Grupa kamieni",
+      "category": "rocks",
+      "subcategory": "stone",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "all_outdoor"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_cluster/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_cluster/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_cluster/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "boulder_round",
+      "name": "Okrągły głaz",
+      "category": "rocks",
+      "subcategory": "boulder",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blockingHint": true,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "hills",
+        "mountain"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/boulder_round/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/boulder_round/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/boulder_round/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": "boulder_cracked",
+      "name": "Popękany głaz",
+      "category": "rocks",
+      "subcategory": "boulder",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blockingHint": true,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "hills",
+        "mountain"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/boulder_cracked/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/boulder_cracked/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/boulder_cracked/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": "rock_mossy",
+      "name": "Omszały kamień",
+      "category": "rocks",
+      "subcategory": "stone",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "marsh",
+        "riverbank"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_mossy/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_mossy/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_mossy/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "rock_outcrop",
+      "name": "Występ skalny",
+      "category": "rocks",
+      "subcategory": "outcrop",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blockingHint": true,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "hills",
+        "mountain"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_outcrop/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_outcrop/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_outcrop/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": "rubble_stone",
+      "name": "Rumowisko kamienne",
+      "category": "rocks",
+      "subcategory": "rubble",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "ruins",
+        "mountain",
+        "quarry"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rubble_stone/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rubble_stone/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rubble_stone/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "ore_iron_surface",
+      "name": "Powierzchniowe złoże żelaza",
+      "category": "rocks",
+      "subcategory": "ore",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blockingHint": true,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "hills",
+        "mountain"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/ore_iron_surface/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/ore_iron_surface/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/ore_iron_surface/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "ore_copper_surface",
+      "name": "Powierzchniowe złoże miedzi",
+      "category": "rocks",
+      "subcategory": "ore",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blockingHint": true,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "hills",
+        "mountain"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/ore_copper_surface/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/ore_copper_surface/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/ore_copper_surface/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "ore_coal_surface",
+      "name": "Powierzchniowe złoże węgla",
+      "category": "rocks",
+      "subcategory": "ore",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blockingHint": true,
+      "interactionType": "resource",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "hills",
+        "mountain"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/ore_coal_surface/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/ore_coal_surface/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/ore_coal_surface/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "herb_chamomile",
+      "name": "Rumianek",
+      "category": "gatherables",
+      "subcategory": "medicinal",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "plains",
+        "meadow",
+        "village"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_chamomile/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_chamomile/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_chamomile/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_chamomile/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_chamomile/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_chamomile/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "herb_mint",
+      "name": "Mięta",
+      "category": "gatherables",
+      "subcategory": "medicinal",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "riverbank",
+        "marsh",
+        "garden"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_mint/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_mint/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_mint/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_mint/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_mint/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_mint/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "herb_sage",
+      "name": "Szałwia",
+      "category": "gatherables",
+      "subcategory": "medicinal",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "plains",
+        "garden",
+        "hills"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_sage/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_sage/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_sage/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_sage/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_sage/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_sage/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "herb_plantain",
+      "name": "Babka lancetowata",
+      "category": "gatherables",
+      "subcategory": "medicinal",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "roadside",
+        "meadow",
+        "village"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_plantain/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_plantain/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_plantain/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_plantain/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_plantain/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_plantain/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "herb_nettle",
+      "name": "Pokrzywa",
+      "category": "gatherables",
+      "subcategory": "medicinal",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "village",
+        "riverbank",
+        "forest"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_nettle/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_nettle/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_nettle/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_nettle/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_nettle/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_nettle/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "herb_yarrow",
+      "name": "Krwawnik",
+      "category": "gatherables",
+      "subcategory": "medicinal",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "meadow",
+        "plains",
+        "hills"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_yarrow/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_yarrow/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_yarrow/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_yarrow/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_yarrow/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_yarrow/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "herb_comfrey",
+      "name": "Żywokost",
+      "category": "gatherables",
+      "subcategory": "medicinal",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "riverbank",
+        "marsh",
+        "meadow"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_comfrey/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_comfrey/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_comfrey/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_comfrey/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_comfrey/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_comfrey/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "herb_valerian",
+      "name": "Kozłek lekarski",
+      "category": "gatherables",
+      "subcategory": "medicinal",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "marsh",
+        "meadow",
+        "forest"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_valerian/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_valerian/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_valerian/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_valerian/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_valerian/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_valerian/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "herb_lavender",
+      "name": "Lawenda",
+      "category": "gatherables",
+      "subcategory": "alchemy",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "garden",
+        "plains",
+        "hills"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_lavender/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_lavender/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_lavender/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_lavender/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_lavender/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_lavender/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "herb_thyme",
+      "name": "Tymianek",
+      "category": "gatherables",
+      "subcategory": "alchemy",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "hills",
+        "plains",
+        "roadside"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_thyme/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_thyme/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_thyme/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_thyme/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_thyme/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_thyme/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "herb_wormwood",
+      "name": "Piołun",
+      "category": "gatherables",
+      "subcategory": "alchemy",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "plains",
+        "wasteland",
+        "roadside"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_wormwood/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_wormwood/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_wormwood/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_wormwood/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_wormwood/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_wormwood/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "herb_st_john",
+      "name": "Dziurawiec",
+      "category": "gatherables",
+      "subcategory": "alchemy",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "meadow",
+        "plains",
+        "hills"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_st_john/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_st_john/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_st_john/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_st_john/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_st_john/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_st_john/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "herb_horsetail",
+      "name": "Skrzyp",
+      "category": "gatherables",
+      "subcategory": "alchemy",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "marsh",
+        "riverbank",
+        "meadow"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_horsetail/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_horsetail/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_horsetail/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_horsetail/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_horsetail/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_horsetail/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "herb_lemonbalm",
+      "name": "Melisa",
+      "category": "gatherables",
+      "subcategory": "alchemy",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "garden",
+        "village",
+        "plains"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_lemonbalm/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/herb_lemonbalm/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_lemonbalm/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/herb_lemonbalm/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_lemonbalm/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/herb_lemonbalm/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "gather_blueberries",
+      "name": "Jagody",
+      "category": "gatherables",
+      "subcategory": "wild_food",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "forest",
+        "hills"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_blueberries/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_blueberries/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_blueberries/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_blueberries/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_blueberries/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_blueberries/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "gather_raspberries",
+      "name": "Maliny",
+      "category": "gatherables",
+      "subcategory": "wild_food",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "forest",
+        "plains",
+        "village"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_raspberries/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_raspberries/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_raspberries/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_raspberries/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_raspberries/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_raspberries/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "gather_mushrooms",
+      "name": "Grzyby leśne",
+      "category": "gatherables",
+      "subcategory": "wild_food",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "forest",
+        "marsh"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_mushrooms/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_mushrooms/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_mushrooms/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_mushrooms/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_mushrooms/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_mushrooms/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "gather_wild_flax",
+      "name": "Dziki len",
+      "category": "gatherables",
+      "subcategory": "fiber",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "plains",
+        "meadow"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_wild_flax/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_wild_flax/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_wild_flax/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_wild_flax/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_wild_flax/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_wild_flax/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "gather_reed",
+      "name": "Trzcina",
+      "category": "gatherables",
+      "subcategory": "water_plant",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "marsh",
+        "riverbank"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_reed/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_reed/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_reed/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_reed/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_reed/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_reed/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "gather_wild_garlic",
+      "name": "Dziki czosnek",
+      "category": "gatherables",
+      "subcategory": "wild_food",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "forest",
+        "meadow"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_wild_garlic/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_wild_garlic/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_wild_garlic/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_wild_garlic/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_wild_garlic/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_wild_garlic/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "gather_onion_wild",
+      "name": "Dzika cebula",
+      "category": "gatherables",
+      "subcategory": "wild_food",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "plains",
+        "meadow"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_onion_wild/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_onion_wild/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_onion_wild/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_onion_wild/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_onion_wild/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_onion_wild/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "gather_branches",
+      "name": "Opadłe gałęzie",
+      "category": "gatherables",
+      "subcategory": "wood",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "forest",
+        "all_outdoor"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_branches/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_branches/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_branches/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_branches/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_branches/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_branches/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "gather_sticks",
+      "name": "Patyki",
+      "category": "gatherables",
+      "subcategory": "wood",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "forest",
+        "all_outdoor"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_sticks/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_sticks/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_sticks/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_sticks/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_sticks/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_sticks/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "gather_moss",
+      "name": "Mech",
+      "category": "gatherables",
+      "subcategory": "wild_resource",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "harvestable",
+      "states": [
+        "ready",
+        "harvested",
+        "regrowing"
+      ],
+      "biomes": [
+        "forest",
+        "marsh",
+        "rocky"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_moss/ready.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ready",
+          "sprite": "assets/sprites/nature/gatherables/gather_moss/ready.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_moss/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/gatherables/gather_moss/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_moss/regrowing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "regrowing",
+          "sprite": "assets/sprites/nature/gatherables/gather_moss/regrowing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "grass_tuft_small",
+      "name": "Mała kępka trawy",
+      "category": "ground_details",
+      "subcategory": "grass",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "all_outdoor"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/grass_tuft_small/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/grass_tuft_small/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/grass_tuft_small/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "grass_tuft_large",
+      "name": "Duża kępka trawy",
+      "category": "ground_details",
+      "subcategory": "grass",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "all_outdoor"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/grass_tuft_large/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/grass_tuft_large/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/grass_tuft_large/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "wildflowers_white",
+      "name": "Białe kwiaty polne",
+      "category": "ground_details",
+      "subcategory": "flowers",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "meadow",
+        "plains",
+        "village"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/wildflowers_white/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/wildflowers_white/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/wildflowers_white/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "wildflowers_yellow",
+      "name": "Żółte kwiaty polne",
+      "category": "ground_details",
+      "subcategory": "flowers",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "meadow",
+        "plains",
+        "village"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/wildflowers_yellow/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/wildflowers_yellow/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/wildflowers_yellow/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "wildflowers_red",
+      "name": "Czerwone kwiaty polne",
+      "category": "ground_details",
+      "subcategory": "flowers",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "meadow",
+        "plains"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/wildflowers_red/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/wildflowers_red/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/wildflowers_red/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "weed_patch",
+      "name": "Chwasty",
+      "category": "ground_details",
+      "subcategory": "weed",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "all_outdoor"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/weed_patch/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/weed_patch/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/weed_patch/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "dry_grass",
+      "name": "Sucha trawa",
+      "category": "ground_details",
+      "subcategory": "dry",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "wasteland",
+        "steppe",
+        "plains"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/dry_grass/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/dry_grass/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/dry_grass/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "reed_clump",
+      "name": "Kępa trzciny",
+      "category": "ground_details",
+      "subcategory": "water_plant",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "marsh",
+        "riverbank"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/reed_clump/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/reed_clump/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/reed_clump/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "moss_patch",
+      "name": "Łata mchu",
+      "category": "ground_details",
+      "subcategory": "moss",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "marsh",
+        "rocky"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/moss_patch/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/moss_patch/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/moss_patch/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "fallen_leaves",
+      "name": "Opadłe liście",
+      "category": "ground_details",
+      "subcategory": "litter",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "village",
+        "park"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/fallen_leaves/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/fallen_leaves/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/fallen_leaves/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "twigs_scattered",
+      "name": "Rozrzucone patyki",
+      "category": "ground_details",
+      "subcategory": "litter",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "all_outdoor"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/twigs_scattered/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/twigs_scattered/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/twigs_scattered/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "roots_exposed",
+      "name": "Odsłonięte korzenie",
+      "category": "ground_details",
+      "subcategory": "roots",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest",
+        "hills"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/roots_exposed/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/roots_exposed/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/roots_exposed/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    }
+  ]
+}
