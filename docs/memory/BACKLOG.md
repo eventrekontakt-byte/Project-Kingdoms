@@ -21,3 +21,5 @@ ASSET-001–009: ASSET-009: NTL 1.0 — 71 typów, 297 SVG, 26 typów ze stanami
 Następne: odbiór NTL, mechanika zbioru do osobnej partii; ASSET-010 etapowa integracja FTL/ATL/OTL/CTL/NTL, fallback i offline. Pozostałe FTL, infrastruktura, portrety, ekwipunek otwarte.
 
 ASSET-VIEW-001: Asset Viewer 2.0 — osiem zakładek (wspólny indeks, FTL/ATL/OTL/NTL/CTL, wnętrza, kreator), 526 indeksowanych definicji w tym 26 proceduralnych nakładek CTL; 36 kart/stronę, wyszukiwanie bez polskich znaków, filtry biblioteka/kategoria/tylko grafiki, sortowanie, podgląd wariantu i otwarcie SVG/kopiowanie ID, responsywność i zachowane #nature. Wszystkie stare podglądy zachowane; bez zmian grafik, map, runtime i zapisów. ASSET-009 CI/Pages success. Nowe testy przeglądarki do sprawdzenia; odbiór wizualny/Android/offline otwarte.
+
+ASSET-VIEW-001 korekta: polskie nazwy wszystkich kategorii FTL w indeksie, test przechodzi jawnie do zakładki postaci przed pomiarem grafiki. Pages 0e194eb success; testy po korekcie do sprawdzenia.

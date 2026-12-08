@@ -1,7 +1,7 @@
 import {renderLayer} from "../../assets/catalogs/characters/layer-art.mjs?v=1.0.0";
 export const normalize=s=>String(s??"").toLocaleLowerCase("pl").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l").replace(/[._-]/g," ");
 const labels={FTL:"Meble",ATL:"Architektura",OTL:"Dekoracje",NTL:"Natura",CTL:"Postacie"};
-const categories={sleep:"Sen",storage:"Przechowywanie",seating:"Siedzenia",table:"Stoły",tables:"Stoły",work:"Stanowiska pracy",cooking:"Gotowanie",light:"Oświetlenie",hygiene:"Higiena",floor:"Podłogi",wall:"Ściany",door:"Drzwi",stairs:"Schody",clothing:"Ubrania",armor:"Pancerze",hair:"Włosy i zarost",headgear:"Nakrycia głowy",accessories:"Akcesoria",heldEquipment:"Trzymane wyposażenie",body:"Sylwetki"};
+const categories={sleep:"Sen",heating:"Ogrzewanie",craft:"Rzemiosło",sacred:"Religia i ceremonie",military:"Wojsko",agriculture:"Rolnictwo",specialized:"Wyposażenie specjalistyczne",trade:"Handel",storage:"Przechowywanie",seating:"Siedzenia",table:"Stoły",tables:"Stoły",work:"Stanowiska pracy",cooking:"Gotowanie",light:"Oświetlenie",hygiene:"Higiena",floor:"Podłogi",wall:"Ściany",door:"Drzwi",stairs:"Schody",clothing:"Ubrania",armor:"Pancerze",hair:"Włosy i zarost",headgear:"Nakrycia głowy",accessories:"Akcesoria",heldEquipment:"Trzymane wyposażenie",body:"Sylwetki"};
 const styles={plain:"Prosty",artisan:"Rzemieślniczy",ornate:"Ozdobny",default:"Domyślny",ready:"Gotowa do zbioru",harvested:"Po zbiorze",regrowing:"Odrastająca",open:"Otwarte",closed:"Zamknięte",locked:"Zablokowane",up:"W górę",down:"W dół",south:"Przód",north:"Tył",east:"Prawo",west:"Lewo"};
 const variantLabel=v=>[v.state?styles[v.state]||v.state:null,styles[v.id]||v.id].filter(Boolean).join(" · ");
 export async function setupGlobalCatalog(base){
