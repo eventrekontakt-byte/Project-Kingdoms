@@ -1,0 +1,67 @@
+// NTL outdoor artwork: purely visual; no objects, collisions, inventory or resource timers.
+const hash=(x,y,n=0)=>((Math.imul(x+31,374761393)^Math.imul(y+71,668265263)^Math.imul(n+13,1274126177))>>>0);
+const select=(a,x,y,n=0)=>a[hash(x,y,n)%a.length];
+const naturalTiles=new Set(["grass","meadow","hill"]);
+const palettes={
+ meadow:["grass_tuft_small","grass_tuft_large","wildflowers_white","wildflowers_yellow","wildflowers_red","herb_chamomile","herb_yarrow","herb_plantain","herb_st_john","gather_wild_flax","rock_small"],
+ grass:["grass_tuft_small","grass_tuft_large","weed_patch","fern_common","moss_patch","herb_nettle","herb_lemonbalm","gather_mushrooms","twigs_scattered","rock_small"],
+ hill:["dry_grass","rock_small","rock_medium","rock_mossy","herb_thyme","herb_wormwood","herb_sage","grass_tuft_small"],
+ bank:["reed_clump","gather_reed","herb_mint","herb_horsetail","herb_comfrey","herb_valerian","grass_tuft_large","moss_patch","rock_small"]
+};
+export function planNature(bundle,lib){
+ const s=bundle.scenes.get("city_001"),byId=new Map((lib?.entries||[]).map(e=>[e.id,e])),instances=[],needed=new Set(),replacements=new Map(),reserved=new Set();
+ const at=(x,y)=>y*s.width+x;
+ const inside=(x,y)=>x>=0&&y>=0&&x<s.width&&y<s.height;
+ const reserve=(x,y)=>{if(inside(x,y))reserved.add(at(x,y));};
+ for(const p of bundle.parcels.values())for(const k of p.cells)reserved.add(k);
+ for(const [k,o] of s.objects){reserved.add(k);for(const st of o.stations||[])reserve(st.approach.x,st.approach.y);}
+ for(const p of s.places||[])reserve(p.x,p.y);
+ for(const k of s.portals.keys())reserved.add(k);
+ for(const k of s.doors.keys())reserved.add(k);
+ for(const p of s.worldExits||[])reserve(p.x,p.y);
+ if(bundle.spawn)for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)reserve(bundle.spawn.x+dx,bundle.spawn.y+dy);
+ function make(id,x,y,kind,sourceId=null){
+  const e=byId.get(id);if(!e)return null;
+  const state=e.states.includes("ready")?"ready":"default",variants=e.variants.filter(v=>v.state===state&&typeof v.sprite==="string"&&/^assets\/sprites\/nature\/[a-zA-Z0-9_./-]+\.svg$/.test(v.sprite)&&!v.sprite.includes(".."));
+  if(!variants.length)return null;
+  const v=select(variants,x,y,9),entry={id:sourceId||"visual-nature:"+x+":"+y,assetId:id,path:v.sprite,state,kind,x,y,w:1,h:1};
+  instances.push(entry);needed.add(entry.path);return entry;
+ }
+ function nearWater(x,y){for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(Math.abs(dx)+Math.abs(dy)<=2&&s.tile(x+dx,y+dy)==="water")return true;return false;}
+ // Existing 1x1 vegetation retains its authoritative footprint; artwork is fitted, not a new collision mask.
+ const seen=new Set();
+ for(const [k,o] of s.objects){
+  if(seen.has(o.id)||!["tree","bush"].includes(o.type)||o.geometry?.type!=="rect"||o.geometry.w!==1||o.geometry.h!==1)continue;seen.add(o.id);
+  const x=k%s.width,y=Math.floor(k/s.width),pool=o.type==="tree"?(nearWater(x,y)?["tree_willow","tree_poplar","tree_birch"]:["tree_oak","tree_birch","tree_maple","tree_pine","tree_spruce"]):["shrub_generic","shrub_dense","bush_hazel","fern_common"];
+  const entry=make(select(pool,x,y,1),x,y,"existing",o.id);if(entry)replacements.set(o.id,entry);
+ }
+ // At most one visual detail per 4x4 cell group; no parcel, road, portal, object or work station.
+ for(let gy=0;gy<s.height;gy+=4)for(let gx=0;gx<s.width;gx+=4){
+  const seed=hash(gx,gy,17);
+  if(seed%100>=38)continue;
+  for(let i=0;i<5;i++){
+   const h=hash(gx,gy,i+23),x=gx+h%4,y=gy+(h>>>8)%4;
+   if(!inside(x,y)||reserved.has(at(x,y))||s.blocked(x,y)||!naturalTiles.has(s.tile(x,y)))continue;
+   const tile=s.tile(x,y),pool=nearWater(x,y)?palettes.bank:palettes[tile],id=select(pool,x,y,41);
+   const entry=make(id,x,y,"detail");if(entry){reserve(x,y);break;}
+  }
+ }
+ return {instances,needed,replacements};
+}
+function loadBrowserImage(url){return new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>resolve(null);img.src=url;});}
+export async function prepareNature(bundle,{base,fetcher=fetch,loadImage=loadBrowserImage}){
+ try{
+  const r=await fetcher(new URL("assets/catalogs/nature/NTL_1.0.json",base));if(!r.ok)throw Error("NTL unavailable");
+  const lib=await r.json();if(!Array.isArray(lib.entries))throw Error("invalid NTL");
+  const plan=planNature(bundle,lib),images=new Map(),paths=[...plan.needed];
+  for(let i=0;i<paths.length;i+=8)await Promise.all(paths.slice(i,i+8).map(async p=>{try{const image=await loadImage(new URL(p,base).href);if(image)images.set(p,image);}catch{}}));
+  const existing=plan.instances.filter(e=>e.kind==="existing"&&images.has(e.path)).length,details=plan.instances.filter(e=>e.kind==="detail"&&images.has(e.path)).length;
+  return {plan,images,status:images.size?"ready":"fallback",existing,details};
+ }catch{return {plan:null,images:new Map(),status:"fallback",existing:0,details:0};}
+}
+export function paintNatureDetails(c,art,pixels){
+ if(!art?.plan)return;for(const e of art.plan.instances)if(e.kind==="detail"){const im=art.images.get(e.path);if(im)c.drawImage(im,e.x*pixels,e.y*pixels,pixels,pixels);}
+}
+export function paintNatureReplacement(c,art,o,x,y,pixels){
+ const e=art?.plan?.replacements.get(o.id),im=e&&art.images.get(e.path);if(!im)return false;c.drawImage(im,x,y,pixels,pixels);return true;
+}

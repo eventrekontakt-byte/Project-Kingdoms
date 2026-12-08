@@ -1,4 +1,5 @@
-import {drawCityArtwork,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.46";
+import {drawCityArtwork,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.48";
+import {prepareNature} from "./nature-artwork.js?v=0.3.48";
 import {createInteriorArtwork,drawInteriorArtwork} from "./mfs/interior-assets.js?v=0.3.47";
 import {validateWorld} from "./mfs/validator.js?v=0.3.35";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
@@ -20,7 +21,7 @@ import {CITY_BUILDINGS,CITY_GATES,cityDoorAt,cityBuildingAt,cityStepAllowed,city
 import {CITY_PLOTS,plotStatus} from "./plots.js?v=0.3.14";
 import {elevationAt,elevationTransition,buildingRoofLevel,ELEVATION_UNIT_METERS,resolveSurfaceStep} from "./elevation.js?v=0.3.29";
 const $=id=>document.getElementById(id),canvas=$("world"),ctx=canvas.getContext("2d");
-let mfsTest=null,mfsError=null,mfsReports=[],cityBundle=null,cityError=null;
+let mfsTest=null,mfsError=null,mfsReports=[],cityBundle=null,cityError=null,natureArt=null;
 const mapsBase=new URL("../maps/",import.meta.url).href;
 try{const results=await validateWorld(mapsBase,await registryFetcher(mapsBase,false));for(const {report,bundle} of results){mfsReports.push(report);if(bundle){registerMfs(bundle);if(bundle.manifest.mapId==="mfs_test_001")mfsTest=bundle;}else if(report.mapId==="mfs_test_001")mfsError=new Error("Walidacja: "+report.counts.ERROR+" błędów");}}catch(error){mfsError=error;console.error("MFS Validator",error);}
 try{cityBundle=await loadCityR2(mapsBase);registerMfs(cityBundle);}catch(error){cityBundle=null;cityError=error;console.error("City r2 runtime",error);}
@@ -138,6 +139,7 @@ function draw(){
  if(state.player.map!=="city_001")state.camera.zoom=clampZoom(state.camera.zoom);
  const {w,h,size}=geometry();if(!w||!h)return;ctx.clearRect(0,0,w,h);
  const p=state.player;
+ if(p.map!=="city_001"){for(const k of ["natureArt","natureExisting","natureDetails"])delete canvas.dataset[k];}
  const {x:cx,y:cy}=state.camera,{w:mw,h:mh}=mapSize(p.map);
  const left=Math.max(0,Math.floor(cx-w/(2*size))-1),right=Math.min(mw-1,Math.ceil(cx+w/(2*size))+1);
  const top=Math.max(0,Math.floor(cy-h/(2*size))-1),bottom=Math.min(mh-1,Math.ceil(cy+h/(2*size))+1);
@@ -147,7 +149,7 @@ function draw(){
   const counts=drawInteriorArtwork(ctx,mfsInterior,{l:left,r:right,t:top,b:bottom},art.prepared,state.doors);ctx.restore();
   canvas.dataset.interiorArt=art.status;canvas.dataset.assetFurniture=String(art.loadedFurniture);canvas.dataset.assetDecorations=String(art.loadedDecorations);canvas.dataset.assetTiles=String(counts.tiles);canvas.dataset.assetVisibleFurniture=String(counts.furniture);canvas.dataset.assetVisibleDecorations=String(counts.decorations);
  }
- else if(p.map==="city_001"&&cityBundle)drawCityArtwork(ctx,cityBundle,cx,cy,w,h,size,state.doors,left,right,top,bottom);
+ else if(p.map==="city_001"&&cityBundle){drawCityArtwork(ctx,cityBundle,cx,cy,w,h,size,state.doors,left,right,top,bottom,natureArt);canvas.dataset.natureArt=natureArt?.status||"loading";canvas.dataset.natureExisting=String(natureArt?.existing||0);canvas.dataset.natureDetails=String(natureArt?.details||0);}
  else for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
   const t=tileAt(p.map,p.floor,x,y),sx=Math.floor((x-cx)*size+w/2),sy=Math.floor((y-cy)*size+h/2);
   ctx.fillStyle=COLORS[t]||"#333";ctx.fillRect(sx,sy,Math.ceil(size)+1,Math.ceil(size)+1);
@@ -864,4 +866,7 @@ setInterval(()=>{
 },220);
 new ResizeObserver(resize).observe(canvas);
 snapVisual();refreshPlotPanel();primePopulation();resize();requestAnimationFrame(animateVisual);
-if(cityBundle){$("status").textContent="Alpha 0.3.47 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
+if(cityBundle){$("status").textContent="Alpha 0.3.48 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
+
+// Optional NTL graphics load after the first playable frame; legacy artwork remains available.
+if(cityBundle)prepareNature(cityBundle,{base:new URL("../",import.meta.url)}).then(art=>{natureArt=art;if(state.player.map==="city_001")draw();});

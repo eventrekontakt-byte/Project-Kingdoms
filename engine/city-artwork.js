@@ -1,5 +1,6 @@
 // City r2 exterior artwork: cached, deterministic, no collision changes.
 import {rasterize} from "./mfs/core.js?v=0.3.29";
+import {paintNatureDetails,paintNatureReplacement} from "./nature-artwork.js?v=0.3.48";
 const P=16,cache=new WeakMap();
 const hash=(x,y,n=0)=>((Math.imul(x+31,374761393)^Math.imul(y+71,668265263)^Math.imul(n+13,1274126177))>>>0);
 const pick=(a,x,y,n=0)=>a[hash(x,y,n)%a.length];
@@ -40,8 +41,8 @@ function roof(c,b){
  c.restore();
  if(b.floorIds.length>1)for(let a=x+P*.6;a<x+w-P*.6;a+=P*1.6)rect(c,"#312c29",a,y+h-facade*.65,P*.24,Math.max(1,facade*.35));
 }
-function build(bundle){
- const s=bundle.scenes.get("city_001"),image=document.createElement("canvas");image.width=s.width*P;image.height=s.height*P;const c=image.getContext("2d");
+function build(bundle,nature,image=document.createElement("canvas")){
+ const s=bundle.scenes.get("city_001");image.width=s.width*P;image.height=s.height*P;const c=image.getContext("2d");
  if(!c)throw Error("City artwork canvas unavailable");
  const paved=new Set(),towers=[];
  for(const r of s.records.values()){if(/^R[1-5]$/.test(r.class)&&r.surface==="stone")for(const k of rasterize(r.geometry,s.width,s.height))paved.add(k);if(r.kind==="tower")towers.push(r);}
@@ -51,6 +52,7 @@ function build(bundle){
   if(t==="road"||t==="water")for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])if(["grass","meadow","hill"].includes(s.tile(x+dx,y+dy)))rect(c,t==="water"?"#a3af7a":"#7f7052",x*P+(dx>0?P-1:0),y*P+(dy>0?P-1:0),dx?1:P,dy?1:P);
   if(t==="wall"&&!bundle.buildingCells.has(k))for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])if(s.tile(x+dx,y+dy)!=="wall"){const X=x*P+(dx>0?P-4:0),Y=y*P+(dy>0?P-4:0);rect(c,"#58574e",X,Y,dx?4:P,dy?4:P);rect(c,"#c1bba4",X,Y,dx?3:P*.58,dy?3:P*.58);}
  }
+ paintNatureDetails(c,nature,P);
  for(const b of bundle.buildings.values())roof(c,b);
  for(const tower of towers){const g=tower.geometry;if(g.type!=="rect")continue;const X=g.x*P,Y=g.y*P,W=g.w*P,H=g.h*P;
   c.save();c.beginPath();for(const k of rasterize(g,s.width,s.height))if(s.tiles[k]==="wall")c.rect(k%s.width*P,Math.floor(k/s.width)*P,P,P);c.clip();
@@ -59,7 +61,7 @@ function build(bundle){
   for(let i=0;i<H;i+=P){rect(c,"#c9c0a7",X,Y+i,6,8);rect(c,"#c9c0a7",X+W-6,Y+i,6,8);}c.restore();
  }
  for(const [k,o] of s.objects){const x=k%s.width*P,y=Math.floor(k/s.width)*P;
-  if(o.type==="tree"||o.type==="bush"){const r=o.type==="tree"?7:5;oval(c,"#253b2d70",x+9,y+9,r);oval(c,"#345837",x+7,y+7,r);oval(c,"#6b8c48",x+5,y+5,r*.65);oval(c,"#9ba75a",x+3,y+3,r*.28);}
+  if(o.type==="tree"||o.type==="bush"){if(paintNatureReplacement(c,nature,o,x,y,P))continue;const r=o.type==="tree"?7:5;oval(c,"#253b2d70",x+9,y+9,r);oval(c,"#345837",x+7,y+7,r);oval(c,"#6b8c48",x+5,y+5,r*.65);oval(c,"#9ba75a",x+3,y+3,r*.28);}
   else if(/well/.test(o.type)){oval(c,"#b6ad98",x+8,y+8,7);oval(c,"#344b50",x+8,y+8,4);}
   else if(o.type==="market_stall"){rect(c,"#654b37",x+1,y+1,14,14);for(let i=0;i<4;i++)rect(c,i%2?"#e1cf9f":"#aa6553",x+1+i*3.5,y+2,3.5,10);}
   else if(o.type==="bench")rect(c,"#a57d4a",x+1,y+5,14,5);
@@ -67,8 +69,8 @@ function build(bundle){
  }
  return image;
 }
-export function drawCityArtwork(c,bundle,cx,cy,w,h,size,doors,left,right,top,bottom){
- let image=cache.get(bundle);if(!image){image=build(bundle);cache.set(bundle,image);}
+export function drawCityArtwork(c,bundle,cx,cy,w,h,size,doors,left,right,top,bottom,nature=null){
+ let entry=cache.get(bundle);if(!entry||entry.nature!==nature){entry={image:build(bundle,nature,entry?.image),nature};cache.set(bundle,entry);}const image=entry.image;
  const s=bundle.scenes.get("city_001");c.save();c.imageSmoothingEnabled=true;c.drawImage(image,w/2-cx*size,h/2-cy*size,s.width*size,s.height*size);
  for(const [k,d] of s.doors){const x=k%s.width,y=Math.floor(k/s.width);if(x<left||x>right||y<top||y>bottom)continue;const X=(x-cx)*size+w/2,Y=(y-cy)*size+h/2,status=doors[d.id]||d.initial;
   if(d.gate){if(status!=="open")rect(c,"#634832",X,Y,size,size);}

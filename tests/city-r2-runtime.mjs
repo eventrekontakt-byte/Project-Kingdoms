@@ -38,3 +38,17 @@ const range={l:0,r:inn.width-1,t:0,b:inn.height-1},counts=drawInteriorArtwork(ct
 const missing=createInteriorArtwork({base,fetcher:async()=>({ok:false}),loadImage:async()=>{throw Error("unexpected image");}});const fallback=missing.get(inn,"inn");await fallback.done;assert.equal(fallback.status,"fallback");assert.deepEqual(drawInteriorArtwork(ctx,inn,range,null,{}),{tiles:0,furniture:0,decorations:0});
 art.release();assert.notEqual(art.get(inn,"inn"),loaded);art.release();
 console.log("Interior artwork: "+floorCount+" city floors, furniture "+furnitureMatched+"/"+furnitureCount+", decorations "+decoMatched+"/"+decoCount+", "+used.size+" used SVG paths; missing sprite/catalog fallback verified");
+
+const {planNature,prepareNature,paintNatureDetails,paintNatureReplacement}=await import("../engine/nature-artwork.js");
+const ntl=await (await fetcher("assets/catalogs/nature/NTL_1.0.json")).json(),beforeTiles=[...s.tiles],beforeObjects=s.objects.size;
+const nature=planNature(city,ntl),nature2=planNature(city,ntl);
+assert.deepEqual(nature.instances,nature2.instances);assert.equal(nature.replacements.size,35);assert.equal(new Set(nature.instances.map(e=>e.id)).size,nature.instances.length);
+const details=nature.instances.filter(e=>e.kind==="detail");assert.ok(details.length>100&&details.length<1000);assert.ok(details.some(e=>e.assetId.startsWith("herb_")));assert.ok(details.some(e=>e.assetId.startsWith("rock_")));
+const parcelCells=new Set([...city.parcels.values()].flatMap(p=>[...p.cells]));
+for(const e of details){const k=e.y*s.width+e.x;assert.ok(["grass","meadow","hill"].includes(s.tile(e.x,e.y)));assert.ok(!s.blocked(e.x,e.y)&&!s.objects.has(k)&&!parcelCells.has(k)&&!s.portals.has(k)&&!s.doors.has(k));}
+for(const path of nature.needed)assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).startsWith("<svg"),path);
+const natureArt=await prepareNature(city,{base,fetcher:fetchURL,loadImage:async url=>({url})});assert.equal(natureArt.status,"ready");assert.equal(natureArt.existing,35);assert.equal(natureArt.details,details.length);
+const drawn=[];const mock={drawImage:(...args)=>drawn.push(args)};paintNatureDetails(mock,natureArt,16);assert.equal(drawn.length,details.length);
+const tree=[...s.objects.values()].find(o=>o.type==="tree");assert.equal(paintNatureReplacement(mock,natureArt,tree,0,0,16),true);
+const noNature=await prepareNature(city,{base,fetcher:async()=>({ok:false})});assert.equal(noNature.status,"fallback");assert.equal(paintNatureReplacement(mock,noNature,tree,0,0,16),false);
+assert.deepEqual(s.tiles,beforeTiles);assert.equal(s.objects.size,beforeObjects);console.log("NTL runtime: "+natureArt.existing+" existing vegetation objects, "+details.length+" visual details, "+nature.needed.size+" unique SVGs; deterministic, no collision changes");
