@@ -116,3 +116,13 @@ const frame=character.draw(fakeCanvas,hero,"right",true,0,0,32,125);assert.equal
 assert.equal(character.draw(fakeCanvas,hero,"right",true,0,0,3,125),null);assert.equal(character.stats().cache,1);
 const noCTL=createCharacterArtwork({base,fetcher:async()=>({ok:false})});await noCTL.ready;assert.equal(noCTL.status(),"fallback");assert.equal(noCTL.draw(fakeCanvas,hero,"south",false,0,0,32,0),null);
 console.log("CTL: lazy animated frames, directional anchor, deterministic appearance, depth order, low zoom and fallback verified");
+
+const {cityBlitRect,cityDepthItems}=await import("../engine/city-artwork.js");
+assert.deepEqual(cityBlitRect(192,192,50,50,320,160,32),[720,760,160,80,0,0,320,160]);
+assert.deepEqual(cityBlitRect(192,192,0,0,320,160,32),[0,0,80,40,160,80,160,80]);
+assert.equal(cityBlitRect(192,192,-100,-100,320,160,32),null);
+const cityItems=cityDepthItems(ctx,city,natureArt,96,96,192,192,1);assert.ok(cityItems.length>35);
+assert.equal(cityItems.filter(x=>x.kind==="tree").length,27);assert.ok(cityItems.some(x=>x.kind==="market_stall"));for(const item of cityItems)item.draw();
+const deferred=[];const deferCounts=drawInteriorArtwork(ctx,inn,range,loaded.prepared,{},item=>deferred.push(item));assert.equal(deferCounts.furniture,counts.furniture);assert.equal(deferCounts.decorations,counts.decorations);assert.equal(deferred.length,new Set([...inn.objects.values()].map(o=>o.id)).size);for(const item of depthOrder(deferred))item.draw();assert.equal(deferCounts.decorations,counts.decorations);
+const bounded=createCharacterArtwork({base,fetcher:fetchURL,loadImage:async()=>({}),limit:4,parallel:1,queueLimit:2});await bounded.ready;for(const d of ["north","south","east","west"])for(const walking of [false,true]){bounded.warm(hero,d,walking,32);assert.ok(bounded.stats().cache<=4);}
+console.log("Rendering: cropped city blit, infrastructure/furniture depth, deferred props and bounded CTL cache verified");

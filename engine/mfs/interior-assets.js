@@ -35,9 +35,9 @@ export function planInterior(scene,libs,type){
  return {furniture,decorations,materials,needed,doorDirections,profile,layouts};
 }
 const overlaps=(g,{l,r,t,b},layout)=>{if(!g)return false;const m=layout?Math.max(g.w,g.h)*layout.scale:0;return g.x-m<=r&&g.y-m<=b&&g.x+g.w+m>l&&g.y+g.h+m>t;};
-export function drawInteriorArtwork(c,scene,range,prepared,doors={}){
+export function drawInteriorArtwork(c,scene,range,prepared,doors={},defer=null){
  if(!prepared){drawMfsInterior(c,scene,range);return {tiles:0,furniture:0,decorations:0};}
- const {plan,images}=prepared,{l,r,t,b}=range,counts={tiles:0,furniture:0,decorations:0};
+ const {plan,images}=prepared,{l,r,t,b}=range,counts={tiles:0,furniture:0,decorations:0},objects=prepared.objects||uniqueObjects(scene),decor=scene.decorations||[],hosts=new Map();
  const img=(map,id)=>images.get(map.get(id));
  const material=(category,id)=>img(plan.materials,category+":"+id);
  const ground=(x,y)=>material("floor","v"+(1+((x*37+y*19+x*y*7)>>>0)%3));
@@ -58,10 +58,19 @@ export function drawInteriorArtwork(c,scene,range,prepared,doors={}){
   if(!image){if(o.mount==="surface")drawSurfaceProp(c,o);else drawDecoration(c,o);return;}
   if(o.mount==="surface"){const g=o.geometry,s=slots[o.slot],z=o.size;c.save();c.translate(g.x+s[0],g.y+s[1]);c.rotate((o.rotation||0)*Math.PI/180);const [dx,dy,W,H]=visualRect(z,z,plan.layouts?.get(o.id));c.drawImage(image,dx-z/2,dy-z/2,W,H);c.restore();}else rect(o,image);counts.decorations++;
  }
- for(const o of scene.decorations||[])if(o.mount==="floor")deco(o);
- for(const o of uniqueObjects(scene)){if(!overlaps(o.geometry,range,plan.layouts?.get(o.id)))continue;const image=img(plan.furniture,o.id);if(image){rect(o,image);counts.furniture++;}else drawInteriorFurniture(c,o);}
- for(const o of scene.decorations||[])if(o.mount==="surface")deco(o);
- for(const o of scene.decorations||[])if(o.mount==="wall")deco(o);
+
+ for(const o of decor)if(o.mount==="floor"||o.mount==="wall")deco(o);
+ const objectIds=new Set(objects.map(o=>o.id));
+ for(const o of decor)if(o.mount==="surface"){if(!objectIds.has(o.hostId)){deco(o);continue;}if(!hosts.has(o.hostId))hosts.set(o.hostId,[]);hosts.get(o.hostId).push(o);}
+ for(const o of objects){if(!overlaps(o.geometry,range,plan.layouts?.get(o.id)))continue;
+  const image=img(plan.furniture,o.id),props=hosts.get(o.id)||[];
+  // Count visible resources before drawing deferred layers.
+  if(image)counts.furniture++;
+  const paint=()=>{if(image)rect(o,image);else drawInteriorFurniture(c,o);for(const d of props)deco(d);};
+  if(defer){const before=counts.decorations;for(const d of props)if(overlaps(d.geometry,range,plan.layouts?.get(d.id))&&img(plan.decorations,d.id))counts.decorations++;
+   defer({id:o.id,depth:o.geometry.y+o.geometry.h,priority:1,draw:()=>{const n=counts.decorations;paint();counts.decorations=n;}});
+  }else paint();
+ }
  return counts;
 }
 function browserImage(url){return new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=url;});}
@@ -82,7 +91,7 @@ export function createInteriorArtwork({base,fetcher=fetch,loadImage=browserImage
    const plan=planInterior(scene,libs,type),images=new Map(),needed=[...plan.needed];
    for(let i=0;i<needed.length;i+=8){if(serial!==revision)return;await Promise.all(needed.slice(i,i+8).map(async path=>images.set(path,await image(path))));}
    if(serial!==revision)return;
-   entry.prepared={plan,images};entry.loadedFurniture=[...plan.furniture.values()].filter(p=>images.get(p)).length;entry.loadedDecorations=[...plan.decorations.values()].filter(p=>images.get(p)).length;
+   entry.prepared={plan,images,objects:uniqueObjects(scene)};entry.loadedFurniture=[...plan.furniture.values()].filter(p=>images.get(p)).length;entry.loadedDecorations=[...plan.decorations.values()].filter(p=>images.get(p)).length;
    entry.status=[...images.values()].some(Boolean)?"ready":"fallback";
   }catch{if(serial!==revision)return;entry.status="fallback";}
   if(serial===revision)onReady(scene);

@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-07 | Alpha 0.3.52 | main | CMS 1.0.
+2026-12-07 | Alpha 0.3.53 | main | CMS 1.0.
 Punkt odniesienia: galeria r15 commit 5bc4e43; historia sprzed CMS: d20880ca620a092901f985d411e06597dda3c486.
 
 ## Stan
@@ -39,4 +39,6 @@ Asset Manager 3.0: CI/Pages success 9c2d176.
 
 ASSET-010C: CI/Pages success ec55032.
 
-ASSET-MANAGER-002 | Alpha 0.3.52: CTL rig-aware editor w Kreatorze, warianty pochodne 26 bazowych generatorów, nazwa, własny kolor zamiast palety, skala .5–1.5, przesunięcia ±4 px na 32 px, 21 sylwetek/4 kierunki/7 klipów podglądu, edycja 8 presetów, historia/rollback, manifest CTL:rig-style, publikacja GitHub tym samym autoryzowanym API. Runtime, kreator i wspólny indeks wczytują zmiany. Dowolny import sprite'ów i edycja bazowej geometrii ciała nadal wyłączone (rig); brak zmian mechanik/map/schema 10. ASSET-010C CI/Pages success ec55032. Nowe testy Node/Chromium do potwierdzenia, fizyczny Android/offline i rzeczywista publikacja tokenem otwarte. Następne ASSET-010D: optymalizacja, warstwy i offline, następnie GAMEPLAY-001.
+ASSET-MANAGER-002: CI/Pages success 5218e5b.
+
+ASSET-010D | Alpha 0.3.53: crop widocznego wycinka kompozytu miasta, sortowanie głębokości infrastruktury (drzewa, krzewy, studnie, stoiska, ławki) i mebli wraz z props na gospodarzach; dachy/mury nadal statyczne w rzucie z góry. CTL cache ścisły limit, priorytet gracza, warm bez podwójnego rysowania; HUD rzadziej podczas idle, brak rysowania bohatera poza kadrem. SW core 252 adresy zamiast ~1995, instalacja partiami, wersjonowane moduły cache-first, pozostałe network-first/fallback; przycisk pakietu offline pobiera aktywne sprite'y 5 bibliotek + override, status i ponawianie. Historyczne narzędzia/mapy online i cache na żądanie, nie w core. Test Node crop/depth/cache oraz Chromium z rzeczywistym SW, pobranie pełnego pakietu, odłączenie sieci, reload, ruch, nowe wnętrze, zapis. Mapy/schema10 bez zmian. ASSET-MANAGER-002 CI/Pages success 5218e5b. Aktualne CI/Pages do potwierdzenia, fizyczny Android i realna autoryzacja tokenem otwarte. Następne GAMEPLAY-001 (kreator postaci i kampanii wg GMS/GDD).

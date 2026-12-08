@@ -24,6 +24,7 @@ try{
  assert.equal(await page.locator("#world").getAttribute("data-nature-art"),null);
  await page.waitForFunction(()=>{const c=document.querySelector("#world");return c.dataset.interiorArt==="ready"&&Number(c.dataset.assetFurniture)>=10&&Number(c.dataset.assetDecorations)>=10&&Number(c.dataset.assetTiles)>0;},{},{timeout:60000});
  await page.waitForFunction(()=>document.querySelector("#world").dataset.playerSprite==="ctl");
+ assert.ok(Number(await page.locator("#world").getAttribute("data-depth-objects"))>0);
  console.log("Runtime artwork tavern:",await page.locator("#world").evaluate(c=>({...c.dataset})));
  await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));
  assert.equal(await page.locator("#world").getAttribute("data-interior-art"),"none");

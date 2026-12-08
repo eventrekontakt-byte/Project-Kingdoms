@@ -24,7 +24,7 @@ export function createCharacterArtwork({base,fetcher=fetch,loadImage=browserImag
  const ready=(async()=>{try{const r=await fetcher(new URL("assets/catalogs/characters/CTL_1.0.json",base));if(!r.ok)throw Error("CTL unavailable");const data=await r.json();if(!Array.isArray(data.entries)||!data.animationCatalog?.clips||!data.overlayCatalog?.presets)throw Error("CTL invalid");lib=mergeCtl(data,await readOverrides(base,fetcher));status="ready";}catch{status="fallback";}onReady();})();
  const getSource=path=>{if(!sources.has(path))sources.set(path,Promise.resolve().then(async()=>{const r=await fetcher(new URL(path,base));if(!r.ok)throw Error(path);const source=await r.text();return {source,parts:splitBody(source)};}));return sources.get(path);};
  const key=(a,d,c)=>[a.bodyId,a.preset,a.palette,d,c].join("|");
- function evict(){while(cache.size>limit){const candidates=[...cache.entries()].filter(([,e])=>e.state==="ready"||e.state==="failed").sort((a,b)=>a[1].used-b[1].used);if(!candidates.length)break;cache.delete(candidates[0][0]);}}
+ function evict(){while(cache.size>limit){const candidates=[...cache.entries()].filter(([,e])=>e.state==="ready"||e.state==="failed").sort((a,b)=>Number(a[1].a.player)-Number(b[1].a.player)||a[1].used-b[1].used);if(!candidates.length)break;cache.delete(candidates[0][0]);}}
  function pump(){while(working<parallel&&queue.length){const e=queue.shift();working++;e.state="loading";
   (async()=>{try{
    const body=lib.entries.find(b=>b.id===e.a.bodyId),clip=lib.animationCatalog.clips.find(c=>c.id===e.clip),preset=lib.overlayCatalog.presets.find(p=>p.id===e.a.preset);
@@ -36,6 +36,7 @@ export function createCharacterArtwork({base,fetcher=fetch,loadImage=browserImag
   }catch{e.state="failed";}finally{working--;evict();onReady();pump();}})();
  }}
  function request(a,d,clip){const k=key(a,d,clip);let e=cache.get(k);if(e){e.used=++clock;return e;}
+  if(cache.size>=limit){const victim=[...cache.entries()].filter(([,v])=>!v.a.player&&(v.state==="ready"||v.state==="failed")).sort((a,b)=>a[1].used-b[1].used)[0]||[...cache.entries()].filter(([,v])=>v.state==="ready"||v.state==="failed").sort((a,b)=>a[1].used-b[1].used)[0];if(victim)cache.delete(victim[0]);else return null;}
   if(queue.length>=queueLimit&&!a.player)return null;
   if(queue.length>=queueLimit){const dropped=queue.pop();cache.delete(dropped.key);}
   e={key:k,a,direction:d,clip,state:"queued",used:++clock};cache.set(k,e);a.player?queue.unshift(e):queue.push(e);pump();evict();return e;
@@ -48,5 +49,6 @@ export function createCharacterArtwork({base,fetcher=fetch,loadImage=browserImag
   const i=frameIndex(entry.spec,now,phase);c.drawImage(entry.frames[i],...actorRect(entry.body,sx,sy,tile));entry.used=++clock;
   return {clip:entry.clip,frame:i,direction:d,body:entry.body.id};
  }
- return {ready,draw,status:()=>status,stats:()=>({cache:cache.size,queued:queue.length,working,ready:[...cache.values()].filter(e=>e.state==="ready").length})};
+ function warm(a,d,walking,tile){if(lib&&tile>=10)request(a,directions[d]||"south",walking?"walk":"idle");}
+ return {ready,draw,warm,status:()=>status,stats:()=>({cache:cache.size,queued:queue.length,working,ready:[...cache.values()].filter(e=>e.state==="ready").length})};
 }

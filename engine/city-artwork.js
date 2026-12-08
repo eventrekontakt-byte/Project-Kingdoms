@@ -60,22 +60,44 @@ function build(bundle,nature,image=document.createElement("canvas")){
   for(let i=0;i<W;i+=P){rect(c,"#c9c0a7",X+i,Y,8,6);rect(c,"#c9c0a7",X+i,Y+H-6,8,6);}
   for(let i=0;i<H;i+=P){rect(c,"#c9c0a7",X,Y+i,6,8);rect(c,"#c9c0a7",X+W-6,Y+i,6,8);}c.restore();
  }
- for(const [k,o] of s.objects){const x=k%s.width*P,y=Math.floor(k/s.width)*P;
-  if(o.type==="tree"||o.type==="bush"){const e=nature?.plan?.replacements.get(o.id);if(o.type==="tree"&&e&&nature.images.has(e.path))continue; // CTL depth pass draws loaded trees
-   if(paintNatureReplacement(c,nature,o,x,y,P))continue;const r=o.type==="tree"?7:5;oval(c,"#253b2d70",x+9,y+9,r);oval(c,"#345837",x+7,y+7,r);oval(c,"#6b8c48",x+5,y+5,r*.65);oval(c,"#9ba75a",x+3,y+3,r*.28);}
-  else if(/well/.test(o.type)){oval(c,"#b6ad98",x+8,y+8,7);oval(c,"#344b50",x+8,y+8,4);}
-  else if(o.type==="market_stall"){rect(c,"#654b37",x+1,y+1,14,14);for(let i=0;i<4;i++)rect(c,i%2?"#e1cf9f":"#aa6553",x+1+i*3.5,y+2,3.5,10);}
-  else if(o.type==="bench")rect(c,"#a57d4a",x+1,y+5,14,5);
-  else if(o.blocking!==false)rect(c,"#91734f",x+3,y+3,10,10);
- }
+
+ // Infrastructure is drawn in the same depth pass as actors; the static city image contains terrain and buildings only.
  return image;
 }
 export function drawCityArtwork(c,bundle,cx,cy,w,h,size,doors,left,right,top,bottom,nature=null){
  let entry=cache.get(bundle);if(!entry||entry.nature!==nature){entry={image:build(bundle,nature,entry?.image),nature};cache.set(bundle,entry);}const image=entry.image;
- const s=bundle.scenes.get("city_001");c.save();c.imageSmoothingEnabled=true;c.drawImage(image,w/2-cx*size,h/2-cy*size,s.width*size,s.height*size);
+ const s=bundle.scenes.get("city_001");c.save();c.imageSmoothingEnabled=true;const a=cityBlitRect(s.width,s.height,cx,cy,w,h,size);if(a)c.drawImage(image,...a);
  for(const [k,d] of s.doors){const x=k%s.width,y=Math.floor(k/s.width);if(x<left||x>right||y<top||y>bottom)continue;const X=(x-cx)*size+w/2,Y=(y-cy)*size+h/2,status=doors[d.id]||d.initial;
   if(d.gate){if(status!=="open")rect(c,"#634832",X,Y,size,size);}
   else{rect(c,"#3d332a",X,Y,size,size);rect(c,status==="locked"?"#a34e43":status==="closed"?"#a77844":"#d0ba86",X+size*.22,Y+size*.17,size*.56,size*.66);}
  }
  c.restore();
+}
+
+export function cityBlitRect(mw,mh,cx,cy,w,h,size){
+ if(!(size>0&&w>0&&h>0))return null;
+ const x=Math.max(0,cx-w/(2*size)),y=Math.max(0,cy-h/(2*size)),r=Math.min(mw,cx+w/(2*size)),b=Math.min(mh,cy+h/(2*size));
+ if(r<=x||b<=y)return null;
+ return [x*P,y*P,(r-x)*P,(b-y)*P,(x-cx)*size+w/2,(y-cy)*size+h/2,(r-x)*size,(b-y)*size];
+}
+const infrastructureCache=new WeakMap();
+export function cityDepthItems(c,bundle,nature,cx,cy,w,h,size){
+ const s=bundle.scenes.get("city_001"),items=[];
+ if(!infrastructureCache.has(bundle))infrastructureCache.set(bundle,[...s.objects].map(([k,o])=>({k,o,x:k%s.width,y:Math.floor(k/s.width)})));
+ for(const {k,o,x,y} of infrastructureCache.get(bundle)){
+  const X=(x-cx)*size+w/2,Y=(y-cy)*size+h/2,e=nature?.plan?.replacements.get(o.id),im=e&&nature.images.get(e.path);
+  const W=im?e.drawTilesW*size:size,H=im?e.drawTilesH*size:size,dx=im?X+size*.5-W*(e.anchorX??.5):X,dy=im?Y+size-H*(e.anchorY??1):Y;
+  if(dx+W<0||dy+H<0||dx>w||dy>h)continue;
+  if(!["tree","bush","market_stall","bench"].includes(o.type)&&!/well/.test(o.type)&&o.blocking===false)continue;
+  items.push({id:o.id+":"+k,depth:y+1,priority:1,kind:o.type,draw:()=>{
+   if(im){paintNatureReplacement(c,nature,o,X,Y,size);return;}
+   c.save();c.translate(X,Y);c.scale(size/P,size/P);
+   if(o.type==="tree"||o.type==="bush"){const r=o.type==="tree"?7:5;oval(c,"#253b2d70",9,9,r);oval(c,"#345837",7,7,r);oval(c,"#6b8c48",5,5,r*.65);oval(c,"#9ba75a",3,3,r*.28);}
+   else if(/well/.test(o.type)){oval(c,"#b6ad98",8,8,7);oval(c,"#344b50",8,8,4);}
+   else if(o.type==="market_stall"){rect(c,"#654b37",1,1,14,14);for(let i=0;i<4;i++)rect(c,i%2?"#e1cf9f":"#aa6553",1+i*3.5,2,3.5,10);}
+   else if(o.type==="bench")rect(c,"#a57d4a",1,5,14,5);
+   else rect(c,"#91734f",3,3,10,10);
+   c.restore();
+  }});
+ }return items;
 }
