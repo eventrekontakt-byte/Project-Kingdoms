@@ -1,5 +1,5 @@
 import {drawCityArtwork,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.46";
-import {drawMfsInterior} from "./mfs/interior-renderer.js?v=0.3.39";
+import {createInteriorArtwork,drawInteriorArtwork} from "./mfs/interior-assets.js?v=0.3.47";
 import {validateWorld} from "./mfs/validator.js?v=0.3.35";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
 import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground} from "./city-runtime.js?v=0.3.45";
@@ -31,6 +31,8 @@ const activePlotSummary=edits=>activePlots().reduce((a,p)=>{const s=plotStatus(p
 const cityBackground=createCityBackground(cityBundle);
 const state={player:{...START,z:elevationAt(START.map,START.x,START.y,START.floor)},camera:{x:START.x,y:START.y,zoom:1},clock:{day:1,hour:8,minute:0},controlMode:"dpad",paused:false,objects:defaultObjects(),doors:defaultDoors(),worldRegion:"pogranicze",worldPosition:{...WORLD_START},worldTravelMinutes:0,inventory:[],buildingEdits:{},plotEdits:{},plotMode:false,selectedPlot:null,gateStates:{},crimes:0,reputation:0};
 const npcs=createNPCs();state.npcs=npcs;
+const interiorArt=createInteriorArtwork({base:new URL("../",import.meta.url),onReady:scene=>{if(state.player.map===scene.id)draw();}});
+const interiorTypes=new Map();for(const bundle of [cityBundle,mfsTest])if(bundle)for(const building of bundle.buildings.values())for(const id of building.floorIds)interiorTypes.set(id,building.type);
 // Only remembered passers-by enter a separate bounded campaign registry.
 const ambient=createAmbientPopulation();
 
@@ -139,7 +141,12 @@ function draw(){
  const {x:cx,y:cy}=state.camera,{w:mw,h:mh}=mapSize(p.map);
  const left=Math.max(0,Math.floor(cx-w/(2*size))-1),right=Math.min(mw-1,Math.ceil(cx+w/(2*size))+1);
  const top=Math.max(0,Math.floor(cy-h/(2*size))-1),bottom=Math.min(mh-1,Math.ceil(cy+h/(2*size))+1);
- const mfsInterior=mfsScene(p.map);if(mfsInterior&&mfsInterior.floorTile){ctx.save();ctx.translate(w/2-cx*size,h/2-cy*size);ctx.scale(size,size);drawMfsInterior(ctx,mfsInterior,{l:left,r:right,t:top,b:bottom});ctx.restore();}
+ const mfsInterior=mfsScene(p.map),isInterior=!!mfsInterior?.floorTile;
+ if(!isInterior&&canvas.dataset.interiorArt!=="none"){interiorArt.release();canvas.dataset.interiorArt="none";for(const k of ["assetFurniture","assetDecorations","assetTiles","assetVisibleFurniture","assetVisibleDecorations"])delete canvas.dataset[k];}
+ if(isInterior){const art=interiorArt.get(mfsInterior,interiorTypes.get(p.map));ctx.save();ctx.translate(w/2-cx*size,h/2-cy*size);ctx.scale(size,size);
+  const counts=drawInteriorArtwork(ctx,mfsInterior,{l:left,r:right,t:top,b:bottom},art.prepared,state.doors);ctx.restore();
+  canvas.dataset.interiorArt=art.status;canvas.dataset.assetFurniture=String(art.loadedFurniture);canvas.dataset.assetDecorations=String(art.loadedDecorations);canvas.dataset.assetTiles=String(counts.tiles);canvas.dataset.assetVisibleFurniture=String(counts.furniture);canvas.dataset.assetVisibleDecorations=String(counts.decorations);
+ }
  else if(p.map==="city_001"&&cityBundle)drawCityArtwork(ctx,cityBundle,cx,cy,w,h,size,state.doors,left,right,top,bottom);
  else for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
   const t=tileAt(p.map,p.floor,x,y),sx=Math.floor((x-cx)*size+w/2),sy=Math.floor((y-cy)*size+h/2);
@@ -857,4 +864,4 @@ setInterval(()=>{
 },220);
 new ResizeObserver(resize).observe(canvas);
 snapVisual();refreshPlotPanel();primePopulation();resize();requestAnimationFrame(animateVisual);
-if(cityBundle){$("status").textContent="Alpha 0.3.45 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
+if(cityBundle){$("status").textContent="Alpha 0.3.47 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}

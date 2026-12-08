@@ -23,3 +23,18 @@ globalThis.localStorage={getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(
 const migrated=loadGame();assert.equal(migrated.player.map,"city_001");assert.equal(migrated.clock.day,5);assert.deepEqual(migrated.inventory,["test"]);assert.equal(saved.get(LEGACY_BACKUP_KEY),legacy);assert.equal(saved.get(SAVE_KEY),legacy);
 const [old]=await loadMfsWorld("maps/",await registryFetcher("maps/",false,fetcher));assert.equal(old.scenes.size,4);
 console.log("City r2 runtime: 128 scenes, 79 buildings, 96 plots, three exits, four gates, portals, background and migration verified");
+
+const {planInterior,createInteriorArtwork,drawInteriorArtwork}=await import("../engine/mfs/interior-assets.js");
+const libs=Object.fromEntries(await Promise.all(Object.entries({ftl:"furniture/FTL_1.0.json",atl:"architecture/ATL_1.0.json",otl:"objects/OTL_1.0.json"}).map(async ([id,path])=>[id,await (await fetcher("assets/catalogs/"+path)).json()])));
+let floorCount=0,furnitureCount=0,furnitureMatched=0,decoCount=0,decoMatched=0;const used=new Set();
+for(const building of city.buildings.values())for(const id of building.floorIds){const scene=city.scenes.get(id),plan=planInterior(scene,libs,building.type);floorCount++;furnitureCount+=new Set([...scene.objects.values()].map(o=>o.id)).size;decoCount+=(scene.decorations||[]).length;furnitureMatched+=plan.furniture.size;decoMatched+=plan.decorations.size;for(const path of plan.needed)used.add(path);}
+assert.equal(floorCount,127);assert.ok(furnitureMatched>0&&furnitureMatched<=furnitureCount);assert.ok(decoMatched>0&&decoMatched<=decoCount);for(const path of used)assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).startsWith("<svg"),path);
+const inn=city.scenes.get(city.tavern.map),plan=planInterior(inn,libs,"inn");assert.ok(plan.furniture.size>=10);assert.ok(plan.decorations.size>=10);assert.ok(plan.materials.size>=9);
+const base=new URL("../",import.meta.url),fetchURL=async url=>fetcher(new URL(url).pathname.slice(base.pathname.length));
+const missed=[...plan.furniture.values()][0],art=createInteriorArtwork({base,fetcher:fetchURL,loadImage:async url=>url.endsWith(missed)?null:{url},limit:32});
+const loaded=art.get(inn,"inn");assert.equal(loaded.status,"loading");assert.equal(art.get(inn,"inn"),loaded);await loaded.done;assert.equal(loaded.status,"ready");assert.ok(loaded.loadedFurniture<plan.furniture.size);assert.equal(loaded.loadedDecorations,plan.decorations.size);
+const calls=[];const ctx=new Proxy({}, {get(target,k){return (...args)=>{if(k==="drawImage")calls.push(args);};},set(){return true;}});
+const range={l:0,r:inn.width-1,t:0,b:inn.height-1},counts=drawInteriorArtwork(ctx,inn,range,loaded.prepared,{});assert.equal(counts.furniture,loaded.loadedFurniture);assert.equal(counts.decorations,loaded.loadedDecorations);assert.ok(counts.tiles>0);assert.ok(calls.length>0);
+const missing=createInteriorArtwork({base,fetcher:async()=>({ok:false}),loadImage:async()=>{throw Error("unexpected image");}});const fallback=missing.get(inn,"inn");await fallback.done;assert.equal(fallback.status,"fallback");assert.deepEqual(drawInteriorArtwork(ctx,inn,range,null,{}),{tiles:0,furniture:0,decorations:0});
+art.release();assert.notEqual(art.get(inn,"inn"),loaded);art.release();
+console.log("Interior artwork: "+floorCount+" city floors, furniture "+furnitureMatched+"/"+furnitureCount+", decorations "+decoMatched+"/"+decoCount+", "+used.size+" used SVG paths; missing sprite/catalog fallback verified");

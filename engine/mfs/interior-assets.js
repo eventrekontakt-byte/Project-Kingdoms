@@ -1,0 +1,91 @@
+// Runtime FTL/ATL/OTL: visual-only, exact version/footprint matching and safe legacy fallback.
+import {drawInteriorTile,drawInteriorFurniture,drawDecoration,drawSurfaceProp,drawMfsInterior} from "./interior-renderer.js?v=0.3.39";
+const slots=[[.27,.27],[.73,.27],[.27,.73],[.73,.73]];
+const paths={ftl:"assets/catalogs/furniture/FTL_1.0.json",atl:"assets/catalogs/architecture/ATL_1.0.json",otl:"assets/catalogs/objects/OTL_1.0.json"};
+const key=o=>o?.id+"@"+o?.version;
+const refIndex=lib=>new Map((lib?.entries||[]).filter(e=>e.sourceRef).map(e=>[key(e.sourceRef),e]));
+const uniqueObjects=scene=>[...new Map([...scene.objects.values()].map(o=>[o.id,o])).values()];
+export function interiorProfile(type){
+ if(["inn"].includes(type))return {style:"artisan",wall:"atl.wall.plaster",door:"atl.door.plank",stairs:"atl.stairs.timber"};
+ if(["shop","merchant_house","market_hall","apothecary","guildhall","school","clinic","bathhouse"].includes(type))return {style:"artisan",wall:"atl.wall.ashlar",door:"atl.door.ironbound",stairs:"atl.stairs.stone"};
+ if(["keep","temple","hall"].includes(type))return {style:"ornate",wall:"atl.wall.ashlar",door:"atl.door.carved",stairs:"atl.stairs.marble"};
+ if(["house","large_house","tenement","hut"].includes(type))return {style:"plain",wall:"atl.wall.timber",door:"atl.door.plank",stairs:"atl.stairs.timber"};
+ return {style:"plain",wall:"atl.wall.fieldstone",door:"atl.door.ironbound",stairs:"atl.stairs.stone"};
+}
+function rotatedRect(o,e){
+ const g=o.geometry,r=o.rotation||0,w=e?.footprint?.w,h=e?.footprint?.h;
+ return g?.type==="rect"&&[0,90,180,270].includes(r)&&w>0&&h>0&&g.w===(r%180?h:w)&&g.h===(r%180?w:h);
+}
+export function planInterior(scene,libs,type){
+ const profile=interiorProfile(type),furniture=new Map(),decorations=new Map(),materials=new Map(),needed=new Set();
+ const pick=(e,id)=>e?.variants?.find(v=>v.id===id)?.sprite;
+ const ftl=refIndex(libs.ftl),otl=refIndex(libs.otl),atl=new Map((libs.atl?.entries||[]).map(e=>[e.id,e]));
+ const add=(map,id,path)=>{if(typeof path==="string"&&/^assets\/sprites\/[a-zA-Z0-9_./-]+\.svg$/.test(path)&&!path.includes("..")){map.set(id,path);needed.add(path);}};
+ for(const o of uniqueObjects(scene)){const e=ftl.get(key(o.templateRef));if(rotatedRect(o,e))add(furniture,o.id,pick(e,profile.style));}
+ for(const o of scene.decorations||[]){const e=otl.get(key(o.templateRef));if(!e||e.mount!==o.mount)continue;
+  const valid=o.mount==="surface"?o.geometry?.type==="rect"&&!!slots[o.slot]&&o.size>0&&o.size<=.4:rotatedRect(o,e);
+  if(valid)add(decorations,o.id,pick(e,profile.style));
+ }
+ const ids={floor:libs.atl?.defaultsByTile?.[scene.floorTile],wall:profile.wall,door:profile.door,stairs:profile.stairs};
+ for(const [category,id] of Object.entries(ids)){const e=atl.get(id);if(!e||e.category!==category||category==="floor"&&e.logicalTile!==scene.floorTile)continue;for(const v of e.variants||[])add(materials,category+":"+v.id,v.sprite);}
+ // Portal direction is inferred from the existing approach cell, never changes collision.
+ const doorDirections=new Map();
+ for(const [k,d] of scene.doors||[]){const x=k%scene.width,y=Math.floor(k/scene.width),p=scene.places?.find(p=>(p.id===d.id||p.id.startsWith(d.id+".lane"))&&Math.abs(p.x-x)+Math.abs(p.y-y)===1);doorDirections.set(k,!!p&&p.x!==x);}
+ return {furniture,decorations,materials,needed,doorDirections,profile};
+}
+const overlaps=(g,{l,r,t,b})=>g&&g.x<=r&&g.y<=b&&g.x+g.w>l&&g.y+g.h>t;
+export function drawInteriorArtwork(c,scene,range,prepared,doors={}){
+ if(!prepared){drawMfsInterior(c,scene,range);return {tiles:0,furniture:0,decorations:0};}
+ const {plan,images}=prepared,{l,r,t,b}=range,counts={tiles:0,furniture:0,decorations:0};
+ const img=(map,id)=>images.get(map.get(id));
+ const material=(category,id)=>img(plan.materials,category+":"+id);
+ const ground=(x,y)=>material("floor","v"+(1+((x*37+y*19+x*y*7)>>>0)%3));
+ for(let y=t;y<=b;y++)for(let x=l;x<=r;x++){
+  const tile=scene.tile(x,y),k=y*scene.width+x;
+  let image=null,door=false;
+  if(tile==="object"||tile===scene.floorTile)image=ground(x,y);
+  else if(tile==="wall")image=material("wall","v"+(1+((x*37+y*19+x*y*7)>>>0)%3));
+  else if(tile==="door"){const d=scene.doors?.get(k),state=d?(doors[d.id]||d.initial):"open";image=material("door",["open","closed","locked"].includes(state)?state:"open");door=true;}
+  else if(tile==="stairs-up"||tile==="stairs-down")image=material("stairs",tile.slice(7));
+  if(!image){drawInteriorTile(c,tile,x,y,scene.floorTile);continue;}
+  if(door){const floor=ground(x,y);if(floor)c.drawImage(floor,x,y,1,1);else drawInteriorTile(c,scene.floorTile,x,y,scene.floorTile);c.save();c.translate(x+.5,y+.5);if(plan.doorDirections.get(k))c.rotate(Math.PI/2);c.drawImage(image,-.5,-.5,1,1);c.restore();}
+  else c.drawImage(image,x,y,1,1);
+  counts.tiles++;
+ }
+ function rect(o,image){const g=o.geometry,r=o.rotation||0,w=r%180?g.h:g.w,h=r%180?g.w:g.h;c.save();c.translate(g.x+g.w/2,g.y+g.h/2);c.rotate(r*Math.PI/180);c.drawImage(image,-w/2,-h/2,w,h);c.restore();}
+ function deco(o){if(!overlaps(o.geometry,range))return;const image=img(plan.decorations,o.id);
+  if(!image){if(o.mount==="surface")drawSurfaceProp(c,o);else drawDecoration(c,o);return;}
+  if(o.mount==="surface"){const g=o.geometry,s=slots[o.slot],z=o.size;c.save();c.translate(g.x+s[0],g.y+s[1]);c.rotate((o.rotation||0)*Math.PI/180);c.drawImage(image,-z/2,-z/2,z,z);c.restore();}else rect(o,image);counts.decorations++;
+ }
+ for(const o of scene.decorations||[])if(o.mount==="floor")deco(o);
+ for(const o of uniqueObjects(scene)){if(!overlaps(o.geometry,range))continue;const image=img(plan.furniture,o.id);if(image){rect(o,image);counts.furniture++;}else drawInteriorFurniture(c,o);}
+ for(const o of scene.decorations||[])if(o.mount==="surface")deco(o);
+ for(const o of scene.decorations||[])if(o.mount==="wall")deco(o);
+ return counts;
+}
+function browserImage(url){return new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=url;});}
+export function createInteriorArtwork({base,fetcher=fetch,loadImage=browserImage,onReady=()=>{},limit=192}){
+ let catalogs=null,active=null,revision=0;const cache=new Map();
+ function getCatalogs(){if(!catalogs)catalogs=Promise.all(Object.entries(paths).map(async ([id,path])=>{try{const r=await fetcher(new URL(path,base));if(!r.ok)throw Error(path);const lib=await r.json();return [id,Array.isArray(lib.entries)?lib:null];}catch{return [id,null];}})).then(Object.fromEntries);return catalogs;}
+ async function image(path){
+  if(cache.has(path)){const im=cache.get(path);cache.delete(path);cache.set(path,im);return im;}
+  const im=await Promise.resolve().then(()=>loadImage(new URL(path,base).href)).catch(()=>null);
+  if(im){cache.set(path,im);while(cache.size>limit)cache.delete(cache.keys().next().value);}
+  return im;
+ }
+ function release(){if(active){active=null;revision++;}}
+ function get(scene,type){
+  if(active?.scene===scene)return active;
+  const serial=++revision,entry={scene,status:"loading",prepared:null,loadedFurniture:0,loadedDecorations:0};active=entry;
+  entry.done=(async()=>{try{const libs=await getCatalogs();if(serial!==revision)return;
+   const plan=planInterior(scene,libs,type),images=new Map(),needed=[...plan.needed];
+   for(let i=0;i<needed.length;i+=8){if(serial!==revision)return;await Promise.all(needed.slice(i,i+8).map(async path=>images.set(path,await image(path))));}
+   if(serial!==revision)return;
+   entry.prepared={plan,images};entry.loadedFurniture=[...plan.furniture.values()].filter(p=>images.get(p)).length;entry.loadedDecorations=[...plan.decorations.values()].filter(p=>images.get(p)).length;
+   entry.status=[...images.values()].some(Boolean)?"ready":"fallback";
+  }catch{if(serial!==revision)return;entry.status="fallback";}
+  if(serial===revision)onReady(scene);
+  })();return entry;
+ }
+ return {get,release};
+}

@@ -15,7 +15,10 @@ try{
  assert.equal(await page.locator("#zoomLabel").textContent(),"300%");
  await page.keyboard.press("ArrowRight");await page.waitForFunction(()=>document.querySelector("#coordinates").textContent.includes("7, 75"));
  await page.evaluate(()=>document.querySelector("#fastTravelTavern").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("Karczma"));
+ await page.waitForFunction(()=>{const c=document.querySelector("#world");return c.dataset.interiorArt==="ready"&&Number(c.dataset.assetFurniture)>=10&&Number(c.dataset.assetDecorations)>=10&&Number(c.dataset.assetTiles)>0;},{},{timeout:60000});
+ console.log("Runtime artwork tavern:",await page.locator("#world").evaluate(c=>({...c.dataset})));
  await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));
+ assert.equal(await page.locator("#world").getAttribute("data-interior-art"),"none");
  await page.evaluate(()=>document.querySelector("#saveBtn").click());const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("project-kingdoms-alpha-01")));assert.equal(saved.state.player.map,"city_001");assert.equal(saved.schema,10);
  await page.evaluate(()=>document.querySelector("#mfsTestBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("Poligon"));
  await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));
