@@ -70,3 +70,11 @@ body[data-interface=player] #toast{top:auto;bottom:8px;max-width:65%;white-space
  .panel-top{padding:5px 9px}#interfaceTabs{padding:4px}#interfaceContent{padding:5px;gap:5px}
 }
 body[data-panel-open=true]:not(:has(#worldMapOverlay:not([hidden]))) #touchControls,body[data-panel-open=true]:not(:has(#worldMapOverlay:not([hidden]))) #interactMobile,body[data-panel-open=true]:not(:has(#worldMapOverlay:not([hidden]))) #worldMapMobile{z-index:3}
+
+/* Atomic interior scene reveal: block the map while assets are pending. */
+#interiorLoading{position:absolute;inset:0;z-index:8;background:#101923;display:grid;place-items:center;touch-action:none}
+.interior-loading-box{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:20px;color:#e5edf1;font-size:.95rem}
+#interiorLoadingDetail{font-size:.8rem;color:#b9c9d5}
+.interior-spinner{width:28px;height:28px;border:3px solid #536c7d;border-top-color:#c8b07c;border-radius:50%;animation:interior-spin .85s linear infinite}
+@keyframes interior-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.interior-spinner{animation:none}}

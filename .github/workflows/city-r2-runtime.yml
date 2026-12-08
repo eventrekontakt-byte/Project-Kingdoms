@@ -26,4 +26,5 @@ jobs:
           node tests/city-r2-browser.mjs
           node tests/asset-viewer-browser.mjs
           node tests/interface-browser.mjs
+          node tests/interior-loading-browser.mjs
           node tests/offline-browser.mjs

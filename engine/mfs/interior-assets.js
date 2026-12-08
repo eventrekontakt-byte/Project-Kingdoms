@@ -73,29 +73,45 @@ export function drawInteriorArtwork(c,scene,range,prepared,doors={},defer=null){
  }
  return counts;
 }
-function browserImage(url){return new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=url;});}
+function browserImage(url){return new Promise(resolve=>{const im=new Image();let timer;const finish=value=>{clearTimeout(timer);im.onload=im.onerror=null;resolve(value);};im.onload=()=>finish(im);im.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),12000);im.src=url;});}
 export function createInteriorArtwork({base,fetcher=fetch,loadImage=browserImage,onReady=()=>{},limit=192}){
- let catalogs=null,active=null,revision=0;const cache=new Map();
- function getCatalogs(){if(!catalogs){const overrides=readOverrides(base,fetcher);catalogs=Promise.all(Object.entries(paths).map(async ([id,path])=>{try{const r=await fetcher(new URL(path,base));if(!r.ok)throw Error(path);const lib=await r.json();return [id,Array.isArray(lib.entries)?mergeCatalog(id.toUpperCase(),lib,await overrides):null];}catch{return [id,null];}})).then(Object.fromEntries);}return catalogs;}
- async function image(path){
-  if(cache.has(path)){const im=cache.get(path);cache.delete(path);cache.set(path,im);return im;}
-  const im=await Promise.resolve().then(()=>loadImage(new URL(path,base).href)).catch(()=>null);
-  if(im){cache.set(path,im);while(cache.size>limit)cache.delete(cache.keys().next().value);}
-  return im;
+ let catalogs=null,resolved=null,active=null,revision=0,warming=null;
+ const cache=new Map(),pending=new Map(),plans=new WeakMap();
+ function getCatalogs(){if(!catalogs){const overrides=readOverrides(base,fetcher);catalogs=Promise.all(Object.entries(paths).map(async ([id,path])=>{try{const r=await fetcher(new URL(path,base));if(!r.ok)throw Error(path);const lib=await r.json();return [id,Array.isArray(lib.entries)?mergeCatalog(id.toUpperCase(),lib,await overrides):null];}catch{return [id,null];}})).then(entries=>resolved=Object.fromEntries(entries));}return catalogs;}
+ function planFor(scene,libs,type){let record=plans.get(scene);if(record?.type!==type||!record){record={type,plan:planInterior(scene,libs,type),objects:uniqueObjects(scene)};plans.set(scene,record);}return record;}
+ function cached(path){const im=cache.get(path);if(im){cache.delete(path);cache.set(path,im);}return im;}
+ function image(path){
+  const found=cached(path);if(found)return Promise.resolve(found);
+  if(pending.has(path))return pending.get(path);
+  const task=Promise.resolve().then(()=>loadImage(new URL(path,base).href)).catch(()=>null).then(im=>{
+   if(im){cache.set(path,im);while(cache.size>limit)cache.delete(cache.keys().next().value);}
+   return im;
+  }).finally(()=>pending.delete(path));pending.set(path,task);return task;
+ }
+ function finish(entry,record,images){
+  const {plan,objects}=record;entry.prepared={plan,images,objects};entry.loadedFurniture=[...plan.furniture.values()].filter(p=>images.get(p)).length;entry.loadedDecorations=[...plan.decorations.values()].filter(p=>images.get(p)).length;
+  entry.status=[...images.values()].some(Boolean)?"ready":"fallback";entry.completed=images.size;entry.total=plan.needed.size;
  }
  function release(){if(active){active=null;revision++;}}
  function get(scene,type){
   if(active?.scene===scene)return active;
-  const serial=++revision,entry={scene,status:"loading",prepared:null,loadedFurniture:0,loadedDecorations:0};active=entry;
+  const serial=++revision,entry={scene,status:"loading",prepared:null,loadedFurniture:0,loadedDecorations:0,completed:0,total:0};active=entry;
+  // A revisit with a complete decoded cache is immediately ready, no loading frame.
+  if(resolved){const record=planFor(scene,resolved,type);if([...record.plan.needed].every(p=>cache.has(p))){finish(entry,record,new Map([...record.plan.needed].map(p=>[p,cached(p)])));entry.done=Promise.resolve();return entry;}}
   entry.done=(async()=>{try{const libs=await getCatalogs();if(serial!==revision)return;
-   const plan=planInterior(scene,libs,type),images=new Map(),needed=[...plan.needed];
-   for(let i=0;i<needed.length;i+=8){if(serial!==revision)return;await Promise.all(needed.slice(i,i+8).map(async path=>images.set(path,await image(path))));}
-   if(serial!==revision)return;
-   entry.prepared={plan,images,objects:uniqueObjects(scene)};entry.loadedFurniture=[...plan.furniture.values()].filter(p=>images.get(p)).length;entry.loadedDecorations=[...plan.decorations.values()].filter(p=>images.get(p)).length;
-   entry.status=[...images.values()].some(Boolean)?"ready":"fallback";
+   const record=planFor(scene,libs,type),images=new Map(),needed=[...record.plan.needed];entry.total=needed.length;
+   for(let i=0;i<needed.length;i+=8){if(serial!==revision)return;await Promise.all(needed.slice(i,i+8).map(async path=>{images.set(path,await image(path));entry.completed=images.size;}));}
+   if(serial!==revision)return;finish(entry,record,images);
   }catch{if(serial!==revision)return;entry.status="fallback";}
   if(serial===revision)onReady(scene);
   })();return entry;
  }
- return {get,release};
+ // Only one speculative destination, in small batches; the actual entered scene
+ // takes precedence. Share in-flight requests so approaching a door never doubles work.
+ function warm(scene,type){if(!scene||warming||active?.status==="loading")return null;
+  const task=(async()=>{const libs=await getCatalogs();const record=planFor(scene,libs,type),needed=[...record.plan.needed];
+   for(let i=0;i<needed.length;i+=4){if(active?.status==="loading")break;await Promise.all(needed.slice(i,i+4).map(image));}
+  })().catch(()=>{}).finally(()=>{if(warming===task)warming=null;});warming=task;return task;
+ }
+ return {get,release,warm,prime:getCatalogs};
 }

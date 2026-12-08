@@ -126,3 +126,15 @@ assert.equal(cityItems.filter(x=>x.kind==="tree").length,27);assert.ok(cityItems
 const deferred=[];const deferCounts=drawInteriorArtwork(ctx,inn,range,loaded.prepared,{},item=>deferred.push(item));assert.equal(deferCounts.furniture,counts.furniture);assert.equal(deferCounts.decorations,counts.decorations);assert.equal(deferred.length,new Set([...inn.objects.values()].map(o=>o.id)).size);for(const item of depthOrder(deferred))item.draw();assert.equal(deferCounts.decorations,counts.decorations);
 const bounded=createCharacterArtwork({base,fetcher:fetchURL,loadImage:async()=>({}),limit:4,parallel:1,queueLimit:2});await bounded.ready;for(const d of ["north","south","east","west"])for(const walking of [false,true]){bounded.warm(hero,d,walking,32);assert.ok(bounded.stats().cache<=4);}
 console.log("Rendering: cropped city blit, infrastructure/furniture depth, deferred props and bounded CTL cache verified");
+
+// Warm only the requested room. A fully decoded room is available synchronously.
+let warmLoads=0;const warmed=createInteriorArtwork({base,fetcher:fetchURL,loadImage:async url=>{warmLoads++;return {url};}});
+await warmed.prime();assert.equal(warmLoads,0);
+await warmed.warm(inn,"inn");assert.equal(warmLoads,plan.needed.size);
+const cachedRoom=warmed.get(inn,"inn");assert.equal(cachedRoom.status,"ready");assert.ok(cachedRoom.prepared);assert.equal(cachedRoom.completed,cachedRoom.total);
+warmed.release();const revisit=warmed.get(inn,"inn");assert.equal(revisit.status,"ready");assert.equal(warmLoads,plan.needed.size);
+let releaseImages;const gate=new Promise(resolve=>{releaseImages=resolve;});let requests=0;
+const delayed=createInteriorArtwork({base,fetcher:fetchURL,loadImage:async url=>{requests++;await gate;return {url};}});
+await delayed.prime();const speculative=delayed.warm(inn,"inn");const waiting=delayed.get(inn,"inn");assert.equal(waiting.status,"loading");assert.equal(waiting.prepared,null);
+releaseImages();await Promise.all([speculative,waiting.done]);assert.equal(waiting.status,"ready");assert.equal(requests,plan.needed.size);assert.equal(waiting.completed,waiting.total);
+console.log("Interior reveal: priming, synchronous revisit and deduplicated speculative loading verified");
