@@ -1,6 +1,7 @@
+import {mergeCtl} from "../../assets/catalogs/characters/ctl-managed.mjs?v=1.0.0";
 import {readOverrides,mergeEntry} from "../../engine/asset-overrides.js?v=0.3.50";
-import {setupAssetManager} from "./asset-manager.js?v=1.0.0";
-import {renderLayer} from "../../assets/catalogs/characters/layer-art.mjs?v=1.0.0";
+import {setupAssetManager} from "./asset-manager.js?v=1.1.0";
+import {renderLayer} from "../../assets/catalogs/characters/layer-art.mjs?v=1.1.0";
 export const normalize=s=>String(s??"").toLocaleLowerCase("pl").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l").replace(/[._-]/g," ");
 const labels={FTL:"Meble",ATL:"Architektura",OTL:"Dekoracje",NTL:"Natura",CTL:"Postacie"};
 const categories={sleep:"Sen",heating:"Ogrzewanie",craft:"Rzemiosło",sacred:"Religia i ceremonie",military:"Wojsko",agriculture:"Rolnictwo",specialized:"Wyposażenie specjalistyczne",trade:"Handel",storage:"Przechowywanie",seating:"Siedzenia",table:"Stoły",tables:"Stoły",work:"Stanowiska pracy",cooking:"Gotowanie",light:"Oświetlenie",hygiene:"Higiena",floor:"Podłogi",wall:"Ściany",door:"Drzwi",stairs:"Schody",clothing:"Ubrania",armor:"Pancerze",hair:"Włosy i zarost",headgear:"Nakrycia głowy",accessories:"Akcesoria",heldEquipment:"Trzymane wyposażenie",body:"Sylwetki"};
@@ -11,7 +12,7 @@ export async function setupGlobalCatalog(base){
  const manifest=await readOverrides(base),manager=setupAssetManager(base,manifest);
  const sources={FTL:"furniture/FTL_1.0.json",ATL:"architecture/ATL_1.0.json",OTL:"objects/OTL_1.0.json",NTL:"nature/NTL_1.0.json",CTL:"characters/CTL_1.0.json"};
  const results=await Promise.allSettled(Object.entries(sources).map(async ([id,p])=>[id,await read("assets/catalogs/"+p)])),entries=[],failures=[];
- for(const result of results){if(result.status==="rejected"){failures.push(result.reason.message);continue;}const [lib,data]=result.value;
+ for(const result of results){if(result.status==="rejected"){failures.push(result.reason.message);continue;}const [lib,raw]=result.value,data=lib==="CTL"?mergeCtl(raw,manifest):raw;
   if(lib==="CTL"){
    for(const e of data.entries){const race=data.races.find(r=>r.id===e.raceId),build=data.builds.find(b=>b.id===e.build);entries.push({lib,id:e.id,name:race.name+" · "+build.name,category:"Sylwetki",footprint:e.footprint,variants:Object.entries(e.directions).map(([id,sprite])=>({id,sprite})),terms:e.raceId+" "+e.build});}
    const body=data.entries.find(e=>e.raceId==="human"&&e.build==="balanced");

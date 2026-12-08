@@ -1,5 +1,5 @@
 // CTL 1.3 review animation rig; pure, deterministic, no game state or DOM.
-import {bodyRig,selectedLayers} from "./layer-art.mjs";
+import {bodyRig,selectedLayers} from "./layer-art.mjs?v=1.1.0";
 const fmt=n=>String(Math.round(n*1000)/1000);
 const trans=(x,y)=>"translate("+fmt(x)+" "+fmt(y)+")";
 const rotate=(a,x,y)=>"rotate("+fmt(a)+" "+fmt(x)+" "+fmt(y)+")";

@@ -1,8 +1,10 @@
-import {selectedLayers} from "../../assets/catalogs/characters/layer-art.mjs?v=1.0.0";
-import {renderAnimationFrame,splitBody} from "../../assets/catalogs/characters/animation-art.mjs?v=1.0.0";
+import {mergeCtl} from "../../assets/catalogs/characters/ctl-managed.mjs?v=1.0.0";
+import {readOverrides} from "../../engine/asset-overrides.js?v=0.3.50";
+import {selectedLayers} from "../../assets/catalogs/characters/layer-art.mjs?v=1.1.0";
+import {renderAnimationFrame,splitBody} from "../../assets/catalogs/characters/animation-art.mjs?v=1.1.0";
 export async function setupCharacterCreator(base){
  const $=id=>document.getElementById(id),res=await fetch(new URL("assets/catalogs/characters/CTL_1.0.json",base));if(!res.ok)throw Error("CTL unavailable");
- const lib=await res.json(),cat=lib.overlayCatalog,controls={},canvas=$("creatorCanvas"),ctx=canvas.getContext("2d"),sources=new Map();let serial=0,frames=[],clip=null,index=0,raf=0,playing=false,started=0,startIndex=0;
+ const lib=mergeCtl(await res.json(),await readOverrides(base)),cat=lib.overlayCatalog,controls={},canvas=$("creatorCanvas"),ctx=canvas.getContext("2d"),sources=new Map();let serial=0,frames=[],clip=null,index=0,raf=0,playing=false,started=0,startIndex=0;
  const add=(el,items)=>{for(const x of items)el.append(new Option(x.name,x.id));};
  add($("creatorRace"),lib.races);add($("creatorBuild"),lib.builds);$("creatorBuild").value="balanced";
  add($("creatorDirection"),lib.directions.map(id=>({id,name:{south:"Przód",west:"Lewo",east:"Prawo",north:"Tył"}[id]})));

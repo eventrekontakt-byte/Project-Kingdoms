@@ -1,5 +1,7 @@
+import {readOverrides} from "./asset-overrides.js?v=0.3.50";
+import {mergeCtl} from "../assets/catalogs/characters/ctl-managed.mjs?v=1.0.0";
 // CTL runtime: bounded, lazy decoded clip cache. Appearance is visual only.
-import {renderAnimationFrame,splitBody} from "../assets/catalogs/characters/animation-art.mjs";
+import {renderAnimationFrame,splitBody} from "../assets/catalogs/characters/animation-art.mjs?v=1.1.0";
 const directions={up:"north",down:"south",left:"west",right:"east",north:"north",south:"south",east:"east",west:"west"};
 const hash=s=>Array.from(String(s)).reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(0))>>>0,7);
 export const facingFromStep=(dx,dy,fallback="south")=>dx>0?"east":dx<0?"west":dy>0?"south":dy<0?"north":fallback;
@@ -19,7 +21,7 @@ export function depthOrder(items){return items.sort((a,b)=>a.depth-b.depth||(a.p
 const browserImage=svg=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error("CTL frame decode"));im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);});
 export function createCharacterArtwork({base,fetcher=fetch,loadImage=browserImage,onReady=()=>{},limit=48,parallel=2,queueLimit=16}){
  let lib=null,status="loading",working=0,clock=0;const cache=new Map(),sources=new Map(),queue=[];
- const ready=(async()=>{try{const r=await fetcher(new URL("assets/catalogs/characters/CTL_1.0.json",base));if(!r.ok)throw Error("CTL unavailable");const data=await r.json();if(!Array.isArray(data.entries)||!data.animationCatalog?.clips||!data.overlayCatalog?.presets)throw Error("CTL invalid");lib=data;status="ready";}catch{status="fallback";}onReady();})();
+ const ready=(async()=>{try{const r=await fetcher(new URL("assets/catalogs/characters/CTL_1.0.json",base));if(!r.ok)throw Error("CTL unavailable");const data=await r.json();if(!Array.isArray(data.entries)||!data.animationCatalog?.clips||!data.overlayCatalog?.presets)throw Error("CTL invalid");lib=mergeCtl(data,await readOverrides(base,fetcher));status="ready";}catch{status="fallback";}onReady();})();
  const getSource=path=>{if(!sources.has(path))sources.set(path,Promise.resolve().then(async()=>{const r=await fetcher(new URL(path,base));if(!r.ok)throw Error(path);const source=await r.text();return {source,parts:splitBody(source)};}));return sources.get(path);};
  const key=(a,d,c)=>[a.bodyId,a.preset,a.palette,d,c].join("|");
  function evict(){while(cache.size>limit){const candidates=[...cache.entries()].filter(([,e])=>e.state==="ready"||e.state==="failed").sort((a,b)=>a[1].used-b[1].used);if(!candidates.length)break;cache.delete(candidates[0][0]);}}
