@@ -1,3 +1,4 @@
+import {heroArtwork} from "../systems/hero.js?v=1.0.0";
 import {readOverrides} from "./asset-overrides.js?v=0.3.50";
 import {mergeCtl} from "../assets/catalogs/characters/ctl-managed.mjs?v=1.0.0";
 // CTL runtime: bounded, lazy decoded clip cache. Appearance is visual only.
@@ -7,7 +8,7 @@ const hash=s=>Array.from(String(s)).reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(
 export const facingFromStep=(dx,dy,fallback="south")=>dx>0?"east":dx<0?"west":dy>0?"south":dy<0?"north":fallback;
 export function actorAppearance(actor,player=false){
  // Provisional human visuals, never infer a mechanical race or profession from artwork.
- if(player)return {bodyId:"ctl.body.human.balanced",preset:"traveler",palette:"blue",player:true};
+ if(player)return heroArtwork(actor?.hero)||{bodyId:"ctl.body.human.balanced",preset:"traveler",palette:"blue",player:true};
  const role=actor.role||"",seed=hash(actor.id||actor.name||"resident");
  const preset=/straż/i.test(role)?"guard":/kupiec|zielark|posłaniec/i.test(role)?"merchant":/kowal|piekarz|rzemieśln|karczm/i.test(role)?"craftsman":/bibliotek|urzęd|kapłan/i.test(role)?"scholar":"villager";
  return {bodyId:"ctl.body.human."+["slender","balanced","broad"][seed%3],preset,palette:["forest","earth","burgundy","blue"][seed%4],player:false};
@@ -23,14 +24,14 @@ export function createCharacterArtwork({base,fetcher=fetch,loadImage=browserImag
  let lib=null,status="loading",working=0,clock=0;const cache=new Map(),sources=new Map(),queue=[];
  const ready=(async()=>{try{const r=await fetcher(new URL("assets/catalogs/characters/CTL_1.0.json",base));if(!r.ok)throw Error("CTL unavailable");const data=await r.json();if(!Array.isArray(data.entries)||!data.animationCatalog?.clips||!data.overlayCatalog?.presets)throw Error("CTL invalid");lib=mergeCtl(data,await readOverrides(base,fetcher));status="ready";}catch{status="fallback";}onReady();})();
  const getSource=path=>{if(!sources.has(path))sources.set(path,Promise.resolve().then(async()=>{const r=await fetcher(new URL(path,base));if(!r.ok)throw Error(path);const source=await r.text();return {source,parts:splitBody(source)};}));return sources.get(path);};
- const key=(a,d,c)=>[a.bodyId,a.preset,a.palette,d,c].join("|");
+ const key=(a,d,c)=>[a.bodyId,a.preset,a.palette,JSON.stringify(a.selection||{}),d,c].join("|");
  function evict(){while(cache.size>limit){const candidates=[...cache.entries()].filter(([,e])=>e.state==="ready"||e.state==="failed").sort((a,b)=>Number(a[1].a.player)-Number(b[1].a.player)||a[1].used-b[1].used);if(!candidates.length)break;cache.delete(candidates[0][0]);}}
  function pump(){while(working<parallel&&queue.length){const e=queue.shift();working++;e.state="loading";
   (async()=>{try{
    const body=lib.entries.find(b=>b.id===e.a.bodyId),clip=lib.animationCatalog.clips.find(c=>c.id===e.clip),preset=lib.overlayCatalog.presets.find(p=>p.id===e.a.preset);
    if(!body||!clip||!body.directions[e.direction])throw Error("CTL rig missing");
    const {source,parts}=await getSource(body.directions[e.direction]);
-   const frames=await Promise.all(Array.from({length:clip.frames},(_,i)=>loadImage(renderAnimationFrame(lib,body,e.direction,source,preset?.selection||{},e.a.palette,clip.id,i,parts))));
+   const frames=await Promise.all(Array.from({length:clip.frames},(_,i)=>loadImage(renderAnimationFrame(lib,body,e.direction,source,e.a.selection||preset?.selection||{},e.a.palette,clip.id,i,parts))));
    if(frames.some(f=>!f))throw Error("CTL frame missing");
    e.body=body;e.frames=frames;e.spec=clip;e.state="ready";
   }catch{e.state="failed";}finally{working--;evict();onReady();pump();}})();

@@ -15,6 +15,9 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/campaigns.mjs
+      - run: node tests/hero.mjs
+      - run: node --check ui/hero-creator.js
+      - run: node --check engine/character-artwork.js
       - run: node tests/city-r2-runtime.mjs
       - run: node tests/mfs-core.mjs
       - run: node tests/mfs-validator.mjs
