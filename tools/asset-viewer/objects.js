@@ -1,14 +1,15 @@
+import {readManagedCatalog,chooseVariant,visualRect} from "../../engine/asset-overrides.js?v=0.3.50";
 export async function setupObjects(base,image,render){
- const $=id=>document.getElementById(id),r=await fetch(new URL("assets/catalogs/objects/OTL_1.0.json",base));if(!r.ok)throw Error("OTL unavailable");
- const lib=await r.json(),byRef=new Map(lib.entries.map(e=>[e.sourceRef.id+"@"+e.sourceRef.version,e])),overrides=new Map(),slots=[[.27,.27],[.73,.27],[.73,.73],[.27,.73]];
+ const $=id=>document.getElementById(id);
+ const lib=await readManagedCatalog(base,"OTL"),byRef=new Map(lib.entries.map(e=>[e.sourceRef.id+"@"+e.sourceRef.version,e])),overrides=new Map(),slots=[[.27,.27],[.73,.27],[.73,.73],[.27,.73]];
  for(const theme of lib.themes||[])$("otlTheme").append(new Option(theme.name,theme.id));
  const entry=o=>byRef.get(o.templateRef?.id+"@"+o.templateRef?.version);
  function style(o,roomStyle){return overrides.get(o.id)||($("otlStyle").value==="room"?roomStyle:$("otlStyle").value);}
- async function load(f,roomStyle){if(roomStyle==="legacy"||$("otlStyle").value==="legacy")return new Map();return new Map(await Promise.all((f.decorations||[]).map(async o=>{const v=entry(o)?.variants.find(v=>v.id===style(o,roomStyle));return [o.id,v?await image(v.sprite):null];})));}
+ async function load(f,roomStyle){if(roomStyle==="legacy"||$("otlStyle").value==="legacy")return new Map();return new Map(await Promise.all((f.decorations||[]).map(async o=>{const e=entry(o),v=overrides.has(o.id)?e?.variants.find(v=>v.id===overrides.get(o.id)):chooseVariant("OTL",e,style(o,roomStyle));return [o.id,v?await image(v.sprite):null];})));}
  function draw(c,o,images){const e=entry(o),img=images.get(o.id),g=o.geometry,r=o.rotation||0;if(!e||!img||g.type!=="rect"||e.mount!==o.mount)return false;
   c.save();
-  if(o.mount==="surface"){const slot=slots[o.slot],z=o.size;if(!slot||!(z>0&&z<=.4)){c.restore();return false;}c.translate(g.x+slot[0],g.y+slot[1]);c.rotate(r*Math.PI/180);c.drawImage(img,-z/2,-z/2,z,z);}
-  else{const w=e.footprint.w,h=e.footprint.h;if(g.w!==(r%180?h:w)||g.h!==(r%180?w:h)){c.restore();return false;}c.translate(g.x+g.w/2,g.y+g.h/2);c.rotate(r*Math.PI/180);c.drawImage(img,-w/2,-h/2,w,h);}
+  if(o.mount==="surface"){const slot=slots[o.slot],z=o.size;if(!slot||!(z>0&&z<=.4)){c.restore();return false;}c.translate(g.x+slot[0],g.y+slot[1]);c.rotate(r*Math.PI/180);const [dx,dy,w,h]=visualRect(z,z,e.visualLayout);c.drawImage(img,dx-z/2,dy-z/2,w,h);}
+  else{const w=e.footprint.w,h=e.footprint.h;if(g.w!==(r%180?h:w)||g.h!==(r%180?w:h)){c.restore();return false;}c.translate(g.x+g.w/2,g.y+g.h/2);c.rotate(r*Math.PI/180);const [dx,dy,W,H]=visualRect(w,h,e.visualLayout);c.drawImage(img,dx-w/2,dy-h/2,W,H);}
   c.restore();return true;
  }
  function show(f){const select=$("otlObject");select.replaceChildren(new Option("Wybierz dekorację",""));for(const o of f.decorations||[])select.append(new Option(o.name+" · "+o.id.split(".").pop(),o.id));$("otlVariant").value="";}

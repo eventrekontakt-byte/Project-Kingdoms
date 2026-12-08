@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-08 | Alpha 0.3.49 | ASSET-010B-FIX
+2026-12-08 | Alpha 0.3.50 | ASSET-MANAGER-001
 ## Kierunek
 D016/D017: samodzielne partie, organiczna mapa. Użytkownik zlecił integrację nowego Miasta 1 z grą. R1 i MTL r15 zachowane; nie wracać do masowego audytu/koncepcji.
 ## Stan
@@ -21,4 +21,6 @@ ASSET-010A: FTL/ATL/OTL runtime wnętrz, profile budynku, fallback, 127 kondygna
 
 ASSET-010B: NTL runtime miasta, 35 obiektów, niekolizyjne detale, CI/Pages success 2397ee9.
 
-ASSET-010B-FIX | Alpha 0.3.49: poprawka zgłoszonej przez użytkownika skali drzew. 27 drzew renderowanych na wysokość 3 kafli, szerokość wg proporcji SVG, kotwica dolny środek kafla; 8 krzewów i detale 1×1 jak wcześniej. Kolizje, położenie, zapisy schema 10 i mapy bez zmian. Test regresji wszystkich 35 obiektów dla 16/32/96 px, SW shell i wersjonowane importy. ASSET-010B CI/Pages success 2397ee9; aktualne CI/Pages i odbiór wizualny Android do potwierdzenia. Następne ASSET-010C CTL; sortowanie głębi koron względem postaci do późniejszego odbioru.
+ASSET-010B-FIX: drzewa 3 kafle, proporcje/kotwica, CI/Pages success 378f0d1.
+
+ASSET-MANAGER-001 | Alpha 0.3.50: Asset Manager 3.0 w dotychczasowym Viewer; edycja FTL/ATL/OTL/NTL, import SVG/PNG/JPG/WebP normalizowany do PNG, warianty i domyślne stany, skala/kotwice FTL/OTL/NTL, podgląd siatki i człowieka, historia/przywracanie. Manifest asset-overrides-v1.json, niezmienne custom PNG, oryginały zachowane. Runtime oraz galerie i podglądy czytają nadpisania; CTL edycja plików zablokowana (rig), ATL skala stała. Publikacja po ręcznym podaniu w UI tokena fine-grained Contents RW, bez przechowywania, atomowy Git tree/commit/ref non-force i konflikt manifestu; realna autoryzacja użytkownika nieprzetestowana, test mock. ASSET-010B-FIX CI/Pages success 378f0d1. Nowy CI/Pages do potwierdzenia; Android/offline otwarte. Mapy/schema 10 bez zmian. Następne CTL runtime i rig-aware manager, optymalizacja.

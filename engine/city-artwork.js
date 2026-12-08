@@ -1,6 +1,6 @@
 // City r2 exterior artwork: cached, deterministic, no collision changes.
 import {rasterize} from "./mfs/core.js?v=0.3.29";
-import {paintNatureDetails,paintNatureReplacement} from "./nature-artwork.js?v=0.3.49";
+import {paintNatureDetails,paintNatureReplacement} from "./nature-artwork.js?v=0.3.50";
 const P=16,cache=new WeakMap();
 const hash=(x,y,n=0)=>((Math.imul(x+31,374761393)^Math.imul(y+71,668265263)^Math.imul(n+13,1274126177))>>>0);
 const pick=(a,x,y,n=0)=>a[hash(x,y,n)%a.length];

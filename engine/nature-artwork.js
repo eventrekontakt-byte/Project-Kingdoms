@@ -1,3 +1,4 @@
+import {readOverrides,mergeCatalog,validSprite} from "./asset-overrides.js?v=0.3.50";
 // NTL outdoor artwork: purely visual; no objects, collisions, inventory or resource timers.
 const hash=(x,y,n=0)=>((Math.imul(x+31,374761393)^Math.imul(y+71,668265263)^Math.imul(n+13,1274126177))>>>0);
 const select=(a,x,y,n=0)=>a[hash(x,y,n)%a.length];
@@ -22,15 +23,15 @@ export function planNature(bundle,lib){
  if(bundle.spawn)for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)reserve(bundle.spawn.x+dx,bundle.spawn.y+dy);
  function make(id,x,y,kind,sourceId=null){
   const e=byId.get(id);if(!e)return null;
-  const state=e.states.includes("ready")?"ready":"default",variants=e.variants.filter(v=>v.state===state&&typeof v.sprite==="string"&&/^assets\/sprites\/nature\/[a-zA-Z0-9_./-]+\.svg$/.test(v.sprite)&&!v.sprite.includes(".."));
+  const state=e.states.includes("ready")?"ready":"default",variants=e.variants.filter(v=>v.state===state&&validSprite(v.sprite));
   if(!variants.length)return null;
-  const v=select(variants,x,y,9);
+  const v=variants.find(v=>v.id===e.visualDefaults?.[state])||select(variants,x,y,9);
   // Visual scale is independent of the authoritative 1x1 collision cell.
   // Trees use the original SVG proportions, enlarged to a three-tile height.
   const tree=kind==="existing"&&e.category==="trees";
   const canvasW=v.canvas?.w||e.footprint?.w*32||32,canvasH=v.canvas?.h||e.footprint?.h*32||32;
-  const drawTilesH=tree?3:1,drawTilesW=tree?drawTilesH*canvasW/canvasH:1;
-  const entry={id:sourceId||"visual-nature:"+x+":"+y,assetId:id,path:v.sprite,state,kind,x,y,w:1,h:1,drawTilesW,drawTilesH};
+  const scale=e.visualLayout?.scale??1,drawTilesH=(tree?3:1)*scale,drawTilesW=tree?drawTilesH*canvasW/canvasH:scale;
+  const entry={id:sourceId||"visual-nature:"+x+":"+y,assetId:id,path:v.sprite,state,kind,x,y,w:1,h:1,drawTilesW,drawTilesH,anchorX:e.visualLayout?.anchorX??.5,anchorY:e.visualLayout?.anchorY??1};
   instances.push(entry);needed.add(entry.path);return entry;
  }
  function nearWater(x,y){for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(Math.abs(dx)+Math.abs(dy)<=2&&s.tile(x+dx,y+dy)==="water")return true;return false;}
@@ -59,18 +60,18 @@ export async function prepareNature(bundle,{base,fetcher=fetch,loadImage=loadBro
  try{
   const r=await fetcher(new URL("assets/catalogs/nature/NTL_1.0.json",base));if(!r.ok)throw Error("NTL unavailable");
   const lib=await r.json();if(!Array.isArray(lib.entries))throw Error("invalid NTL");
-  const plan=planNature(bundle,lib),images=new Map(),paths=[...plan.needed];
+  const plan=planNature(bundle,mergeCatalog("NTL",lib,await readOverrides(base,fetcher))),images=new Map(),paths=[...plan.needed];
   for(let i=0;i<paths.length;i+=8)await Promise.all(paths.slice(i,i+8).map(async p=>{try{const image=await loadImage(new URL(p,base).href);if(image)images.set(p,image);}catch{}}));
   const existing=plan.instances.filter(e=>e.kind==="existing"&&images.has(e.path)).length,details=plan.instances.filter(e=>e.kind==="detail"&&images.has(e.path)).length;
   return {plan,images,status:images.size?"ready":"fallback",existing,details};
  }catch{return {plan:null,images:new Map(),status:"fallback",existing:0,details:0};}
 }
 export function paintNatureDetails(c,art,pixels){
- if(!art?.plan)return;for(const e of art.plan.instances)if(e.kind==="detail"){const im=art.images.get(e.path);if(im)c.drawImage(im,e.x*pixels,e.y*pixels,pixels,pixels);}
+ if(!art?.plan)return;for(const e of art.plan.instances)if(e.kind==="detail"){const im=art.images.get(e.path);if(im){const w=e.drawTilesW*pixels,h=e.drawTilesH*pixels;c.drawImage(im,(e.x+.5)*pixels-w*e.anchorX,(e.y+1)*pixels-h*e.anchorY,w,h);}}
 }
 export function paintNatureReplacement(c,art,o,x,y,pixels){
  const e=art?.plan?.replacements.get(o.id),im=e&&art.images.get(e.path);if(!im)return false;
  const w=(e.drawTilesW||1)*pixels,h=(e.drawTilesH||1)*pixels;
  // Bottom-center anchor keeps the trunk on the original cell at every zoom.
- c.drawImage(im,x+(pixels-w)/2,y+pixels-h,w,h);return true;
+ c.drawImage(im,x+pixels*.5-w*(e.anchorX??.5),y+pixels-h*(e.anchorY??1),w,h);return true;
 }

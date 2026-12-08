@@ -30,7 +30,7 @@ let floorCount=0,furnitureCount=0,furnitureMatched=0,decoCount=0,decoMatched=0;c
 for(const building of city.buildings.values())for(const id of building.floorIds){const scene=city.scenes.get(id),plan=planInterior(scene,libs,building.type);floorCount++;furnitureCount+=new Set([...scene.objects.values()].map(o=>o.id)).size;decoCount+=(scene.decorations||[]).length;furnitureMatched+=plan.furniture.size;decoMatched+=plan.decorations.size;for(const path of plan.needed)used.add(path);}
 assert.equal(floorCount,127);assert.ok(furnitureMatched>0&&furnitureMatched<=furnitureCount);assert.ok(decoMatched>0&&decoMatched<=decoCount);for(const path of used)assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).startsWith("<svg"),path);
 const inn=city.scenes.get(city.tavern.map),plan=planInterior(inn,libs,"inn");assert.ok(plan.furniture.size>=10);assert.ok(plan.decorations.size>=10);assert.ok(plan.materials.size>=9);
-const base=new URL("../",import.meta.url),fetchURL=async url=>fetcher(new URL(url).pathname.slice(base.pathname.length));
+const base=new URL("../",import.meta.url),fetchURL=async url=>String(url).endsWith("asset-overrides-v1.json")?{ok:true,json:async()=>({schemaVersion:1,assets:{}})}:fetcher(new URL(url).pathname.slice(base.pathname.length));
 const missed=[...plan.furniture.values()][0],art=createInteriorArtwork({base,fetcher:fetchURL,loadImage:async url=>url.endsWith(missed)?null:{url},limit:32});
 const loaded=art.get(inn,"inn");assert.equal(loaded.status,"loading");assert.equal(art.get(inn,"inn"),loaded);await loaded.done;assert.equal(loaded.status,"ready");assert.ok(loaded.loadedFurniture<plan.furniture.size);assert.equal(loaded.loadedDecorations,plan.decorations.size);
 const calls=[];const ctx=new Proxy({}, {get(target,k){return (...args)=>{if(k==="drawImage")calls.push(args);};},set(){return true;}});
@@ -72,3 +72,29 @@ const tree=[...s.objects.values()].find(o=>o.type==="tree");assert.equal(paintNa
  console.log("NTL tree scale: 27 trees at 3 tiles height, 8 shrubs at 1 tile, aspect and anchor verified at 3 scales");
 const noNature=await prepareNature(city,{base,fetcher:async()=>({ok:false})});assert.equal(noNature.status,"fallback");assert.equal(paintNatureReplacement(mock,noNature,tree,0,0,16),false);
 assert.deepEqual(s.tiles,beforeTiles);assert.equal(s.objects.size,beforeObjects);console.log("NTL runtime: "+natureArt.existing+" existing vegetation objects, "+details.length+" visual details, "+nature.needed.size+" unique SVGs; deterministic, no collision changes");
+
+const {emptyOverrides,mergeCatalog,chooseVariant,visualRect,assetKey,readOverrides}=await import("../engine/asset-overrides.js");
+const manifest=emptyOverrides();
+const pickAsset=(lib,entry,id,state="default",scale=1.5)=>{const path="assets/sprites/custom/"+lib+"/"+entry.id+"/test.png";manifest.assets[assetKey(lib,entry.id)]={variants:[{id,state,sprite:path}],defaults:{[state]:id},layout:{scale,anchorX:.25,anchorY:.75},history:[]};return path;};
+const [furnitureId]=plan.furniture.keys(),furnitureObject=[...inn.objects.values()].find(o=>o.id===furnitureId),furnitureDef=libs.ftl.entries.find(e=>e.sourceRef.id===furnitureObject.templateRef.id&&e.sourceRef.version===furnitureObject.templateRef.version);
+const furniturePath=pickAsset("FTL",furnitureDef,"custom_test");
+const [decoId]=plan.decorations.keys(),decoObject=inn.decorations.find(o=>o.id===decoId),decoDef=libs.otl.entries.find(e=>e.sourceRef.id===decoObject.templateRef.id&&e.sourceRef.version===decoObject.templateRef.version);
+const decoPath=pickAsset("OTL",decoDef,"custom_test");
+const floorDef=libs.atl.entries.find(e=>e.id===libs.atl.defaultsByTile[inn.floorTile]),floorPath=pickAsset("ATL",floorDef,"custom_test");
+const doorDef=libs.atl.entries.find(e=>e.id===plan.profile.door),doorPath=pickAsset("ATL",doorDef,"custom_closed","closed");
+const treeDef=ntl.entries.find(e=>e.id===nature.replacements.get(tree.id).assetId),treePath=pickAsset("NTL",treeDef,"custom_test");
+const mixed=Object.fromEntries(Object.entries(libs).map(([id,lib])=>[id,mergeCatalog(id.toUpperCase(),lib,manifest)]));
+const managedPlan=planInterior(inn,mixed,"inn");
+assert.equal(managedPlan.furniture.get(furnitureId),furniturePath);assert.equal(managedPlan.decorations.get(decoId),decoPath);assert.equal(managedPlan.materials.get("floor:v1"),floorPath);assert.equal(managedPlan.materials.get("floor:v2"),floorPath);assert.equal(managedPlan.materials.get("door:closed"),doorPath);assert.notEqual(managedPlan.materials.get("door:open"),doorPath);
+assert.deepEqual(managedPlan.layouts.get(furnitureId),{scale:1.5,anchorX:.25,anchorY:.75});assert.deepEqual(visualRect(2,2,managedPlan.layouts.get(furnitureId)),[.25,-1.25,3,3]);
+const managedNature=planNature(city,mergeCatalog("NTL",ntl,manifest)),changed=managedNature.replacements.get(tree.id);assert.equal(changed.path,treePath);assert.equal(changed.drawTilesH,4.5);assert.equal(changed.anchorX,.25);assert.equal(changed.anchorY,.75);
+const managedFetch=async url=>String(url).endsWith("asset-overrides-v1.json")?{ok:true,json:async()=>manifest}:fetchURL(url);
+const managerArt=await prepareNature(city,{base,fetcher:managedFetch,loadImage:async url=>({url})});assert.equal(managerArt.plan.replacements.get(tree.id).path,treePath);
+const managedInterior=createInteriorArtwork({base,fetcher:managedFetch,loadImage:async url=>({url})});const managedEntry=managedInterior.get(inn,"inn");await managedEntry.done;assert.equal(managedEntry.prepared.plan.furniture.get(furnitureId),furniturePath);
+const broken=emptyOverrides();broken.assets[assetKey("FTL",furnitureDef.id)]={variants:[{id:"bad",sprite:"https://example.com/x.png"}],defaults:{default:"bad"},layout:{scale:100,anchorX:-1,anchorY:4}};
+const clean=mergeCatalog("FTL",libs.ftl,broken).entries.find(e=>e.id===furnitureDef.id);assert.ok(!clean.variants.some(v=>v.id==="bad"));assert.equal(clean.visualLayout.scale,1);assert.deepEqual(await readOverrides(base,async()=>({ok:false})),emptyOverrides());assert.deepEqual(s.tiles,beforeTiles);assert.equal(s.objects.size,beforeObjects);
+const {publishOverride}=await import("../tools/asset-viewer/manager-github.js");
+const fakeCalls=[],fakeRequest=async (url,options)=>{fakeCalls.push({url,options});let data={};if(url.endsWith("/git/ref/heads/main"))data={object:{sha:"parent"}};else if(url.includes("/contents/"))data={content:Buffer.from(JSON.stringify(emptyOverrides())).toString("base64")};else if(url.endsWith("/git/commits/parent"))data={tree:{sha:"base"}};else if(url.endsWith("/git/blobs"))data={sha:"blob"};else if(url.endsWith("/git/trees"))data={sha:"tree"};else if(url.endsWith("/git/commits"))data={sha:"commit"};return {ok:true,json:async()=>data};};
+const pub=await publishOverride({token:"mock-test-only",baseline:emptyOverrides(),manifest,files:[{path:treePath,base64:"AA=="}],message:"test",request:fakeRequest});assert.equal(pub.sha,"commit");assert.ok(fakeCalls.every(c=>c.url.startsWith("https://api.github.com/repos/eventrekontakt-byte/Project-Kingdoms/")));assert.equal(fakeCalls.at(-1).options.method,"PATCH");assert.deepEqual(JSON.parse(fakeCalls.at(-1).options.body),{sha:"commit",force:false});assert.equal(JSON.parse(fakeCalls.find(c=>c.url.endsWith("/git/trees")).options.body).tree.length,2);
+fakeCalls.length=0;await assert.rejects(publishOverride({token:"mock-test-only",baseline:manifest,manifest,request:fakeRequest}),/inną sesję/);assert.equal(fakeCalls.length,2);
+console.log("Asset Manager: FTL/ATL/OTL/NTL visual overrides, independent state, scale, fallback and atomic GitHub mock verified");

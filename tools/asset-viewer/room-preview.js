@@ -1,7 +1,8 @@
+import {chooseVariant,visualRect} from "../../engine/asset-overrides.js?v=0.3.50";
 import {rasterize,portalEndpointCells} from "../../engine/mfs/core.js?v=0.3.29";
 import {drawInteriorTile,drawInteriorFurniture,drawDecoration,drawSurfaceProp} from "../../engine/mfs/interior-renderer.js?v=0.3.39";
-import {setupArchitecture} from "./architecture.js?v=1.0.0";
-import {setupObjects} from "./objects.js?v=1.2.0";
+import {setupArchitecture} from "./architecture.js?v=1.1.0";
+import {setupObjects} from "./objects.js?v=1.3.0";
 const read=async (base,p)=>{const r=await fetch(new URL(p,base));if(!r.ok)throw Error(p);return r.json();};
 export async function setupRoomPreview(base,ftl){
  const $=id=>document.getElementById(id),[data,portals]=await Promise.all([read(base,"assets/catalogs/furniture/room-previews-v1.json"),read(base,"maps/city_001_r2/portals.json")]);
@@ -9,7 +10,7 @@ export async function setupRoomPreview(base,ftl){
  let serial=0,activeFloor=null,selected=null,architecture=null,archRoom=null,objects=null,objectRoom=null;
  for(const room of data.rooms){const o=document.createElement("option");o.value=room.id;o.textContent=room.name;$("roomSelect").append(o);}
  const image=path=>{if(!images.has(path))images.set(path,new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>resolve(null);img.src=new URL(path,base);}));return images.get(path);};
- const variant=(o,style)=>{const e=entries.get(o.templateRef?.id+"@"+o.templateRef?.version);if(!e)return null;return e.variants.find(v=>v.id===(overrides.get(o.id)||style))||null;};
+ const variant=(o,style)=>{const e=entries.get(o.templateRef?.id+"@"+o.templateRef?.version);if(!e)return null;return overrides.has(o.id)?e.variants.find(v=>v.id===overrides.get(o.id))||null:chooseVariant("FTL",e,style);};
  async function render(){
   const rev=++serial,room=data.rooms.find(x=>x.id===$("roomSelect").value)||data.rooms[0],style=$("roomStyle").value,zoom=Number($("roomZoom").value);
   $("roomStatus").textContent="Wczytywanie podglądu…";
@@ -32,7 +33,7 @@ export async function setupRoomPreview(base,ftl){
    let count=0;
    for(const [i,o] of f.objects.entries()){const g=o.geometry,img=sprites[i],rotation=o.rotation||0,e=entries.get(o.templateRef?.id+"@"+o.templateRef?.version);
     if(!img||!e||g.type!=="rect"||(rotation%180?g.w!==e.footprint.h||g.h!==e.footprint.w:g.w!==e.footprint.w||g.h!==e.footprint.h)){drawInteriorFurniture(c,o);continue;}
-    c.save();c.translate(g.x+g.w/2,g.y+g.h/2);c.rotate(rotation*Math.PI/180);c.drawImage(img,-e.footprint.w/2,-e.footprint.h/2,e.footprint.w,e.footprint.h);c.restore();count++;
+    c.save();c.translate(g.x+g.w/2,g.y+g.h/2);c.rotate(rotation*Math.PI/180);const [dx,dy,w,h]=visualRect(e.footprint.w,e.footprint.h,e.visualLayout);c.drawImage(img,dx-e.footprint.w/2,dy-e.footprint.h/2,w,h);c.restore();count++;
    }
    for(const o of f.decorations||[])if(o.mount==="surface")paintDecoration(o);
    for(const o of f.decorations||[])if(o.mount==="wall")paintDecoration(o);

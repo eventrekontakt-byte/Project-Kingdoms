@@ -1,6 +1,7 @@
+import {readManagedCatalog,chooseVariant,visualRect} from "../../engine/asset-overrides.js?v=0.3.50";
 export async function setupNature(base){
- const $=id=>document.getElementById(id),r=await fetch(new URL("assets/catalogs/nature/NTL_1.0.json",base));if(!r.ok)throw Error("NTL unavailable");
- const lib=await r.json(),names=new Map(lib.categories.map(c=>[c.id,c.name])),states={default:"Domyślny",ready:"Gotowa do zbioru",harvested:"Po zbiorze",regrowing:"Odrastająca"};
+ const $=id=>document.getElementById(id);
+ const lib=await readManagedCatalog(base,"NTL"),names=new Map(lib.categories.map(c=>[c.id,c.name])),states={default:"Domyślny",ready:"Gotowa do zbioru",harvested:"Po zbiorze",regrowing:"Odrastająca"};
  for(const c of lib.categories)$("ntlCategory").append(new Option(c.name,c.id));
  const biomes=[...new Set(lib.entries.flatMap(e=>e.biomes))].sort();const biomeNames={forest:"Las",plains:"Równiny",village:"Wieś",marsh:"Mokradła",riverbank:"Brzeg rzeki",park:"Park",roadside:"Pobocze",hills:"Wzgórza",mountain:"Góry",ruins:"Ruiny",garden:"Ogród",orchard:"Sad",wasteland:"Pustkowia",swamp:"Bagna",burned:"Spalony teren",camp:"Obóz",steppe:"Step",all_outdoor:"Teren otwarty",quarry:"Kamieniołom",meadow:"Łąka",rocky:"Teren skalisty"};
  for(const b of biomes)$("ntlBiome").append(new Option(biomeNames[b]||b,b));

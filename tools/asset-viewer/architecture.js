@@ -1,7 +1,8 @@
+import {readManagedCatalog,chooseVariant,visualRect} from "../../engine/asset-overrides.js?v=0.3.50";
 // Review-only architecture. No modification of MFS tiles, portals or collision.
 export async function setupArchitecture(base,image,render){
- const $=id=>document.getElementById(id),r=await fetch(new URL("assets/catalogs/architecture/ATL_1.0.json",base));if(!r.ok)throw Error("ATL unavailable");
- const lib=await r.json(),byId=new Map(lib.entries.map(e=>[e.id,e]));
+ const $=id=>document.getElementById(id);
+ const lib=await readManagedCatalog(base,"ATL"),byId=new Map(lib.entries.map(e=>[e.id,e]));
  const controls={floor:"atlFloor",wall:"atlWall",door:"atlDoor",stairs:"atlStairs"};
  const option=(id,name)=>{const o=document.createElement("option");o.value=id;o.textContent=name;return o;};
  function select(room,floor){
@@ -15,7 +16,7 @@ export async function setupArchitecture(base,image,render){
  async function load(floor,legacy){
   const v=values();if(legacy)return null;
   const ids={floor:v.floor==="auto"?lib.defaultsByTile[floor]:v.floor,wall:v.wall,door:v.door,stairs:v.stairs},loaded={};
-  await Promise.all(Object.entries(ids).map(async ([category,id])=>{const e=byId.get(id);if(!e||(category==="floor"&&e.logicalTile!==floor))return;loaded[category]={e,images:new Map(await Promise.all(e.variants.map(async v=>[v.id,await image(v.sprite)])))};}));
+  await Promise.all(Object.entries(ids).map(async ([category,id])=>{const e=byId.get(id);if(!e||(category==="floor"&&e.logicalTile!==floor))return;loaded[category]={e,images:new Map(await Promise.all((category==="door"?["open","closed","locked"]:category==="stairs"?["up","down"]:["v1","v2","v3"]).map(async id=>{const v=chooseVariant("ATL",e,id,category==="door"||category==="stairs"?id:"default");return [id,v?await image(v.sprite):null];})))};}));
   return loaded;
  }
  function draw(c,loaded,t,x,y,portal){
