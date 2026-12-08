@@ -5,7 +5,7 @@ import {registerMfs,loadMfsWorld} from "../engine/mfs/core.js?v=0.3.29";
 import {findRoute} from "../engine/pathfinding.js";
 import {loadGame,SAVE_KEY,LEGACY_BACKUP_KEY} from "../save/storage.js";
 import {blocked,doorAt,transitionAt} from "../engine/world.js?v=0.3.29";
-const fetcher=async p=>{try{const data=await readFile(new URL("../"+p,import.meta.url),"utf8");return {ok:true,json:async()=>JSON.parse(data)};}catch{return {ok:false};}};
+const fetcher=async p=>{try{const data=await readFile(new URL("../"+p,import.meta.url),"utf8");return {ok:true,json:async()=>JSON.parse(data),text:async()=>data};}catch{return {ok:false};}};
 const city=await loadCityR2("maps/",fetcher);
 registerMfs(city);
 assert.equal(city.scenes.size,128);assert.equal(city.buildings.size,79);assert.equal(city.plots.length,96);assert.equal(city.plots.filter(p=>p.status==="vacant").length,24);
