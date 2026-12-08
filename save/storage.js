@@ -4,8 +4,8 @@ import {defaultObjects} from "../systems/interactions.js?v=0.3.29";
 export const SAVE_KEY="project-kingdoms-alpha-01";
 export const SAVE_SCHEMA=10;
 export const LEGACY_BACKUP_KEY=SAVE_KEY+"-before-city-r2";
-export function saveGame(state){
- const payload={schema:SAVE_SCHEMA,app:"0.3.45-alpha",savedAt:new Date().toISOString(),state:{
+export function serializeGame(state){
+ const payload={schema:SAVE_SCHEMA,app:"0.3.56-alpha",savedAt:new Date().toISOString(),state:{
   player:{...state.player},camera:{...state.camera},clock:{...state.clock},controlMode:state.controlMode,paused:state.paused,worldRegion:state.worldRegion||"pogranicze",worldPosition:{...state.worldPosition},worldMode:Boolean(state.worldMode),worldTravelMinutes:state.worldTravelMinutes||0,
   buildingEdits:structuredClone(state.buildingEdits||{}),plotEdits:structuredClone(state.plotEdits||{}),gateStates:structuredClone(state.gateStates||{}),
   npcState:(state.npcs||[]).map(n=>({id:n.id,map:n.map,x:n.x,y:n.y,direction:n.direction,indoors:Boolean(n.indoors),indoorActivity:n.indoorActivity||null,phase:n.phase||"",met:n.met||0})),
@@ -13,15 +13,19 @@ export function saveGame(state){
   inventory:structuredClone(state.inventory||[]),crimes:state.crimes||0,reputation:state.reputation||0,
   objects:structuredClone(state.objects||defaultObjects()),doors:structuredClone(state.doors||defaultDoors())
  }};
- try{const raw=localStorage.getItem(SAVE_KEY);if(raw){let prev=null;try{prev=JSON.parse(raw);}catch{}if(mfsScene("city_001")&&prev?.schema<10&&!localStorage.getItem(LEGACY_BACKUP_KEY))localStorage.setItem(LEGACY_BACKUP_KEY,raw);if(!mfsScene("city_001")&&prev?.state?.player?.map?.startsWith("city_001"))return false;}localStorage.setItem(SAVE_KEY,JSON.stringify(payload));return true;}catch(e){console.error("Save failed",e);return false;}
+ return payload;
 }
-export function loadGame(){
+export function saveGame(state,key=SAVE_KEY){
+ const payload=serializeGame(state);
+ try{const raw=localStorage.getItem(key);if(raw){let prev=null;try{prev=JSON.parse(raw);}catch{}if(key===SAVE_KEY&&mfsScene("city_001")&&prev?.schema<10&&!localStorage.getItem(LEGACY_BACKUP_KEY))localStorage.setItem(LEGACY_BACKUP_KEY,raw);if(!mfsScene("city_001")&&prev?.state?.player?.map?.startsWith("city_001"))return false;}localStorage.setItem(key,JSON.stringify(payload));return true;}catch(e){console.error("Save failed",e);return false;}
+}
+export function loadGame(rawOverride){
  try{
-  const raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;
+  const raw=rawOverride===undefined?localStorage.getItem(SAVE_KEY):rawOverride;if(!raw)return null;
   const data=JSON.parse(raw);if(![1,2,3,4,5,6,7,8,9,10].includes(data.schema)||!data.state?.player||!data.state?.clock)return null;
   let p=data.state.player;let cityMigrated=false;const city=mfsScene("city_001");
   if(city&&(p.map==="site-city1"||p.map.startsWith("interior-city1-"))){
-   if(!localStorage.getItem(LEGACY_BACKUP_KEY))localStorage.setItem(LEGACY_BACKUP_KEY,raw);
+   if(rawOverride===undefined&&!localStorage.getItem(LEGACY_BACKUP_KEY))localStorage.setItem(LEGACY_BACKUP_KEY,raw);
    const pos={x:6,y:75};
    p={...p,map:"city_001",floor:0,x:pos.x,y:pos.y,z:city.elevation[pos.y*city.width+pos.x]};data.state.player=p;cityMigrated=true;
   }

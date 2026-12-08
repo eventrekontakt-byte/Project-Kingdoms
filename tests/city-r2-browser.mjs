@@ -5,6 +5,7 @@ try{
  const page=await browser.newPage({viewport:{width:853,height:394},isMobile:true,hasTouch:true,serviceWorkers:"block"});
  const errors=[];page.on("pageerror",e=>errors.push(String(e)));
  await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
+ await page.locator("#mainDev").click({timeout:60000});
  await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"),{},{timeout:60000});
  await page.waitForFunction(()=>{const c=document.querySelector("#world");return c.dataset.natureArt==="ready"&&c.dataset.natureExisting==="35"&&Number(c.dataset.natureDetails)>100;},{},{timeout:60000});
  await page.waitForFunction(()=>document.querySelector("#world").dataset.playerSprite==="ctl",{},{timeout:60000});
@@ -28,7 +29,7 @@ try{
  console.log("Runtime artwork tavern:",await page.locator("#world").evaluate(c=>({...c.dataset})));
  await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));
  assert.equal(await page.locator("#world").getAttribute("data-interior-art"),"none");
- await page.evaluate(()=>document.querySelector("#saveBtn").click());const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("project-kingdoms-alpha-01")));assert.equal(saved.state.player.map,"city_001");assert.equal(saved.schema,10);
+ await page.evaluate(()=>document.querySelector("#saveBtn").click());const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")));assert.equal(saved.state.player.map,"city_001");assert.equal(saved.schema,10);
  await page.evaluate(()=>document.querySelector("#mfsTestBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("Poligon"));
  await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));
  assert.deepEqual(errors,[]);console.log("Mobile viewport browser smoke: startup, movement, tavern, return, save, MFS test");

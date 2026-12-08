@@ -1,5 +1,5 @@
 # Aktywny backlog — CMS 1.0
-2026-12-07. Alpha 0.3.55 / MTL r15 review. Historia zamkniętych prac w DEVELOPMENT_LOG, raportach i Git (d20880ca620a092901f985d411e06597dda3c486).
+2026-12-07. Alpha 0.3.56 / MTL r15 review. Historia zamkniętych prac w DEVELOPMENT_LOG, raportach i Git (d20880ca620a092901f985d411e06597dda3c486).
 | ID | Priorytet | Otwarte zadanie / kryterium odbioru |
 |---|---|---|
 | MTL-001/002 | P0 | Lista 33 zamknięta technicznie (19 korekt, 14 wyjątków); E01–E14 zatwierdzone indywidualnie z warunkami odbioru; E04 powierzchnia wyjaśniona statycznie, sprawdzić IDS_PROGRAM/MDS_MANUAL w zakresie rzeczywistych wymagań; nie rozpoczynać ponownego masowego audytu. |
@@ -38,4 +38,6 @@ ASSET-010D: CI/Pages i Chromium offline success cadd669.
 
 UI-001: CI/Pages success bee1574.
 
-UI-002 | Alpha 0.3.55: poprawka zgłoszonego migotania starych wnętrz. Przyczyna: drawInteriorArtwork wywoływał legacy przy prepared=null w trakcie pobierania. Runtime nie rysuje sceny w statusie loading, neutralna nakładka z postępem, blokada ruchu/interakcji i auto-route; reveal po zakończeniu zasobów, fallback dopiero po błędach lub braku grafik. Prime katalogów po starcie, prefetch jednego wnętrza w promieniu 4 pól portalu, dzielenie in-flight i LRU192, synchroniczny cache hit przy pełnym zestawie, timeout obrazu 12s. Mapy/schema10 bez zmian. UI-001 CI/Pages success bee1574. Testy regresji opóźnionych SVG, cache revisit, rzeczywistych błędów i offline; aktualne CI/Pages do potwierdzenia. Następne GAMEPLAY-001, fizyczny Android otwarty.
+UI-002: CI/Pages success 507468b.
+
+GAMEPLAY-001A | Alpha 0.3.56: ekran startowy, Nowa kampania/Kontynuuj/Wczytaj/Ustawienia/DEV, powrót z menu obu interfejsów, stop zegara/NPC i wejścia podczas menu. Rejestr lokalny kingdoms-campaigns-v1 (roboczo localStorage, 20 nazwanych slotów), snapshot schema10, ręczny zapis, autozapis co 300s aktywnej gry, zapis przed powrotem do menu, import kopii legacy bez nadpisania oryginału, oddzielny kingdoms-dev-sandbox-v1. Brak pełnego IndexedDB, historii standardowej, Ironman, eksport/import i wieloetapowego kreatora (kolejne partie). Start testowy Miasto 1, domyślna postać, bez zmian GMS/MFS/map. GMS M02/M28/M29, GDD 44–47, MFS 26–29 odczytane. UI-002 CI/Pages success 507468b. Nowe testy rejestru i Chromium, aktualne CI/Pages do potwierdzenia. Następne GAMEPLAY-001B: rasa i wygląd; Android otwarty.
