@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-08 | Alpha 0.3.48 | ASSET-010B
+2026-12-08 | Alpha 0.3.49 | ASSET-010B-FIX
 ## Kierunek
 D016/D017: samodzielne partie, organiczna mapa. Użytkownik zlecił integrację nowego Miasta 1 z grą. R1 i MTL r15 zachowane; nie wracać do masowego audytu/koncepcji.
 ## Stan
@@ -19,4 +19,6 @@ Asset Viewer 2.0: 8 zakładek, wspólny indeks, CI/Pages success dd87ce9.
 
 ASSET-010A: FTL/ATL/OTL runtime wnętrz, profile budynku, fallback, 127 kondygnacji; CI/Pages success 51da3fb.
 
-ASSET-010B | Alpha 0.3.48: NTL w rzeczywistym rendererze city_001 r2. 35 istniejących obiektów drzew/krzewów z dopasowaniem do dotychczasowego obrysu 1×1; deterministyczne niekolizyjne detale trawy, kwiatów, kamieni i ziół na wolnych polach grass/meadow/hill, z ochroną działek, obiektów, stanowisk i przejść. Rozmieszczenie i gatunki robocze, bez mechaniki zbierania. Cache kompozytu 16 px/kafel, ponowne użycie canvas, 8 plików równolegle, fallback. SW shell + NTL, SVG cache na żądanie. Mapy i schema 10 bez zmian. ASSET-010A CI/Pages success 51da3fb. Nowe testy Node/Chromium do potwierdzenia. Następne ASSET-010C CTL gracz/NPC, 010D optymalizacja/offline; mechanika zbierania osobno.
+ASSET-010B: NTL runtime miasta, 35 obiektów, niekolizyjne detale, CI/Pages success 2397ee9.
+
+ASSET-010B-FIX | Alpha 0.3.49: poprawka zgłoszonej przez użytkownika skali drzew. 27 drzew renderowanych na wysokość 3 kafli, szerokość wg proporcji SVG, kotwica dolny środek kafla; 8 krzewów i detale 1×1 jak wcześniej. Kolizje, położenie, zapisy schema 10 i mapy bez zmian. Test regresji wszystkich 35 obiektów dla 16/32/96 px, SW shell i wersjonowane importy. ASSET-010B CI/Pages success 2397ee9; aktualne CI/Pages i odbiór wizualny Android do potwierdzenia. Następne ASSET-010C CTL; sortowanie głębi koron względem postaci do późniejszego odbioru.

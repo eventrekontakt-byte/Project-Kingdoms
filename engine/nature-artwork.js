@@ -24,11 +24,17 @@ export function planNature(bundle,lib){
   const e=byId.get(id);if(!e)return null;
   const state=e.states.includes("ready")?"ready":"default",variants=e.variants.filter(v=>v.state===state&&typeof v.sprite==="string"&&/^assets\/sprites\/nature\/[a-zA-Z0-9_./-]+\.svg$/.test(v.sprite)&&!v.sprite.includes(".."));
   if(!variants.length)return null;
-  const v=select(variants,x,y,9),entry={id:sourceId||"visual-nature:"+x+":"+y,assetId:id,path:v.sprite,state,kind,x,y,w:1,h:1};
+  const v=select(variants,x,y,9);
+  // Visual scale is independent of the authoritative 1x1 collision cell.
+  // Trees use the original SVG proportions, enlarged to a three-tile height.
+  const tree=kind==="existing"&&e.category==="trees";
+  const canvasW=v.canvas?.w||e.footprint?.w*32||32,canvasH=v.canvas?.h||e.footprint?.h*32||32;
+  const drawTilesH=tree?3:1,drawTilesW=tree?drawTilesH*canvasW/canvasH:1;
+  const entry={id:sourceId||"visual-nature:"+x+":"+y,assetId:id,path:v.sprite,state,kind,x,y,w:1,h:1,drawTilesW,drawTilesH};
   instances.push(entry);needed.add(entry.path);return entry;
  }
  function nearWater(x,y){for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(Math.abs(dx)+Math.abs(dy)<=2&&s.tile(x+dx,y+dy)==="water")return true;return false;}
- // Existing 1x1 vegetation retains its authoritative footprint; artwork is fitted, not a new collision mask.
+ // Existing 1x1 vegetation retains its collision footprint; tree canopies extend outside it.
  const seen=new Set();
  for(const [k,o] of s.objects){
   if(seen.has(o.id)||!["tree","bush"].includes(o.type)||o.geometry?.type!=="rect"||o.geometry.w!==1||o.geometry.h!==1)continue;seen.add(o.id);
@@ -63,5 +69,8 @@ export function paintNatureDetails(c,art,pixels){
  if(!art?.plan)return;for(const e of art.plan.instances)if(e.kind==="detail"){const im=art.images.get(e.path);if(im)c.drawImage(im,e.x*pixels,e.y*pixels,pixels,pixels);}
 }
 export function paintNatureReplacement(c,art,o,x,y,pixels){
- const e=art?.plan?.replacements.get(o.id),im=e&&art.images.get(e.path);if(!im)return false;c.drawImage(im,x,y,pixels,pixels);return true;
+ const e=art?.plan?.replacements.get(o.id),im=e&&art.images.get(e.path);if(!im)return false;
+ const w=(e.drawTilesW||1)*pixels,h=(e.drawTilesH||1)*pixels;
+ // Bottom-center anchor keeps the trunk on the original cell at every zoom.
+ c.drawImage(im,x+(pixels-w)/2,y+pixels-h,w,h);return true;
 }

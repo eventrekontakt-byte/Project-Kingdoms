@@ -50,5 +50,25 @@ for(const path of nature.needed)assert.ok((await readFile(new URL("../"+path,imp
 const natureArt=await prepareNature(city,{base,fetcher:fetchURL,loadImage:async url=>({url})});assert.equal(natureArt.status,"ready");assert.equal(natureArt.existing,35);assert.equal(natureArt.details,details.length);
 const drawn=[];const mock={drawImage:(...args)=>drawn.push(args)};paintNatureDetails(mock,natureArt,16);assert.equal(drawn.length,details.length);
 const tree=[...s.objects.values()].find(o=>o.type==="tree");assert.equal(paintNatureReplacement(mock,natureArt,tree,0,0,16),true);
+// Regression: every tree keeps a 1x1 logical footprint but is drawn 3 tiles high,
+ // preserving sprite aspect ratio and anchoring at the bottom-center of its own tile.
+ let treesChecked=0,bushesChecked=0;
+ for(const o of new Map([...s.objects.values()].map(o=>[o.id,o])).values()){
+  if(!["tree","bush"].includes(o.type))continue;
+  const e=nature.replacements.get(o.id),def=ntl.entries.find(v=>v.id===e.assetId),v=def.variants.find(v=>v.sprite===e.path);
+  assert.equal(e.w,1);assert.equal(e.h,1);
+  const height=o.type==="tree"?3:1,width=o.type==="tree"?3*v.canvas.w/v.canvas.h:1;
+  assert.equal(e.drawTilesH,height);assert.equal(e.drawTilesW,width);
+  for(const pixels of [16,32,96]){
+   const x=100,y=120;assert.equal(paintNatureReplacement(mock,natureArt,o,x,y,pixels),true);
+   const [,dx,dy,dw,dh]=drawn.at(-1);
+   assert.equal(dw,width*pixels);assert.equal(dh,height*pixels);
+   assert.equal(dx+dw/2,x+pixels/2);assert.equal(dy+dh,y+pixels);
+  }
+  if(o.type==="tree")treesChecked++;else bushesChecked++;
+ }
+ assert.equal(treesChecked,27);assert.equal(bushesChecked,8);
+ assert.ok(details.every(e=>e.drawTilesW===1&&e.drawTilesH===1));
+ console.log("NTL tree scale: 27 trees at 3 tiles height, 8 shrubs at 1 tile, aspect and anchor verified at 3 scales");
 const noNature=await prepareNature(city,{base,fetcher:async()=>({ok:false})});assert.equal(noNature.status,"fallback");assert.equal(paintNatureReplacement(mock,noNature,tree,0,0,16),false);
 assert.deepEqual(s.tiles,beforeTiles);assert.equal(s.objects.size,beforeObjects);console.log("NTL runtime: "+natureArt.existing+" existing vegetation objects, "+details.length+" visual details, "+nature.needed.size+" unique SVGs; deterministic, no collision changes");
