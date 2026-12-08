@@ -1,5 +1,6 @@
-import {drawCityArtwork,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.50";
-import {prepareNature} from "./nature-artwork.js?v=0.3.50";
+import {drawCityArtwork,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.51";
+import {prepareNature,paintNatureReplacement} from "./nature-artwork.js?v=0.3.50";
+import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "./character-artwork.js?v=0.3.51";
 import {createInteriorArtwork,drawInteriorArtwork} from "./mfs/interior-assets.js?v=0.3.50";
 import {validateWorld} from "./mfs/validator.js?v=0.3.35";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
@@ -32,6 +33,10 @@ const activePlotSummary=edits=>activePlots().reduce((a,p)=>{const s=plotStatus(p
 const cityBackground=createCityBackground(cityBundle);
 const state={player:{...START,z:elevationAt(START.map,START.x,START.y,START.floor)},camera:{x:START.x,y:START.y,zoom:1},clock:{day:1,hour:8,minute:0},controlMode:"dpad",paused:false,objects:defaultObjects(),doors:defaultDoors(),worldRegion:"pogranicze",worldPosition:{...WORLD_START},worldTravelMinutes:0,inventory:[],buildingEdits:{},plotEdits:{},plotMode:false,selectedPlot:null,gateStates:{},crimes:0,reputation:0};
 const npcs=createNPCs();state.npcs=npcs;
+const characterArt=createCharacterArtwork({base:new URL("../",import.meta.url),onReady:()=>{characterRedraw=true;}});
+let characterRedraw=false,characterVisible=false,playerFacing="south";
+const playerAppearance=actorAppearance(null,true),npcAppearances=new WeakMap();
+function appearance(n){if(!npcAppearances.has(n))npcAppearances.set(n,actorAppearance(n));return npcAppearances.get(n);}
 const interiorArt=createInteriorArtwork({base:new URL("../",import.meta.url),onReady:scene=>{if(state.player.map===scene.id)draw();}});
 const interiorTypes=new Map();for(const bundle of [cityBundle,mfsTest])if(bundle)for(const building of bundle.buildings.values())for(const id of building.floorIds)interiorTypes.set(id,building.type);
 // Only remembered passers-by enter a separate bounded campaign registry.
@@ -55,6 +60,7 @@ function snapVisual(){
 function startVisualStep(previous,now=performance.now()){
  const p=state.player;
  if(previous.map!==p.map||previous.floor!==p.floor){snapVisual();return;}
+ playerFacing=facingFromStep(p.x-previous.x,p.y-previous.y,playerFacing);
  // Use current rendered position as the start of a new step; rapid input never teleports.
  visual.fromX=visual.x;visual.fromY=visual.y;
  visual.fromZ=Number.isFinite(visual.z)?visual.z:(previous.z??elevationAt(previous.map,previous.x,previous.y,previous.floor));
@@ -86,7 +92,8 @@ function animateVisual(now){
  }
  // Do not redraw an idle map 60 times per second on mobile.
  const cameraMoving=Math.abs(visual.cameraTargetX-state.camera.x)+Math.abs(visual.cameraTargetY-state.camera.y)>.002;
- if((visual.active||cameraMoving||npcMoving(npcs,p,now)||npcMoving(ambient.actors,p,now)||npcMoving(cityBackground,p,now))&&now-visual.lastPaint>=40){draw();visual.lastPaint=now;}
+ const moving=visual.active||cameraMoving||npcMoving(npcs,p,now)||npcMoving(ambient.actors,p,now)||npcMoving(cityBackground,p,now);
+ if(!document.hidden&&!strategic?.active()&&(characterRedraw||moving||(!state.paused&&characterVisible&&now-visual.lastPaint>=125))&&now-visual.lastPaint>=40){draw();visual.lastPaint=now;characterRedraw=false;}
  requestAnimationFrame(animateVisual);
 }
 function notify(message){const el=$("toast");el.textContent=message;el.classList.add("visible");clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>el.classList.remove("visible"),2300);}
@@ -174,9 +181,16 @@ function draw(){
   }
  }
  if(p.map==="site-city1"){drawCityElevation(cx,cy,w,h,size);drawRampartDetails(cx,cy,w,h,size);drawCityGates(cx,cy,w,h,size);if(state.plotMode)drawPlotOverlay(cx,cy,w,h,size);drawCityLabels(cx,cy,w,h,size);}
- drawNPCs(cx,cy,w,h,size);
- drawNPCs(cx,cy,w,h,size,ambient.actors);
- if(p.map==="city_001"){if(state.plotMode)drawPlotOverlay(cx,cy,w,h,size);drawNPCs(cx,cy,w,h,size,cityBackground);}
+ const depth=[],now=performance.now();characterVisible=false;let drawnNPCs=0;
+ if(p.map==="city_001"){if(state.plotMode)drawPlotOverlay(cx,cy,w,h,size);if(natureArt?.plan)for(const e of natureArt.plan.replacements.values()){
+  if(!e.assetId.startsWith("tree_")||!natureArt.images.has(e.path))continue;
+  const X=(e.x-cx)*size+w/2,Y=(e.y-cy)*size+h/2,W=e.drawTilesW*size,H=e.drawTilesH*size,dx=X+size*.5-W*(e.anchorX??.5),dy=Y+size-H*(e.anchorY??1);
+  if(dx+W<0||dy+H<0||dx>w||dy>h)continue;
+  depth.push({id:e.id,depth:e.y+1,priority:1,draw:()=>paintNatureReplacement(ctx,natureArt,{id:e.id},X,Y,size)});
+ }}
+ drawNPCs(cx,cy,w,h,size,npcs,depth,()=>drawnNPCs++);
+ drawNPCs(cx,cy,w,h,size,ambient.actors,depth,()=>drawnNPCs++);
+ if(p.map==="city_001")drawNPCs(cx,cy,w,h,size,cityBackground,depth,()=>drawnNPCs++);
  ctx.strokeStyle="#ffe69b";ctx.lineWidth=Math.max(2,size*.075);ctx.beginPath();
  for(const [i,step] of path.entries()){const sx=(step.x-cx)*size+w/2+size/2,sy=(step.y-cy)*size+h/2+size/2;i?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);}ctx.stroke();
  const px=(visual.x-cx)*size+w/2,py=(visual.y-cy)*size+h/2;
@@ -187,13 +201,23 @@ function draw(){
   ctx.fillStyle="#0a162466";ctx.beginPath();
   ctx.ellipse(px+size*.18,py+size*.18,Math.max(5,size*.29),Math.max(3,size*.12),0,0,Math.PI*2);ctx.fill();
  }
- ctx.fillStyle=elevated?"#9be7ff":"#6dd4fc";ctx.beginPath();ctx.arc(px,py-(p.map==="site-city1"?visualZ*size*.07:0),Math.max(5,size*.32),0,Math.PI*2);ctx.fill();
- ctx.strokeStyle="#e9fbff";ctx.lineWidth=2;ctx.stroke();
+ const sy=py-(p.map==="site-city1"?visualZ*size*.07:0);
+ // Request the hero before NPCs so a busy street cannot starve the player clip.
+ let hero=null;const heroVisible=px>=-size&&sy>=-size&&px<=w+size&&sy<=h+size;
+ if(heroVisible&&size>=10){const probe={drawImage(){}};hero=characterArt.draw(probe,playerAppearance,playerFacing,visual.active,px,sy,size,now);}
+ depth.push({id:"player",depth:visual.y+.38,priority:2,draw:()=>{
+  ctx.fillStyle="#071c2a80";ctx.beginPath();ctx.ellipse(px,sy+size*.36,Math.max(4,size*.30),Math.max(2,size*.12),0,0,Math.PI*2);ctx.fill();
+  const rendered=characterArt.draw(ctx,playerAppearance,playerFacing,visual.active,px,sy,size,now);
+  if(rendered){hero=rendered;characterVisible=characterVisible||heroVisible;ctx.strokeStyle="#91d9ff";ctx.lineWidth=Math.max(1,size*.035);ctx.beginPath();ctx.ellipse(px,sy+size*.38,size*.32,size*.12,0,0,Math.PI*2);ctx.stroke();}
+  else{ctx.fillStyle=elevated?"#9be7ff":"#6dd4fc";ctx.beginPath();ctx.arc(px,sy,Math.max(5,size*.32),0,Math.PI*2);ctx.fill();ctx.strokeStyle="#e9fbff";ctx.lineWidth=2;ctx.stroke();}
+ }});
+ for(const item of depthOrder(depth))item.draw();
+ canvas.dataset.characterArt=characterArt.status();canvas.dataset.playerSprite=hero?"ctl":"fallback";canvas.dataset.playerDirection=playerFacing;canvas.dataset.playerClip=hero?.clip||"fallback";canvas.dataset.playerFrame=String(hero?.frame??-1);canvas.dataset.npcSprites=String(drawnNPCs);canvas.dataset.characterCache=String(characterArt.stats().cache);canvas.dataset.depthTrees=String(depth.filter(e=>e.priority===1).length);
  hud();
 }
 // Decorations are rendered behind furniture; rugs and stairs do not block movement.
 // Directional, mobile-friendly miniature character sprites (no external image files).
-function drawNPCs(cx,cy,w,h,size,actors=npcs){
+function drawNPCs(cx,cy,w,h,size,actors=npcs,depth=[],onSprite=()=>{}){
  const now=performance.now();
  for(const n of visibleNPCs(actors,state.player)){
   const walking=n.started>=0&&now<n.started+n.duration;
@@ -203,6 +227,10 @@ function drawNPCs(cx,cy,w,h,size,actors=npcs){
   const y=walking?n.fromY+(n.y-n.fromY)*smooth:n.y;
   const sx=(x+.5-cx)*size+w/2,sy=(y+.5-cy)*size+h/2;
   if(sx<-size||sy<-size||sx>w+size||sy>h+size)continue;
+  depth.push({id:n.id,depth:y+.88,priority:0,draw:()=>{
+  const rendered=characterArt.draw(ctx,appearance(n),n.direction,walking,sx,sy,size,now,(n.id?.length||0)*137+(n.x%5)*31);
+  if(rendered){characterVisible=true;onSprite();if(n.important){ctx.strokeStyle="#f5d692";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(sx,sy+size*.38,size*.32,size*.12,0,0,Math.PI*2);ctx.stroke();}}
+  else{
   const bob=walking?Math.abs(Math.sin(t*Math.PI*2))*1.25:0;
   const stride=walking?Math.sin(t*Math.PI*2)*2.6:0;
   const scale=Math.max(state.player.map==="city_001"?1.5:7,Math.min(size*.88,30))/24;
@@ -233,6 +261,7 @@ function drawNPCs(cx,cy,w,h,size,actors=npcs){
   }else{ctx.fillStyle="#322b2b";ctx.fillRect(-3,-9-bob,6,1);}
   if(n.important){ctx.strokeStyle="#f5d692";ctx.lineWidth=.85;ctx.strokeRect(-7,-14-bob,14,24);}
   ctx.restore();
+  }
   if(n.simulationClass==="ambient"&&ambient.focusId===n.id){
    ctx.strokeStyle=n.simulationLevel===2?"#ffda72":"#8ce5ed";
    ctx.lineWidth=Math.max(1.5,size*.09);ctx.beginPath();ctx.arc(sx,sy,Math.max(8,size*.43),0,Math.PI*2);ctx.stroke();
@@ -244,6 +273,7 @@ function drawNPCs(cx,cy,w,h,size,actors=npcs){
    ctx.fillStyle="#15202bcc";ctx.fillRect(sx-width/2,sy-size*.68-font-3,width,font+5);
    ctx.fillStyle="#fff2d8";ctx.fillText(label,sx,sy-size*.68);
   }
+  }});
  }
 }
 function drawTavernDecor(floor,cx,cy,w,h,size){
@@ -866,7 +896,7 @@ setInterval(()=>{
 },220);
 new ResizeObserver(resize).observe(canvas);
 snapVisual();refreshPlotPanel();primePopulation();resize();requestAnimationFrame(animateVisual);
-if(cityBundle){$("status").textContent="Alpha 0.3.50 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
+if(cityBundle){$("status").textContent="Alpha 0.3.51 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
 
 // Optional NTL graphics load after the first playable frame; legacy artwork remains available.
 if(cityBundle)prepareNature(cityBundle,{base:new URL("../",import.meta.url)}).then(art=>{natureArt=art;if(state.player.map==="city_001")draw();});

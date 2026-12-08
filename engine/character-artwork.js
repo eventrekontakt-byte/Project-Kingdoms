@@ -1,0 +1,50 @@
+// CTL runtime: bounded, lazy decoded clip cache. Appearance is visual only.
+import {renderAnimationFrame,splitBody} from "../assets/catalogs/characters/animation-art.mjs";
+const directions={up:"north",down:"south",left:"west",right:"east",north:"north",south:"south",east:"east",west:"west"};
+const hash=s=>Array.from(String(s)).reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(0))>>>0,7);
+export const facingFromStep=(dx,dy,fallback="south")=>dx>0?"east":dx<0?"west":dy>0?"south":dy<0?"north":fallback;
+export function actorAppearance(actor,player=false){
+ // Provisional human visuals, never infer a mechanical race or profession from artwork.
+ if(player)return {bodyId:"ctl.body.human.balanced",preset:"traveler",palette:"blue",player:true};
+ const role=actor.role||"",seed=hash(actor.id||actor.name||"resident");
+ const preset=/straż/i.test(role)?"guard":/kupiec|zielark|posłaniec/i.test(role)?"merchant":/kowal|piekarz|rzemieśln|karczm/i.test(role)?"craftsman":/bibliotek|urzęd|kapłan/i.test(role)?"scholar":"villager";
+ return {bodyId:"ctl.body.human."+["slender","balanced","broad"][seed%3],preset,palette:["forest","earth","burgundy","blue"][seed%4],player:false};
+}
+export function frameIndex(clip,now,phase=0){return Math.floor(Math.max(0,now+phase)*clip.fps/1000)%clip.frames;}
+export function actorRect(body,sx,sy,tile){
+ const factor=tile/32,W=body.canvas.w*factor,H=body.canvas.h*factor;
+ return [sx-body.anchor.x*factor,sy+tile*.38-body.anchor.y*factor,W,H];
+}
+export function depthOrder(items){return items.sort((a,b)=>a.depth-b.depth||(a.priority||0)-(b.priority||0)||String(a.id).localeCompare(String(b.id)));}
+const browserImage=svg=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error("CTL frame decode"));im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);});
+export function createCharacterArtwork({base,fetcher=fetch,loadImage=browserImage,onReady=()=>{},limit=48,parallel=2,queueLimit=16}){
+ let lib=null,status="loading",working=0,clock=0;const cache=new Map(),sources=new Map(),queue=[];
+ const ready=(async()=>{try{const r=await fetcher(new URL("assets/catalogs/characters/CTL_1.0.json",base));if(!r.ok)throw Error("CTL unavailable");const data=await r.json();if(!Array.isArray(data.entries)||!data.animationCatalog?.clips||!data.overlayCatalog?.presets)throw Error("CTL invalid");lib=data;status="ready";}catch{status="fallback";}onReady();})();
+ const getSource=path=>{if(!sources.has(path))sources.set(path,Promise.resolve().then(async()=>{const r=await fetcher(new URL(path,base));if(!r.ok)throw Error(path);const source=await r.text();return {source,parts:splitBody(source)};}));return sources.get(path);};
+ const key=(a,d,c)=>[a.bodyId,a.preset,a.palette,d,c].join("|");
+ function evict(){while(cache.size>limit){const candidates=[...cache.entries()].filter(([,e])=>e.state==="ready"||e.state==="failed").sort((a,b)=>a[1].used-b[1].used);if(!candidates.length)break;cache.delete(candidates[0][0]);}}
+ function pump(){while(working<parallel&&queue.length){const e=queue.shift();working++;e.state="loading";
+  (async()=>{try{
+   const body=lib.entries.find(b=>b.id===e.a.bodyId),clip=lib.animationCatalog.clips.find(c=>c.id===e.clip),preset=lib.overlayCatalog.presets.find(p=>p.id===e.a.preset);
+   if(!body||!clip||!body.directions[e.direction])throw Error("CTL rig missing");
+   const {source,parts}=await getSource(body.directions[e.direction]);
+   const frames=await Promise.all(Array.from({length:clip.frames},(_,i)=>loadImage(renderAnimationFrame(lib,body,e.direction,source,preset?.selection||{},e.a.palette,clip.id,i,parts))));
+   if(frames.some(f=>!f))throw Error("CTL frame missing");
+   e.body=body;e.frames=frames;e.spec=clip;e.state="ready";
+  }catch{e.state="failed";}finally{working--;evict();onReady();pump();}})();
+ }}
+ function request(a,d,clip){const k=key(a,d,clip);let e=cache.get(k);if(e){e.used=++clock;return e;}
+  if(queue.length>=queueLimit&&!a.player)return null;
+  if(queue.length>=queueLimit){const dropped=queue.pop();cache.delete(dropped.key);}
+  e={key:k,a,direction:d,clip,state:"queued",used:++clock};cache.set(k,e);a.player?queue.unshift(e):queue.push(e);pump();evict();return e;
+ }
+ function draw(c,a,d,walking,sx,sy,tile,now,phase=0){
+  if(!lib||tile<10)return null;d=directions[d]||"south";const clip=walking?"walk":"idle";
+  const wanted=request(a,d,clip);
+  const entry=wanted?.state==="ready"?wanted:walking?cache.get(key(a,d,"idle")):cache.get(key(a,d,"walk"));
+  if(entry?.state!=="ready")return null;
+  const i=frameIndex(entry.spec,now,phase);c.drawImage(entry.frames[i],...actorRect(entry.body,sx,sy,tile));entry.used=++clock;
+  return {clip:entry.clip,frame:i,direction:d,body:entry.body.id};
+ }
+ return {ready,draw,status:()=>status,stats:()=>({cache:cache.size,queued:queue.length,working,ready:[...cache.values()].filter(e=>e.state==="ready").length})};
+}

@@ -61,7 +61,8 @@ function build(bundle,nature,image=document.createElement("canvas")){
   for(let i=0;i<H;i+=P){rect(c,"#c9c0a7",X,Y+i,6,8);rect(c,"#c9c0a7",X+W-6,Y+i,6,8);}c.restore();
  }
  for(const [k,o] of s.objects){const x=k%s.width*P,y=Math.floor(k/s.width)*P;
-  if(o.type==="tree"||o.type==="bush"){if(paintNatureReplacement(c,nature,o,x,y,P))continue;const r=o.type==="tree"?7:5;oval(c,"#253b2d70",x+9,y+9,r);oval(c,"#345837",x+7,y+7,r);oval(c,"#6b8c48",x+5,y+5,r*.65);oval(c,"#9ba75a",x+3,y+3,r*.28);}
+  if(o.type==="tree"||o.type==="bush"){const e=nature?.plan?.replacements.get(o.id);if(o.type==="tree"&&e&&nature.images.has(e.path))continue; // CTL depth pass draws loaded trees
+   if(paintNatureReplacement(c,nature,o,x,y,P))continue;const r=o.type==="tree"?7:5;oval(c,"#253b2d70",x+9,y+9,r);oval(c,"#345837",x+7,y+7,r);oval(c,"#6b8c48",x+5,y+5,r*.65);oval(c,"#9ba75a",x+3,y+3,r*.28);}
   else if(/well/.test(o.type)){oval(c,"#b6ad98",x+8,y+8,7);oval(c,"#344b50",x+8,y+8,4);}
   else if(o.type==="market_stall"){rect(c,"#654b37",x+1,y+1,14,14);for(let i=0;i<4;i++)rect(c,i%2?"#e1cf9f":"#aa6553",x+1+i*3.5,y+2,3.5,10);}
   else if(o.type==="bench")rect(c,"#a57d4a",x+1,y+5,14,5);

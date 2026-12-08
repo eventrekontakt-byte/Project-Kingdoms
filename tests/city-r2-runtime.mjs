@@ -98,3 +98,21 @@ const fakeCalls=[],fakeRequest=async (url,options)=>{fakeCalls.push({url,options
 const pub=await publishOverride({token:"mock-test-only",baseline:emptyOverrides(),manifest,files:[{path:treePath,base64:"AA=="}],message:"test",request:fakeRequest});assert.equal(pub.sha,"commit");assert.ok(fakeCalls.every(c=>c.url.startsWith("https://api.github.com/repos/eventrekontakt-byte/Project-Kingdoms/")));assert.equal(fakeCalls.at(-1).options.method,"PATCH");assert.deepEqual(JSON.parse(fakeCalls.at(-1).options.body),{sha:"commit",force:false});assert.equal(JSON.parse(fakeCalls.find(c=>c.url.endsWith("/git/trees")).options.body).tree.length,2);
 fakeCalls.length=0;await assert.rejects(publishOverride({token:"mock-test-only",baseline:manifest,manifest,request:fakeRequest}),/inną sesję/);assert.equal(fakeCalls.length,2);
 console.log("Asset Manager: FTL/ATL/OTL/NTL visual overrides, independent state, scale, fallback and atomic GitHub mock verified");
+
+const {createCharacterArtwork,actorAppearance,actorRect,facingFromStep,frameIndex,depthOrder}=await import("../engine/character-artwork.js");
+const ctl=await (await fetcher("assets/catalogs/characters/CTL_1.0.json")).json();
+const hero=actorAppearance(null,true),resident=actorAppearance({id:"city-bg-1",role:"Mieszkaniec"});
+assert.equal(hero.bodyId,"ctl.body.human.balanced");assert.equal(actorAppearance({id:"guard",role:"Strażnik"}).preset,"guard");assert.deepEqual(resident,actorAppearance({id:"city-bg-1",role:"Mieszkaniec"}));
+assert.equal(facingFromStep(1,0),"east");assert.equal(facingFromStep(0,-1),"north");
+assert.deepEqual(actorRect(ctl.entries[0],100,100,32),[84,100+32*.38-29,32,32]);
+assert.equal(frameIndex({fps:8,frames:8},125),1);assert.deepEqual(depthOrder([{id:"front",depth:4},{id:"tree",depth:3,priority:1},{id:"back",depth:2}]).map(x=>x.id),["back","tree","front"]);
+let decoded=0,painted=0;
+const character=createCharacterArtwork({base,fetcher:fetchURL,loadImage:async svg=>{assert.ok(svg.startsWith("<svg"));assert.ok(!/NaN|Infinity|undefined/.test(svg));decoded++;return {svg};},limit:4,parallel:1});
+await character.ready;assert.equal(character.status(),"ready");
+const fakeCanvas={drawImage(){painted++;}};
+character.draw(fakeCanvas,hero,"right",true,0,0,32,0);
+for(let i=0;i<100&&character.stats().working;i++)await new Promise(r=>setTimeout(r,5));
+const frame=character.draw(fakeCanvas,hero,"right",true,0,0,32,125);assert.equal(frame.clip,"walk");assert.equal(frame.direction,"east");assert.equal(frame.frame,1);assert.equal(decoded,8);assert.equal(painted,1);
+assert.equal(character.draw(fakeCanvas,hero,"right",true,0,0,3,125),null);assert.equal(character.stats().cache,1);
+const noCTL=createCharacterArtwork({base,fetcher:async()=>({ok:false})});await noCTL.ready;assert.equal(noCTL.status(),"fallback");assert.equal(noCTL.draw(fakeCanvas,hero,"south",false,0,0,32,0),null);
+console.log("CTL: lazy animated frames, directional anchor, deterministic appearance, depth order, low zoom and fallback verified");
