@@ -2,10 +2,12 @@
 import {prepareNature,paintNatureReplacement} from "./nature-artwork.js?v=0.3.63";
 import {readOverrides,mergeCatalog,chooseVariant,validSprite,visualRect} from "./asset-overrides.js?v=0.3.50";
 const PROP_IDS={crate:"ftl.crate.v1",barrel:"ftl.barrel.v1",chest:"ftl.chest.v2"};
+// MFS stores a distinct object record at every occupied cell. Deduplicate by stable object ID.
+const uniqueObjects=scene=>[...new Map([...scene.objects.values()].map(o=>[o.id,o])).values()];
 export function planPrologueProps(bundle,catalogs){
  const scene=bundle.scenes.get(bundle.manifest.mapId),props=new Map(),needed=new Set();
  function resolve(lib,id,requested){const e=catalogs[lib]?.entries?.find(e=>e.id===id);if(!e)return null;const v=chooseVariant(lib,e,requested);if(!v||!validSprite(v.sprite))return null;needed.add(v.sprite);return {id,lib,path:v.sprite,layout:e.visualLayout};}
- for(const o of new Set(scene.objects.values())){const id=PROP_IDS[o.type];if(id){const e=resolve("FTL",id,"plain");if(e)props.set(o.id,e);}}
+ for(const o of uniqueObjects(scene)){const id=PROP_IDS[o.type];if(id){const e=resolve("FTL",id,"plain");if(e)props.set(o.id,e);}}
  const bridge=resolve("ATL","atl.wood.pine","v1");return {props,bridge,needed};
 }
 function browserImage(url){return new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=url;});}
@@ -13,8 +15,8 @@ export async function preparePrologueArtwork(bundle,{base,fetcher=fetch,loadImag
  const paths={FTL:"furniture/FTL_1.0.json",ATL:"architecture/ATL_1.0.json"};
  const naturePromise=prepareNature(bundle,{base,fetcher,loadImage});let props=null,images=new Map();
  try{const overrides=await readOverrides(base,fetcher);const catalogs=Object.fromEntries(await Promise.all(Object.entries(paths).map(async ([lib,p])=>{const r=await fetcher(new URL("assets/catalogs/"+p,base));if(!r.ok)throw Error(lib);return [lib,mergeCatalog(lib,await r.json(),overrides)];})));props=planPrologueProps(bundle,catalogs);await Promise.all([...props.needed].map(async p=>{try{const im=await loadImage(new URL(p,base).href);if(im)images.set(p,im);}catch{}}));}catch{}
- const nature=await naturePromise,expectedProps=[...new Set(bundle.scenes.get(bundle.manifest.mapId).objects.values())].filter(o=>Object.hasOwn(PROP_IDS,o.type)).length,loadedProps=props?[...props.props.values()].filter(e=>images.has(e.path)).length:0;
- const bridgeReady=!!(props?.bridge&&images.has(props.bridge.path)),expectedNature=[...new Set(bundle.scenes.get(bundle.manifest.mapId).objects.values())].filter(o=>["tree","bush","log"].includes(o.type)).length;
+ const nature=await naturePromise,expectedProps=uniqueObjects(bundle.scenes.get(bundle.manifest.mapId)).filter(o=>Object.hasOwn(PROP_IDS,o.type)).length,loadedProps=props?[...props.props.values()].filter(e=>images.has(e.path)).length:0;
+ const bridgeReady=!!(props?.bridge&&images.has(props.bridge.path)),expectedNature=uniqueObjects(bundle.scenes.get(bundle.manifest.mapId)).filter(o=>["tree","bush","log"].includes(o.type)).length;
  const status=nature.status==="ready"&&nature.existing===expectedNature&&nature.missing===0&&loadedProps===expectedProps&&bridgeReady?"ready":nature.status==="ready"?"partial":"fallback";
  return {nature,props,images,status,loadedProps,expectedProps,bridgeReady};
 }
@@ -34,7 +36,7 @@ export function drawPrologue(ctx,scene,cx,cy,w,h,size,l,r,t,b,depth,art){
   // Ground vegetation comes exclusively from NTL. No procedural grass strokes.
  }
  for(const e of art?.nature?.plan?.instances||[]){if(e.kind==="existing"||e.x+e.w<l-3||e.x>r+3||e.y+e.h<t-3||e.y>b+3)continue;const im=art.nature.images.get(e.path);if(!im)continue;const dw=e.drawTilesW*size,dh=e.drawTilesH*size;ctx.drawImage(im,sx(e.x+e.w*.5)-dw*e.anchorX,sy(e.y+e.h)-dh*e.anchorY,dw,dh);}
- for(const o of new Set(scene.objects.values())){
+ for(const o of uniqueObjects(scene)){
   const g=o.geometry,x=g.x,y=g.y,ow=g.w||1,oh=g.h||1;if(x+ow<l-3||x>r+3||y+oh<t-4||y>b+4)continue;
   depth.push({id:o.id,kind:o.type==="tree"?"tree":"prologue-prop",depth:y+oh,priority:1,draw:()=>{
    if(["tree","bush","log"].includes(o.type)){if(!paintNatureReplacement(ctx,art?.nature,o,sx(x),sy(y),size)){ctx.fillStyle="#37483d";ctx.fillRect(sx(x),sy(y),ow*size,oh*size);}return;}

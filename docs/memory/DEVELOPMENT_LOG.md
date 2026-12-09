@@ -161,3 +161,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 2026-12-09 | R3A-FIX: kontrola V8 wykryła błędne umiejscowienie pętli detali; przeniesiono ją z planera do renderera, odświeżono cache. CI/Pages do potwierdzenia.
 
 2026-12-09 | R3A test: V8 kompilacja/plan 123 zamiany NTL, 953 detale (608 podłoże, 171 krzewy, 89 zbieralne dekoracje, 85 skał), 447 skalnych dekoracji, 8 FTL, ATL most; 95 unikalnych ścieżek istnieje, 0 detali na przeszkodach/drogach. CI 24bc01d: test artwork partial zamiast ready, zmieniono kontrolę SVG z startsWith na regex i dodano diagnostykę. Następne sprawdzić wynik CI.
+
+2026-12-09 | R3A-FIX2: CI 36b6256 potwierdził 123 załadowane NTL, 0 braków, 8 FTL i most; błąd statusu wynikał z wielokaflowych obiektów MFS kopiowanych per kafel (Set referencji zamiast ID). Deduplikacja po ID w planie, liczniku i renderowaniu. SW v3; ponowny CI/Pages do potwierdzenia.
