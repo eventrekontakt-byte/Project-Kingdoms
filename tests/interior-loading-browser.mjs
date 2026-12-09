@@ -7,7 +7,7 @@ try{
  let unblock;const gate=new Promise(resolve=>{unblock=resolve;});let requests=0;
  await page.route(/\/assets\/sprites\/(?:architecture|furniture|objects)\/.*\.(?:svg|png)$/,async route=>{requests++;await gate;await route.continue();});
  await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
- await page.locator("#mainDev").click({timeout:60000});
+ await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);
  await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny")&&document.querySelector("#world").dataset.playerSprite==="ctl",{},{timeout:60000});
  await page.evaluate(()=>document.querySelector("#fastTravelTavern").click());
  await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("Karczma")&&document.querySelector("#world").dataset.interiorArt==="loading");
@@ -31,7 +31,7 @@ try{
  const failed=await browser.newPage({viewport:{width:853,height:394},isMobile:true,hasTouch:true,serviceWorkers:"block"});
  await failed.route(/\/assets\/sprites\/(?:architecture|furniture|objects)\/.*\.(?:svg|png)$/,route=>route.abort());
  await failed.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
- await failed.locator("#mainDev").click({timeout:60000});
+ await failed.locator("#mainDev").click({timeout:60000});await failed.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);
  await failed.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"),{},{timeout:60000});
  await failed.evaluate(()=>document.querySelector("#fastTravelTavern").click());
  await failed.waitForFunction(()=>document.querySelector("#world").dataset.interiorFrame==="fallback"&&document.querySelector("#interiorLoading").hidden,{},{timeout:60000});

@@ -6,7 +6,7 @@ try{
   const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile,serviceWorkers:"block"}),errors=[];
   page.on("pageerror",e=>errors.push(String(e)));
   await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
- await page.locator("#mainDev").click({timeout:60000});
+ await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);
   await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny")&&document.querySelector("#interfaceTabs").children.length===5,{},{timeout:60000});
   assert.equal(await page.locator("body").getAttribute("data-interface"),"dev");
   assert.equal(await page.locator("#playerHud").isVisible(),false);

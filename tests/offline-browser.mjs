@@ -6,7 +6,7 @@ try{
  page.on("pageerror",e=>errors.push(String(e)));
  await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
  await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.querySelector("#location").textContent.includes("organiczny")&&!document.querySelector("#offlinePrepare").disabled,{},{timeout:120000});
- await page.locator("#mainDev").click({timeout:60000});
+ await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);
  await page.waitForFunction(()=>document.querySelector("#world").dataset.playerSprite==="ctl",{},{timeout:60000});
  // Download full art pack before ever entering the tavern.
  await page.evaluate(()=>document.querySelector("#offlinePrepare").click());
@@ -15,7 +15,7 @@ try{
  await page.evaluate(()=>document.querySelector("#saveBtn").click());
  await context.setOffline(true);
  await page.reload({waitUntil:"domcontentloaded"});
- await page.locator("#mainDev").click({timeout:60000});
+ await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);
  await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny")&&document.querySelector("#world").dataset.natureArt==="ready"&&document.querySelector("#world").dataset.playerSprite==="ctl",{},{timeout:120000});
  await page.waitForFunction(()=>document.querySelector("#offlineStatus").dataset.ready==="true");
  await page.keyboard.press("ArrowRight");await page.waitForFunction(()=>document.querySelector("#coordinates").textContent.includes("7, 75"));

@@ -16,7 +16,7 @@ import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS
 import {defaultObjects,interact,interactionNear,objectActions,useObject} from "../systems/interactions.js?v=0.3.29";
 import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.60";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
-import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.4.0";
+import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.4.1";
 import {setupControls} from "../ui/controls.js";
 import {findRoute} from "./pathfinding.js?v=0.3.29";
 import {setupWorldMap} from "../ui/world-map.js";
@@ -923,7 +923,12 @@ $("openWorldMap").addEventListener("click",()=>interfaceUI.closeOnOverlay());
 $("worldMapMobile").addEventListener("click",()=>$("openWorldMap").click());
 const minimap=setupMinimap({getFrame:()=>({player:state.player,camera:state.camera,view:geometry(),fixed:npcs,ambient:cityBundle?cityBackground:ambient.actors,focusId:ambient.focusId,gateStates:state.gateStates,route:path,hidden:!$("worldMapOverlay").hidden}),onRoute:minimapRoute,onCancel:()=>{path=[];draw();},onCenterMain:()=>{visual.manualPan=false;visual.cameraTargetX=visual.x;visual.cameraTargetY=visual.y;draw();}});
 const controls=setupControls(dir=>move(dir),mode=>{state.controlMode=mode;});
-const mainMenuUI=setupCampaignMenu({registry,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
+async function prepareCampaignFrame(){
+ const started=performance.now(),deadline=started+2500;
+ $("campaignLoadingDetail").textContent="Przygotowywanie pierwszej sceny…";
+ do{await new Promise(r=>setTimeout(r,60));draw();const p=state.player,needsNature=p.map==="city_001"&&cityBundle&&!natureArt,needsHero=!strategic.active()&&canvas.dataset.playerSprite!=="ctl"&&characterArt.status()!=="fallback";if(performance.now()-started>=320&&!interiorLoading&&!needsNature&&!needsHero)break;}while(performance.now()<deadline);
+}
+const mainMenuUI=setupCampaignMenu({registry,onPrepare:prepareCampaignFrame,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
 window.addEventListener("keydown",e=>{
  if(menuActive())return;
  if(e.code==="Escape"&&!e.repeat&&strategic.active()){e.preventDefault();strategic.close();return;}
