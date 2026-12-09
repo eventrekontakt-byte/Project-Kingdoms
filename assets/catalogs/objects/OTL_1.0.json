@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "catalog": "OTL",
-  "catalogVersion": "1.3.0",
+  "catalogVersion": "1.4.0",
   "status": "review",
   "source": "templates/mtl/catalog-v15.json",
   "sourceVersion": "0.15.0",
@@ -8613,6 +8613,272 @@
           "style": "ornate",
           "status": "review",
           "sprite": "assets/sprites/objects/outdoor_debris/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor"
+    },
+    {
+      "id": "otl.outdoor_broken_wheel.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "outdoor_broken_wheel",
+        "version": 1
+      },
+      "name": "Złamane koło wozu",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_broken_wheel/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_broken_wheel/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_broken_wheel/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor"
+    },
+    {
+      "id": "otl.outdoor_torn_canvas.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "outdoor_torn_canvas",
+        "version": 1
+      },
+      "name": "Poszarpane płótno wozu",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_torn_canvas/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_torn_canvas/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_torn_canvas/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor"
+    },
+    {
+      "id": "otl.outdoor_broken_shaft.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "outdoor_broken_shaft",
+        "version": 1
+      },
+      "name": "Złamany dyszel",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_broken_shaft/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_broken_shaft/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_broken_shaft/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor"
+    },
+    {
+      "id": "otl.outdoor_waterskin.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "outdoor_waterskin",
+        "version": 1
+      },
+      "name": "Bukłak podróżny",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_waterskin/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_waterskin/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_waterskin/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor"
+    },
+    {
+      "id": "otl.outdoor_firewood.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "outdoor_firewood",
+        "version": 1
+      },
+      "name": "Stos drewna opałowego",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_firewood/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_firewood/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_firewood/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor"
+    },
+    {
+      "id": "otl.outdoor_cook_tripod.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "outdoor_cook_tripod",
+        "version": 1
+      },
+      "name": "Trójnóg z kociołkiem",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_cook_tripod/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_cook_tripod/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_cook_tripod/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor"
+    },
+    {
+      "id": "otl.outdoor_rock_recess.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "outdoor_rock_recess",
+        "version": 1
+      },
+      "name": "Skalna wnęka",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_rock_recess/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_rock_recess/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_rock_recess/v1/ornate.svg"
         }
       ],
       "fallback": "neutral-preview",

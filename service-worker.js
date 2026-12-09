@@ -1,5 +1,5 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-0368-v1";
+const CACHE_VERSION="kingdoms-alpha-0369-v1";
 const ASSETS=[
  "./",
  "./index.html",
@@ -39,9 +39,10 @@ const ASSETS=[
  "./engine/npc-doors.js?v=0.3.29",
  "./engine/elevation.js?v=0.3.29",
  "./maps/world.json",
- "./engine/prologue-artwork.js?v=1.5.0",
- "./engine/prologue-landscape.js?v=1.2.0",
+ "./engine/prologue-artwork.js?v=1.6.0",
+ "./engine/prologue-landscape.js?v=1.3.0",
  "./engine/prologue-composition.js?v=1.0.0",
+ "./engine/prologue-composition.js?v=1.1.0",
  "./maps/prologue_001/manifest.json",
  "./maps/prologue_001/terrain.json",
  "./maps/prologue_001/parcels.json",
@@ -239,6 +240,7 @@ const ASSETS=[
  "./engine/nature-artwork.js?v=0.3.63",
  "./engine/nature-artwork.js?v=0.3.65",
  "./engine/nature-artwork.js?v=0.3.67",
+ "./engine/nature-artwork.js?v=0.3.69",
  "./engine/mfs/interior-assets.js?v=0.3.50",
  "./engine/asset-overrides.js?v=0.3.50",
  "./assets/catalogs/asset-overrides-v1.json",
@@ -263,7 +265,7 @@ const ASSETS=[
  "./assets/sprites/characters/body/human/broad/north.svg",
  "./assets/sprites/characters/body/human/broad/east.svg",
  "./assets/sprites/characters/body/human/broad/west.svg",
- "./engine/game.js?v=0.3.68",
+ "./engine/game.js?v=0.3.69",
  "./save/storage.js?v=0.3.61",
  "./save/campaigns.js?v=1.0.0",
  "./ui/campaign-menu.js?v=1.5.1",

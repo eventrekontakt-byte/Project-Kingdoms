@@ -1,6 +1,6 @@
 // MAP-START-001 R3D. Visual-only landscape. All material textures resolve through ATL.
-import {groundWear} from "./prologue-composition.js?v=1.0.0";
-export const LANDSCAPE_MATERIALS=Object.freeze({meadow:"atl.terrain.meadow","forest-floor":"atl.terrain.forest",road:"atl.terrain.trail",wall:"atl.terrain.rock","cliff-face":"atl.terrain.cliff",water:"atl.terrain.stream"});
+import {groundWear} from "./prologue-composition.js?v=1.1.0";
+export const LANDSCAPE_MATERIALS=Object.freeze({meadow:"atl.terrain.meadow","forest-floor":"atl.terrain.forest",road:"atl.terrain.trail",wall:"atl.terrain.rock","cliff-face":"atl.terrain.cliff",water:"atl.terrain.stream","bridge-deck":"atl.terrain.bridge_deck","bridge-edge":"atl.terrain.bridge_edge",bank:"atl.terrain.bank","cliff-rim":"atl.terrain.cliff_rim"});
 const hash=(x,y,n=0)=>((Math.imul(x+17,73856093)^Math.imul(y+31,19349663)^Math.imul(n+1,83492791))>>>0);
 function noise(x,y,step=9){const X=Math.floor(x/step),Y=Math.floor(y/step),u=x/step-X,v=y/step-Y,t=u*u*(3-2*u),s=v*v*(3-2*v),h=(a,b)=>hash(a,b)%1000/999;return (h(X,Y)*(1-t)+h(X+1,Y)*t)*(1-s)+(h(X,Y+1)*(1-t)+h(X+1,Y+1)*t)*s;}
 const colors={wall:[80,88,77],water:[47,83,94],road:[151,128,92],"forest-floor":[58,73,45],meadow:[84,101,61],grass:[84,101,61],wood:[135,103,71]};
@@ -12,10 +12,11 @@ function edge(c,a,z,size,dir,color){const x=dir===0?a+size:dir===1?a:a+size/2,y=
 const elevation=(s,x,y)=>x>=0&&y>=0&&x<s.width&&y<s.height?s.elevation[y*s.width+x]:null;
 export function cliffFaces(s,x,y){if(s.tile(x,y)!=="wall")return [];const z=elevation(s,x,y);return dirs.map(([dx,dy],dir)=>({dir,drop:z-(elevation(s,x+dx,y+dy)??z)})).filter(e=>e.drop>1);}
 function imageFor(art,tile,x,y){const variants=art?.props?.materials?.get(tile==="grass"?"meadow":tile);const v=variants?.[hash(x,y,2)%3];return v&&art.images.get(v.path);}
+function edgeMaterial(c,im,a,z,size,dir){if(!im)return;c.save();c.translate(a+size/2,z+size/2);c.rotate([Math.PI/2,-Math.PI/2,Math.PI,0][dir]);c.drawImage(im,-size/2,-size/2,size,size);c.restore();}
 function drawTile(c,s,x,y,a,z,size,art){
  const tile=s.tile(x,y),isBridge=bridge(x,y);
  c.fillStyle=isBridge?"#98734d":groundColor(tile,x,y);c.fillRect(a,z,size,size);
- if(isBridge){const im=art?.props?.bridge&&art.images.get(art.props.bridge.path);if(im)c.drawImage(im,a,z,size,size);if(y===55||y===60){c.fillStyle="#41352770";c.fillRect(a,z+(y===55?0:size*.88),size,size*.12);}return;}
+ if(isBridge){const im=imageFor(art,"bridge-deck",x,y)|| (art?.props?.bridge&&art.images.get(art.props.bridge.path));if(im)c.drawImage(im,a,z,size,size);if((y===55||y===60)&&x>=47&&x<=54)edgeMaterial(c,imageFor(art,"bridge-edge",x,y),a,z,size,y===55?3:2);return;}
  const tex=imageFor(art,tile,x,y);if(tex)c.drawImage(tex,a,z,size,size);
  if(["meadow","grass","forest-floor"].includes(tile)){const worn=groundWear(x,y);if(worn>.06){c.save();c.globalAlpha=worn*.76;c.fillStyle=groundColor("road",x,y);c.fillRect(a,z,size,size);const trail=imageFor(art,"road",x,y);if(trail)c.drawImage(trail,a,z,size,size);c.restore();}}
  if(tile==="wall"){
@@ -23,6 +24,7 @@ function drawTile(c,s,x,y,a,z,size,art){
    const h=Math.min(.92,.34+drop*.065)*size;
    if(dir===2){const im=imageFor(art,"cliff-face",x,y);if(im)c.drawImage(im,a,z+size-h,size,h);else{c.fillStyle="#3b493d";c.fillRect(a,z+size-h,size,h);}c.fillStyle="#c2bea04d";c.fillRect(a,z+size-h,size,size*.07);}
    else edge(c,a,z,size,dir,dir===3?"#c3c0a04a":"#263629a0");
+   if(dir!==2)edgeMaterial(c,imageFor(art,"cliff-rim",x,y),a,z,size,dir);
   }
   return;
  }
@@ -30,7 +32,7 @@ function drawTile(c,s,x,y,a,z,size,art){
   for(let i=0;i<4;i++){const [dx,dy]=dirs[i];if(s.tile(x+dx,y+dy)!=="water"&&!bridge(x+dx,y+dy))edge(c,a,z,size,i,"#8bab9166");}
   return;
  }
- for(let i=0;i<4;i++){const [dx,dy]=dirs[i],next=s.tile(x+dx,y+dy);if(next==="wall")edge(c,a,z,size,i,"#223024ae");else if(next==="water")edge(c,a,z,size,i,"#554d35b0");else if(tile==="road"&&next!=="road")edge(c,a,z,size,i,"#60764c75");else if(tile==="meadow"&&next==="forest-floor")edge(c,a,z,size,i,"#344b2e70");}
+ for(let i=0;i<4;i++){const [dx,dy]=dirs[i],next=s.tile(x+dx,y+dy);if(next==="wall")edge(c,a,z,size,i,"#223024ae");else if(next==="water"){edge(c,a,z,size,i,"#554d35b0");edgeMaterial(c,imageFor(art,"bank",x,y),a,z,size,i);}else if(tile==="road"&&next!=="road")edge(c,a,z,size,i,"#60764c75");else if(tile==="meadow"&&next==="forest-floor")edge(c,a,z,size,i,"#344b2e70");}
 }
 // Bounded 16x16-tile cache, 24 pixels per tile, 12 chunks (~6.75 MiB of RGBA).
 const CHUNK=16,PIXELS=24,LIMIT=12,caches=new WeakMap(),fallbacks=new WeakMap();

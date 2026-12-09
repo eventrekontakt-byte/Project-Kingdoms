@@ -1019,6 +1019,15 @@
           "hair": "#765038",
           "headgear": "#92714c"
         }
+      },
+      {
+        "id": "jason_woolf",
+        "name": "Jason Woolf – ciemny płaszcz",
+        "colors": {
+          "clothing": "#435762",
+          "hair": "#41362d",
+          "headgear": "#435762"
+        }
       }
     ],
     "presets": [
@@ -1101,6 +1110,17 @@
           "hair": "long",
           "headgear": "crown",
           "accessories": "brooch"
+        }
+      },
+      {
+        "id": "jason_woolf",
+        "name": "Jason Woolf – strój podróżny",
+        "selection": {
+          "clothing": "traveler",
+          "armor": "leather",
+          "hair": "short",
+          "accessories": "satchel",
+          "heldEquipment": "sword"
         }
       }
     ]

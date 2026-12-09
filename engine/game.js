@@ -2,12 +2,12 @@ import {setupNarrative} from "../ui/narrative.js?v=1.0.0";
 import {newPrologue,needsPrologue,completePrologue} from "../story/prologue.js?v=1.0.0";
 import {setupInterface} from "../ui/interface.js?v=1.0.0";
 import {drawCityArtwork,cityDepthItems,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.53";
-import {prepareNature} from "./nature-artwork.js?v=0.3.67";
+import {prepareNature} from "./nature-artwork.js?v=0.3.69";
 import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "./character-artwork.js?v=0.3.67";
 import {createInteriorArtwork,drawInteriorArtwork} from "./mfs/interior-assets.js?v=0.3.55";
 import {validateWorld} from "./mfs/validator.js?v=0.3.35";
-import {PROLOGUE_VIEWS,stagingAppearance} from "./prologue-composition.js?v=1.0.0";
-import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.5.0";
+import {PROLOGUE_VIEWS,stagingAppearance} from "./prologue-composition.js?v=1.1.0";
+import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.6.0";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
 import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground} from "./city-runtime.js?v=0.3.45";
 import {clampZoom} from "../ui/minimap.js?v=0.3.29";
@@ -129,7 +129,7 @@ function hud(){
  if(p.map==="city_001")$("coordinates").textContent+=` • wysokość ${(p.z*.5).toFixed(1)} m`;
  if(p.map==="site-city1")$("coordinates").textContent+=` • poziom Z=${(p.z??elevationAt(p.map,p.x,p.y,p.floor))} (${((p.z??elevationAt(p.map,p.x,p.y,p.floor))*ELEVATION_UNIT_METERS).toFixed(1)} m)`;
  $("clock").textContent=`Dzień ${state.clock.day} • ${String(state.clock.hour).padStart(2,"0")}:${String(state.clock.minute).padStart(2,"0")}${state.paused?" • PAUZA":""}`;
- $("zoomLabel").textContent=Math.round(state.camera.zoom*100)+"%";$("fitCity").disabled=!["city_001","prologue_001"].includes(p.map);$("fitCity").textContent=p.map==="prologue_001"?"Cały przesmyk":"Całe miasto";$("fitCity").title=p.map==="prologue_001"?"Dopasuj całą lokację do okna":"Roboczy widok całego Miasta 1";$("prologueReviewFocus").disabled=p.map!=="prologue_001";$("prologueReviewAll").disabled=p.map!=="prologue_001";$("prologuePerf").textContent=p.map==="prologue_001"?"Renderer: "+(canvas.dataset.prologueLOD||"—")+" · ostatnia klatka CPU "+(canvas.dataset.prologueFrameMs||"—")+" ms · cache "+(canvas.dataset.prologueChunks||"0")+"/12 · podgląd "+(canvas.dataset.prologueOverviewReady==="true"?"gotowy":"przygotowanie"):"Statystyki dostępne na mapie prologu.";
+ $("zoomLabel").textContent=Math.round(state.camera.zoom*100)+"%";$("fitCity").disabled=!["city_001","prologue_001"].includes(p.map);$("fitCity").textContent=p.map==="prologue_001"?"Cały przesmyk":"Całe miasto";$("fitCity").title=p.map==="prologue_001"?"Dopasuj całą lokację do okna":"Roboczy widok całego Miasta 1";$("prologueReviewFocus").disabled=p.map!=="prologue_001";$("prologueReviewAll").disabled=p.map!=="prologue_001";$("prologuePerf").textContent=p.map==="prologue_001"?"Renderer: "+(canvas.dataset.prologueLod||"—")+" · ostatnia klatka CPU "+(canvas.dataset.prologueFrameMs||"—")+" ms · cache "+(canvas.dataset.prologueChunks||"0")+"/12 · podgląd "+(canvas.dataset.prologueOverviewReady==="true"?"gotowy":"przygotowanie"):"Statystyki dostępne na mapie prologu.";
  const npcStats=$("npcStats");
  if(npcStats&&p.map==="prologue_001"){npcStats.textContent="Prolog R2: 11 statycznych znaczników postaci; symulacja jeszcze wyłączona.";}else if(npcStats&&cityBundle){npcStats.textContent="Miasto 1 r2: "+cityBackground.length+" uproszczonych NPC tła; pełna symulacja mieszkańców w przygotowaniu.";}else if(npcStats){
   const watched=currentAmbientFocus(ambient),active=ambient.actors.filter(n=>n.simulationLevel>0).length;
@@ -177,7 +177,7 @@ function draw(animationOnly=false){
  const {w,h,size}=geometry();if(!w||!h)return;ctx.clearRect(0,0,w,h);
  const p=state.player;
  if(p.map!=="city_001"&&p.map!=="prologue_001"){for(const k of ["natureArt","natureExisting","natureDetails"])delete canvas.dataset[k];}
- if(p.map!=="prologue_001"){prologueFXVisible=false;for(const k of ["prologueArt","prologueProps","prologueCliffs","prologueTerrain","prologueChunks","prologueFX","prologueFire","prologueWater","prologueView","prologueOverview","prologueJason","prologueLOD","prologueOverviewBlits","prologueOverviewReady","prologueFrameMs","prologueFrameCount"])delete canvas.dataset[k];}
+ if(p.map!=="prologue_001"){prologueFXVisible=false;for(const k of ["prologueArt","prologueProps","prologueCliffs","prologueTerrain","prologueChunks","prologueFX","prologueFire","prologueWater","prologueView","prologueOverview","prologueJason","prologueLod","prologueDressing","prologueOverviewBlits","prologueOverviewReady","prologueFrameMs","prologueFrameCount"])delete canvas.dataset[k];}
  const {x:cx,y:cy}=state.camera,{w:mw,h:mh}=mapSize(p.map);
  const left=Math.max(0,Math.floor(cx-w/(2*size))-1),right=Math.min(mw-1,Math.ceil(cx+w/(2*size))+1);
  const top=Math.max(0,Math.floor(cy-h/(2*size))-1),bottom=Math.min(mh-1,Math.ceil(cy+h/(2*size))+1);
@@ -198,7 +198,7 @@ function draw(animationOnly=false){
   canvas.dataset.interiorArt=art.status;canvas.dataset.assetFurniture=String(art.loadedFurniture);canvas.dataset.assetDecorations=String(art.loadedDecorations);canvas.dataset.assetTiles=String(counts.tiles);canvas.dataset.assetVisibleFurniture=String(counts.furniture);canvas.dataset.assetVisibleDecorations=String(counts.decorations);
  }
  else if(p.map==="city_001"&&cityBundle){setInteriorLoading(false);drawCityArtwork(ctx,cityBundle,cx,cy,w,h,size,state.doors,left,right,top,bottom,natureArt);canvas.dataset.natureArt=natureArt?.status||"loading";canvas.dataset.natureExisting=String(natureArt?.existing||0);canvas.dataset.natureDetails=String(natureArt?.details||0);}
- else if(p.map==="prologue_001"&&prologueBundle){setInteriorLoading(false);if(!prologueArtPromise)loadPrologueArt();const landscape=drawPrologue(ctx,mfsInterior,cx,cy,w,h,size,left,right,top,bottom,depth,prologueArt,(o,x,y,tile)=>{const appearance=stagingAppearance(o);const rendered=characterArt.draw(ctx,appearance,appearance.direction,false,x,y,tile,now,0,appearance.pose);if(o.id.endsWith(".jason")&&rendered)canvas.dataset.prologueJason=rendered.clip;if(rendered){characterVisible=true;drawnNPCs++;}return !!rendered;},prologueFXTime);prologueOverview=!!landscape.overview;prologueFXVisible=landscape.fires+landscape.water>0;canvas.dataset.prologueLOD=landscape.lod;canvas.dataset.prologueOverviewBlits=String(landscape.overviewBlits);canvas.dataset.prologueOverviewReady=String(!!prologueArt?.overview);canvas.dataset.prologueTerrain=prologueArt?.terrainReady?"ready":"loading";canvas.dataset.prologueChunks=String(landscape.cacheSize);canvas.dataset.prologueFX=String(Math.floor(prologueFXTime));canvas.dataset.prologueFire=String(landscape.fires);canvas.dataset.prologueWater=String(landscape.water);canvas.dataset.prologueView=cx.toFixed(1)+","+cy.toFixed(1);canvas.dataset.prologueOverview=String(!!landscape.overview);canvas.dataset.prologueArt=prologueArt?.status||"loading";canvas.dataset.natureArt=prologueArt?.nature.status||"loading";canvas.dataset.natureExisting=String(prologueArt?.nature.existing||0);canvas.dataset.natureDetails=String(prologueArt?.nature.details||0);canvas.dataset.prologueProps=String(prologueArt?.loadedProps||0);canvas.dataset.prologueCliffs=String(prologueArt?.nature.cliffs||0);}
+ else if(p.map==="prologue_001"&&prologueBundle){setInteriorLoading(false);if(!prologueArtPromise)loadPrologueArt();const landscape=drawPrologue(ctx,mfsInterior,cx,cy,w,h,size,left,right,top,bottom,depth,prologueArt,(o,x,y,tile)=>{const appearance=stagingAppearance(o);const rendered=characterArt.draw(ctx,appearance,appearance.direction,false,x,y,tile,now,0,appearance.pose);if(o.id.endsWith(".jason")&&rendered)canvas.dataset.prologueJason=rendered.clip;if(rendered){characterVisible=true;drawnNPCs++;}return !!rendered;},prologueFXTime);prologueOverview=!!landscape.overview;prologueFXVisible=landscape.fires+landscape.water>0;canvas.dataset.prologueLod=landscape.lod;canvas.dataset.prologueOverviewBlits=String(landscape.overviewBlits);canvas.dataset.prologueOverviewReady=String(!!prologueArt?.overview);canvas.dataset.prologueTerrain=prologueArt?.terrainReady?"ready":"loading";canvas.dataset.prologueChunks=String(landscape.cacheSize);canvas.dataset.prologueFX=String(Math.floor(prologueFXTime));canvas.dataset.prologueFire=String(landscape.fires);canvas.dataset.prologueWater=String(landscape.water);canvas.dataset.prologueView=cx.toFixed(1)+","+cy.toFixed(1);canvas.dataset.prologueOverview=String(!!landscape.overview);canvas.dataset.prologueArt=prologueArt?.status||"loading";canvas.dataset.natureArt=prologueArt?.nature.status||"loading";canvas.dataset.natureExisting=String(prologueArt?.nature.existing||0);canvas.dataset.natureDetails=String(prologueArt?.nature.details||0);canvas.dataset.prologueProps=String(prologueArt?.loadedProps||0);canvas.dataset.prologueDressing=String(prologueArt?.loadedDecorations||0);canvas.dataset.prologueCliffs=String(prologueArt?.nature.cliffs||0);}
  else {setInteriorLoading(false);for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
   const t=tileAt(p.map,p.floor,x,y),sx=Math.floor((x-cx)*size+w/2),sy=Math.floor((y-cy)*size+h/2);
   ctx.fillStyle=COLORS[t]||"#333";ctx.fillRect(sx,sy,Math.ceil(size)+1,Math.ceil(size)+1);
@@ -834,7 +834,7 @@ $("mfsTestBtn").disabled=!mfsTest;
  $("prologuePreviewBtn").disabled=false;
  const prologueReport=mfsReports.find(r=>r.mapId==="prologue_001");
  const prologueError=()=>prologueReport?"Mapa prologu niedostępna: "+prologueReport.counts.ERROR+" błędów MFS. Sprawdź raport JSON.":"Brak mapy prologu w aktualnym pakiecie. Odśwież grę online; nie usuwaj zapisów.";
- $("prologuePreviewStatus").textContent=prologueBundle?"R3D-PERF · 96×96 · NTL/FTL/ATL/OTL/CTL. Z kampanii przejdziesz do osobnego DEV po zapisaniu gry.":prologueError();
+ $("prologuePreviewStatus").textContent=prologueBundle?"R3E · 96×96 · NTL/FTL/ATL/OTL/CTL. Z kampanii przejdziesz do osobnego DEV po zapisaniu gry.":prologueError();
 const validationSummary=$("mfsValidationSummary"),validationDetail=$("mfsValidationDetail");
 const testReport=mfsReports.find(r=>r.mapId==="mfs_test_001");
 if(testReport){
@@ -850,7 +850,7 @@ $("mfsTestBtn").addEventListener("click",()=>{if(mfsTest)travelMfs(mfsTest.spawn
 function enterProloguePreview(){
  if(!prologueBundle)throw Error(prologueError());
  state.camera.zoom=1;state.paused=false;state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();
- travelMfs(prologueBundle.spawn,"Skalisty Przesmyk — podgląd DEV R3D-PERF");
+ travelMfs(prologueBundle.spawn,"Skalisty Przesmyk — podgląd DEV R3E");
 }
 function startProloguePreview(){if(!prologueBundle)throw Error(prologueError());startDev();enterProloguePreview();}
 $("prologuePreviewBtn").addEventListener("click",()=>{
@@ -956,7 +956,7 @@ const controls=setupControls(dir=>move(dir),mode=>{state.controlMode=mode;});
 async function prepareCampaignFrame(){
  const started=performance.now(),deadline=started+2500;
  $("campaignLoadingDetail").textContent="Przygotowywanie pierwszej sceny…";
- do{await new Promise(r=>setTimeout(r,60));draw();const p=state.player,needsNature=(p.map==="city_001"&&cityBundle&&!natureArt)||(p.map==="prologue_001"&&prologueBundle&&!prologueArt),needsHero=!strategic.active()&&canvas.dataset.playerSprite!=="ctl"&&canvas.dataset.prologueLOD!=="overview"&&characterArt.status()!=="fallback";if(performance.now()-started>=320&&!interiorLoading&&!needsNature&&!needsHero)break;}while(performance.now()<deadline);
+ do{await new Promise(r=>setTimeout(r,60));draw();const p=state.player,needsNature=(p.map==="city_001"&&cityBundle&&!natureArt)||(p.map==="prologue_001"&&prologueBundle&&!prologueArt),needsHero=!strategic.active()&&canvas.dataset.playerSprite!=="ctl"&&canvas.dataset.prologueLod!=="overview"&&characterArt.status()!=="fallback";if(performance.now()-started>=320&&!interiorLoading&&!needsNature&&!needsHero)break;}while(performance.now()<deadline);
 }
 const narrative=setupNarrative();
 async function runPendingPrologue(){
@@ -1002,7 +1002,7 @@ setInterval(()=>{
 },220);
 new ResizeObserver(resize).observe(canvas);
 snapVisual();refreshPlotPanel();primePopulation();resize();interiorArt.prime();mainMenuUI.initialize();$("bootLoading").hidden=true;requestAnimationFrame(animateVisual);
-if(cityBundle){$("status").textContent="Alpha 0.3.68 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
+if(cityBundle){$("status").textContent="Alpha 0.3.69 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
 
 // Optional NTL graphics load after the first playable frame; legacy artwork remains available.
 if(cityBundle)prepareNature(cityBundle,{base:new URL("../",import.meta.url)}).then(art=>{natureArt=art;if(state.player.map==="city_001")draw();});

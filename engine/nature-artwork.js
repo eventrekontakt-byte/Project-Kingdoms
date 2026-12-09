@@ -1,4 +1,4 @@
-import {groundWear} from "./prologue-composition.js?v=1.0.0";
+import {groundWear,planSetDressing} from "./prologue-composition.js?v=1.1.0";
 import {readOverrides,mergeCatalog,validSprite} from "./asset-overrides.js?v=0.3.50";
 // NTL outdoor artwork: purely visual; no objects, collisions, inventory or resource timers.
 const hash=(x,y,n=0)=>((Math.imul(x+31,374761393)^Math.imul(y+71,668265263)^Math.imul(n+13,1274126177))>>>0);
@@ -47,6 +47,7 @@ export function planNature(bundle,lib){
  }
  // Story wilderness has its own denser, deterministic visual-only composition.
  if(prologue){
+  for(const d of planSetDressing(s))for(let dy=0;dy<d.h;dy++)for(let dx=0;dx<d.w;dx++)reserve(d.x+dx,d.y+dy);
   const forestPool=["fern_common","shrub_generic","shrub_dense","bush_hazel","undergrowth_low","undergrowth_dense","moss_patch","fallen_leaves","roots_exposed","twigs_scattered","gather_mushrooms","grass_tuft_small","grass_tuft_large"];
   const meadowPool=["grass_tuft_small","grass_tuft_small","grass_tuft_large","grass_tuft_large","wildflowers_white","wildflowers_yellow","weed_patch","rock_small","herb_yarrow","fern_common"];
   const bankPool=["reed_clump","reed_clump","grass_tuft_large","moss_patch","rock_mossy","herb_mint","gather_reed"];

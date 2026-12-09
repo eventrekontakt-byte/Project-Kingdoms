@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "catalog": "ATL",
-  "catalogVersion": "1.1.0",
+  "catalogVersion": "1.2.0",
   "status": "review",
   "purpose": "Architectural and outdoor Texture Library; visual variants only",
   "tilePixels": 32,
@@ -713,6 +713,118 @@
         {
           "id": "v3",
           "sprite": "assets/sprites/architecture/terrain/stream/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review"
+    },
+    {
+      "id": "atl.terrain.bridge_deck",
+      "name": "Deski mostu z widocznymi spoinami",
+      "category": "terrain",
+      "logicalTile": "wood",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/bridge_deck/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/bridge_deck/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/bridge_deck/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review"
+    },
+    {
+      "id": "atl.terrain.bridge_edge",
+      "name": "Krawędź mostu z belką i słupkiem",
+      "category": "terrain",
+      "logicalTile": "bridge-edge",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/bridge_edge/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/bridge_edge/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/bridge_edge/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review"
+    },
+    {
+      "id": "atl.terrain.bank",
+      "name": "Kamienisty brzeg potoku",
+      "category": "terrain",
+      "logicalTile": "water-bank",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/bank/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/bank/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/bank/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review"
+    },
+    {
+      "id": "atl.terrain.cliff_rim",
+      "name": "Nieregularna krawędź urwiska",
+      "category": "terrain",
+      "logicalTile": "cliff-rim",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/cliff_rim/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/cliff_rim/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/cliff_rim/v3.svg",
           "status": "review"
         }
       ],
