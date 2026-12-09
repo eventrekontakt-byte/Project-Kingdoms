@@ -1,4 +1,4 @@
-import {setupHeroProfile} from "./hero-profile.js?v=1.0.0";
+import {setupHeroProfile} from "./hero-profile.js?v=1.0.1";
 import {setupHeroCreator} from "./hero-creator.js?v=1.0.0";
 export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onResume,onSettings}){
  const $=id=>document.getElementById(id);let visible=true,ready=false,hasSession=false,busy=false,heroReady=false;

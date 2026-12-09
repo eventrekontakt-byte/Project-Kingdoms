@@ -9,3 +9,5 @@ GAMEPLAY-001A: menu i osobne kampanie, lokalny rejestr 20 slotów, autozapis co 
 GAMEPLAY-001C | Alpha 0.3.58: drugi krok kreatora (wstecz/dalej), M03 8 atrybutów, 80 pkt 6–14, automatyczne 10, walidacja, statystyki bazowe i clamp 1–30; 15 scenariuszy M02 i robocze opcjonalne pola tekstowe Lifepath/cech (bez modyfikatorów), profil player.heroProfile opcjonalny schema10, legacy i DEV bez profilu, odrzucenie nieprawidłowego profilu bez nadpisania. Mana tylko przy ustalonej predyspozycji (na razie nieustalona); brak wpływu na symulację walki/ruchu/ekwipunku, pełny Lifepath i tryby szybki/własny otwarte. M02/M03 i GDD 5–7 odczytane. Testy dodane, CI/Pages do potwierdzenia. Następne 001D: wykonalne warunki startu, zasoby i kontakty; 001E karta/integracja. Android otwarty.
 ## Otwarte
 Fizyczny Android, offline nowej wersji, test wizualny; MTL r15 i r2 pełny odbiór; IndexedDB, historia zapisów, Ironman, eksport/import, portrety, wiek/płeć, mechaniczne różnice rasowe, pełne Lifepath i modyfikatory. Przed kolejną partią sprawdź HEAD i Actions.
+
+001C-FIX: reset panelu Lifepath między nowymi kampaniami; SW cache v2.

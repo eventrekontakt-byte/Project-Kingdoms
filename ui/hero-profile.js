@@ -9,7 +9,7 @@ export function setupHeroProfile(){
   for(const key of ATTRIBUTE_KEYS){const {minus,plus,value}=refs[key];value.textContent=String(a[key]);minus.disabled=a[key]<=START_MIN;plus.disabled=a[key]>=START_MAX||left===0;}
   const s=derivedStats(effectiveAttributes(a));const pct=n=>Math.round(n*100)+"%";summary.replaceChildren(...[["Zdrowie maks.",s.hpMax],["Energia maks.",s.energyMax],["Udźwig",s.carryKg+" kg"],["Nauka",pct(s.learningMultiplier)],["Ruch",pct(s.movementMultiplier)],["Obrażenia wręcz",pct(s.meleeMultiplier)],["Mana","Nieustalony potencjał"]].map(([label,value])=>{const row=document.createElement("div"),l=document.createElement("span"),v=document.createElement("strong");l.textContent=label;v.textContent=value;row.append(l,v);return row;}));
  }
- function reset(){a=balancedAttributes();scenario.value="wanderer";for(const el of Object.values(fields))el.value="";render();}
+ function reset(){a=balancedAttributes();scenario.value="wanderer";life.closest("details").open=false;for(const el of Object.values(fields))el.value="";render();}
  $("attributesAuto").onclick=()=>{a=balancedAttributes();render();};
  function choice(){return normalizeProfile({version:1,scenario:scenario.value,attributes:a,lifepath:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]))});}
  reset();return {reset,choice};

@@ -16,7 +16,7 @@ import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS
 import {defaultObjects,interact,interactionNear,objectActions,useObject} from "../systems/interactions.js?v=0.3.29";
 import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.58";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
-import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.2.0";
+import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.2.1";
 import {setupControls} from "../ui/controls.js";
 import {findRoute} from "./pathfinding.js?v=0.3.29";
 import {setupWorldMap} from "../ui/world-map.js";
