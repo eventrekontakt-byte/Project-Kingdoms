@@ -51,3 +51,10 @@ jobs:
           path: qa-artifacts/prologue/
           if-no-files-found: warn
           retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kingdom-ui-review
+          path: qa-artifacts/ui/
+          if-no-files-found: warn
+          retention-days: 14

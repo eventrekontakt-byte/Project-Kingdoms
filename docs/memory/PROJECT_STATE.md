@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-09 | Alpha 0.3.77 | main | CMS 1.0.
+2026-12-09 | Alpha 0.3.78 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -18,4 +18,5 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 ## Źródła
 [BACKLOG](BACKLOG.md), [ROADMAP](ROADMAP.md), [DECISIONS](DECISIONS.md), [DNS](../DNS-ARCHITECTURE.md). Nie powtarzać zamkniętych partii; fizyczny Android, odbiór artystyczny i final MFS otwarte.
 
-INVENTORY-001A-UI | Alpha 0.3.77 WIP: inspiracja układem Pillars of Eternity na polecenie użytkownika, własna stylistyka drewniano-metalowa CSS, panel atrybutów/udźwigu, rzeczywisty podgląd CTL z cache, 12 slotów wokół sylwetki, siatka ikon i ilości, szczegóły i filtry. Responsywny desktop/landscape/portrait, bez kopiowania grafik i bez fikcyjnej drużyny/statystyk. Brak wizualizacji założonych itemów na sprite, brak ikon 7 definicji (tekstowe skróty), quicksloty/zestawy/pojemniki później. 0.3.76 Pages success, CI fail city-r2-runtime stara asercja inventory ['test']; zastąpiona kontrolą zachowanego legacy/ilości/oryginału. Zachowano mechanikę i schema10. Nowy test CTL/12 slotów/portrait, CI/Pages pending; Android fizyczny i odbiór wizualny otwarte.
+0.3.77 UI PoE: sylwetka CTL, siatka i sloty, CI/Pages success. Brak sprzętu na sprite i 7 ikon.
+UI-002 | Alpha 0.3.78 WIP: 0.3.77 CI/Pages success acfb497. Na polecenie użytkownika: PoE-inspired własny dialog dolny (CTL miniatura przodu/tułowia z cache, rail, przewijany tekst i numerowane wybory, 1–9/Esc/dotyk), bez zmian grafów/pamięci/kamery. Wspólne tokeny drewniano-metalowe z ekwipunku dla DEV/GRACZ, nagłówka, paneli, HUD, sterowania, minimapy, mapy świata, obiektów, menu/kreatora, ładowania i narracji oraz theme-color PWA; bez zmian grafik świata i zewnętrznych edytorów Asset Manager/Map Viewer. Miniatura CTL zamiast docelowego portretu malowanego; brak assetów portretów. Testy Chromium numeracji/klawiszy/CTL i zrzuty UI 3 viewportów, nowe CI/Pages pending; fizyczny Android i odbiór wizualny otwarte. Dalej INVENTORY-001B/INTERACTION.

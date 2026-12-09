@@ -7,7 +7,7 @@ import {newPrologue,needsPrologue,completePrologue} from "../story/prologue.js?v
 import {setupInterface} from "../ui/interface.js?v=1.0.0";
 import {drawCityArtwork,cityDepthItems,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.53";
 import {prepareNature} from "./nature-artwork.js?v=0.3.69";
-import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "./character-artwork.js?v=0.3.73";
+import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "./character-artwork.js?v=0.3.78";
 import {createInteriorArtwork,drawInteriorArtwork} from "./mfs/interior-assets.js?v=0.3.55";
 import {validateWorld} from "./mfs/validator.js?v=0.3.35";
 import {PROLOGUE_VIEWS,stagingAppearance} from "./prologue-composition.js?v=1.1.0";
@@ -886,7 +886,7 @@ document.querySelectorAll("[data-visit]").forEach(button=>button.addEventListene
 }));
 function showObjectPanel(object){
  let panel=document.getElementById("objectPanel");
- if(!panel){panel=document.createElement("div");panel.id="objectPanel";panel.style.cssText="position:absolute;z-index:50;top:12%;left:5%;width:90%;max-width:420px;background:#172639;border:2px solid #7799b6;border-radius:12px;padding:14px;box-shadow:0 8px 30px #000a";document.getElementById("gameShell").appendChild(panel);}
+ if(!panel){panel=document.createElement("div");panel.id="objectPanel";document.getElementById("gameShell").appendChild(panel);}
  panel.replaceChildren();
  const title=document.createElement("h3");title.textContent=object.name;panel.appendChild(title);
  const description=document.createElement("p");description.textContent=object.description;panel.appendChild(description);
@@ -914,32 +914,35 @@ function closeNPCDialogue(immediate=false){
 function showNPCDialogue(n,topic="hello"){
  if(!n)return;
  if(activeNpc!==n){if(activeNpc)closeNPCDialogue(true);activeNpc=n;activeDialogueMemory=n.dialogue?beginDialogue(state.dialogueMemory,n.id,state.clock.day):null;dialogueCamera(n);n.talking=true;n.met=Math.min(999,(n.met||0)+1);if(n.simulationClass==="ambient")rememberAmbient(ambient,n,performance.now());}
+ const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
  let panel=$("npcDialoguePanel");
  if(!panel){
-  panel=document.createElement("div");panel.id="npcDialoguePanel";panel.setAttribute("role","dialog");panel.setAttribute("aria-label","Rozmowa: "+n.name);
-  Object.assign(panel.style,{position:"absolute",left:"8px",right:"8px",bottom:"12px",maxWidth:"480px",maxHeight:"48%",overflowY:"auto",
-   margin:"auto",boxSizing:"border-box",zIndex:"40",background:"#162432f5",border:"1px solid #b19b70",
-   borderRadius:"12px",padding:"14px",boxShadow:"0 8px 30px #0008",color:"#f7ebd4",font:"14px system-ui"});
-  $("viewport").appendChild(panel);
+  panel=make("div","kingdoms-dialogue");panel.id="npcDialoguePanel";panel.setAttribute("role","dialog");panel.setAttribute("aria-label","Rozmowa: "+n.name);
+  const rail=make("div","dialogue-rail"),portrait=make("div","dialogue-portrait"),canvas=make("canvas");canvas.id="dialoguePortrait";canvas.width=96;canvas.height=112;canvas.setAttribute("aria-label","Podgląd rozmówcy CTL");canvas.dataset.ready="false";portrait.append(canvas);
+  const fallback=make("span","dialogue-portrait-fallback",n.name.split(/\s+/).slice(0,2).map(s=>s[0]).join(""));portrait.append(fallback);
+  rail.append(portrait,make("span","dialogue-ornament","◇"),make("span","dialogue-ornament","◇"));
+  const content=make("div","dialogue-content");content.id="dialogueContent";
+  const edge=make("div","dialogue-edge"),close=make("button","dialogue-close","×");close.type="button";close.setAttribute("aria-label","Zamknij rozmowę");close.title="Zamknij rozmowę (Esc)";close.onclick=()=>closeNPCDialogue();edge.append(close,make("span","dialogue-ornament","◇"),make("span","dialogue-ornament","◇"));
+  panel.append(rail,content,edge);$("viewport").appendChild(panel);
+  const actor=n.dialogue&&n.map==="prologue_001"?stagingAppearance(n):appearance(n);
+  characterArt.drawPortrait(canvas,actor,()=>panel.isConnected&&activeNpc===n).then(ok=>{if(panel.isConnected&&activeNpc===n){canvas.dataset.ready=String(ok);fallback.hidden=ok;}}).catch(()=>{});
  }
- panel.replaceChildren();
- const title=document.createElement("div");title.textContent=n.name+" — "+n.role;
- title.style.fontWeight="bold";title.style.fontSize="16px";title.style.marginBottom="8px";panel.appendChild(title);
+ const content=$("dialogueContent");content.replaceChildren();
+ const title=make("h3","dialogue-speaker",n.name+" — "+n.role);content.append(title);
  const profile=state.player.heroProfile,context={memory:activeDialogueMemory,race:state.player.hero?.raceId,attributes:profile?effectiveAttributes(profile.attributes,profile.modifiers):{},reputation:state.reputation};
  const node=n.dialogue?dialoguePresentation(n.dialogue,topic,context):null;
- const body=document.createElement("div");body.textContent=node?node.text:topic==="hello"?npcGreeting(n,state.clock):npcDialogue(n,topic,state.clock);
- body.style.marginBottom="12px";body.style.lineHeight="1.4";panel.appendChild(body);
- const row=document.createElement("div");Object.assign(row.style,{display:"flex",flexWrap:"wrap",gap:"6px"});
- const add=(label,fn)=>{const btn=document.createElement("button");btn.textContent=label;
- Object.assign(btn.style,{flex:"1 1 auto",minHeight:"35px",borderRadius:"7px",padding:"6px",
- background:"#33485b",color:"#fff5df",border:"1px solid #6c7680"});btn.addEventListener("click",fn);row.appendChild(btn);};
- if(node){for(const choice of node.choices)add(choice.label,()=>{const result=selectDialogueChoice(n.dialogue,topic,choice.id,context);if(!result.ok)return;if(result.next===null)closeNPCDialogue();else showNPCDialogue(n,result.next);});panel.appendChild(row);return;}
- add("Czym się zajmujesz?",()=>showNPCDialogue(n,"work"));
- add("Co teraz robisz?",()=>showNPCDialogue(n,"activity"));
- add("Co słychać w mieście?",()=>showNPCDialogue(n,"city"));
- add("Słyszałeś jakieś wieści?",()=>showNPCDialogue(n,"rumour"));
- add("Do widzenia",closeNPCDialogue);
- panel.appendChild(row);
+ const body=make("p","dialogue-line",node?node.text:topic==="hello"?npcGreeting(n,state.clock):npcDialogue(n,topic,state.clock));body.setAttribute("aria-live","polite");content.append(body);
+ const row=make("div","dialogue-choices");row.setAttribute("aria-label","Odpowiedzi");
+ const add=(label,fn)=>{const btn=make("button","dialogue-choice");btn.type="button";btn.setAttribute("aria-label",label);const num=make("span","dialogue-choice-number",String(row.children.length+1)+".");num.setAttribute("aria-hidden","true");btn.append(num,make("span","dialogue-choice-label",label));btn.onclick=fn;row.append(btn);};
+ if(node){for(const choice of node.choices)add(choice.label,()=>{const result=selectDialogueChoice(n.dialogue,topic,choice.id,context);if(!result.ok)return;if(result.next===null)closeNPCDialogue();else showNPCDialogue(n,result.next);});}
+ else{
+  add("Czym się zajmujesz?",()=>showNPCDialogue(n,"work"));
+  add("Co teraz robisz?",()=>showNPCDialogue(n,"activity"));
+  add("Co słychać w mieście?",()=>showNPCDialogue(n,"city"));
+  add("Słyszałeś jakieś wieści?",()=>showNPCDialogue(n,"rumour"));
+  add("Do widzenia",()=>closeNPCDialogue());
+ }
+ content.append(row);content.scrollTop=0;
 }
 function performInteraction(){if(menuActive()||activeNpc)return;if(interiorLoading&&!strategic.active())return;if(strategic.active()){if(!strategic.interact())notify("Podejdź do oznaczonej lokacji, aby wejść.");return;}
  if(state.player.map==="site-city1"){
@@ -1000,7 +1003,7 @@ window.addEventListener("keydown",e=>{
  if(inventoryUI?.active()){if(e.code==="KeyI"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();inventoryUI.close();}return;}
  if(menuActive())return;
  if(e.code==="KeyI"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();inventoryUI?.open();return;}
- if(activeNpc){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeNPCDialogue();}else if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS","KeyD","KeyM","KeyE"].includes(e.code))e.preventDefault();return;}
+ if(activeNpc){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeNPCDialogue();}else if(!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-9]$/.test(e.key)){const option=$("npcDialoguePanel")?.querySelectorAll(".dialogue-choice")[Number(e.key)-1];if(option){e.preventDefault();option.click();}}else if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS","KeyD","KeyM","KeyE"].includes(e.code))e.preventDefault();return;}
  if(e.code==="Escape"&&!e.repeat&&strategic.active()){e.preventDefault();strategic.close();return;}
  if(e.code==="KeyM"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();if(strategic.active())strategic.close();else strategic.open();return;}
  if(e.code==="KeyE"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();performInteraction();return;}
@@ -1034,7 +1037,7 @@ setInterval(()=>{
 },220);
 new ResizeObserver(resize).observe(canvas);
 snapVisual();refreshPlotPanel();primePopulation();resize();interiorArt.prime();mainMenuUI.initialize();$("bootLoading").hidden=true;requestAnimationFrame(animateVisual);
-if(cityBundle){$("status").textContent="Alpha 0.3.77 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
+if(cityBundle){$("status").textContent="Alpha 0.3.78 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
 
 // Optional NTL graphics load after the first playable frame; legacy artwork remains available.
 if(cityBundle)prepareNature(cityBundle,{base:new URL("../",import.meta.url)}).then(art=>{natureArt=art;if(state.player.map==="city_001")draw();});

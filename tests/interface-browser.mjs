@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {mkdir} from "node:fs/promises";
 import {chromium} from "playwright";
 const browser=await chromium.launch({headless:true});
 try{
@@ -23,7 +24,7 @@ try{
   await page.click("#interfaceMode");
   assert.equal(await page.locator("body").getAttribute("data-interface"),"player");
   assert.equal(await page.locator("#sidePanel").isVisible(),false);
-  assert.ok(await page.locator("#playerHud").isVisible());
+  assert.ok(await page.locator("#playerHud").isVisible());assert.match(await page.locator("#gameHeader").evaluate(el=>getComputedStyle(el).backgroundImage),/repeating-linear-gradient/);await mkdir("qa-artifacts/ui",{recursive:true});await page.screenshot({path:"qa-artifacts/ui/player-"+name+".png"});
   assert.equal(await page.locator("#coordinates").textContent(),position);
   assert.match(await page.locator("#plotModeBtn").textContent(),/Włącz/);
   assert.equal(await page.locator("#zoomLabel").textContent(),"100%");

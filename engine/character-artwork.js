@@ -54,5 +54,19 @@ export function createCharacterArtwork({base,fetcher=fetch,loadImage=browserImag
  }
  function warm(a,d,walking,tile){if(lib&&tile>=10)request(a,directions[d]||"south",walking?"walk":"idle");}
  async function preparePlayer(a){await ready;if(!lib)return false;const entries=[];for(const dir of ["south","north","east","west"])for(const clip of ["idle","walk"]){const e=request(a,dir,clip);entries.push(e?e.done:Promise.resolve(false));}return (await Promise.all(entries)).every(Boolean);}
- return {ready,draw,warm,preparePlayer,status:()=>status,stats:()=>({cache:cache.size,queued:queue.length,working,ready:[...cache.values()].filter(e=>e.state==="ready").length})};
+ // One static front-facing CTL thumbnail, reusing the normal bounded cache.
+ async function drawPortrait(canvas,a,valid=()=>true){
+  await ready;if(!lib||!valid())return false;
+  const entry=request(a,"south","idle");if(!entry||!await entry.done||!valid())return false;
+  const im=entry.frames[0];if(!im)return false;
+  const ctx=canvas.getContext("2d");if(!ctx)return false;
+  const w=canvas.width,h=canvas.height,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
+  if(!iw||!ih)return false;
+  ctx.clearRect(0,0,w,h);ctx.imageSmoothingEnabled=false;
+  // Crop the upper body, not a separately invented portrait. Preserve aspect ratio.
+  const cropW=iw*.72,cropH=ih*.76,scale=Math.min(w/cropW,h/cropH);
+  ctx.drawImage(im,(iw-cropW)/2,0,cropW,cropH,(w-cropW*scale)/2,(h-cropH*scale)/2,cropW*scale,cropH*scale);
+  entry.used=++clock;return true;
+ }
+ return {ready,draw,warm,preparePlayer,drawPortrait,status:()=>status,stats:()=>({cache:cache.size,queued:queue.length,working,ready:[...cache.values()].filter(e=>e.state==="ready").length})};
 }

@@ -175,3 +175,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-09 | INVENTORY-001A | HEAD/CI, GMS M07/M03, legacy loot, OTL katalog, inventory core/save/UI, testy; kontekst wysoki; checkpoint WIP.
 
 2026-12-09 | INVENTORY-001A-UI | HEAD/CI fail log, referencja obrazu, HTML/CSS/CTL/UI, regresja legacy, testy; kontekst wysoki; checkpoint WIP.
+
+2026-12-09 | UI-002 | HEAD/CI, referencja dialogu, CSS gry, CTL cache, testy i CMS; kontekst wysoki; checkpoint WIP.
