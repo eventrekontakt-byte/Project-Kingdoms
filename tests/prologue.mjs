@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {PROLOGUE_SLIDES,newPrologue,normalizePrologue,needsPrologue,completePrologue} from "../story/prologue.js";
+assert.equal(PROLOGUE_SLIDES.length,6);
+assert.equal(new Set(PROLOGUE_SLIDES.map(s=>s.id)).size,6);
+assert.ok(PROLOGUE_SLIDES.every(s=>s.duration>0));
+assert.equal(PROLOGUE_SLIDES.reduce((a,s)=>a+s.duration,0),67000);
+assert.ok(needsPrologue(newPrologue()));assert.equal(needsPrologue(undefined),false);
+assert.equal(needsPrologue(completePrologue(newPrologue())),false);
+assert.equal(normalizePrologue({id:"bad",intro:"complete"}),null);
+assert.equal(normalizePrologue({...newPrologue(),intro:"bad"}),null);
+console.log("Prologue: six scenes, lifecycle, legacy and validation");

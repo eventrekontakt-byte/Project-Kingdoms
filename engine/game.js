@@ -1,3 +1,5 @@
+import {setupNarrative} from "../ui/narrative.js?v=1.0.0";
+import {newPrologue,needsPrologue,completePrologue} from "../story/prologue.js?v=1.0.0";
 import {setupInterface} from "../ui/interface.js?v=1.0.0";
 import {drawCityArtwork,cityDepthItems,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.53";
 import {prepareNature} from "./nature-artwork.js?v=0.3.50";
@@ -14,9 +16,9 @@ import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
 import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v=0.3.12";
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
 import {defaultObjects,interact,interactionNear,objectActions,useObject} from "../systems/interactions.js?v=0.3.29";
-import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.60";
+import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.61";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
-import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.4.1";
+import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.0";
 import {setupControls} from "../ui/controls.js";
 import {findRoute} from "./pathfinding.js?v=0.3.29";
 import {setupWorldMap} from "../ui/world-map.js";
@@ -39,7 +41,7 @@ const state={player:{...START,z:elevationAt(START.map,START.x,START.y,START.floo
 const npcs=createNPCs();state.npcs=npcs;
 const initialPayload=serializeGame(state),DEV_SAVE_KEY="kingdoms-dev-sandbox-v1",registry=createCampaignRegistry();
 let activeCampaignId=null,activeSeconds=0;
-const menuActive=()=>document.body.dataset.mainMenu==="true"||!$("campaignLoading").hidden;
+const menuActive=()=>document.body.dataset.mainMenu==="true"||!$("campaignLoading").hidden||!$("narrativeScreen").hidden;
 const characterArt=createCharacterArtwork({base:new URL("../",import.meta.url),onReady:()=>{characterRedraw=true;}});
 let characterRedraw=false,characterVisible=false,playerFacing="south";
 let playerAppearance=actorAppearance(null,true);const npcAppearances=new WeakMap();
@@ -782,7 +784,7 @@ function applyCampaign(data){
  closeNPCDialogue();$("objectPanel")?.remove();minimap.resetTarget();resetAmbientPopulation(ambient);
  npcs.splice(0,npcs.length,...createNPCs());restoreNPCState(npcs,data.npcState);
  cityBackground.splice(0,cityBackground.length,...createCityBackground(cityBundle));playerFacing="south";
- delete state.player.hero;delete state.player.heroProfile;Object.assign(state.player,data.player);playerAppearance=actorAppearance(state.player,true);state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);Object.assign(state.clock,data.clock);state.buildingEdits=data.buildingEdits||{};state.objects=data.objects||defaultObjects();state.inventory=data.inventory||[];state.plotEdits=data.plotEdits||{};state.gateStates=data.gateStates||{};state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();state.crimes=data.crimes||0;state.reputation=data.reputation||0;state.doors=data.doors||defaultDoors();state.worldRegion="pogranicze";state.worldPosition=data.worldPosition&&Number.isInteger(data.worldPosition.x)&&Number.isInteger(data.worldPosition.y)?{...data.worldPosition}:{...WORLD_START};state.worldTravelMinutes=data.worldTravelMinutes||0;
+ delete state.player.hero;delete state.player.heroProfile;delete state.player.prologue;Object.assign(state.player,data.player);playerAppearance=actorAppearance(state.player,true);state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);Object.assign(state.clock,data.clock);state.buildingEdits=data.buildingEdits||{};state.objects=data.objects||defaultObjects();state.inventory=data.inventory||[];state.plotEdits=data.plotEdits||{};state.gateStates=data.gateStates||{};state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();state.crimes=data.crimes||0;state.reputation=data.reputation||0;state.doors=data.doors||defaultDoors();state.worldRegion="pogranicze";state.worldPosition=data.worldPosition&&Number.isInteger(data.worldPosition.x)&&Number.isInteger(data.worldPosition.y)?{...data.worldPosition}:{...WORLD_START};state.worldTravelMinutes=data.worldTravelMinutes||0;
  state.camera.zoom=state.player.map==="city_001"?clampCityZoom(data.camera?.zoom):clampZoom(data.camera?.zoom);
  restoreAmbientState(ambient,data.ambientState,performance.now(),state.player,npcs,state.gateStates);
  state.controlMode=data.controlMode==="joystick"?"joystick":"dpad";state.paused=Boolean(data.paused);
@@ -794,7 +796,7 @@ function loadNamed(id){
  registry.select(id);applyCampaign(data);activeCampaignId=id;$("activeCampaign").textContent=slot.name;$("saveStatus").textContent="Wczytano kampanię";notify("Kampania: "+slot.name);
 }
 function createNamed(name,hero,profile){
- const payload=freshPayload();payload.state.player.hero=hero;payload.state.player.heroProfile=profile;const data=loadGame(JSON.stringify(payload));if(!data)throw Error("Nie można rozpocząć kampanii na bieżącej mapie.");
+ const payload=freshPayload();payload.state.player.hero=hero;payload.state.player.heroProfile=profile;payload.state.player.prologue=newPrologue();const data=loadGame(JSON.stringify(payload));if(!data)throw Error("Nie można rozpocząć kampanii na bieżącej mapie.");
  const id=registry.create(name,payload);loadNamed(id);
 }
 function startDev(){
@@ -928,7 +930,15 @@ async function prepareCampaignFrame(){
  $("campaignLoadingDetail").textContent="Przygotowywanie pierwszej sceny…";
  do{await new Promise(r=>setTimeout(r,60));draw();const p=state.player,needsNature=p.map==="city_001"&&cityBundle&&!natureArt,needsHero=!strategic.active()&&canvas.dataset.playerSprite!=="ctl"&&characterArt.status()!=="fallback";if(performance.now()-started>=320&&!interiorLoading&&!needsNature&&!needsHero)break;}while(performance.now()<deadline);
 }
-const mainMenuUI=setupCampaignMenu({registry,onPrepare:prepareCampaignFrame,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
+const narrative=setupNarrative();
+async function runPendingPrologue(){
+ if(!activeCampaignId||!needsPrologue(state.player.prologue))return;
+ await narrative.play();
+ const old=state.player.prologue;state.player.prologue=completePrologue(old);
+ try{registry.save(activeCampaignId,captureCampaign());}catch(e){state.player.prologue=old;throw Error("Nie zapisano ukończenia prologu. Możesz wznowić kampanię.");}
+ notify("Prolog narracyjny ukończony. Miasto 1 jest tymczasową mapą testową.");
+}
+const mainMenuUI=setupCampaignMenu({registry,onNarrative:runPendingPrologue,onPrepare:prepareCampaignFrame,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
 window.addEventListener("keydown",e=>{
  if(menuActive())return;
  if(e.code==="Escape"&&!e.repeat&&strategic.active()){e.preventDefault();strategic.close();return;}
@@ -964,7 +974,7 @@ setInterval(()=>{
 },220);
 new ResizeObserver(resize).observe(canvas);
 snapVisual();refreshPlotPanel();primePopulation();resize();interiorArt.prime();mainMenuUI.initialize();$("bootLoading").hidden=true;requestAnimationFrame(animateVisual);
-if(cityBundle){$("status").textContent="Alpha 0.3.60 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
+if(cityBundle){$("status").textContent="Alpha 0.3.61 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
 
 // Optional NTL graphics load after the first playable frame; legacy artwork remains available.
 if(cityBundle)prepareNature(cityBundle,{base:new URL("../",import.meta.url)}).then(art=>{natureArt=art;if(state.player.map==="city_001")draw();});

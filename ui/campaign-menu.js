@@ -1,6 +1,6 @@
 import {setupHeroProfile} from "./hero-profile.js?v=1.2.1";
 import {setupHeroCreator} from "./hero-creator.js?v=1.0.0";
-export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onResume,onSettings,onPrepare=()=>{}}){
+export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onResume,onSettings,onPrepare=()=>{},onNarrative=()=>{}}){
  const $=id=>document.getElementById(id);let visible=true,ready=false,hasSession=false,busy=false,heroReady=false;
  const hero=setupHeroCreator(new URL('../',import.meta.url));hero.ready.then(ok=>{heroReady=ok;refresh();});
  const profile=setupHeroProfile();
@@ -20,7 +20,7 @@ export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onResume,onSet
  const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  async function run(fn,kind="load"){if(!ready||busy)return;busy=true;refresh();const overlay=$("campaignLoading"),loading=kind!=="resume";try{
   if(loading){$("campaignLoadingTitle").textContent=kind==="new"?"Rozpoczynasz podróż":kind==="dev"?"Środowisko testowe":"Powrót do świata";$("campaignLoadingDetail").textContent="Przygotowywanie kampanii i bohatera…";overlay.hidden=false;await paint();}
-  await fn();if(loading)await onPrepare();hasSession=true;close();
+  await fn();if(loading){await onNarrative();await onPrepare();}hasSession=true;close();
  }catch(e){say(e.message||"Nie udało się uruchomić kampanii.");if(!visible)show();}finally{overlay.hidden=true;busy=false;refresh();}}
  function show(which){visible=true;document.body.dataset.mainMenu="true";$("mainMenu").hidden=false;pane(which);if(which==="New")resetCreator();refresh();$("mainResume").focus();}
  function close(){visible=false;document.body.dataset.mainMenu="false";$("mainMenu").hidden=true;}

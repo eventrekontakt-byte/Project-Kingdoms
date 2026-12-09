@@ -1,0 +1,20 @@
+# PROLOGUE-001 — Na rozdrożu
+Status: zatwierdzony kierunek przez autora projektu 2026-12-09; szczegóły produkcyjne robocze.
+Źródło świata: Lore Bible v0.3, rozdz. 22–25 (bez spoilerów w kodzie gracza).
+## Kanon otwarcia
+Minarol, 427 IV Ery. Każdy bohater niezależnie od Lifepath i scenariusza podróżuje karawaną. Napad grupy Orków, utrata przytomności, ratunek przez Jasona Woolfa przejeżdżającego drogą. Po przebudzeniu bohater leży przy ognisku, Jason siedzi naprzeciwko, w pobliżu ciała napastników i podróżnych. Jason wyjaśnia sytuację, dołącza do drużyny. Razem badają okolicę, szukają ocalałych i walczą z napastnikami. Jason przebywa w Minarolu w ramach własnej misji; nie zdradza od razu jej szczegółów. Nie definiujemy całej rasy jako wrogiej.
+## Sekwencja
+1. Podróż, niepokój, zasadzka, upadek, nieznajomy, ciemność — 6 slajdów, tekst, docelowo autorskie ilustracje, głos narratora i dźwięk. Pauza, pominięcie, nawigacja.
+2. Przebudzenie: dialog, leczenie, ruch.
+3. Dołączenie Jasona: drużyna, podążanie, polecenia.
+4. Wraki: odzyskanie bagażu według przeszłości, interakcje, ekwipunek.
+5. Poszukiwania: ślady, ranny ocalały, decyzja o pomocy; podstawowe informacje niezależnie od PER.
+6. Pierwsze starcie; Jason wspomaga gracza.
+7. Obóz napastników: roboczo 5 Orków, 3 jeńców; różne metody rozwiązania w miarę wdrażania mechanik.
+8. Wyjście z przesmyku, dalsza podróż i początek otwartej gry.
+## Mapa robocza
+96×96 do weryfikacji MDS/MFS. 7 sektorów: ognisko, wraki, kryjówka, potok, pozycja orków, obóz, wyjście. Naturalny skalisto-leśny teren; rozmiar i liczebność robocze.
+## Kolejność
+PROLOGUE-001A silnik narracji; MAP-START-001 lokacja wspólnego startu; GAMEPLAY-001D dobytek i warunki bez zmiany miejsca startowego; 001E karta; PARTY-001; INVENTORY-001; DIALOGUE-001; QUEST-001; COMBAT-001; TUTORIAL-001 integracja; PROLOGUE-002 docelowe media. Wykorzystywać te same mechaniki w tutorialu i grze, bez osobnego uproszczonego silnika.
+## Aktualna granica implementacji
+Alpha 0.3.61: narracja po kreatorze, stan pending/complete osobno w kampanii. Wznowienie przerwanego intro od początku, pominięcie zapisuje ukończenie. DEV i wcześniejsze kampanie bez zmiany. Po slajdach przejściowo Miasto 1; NIE jest docelowym początkiem. Grafika CSS i opcjonalne TTS przeglądarki to rozwiązania robocze, nie finalna oprawa.

@@ -17,6 +17,8 @@ jobs:
       - run: node tests/campaigns.mjs
       - run: node tests/hero.mjs
       - run: node tests/hero-profile.mjs
+      - run: node tests/prologue.mjs
+      - run: node --check ui/narrative.js
       - run: node --check ui/hero-profile.js
       - run: node --check ui/hero-creator.js
       - run: node --check engine/character-artwork.js

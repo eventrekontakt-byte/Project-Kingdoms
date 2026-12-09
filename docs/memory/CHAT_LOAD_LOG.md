@@ -139,3 +139,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-09 | GAMEPLAY-001C-R2 | GMS M02/M03 odczyt, moduły kreatora i zapisów, CI poprzedniej wersji success, kontekst umiarkowane–wysokie, checkpoint kodu.
 
 2026-12-09 | UI-003 / 001C-R3 | HEAD/CI, kod UI, runtime, zapis, SW, testy; kontekst wysoki; checkpoint kodu.
+
+2026-12-09 | PROLOGUE-001A | HEAD/CI, WORK_RULES, handover, runtime/UI/save/SW/testy, Lore Bible rozdz. 22–25 z kontekstu; obciążenie wysokie; checkpoint kodu.
