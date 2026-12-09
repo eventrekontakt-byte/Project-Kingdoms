@@ -3,12 +3,15 @@ import {readFile} from "node:fs/promises";
 import {validateWorld} from "../engine/mfs/validator.js";
 import {planNature} from "../engine/nature-artwork.js";
 import {preparePrologueArtwork,planPrologueProps,drawPrologue} from "../engine/prologue-artwork.js";
+import {groundWear,PROLOGUE_VIEWS,stagingAppearance} from "../engine/prologue-composition.js";
 import {cliffFaces,LANDSCAPE_MATERIALS} from "../engine/prologue-landscape.js";
 import {mergeCatalog} from "../engine/asset-overrides.js";
 const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
 const get=async p=>{try{return {ok:true,json:async()=>await read(p)};}catch{return {ok:false};}};
 const results=await validateWorld("maps/",get),b=results.find(v=>v.report.mapId==="prologue_001").bundle,s=b.scenes.get("prologue_001");
 const tiles=[...s.tiles],objects=[...s.objects],ntl=await read("assets/catalogs/nature/NTL_1.0.json");
+assert.equal(PROLOGUE_VIEWS.length,7);assert.ok(groundWear(81,83)>.5);assert.ok(groundWear(15,23)>.5);assert.equal(groundWear(48,15),0);assert.ok(PROLOGUE_VIEWS.every(v=>!s.blocked(v.x,v.y)||v.id==="wreck"));
+const ctl=await read("assets/catalogs/characters/CTL_1.0.json");for(const o of new Map([...s.objects.values()].filter(o=>o.type==="actor_marker").map(o=>[o.id,o])).values()){const a=stagingAppearance(o);assert.ok(ctl.entries.some(e=>e.id===a.bodyId));assert.ok(ctl.animationCatalog.clips.some(c=>c.id===a.pose));assert.ok(ctl.overlayCatalog.presets.some(p=>p.id===a.preset));for(const [layer,id] of Object.entries(a.selection||{}))assert.ok(ctl.overlayCatalog.options.some(o=>o.layer===layer&&o.id===id));if(o.id.endsWith(".jason"))assert.equal(a.pose,"sit");}
 const plan=planNature(b,ntl);assert.deepEqual(plan.instances,planNature(b,ntl).instances);
 assert.equal(plan.replacements.size,123);assert.equal(plan.instances.filter(e=>e.kind==="existing"&&e.assetId.startsWith("tree_")).length,123);
 assert.ok(plan.instances.some(e=>e.kind==="detail"&&e.assetId.startsWith("shrub_")));assert.ok(plan.instances.some(e=>e.kind==="detail"&&e.assetId.startsWith("grass_")));assert.ok(plan.instances.some(e=>e.kind==="cliff"));

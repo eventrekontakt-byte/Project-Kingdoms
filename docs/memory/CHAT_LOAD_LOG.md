@@ -153,3 +153,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-09 | MAP-START-001 R3B | HEAD/CI, katalogi OTL/NTL/CTL, render i testy, kontekst wysoki; checkpoint kodu.
 
 2026-12-09 | MAP-START-001 R3C | HEAD/CI, ATL, renderer, cache, testy; kontekst wysoki; checkpoint kodu.
+
+2026-12-09 | R3D | HEAD/CI, staging, CTL, renderer, DEV camera, testy; kontekst wysoki; checkpoint kodu.

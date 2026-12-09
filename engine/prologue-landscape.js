@@ -1,4 +1,5 @@
-// MAP-START-001 R3C. Visual-only landscape. All material textures resolve through ATL.
+// MAP-START-001 R3D. Visual-only landscape. All material textures resolve through ATL.
+import {groundWear} from "./prologue-composition.js?v=1.0.0";
 export const LANDSCAPE_MATERIALS=Object.freeze({meadow:"atl.terrain.meadow","forest-floor":"atl.terrain.forest",road:"atl.terrain.trail",wall:"atl.terrain.rock","cliff-face":"atl.terrain.cliff",water:"atl.terrain.stream"});
 const hash=(x,y,n=0)=>((Math.imul(x+17,73856093)^Math.imul(y+31,19349663)^Math.imul(n+1,83492791))>>>0);
 function noise(x,y,step=9){const X=Math.floor(x/step),Y=Math.floor(y/step),u=x/step-X,v=y/step-Y,t=u*u*(3-2*u),s=v*v*(3-2*v),h=(a,b)=>hash(a,b)%1000/999;return (h(X,Y)*(1-t)+h(X+1,Y)*t)*(1-s)+(h(X,Y+1)*(1-t)+h(X+1,Y+1)*t)*s;}
@@ -16,6 +17,7 @@ function drawTile(c,s,x,y,a,z,size,art){
  c.fillStyle=isBridge?"#98734d":groundColor(tile,x,y);c.fillRect(a,z,size,size);
  if(isBridge){const im=art?.props?.bridge&&art.images.get(art.props.bridge.path);if(im)c.drawImage(im,a,z,size,size);if(y===55||y===60){c.fillStyle="#41352770";c.fillRect(a,z+(y===55?0:size*.88),size,size*.12);}return;}
  const tex=imageFor(art,tile,x,y);if(tex)c.drawImage(tex,a,z,size,size);
+ if(["meadow","grass","forest-floor"].includes(tile)){const worn=groundWear(x,y);if(worn>.06){c.save();c.globalAlpha=worn*.76;c.fillStyle=groundColor("road",x,y);c.fillRect(a,z,size,size);const trail=imageFor(art,"road",x,y);if(trail)c.drawImage(trail,a,z,size,size);c.restore();}}
  if(tile==="wall"){
   for(const {dir,drop} of cliffFaces(s,x,y)){
    const h=Math.min(.92,.34+drop*.065)*size;
@@ -31,14 +33,16 @@ function drawTile(c,s,x,y,a,z,size,art){
  for(let i=0;i<4;i++){const [dx,dy]=dirs[i],next=s.tile(x+dx,y+dy);if(next==="wall")edge(c,a,z,size,i,"#223024ae");else if(next==="water")edge(c,a,z,size,i,"#554d35b0");else if(tile==="road"&&next!=="road")edge(c,a,z,size,i,"#60764c75");else if(tile==="meadow"&&next==="forest-floor")edge(c,a,z,size,i,"#344b2e70");}
 }
 // Bounded 16x16-tile cache, 24 pixels per tile, 12 chunks (~6.75 MiB of RGBA).
-const CHUNK=16,PIXELS=24,LIMIT=12,caches=new WeakMap();
+const CHUNK=16,PIXELS=24,LIMIT=12,caches=new WeakMap(),overviews=new WeakMap();
 function chunkFor(s,art,x,y){if(!art||!globalThis.document?.createElement)return null;let cache=caches.get(art);if(!cache){cache=new Map();caches.set(art,cache);}const key=x+":"+y;let c=cache.get(key);if(c){cache.delete(key);cache.set(key,c);return c;}c=document.createElement("canvas");c.width=Math.min(CHUNK,s.width-x)*PIXELS;c.height=Math.min(CHUNK,s.height-y)*PIXELS;const ctx=c.getContext("2d");if(!ctx)return null;
  for(let j=0;j<c.height/PIXELS;j++)for(let i=0;i<c.width/PIXELS;i++)drawTile(ctx,s,x+i,y+j,i*PIXELS,j*PIXELS,PIXELS,art);
  cache.set(key,c);while(cache.size>LIMIT)cache.delete(cache.keys().next().value);return c;}
+function overviewFor(s,art){if(!art||!globalThis.document?.createElement)return null;if(overviews.has(art))return overviews.get(art);const c=document.createElement("canvas"),px=6;c.width=s.width*px;c.height=s.height*px;const ctx=c.getContext("2d");if(!ctx)return null;for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++)drawTile(ctx,s,x,y,x*px,y*px,px,art);overviews.set(art,c);return c;}
 export function landscapeCacheSize(art){return art?caches.get(art)?.size||0:0;}
 export function drawLandscape(c,s,cx,cy,w,h,size,l,r,t,b,art,time=0){
  const sx=x=>(x-cx)*size+w/2,sy=y=>(y-cy)*size+h/2;
  c.fillStyle="#17231f";c.fillRect(0,0,w,h);let chunks=0;
+ if(size<8){const overview=overviewFor(s,art);if(overview){c.drawImage(overview,sx(0),sy(0),s.width*size,s.height*size);return {chunks:0,cacheSize:landscapeCacheSize(art),water:0,overview:true};}}
  for(let y=Math.floor(t/CHUNK)*CHUNK;y<=b;y+=CHUNK)for(let x=Math.floor(l/CHUNK)*CHUNK;x<=r;x+=CHUNK){const chunk=chunkFor(s,art,x,y);if(chunk){const x0=Math.floor(sx(x)),y0=Math.floor(sy(y)),x1=Math.floor(sx(x+chunk.width/PIXELS)),y1=Math.floor(sy(y+chunk.height/PIXELS));c.drawImage(chunk,x0,y0,x1-x0,y1-y0);chunks++;}
  else for(let j=Math.max(t,y);j<=Math.min(b,y+CHUNK-1);j++)for(let i=Math.max(l,x);i<=Math.min(r,x+CHUNK-1);i++)drawTile(c,s,i,j,Math.floor(sx(i)),Math.floor(sy(j)),Math.ceil(size)+1,art);}
  let water=0;

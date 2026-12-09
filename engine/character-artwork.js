@@ -42,10 +42,10 @@ export function createCharacterArtwork({base,fetcher=fetch,loadImage=browserImag
   if(queue.length>=queueLimit){const dropped=queue.pop();cache.delete(dropped.key);}
   e={key:k,a,direction:d,clip,state:"queued",used:++clock};cache.set(k,e);a.player?queue.unshift(e):queue.push(e);pump();evict();return e;
  }
- function draw(c,a,d,walking,sx,sy,tile,now,phase=0){
-  if(!lib||tile<10)return null;d=directions[d]||"south";const clip=walking?"walk":"idle";
+ function draw(c,a,d,walking,sx,sy,tile,now,phase=0,pose=null){
+  if(!lib||tile<10)return null;d=directions[d]||"south";const clip=pose&&lib.animationCatalog.clips.some(c=>c.id===pose)?pose:walking?"walk":"idle";
   const wanted=request(a,d,clip);
-  const entry=wanted?.state==="ready"?wanted:walking?cache.get(key(a,d,"idle")):cache.get(key(a,d,"walk"));
+  const entry=wanted?.state==="ready"?wanted:pose?null:walking?cache.get(key(a,d,"idle")):cache.get(key(a,d,"walk"));
   if(entry?.state!=="ready")return null;
   const i=frameIndex(entry.spec,now,phase);c.drawImage(entry.frames[i],...actorRect(entry.body,sx,sy,tile));entry.used=++clock;
   return {clip:entry.clip,frame:i,direction:d,body:entry.body.id};

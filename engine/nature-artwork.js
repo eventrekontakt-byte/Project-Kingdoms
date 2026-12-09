@@ -1,3 +1,4 @@
+import {groundWear} from "./prologue-composition.js?v=1.0.0";
 import {readOverrides,mergeCatalog,validSprite} from "./asset-overrides.js?v=0.3.50";
 // NTL outdoor artwork: purely visual; no objects, collisions, inventory or resource timers.
 const hash=(x,y,n=0)=>((Math.imul(x+31,374761393)^Math.imul(y+71,668265263)^Math.imul(n+13,1274126177))>>>0);
@@ -52,6 +53,7 @@ export function planNature(bundle,lib){
   for(let gy=0;gy<s.height;gy+=2)for(let gx=0;gx<s.width;gx+=2){
    for(let i=0;i<4;i++){const h=hash(gx,gy,53+i),x=gx+h%2,y=gy+(h>>>8)%2;if(!inside(x,y)||reserved.has(at(x,y))||s.blocked(x,y))continue;
     const tile=s.tile(x,y),bank=nearWater(x,y),forest=tile==="forest-floor";if(!forest&&!naturalTiles.has(tile))continue;
+    if(groundWear(x,y)>.28&&hash(x,y,97)%100<groundWear(x,y)*100)continue;
     const patch=hash(Math.floor(gx/9),Math.floor(gy/9),79)%100;if(hash(gx,gy,77)%100>=(forest?76+patch*.22:bank?88:38+patch*.48))break;
     const pool=bank?bankPool:forest?forestPool:meadowPool;if(make(select(pool,x,y,61),x,y,"detail")){reserve(x,y);break;}
    }
