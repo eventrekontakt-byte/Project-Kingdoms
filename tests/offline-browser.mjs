@@ -3,7 +3,7 @@ import {chromium} from "playwright";
 const browser=await chromium.launch({headless:true});
 try{
  const context=await browser.newContext({viewport:{width:853,height:394},isMobile:true,hasTouch:true,serviceWorkers:"allow"}),page=await context.newPage(),errors=[];
- page.on("pageerror",e=>errors.push(String(e)));let navigations=0;page.on("framenavigated",f=>{if(f===page.mainFrame())navigations++;});
+ page.on("pageerror",e=>errors.push(String(e)));const failed=[];page.on("requestfailed",r=>failed.push({url:r.url(),error:r.failure()?.errorText}));let navigations=0;page.on("framenavigated",f=>{if(f===page.mainFrame())navigations++;});
  await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
  await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.querySelector("#location").textContent.includes("organiczny")&&!document.querySelector("#offlinePrepare").disabled,{},{timeout:120000});
  await page.waitForTimeout(300);assert.equal(navigations,1,"first service worker claim must not reload the page");await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);
@@ -15,7 +15,8 @@ try{
  await page.evaluate(()=>document.querySelector("#saveBtn").click());
  await context.setOffline(true);
  await page.reload({waitUntil:"domcontentloaded"});
- await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);
+ try{await page.waitForFunction(()=>!document.querySelector("#mainDev").disabled,{},{timeout:60000});}catch(e){console.error("Offline boot diagnostics",JSON.stringify({failed,errors,boot:await page.locator("#bootDetail").textContent(),toast:await page.locator("#toast").textContent()}));throw e;}
+ assert.equal(navigations,2,"offline reload must be the only second navigation");await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);
  await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny")&&document.querySelector("#world").dataset.natureArt==="ready"&&document.querySelector("#world").dataset.playerSprite==="ctl",{},{timeout:120000});
  await page.waitForFunction(()=>document.querySelector("#offlineStatus").dataset.ready==="true");
  await page.keyboard.press("ArrowRight");await page.waitForFunction(()=>document.querySelector("#coordinates").textContent.includes("7, 75"));
