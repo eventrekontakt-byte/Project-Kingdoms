@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {ATTRIBUTE_KEYS,SCENARIOS,START_BUDGET,defaultProfile,normalizeProfile,balancedAttributes,validStartingAttributes,pointsUsed,effectiveAttributes,derivedStats,LIFEPATH_STAGES,LIFEPATH_VERSION,lifepathModifiers,profileEffectiveAttributes} from "../systems/hero-profile.js";
+import {ATTRIBUTE_KEYS,SCENARIOS,START_BUDGET,defaultProfile,normalizeProfile,balancedAttributes,validStartingAttributes,pointsUsed,effectiveAttributes,derivedStats,LIFEPATH_STAGES,LIFEPATH_VERSION,scenarioHistory,lifepathModifiers,profileEffectiveAttributes} from "../systems/hero-profile.js";
 const a=balancedAttributes();assert.equal(ATTRIBUTE_KEYS.length,8);assert.equal(Object.keys(SCENARIOS).length,15);assert.equal(pointsUsed(a),START_BUDGET);assert.ok(validStartingAttributes(a));
 assert.deepEqual(derivedStats(a),{hpMax:100,energyMax:100,manaBase:null,carryKg:40,learningMultiplier:1,movementMultiplier:1,meleeMultiplier:1});
 assert.equal(derivedStats(a,{magicPredisposed:true}).manaBase,70);
@@ -20,3 +20,8 @@ assert.equal(lifepathModifiers({origin:"farm"},{partial:true}).STR,1);assert.equ
 assert.equal(normalizeProfile({...v2,lifepath:{...choices,origin:"unknown"}}),null);assert.equal(normalizeProfile({...v2,lifepath:{...choices,extra:"x"}}),null);
 assert.equal(normalizeProfile({...v2,lifepathVersion:999}),null);assert.deepEqual(profileEffectiveAttributes(p),a);
 console.log("Lifepath v1: 6 stages, 36 choices, +12 balanced points, legacy profile, invalid and tampered inputs");
+
+for(const scenario of Object.keys(SCENARIOS)){const history=scenarioHistory(scenario);assert.ok(history,scenario);assert.equal(Object.values(lifepathModifiers(history)).reduce((a,b)=>a+b,0),12);assert.ok(normalizeProfile({...v2,scenario,creationMode:"preset",lifepath:history}));}
+assert.equal(scenarioHistory("unknown"),null);assert.equal(normalizeProfile({...v2,scenario:"farmer",creationMode:"custom"}),null);
+assert.equal(normalizeProfile({...v2,scenario:"scholar",creationMode:"preset",lifepath:scenarioHistory("farmer")}),null);
+console.log("15 preset histories, same bonus budget; custom mode retains separate neutral scenario");

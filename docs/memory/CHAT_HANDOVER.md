@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-09 | Alpha 0.3.59 | GAMEPLAY-001C-R2
+2026-12-09 | Alpha 0.3.60 | UI-003 / GAMEPLAY-001C-R3
 ## Kierunek
 D016/D017: samodzielne partie, organiczna mapa; Android priorytet, gra offline. R1 i MTL r15 zachowane; nie wracać do masowego audytu. WORK_RULES obowiązują. GMS 1.0 jest źródłem mechanik.
 ## Stan
@@ -13,3 +13,5 @@ Fizyczny Android, offline nowej wersji, test wizualny; MTL r15 i r2 pełny odbi�
 001C-FIX: reset panelu Lifepath między nowymi kampaniami; SW cache v2.
 
 GAMEPLAY-001C-R2 | Alpha 0.3.59: 8 ekranów kreatora (wygląd, 6 etapów Lifepath, podsumowanie/atrybuty/scenariusz), 36 autorskich decyzji po +1 do dwóch atrybutów, łącznie +12 ponad budżet 80. Katalog Lifepath v1, profil v2 zapisuje ID i wyliczone modyfikatory; walidacja odtwarza premie z katalogu, profile v1 tekstowe zachowane. GMS M02/M03 zgodność strukturalna; konkretne wybory/premie roboczy balans delegowany przez użytkownika, nie zmiana GMS. Premie w statystykach pochodnych, brak integracji walki/ruchu/ekwipunku, premii umiejętności, warunków startowych i wieku. Testy Node/Chromium rozszerzone; CI/Pages do potwierdzenia. Następne 001D.
+
+UI-003 / GAMEPLAY-001C-R3 | Alpha 0.3.60: osobny pełnoekranowy kreator, wybór trybu przed Lifepath (własna historia lub 15 presetów z roboczą mapą decyzji), custom = neutralny scenariusz wanderer, preset automatyczne +12 i baza 10; custom baza 6, 32 wolne punkty, efektywna wartość duża + rozbicie, 80 bazowych bez zmian. Profil v2 z opcjonalnym creationMode, walidacja presetów i zgodność v1/v2. Trzy ekrany ładowania: boot przed menu (rzeczywisty init), kampania przed odczytem/nową grą/DEV, wejście do wnętrz pełnoekranowe podczas ładowania i krótko przy cache, blokada ruchu/czasu. Bez zmian map, statystyk GMS ani majątku; własna historia neutralna do 001D. CI/Pages 0.3.59 success 31809dd; nowe testy do potwierdzenia.

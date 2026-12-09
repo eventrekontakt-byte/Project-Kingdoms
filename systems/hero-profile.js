@@ -374,6 +374,13 @@ export const LIFEPATH_STAGES=[
     ]
   }
 ];
+// Preset histories are provisional narrative mappings, not starting resource grants.
+export const SCENARIO_HISTORIES=Object.freeze({"wanderer":["farm","resolve","woods","caravan","travel","loss"],"farm_worker":["farm","strong","fields","community","labor","hardship"],"farmer":["farm","strong","fields","community","labor","responsibility"],"apprentice":["artisan","nimble","workshop","apprentice","craft","invention"],"master_craftsman":["artisan","curious","workshop","apprentice","craft","invention"],"merchant":["merchant","eloquent","streets","caravan","trade","dispute"],"innkeeper":["merchant","eloquent","streets","community","trade","dispute"],"mercenary":["soldier","strong","woods","militia","service","rescue"],"soldier":["soldier","resolve","games","militia","service","responsibility"],"scholar":["scholar","curious","books","school","craft","invention"],"magic_adept":["scholar","resolve","books","school","travel","invention"],"criminal":["farm","nimble","streets","hunt","travel","loss"],"impoverished_noble":["noble","leader","books","militia","travel","loss"],"landowner":["noble","leader","fields","community","care","responsibility"],"heir":["noble","leader","games","school","care","responsibility"]});
+export function scenarioHistory(id){
+ const values=SCENARIO_HISTORIES[id];if(!Object.hasOwn(SCENARIO_HISTORIES,id)||!Array.isArray(values))return null;
+ const choices=Object.fromEntries(LIFEPATH_STAGES.map((s,i)=>[s.id,values[i]]));
+ return lifepathModifiers(choices)?choices:null;
+}
 export function lifepathModifiers(choices,{partial=false}={}){
  if(!choices||typeof choices!=="object"||Array.isArray(choices)||Object.keys(choices).some(k=>!LIFEPATH_STAGES.some(s=>s.id===k)))return null;
  const result=Object.fromEntries(ATTRIBUTE_KEYS.map(k=>[k,0]));
@@ -392,9 +399,11 @@ export function defaultProfile(){return {version:1,scenario:"wanderer",attribute
 export function normalizeProfile(p){
  if(!p||![1,2].includes(p.version)||!Object.hasOwn(SCENARIOS,p.scenario)||!validStartingAttributes(p.attributes)||!p.lifepath)return null;
  if(p.version===2){
-  if(p.lifepathVersion!==LIFEPATH_VERSION)return null;
+  if(p.lifepathVersion!==LIFEPATH_VERSION||p.creationMode!==undefined&&!['custom','preset'].includes(p.creationMode))return null;
+  if(p.creationMode==='custom'&&p.scenario!=='wanderer')return null;
+  if(p.creationMode==='preset'){const expected=scenarioHistory(p.scenario);if(!expected||LIFEPATH_STAGES.some(s=>p.lifepath[s.id]!==expected[s.id]))return null;}
   const modifiers=lifepathModifiers(p.lifepath);if(!modifiers)return null;
-  return {version:2,lifepathVersion:LIFEPATH_VERSION,scenario:p.scenario,attributes:Object.fromEntries(ATTRIBUTE_KEYS.map(k=>[k,p.attributes[k]])),lifepath:Object.fromEntries(LIFEPATH_STAGES.map(s=>[s.id,p.lifepath[s.id]])),modifiers};
+  return {version:2,lifepathVersion:LIFEPATH_VERSION,scenario:p.scenario,attributes:Object.fromEntries(ATTRIBUTE_KEYS.map(k=>[k,p.attributes[k]])),lifepath:Object.fromEntries(LIFEPATH_STAGES.map(s=>[s.id,p.lifepath[s.id]])),modifiers,...(p.creationMode===undefined?{}:{creationMode:p.creationMode})};
  }
  const fields=Object.keys(LIFE_FIELDS);
  if(fields.some(k=>typeof p.lifepath[k]!=="string"||p.lifepath[k].length>160))return null;

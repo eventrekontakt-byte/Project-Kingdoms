@@ -14,9 +14,9 @@ import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
 import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v=0.3.12";
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
 import {defaultObjects,interact,interactionNear,objectActions,useObject} from "../systems/interactions.js?v=0.3.29";
-import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.59";
+import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.60";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
-import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.3.0";
+import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.4.0";
 import {setupControls} from "../ui/controls.js";
 import {findRoute} from "./pathfinding.js?v=0.3.29";
 import {setupWorldMap} from "../ui/world-map.js";
@@ -28,6 +28,7 @@ const $=id=>document.getElementById(id),canvas=$("world"),ctx=canvas.getContext(
 let mfsTest=null,mfsError=null,mfsReports=[],cityBundle=null,cityError=null,natureArt=null;
 const mapsBase=new URL("../maps/",import.meta.url).href;
 try{const results=await validateWorld(mapsBase,await registryFetcher(mapsBase,false));for(const {report,bundle} of results){mfsReports.push(report);if(bundle){registerMfs(bundle);if(bundle.manifest.mapId==="mfs_test_001")mfsTest=bundle;}else if(report.mapId==="mfs_test_001")mfsError=new Error("Walidacja: "+report.counts.ERROR+" błędów");}}catch(error){mfsError=error;console.error("MFS Validator",error);}
+$("bootDetail").textContent="Wczytywanie miasta i map świata…";
 try{cityBundle=await loadCityR2(mapsBase);registerMfs(cityBundle);}catch(error){cityBundle=null;cityError=error;console.error("City r2 runtime",error);}
 const START=cityBundle?.spawn||LEGACY_START;
 const activePlots=()=>cityBundle?.plots||CITY_PLOTS;
@@ -38,13 +39,13 @@ const state={player:{...START,z:elevationAt(START.map,START.x,START.y,START.floo
 const npcs=createNPCs();state.npcs=npcs;
 const initialPayload=serializeGame(state),DEV_SAVE_KEY="kingdoms-dev-sandbox-v1",registry=createCampaignRegistry();
 let activeCampaignId=null,activeSeconds=0;
-const menuActive=()=>document.body.dataset.mainMenu==="true";
+const menuActive=()=>document.body.dataset.mainMenu==="true"||!$("campaignLoading").hidden;
 const characterArt=createCharacterArtwork({base:new URL("../",import.meta.url),onReady:()=>{characterRedraw=true;}});
 let characterRedraw=false,characterVisible=false,playerFacing="south";
 let playerAppearance=actorAppearance(null,true);const npcAppearances=new WeakMap();
 function appearance(n){if(!npcAppearances.has(n))npcAppearances.set(n,actorAppearance(n));return npcAppearances.get(n);}
 const interiorArt=createInteriorArtwork({base:new URL("../",import.meta.url),onReady:scene=>{if(state.player.map===scene.id)draw();}});
-let interiorLoading=false,lastWarmKey="",lastWarmAt=0;
+let interiorLoading=false,lastWarmKey="",lastWarmAt=0,lastDrawMap=null,interiorTransitionUntil=0,interiorTimer=0;
 const interiorTypes=new Map();for(const bundle of [cityBundle,mfsTest])if(bundle)for(const building of bundle.buildings.values())for(const id of building.floorIds)interiorTypes.set(id,building.type);
 // Only remembered passers-by enter a separate bounded campaign registry.
 const ambient=createAmbientPopulation();
@@ -153,8 +154,8 @@ function ensureValidPosition(){
 }
 let lastHudAt=-Infinity;
 function setInteriorLoading(active,entry=null){
- interiorLoading=active;const overlay=$("interiorLoading"),detail=$("interiorLoadingDetail");overlay.hidden=!active;canvas.dataset.interiorFrame=active?"waiting":entry?(entry.status==="ready"?"managed":"fallback"):"none";
- if(active){const message=entry?.total?"Wczytano "+entry.completed+" / "+entry.total+" grafik":"Przygotowywanie wnętrza…";if(detail.textContent!==message)detail.textContent=message;}
+ const transition=performance.now()<interiorTransitionUntil;interiorLoading=active||transition;const overlay=$("interiorLoading"),detail=$("interiorLoadingDetail");overlay.hidden=!interiorLoading;canvas.dataset.interiorFrame=active?"waiting":entry?(entry.status==="ready"?"managed":"fallback"):"none";
+ if(interiorLoading){$("interiorLoadingTitle").textContent=mapName(state.player.map,state.player.floor);const message=active&&entry?.total?"Wczytano "+entry.completed+" / "+entry.total+" grafik":active?"Przygotowywanie wnętrza…":"Przechodzisz do wnętrza…";if(detail.textContent!==message)detail.textContent=message;}
 }
 function warmNearbyInterior(now){
  if(interiorLoading||now-lastWarmAt<500)return;
@@ -175,6 +176,7 @@ function draw(animationOnly=false){
  const top=Math.max(0,Math.floor(cy-h/(2*size))-1),bottom=Math.min(mh-1,Math.ceil(cy+h/(2*size))+1);
  const depth=[],now=performance.now();characterVisible=false;let drawnNPCs=0;
  const mfsInterior=mfsScene(p.map),isInterior=!!mfsInterior?.floorTile;
+ if(lastDrawMap!==p.map){lastDrawMap=p.map;clearTimeout(interiorTimer);interiorTransitionUntil=0;if(isInterior||p.map.startsWith("interior-")){interiorTransitionUntil=performance.now()+300;interiorTimer=setTimeout(()=>draw(),320);}}
  if(!isInterior&&canvas.dataset.interiorArt!=="none"){interiorArt.release();canvas.dataset.interiorArt="none";for(const k of ["assetFurniture","assetDecorations","assetTiles","assetVisibleFurniture","assetVisibleDecorations"])delete canvas.dataset[k];}
  if(isInterior){const art=interiorArt.get(mfsInterior,interiorTypes.get(p.map));
   canvas.dataset.interiorArt=art.status;
@@ -804,7 +806,7 @@ function returnToMenu(pane){
  if(!saveCurrent(true)){notify("Nie otwarto menu: zapis nie powiódł się");return;}
  path=[];drag=null;keyboardDirection=null;clearInterval(keyboardTimer);controls.stop();closeNPCDialogue();$("objectPanel")?.remove();mainMenuUI.show(pane);
 }
-$("loadBtn").addEventListener("click",()=>{try{if(activeCampaignId)loadNamed(activeCampaignId);else startDev();}catch(e){notify(e.message);}});
+$("loadBtn").addEventListener("click",()=>mainMenuUI.loadSession(()=>{if(activeCampaignId)loadNamed(activeCampaignId);else startDev();}));
 $("pauseBtn").addEventListener("click",()=>{state.paused=!state.paused;draw();});
 $("newBtn").addEventListener("click",()=>returnToMenu("New"));
 $("mainMenuBtn").addEventListener("click",()=>returnToMenu());
@@ -939,9 +941,9 @@ setInterval(()=>{if(!menuActive()&&path.length&&!strategic.active()&&!interiorLo
   const dir=dx===1&&dy===0?"right":dx===-1&&dy===0?"left":dy===1&&dx===0?"down":dy===-1&&dx===0?"up":null;
   if(!dir||!move(dir,true))path=[];
  }},145);
-setInterval(()=>{if(!menuActive()&&!state.paused&&!document.hidden){updateClock(1);hud();if(!interiorLoading&&++activeSeconds>=300){if(!saveCurrent(true))activeSeconds=240;}}},1000);
+setInterval(()=>{if(!menuActive()&&!interiorLoading&&!state.paused&&!document.hidden){updateClock(1);hud();if(!interiorLoading&&++activeSeconds>=300){if(!saveCurrent(true))activeSeconds=240;}}},1000);
 setInterval(()=>{
- if(menuActive()||state.paused||strategic.active())return;
+ if(menuActive()||interiorLoading||state.paused||strategic.active())return;
  const now=performance.now();
  if(cityBundle){if(stepCityBackground(cityBundle,cityBackground,state.player,state.doors,now))draw();return;}
   const changedFixed=stepNPCs(npcs,state.player,state.clock,now,state.gateStates,ambient.actors);
@@ -956,8 +958,8 @@ setInterval(()=>{
  if(changedFixed||changedAmbient)draw();
 },220);
 new ResizeObserver(resize).observe(canvas);
-snapVisual();refreshPlotPanel();primePopulation();resize();interiorArt.prime();mainMenuUI.initialize();requestAnimationFrame(animateVisual);
-if(cityBundle){$("status").textContent="Alpha 0.3.59 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
+snapVisual();refreshPlotPanel();primePopulation();resize();interiorArt.prime();mainMenuUI.initialize();$("bootLoading").hidden=true;requestAnimationFrame(animateVisual);
+if(cityBundle){$("status").textContent="Alpha 0.3.60 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
 
 // Optional NTL graphics load after the first playable frame; legacy artwork remains available.
 if(cityBundle)prepareNature(cityBundle,{base:new URL("../",import.meta.url)}).then(art=>{natureArt=art;if(state.player.map==="city_001")draw();});

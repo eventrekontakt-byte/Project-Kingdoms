@@ -24,7 +24,7 @@ try{
  const firstRequests=requests;
  await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());
  const again=await page.evaluate(()=>{document.querySelector("#fastTravelTavern").click();return {frame:document.querySelector("#world").dataset.interiorFrame,hidden:document.querySelector("#interiorLoading").hidden};});
- assert.deepEqual(again,{frame:"managed",hidden:true});assert.equal(requests,firstRequests);
+ assert.deepEqual(again,{frame:"managed",hidden:false});await page.waitForFunction(()=>document.querySelector("#interiorLoading").hidden);assert.equal(requests,firstRequests);
  assert.deepEqual(errors,[]);console.log("Interior loading: delayed sprites, neutral canvas, blocked movement, managed reveal and immediate cached revisit verified");
  await page.close();
  // Real download failures may use fallback, but never a temporary legacy room.
