@@ -1,11 +1,11 @@
 # Aktywny backlog — CMS 1.0
-2026-12-09 | Alpha 0.3.76 | D018. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-09 | Alpha 0.3.77 | D018. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
 | QA-002 | P0 | 0.3.74 CI/Pages/Chromium offline success; potwierdzić nowe CI/Pages i fizyczny Android. |
 | DIALOGUE-001B | Fundament zakończony | CI/Pages success 0.3.75; negocjacje, M05, wiedza i decyzje przy QUEST. |
-| INVENTORY-001A/B | P0 WIP | A: katalog/stack/sloty/panel/udźwig, CI/Pages do potwierdzenia. B: fizyczne pojemniki/transfer/drop, quicksloty/zestawy/warstwy, skutki obciążenia, item Asset Manager, 001D po podstawach. |
+| INVENTORY-001A/B | P0 WIP | A: katalog/stack/sloty/udźwig, UI PoE (CTL, siatka, sloty), CI/Pages do potwierdzenia. B: fizyczne pojemniki/transfer/drop, quicksloty/zestawy/warstwy, skutki obciążenia, item Asset Manager, 001D po podstawach. |
 | INTERACTION-001 | P0 | Uniwersalne kontekstowe interakcje, łupy, skrzynie/ciała, zbieranie zasobów i używanie otoczenia; nie dublować Asset Managera. |
 | QUEST-001 / STORY | P0 po podstawach | Cele, warunki, konsekwencje i powiązania z fabułą zgodnie z D018; nie uruchamiać ich w przykładowych dialogach. |
 | GAMEPLAY-001D/E | P1 wg zależności | Majątek/warunki startowe Lifepath i pełna karta; płeć/wiek/portrety, różnice rasowe, modyfikatory GMS. |
@@ -19,4 +19,4 @@
 | ASSET-010+ | P1 wg zależności | Odbiór NTL/stylistyki, pozostałe FTL/infrastruktura, portrety, ekwipunek, mechanika zbierania. |
 | SAVE | P1 | IndexedDB, historia, Ironman, import/eksport; schema10 kompatybilny, nie nadpisywać legacy. |
 
-Aktualna partia: INVENTORY-001A. Najpierw zielone CI, potem B/interakcje.
+Aktualna partia: INVENTORY-001A-UI. Najpierw zielone CI, potem B/interakcje.

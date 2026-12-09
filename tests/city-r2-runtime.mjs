@@ -20,7 +20,7 @@ const actors=createCityBackground(city);assert.equal(actors.length,24);stepCityB
 assert.ok(actors.every(a=>!blocked(a.map,0,a.x,a.y)));
 const saved=new Map(),legacy=JSON.stringify({schema:9,state:{player:{map:"site-city1",floor:0,x:96,y:132},clock:{day:5,hour:11,minute:15},inventory:["test"],plotEdits:{"old":{status:"reserved"}}}});
 globalThis.localStorage={getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)};saved.set(SAVE_KEY,legacy);
-const migrated=loadGame();assert.equal(migrated.player.map,"city_001");assert.equal(migrated.clock.day,5);assert.deepEqual(migrated.inventory,["test"]);assert.equal(saved.get(LEGACY_BACKUP_KEY),legacy);assert.equal(saved.get(SAVE_KEY),legacy);
+const migrated=loadGame();assert.equal(migrated.player.map,"city_001");assert.equal(migrated.clock.day,5);assert.equal(migrated.inventory.length,1);assert.equal(migrated.inventory[0].legacy,"test");assert.equal(migrated.inventory[0].quantity,1);assert.deepEqual(migrated.equipment,{});assert.equal(saved.get(LEGACY_BACKUP_KEY),legacy);assert.equal(saved.get(SAVE_KEY),legacy);
 const [old]=await loadMfsWorld("maps/",await registryFetcher("maps/",false,fetcher));assert.equal(old.scenes.size,4);
 console.log("City r2 runtime: 128 scenes, 79 buildings, 96 plots, three exits, four gates, portals, background and migration verified");
 

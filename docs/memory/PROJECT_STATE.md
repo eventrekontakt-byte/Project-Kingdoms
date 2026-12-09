@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-09 | Alpha 0.3.76 | main | CMS 1.0.
+2026-12-09 | Alpha 0.3.77 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -14,6 +14,8 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 ## Aktualna partia
 0.3.74 CI/Pages success w tym offline reload, tbi.js uzupełniony.
 0.3.75 DIALOGUE-001B CI/Pages success, w tym offline.
-INVENTORY-001A | Alpha 0.3.76 WIP: 0.3.75 CI/Pages success 975671e. M07/M03 odczytane. 22 robocze definicje itemów, 16 kategorii, 12 slotów, 6 jakości, stan/rarity/właściciel/twórca/pochodzenie/legalność/wymagania, stosy tylko zgodne, unikatowe UID, dwuręczna broń blokuje obie ręce, kontrola STR/stanu, udźwig 10+3STR i progi M07 obliczane (kary ruchu/energii NIE podłączone), masa liczy wyposażenie raz. Panel modalny I/🎒, sort/filtr/szukaj, szczegóły, zakładanie/zdejmowanie, test kit tylko sandbox DEV. Ikony z OTL, bez nowych grafik, brak ikony jeśli brak właściwego assetu. Dotychczasowe łupy konwertowane z pochodzeniem; starsze stringi/nieznane obiekty zachowane, nieznana masa oznaczona. Schema10 rozszerzenie opcjonalne, bez nadawania sprzętu kampaniom, bez zmian CTL, drop/transfer/pojemniki fizyczne, quickslots, 2 zestawy, warstwy, efekty, zużycie i pełny Asset Manager itemów później. Ceny/masy robocze; legacy STR10 dla braku profilu. Node/Chromium/offline testy dodane, nowe CI/Pages pending; fizyczny Android otwarty. Dalej INVENTORY-001B/INTERACTION.
+0.3.76: 22 definicje, 16 kategorii, 12 slotów, stosy, jakość/stan/pochodzenie, udźwig (kary nieaktywne), wyposażenie, DEV kit, legacy schema10; ceny/masy robocze, 15 ikon OTL, bez startowego wyposażenia. Pages success, CI fail legacy assertion.
 ## Źródła
 [BACKLOG](BACKLOG.md), [ROADMAP](ROADMAP.md), [DECISIONS](DECISIONS.md), [DNS](../DNS-ARCHITECTURE.md). Nie powtarzać zamkniętych partii; fizyczny Android, odbiór artystyczny i final MFS otwarte.
+
+INVENTORY-001A-UI | Alpha 0.3.77 WIP: inspiracja układem Pillars of Eternity na polecenie użytkownika, własna stylistyka drewniano-metalowa CSS, panel atrybutów/udźwigu, rzeczywisty podgląd CTL z cache, 12 slotów wokół sylwetki, siatka ikon i ilości, szczegóły i filtry. Responsywny desktop/landscape/portrait, bez kopiowania grafik i bez fikcyjnej drużyny/statystyk. Brak wizualizacji założonych itemów na sprite, brak ikon 7 definicji (tekstowe skróty), quicksloty/zestawy/pojemniki później. 0.3.76 Pages success, CI fail city-r2-runtime stara asercja inventory ['test']; zastąpiona kontrolą zachowanego legacy/ilości/oryginału. Zachowano mechanikę i schema10. Nowy test CTL/12 slotów/portrait, CI/Pages pending; Android fizyczny i odbiór wizualny otwarte.

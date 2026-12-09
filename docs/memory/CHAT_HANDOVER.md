@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-09 | Alpha 0.3.76 | INVENTORY-001A WIP
+2026-12-09 | Alpha 0.3.77 | INVENTORY-001A-UI WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -12,6 +12,7 @@ R4: spawn 81,85 dla nowych kampanii przed intro; DEV/legacy bez migracji, brak w
 0.3.72: DIALOGUE-001A graf dialogów, Jason/cywile, R4 keyboard fix, CI/Pages success. D018 zmienia kolejność.
 0.3.73–74: SW bez auto-reload, CTL prewarm, dialog modalny + kamera 460 ms, precache grafu zależności; CI/Pages/offline success.
 0.3.75: M12 pamięć per kampania/aktor, warunki wyboru (historia/rasa/atrybut/reputacja), warianty powitań Jasona/cywilów; CI/Pages success. Dalsze M12 przy QUEST.
-INVENTORY-001A: 22 definicje, 16 kategorii, 12 slotów, stosy/UID, jakość/stan/rarity, pochodzenie/własność, dwuręczna broń i STR, udźwig M03/M07 (bez kar ruchu). Panel I/🎒, sort/filtr/szukaj, zakładanie/zdejmowanie, DEV kit. OTL ikony, legacy zachowane, schema10. Ceny/masy robocze, bez sprzętu startowego/CTL. CI/Pages pending. Dalej B: fizyczne pojemniki/transfer/drop, quicksloty/zestawy, kary, efekty i Asset Manager itemów.
+INVENTORY-001A: 22 definicje, 16 kategorii, 12 slotów, stosy/UID, jakość/stan/rarity, pochodzenie/własność, dwuręczna broń i STR, udźwig M03/M07 (bez kar ruchu). Panel I/🎒, sort/filtr/szukaj, zakładanie/zdejmowanie, DEV kit. OTL ikony, legacy zachowane, schema10. Ceny/masy robocze, bez sprzętu startowego/CTL. 0.3.76 Pages success, CI fail legacy assertion; poprawiona. Dalej B: fizyczne pojemniki/transfer/drop, quicksloty/zestawy, kary, efekty i Asset Manager itemów.
+0.3.77 UI: wzór CRPG PoE, CTL sylwetka, 12 slotów wokół, siatka, atrybuty/udźwig, responsive. Bez fikcyjnej drużyny/warstw sprzętu. CI/Pages pending.
 ## Otwarte
 Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D018: dialogi → ekwipunek → interakcje → quest/fabuła; potem 001D/001E, PARTY/COMBAT/TUTORIAL i PROLOGUE-002 według zależności. Nie przenosić istniejących kampanii. Sprawdź HEAD/Actions.

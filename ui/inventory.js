@@ -1,22 +1,31 @@
 import {CATEGORIES,SLOTS,QUALITY_LABELS,RARITY_LABELS,QUALITY,DEV_KIT} from "../assets/catalogs/items/item-catalog.js?v=1.0.0";
 import {definition,itemName,inventorySummary,conditionMultiplier,equipItem,unequip,addItems} from "../systems/inventory.js?v=1.0.0";
-export function setupInventory({getState,attributes,canOpen,isDev,onOpen,onClose,onChange}){
+export function setupInventory({getState,attributes,canOpen,isDev,onOpen,onClose,onChange,drawHero=async()=>false}){
  const $=id=>document.getElementById(id),panel=$("inventoryPanel"),list=$("inventoryList"),detail=$("inventoryDetail"),slots=$("inventorySlots"),filter=$("inventoryCategory"),sort=$("inventorySort"),search=$("inventorySearch");
- let selected=null;
+ let selected=null,previewRevision=0;
+ const left=["head","body","hands","legs","feet","mainHand"],right=["neck","back","belt","ring1","ring2","offHand"];
  const make=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;};
  const button=(label,fn)=>{const b=make("button",label);b.type="button";b.onclick=fn;return b;};
+ const glyphs={head:"GŁ",neck:"SZ",body:"TU",hands:"DŁ",legs:"NO",feet:"ST",back:"PL",belt:"PA",mainHand:"I",offHand:"II",ring1:"P1",ring2:"P2"};
+ function icon(row){const def=definition(row?.itemId);if(def?.sprite){const img=make("img");img.src=new URL("../"+def.sprite,import.meta.url).href;img.alt="";img.loading="lazy";return img;}return make("span",row?itemName(row).split(/\s+/).slice(0,2).map(s=>s[0]).join("").toUpperCase():"—");}
+ async function preview(){const rev=++previewRevision,c=$("inventoryHero");c.dataset.ready="false";$("inventoryHeroStatus").textContent="Podgląd postaci…";try{const ok=await drawHero(c,()=>rev===previewRevision&&panel.open);if(rev===previewRevision&&panel.open){c.dataset.ready=String(Boolean(ok));$("inventoryHeroStatus").textContent=ok?"Sylwetka CTL":"Podgląd niedostępny";}}catch{if(rev===previewRevision&&panel.open)$("inventoryHeroStatus").textContent="Podgląd niedostępny";}}
  filter.replaceChildren(new Option("Wszystkie kategorie","all"),...Object.entries(CATEGORIES).map(([id,label])=>new Option(label,id)));
  function render(){
   const s=getState(),a=attributes(),summary=inventorySummary(s.inventory,a.STR),eq=s.equipment;
+  $("inventoryHeroName").textContent=s.player.hero?.name||"Bohater";
+  $("inventoryAttributes").replaceChildren(...["STR","DEX","END","INT","WIL","CHA"].filter(k=>Number.isFinite(a[k])).map(k=>{const el=make("div");el.append(make("span",k),make("strong",String(a[k])));return el;}));
+  $("inventoryCount").textContent=s.inventory.length+" pozycji";
   $("inventoryLoad").textContent=summary.mass.toFixed(2)+" / "+summary.capacity+" kg · "+Math.round(summary.ratio*100)+"%"+(summary.unknown?" · "+summary.unknown+" bez danych masy":"");
   $("inventoryBurden").textContent=(summary.speed===0?"Przeciążenie — docelowo brak ruchu":summary.speed===1?"Brak kar obciążenia":"Próg M07: prędkość "+Math.round(summary.speed*100)+"%")+" (kary jeszcze nieaktywne)";
   $("inventoryMeter").value=Math.min(125,summary.ratio*100);$("inventoryMeter").max=125;
   $("inventoryDevKit").hidden=!isDev();$("inventoryDevKit").disabled=s.inventory.some(r=>r.origin==="dev.test-kit");
-  slots.replaceChildren(...Object.entries(SLOTS).map(([id,label])=>{const r=s.inventory.find(x=>x.uid===eq[id]),b=button(label+" · "+(r?itemName(r):"—"),()=>{if(r){selected=r.uid;render();}});b.dataset.slot=id;b.disabled=!r;return b;}));
+  const slotButton=id=>{const label=SLOTS[id],r=s.inventory.find(x=>x.uid===eq[id]),b=button("",()=>{if(r){selected=r.uid;render();return;}const choice=s.inventory.find(x=>x.uid===selected);if(choice){const result=equipItem(s.inventory,eq,choice.uid,id,a);if(result.ok){selected=result.uid;onChange();render();}else $("inventoryMessage").textContent=result.reason;}});b.dataset.slot=id;b.dataset.filled=String(Boolean(r));b.title=label+" · "+(r?itemName(r):"puste");b.setAttribute("aria-label",b.title);b.disabled=!r&&!definition(s.inventory.find(x=>x.uid===selected)?.itemId)?.slots.includes(id);const art=make("span");art.className="inventory-slot-art";art.append(r?icon(r):make("span",glyphs[id]));b.append(art,make("span",label),make("small",r?itemName(r):"—"));return b;};
+  $("inventorySlotsLeft").replaceChildren(...left.map(slotButton));$("inventorySlotsRight").replaceChildren(...right.map(slotButton));
   const term=search.value.toLocaleLowerCase("pl").trim();
   const shown=s.inventory.filter(r=>(filter.value==="all"||((definition(r.itemId)?.category||"special")===filter.value))&&(!term||itemName(r).toLocaleLowerCase("pl").includes(term))).sort((a,b)=>sort.value==="mass"?((definition(b.itemId)?.weightKg||0)*b.quantity-(definition(a.itemId)?.weightKg||0)*a.quantity):sort.value==="quantity"?b.quantity-a.quantity:itemName(a).localeCompare(itemName(b),"pl"));
-  list.replaceChildren(...shown.map(row=>{const def=definition(row.itemId),b=button("",()=>{selected=row.uid;render();});b.className="inventory-item";b.dataset.uid=row.uid;b.setAttribute("aria-pressed",String(selected===row.uid));if(def?.sprite){const img=make("img");img.src=new URL("../"+def.sprite,import.meta.url).href;img.alt="";img.loading="lazy";b.append(img);}const text=make("span",itemName(row)+" ×"+row.quantity+(Object.values(eq).includes(row.uid)?" · założony":""));b.append(text);return b;}));
-  if(!shown.length)list.append(make("p",s.inventory.length?"Brak wyników.":"Ekwipunek jest pusty."));
+  list.replaceChildren(...shown.map(row=>{const b=button("",()=>{selected=row.uid;render();});b.className="inventory-item";b.dataset.uid=row.uid;b.setAttribute("aria-pressed",String(selected===row.uid));b.dataset.equipped=String(Object.values(eq).includes(row.uid));b.title=itemName(row)+" ×"+row.quantity;b.setAttribute("aria-label",b.title);const art=make("span");art.className="inventory-item-art";art.append(icon(row));const name=make("span",itemName(row)+" ×"+row.quantity);name.className="inventory-item-name";const qty=make("span",String(row.quantity));qty.className="inventory-item-qty";qty.setAttribute("aria-hidden","true");b.append(art,name,qty);return b;}));
+  const blanks=Math.max(0,Math.max(18,Math.ceil(shown.length/6)*6)-shown.length);for(let n=0;n<blanks;n++){const cell=make("span");cell.className="inventory-empty-cell";cell.setAttribute("aria-hidden","true");list.append(cell);}
+  $("inventoryEmpty").textContent=shown.length?"":s.inventory.length?"Brak wyników.":"Ekwipunek jest pusty."
   detail.replaceChildren();const row=s.inventory.find(r=>r.uid===selected);
   if(!row){detail.append(make("p","Wybierz przedmiot, aby zobaczyć szczegóły."));return;}
   const def=definition(row.itemId);detail.append(make("h3",itemName(row)));
@@ -29,10 +38,10 @@ export function setupInventory({getState,attributes,canOpen,isDev,onOpen,onClose
   detail.append(actions);
  }
  function close(){if(panel.open)panel.close();}
- function open(){if(panel.open||!canOpen())return;selected=null;$("inventoryMessage").textContent="";onOpen();render();panel.showModal();}
+ function open(){if(panel.open||!canOpen())return;selected=null;$("inventoryMessage").textContent="";onOpen();render();panel.showModal();preview();}
  $("openInventory").onclick=open;$("inventoryClose").onclick=close;
  for(const input of [filter,sort,search])input.addEventListener(input===search?"input":"change",render);
- panel.addEventListener("close",onClose);
+ panel.addEventListener("close",()=>{previewRevision++;onClose();});
  $("inventoryDevKit").onclick=()=>{const s=getState();if(!isDev()||s.inventory.some(r=>r.origin==="dev.test-kit"))return;addItems(s.inventory,DEV_KIT,{owner:"gracz",origin:"dev.test-kit"});onChange();render();};
  return {open,close,active:()=>panel.open,render};
 }
