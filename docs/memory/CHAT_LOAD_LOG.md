@@ -147,3 +147,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-09 | MAP-START-001 R2 | MDS/MFS, R1, kod MFS, renderer, SW, testy; walidacja V8; wysoki kontekst, checkpoint DEV.
 
 2026-12-09 | MAP-START-001 R3A | HEAD/CI, katalogi, overrides, renderer, SW, testy; kontekst wysoki; checkpoint kodu.
+
+2026-12-09 | R3A-FIX3 | HEAD/CI, launcher, runtime, DEV, SW, testy; kontekst wysoki; checkpoint poprawki.
