@@ -1,5 +1,5 @@
 # Aktywny backlog — CMS 1.0
-2026-12-09. Alpha 0.3.71 / MTL r15 review. Historia zamkniętych prac w DEVELOPMENT_LOG, raportach i Git (d20880ca620a092901f985d411e06597dda3c486).
+2026-12-09. Alpha 0.3.72 / MTL r15 review. Historia zamkniętych prac w DEVELOPMENT_LOG, raportach i Git (d20880ca620a092901f985d411e06597dda3c486).
 | ID | Priorytet | Otwarte zadanie / kryterium odbioru |
 |---|---|---|
 | MTL-001/002 | P0 | Lista 33 zamknięta technicznie (19 korekt, 14 wyjątków); E01–E14 zatwierdzone indywidualnie z warunkami odbioru; E04 powierzchnia wyjaśniona statycznie, sprawdzić IDS_PROGRAM/MDS_MANUAL w zakresie rzeczywistych wymagań; nie rozpoczynać ponownego masowego audytu. |
@@ -79,3 +79,6 @@ R3E-PERF2 | Alpha 0.3.70 (WIP): R3E df92f21 i afdc18e CI/Pages success. V8 na rz
 
 
 MAP-START-001 R4 | Alpha 0.3.71: 0.3.70 CI/Pages success 1f23667; obejrzano 8 realnych zrzutów Chromium (artefakt 16301928876). Odbiór roboczy Alpha: czytelne 7 POI, schodkowe drogi/powtarzalność skał jako dług wizualny; CPU 6 prób 1,4–2,1 ms, zimny sektor wyjścia 43,6 ms; nie FPS, Android otwarty. R4: nowe kampanie spawn manifestu 81,85 przed intro, save pending/complete bez migracji wcześniejszych, DEV osobno, kind story/previewOnly false, brak wyjść i blokada podróży światowej/testowych teleportów nazwanej kampanii. Geometria r2 bez zmian, final MFS nadal nieodebrany (RDS/PROGRAM_TARGET). Nowe CI/Pages do potwierdzenia. Następne 001D. Lore Bible pełne niedostępne, użyto zatwierdzonego PROLOGUE_001.md.
+
+
+DIALOGUE-001A / R4-FIX | Alpha 0.3.72: R4 Pages success, CI fail (ArrowRight after Prev disabled; probable lost focus). Narrative listener document capture only while active, Tab trap; existing assertion preserved. M12 reusable authored graphs, proximity to MFS actors, existing NPC topics unchanged, Jason + civilian examples, no quests/rewards/AI/recruitment or save changes; offline precache and Node/Chromium regression added. New CI/Pages pending. D018: DIALOGUE → INVENTORY → INTERACTION → QUEST/story; 001D after M07 foundations, PARTY/COMBAT/TUTORIAL later. GMS M07/M12/M29 read. Android open.

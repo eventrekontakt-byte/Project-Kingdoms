@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {validateDialogue,dialogueNode,selectDialogueChoice,nearbyDialogueActor} from "../systems/dialogue.js";
+import {authoredDialogues,graphForActor} from "../story/dialogue-catalog.js";
+for(const g of authoredDialogues)assert.ok(validateDialogue(g));
+const [jason]=authoredDialogues;
+assert.equal(selectDialogueChoice(jason,"hello","name").next,"name");
+assert.equal(selectDialogueChoice(jason,"name","back").next,"hello");
+assert.deepEqual(selectDialogueChoice(jason,"hello","leave"),{ok:true,next:null});
+assert.deepEqual(selectDialogueChoice(jason,"hello","bogus"),{ok:false,next:"hello"});
+assert.equal(dialogueNode(jason,"missing"),null);
+assert.equal(validateDialogue({start:"a",nodes:{a:{text:"x",choices:[{id:"x",label:"x",next:"missing"}]}}}),false);
+const actor={id:"prologue_001.obj.jason",type:"actor_marker",name:"Jason Woolf",storyRole:"ally",geometry:{x:81,y:81}};
+const hostile={...actor,id:"hostile",storyRole:"hostile",geometry:{x:81,y:83}};
+const scene={id:"prologue_001",objects:new Map([[0,actor],[1,actor],[2,hostile]])};
+assert.equal(nearbyDialogueActor(scene,{map:scene.id,x:81,y:85},graphForActor),null);
+assert.equal(nearbyDialogueActor(scene,{map:scene.id,x:81,y:83},graphForActor).id,actor.id);
+assert.equal(nearbyDialogueActor(scene,{map:"other",x:81,y:83},graphForActor),null);
+console.log("M12 authored graphs, choices, proximity and hostile exclusion verified");

@@ -21,3 +21,6 @@ Alpha 0.3.61: narracja po kreatorze, stan pending/complete osobno w kampanii. Wz
 
 ## R4 — Alpha 0.3.71
 Nowa kampania zapisuje pozycję z manifestu prologue_001 (81,85) już przed narracją; pełne intro lub pominięcie prowadzi do tej samej sceny, ponowienie przerwanego intro nie zmienia pozycji. Kampanie utworzone przed R4 i DEV nie są migrowane. Mapa świata i testowe teleporty z nazwanej kampanii w przesmyku zablokowane do wdrożenia połączeń; Jason nadal statyczny CTL, dialog/leczenie/ekwipunek/drużyna następne etapy. Odbiór Alpha, nie finalna publikacja MFS.
+
+## Zmiana kolejności D018
+Najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i powiązanie z fabułą; 001D/001E i drużyna według zależności. DIALOGUE-001A wyłącznie przykładowe rozmowy, bez uruchamiania fabuły, zadań i rekrutacji.

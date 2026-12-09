@@ -46,3 +46,6 @@ Data 2026-11-25; użytkownik zaakceptował skorygowane podejście po wskazaniu p
 
 ## D017 — organiczne miasta
 2026-11-25; użytkownik wskazał potrzebę organicznej urbanistyki, przecinających się ulic i wejść w różnych kierunkach, potwierdził realizację r2. Przyjęto zasadę różnorodnych kwartałów i frontów w czterech orientacjach, w granicach MFS/BDS; r1 zachowana. Szczegółowe wybory realizacyjne i otwarte testy w [raporcie r2](../CITY_001_R2_BUILD_REPORT.md). Nie jest to końcowy odbiór r2.
+
+## D018 — kolejność mechanik przed integracją fabuły
+2026-12-09; użytkownik polecił najpierw wdrożyć rozmowy NPC, ekwipunek i interakcje z otoczeniem, następnie połączyć z zadaniami i fabułą. M12/M07 bez zmian. Najpierw usunąć regresje R4. D018 zastępuje kolejność operacyjną PROLOGUE-001, nie zmienia kanonu.

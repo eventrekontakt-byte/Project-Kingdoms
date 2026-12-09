@@ -13,3 +13,9 @@
 - [ ] Integracja i stabilizacja mapy referencyjnej.
 - [ ] Wznowienie DNS.
 Ogólny plan z README: 0.1 fundamenty → 0.2 świat i eksploracja → 0.3 postać i walka → 0.4 gospodarka → 0.5 budownictwo → 0.6 żyjący świat → 0.7 wojsko i polityka → 0.8 magia i religia → 0.9 integracja → 1.0 wydanie. Numeracja 0.3.x odbiega od planu przez rozbudowę MFS/MTL; nie dowodzi ukończenia funkcji.
+
+## Priorytet D018 (2026-12-09)
+- [ ] DIALOGUE-001 — grafy autorskie i modułowe rozmowy NPC (M12).
+- [ ] INVENTORY-001 — przedmioty, ekwipunek i wyposażenie (M07); potem warunki startowe 001D.
+- [ ] INTERACTION-001 — kontekstowa obsługa świata, obiektów i pojemników.
+- [ ] QUEST-001 i integracja fabuły po podstawach powyżej; PARTY/COMBAT/TUTORIAL według zależności.
