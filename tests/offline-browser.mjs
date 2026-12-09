@@ -23,6 +23,7 @@ try{
  await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("Karczma")&&document.querySelector("#world").dataset.interiorArt==="ready"&&Number(document.querySelector("#world").dataset.assetFurniture)>=10&&Number(document.querySelector("#world").dataset.assetDecorations)>=10,{},{timeout:60000});
  await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());
  await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));
+ await page.evaluate(()=>document.querySelector("#prologuePreviewBtn").click());await page.waitForFunction(()=>document.querySelector("#world").dataset.prologueArt==="ready"&&document.querySelector("#location").textContent.includes("Skalisty Przesmyk"),{},{timeout:60000});assert.equal(await page.locator("#world").getAttribute("data-nature-existing"),"123");await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));
  await page.evaluate(()=>document.querySelector("#saveBtn").click());const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")));assert.equal(saved.schema,10);assert.equal(saved.state.player.map,"city_001");
  assert.deepEqual(errors,[]);console.log("Offline Chromium: "+result+"; reload, movement, unvisited tavern with assets, return and local save verified");
 }finally{await browser.close();}

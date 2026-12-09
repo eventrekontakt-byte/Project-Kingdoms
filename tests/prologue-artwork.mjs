@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {validateWorld} from "../engine/mfs/validator.js";
+import {planNature} from "../engine/nature-artwork.js";
+import {preparePrologueArtwork,planPrologueProps,drawPrologue} from "../engine/prologue-artwork.js";
+import {mergeCatalog} from "../engine/asset-overrides.js";
+const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
+const get=async p=>{try{return {ok:true,json:async()=>await read(p)};}catch{return {ok:false};}};
+const results=await validateWorld("maps/",get),b=results.find(v=>v.report.mapId==="prologue_001").bundle,s=b.scenes.get("prologue_001");
+const tiles=[...s.tiles],objects=[...s.objects],ntl=await read("assets/catalogs/nature/NTL_1.0.json");
+const plan=planNature(b,ntl);assert.deepEqual(plan.instances,planNature(b,ntl).instances);
+assert.equal(plan.replacements.size,123);assert.equal(plan.instances.filter(e=>e.kind==="existing"&&e.assetId.startsWith("tree_")).length,123);
+assert.ok(plan.instances.some(e=>e.kind==="detail"&&e.assetId.startsWith("shrub_")));assert.ok(plan.instances.some(e=>e.kind==="detail"&&e.assetId.startsWith("grass_")));assert.ok(plan.instances.some(e=>e.kind==="cliff"));
+for(const e of plan.instances.filter(e=>e.kind==="detail")){assert.ok(!s.blocked(e.x,e.y));assert.ok(!s.objects.has(e.y*s.width+e.x));assert.ok(!["road","wood","water","wall"].includes(s.tile(e.x,e.y)));}
+const first=plan.instances.find(e=>e.kind==="existing"&&e.assetId!=="tree_log_fallen");const key="NTL:"+first.assetId;const custom="assets/sprites/custom/NTL/"+first.assetId+"/custom.png";const overrides={schemaVersion:1,assets:{[key]:{variants:[{id:"custom",state:first.state,sprite:custom}],defaults:{[first.state]:"custom"},layout:{scale:1.5,anchorX:.4,anchorY:.8}}}};
+const edited=planNature(b,mergeCatalog("NTL",ntl,overrides)).replacements.get(first.id);assert.equal(edited.path,custom);assert.equal(edited.anchorX,.4);assert.equal(edited.drawTilesH,first.drawTilesH*1.5);
+const base=new URL("../",import.meta.url),fetcher=async url=>({ok:true,json:async()=>JSON.parse(await readFile(url,"utf8"))});
+const art=await preparePrologueArtwork(b,{base,fetcher,loadImage:async url=>{assert.ok((await readFile(new URL(url),"utf8")).startsWith("<svg"),url);return {url};}});
+assert.equal(art.status,"ready");assert.equal(art.nature.existing,123);assert.equal(art.loadedProps,8);assert.ok(art.bridgeReady);
+const draws=[],ctx=new Proxy({drawImage:(...args)=>draws.push(args)},{get:(o,k)=>k in o?o[k]:()=>{},set:(o,k,v)=>(o[k]=v,true)}),depth=[];
+drawPrologue(ctx,s,81,83,640,480,32,70,92,75,92,depth,art);for(const d of depth)d.draw();assert.ok(draws.length>0);assert.ok(draws.some(a=>a[0].url.includes("/nature/")));assert.ok(draws.some(a=>a[0].url.includes("/furniture/")));
+assert.deepEqual(s.tiles,tiles);assert.deepEqual([...s.objects],objects);
+console.log("Prologue managed art: "+art.nature.existing+" replacements, "+art.nature.details+" details, "+art.nature.cliffs+" cliff sprites, "+art.loadedProps+" FTL props, ATL bridge; immutable geometry, custom variant/scale/anchors");

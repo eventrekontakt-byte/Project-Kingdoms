@@ -10,7 +10,7 @@ const palettes={
  bank:["reed_clump","gather_reed","herb_mint","herb_horsetail","herb_comfrey","herb_valerian","grass_tuft_large","moss_patch","rock_small"]
 };
 export function planNature(bundle,lib){
- const s=bundle.scenes.get("city_001"),byId=new Map((lib?.entries||[]).map(e=>[e.id,e])),instances=[],needed=new Set(),replacements=new Map(),reserved=new Set();
+ const s=bundle.scenes.get(bundle.manifest.mapId),prologue=s.id==="prologue_001",byId=new Map((lib?.entries||[]).map(e=>[e.id,e])),instances=[],needed=new Set(),replacements=new Map(),reserved=new Set();
  const at=(x,y)=>y*s.width+x;
  const inside=(x,y)=>x>=0&&y>=0&&x<s.width&&y<s.height;
  const reserve=(x,y)=>{if(inside(x,y))reserved.add(at(x,y));};
@@ -21,26 +21,46 @@ export function planNature(bundle,lib){
  for(const k of s.doors.keys())reserved.add(k);
  for(const p of s.worldExits||[])reserve(p.x,p.y);
  if(bundle.spawn)for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)reserve(bundle.spawn.x+dx,bundle.spawn.y+dy);
- function make(id,x,y,kind,sourceId=null){
+ function make(id,x,y,kind,sourceId=null,footprint=null){
   const e=byId.get(id);if(!e)return null;
   const state=e.states.includes("ready")?"ready":"default",variants=e.variants.filter(v=>v.state===state&&validSprite(v.sprite));
   if(!variants.length)return null;
   const v=variants.find(v=>v.id===e.visualDefaults?.[state])||select(variants,x,y,9);
   // Visual scale is independent of the authoritative 1x1 collision cell.
   // Trees use the original SVG proportions, enlarged to a three-tile height.
-  const tree=kind==="existing"&&e.category==="trees";
+  const tree=kind==="existing"&&e.category==="trees"&&id!=="tree_log_fallen";
   const canvasW=v.canvas?.w||e.footprint?.w*32||32,canvasH=v.canvas?.h||e.footprint?.h*32||32;
-  const scale=e.visualLayout?.scale??1,drawTilesH=(tree?3:1)*scale,drawTilesW=tree?drawTilesH*canvasW/canvasH:scale;
-  const entry={id:sourceId||"visual-nature:"+x+":"+y,assetId:id,path:v.sprite,state,kind,x,y,w:1,h:1,drawTilesW,drawTilesH,anchorX:e.visualLayout?.anchorX??.5,anchorY:e.visualLayout?.anchorY??1};
+  const scale=e.visualLayout?.scale??1,drawTilesH=(tree?(prologue?3.5:3):(footprint?.h||1))*scale,drawTilesW=tree?drawTilesH*canvasW/canvasH:(footprint?.w||1)*scale;
+  const entry={id:sourceId||"visual-nature:"+x+":"+y,assetId:id,path:v.sprite,state,kind,x,y,w:footprint?.w||1,h:footprint?.h||1,drawTilesW,drawTilesH,anchorX:e.visualLayout?.anchorX??.5,anchorY:e.visualLayout?.anchorY??1};
   instances.push(entry);needed.add(entry.path);return entry;
  }
  function nearWater(x,y){for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(Math.abs(dx)+Math.abs(dy)<=2&&s.tile(x+dx,y+dy)==="water")return true;return false;}
  // Existing 1x1 vegetation retains its collision footprint; tree canopies extend outside it.
  const seen=new Set();
  for(const [k,o] of s.objects){
-  if(seen.has(o.id)||!["tree","bush"].includes(o.type)||o.geometry?.type!=="rect"||o.geometry.w!==1||o.geometry.h!==1)continue;seen.add(o.id);
-  const x=k%s.width,y=Math.floor(k/s.width),pool=o.type==="tree"?(nearWater(x,y)?["tree_willow","tree_poplar","tree_birch"]:["tree_oak","tree_birch","tree_maple","tree_pine","tree_spruce"]):["shrub_generic","shrub_dense","bush_hazel","fern_common"];
-  const entry=make(select(pool,x,y,1),x,y,"existing",o.id);if(entry)replacements.set(o.id,entry);
+  if(seen.has(o.id))continue;const g=o.geometry;if(!g||!(g.type==="rect"||prologue&&g.type==="point"))continue;
+  if(!["tree","bush",...(prologue?["log"]:[])].includes(o.type)||(!prologue&&(g.w!==1||g.h!==1)))continue;seen.add(o.id);
+  const x=k%s.width,y=Math.floor(k/s.width),pool=o.type==="log"?["tree_log_fallen"]:o.type==="tree"?(nearWater(x,y)?["tree_willow","tree_poplar","tree_birch"]:prologue?["tree_pine","tree_spruce","tree_fir","tree_birch","tree_oak","tree_maple"]:["tree_oak","tree_birch","tree_maple","tree_pine","tree_spruce"]):["shrub_generic","shrub_dense","bush_hazel","fern_common"];
+  const entry=make(select(pool,x,y,1),x,y,"existing",o.id,prologue?{w:g.w||1,h:g.h||1}:null);if(entry)replacements.set(o.id,entry);
+ }
+ // Story wilderness has its own denser, deterministic visual-only composition.
+ if(prologue){
+  const forestPool=["fern_common","shrub_generic","shrub_dense","bush_hazel","undergrowth_low","undergrowth_dense","moss_patch","fallen_leaves","roots_exposed","twigs_scattered","gather_mushrooms","grass_tuft_small","grass_tuft_large"];
+  const meadowPool=["grass_tuft_small","grass_tuft_small","grass_tuft_large","grass_tuft_large","wildflowers_white","wildflowers_yellow","weed_patch","rock_small","herb_yarrow","fern_common"];
+  const bankPool=["reed_clump","reed_clump","grass_tuft_large","moss_patch","rock_mossy","herb_mint","gather_reed"];
+  for(let gy=0;gy<s.height;gy+=2)for(let gx=0;gx<s.width;gx+=2){
+   for(let i=0;i<4;i++){const h=hash(gx,gy,53+i),x=gx+h%2,y=gy+(h>>>8)%2;if(!inside(x,y)||reserved.has(at(x,y))||s.blocked(x,y))continue;
+    const tile=s.tile(x,y),bank=nearWater(x,y),forest=tile==="forest-floor";if(!forest&&!naturalTiles.has(tile))continue;
+    if(hash(gx,gy,77)%100>=(forest?86:bank?90:64))break;
+    const pool=bank?bankPool:forest?forestPool:meadowPool;if(make(select(pool,x,y,61),x,y,"detail")){reserve(x,y);break;}
+   }
+  }
+  // Rock sprites are terrain decoration only, on already-blocked cliff cells.
+  for(let y=1;y<s.height-1;y+=2)for(let x=1;x<s.width-1;x+=2){if(s.tile(x,y)!=="wall"||reserved.has(at(x,y))||hash(x,y,91)%100>=68)continue;
+   if(s.tile(x+1,y)!=="wall"||s.tile(x,y+1)!=="wall"||s.tile(x+1,y+1)!=="wall")continue;
+   make(select(["boulder_round","boulder_cracked","rock_outcrop"],x,y,93),x,y,"cliff",null,{w:2,h:2});
+  }
+  return {instances,needed,replacements};
  }
  // At most one visual detail per 4x4 cell group; no parcel, road, portal, object or work station.
  for(let gy=0;gy<s.height;gy+=4)for(let gx=0;gx<s.width;gx+=4){
@@ -63,7 +83,7 @@ export async function prepareNature(bundle,{base,fetcher=fetch,loadImage=loadBro
   const plan=planNature(bundle,mergeCatalog("NTL",lib,await readOverrides(base,fetcher))),images=new Map(),paths=[...plan.needed];
   for(let i=0;i<paths.length;i+=8)await Promise.all(paths.slice(i,i+8).map(async p=>{try{const image=await loadImage(new URL(p,base).href);if(image)images.set(p,image);}catch{}}));
   const existing=plan.instances.filter(e=>e.kind==="existing"&&images.has(e.path)).length,details=plan.instances.filter(e=>e.kind==="detail"&&images.has(e.path)).length;
-  return {plan,images,status:images.size?"ready":"fallback",existing,details};
+  return {plan,images,status:images.size?"ready":"fallback",existing,details,missing:paths.length-images.size,cliffs:plan.instances.filter(e=>e.kind==="cliff"&&images.has(e.path)).length};
  }catch{return {plan:null,images:new Map(),status:"fallback",existing:0,details:0};}
 }
 export function paintNatureDetails(c,art,pixels){
@@ -73,5 +93,5 @@ export function paintNatureReplacement(c,art,o,x,y,pixels){
  const e=art?.plan?.replacements.get(o.id),im=e&&art.images.get(e.path);if(!im)return false;
  const w=(e.drawTilesW||1)*pixels,h=(e.drawTilesH||1)*pixels;
  // Bottom-center anchor keeps the trunk on the original cell at every zoom.
- c.drawImage(im,x+pixels*.5-w*(e.anchorX??.5),y+pixels-h*(e.anchorY??1),w,h);return true;
+ c.drawImage(im,x+(e.w||1)*pixels*.5-w*(e.anchorX??.5),y+(e.h||1)*pixels-h*(e.anchorY??1),w,h);return true;
 }
