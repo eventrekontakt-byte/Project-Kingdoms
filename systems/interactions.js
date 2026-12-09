@@ -1,3 +1,4 @@
+import {addItems,itemName,normalizeInventory} from "./inventory.js?v=1.0.0";
 import {OBJECTS,objectAt,doorAt} from "../engine/world.js?v=0.3.29";
 export function defaultObjects(){return Object.fromEntries(Object.values(OBJECTS).map(o=>[o.id,{opened:false,inspected:false}]));}
 export function interactionNear(player){
@@ -46,10 +47,10 @@ export function useObject(state,object,action){
   if(!rec.opened)return "Najpierw otwórz pojemnik.";
   const loot=rec.loot||object.loot||[];
   if(!loot.length)return "Pojemnik jest pusty.";
-  state.inventory=state.inventory||[];state.inventory.push(...loot);
+  state.inventory=normalizeInventory(state.inventory);addItems(state.inventory,loot,{owner:owned?object.owner:"gracz",origin:object.id,legal:owned?"stolen":"legal"});
   rec.loot=[];rec.taken=true;
   if(owned){state.crimes=(state.crimes||0)+1;state.reputation=(state.reputation||0)-2;}
-  return "Zabrano: "+loot.join(", ")+(owned?". Kradzież! Reputacja -2.":"");
+  return "Zabrano: "+loot.map(r=>typeof r==="string"?r:itemName(r)).join(", ")+(owned?". Kradzież! Reputacja -2.":"");
  }
  if(action==="rest"){state.clock.hour=(state.clock.hour+8)%24;if(state.clock.hour<8)state.clock.day++;return "Odpoczęto 8 godzin.";}
  if(action==="sit")return "Siadasz na chwilę.";

@@ -19,6 +19,7 @@ jobs:
       - run: node tests/hero-profile.mjs
       - run: node tests/prologue.mjs
       - run: node tests/dialogue.mjs
+      - run: node tests/inventory.mjs
       - run: node tests/offline-shell.mjs
       - run: node tests/prologue-map.mjs
       - run: node tests/prologue-artwork.mjs

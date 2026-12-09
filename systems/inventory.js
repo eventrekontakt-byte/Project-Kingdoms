@@ -1,0 +1,80 @@
+import {ITEMS,SLOTS,QUALITY,RARITY_LABELS,legacyItemId} from "../assets/catalogs/items/item-catalog.js?v=1.0.0";
+export const definition=id=>typeof id==="string"&&Object.hasOwn(ITEMS,id)?ITEMS[id]:null;
+const validUid=v=>typeof v==="string"&&/^item\.[1-9][0-9]*$/.test(v);
+const qty=v=>Number.isSafeInteger(v)&&v>0?v:1;
+const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+const ownerText=v=>typeof v==="string"?v:null;
+export function conditionMultiplier(value){const n=clamp(Number.isFinite(value)?value:100,0,100);return n===0?0:n>=90?1:n>=70?.95:n>=40?.85:n>=10?.65:.4;}
+export function carryCapacity(str){return 10+3*clamp(Number.isFinite(str)?str:10,1,30);}
+export function burdenFor(mass,capacity){
+ const ratio=capacity>0?mass/capacity:Infinity;
+ return {ratio,speed:ratio<=.5?1:ratio<=.75?.95:ratio<=1?.85:ratio<=1.25?.5:0,energy:ratio>.75&&ratio<=1?1.2:1,sprint:ratio<=1,movable:ratio<=1.25};
+}
+function nextUid(used){let n=1;while(used.has("item."+n))n++;const id="item."+n;used.add(id);return id;}
+function canonical(raw,uid,meta={}){
+ const obj=raw&&typeof raw==="object"&&!Array.isArray(raw)?raw:{};
+ const id=typeof raw==="string"?legacyItemId(raw):obj.itemId;
+ const def=definition(id);
+ if(!def){
+  const legacy=Object.hasOwn(obj,"legacy")?obj.legacy:structuredClone(raw);
+  return {...obj,uid,itemId:typeof id==="string"?id:"legacy",quantity:qty(obj.quantity),legacy,name:typeof raw==="string"?raw:typeof obj.name==="string"?obj.name:typeof id==="string"?id:"Nieznany przedmiot",owner:ownerText(obj.owner??meta.owner),origin:ownerText(obj.origin??meta.origin),legal:typeof obj.legal==="string"?obj.legal:meta.legal??"unknown"};
+ }
+ const out={...obj,uid,itemId:id,quantity:qty(obj.quantity),quality:Object.hasOwn(QUALITY,obj.quality)?obj.quality:"normal",condition:clamp(Number.isFinite(obj.condition)?obj.condition:100,0,100),rarity:Object.hasOwn(RARITY_LABELS,obj.rarity)?obj.rarity:def.rarity,owner:ownerText(obj.owner??meta.owner),origin:ownerText(obj.origin??meta.origin),creator:ownerText(obj.creator),legal:typeof obj.legal==="string"?obj.legal:meta.legal??def.legality};
+ delete out.name;return out;
+}
+function stable(value){if(Array.isArray(value))return "["+value.map(stable).join(",")+"]";if(value&&typeof value==="object")return "{"+Object.keys(value).sort().map(k=>JSON.stringify(k)+":"+stable(value[k])).join(",")+"}";return JSON.stringify(value);}
+function signature(row){const {uid,quantity,...rest}=row;return stable(rest);}
+export function normalizeInventory(raw){
+ if(!Array.isArray(raw))return [];
+ const used=new Set(),reserved=new Set(raw.filter(v=>v&&validUid(v.uid)).map(v=>v.uid)),out=[];
+ for(const input of raw){
+  let uid;if(input&&validUid(input.uid)&&!used.has(input.uid)){uid=input.uid;used.add(uid);}else{uid=nextUid(reserved);used.add(uid);}
+  const row=canonical(input,uid),def=definition(row.itemId);
+  const stack=typeof input==="string"&&def?.stackable?out.find(r=>r.itemId===row.itemId&&signature(r)===signature(row)&&Number.isSafeInteger(r.quantity+row.quantity)):null;
+  if(stack)stack.quantity+=row.quantity;else out.push(row);
+ }
+ return out;
+}
+export function addItems(inventory,items,meta={}){
+ if(!Array.isArray(inventory)||!Array.isArray(items))return [];
+ const used=new Set(inventory.map(r=>r.uid)),added=[];
+ for(const raw of items){
+  const row=canonical(raw,nextUid(used),meta),def=definition(row.itemId);
+  const stack=def?.stackable?inventory.find(r=>r.itemId===row.itemId&&signature(r)===signature(row)&&Number.isSafeInteger(r.quantity+row.quantity)):null;
+  if(stack){stack.quantity+=row.quantity;added.push(stack.uid);}else{inventory.push(row);added.push(row.uid);}
+ }
+ return added;
+}
+export function itemName(row){return row?.customName||definition(row?.itemId)?.name||row?.name||"Nieznany przedmiot";}
+export function inventorySummary(inventory,str){
+ let mass=0,unknown=0,quantity=0;
+ for(const row of inventory||[]){const def=definition(row.itemId);quantity+=row.quantity;if(def)mass+=def.weightKg*row.quantity;else unknown+=row.quantity;}
+ const capacity=carryCapacity(str);return {mass,capacity,unknown,quantity,...burdenFor(mass,capacity)};
+}
+export function normalizeEquipment(raw,inventory){
+ const out={};if(!raw||typeof raw!=="object")return out;
+ for(const slot of Object.keys(SLOTS)){
+  const uid=raw[slot],row=inventory.find(r=>r.uid===uid),def=definition(row?.itemId);
+  if(!def||row.quantity!==1||def.stackable)continue;
+  if(def.twoHanded){if(slot==="mainHand"&&raw.offHand===uid){out.mainHand=uid;out.offHand=uid;}continue;}
+  if(def.slots.includes(slot)&&!Object.values(out).includes(uid)&&!out[slot])out[slot]=uid;
+ }
+ return out;
+}
+export function unequip(equipment,slot){
+ if(!Object.hasOwn(SLOTS,slot)||!Object.hasOwn(equipment,slot))return false;
+ const uid=equipment[slot];for(const k of Object.keys(equipment))if(equipment[k]===uid)delete equipment[k];return true;
+}
+export function equipItem(inventory,equipment,uid,slot,attributes={}){
+ const row=inventory.find(r=>r.uid===uid),def=definition(row?.itemId);
+ if(!def||!def.slots.includes(slot)||def.stackable)return {ok:false,reason:"Przedmiot nie pasuje do tego miejsca."};
+ if(row.condition<=0)return {ok:false,reason:"Przedmiot jest zniszczony."};
+ if(Object.entries(def.requirements).some(([k,v])=>!Number.isFinite(attributes[k])||attributes[k]<v))return {ok:false,reason:"Nie spełniasz wymagań wyposażenia."};
+ let selected=row;
+ if(row.quantity>1){row.quantity--;selected={...row,uid:nextUid(new Set(inventory.map(r=>r.uid))),quantity:1};inventory.push(selected);}
+ for(const key of Object.keys(equipment))if(equipment[key]===selected.uid)unequip(equipment,key);
+ unequip(equipment,slot);
+ if(def.twoHanded){unequip(equipment,"offHand");equipment.mainHand=selected.uid;equipment.offHand=selected.uid;}
+ else equipment[slot]=selected.uid;
+ return {ok:true,uid:selected.uid};
+}

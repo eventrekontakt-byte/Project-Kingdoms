@@ -19,7 +19,7 @@ try{
  assert.equal(navigations,2,"offline reload must be the only second navigation");await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);
  await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny")&&document.querySelector("#world").dataset.natureArt==="ready"&&document.querySelector("#world").dataset.playerSprite==="ctl",{},{timeout:120000});
  await page.waitForFunction(()=>document.querySelector("#offlineStatus").dataset.ready==="true");
- await page.keyboard.press("ArrowRight");await page.waitForFunction(()=>document.querySelector("#coordinates").textContent.includes("7, 75"));
+ await page.click("#openInventory");await page.locator("#inventoryPanel").waitFor({state:"visible"});await page.click("#inventoryDevKit");assert.match(await page.locator("#inventoryList").textContent(),/Chleb ×3/);await page.click("#inventoryClose");await page.keyboard.press("ArrowRight");await page.waitForFunction(()=>document.querySelector("#coordinates").textContent.includes("7, 75"));
  await page.evaluate(()=>document.querySelector("#fastTravelTavern").click());
  await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("Karczma")&&document.querySelector("#world").dataset.interiorArt==="ready"&&Number(document.querySelector("#world").dataset.assetFurniture)>=10&&Number(document.querySelector("#world").dataset.assetDecorations)>=10,{},{timeout:60000});
  await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());
