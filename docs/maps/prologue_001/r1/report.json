@@ -1,0 +1,65 @@
+{
+  "stage": "topography-and-program",
+  "method": "Rasteryzacja środka kafla, BFS 4-kierunkowy, uproszczony obrót wozu 5×5; kontrola projektowa, nie oficjalny Map Validator",
+  "rockRoadCollisions": [],
+  "unbridgedWaterRoadCollisions": [],
+  "poiChecks": [
+    {
+      "id": "fire",
+      "one": true,
+      "two": true
+    },
+    {
+      "id": "wreck",
+      "one": true,
+      "two": true
+    },
+    {
+      "id": "survivor",
+      "one": true,
+      "two": true
+    },
+    {
+      "id": "crossing",
+      "one": true,
+      "two": true
+    },
+    {
+      "id": "scout",
+      "one": true,
+      "two": true
+    },
+    {
+      "id": "camp",
+      "one": true,
+      "two": true
+    },
+    {
+      "id": "exit",
+      "one": true,
+      "two": true
+    }
+  ],
+  "exitChecks": [
+    {
+      "id": "north",
+      "reachable": true,
+      "large": true
+    },
+    {
+      "id": "south",
+      "reachable": true,
+      "large": true
+    }
+  ],
+  "cart2x5Route": true,
+  "cells": 9216,
+  "reachable1x1": 5652,
+  "reachable2x2": 5250,
+  "notTested": [
+    "obiekty końcowe i pola interakcji",
+    "oficjalny MFS Compiler/Validator",
+    "portale sparowane",
+    "runtime, Android i offline"
+  ]
+}

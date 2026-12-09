@@ -1,0 +1,672 @@
+{
+  "id": "prologue_001",
+  "name": "Skalisty Przesmyk",
+  "revision": 1,
+  "status": "review",
+  "stage": "topography-and-program",
+  "sourceType": "manual",
+  "mdsVersion": "1.0",
+  "mfsTarget": "1.0",
+  "width": 96,
+  "height": 96,
+  "tileMeters": 1,
+  "baseTilePixels": 32,
+  "elevationStepMeters": 0.5,
+  "sectorSize": 16,
+  "world": "Minarol",
+  "worldAnchor": null,
+  "kind": "fixed_story_location",
+  "baseElevation": 2,
+  "waterElevation": 0,
+  "cliffElevation": 10,
+  "rocks": [
+    [
+      [
+        0,
+        0
+      ],
+      [
+        16,
+        0
+      ],
+      [
+        19,
+        10
+      ],
+      [
+        13,
+        17
+      ],
+      [
+        8,
+        27
+      ],
+      [
+        0,
+        30
+      ]
+    ],
+    [
+      [
+        33,
+        0
+      ],
+      [
+        45,
+        0
+      ],
+      [
+        48,
+        11
+      ],
+      [
+        43,
+        20
+      ],
+      [
+        35,
+        24
+      ],
+      [
+        32,
+        17
+      ]
+    ],
+    [
+      [
+        70,
+        0
+      ],
+      [
+        96,
+        0
+      ],
+      [
+        96,
+        43
+      ],
+      [
+        85,
+        40
+      ],
+      [
+        78,
+        31
+      ],
+      [
+        73,
+        22
+      ],
+      [
+        68,
+        13
+      ]
+    ],
+    [
+      [
+        96,
+        49
+      ],
+      [
+        89,
+        46
+      ],
+      [
+        86,
+        53
+      ],
+      [
+        88,
+        63
+      ],
+      [
+        96,
+        69
+      ]
+    ],
+    [
+      [
+        96,
+        75
+      ],
+      [
+        89,
+        77
+      ],
+      [
+        86,
+        87
+      ],
+      [
+        89,
+        96
+      ],
+      [
+        96,
+        96
+      ]
+    ],
+    [
+      [
+        0,
+        42
+      ],
+      [
+        13,
+        43
+      ],
+      [
+        22,
+        51
+      ],
+      [
+        24,
+        60
+      ],
+      [
+        17,
+        69
+      ],
+      [
+        0,
+        74
+      ]
+    ],
+    [
+      [
+        0,
+        81
+      ],
+      [
+        18,
+        78
+      ],
+      [
+        28,
+        85
+      ],
+      [
+        32,
+        96
+      ],
+      [
+        0,
+        96
+      ]
+    ],
+    [
+      [
+        35,
+        68
+      ],
+      [
+        39,
+        72
+      ],
+      [
+        35,
+        83
+      ],
+      [
+        27,
+        78
+      ]
+    ]
+  ],
+  "stream": {
+    "width": 4,
+    "points": [
+      [
+        60,
+        0
+      ],
+      [
+        59,
+        13
+      ],
+      [
+        53,
+        24
+      ],
+      [
+        49,
+        34
+      ],
+      [
+        50,
+        45
+      ],
+      [
+        53,
+        51
+      ],
+      [
+        50,
+        58
+      ],
+      [
+        47,
+        65
+      ],
+      [
+        44,
+        75
+      ],
+      [
+        39,
+        96
+      ]
+    ]
+  },
+  "bridge": {
+    "x": 43,
+    "y": 55,
+    "w": 15,
+    "h": 6,
+    "elevation": 2
+  },
+  "roads": [
+    {
+      "id": "tract",
+      "class": "R1",
+      "width": 6,
+      "points": [
+        [
+          76,
+          96
+        ],
+        [
+          76,
+          85
+        ],
+        [
+          70,
+          77
+        ],
+        [
+          64,
+          70
+        ],
+        [
+          60,
+          64
+        ],
+        [
+          60,
+          58
+        ],
+        [
+          40,
+          58
+        ],
+        [
+          36,
+          46
+        ],
+        [
+          30,
+          35
+        ],
+        [
+          24,
+          25
+        ],
+        [
+          24,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "camp_lower",
+      "class": "R3",
+      "width": 3,
+      "points": [
+        [
+          30,
+          35
+        ],
+        [
+          23,
+          36
+        ],
+        [
+          15,
+          34
+        ],
+        [
+          14,
+          27
+        ],
+        [
+          15,
+          23
+        ]
+      ]
+    },
+    {
+      "id": "camp_upper",
+      "class": "R3",
+      "width": 3,
+      "points": [
+        [
+          24,
+          17
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          15,
+          23
+        ]
+      ]
+    },
+    {
+      "id": "survivor",
+      "class": "R3",
+      "width": 3,
+      "points": [
+        [
+          64,
+          70
+        ],
+        [
+          72,
+          66
+        ],
+        [
+          79,
+          60
+        ],
+        [
+          81,
+          56
+        ]
+      ]
+    },
+    {
+      "id": "fire",
+      "class": "R3",
+      "width": 3,
+      "points": [
+        [
+          76,
+          85
+        ],
+        [
+          81,
+          83
+        ]
+      ]
+    }
+  ],
+  "exits": [
+    {
+      "id": "north",
+      "x": 24,
+      "y": 0,
+      "direction": "N",
+      "target": "TBD: dalszy szlak po prologu",
+      "width": 6
+    },
+    {
+      "id": "south",
+      "x": 76,
+      "y": 95,
+      "direction": "S",
+      "target": "TBD: szlak przybycia karawany",
+      "width": 6
+    }
+  ],
+  "poi": [
+    {
+      "id": "fire",
+      "n": 1,
+      "name": "Ognisko Jasona",
+      "x": 81,
+      "y": 83,
+      "reserve": [
+        78,
+        79,
+        8,
+        10
+      ],
+      "purpose": "Przebudzenie, dialog, drużyna"
+    },
+    {
+      "id": "wreck",
+      "n": 2,
+      "name": "Wraki karawany",
+      "x": 67,
+      "y": 73,
+      "reserve": [
+        69,
+        71,
+        12,
+        7
+      ],
+      "purpose": "Odzyskanie dobytku i ekwipunek"
+    },
+    {
+      "id": "survivor",
+      "n": 3,
+      "name": "Skalna kryjówka",
+      "x": 81,
+      "y": 56,
+      "reserve": [
+        77,
+        51,
+        9,
+        10
+      ],
+      "purpose": "Ocalały, leczenie i ślady"
+    },
+    {
+      "id": "crossing",
+      "n": 4,
+      "name": "Most nad potokiem",
+      "x": 50,
+      "y": 58,
+      "reserve": [
+        43,
+        55,
+        15,
+        6
+      ],
+      "purpose": "Przeprawa i orientacja"
+    },
+    {
+      "id": "scout",
+      "n": 5,
+      "name": "Pozycja zwiadowcy",
+      "x": 36,
+      "y": 46,
+      "reserve": [
+        32,
+        43,
+        9,
+        8
+      ],
+      "purpose": "Pierwsze starcie"
+    },
+    {
+      "id": "camp",
+      "n": 6,
+      "name": "Obóz napastników",
+      "x": 15,
+      "y": 23,
+      "reserve": [
+        9,
+        17,
+        12,
+        13
+      ],
+      "purpose": "Jeńcy, zapasy i wybór sposobu działania"
+    },
+    {
+      "id": "exit",
+      "n": 7,
+      "name": "Wyjście z przesmyku",
+      "x": 24,
+      "y": 3,
+      "reserve": [
+        21,
+        0,
+        6,
+        8
+      ],
+      "purpose": "Opuszczenie prologu"
+    }
+  ],
+  "spawn": {
+    "x": 81,
+    "y": 85
+  },
+  "jasonReserve": {
+    "x": 81,
+    "y": 81
+  },
+  "campfireReserve": {
+    "x": 81,
+    "y": 83
+  },
+  "forestReserves": [
+    [
+      [
+        1,
+        31
+      ],
+      [
+        10,
+        30
+      ],
+      [
+        17,
+        40
+      ],
+      [
+        8,
+        42
+      ],
+      [
+        1,
+        40
+      ]
+    ],
+    [
+      [
+        33,
+        25
+      ],
+      [
+        43,
+        21
+      ],
+      [
+        46,
+        30
+      ],
+      [
+        40,
+        39
+      ],
+      [
+        34,
+        37
+      ]
+    ],
+    [
+      [
+        57,
+        15
+      ],
+      [
+        67,
+        15
+      ],
+      [
+        72,
+        31
+      ],
+      [
+        65,
+        43
+      ],
+      [
+        57,
+        38
+      ]
+    ],
+    [
+      [
+        2,
+        75
+      ],
+      [
+        17,
+        71
+      ],
+      [
+        25,
+        77
+      ],
+      [
+        18,
+        80
+      ],
+      [
+        2,
+        81
+      ]
+    ],
+    [
+      [
+        54,
+        78
+      ],
+      [
+        60,
+        76
+      ],
+      [
+        67,
+        85
+      ],
+      [
+        65,
+        95
+      ],
+      [
+        46,
+        95
+      ]
+    ],
+    [
+      [
+        74,
+        42
+      ],
+      [
+        84,
+        42
+      ],
+      [
+        85,
+        50
+      ],
+      [
+        77,
+        51
+      ]
+    ]
+  ],
+  "notes": [
+    "Geometria robocza topografii i rezerw; nie jest manifestem runtime MFS.",
+    "Wysokości: dno potoku 0, przechodnie dno doliny 2, skały 10; przejście mostem na z=2. Skarpy nieprzechodnie, górne półki niedostępne w R1.",
+    "Działki PDS, budynki BDS, wnętrza i mury FDS nie dotyczą tej lokacji. Obiekty obozowe, wóz, ciała, NPC, roślinność i portale zostaną ustalone w następnej rewizji.",
+    "Wyjścia północ i południe są rezerwami; docelowe ID połączeń po geograficznym osadzeniu na mapie świata.",
+    "Stałe strefy funkcjonalne, bez losowych NPC tła."
+  ]
+}
