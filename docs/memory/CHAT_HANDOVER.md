@@ -12,3 +12,5 @@ MAP-START-001 R3A | Alpha 0.3.63: prolog korzysta z istniejącego wspólnego NTL
 Android fizyczny, odbiór wizualny, brak docelowych mediów narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. Po R4: 001D, 001E, PARTY/INVENTORY/DIALOGUE/QUEST/COMBAT/TUTORIAL, PROLOGUE-002. Nie przenosić istniejących kampanii do prologu bez zgody. Sprawdź HEAD/Actions.
 
 R3A-FIX: kontrola V8 wykryła błędne umiejscowienie pętli detali; przeniesiono ją z planera do renderera, odświeżono cache. CI/Pages do potwierdzenia.
+
+R3A test: V8 kompilacja/plan 123 zamiany NTL, 953 detale (608 podłoże, 171 krzewy, 89 zbieralne dekoracje, 85 skał), 447 skalnych dekoracji, 8 FTL, ATL most; 95 unikalnych ścieżek istnieje, 0 detali na przeszkodach/drogach. CI 24bc01d: test artwork partial zamiast ready, zmieniono kontrolę SVG z startsWith na regex i dodano diagnostykę. Następne sprawdzić wynik CI.
