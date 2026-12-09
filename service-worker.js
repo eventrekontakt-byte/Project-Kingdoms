@@ -1,5 +1,5 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-0372-v1";
+const CACHE_VERSION="kingdoms-alpha-0373-v1";
 const ASSETS=[
  "./",
  "./index.html",
@@ -265,7 +265,7 @@ const ASSETS=[
  "./assets/sprites/characters/body/human/broad/north.svg",
  "./assets/sprites/characters/body/human/broad/east.svg",
  "./assets/sprites/characters/body/human/broad/west.svg",
- "./engine/game.js?v=0.3.72",
+ "./engine/game.js?v=0.3.73",
  "./save/storage.js?v=0.3.61",
  "./save/campaigns.js?v=1.0.0",
  "./ui/campaign-menu.js?v=1.5.1",
@@ -279,7 +279,8 @@ const ASSETS=[
  "./ui/hero-profile.js?v=1.2.1",
  "./engine/character-artwork.js?v=0.3.57",
  "./engine/character-artwork.js?v=0.3.67",
- "./styles/interface.css?v=1.0.7",
+ "./engine/character-artwork.js?v=0.3.73",
+ "./styles/interface.css?v=1.0.8",
  "./ui/interface.js?v=1.0.0",
  "./engine/city-artwork.js?v=0.3.53",
  "./engine/mfs/interior-assets.js?v=0.3.55",
@@ -294,7 +295,7 @@ const sprite=p=>typeof p==="string"&&/^assets\/sprites\/[a-zA-Z0-9_./-]+\.(svg|p
 self.addEventListener("install",event=>{
  event.waitUntil((async()=>{const cache=await caches.open(CACHE_VERSION);
   for(let i=0;i<ASSETS.length;i+=12)await cache.addAll(ASSETS.slice(i,i+12).map(p=>new Request(url(p),{cache:"reload"})));
-  await self.skipWaiting();
+  // Updates wait for existing clients to close; first install activates normally.
  })());
 });
 self.addEventListener("activate",event=>{

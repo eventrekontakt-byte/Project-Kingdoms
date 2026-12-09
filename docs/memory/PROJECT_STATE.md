@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-09 | Alpha 0.3.72 | main | CMS 1.0.
+2026-12-09 | Alpha 0.3.73 | main | CMS 1.0.
 Punkt odniesienia: galeria r15 commit 5bc4e43; historia sprzed CMS: d20880ca620a092901f985d411e06597dda3c486.
 
 ## Stan
@@ -89,3 +89,6 @@ MAP-START-001 R4 | Alpha 0.3.71: 0.3.70 CI/Pages success 1f23667; obejrzano 8 re
 
 
 DIALOGUE-001A / R4-FIX | Alpha 0.3.72: R4 Pages success, CI fail (ArrowRight after Prev disabled; probable lost focus). Narrative listener document capture only while active, Tab trap; existing assertion preserved. M12 reusable authored graphs, proximity to MFS actors, existing NPC topics unchanged, Jason + civilian examples, no quests/rewards/AI/recruitment or save changes; offline precache and Node/Chromium regression added. New CI/Pages pending. D018: DIALOGUE → INVENTORY → INTERACTION → QUEST/story; 001D after M07 foundations, PARTY/COMBAT/TUTORIAL later. GMS M07/M12/M29 read. Android open.
+
+
+BUGFIX-001 | Alpha 0.3.73: 0.3.72 CI/Pages success 0d27960. Zgłoszenie Android: controllerchange wymuszał reload przy pierwszym SW claim; usunięto auto-reload i skipWaiting (nowa wersja aktywuje się po zamknięciu starych klientów). CTL prewarm 4×idle/walk, oczekiwanie w loading do 5s, fallback wyłącznie w ramach tej samej postaci; limit cache bez zmian. Dialog: ukryte sterowanie/minimapa/HUD/menu, blokada ruchu, modal przewijany, kamera smoothstep 460ms do NPC i powrót do zapisanego zoomu/pozycji/trybu śledzenia, zapis bez kamery dialogowej; ESC kończy. Testy Chromium rozszerzone (boot, pierwszy ruch, dialog, powrót); nowe CI/Pages pending; fizyczny Android niezweryfikowany. Dalej DIALOGUE/INVENTORY.

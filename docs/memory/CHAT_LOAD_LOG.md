@@ -165,3 +165,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-09 | R4 | CI/Pages potwierdzone, artefakt 8 zrzutów obejrzany, GMS M02/MFS 27–29/MDS lokacje fabularne, runtime/save/menu/testy; kontekst wysoki; checkpoint WIP.
 
 2026-12-09 | DIALOGUE-001A/R4-FIX | HEAD, CI log, GMS M07/M12/M29, istniejące NPC i interakcje, graf dialogów, testy; kontekst wysoki; checkpoint WIP.
+
+2026-12-09 | BUGFIX-001 | HEAD/CI, runtime/camera, SW, CTL cache, UI, Chromium regresje; kontekst wysoki; checkpoint WIP.

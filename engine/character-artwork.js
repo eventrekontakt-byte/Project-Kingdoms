@@ -34,22 +34,25 @@ export function createCharacterArtwork({base,fetcher=fetch,loadImage=browserImag
    const frames=await Promise.all(Array.from({length:clip.frames},(_,i)=>loadImage(renderAnimationFrame(lib,body,e.direction,source,e.a.selection||preset?.selection||{},e.a.palette,clip.id,i,parts))));
    if(frames.some(f=>!f))throw Error("CTL frame missing");
    e.body=body;e.frames=frames;e.spec=clip;e.state="ready";
-  }catch{e.state="failed";}finally{working--;evict();onReady();pump();}})();
+  }catch{e.state="failed";}finally{e.finish(e.state==="ready");working--;evict();onReady();pump();}})();
  }}
  function request(a,d,clip){const k=key(a,d,clip);let e=cache.get(k);if(e){e.used=++clock;return e;}
   if(cache.size>=limit){const victim=[...cache.entries()].filter(([,v])=>!v.a.player&&(v.state==="ready"||v.state==="failed")).sort((a,b)=>a[1].used-b[1].used)[0]||[...cache.entries()].filter(([,v])=>v.state==="ready"||v.state==="failed").sort((a,b)=>a[1].used-b[1].used)[0];if(victim)cache.delete(victim[0]);else return null;}
   if(queue.length>=queueLimit&&!a.player)return null;
-  if(queue.length>=queueLimit){const dropped=queue.pop();cache.delete(dropped.key);}
-  e={key:k,a,direction:d,clip,state:"queued",used:++clock};cache.set(k,e);a.player?queue.unshift(e):queue.push(e);pump();evict();return e;
+  if(queue.length>=queueLimit){const i=queue.findLastIndex(e=>!e.a.player);if(i<0)return null;const [dropped]=queue.splice(i,1);cache.delete(dropped.key);dropped.finish(false);}
+  e={key:k,a,direction:d,clip,state:"queued",used:++clock};e.done=new Promise(resolve=>{e.finish=resolve;});cache.set(k,e);a.player?queue.unshift(e):queue.push(e);pump();evict();return e;
  }
  function draw(c,a,d,walking,sx,sy,tile,now,phase=0,pose=null){
   if(!lib||tile<10)return null;d=directions[d]||"south";const clip=pose&&lib.animationCatalog.clips.some(c=>c.id===pose)?pose:walking?"walk":"idle";
   const wanted=request(a,d,clip);
-  const entry=wanted?.state==="ready"?wanted:pose?null:walking?cache.get(key(a,d,"idle")):cache.get(key(a,d,"walk"));
+  let entry=wanted?.state==="ready"?wanted:pose?null:walking?cache.get(key(a,d,"idle")):cache.get(key(a,d,"walk"));
+  // Retain a ready frame of the same hero while the requested direction decodes.
+  if(entry?.state!=="ready"&&a.player&&!pose){for(const dir of [d,"south","north","east","west"]){entry=["idle","walk"].map(clip=>cache.get(key(a,dir,clip))).find(e=>e?.state==="ready");if(entry)break;}}
   if(entry?.state!=="ready")return null;
   const i=frameIndex(entry.spec,now,phase);c.drawImage(entry.frames[i],...actorRect(entry.body,sx,sy,tile));entry.used=++clock;
-  return {clip:entry.clip,frame:i,direction:d,body:entry.body.id};
+  return {clip:entry.clip,frame:i,direction:entry.direction,body:entry.body.id};
  }
  function warm(a,d,walking,tile){if(lib&&tile>=10)request(a,directions[d]||"south",walking?"walk":"idle");}
- return {ready,draw,warm,status:()=>status,stats:()=>({cache:cache.size,queued:queue.length,working,ready:[...cache.values()].filter(e=>e.state==="ready").length})};
+ async function preparePlayer(a){await ready;if(!lib)return false;const entries=[];for(const dir of ["south","north","east","west"])for(const clip of ["idle","walk"]){const e=request(a,dir,clip);entries.push(e?e.done:Promise.resolve(false));}return (await Promise.all(entries)).every(Boolean);}
+ return {ready,draw,warm,preparePlayer,status:()=>status,stats:()=>({cache:cache.size,queued:queue.length,working,ready:[...cache.values()].filter(e=>e.state==="ready").length})};
 }

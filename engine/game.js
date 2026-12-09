@@ -5,7 +5,7 @@ import {newPrologue,needsPrologue,completePrologue} from "../story/prologue.js?v
 import {setupInterface} from "../ui/interface.js?v=1.0.0";
 import {drawCityArtwork,cityDepthItems,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.53";
 import {prepareNature} from "./nature-artwork.js?v=0.3.69";
-import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "./character-artwork.js?v=0.3.67";
+import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "./character-artwork.js?v=0.3.73";
 import {createInteriorArtwork,drawInteriorArtwork} from "./mfs/interior-assets.js?v=0.3.55";
 import {validateWorld} from "./mfs/validator.js?v=0.3.35";
 import {PROLOGUE_VIEWS,stagingAppearance} from "./prologue-composition.js?v=1.1.0";
@@ -56,7 +56,8 @@ const interiorTypes=new Map();for(const bundle of [cityBundle,mfsTest])if(bundle
 // Only remembered passers-by enter a separate bounded campaign registry.
 const ambient=createAmbientPopulation();
 
-let activeNpc=null;
+let activeNpc=null,dialogueView=null,dialogueMotion=null,heroWarmPromise=null;
+const DIALOGUE_CAMERA_MS=460;
 let path=[],toastTimeout=null,drag=null,keyboardTimer=null,keyboardDirection=null;
 // VIS 1.0: authoritative tile coordinates stay integer; visual coordinates interpolate.
 const visual={x:START.x+.5,y:START.y+.5,map:START.map,floor:START.floor,
@@ -96,7 +97,9 @@ function animateVisual(now){
   visual.z=visual.fromZ+(visual.toZ-visual.fromZ)*eased;
   if(t>=1)visual.active=false;
  }
- if(!visual.manualPan){
+ const dialogueMoving=!!dialogueMotion;
+ if(dialogueMotion){const m=dialogueMotion,t=Math.max(0,Math.min(1,(now-m.started)/DIALOGUE_CAMERA_MS)),e=t*t*(3-2*t);for(const k of ["x","y","zoom"])state.camera[k]=m.from[k]+(m.to[k]-m.from[k])*e;if(t>=1){dialogueMotion=null;if(m.returning)restoreDialogueView();}}
+ else if(!dialogueView&&!visual.manualPan){
   const dx=visual.x-visual.cameraTargetX,dy=visual.y-visual.cameraTargetY;
   if(Math.abs(dx)>VIS.deadZoneX)visual.cameraTargetX=visual.x-Math.sign(dx)*VIS.deadZoneX;
   if(Math.abs(dy)>VIS.deadZoneY)visual.cameraTargetY=visual.y-Math.sign(dy)*VIS.deadZoneY;
@@ -106,10 +109,10 @@ function animateVisual(now){
  }
  if(p.map==="prologue_001"&&!state.paused&&!menuActive()&&!document.hidden&&!strategic?.active())prologueFXTime+=dt*1000;
  // Do not redraw an idle map 60 times per second on mobile.
- const cameraMoving=!visual.manualPan&&Math.abs(visual.cameraTargetX-state.camera.x)+Math.abs(visual.cameraTargetY-state.camera.y)>.002;
+ const cameraMoving=dialogueMoving||(!dialogueView&&!visual.manualPan&&Math.abs(visual.cameraTargetX-state.camera.x)+Math.abs(visual.cameraTargetY-state.camera.y)>.002);
  warmNearbyInterior(now);
  const moving=visual.active||cameraMoving||npcMoving(npcs,p,now)||npcMoving(ambient.actors,p,now)||npcMoving(cityBackground,p,now);
- if(!menuActive()&&!document.hidden&&!strategic?.active()&&(interiorLoading||characterRedraw||moving||(!state.paused&&(characterVisible||p.map==="prologue_001"&&prologueFXVisible)&&now-visual.lastPaint>=125))&&now-visual.lastPaint>=40){draw(!moving);visual.lastPaint=now;characterRedraw=false;}
+ if(!menuActive()&&!document.hidden&&!strategic?.active()&&(interiorLoading||characterRedraw||moving||(!state.paused&&(characterVisible||p.map==="prologue_001"&&prologueFXVisible)&&now-visual.lastPaint>=125))&&(!dialogueMotion&&dialogueMoving||now-visual.lastPaint>=40)){draw(!moving);visual.lastPaint=now;characterRedraw=false;}
  requestAnimationFrame(animateVisual);
 }
 function notify(message){const el=$("toast");el.textContent=message;el.classList.add("visible");clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>el.classList.remove("visible"),2300);}
@@ -118,7 +121,7 @@ function updateClock(minutes){let total=state.clock.minute+state.clock.hour*60+(
 }
 function refreshMinimap(force=false){minimap.refresh(force);}
 function minimapRoute(goal){
- if(menuActive())return;
+ if(menuActive()||activeNpc)return;
  if(interiorLoading)return;
  if(goal.map!==state.player.map||goal.floor!==state.player.floor)return;
  const result=findRoute(state.player,goal,state.doors,state.gateStates,{localOnly:true});
@@ -703,7 +706,8 @@ function drawCityTerrain(ctx,t,x,y,sx,sy,size){
 function follow(){visual.manualPan=false;visual.cameraTargetX=state.player.x+.5;visual.cameraTargetY=state.player.y+.5;}
 function move(dir,fromPath=false){
  if(menuActive())return false;
- if(activeNpc)closeNPCDialogue();
+ if(activeNpc)return false;
+ if(dialogueView)restoreDialogueView();
  if(strategic?.active())return strategic.move(dir);
  if(interiorLoading)return false;
  if(!fromPath)path=[];
@@ -739,7 +743,7 @@ function toTile(e){const rect=canvas.getBoundingClientRect(),{size}=geometry();r
  x:Math.floor(state.camera.x+(e.clientX-rect.left-rect.width/2)/size),
  y:Math.floor(state.camera.y+(e.clientY-rect.top-rect.height/2)/size)
 };}
-canvas.addEventListener("pointerdown",e=>{if(menuActive()||interiorLoading)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener("pointerdown",e=>{if(menuActive()||interiorLoading||activeNpc)return;if(dialogueView)restoreDialogueView();drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(Math.abs(dx)+Math.abs(dy)>3){drag.moved=true;const {size}=geometry();state.camera.x-=dx/size;state.camera.y-=dy/size;visual.manualPan=true;if(state.player.map==="prologue_001")characterRedraw=true;else draw();}
@@ -765,7 +769,7 @@ canvas.addEventListener("pointerup",e=>{if(!drag||drag.id!==e.pointerId)return;
 });
 canvas.addEventListener("pointercancel",()=>drag=null);
 canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?1:-1);},{passive:false});
-function zoom(delta){state.camera.zoom=["city_001","prologue_001"].includes(state.player.map)&&document.body.dataset.interface!=="player"?stepCityZoom(state.camera.zoom,delta):clampZoom(Math.round((state.camera.zoom+delta*.25)*100)/100);draw();refreshMinimap(true);}
+function zoom(delta){if(activeNpc)return;if(dialogueView)restoreDialogueView();state.camera.zoom=["city_001","prologue_001"].includes(state.player.map)&&document.body.dataset.interface!=="player"?stepCityZoom(state.camera.zoom,delta):clampZoom(Math.round((state.camera.zoom+delta*.25)*100)/100);draw();refreshMinimap(true);}
 function fitLocalMap(){if(!["city_001","prologue_001"].includes(state.player.map)||document.body.dataset.interface==="player")return;const {w,h}=geometry(),{w:mw,h:mh}=mapSize(state.player.map);state.camera.zoom=cityFitZoom(w,h,mw,mh);state.camera.x=visual.cameraTargetX=mw/2;state.camera.y=visual.cameraTargetY=mh/2;visual.manualPan=true;path=[];draw();refreshMinimap(true);}
 $("fitCity").addEventListener("click",fitLocalMap);
 for(const v of PROLOGUE_VIEWS)$("prologueReviewSelect").append(new Option(v.name,v.id));
@@ -785,21 +789,21 @@ $("plotReserveBtn").addEventListener("click",()=>{
  refreshPlotPanel();draw();notify(current==="reserved"?"Zwolniono działkę":"Zarezerwowano działkę");
 });
 $("zoomIn").addEventListener("click",()=>zoom(1));$("zoomOut").addEventListener("click",()=>zoom(-1));$("centerCamera").addEventListener("click",()=>{if(state.player.map==="prologue_001"){state.camera.zoom=1;state.camera.x=visual.x;state.camera.y=visual.y;}visual.manualPan=false;visual.cameraTargetX=visual.x;visual.cameraTargetY=visual.y;draw();refreshMinimap(true);});
-function captureCampaign(){state.worldMode=strategic.active();state.ambientState=exportAmbientState(ambient,performance.now());return serializeGame(state);}
+function captureCampaign(){state.worldMode=strategic.active();state.ambientState=exportAmbientState(ambient,performance.now());return serializeGame({...state,camera:dialogueView?.camera||state.camera});}
 function saveCurrent(quiet=false){
  try{
   if(activeCampaignId){const payload=captureCampaign();const prior=registry.get(activeCampaignId);if(!cityBundle&&prior?.payload?.state?.player?.map?.startsWith("city_001"))throw Error("Brak zgodnej mapy — istniejący zapis jest chroniony.");registry.save(activeCampaignId,payload);}
-  else{captureCampaign();if(!saveGame(state,DEV_SAVE_KEY))throw Error("Nie udało się zapisać środowiska DEV.");}
+  else{captureCampaign();if(!saveGame({...state,camera:dialogueView?.camera||state.camera},DEV_SAVE_KEY))throw Error("Nie udało się zapisać środowiska DEV.");}
   activeSeconds=0;$("saveStatus").textContent=activeCampaignId?"Zapisano kampanię lokalnie":"Zapisano środowisko DEV";if(!quiet)notify("Gra zapisana");return true;
  }catch(e){$("saveStatus").textContent=e.message||"Nie udało się zapisać";notify("Błąd zapisu");return false;}
 }
 $("saveBtn").addEventListener("click",()=>saveCurrent());
 function applyCampaign(data){
  if(!data||blocked(data.player.map,data.player.floor,data.player.x,data.player.y))throw Error("Brak zgodnego zapisu lub nieprawidłowa pozycja.");
- closeNPCDialogue();$("objectPanel")?.remove();minimap.resetTarget();resetAmbientPopulation(ambient);
+ closeNPCDialogue(true);$("objectPanel")?.remove();minimap.resetTarget();resetAmbientPopulation(ambient);
  npcs.splice(0,npcs.length,...createNPCs());restoreNPCState(npcs,data.npcState);
  cityBackground.splice(0,cityBackground.length,...createCityBackground(cityBundle));playerFacing="south";
- delete state.player.hero;delete state.player.heroProfile;delete state.player.prologue;Object.assign(state.player,data.player);playerAppearance=actorAppearance(state.player,true);state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);Object.assign(state.clock,data.clock);state.buildingEdits=data.buildingEdits||{};state.objects=data.objects||defaultObjects();state.inventory=data.inventory||[];state.plotEdits=data.plotEdits||{};state.gateStates=data.gateStates||{};state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();state.crimes=data.crimes||0;state.reputation=data.reputation||0;state.doors=data.doors||defaultDoors();state.worldRegion="pogranicze";state.worldPosition=data.worldPosition&&Number.isInteger(data.worldPosition.x)&&Number.isInteger(data.worldPosition.y)?{...data.worldPosition}:{...WORLD_START};state.worldTravelMinutes=data.worldTravelMinutes||0;
+ delete state.player.hero;delete state.player.heroProfile;delete state.player.prologue;Object.assign(state.player,data.player);playerAppearance=actorAppearance(state.player,true);heroWarmPromise=characterArt.preparePlayer(playerAppearance);state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);Object.assign(state.clock,data.clock);state.buildingEdits=data.buildingEdits||{};state.objects=data.objects||defaultObjects();state.inventory=data.inventory||[];state.plotEdits=data.plotEdits||{};state.gateStates=data.gateStates||{};state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();state.crimes=data.crimes||0;state.reputation=data.reputation||0;state.doors=data.doors||defaultDoors();state.worldRegion="pogranicze";state.worldPosition=data.worldPosition&&Number.isInteger(data.worldPosition.x)&&Number.isInteger(data.worldPosition.y)?{...data.worldPosition}:{...WORLD_START};state.worldTravelMinutes=data.worldTravelMinutes||0;
  state.camera.zoom=state.player.map==="city_001"?clampCityZoom(data.camera?.zoom):clampZoom(data.camera?.zoom);
  restoreAmbientState(ambient,data.ambientState,performance.now(),state.player,npcs,state.gateStates);
  state.controlMode=data.controlMode==="joystick"?"joystick":"dpad";state.paused=Boolean(data.paused);
@@ -823,7 +827,7 @@ function startDev(){
 }
 function returnToMenu(pane){
  if(!saveCurrent(true)){notify("Nie otwarto menu: zapis nie powiódł się");return false;}
- path=[];drag=null;keyboardDirection=null;clearInterval(keyboardTimer);controls.stop();closeNPCDialogue();$("objectPanel")?.remove();mainMenuUI.show(pane);return true;
+ path=[];drag=null;keyboardDirection=null;clearInterval(keyboardTimer);controls.stop();closeNPCDialogue(true);$("objectPanel")?.remove();mainMenuUI.show(pane);return true;
 }
 $("loadBtn").addEventListener("click",()=>mainMenuUI.loadSession(()=>{if(activeCampaignId)loadNamed(activeCampaignId);else startDev();}));
 $("pauseBtn").addEventListener("click",()=>{state.paused=!state.paused;draw();});
@@ -850,7 +854,7 @@ $("mfsReportBtn").disabled=!mfsReports.length;
 $("mfsReportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(mfsReports,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="mfs-validation-0.3.30.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 $("mfsTestStatus").textContent=mfsTest?"3 działki · 1 kamienica · 3 kondygnacje · mapa JSON":("MFS niedostępny: "+(mfsError?.message||"brak mapy"));
 function loadPrologueArt(){if(!prologueBundle)return Promise.resolve(null);if(!prologueArtPromise)prologueArtPromise=preparePrologueArtwork(prologueBundle,{base:new URL("../",import.meta.url)}).then(art=>{prologueArt=art;if(state.player.map==="prologue_001")draw();preparePrologueOverview(prologueBundle.scenes.get("prologue_001"),art).then(image=>{art.overview=image;if(state.player.map==="prologue_001"){characterRedraw=true;if(!menuActive())draw();}}).catch(()=>{});return art;});return prologueArtPromise;}
-function travelMfs(point,label){if(activeCampaignId&&state.player.map==="prologue_001"){notify("Podróże testowe są dostępne w osobnym środowisku DEV.");return;}closeNPCDialogue();minimap.resetTarget();Object.assign(state.player,point,{z:elevationAt(point.map,point.x,point.y,point.floor)});path=[];if(strategic.active())strategic.close();interfaceUI.closeOnOverlay();snapVisual();primePopulation();draw();notify(label);}
+function travelMfs(point,label){if(activeCampaignId&&state.player.map==="prologue_001"){notify("Podróże testowe są dostępne w osobnym środowisku DEV.");return;}closeNPCDialogue(true);minimap.resetTarget();Object.assign(state.player,point,{z:elevationAt(point.map,point.x,point.y,point.floor)});path=[];if(strategic.active())strategic.close();interfaceUI.closeOnOverlay();snapVisual();primePopulation();draw();notify(label);}
 $("mfsTestBtn").addEventListener("click",()=>{if(mfsTest)travelMfs(mfsTest.spawn,"Poligon MFS");});
 function enterProloguePreview(){
  if(!prologueBundle)throw Error(prologueError());
@@ -890,19 +894,29 @@ function showObjectPanel(object){
  }
  const close=document.createElement("button");close.textContent="Zamknij okno";close.style.margin="4px";close.addEventListener("click",()=>panel.remove());panel.appendChild(close);
 }
-function closeNPCDialogue(){
+function restoreDialogueView(){
+ const v=dialogueView;if(!v)return;Object.assign(state.camera,v.camera);visual.cameraTargetX=v.targetX;visual.cameraTargetY=v.targetY;visual.manualPan=v.manualPan;dialogueView=null;dialogueMotion=null;characterRedraw=true;
+}
+function dialogueCamera(n){
+ if(!dialogueView)dialogueView={camera:{...state.camera},targetX:visual.cameraTargetX,targetY:visual.cameraTargetY,manualPan:visual.manualPan};
+ const zoom=Math.min(3,Math.max(1.65,dialogueView.camera.zoom*1.35));
+ const {h}=geometry();dialogueMotion={from:{...state.camera},to:{x:n.x+.5,y:n.y+.5+h*.16/(32*zoom),zoom},started:performance.now(),returning:false};
+ document.body.dataset.dialogue="true";interfaceUI.closeOnOverlay();path=[];drag=null;keyboardDirection=null;clearInterval(keyboardTimer);controls.setMode(state.controlMode);controls.stop();$("objectPanel")?.remove();
+}
+function closeNPCDialogue(immediate=false){
  if(activeNpc)activeNpc.talking=false;
- activeNpc=null;
- const panel=$("npcDialoguePanel");if(panel)panel.remove();
+ activeNpc=null;document.body.dataset.dialogue="false";
+ $("npcDialoguePanel")?.remove();
+ if(dialogueView){if(immediate===true)restoreDialogueView();else dialogueMotion={from:{...state.camera},to:{...dialogueView.camera},started:performance.now(),returning:true};}
 }
 function showNPCDialogue(n,topic="hello"){
  if(!n)return;
- if(activeNpc!==n){closeNPCDialogue();activeNpc=n;n.talking=true;n.met=Math.min(999,(n.met||0)+1);if(n.simulationClass==="ambient")rememberAmbient(ambient,n,performance.now());}
+ if(activeNpc!==n){if(activeNpc)closeNPCDialogue(true);activeNpc=n;dialogueCamera(n);n.talking=true;n.met=Math.min(999,(n.met||0)+1);if(n.simulationClass==="ambient")rememberAmbient(ambient,n,performance.now());}
  let panel=$("npcDialoguePanel");
  if(!panel){
-  panel=document.createElement("div");panel.id="npcDialoguePanel";
-  Object.assign(panel.style,{position:"absolute",left:"8px",right:"8px",bottom:"12px",maxWidth:"480px",maxHeight:"90%",overflowY:"auto",
-   margin:"auto",boxSizing:"border-box",zIndex:"20",background:"#162432f5",border:"1px solid #b19b70",
+  panel=document.createElement("div");panel.id="npcDialoguePanel";panel.setAttribute("role","dialog");panel.setAttribute("aria-label","Rozmowa: "+n.name);
+  Object.assign(panel.style,{position:"absolute",left:"8px",right:"8px",bottom:"12px",maxWidth:"480px",maxHeight:"48%",overflowY:"auto",
+   margin:"auto",boxSizing:"border-box",zIndex:"40",background:"#162432f5",border:"1px solid #b19b70",
    borderRadius:"12px",padding:"14px",boxShadow:"0 8px 30px #0008",color:"#f7ebd4",font:"14px system-ui"});
   $("viewport").appendChild(panel);
  }
@@ -924,7 +938,7 @@ function showNPCDialogue(n,topic="hello"){
  add("Do widzenia",closeNPCDialogue);
  panel.appendChild(row);
 }
-function performInteraction(){if(menuActive())return;if(interiorLoading&&!strategic.active())return;if(strategic.active()){if(!strategic.interact())notify("Podejdź do oznaczonej lokacji, aby wejść.");return;}
+function performInteraction(){if(menuActive()||activeNpc)return;if(interiorLoading&&!strategic.active())return;if(strategic.active()){if(!strategic.interact())notify("Podejdź do oznaczonej lokacji, aby wejść.");return;}
  if(state.player.map==="site-city1"){
   const p=state.player,gate=cityGateControlNear(p.x,p.y);
   if(gate){
@@ -964,9 +978,10 @@ $("worldMapMobile").addEventListener("click",()=>$("openWorldMap").click());
 const minimap=setupMinimap({getFrame:()=>({player:state.player,camera:state.camera,view:geometry(),fixed:npcs,ambient:cityBundle?cityBackground:ambient.actors,focusId:ambient.focusId,gateStates:state.gateStates,route:path,hidden:!$("worldMapOverlay").hidden}),onRoute:minimapRoute,onCancel:()=>{path=[];draw();},onCenterMain:()=>{visual.manualPan=false;visual.cameraTargetX=visual.x;visual.cameraTargetY=visual.y;draw();}});
 const controls=setupControls(dir=>move(dir),mode=>{state.controlMode=mode;});
 async function prepareCampaignFrame(){
- const started=performance.now(),deadline=started+2500;
+ const started=performance.now(),deadline=started+5000;
+ let heroWarmDone=false;Promise.resolve(heroWarmPromise||characterArt.preparePlayer(playerAppearance)).finally(()=>{heroWarmDone=true;});
  $("campaignLoadingDetail").textContent="Przygotowywanie pierwszej sceny…";
- do{await new Promise(r=>setTimeout(r,60));draw();const p=state.player,needsNature=(p.map==="city_001"&&cityBundle&&!natureArt)||(p.map==="prologue_001"&&prologueBundle&&!prologueArt),needsHero=!strategic.active()&&canvas.dataset.playerSprite!=="ctl"&&canvas.dataset.prologueLod!=="overview"&&characterArt.status()!=="fallback";if(performance.now()-started>=320&&!interiorLoading&&!needsNature&&!needsHero)break;}while(performance.now()<deadline);
+ do{await new Promise(r=>setTimeout(r,60));draw();const p=state.player,needsNature=(p.map==="city_001"&&cityBundle&&!natureArt)||(p.map==="prologue_001"&&prologueBundle&&!prologueArt),needsHero=!strategic.active()&&canvas.dataset.playerSprite!=="ctl"&&canvas.dataset.prologueLod!=="overview"&&characterArt.status()!=="fallback";if(performance.now()-started>=320&&!interiorLoading&&!needsNature&&!needsHero&&heroWarmDone)break;}while(performance.now()<deadline);
 }
 const narrative=setupNarrative();
 async function runPendingPrologue(){
@@ -979,6 +994,7 @@ async function runPendingPrologue(){
 const mainMenuUI=setupCampaignMenu({registry,onNarrative:runPendingPrologue,onPrepare:prepareCampaignFrame,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onPreview:startProloguePreview,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
 window.addEventListener("keydown",e=>{
  if(menuActive())return;
+ if(activeNpc){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeNPCDialogue();}else if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS","KeyD","KeyM","KeyE"].includes(e.code))e.preventDefault();return;}
  if(e.code==="Escape"&&!e.repeat&&strategic.active()){e.preventDefault();strategic.close();return;}
  if(e.code==="KeyM"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();if(strategic.active())strategic.close();else strategic.open();return;}
  if(e.code==="KeyE"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();performInteraction();return;}
@@ -996,7 +1012,7 @@ setInterval(()=>{if(!menuActive()&&path.length&&!strategic.active()&&!interiorLo
  }},145);
 setInterval(()=>{if(!menuActive()&&!interiorLoading&&!state.paused&&!document.hidden){updateClock(1);hud();if(!interiorLoading&&++activeSeconds>=300){if(!saveCurrent(true))activeSeconds=240;}}},1000);
 setInterval(()=>{
- if(menuActive()||interiorLoading||state.paused||strategic.active())return;
+ if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active())return;
  const now=performance.now();
  if(cityBundle){if(stepCityBackground(cityBundle,cityBackground,state.player,state.doors,now))draw();return;}
   const changedFixed=stepNPCs(npcs,state.player,state.clock,now,state.gateStates,ambient.actors);
@@ -1012,7 +1028,7 @@ setInterval(()=>{
 },220);
 new ResizeObserver(resize).observe(canvas);
 snapVisual();refreshPlotPanel();primePopulation();resize();interiorArt.prime();mainMenuUI.initialize();$("bootLoading").hidden=true;requestAnimationFrame(animateVisual);
-if(cityBundle){$("status").textContent="Alpha 0.3.72 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
+if(cityBundle){$("status").textContent="Alpha 0.3.73 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
 
 // Optional NTL graphics load after the first playable frame; legacy artwork remains available.
 if(cityBundle)prepareNature(cityBundle,{base:new URL("../",import.meta.url)}).then(art=>{natureArt=art;if(state.player.map==="city_001")draw();});
