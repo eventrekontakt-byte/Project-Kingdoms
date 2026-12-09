@@ -3,8 +3,8 @@
   "mdsVersion": "1.0",
   "mapId": "prologue_001",
   "mapRevision": 2,
-  "kind": "test",
-  "name": "Skalisty Przesmyk — podgląd DEV",
+  "kind": "story",
+  "name": "Skalisty Przesmyk",
   "sourceType": "manual",
   "status": "approved",
   "width": 96,
@@ -35,5 +35,5 @@
     }
   ],
   "worldExits": [],
-  "previewOnly": true
+  "previewOnly": false
 }

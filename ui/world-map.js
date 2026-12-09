@@ -1,12 +1,12 @@
 import {WORLD_WIDTH,WORLD_HEIGHT,SITES,WORLD_START,SITE_COLORS,siteAt,worldTile,roadAt,walkableWorld,terrainCost,factionAt,borderAt,FACTIONS} from "../engine/world-map.js";
-export function setupWorldMap({getState,onEnter,onExit,onStep}){
+export function setupWorldMap({getState,onEnter,onExit,onStep,canOpen=()=>true}){
  const overlay=document.getElementById("worldMapOverlay"),canvas=document.getElementById("strategicMap"),ctx=canvas.getContext("2d");
  document.getElementById("viewport").appendChild(overlay);
  const title=document.getElementById("worldRegionTitle"),desc=document.getElementById("worldRegionDescription");
  const enter=document.getElementById("worldEnterBtn"),travel=document.getElementById("worldTravelBtn");
  let camera={x:WORLD_START.x,y:WORLD_START.y},selected=null,zoom=1.2,route=[],drag=null,pointers=new Map(),pinchDistance=0,followPlayer=true;
  function active(){return !overlay.hidden;}
- function open(){overlay.hidden=false;route=[];camera={...getState().worldPosition};followPlayer=true;render();}
+ function open(){if(!canOpen())return false;overlay.hidden=false;route=[];camera={...getState().worldPosition};followPlayer=true;render();}
  function close(){overlay.hidden=true;route=[];onExit();}
  function move(dir,auto=false){
   if(!auto)route=[];

@@ -1,5 +1,5 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-0370-v1";
+const CACHE_VERSION="kingdoms-alpha-0371-v1";
 const ASSETS=[
  "./",
  "./index.html",
@@ -22,7 +22,7 @@ const ASSETS=[
  "./engine/world-map.js",
  "./engine/regions.js",
  "./engine/sites.js",
- "./ui/world-map.js",
+ "./ui/world-map.js?v=1.1.0",
  "./ui/minimap.js?v=0.3.28.1",
  "./ui/minimap-controls.js?v=0.3.28.1",
  "./systems/interactions.js",
@@ -265,7 +265,7 @@ const ASSETS=[
  "./assets/sprites/characters/body/human/broad/north.svg",
  "./assets/sprites/characters/body/human/broad/east.svg",
  "./assets/sprites/characters/body/human/broad/west.svg",
- "./engine/game.js?v=0.3.70",
+ "./engine/game.js?v=0.3.71",
  "./save/storage.js?v=0.3.61",
  "./save/campaigns.js?v=1.0.0",
  "./ui/campaign-menu.js?v=1.5.1",

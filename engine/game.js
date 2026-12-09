@@ -23,7 +23,7 @@ import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.1";
 import {setupControls} from "../ui/controls.js";
 import {findRoute} from "./pathfinding.js?v=0.3.29";
-import {setupWorldMap} from "../ui/world-map.js";
+import {setupWorldMap} from "../ui/world-map.js?v=1.1.0";
 import {WORLD_START,siteAt,siteForMap} from "./world-map.js";
 import {CITY_BUILDINGS,CITY_GATES,cityDoorAt,cityBuildingAt,cityStepAllowed,cityGateBarrierAt,cityGateControlNear} from "./city-one.js";
 import {CITY_PLOTS,plotStatus} from "./plots.js?v=0.3.14";
@@ -711,6 +711,7 @@ function move(dir,fromPath=false){
  if(p.map==="site-city1"){const gate=cityGateBarrierAt(nx,ny);if(gate&&state.gateStates[gate.id]==="closed"){if(!fromPath)notify(gate.name+": krata zamknięta — podejdź i użyj Zbadaj");path=[];draw();return false;}}
  const bounds=mapSize(p.map);
  if(siteForMap(p.map)&&(nx<0||ny<0||nx>=bounds.w||ny>=bounds.h)){
+  if(p.map==="prologue_001"){if(!fromPath)notify("Wyjście z przesmyku nie jest jeszcze aktywne.");return false;}
   if(p.map==="city_001"&&!mfsScene(p.map).worldExits.some(e=>e.x===p.x&&e.y===p.y&&((e.direction==="west"&&nx<0)||(e.direction==="east"&&nx>=bounds.w)||(e.direction==="south"&&ny>=bounds.h)||(e.direction==="north"&&ny<0)))){if(!fromPath)notify("Wyjdź przez jedną z bram miasta");return false;}
   path=[];strategic.open();notify("Opuszczono lokację — mapa świata");return true;
  }
@@ -808,7 +809,9 @@ function loadNamed(id){
  registry.select(id);applyCampaign(data);activeCampaignId=id;$("activeCampaign").textContent=slot.name;$("saveStatus").textContent="Wczytano kampanię";notify("Kampania: "+slot.name);
 }
 function createNamed(name,hero,profile){
- const payload=freshPayload();payload.state.player.hero=hero;payload.state.player.heroProfile=profile;payload.state.player.prologue=newPrologue();const data=loadGame(JSON.stringify(payload));if(!data)throw Error("Nie można rozpocząć kampanii na bieżącej mapie.");
+ if(!prologueBundle?.spawn)throw Error(prologueError());
+ const payload=freshPayload();const spawn=prologueBundle.spawn;
+ Object.assign(payload.state.player,spawn,{z:elevationAt(spawn.map,spawn.x,spawn.y,spawn.floor)});payload.state.camera={x:spawn.x+.5,y:spawn.y+.5,zoom:1};payload.state.worldMode=false;payload.state.player.hero=hero;payload.state.player.heroProfile=profile;payload.state.player.prologue=newPrologue();const data=loadGame(JSON.stringify(payload));if(!data)throw Error("Nie można rozpocząć kampanii na bieżącej mapie.");
  const id=registry.create(name,payload);loadNamed(id);
 }
 function startDev(){
@@ -845,12 +848,12 @@ $("mfsReportBtn").disabled=!mfsReports.length;
 $("mfsReportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(mfsReports,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="mfs-validation-0.3.30.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 $("mfsTestStatus").textContent=mfsTest?"3 działki · 1 kamienica · 3 kondygnacje · mapa JSON":("MFS niedostępny: "+(mfsError?.message||"brak mapy"));
 function loadPrologueArt(){if(!prologueBundle)return Promise.resolve(null);if(!prologueArtPromise)prologueArtPromise=preparePrologueArtwork(prologueBundle,{base:new URL("../",import.meta.url)}).then(art=>{prologueArt=art;if(state.player.map==="prologue_001")draw();preparePrologueOverview(prologueBundle.scenes.get("prologue_001"),art).then(image=>{art.overview=image;if(state.player.map==="prologue_001"){characterRedraw=true;if(!menuActive())draw();}}).catch(()=>{});return art;});return prologueArtPromise;}
-function travelMfs(point,label){closeNPCDialogue();minimap.resetTarget();Object.assign(state.player,point,{z:elevationAt(point.map,point.x,point.y,point.floor)});path=[];if(strategic.active())strategic.close();interfaceUI.closeOnOverlay();snapVisual();primePopulation();draw();notify(label);}
+function travelMfs(point,label){if(activeCampaignId&&state.player.map==="prologue_001"){notify("Podróże testowe są dostępne w osobnym środowisku DEV.");return;}closeNPCDialogue();minimap.resetTarget();Object.assign(state.player,point,{z:elevationAt(point.map,point.x,point.y,point.floor)});path=[];if(strategic.active())strategic.close();interfaceUI.closeOnOverlay();snapVisual();primePopulation();draw();notify(label);}
 $("mfsTestBtn").addEventListener("click",()=>{if(mfsTest)travelMfs(mfsTest.spawn,"Poligon MFS");});
 function enterProloguePreview(){
  if(!prologueBundle)throw Error(prologueError());
  state.camera.zoom=1;state.paused=false;state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();
- travelMfs(prologueBundle.spawn,"Skalisty Przesmyk — podgląd DEV R3E");
+ travelMfs(prologueBundle.spawn,"Skalisty Przesmyk — podgląd DEV R4");
 }
 function startProloguePreview(){if(!prologueBundle)throw Error(prologueError());startDev();enterProloguePreview();}
 $("prologuePreviewBtn").addEventListener("click",()=>{
@@ -859,7 +862,7 @@ $("prologuePreviewBtn").addEventListener("click",()=>{
  try{enterProloguePreview();}catch(e){$("prologuePreviewStatus").textContent=e.message;notify(e.message);}
 });
  $("mfsReturnBtn").addEventListener("click",()=>travelMfs(START,"Miasto 1"));
-$("fastTravelTavern").addEventListener("click",()=>{
+$("fastTravelTavern").addEventListener("click",()=>{if(activeCampaignId&&state.player.map==="prologue_001"){notify("Użyj osobnego środowiska DEV.");return;}
  if(cityBundle?.tavern){travelMfs(cityBundle.tavern,"Karczma — Miasto 1");return;}
  Object.assign(state.player,{map:TAVERN_MAP,floor:0,x:16,y:25,z:0});
  path=[];state.camera.x=16.5;state.camera.y=25.5;state.camera.zoom=clampZoom(state.camera.zoom);
@@ -868,6 +871,7 @@ $("fastTravelTavern").addEventListener("click",()=>{
 });
 const visitPoints={keep:{x:24,y:21},house:{x:34,y:12},inn:{x:38,y:23},warehouse:{x:10,y:31}};
 document.querySelectorAll("[data-visit]").forEach(button=>button.addEventListener("click",()=>{
+ if(activeCampaignId&&state.player.map==="prologue_001"){notify("Użyj osobnego środowiska DEV.");return;}
  const point=visitPoints[button.dataset.visit];if(!point)return;
  Object.assign(state.player,{map:"overworld",floor:0,...point});path=[];snapVisual();draw();
  interfaceUI.closeOnOverlay();notify("Podejdź do żółtych drzwi, aby wejść.");
@@ -940,6 +944,7 @@ $("interactBtn").addEventListener("click",performInteraction);
 $("interactMobile").addEventListener("click",performInteraction);
 const strategic=setupWorldMap({
  getState:()=>state,
+ canOpen:()=>{if(state.player.map!=="prologue_001")return true;notify("Wyjście na mapę świata nie jest jeszcze dostępne w tej lokacji.");return false;},
  onEnter:site=>{
   const point=site.map==="site-city1"&&cityBundle?START:{map:site.map,floor:0,x:site.map==="site-city1"?55:32,y:site.map==="site-city1"?76:22};
   Object.assign(state.player,point,{z:elevationAt(point.map,point.x,point.y,point.floor)});state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();
@@ -964,7 +969,7 @@ async function runPendingPrologue(){
  await narrative.play();
  const old=state.player.prologue;state.player.prologue=completePrologue(old);
  try{registry.save(activeCampaignId,captureCampaign());}catch(e){state.player.prologue=old;throw Error("Nie zapisano ukończenia prologu. Możesz wznowić kampanię.");}
- notify("Prolog narracyjny ukończony. Miasto 1 jest tymczasową mapą testową.");
+ notify(state.player.map==="prologue_001"?"Odzyskujesz przytomność przy ognisku.":"Prolog narracyjny ukończony — zachowano miejsce startu wcześniejszej kampanii.");
 }
 const mainMenuUI=setupCampaignMenu({registry,onNarrative:runPendingPrologue,onPrepare:prepareCampaignFrame,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onPreview:startProloguePreview,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
 window.addEventListener("keydown",e=>{
@@ -1002,7 +1007,7 @@ setInterval(()=>{
 },220);
 new ResizeObserver(resize).observe(canvas);
 snapVisual();refreshPlotPanel();primePopulation();resize();interiorArt.prime();mainMenuUI.initialize();$("bootLoading").hidden=true;requestAnimationFrame(animateVisual);
-if(cityBundle){$("status").textContent="Alpha 0.3.70 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
+if(cityBundle){$("status").textContent="Alpha 0.3.71 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
 
 // Optional NTL graphics load after the first playable frame; legacy artwork remains available.
 if(cityBundle)prepareNature(cityBundle,{base:new URL("../",import.meta.url)}).then(art=>{natureArt=art;if(state.player.map==="city_001")draw();});

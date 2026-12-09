@@ -18,3 +18,6 @@ Minarol, 427 IV Ery. Każdy bohater niezależnie od Lifepath i scenariusza podr�
 PROLOGUE-001A silnik narracji; MAP-START-001 lokacja wspólnego startu; GAMEPLAY-001D dobytek i warunki bez zmiany miejsca startowego; 001E karta; PARTY-001; INVENTORY-001; DIALOGUE-001; QUEST-001; COMBAT-001; TUTORIAL-001 integracja; PROLOGUE-002 docelowe media. Wykorzystywać te same mechaniki w tutorialu i grze, bez osobnego uproszczonego silnika.
 ## Aktualna granica implementacji
 Alpha 0.3.61: narracja po kreatorze, stan pending/complete osobno w kampanii. Wznowienie przerwanego intro od początku, pominięcie zapisuje ukończenie. DEV i wcześniejsze kampanie bez zmiany. Po slajdach przejściowo Miasto 1; NIE jest docelowym początkiem. Grafika CSS i opcjonalne TTS przeglądarki to rozwiązania robocze, nie finalna oprawa.
+
+## R4 — Alpha 0.3.71
+Nowa kampania zapisuje pozycję z manifestu prologue_001 (81,85) już przed narracją; pełne intro lub pominięcie prowadzi do tej samej sceny, ponowienie przerwanego intro nie zmienia pozycji. Kampanie utworzone przed R4 i DEV nie są migrowane. Mapa świata i testowe teleporty z nazwanej kampanii w przesmyku zablokowane do wdrożenia połączeń; Jason nadal statyczny CTL, dialog/leczenie/ekwipunek/drużyna następne etapy. Odbiór Alpha, nie finalna publikacja MFS.
