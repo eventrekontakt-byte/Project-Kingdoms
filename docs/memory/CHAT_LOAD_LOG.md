@@ -135,3 +135,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-08 | GAMEPLAY-001B | odczyt handover, reguł, wybranych modułów UI/runtime/CTL i M02; obciążenie umiarkowane–wysokie, checkpoint kodu i testów; CI do potwierdzenia.
 
 2026-12-09 | GAMEPLAY-001C | GMS M02/M03 i GDD 5–7, handover/reguły, wybrane moduły kreatora, zapisu, SW i testów; obciążenie umiarkowane–wysokie; checkpoint zapisany z testami do CI.
+
+2026-12-09 | GAMEPLAY-001C-R2 | GMS M02/M03 odczyt, moduły kreatora i zapisów, CI poprzedniej wersji success, kontekst umiarkowane–wysokie, checkpoint kodu.
