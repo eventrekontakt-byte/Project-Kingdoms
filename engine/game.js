@@ -2,11 +2,11 @@ import {setupNarrative} from "../ui/narrative.js?v=1.0.0";
 import {newPrologue,needsPrologue,completePrologue} from "../story/prologue.js?v=1.0.0";
 import {setupInterface} from "../ui/interface.js?v=1.0.0";
 import {drawCityArtwork,cityDepthItems,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.53";
-import {prepareNature} from "./nature-artwork.js?v=0.3.63";
+import {prepareNature} from "./nature-artwork.js?v=0.3.65";
 import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "./character-artwork.js?v=0.3.57";
 import {createInteriorArtwork,drawInteriorArtwork} from "./mfs/interior-assets.js?v=0.3.55";
 import {validateWorld} from "./mfs/validator.js?v=0.3.35";
-import {drawPrologue,preparePrologueArtwork} from "./prologue-artwork.js?v=1.1.2";
+import {drawPrologue,preparePrologueArtwork} from "./prologue-artwork.js?v=1.2.0";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
 import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground} from "./city-runtime.js?v=0.3.45";
 import {clampZoom} from "../ui/minimap.js?v=0.3.29";
@@ -196,7 +196,7 @@ function draw(animationOnly=false){
   canvas.dataset.interiorArt=art.status;canvas.dataset.assetFurniture=String(art.loadedFurniture);canvas.dataset.assetDecorations=String(art.loadedDecorations);canvas.dataset.assetTiles=String(counts.tiles);canvas.dataset.assetVisibleFurniture=String(counts.furniture);canvas.dataset.assetVisibleDecorations=String(counts.decorations);
  }
  else if(p.map==="city_001"&&cityBundle){setInteriorLoading(false);drawCityArtwork(ctx,cityBundle,cx,cy,w,h,size,state.doors,left,right,top,bottom,natureArt);canvas.dataset.natureArt=natureArt?.status||"loading";canvas.dataset.natureExisting=String(natureArt?.existing||0);canvas.dataset.natureDetails=String(natureArt?.details||0);}
- else if(p.map==="prologue_001"&&prologueBundle){setInteriorLoading(false);if(!prologueArtPromise)loadPrologueArt();drawPrologue(ctx,mfsInterior,cx,cy,w,h,size,left,right,top,bottom,depth,prologueArt);canvas.dataset.prologueArt=prologueArt?.status||"loading";canvas.dataset.natureArt=prologueArt?.nature.status||"loading";canvas.dataset.natureExisting=String(prologueArt?.nature.existing||0);canvas.dataset.natureDetails=String(prologueArt?.nature.details||0);canvas.dataset.prologueProps=String(prologueArt?.loadedProps||0);canvas.dataset.prologueCliffs=String(prologueArt?.nature.cliffs||0);}
+ else if(p.map==="prologue_001"&&prologueBundle){setInteriorLoading(false);if(!prologueArtPromise)loadPrologueArt();drawPrologue(ctx,mfsInterior,cx,cy,w,h,size,left,right,top,bottom,depth,prologueArt,(o,x,y,tile)=>{const hostile=o.storyRole==="hostile",jason=o.id.endsWith(".jason"),appearance={bodyId:hostile?"ctl.body.orc.balanced":"ctl.body.human.balanced",preset:hostile?"guard":jason?"traveler":"villager",palette:hostile?"earth":jason?"blue":"forest",player:false};const rendered=characterArt.draw(ctx,appearance,"south",false,x,y,tile,now);if(rendered){characterVisible=true;drawnNPCs++;}return !!rendered;});canvas.dataset.prologueArt=prologueArt?.status||"loading";canvas.dataset.natureArt=prologueArt?.nature.status||"loading";canvas.dataset.natureExisting=String(prologueArt?.nature.existing||0);canvas.dataset.natureDetails=String(prologueArt?.nature.details||0);canvas.dataset.prologueProps=String(prologueArt?.loadedProps||0);canvas.dataset.prologueCliffs=String(prologueArt?.nature.cliffs||0);}
  else {setInteriorLoading(false);for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
   const t=tileAt(p.map,p.floor,x,y),sx=Math.floor((x-cx)*size+w/2),sy=Math.floor((y-cy)*size+h/2);
   ctx.fillStyle=COLORS[t]||"#333";ctx.fillRect(sx,sy,Math.ceil(size)+1,Math.ceil(size)+1);
@@ -826,7 +826,7 @@ $("mfsTestBtn").disabled=!mfsTest;
  $("prologuePreviewBtn").disabled=false;
  const prologueReport=mfsReports.find(r=>r.mapId==="prologue_001");
  const prologueError=()=>prologueReport?"Mapa prologu niedostępna: "+prologueReport.counts.ERROR+" błędów MFS. Sprawdź raport JSON.":"Brak mapy prologu w aktualnym pakiecie. Odśwież grę online; nie usuwaj zapisów.";
- $("prologuePreviewStatus").textContent=prologueBundle?"R3 · 96×96 · NTL/FTL/ATL. Z kampanii przejdziesz do osobnego DEV po zapisaniu gry.":prologueError();
+ $("prologuePreviewStatus").textContent=prologueBundle?"R3B · 96×96 · NTL/FTL/ATL/OTL/CTL. Z kampanii przejdziesz do osobnego DEV po zapisaniu gry.":prologueError();
 const validationSummary=$("mfsValidationSummary"),validationDetail=$("mfsValidationDetail");
 const testReport=mfsReports.find(r=>r.mapId==="mfs_test_001");
 if(testReport){
@@ -842,7 +842,7 @@ $("mfsTestBtn").addEventListener("click",()=>{if(mfsTest)travelMfs(mfsTest.spawn
 function enterProloguePreview(){
  if(!prologueBundle)throw Error(prologueError());
  state.camera.zoom=1;state.paused=false;state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();
- travelMfs(prologueBundle.spawn,"Skalisty Przesmyk — podgląd DEV R3");
+ travelMfs(prologueBundle.spawn,"Skalisty Przesmyk — podgląd DEV R3B");
 }
 function startProloguePreview(){if(!prologueBundle)throw Error(prologueError());startDev();enterProloguePreview();}
 $("prologuePreviewBtn").addEventListener("click",()=>{
@@ -994,7 +994,7 @@ setInterval(()=>{
 },220);
 new ResizeObserver(resize).observe(canvas);
 snapVisual();refreshPlotPanel();primePopulation();resize();interiorArt.prime();mainMenuUI.initialize();$("bootLoading").hidden=true;requestAnimationFrame(animateVisual);
-if(cityBundle){$("status").textContent="Alpha 0.3.64 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
+if(cityBundle){$("status").textContent="Alpha 0.3.65 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
 
 // Optional NTL graphics load after the first playable frame; legacy artwork remains available.
 if(cityBundle)prepareNature(cityBundle,{base:new URL("../",import.meta.url)}).then(art=>{natureArt=art;if(state.player.map==="city_001")draw();});

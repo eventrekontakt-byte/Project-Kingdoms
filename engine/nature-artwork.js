@@ -30,7 +30,8 @@ export function planNature(bundle,lib){
   // Trees use the original SVG proportions, enlarged to a three-tile height.
   const tree=kind==="existing"&&e.category==="trees"&&id!=="tree_log_fallen";
   const canvasW=v.canvas?.w||e.footprint?.w*32||32,canvasH=v.canvas?.h||e.footprint?.h*32||32;
-  const scale=e.visualLayout?.scale??1,drawTilesH=(tree?(prologue?3.5:3):(footprint?.h||1))*scale,drawTilesW=tree?drawTilesH*canvasW/canvasH:(footprint?.w||1)*scale;
+  const localScale=prologue?(tree?.85+(hash(x,y,62)%41)/100:kind==="detail"&&e.category==="shrubs"?1.1+(hash(x,y,63)%36)/100:kind==="detail"?.78+(hash(x,y,64)%45)/100:1):1;
+  const scale=(e.visualLayout?.scale??1)*localScale,drawTilesH=(tree?(prologue?3.5:3):(footprint?.h||1))*scale,drawTilesW=tree?drawTilesH*canvasW/canvasH:(footprint?.w||1)*scale;
   const entry={id:sourceId||"visual-nature:"+x+":"+y,assetId:id,path:v.sprite,state,kind,x,y,w:footprint?.w||1,h:footprint?.h||1,drawTilesW,drawTilesH,anchorX:e.visualLayout?.anchorX??.5,anchorY:e.visualLayout?.anchorY??1};
   instances.push(entry);needed.add(entry.path);return entry;
  }
@@ -51,13 +52,14 @@ export function planNature(bundle,lib){
   for(let gy=0;gy<s.height;gy+=2)for(let gx=0;gx<s.width;gx+=2){
    for(let i=0;i<4;i++){const h=hash(gx,gy,53+i),x=gx+h%2,y=gy+(h>>>8)%2;if(!inside(x,y)||reserved.has(at(x,y))||s.blocked(x,y))continue;
     const tile=s.tile(x,y),bank=nearWater(x,y),forest=tile==="forest-floor";if(!forest&&!naturalTiles.has(tile))continue;
-    if(hash(gx,gy,77)%100>=(forest?86:bank?90:64))break;
+    const patch=hash(Math.floor(gx/9),Math.floor(gy/9),79)%100;if(hash(gx,gy,77)%100>=(forest?76+patch*.22:bank?88:38+patch*.48))break;
     const pool=bank?bankPool:forest?forestPool:meadowPool;if(make(select(pool,x,y,61),x,y,"detail")){reserve(x,y);break;}
    }
   }
   // Rock sprites are terrain decoration only, on already-blocked cliff cells.
   for(let y=1;y<s.height-1;y+=2)for(let x=1;x<s.width-1;x+=2){if(s.tile(x,y)!=="wall"||reserved.has(at(x,y))||hash(x,y,91)%100>=68)continue;
    if(s.tile(x+1,y)!=="wall"||s.tile(x,y+1)!=="wall"||s.tile(x+1,y+1)!=="wall")continue;
+   const rim=[[0,2],[2,0],[-1,0],[0,-1]].some(([dx,dy])=>s.tile(x+dx,y+dy)!=="wall");if(!rim&&hash(Math.floor(x/7),Math.floor(y/7),98)%100>43)continue;
    make(select(["boulder_round","boulder_cracked","rock_outcrop"],x,y,93),x,y,"cliff",null,{w:2,h:2});
   }
   return {instances,needed,replacements};

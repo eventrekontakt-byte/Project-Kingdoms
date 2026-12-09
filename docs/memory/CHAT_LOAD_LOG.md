@@ -149,3 +149,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-09 | MAP-START-001 R3A | HEAD/CI, katalogi, overrides, renderer, SW, testy; kontekst wysoki; checkpoint kodu.
 
 2026-12-09 | R3A-FIX3 | HEAD/CI, launcher, runtime, DEV, SW, testy; kontekst wysoki; checkpoint poprawki.
+
+2026-12-09 | MAP-START-001 R3B | HEAD/CI, katalogi OTL/NTL/CTL, render i testy, kontekst wysoki; checkpoint kodu.
