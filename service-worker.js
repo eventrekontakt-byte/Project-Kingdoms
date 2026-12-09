@@ -1,5 +1,5 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-0365-v1";
+const CACHE_VERSION="kingdoms-alpha-0366-v1";
 const ASSETS=[
  "./",
  "./index.html",
@@ -39,7 +39,8 @@ const ASSETS=[
  "./engine/npc-doors.js?v=0.3.29",
  "./engine/elevation.js?v=0.3.29",
  "./maps/world.json",
- "./engine/prologue-artwork.js?v=1.2.0",
+ "./engine/prologue-artwork.js?v=1.3.0",
+ "./engine/prologue-landscape.js?v=1.0.0",
  "./maps/prologue_001/manifest.json",
  "./maps/prologue_001/terrain.json",
  "./maps/prologue_001/parcels.json",
@@ -260,7 +261,7 @@ const ASSETS=[
  "./assets/sprites/characters/body/human/broad/north.svg",
  "./assets/sprites/characters/body/human/broad/east.svg",
  "./assets/sprites/characters/body/human/broad/west.svg",
- "./engine/game.js?v=0.3.65",
+ "./engine/game.js?v=0.3.66",
  "./save/storage.js?v=0.3.61",
  "./save/campaigns.js?v=1.0.0",
  "./ui/campaign-menu.js?v=1.5.1",

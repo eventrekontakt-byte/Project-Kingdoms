@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1.0",
   "catalog": "ATL",
-  "catalogVersion": "1.0.0",
+  "catalogVersion": "1.1.0",
   "status": "review",
-  "purpose": "Architectural Texture Library; visual variants only",
+  "purpose": "Architectural and outdoor Texture Library; visual variants only",
   "tilePixels": 32,
   "defaultsByTile": {
     "wood": "atl.wood.oak",
@@ -549,6 +549,174 @@
           "sprite": "assets/sprites/architecture/stairs/marble/down.svg"
         }
       ]
+    },
+    {
+      "id": "atl.terrain.meadow",
+      "name": "Darń polany",
+      "category": "terrain",
+      "logicalTile": "meadow",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/meadow/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/meadow/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/meadow/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review"
+    },
+    {
+      "id": "atl.terrain.forest",
+      "name": "Leśna ściółka",
+      "category": "terrain",
+      "logicalTile": "forest-floor",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/forest/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/forest/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/forest/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review"
+    },
+    {
+      "id": "atl.terrain.trail",
+      "name": "Ubity ziemny trakt",
+      "category": "terrain",
+      "logicalTile": "road",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/trail/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/trail/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/trail/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review"
+    },
+    {
+      "id": "atl.terrain.rock",
+      "name": "Odsłonięta skała",
+      "category": "terrain",
+      "logicalTile": "wall",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/rock/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/rock/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/rock/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review"
+    },
+    {
+      "id": "atl.terrain.cliff",
+      "name": "Warstwowa ściana skalna",
+      "category": "terrain",
+      "logicalTile": "cliff-face",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/cliff/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/cliff/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/cliff/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review"
+    },
+    {
+      "id": "atl.terrain.stream",
+      "name": "Kamieniste dno potoku",
+      "category": "terrain",
+      "logicalTile": "water",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/stream/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/stream/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/stream/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review"
     }
   ]
 }

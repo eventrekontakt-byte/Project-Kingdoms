@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-09 | Alpha 0.3.65 | MAP-START-001 R3B
+2026-12-09 | Alpha 0.3.66 | MAP-START-001 R3C
 ## Kierunek
 D016/D017, Android priorytet, offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Używać katalogów Asset Managera, nie rysować istniejących zasobów w rendererze.
 ## Stan
@@ -10,6 +10,4 @@ MAP-START-001 R1/R2: prologue_001 96×96, 164 obiekty (121 drzew, 11 markerów N
 MAP-START-001 R3A | Alpha 0.3.63: prolog korzysta z istniejącego wspólnego NTL, 121 drzew + 2 kłody, deterministyczne runo/krzewy/trawy/trzciny/kamienie i skały na istniejących barierach; respektuje Asset Manager defaults/scale/anchor. FTL skrzynie/beczki/kufer, ATL deski mostu. Wyłączone proceduralne drzewa, trawa i kłody; neutralny fallback na brak NTL. Reszta rekwizytów (wozy, namioty, ogniska, koń, ciała, NPC) nadal robocza, brak odpowiednich gotowych zasobów. Bez zmian geometrii MFS, zapisów i miasta, DEV nadal osobno; testy katalogów/override/render, Chromium i offline dodane, CI/Pages success 16bf234. Następne R3B uzupełnienie braków zasobów i odbiór wizualny; R4 wspólny start.
 ## Otwarte
 Android fizyczny, odbiór wizualny, brak docelowych mediów narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. Po R4: 001D, 001E, PARTY/INVENTORY/DIALOGUE/QUEST/COMBAT/TUTORIAL, PROLOGUE-002. Nie przenosić istniejących kampanii do prologu bez zgody. Sprawdź HEAD/Actions.
-MAP-START-001 R3B | Alpha 0.3.65: 10 nowych definicji OTL outdoor/30 SVG (wozy, namioty, ogniska, klatka, koń, posłanie, polegli człowiek/ork, ślady, broń); wszystkie 30 rekwizytów poza NTL/markerami z katalogu. CTL statyczne sylwetki ludzi/orków; nie AI. Urozmaicony teren przez spójny szum, cieniowane granice i wodę, mniej regularne skupiska skał i roślinności, zróżnicowana skala i depth krzewów. MFS geometria, zapisy i wspólny start bez zmian. CI/Pages 0.3.64 success; nowe testy w toku. Odbiór wizualny Android i docelowa jakość artystyczna nadal otwarte; następne korekty R3C / R4.
-
-R3B-FIX: test skali 4.987499999999999 vs 4.9875 ujawnił zaokrąglenie zmiennoprzecinkowe, nie błąd grafiki. Tolerancja 1e-9; ponowny CI.
+MAP-START-001 R3C | Alpha 0.3.66: ATL 6 materiałów plenerowych/18 SVG (darń, ściółka, trakt, skała, ściana skalna, dno potoku); warianty i override Asset Managera. Wizualne skarpy z realnego spadku MFS, cieniowane brzegi, cienie obiektów, ruch refleksów wody, poświata/iskry/dym ognisk; efekty pauzowane. Cache statycznych 16×16 fragmentów 24px/kafel max 12 (~6,75 MiB), odświeżanie animacji idle 8fps. Geometria, zapisy, połączenia i start kampanii bez zmian. CI/Pages 0.3.65 success e70151f; nowe testy w toku, Android i odbiór artystyczny otwarte. R3D: ocena kompozycji i wygląd Jasona; następnie R4 wspólny start.
