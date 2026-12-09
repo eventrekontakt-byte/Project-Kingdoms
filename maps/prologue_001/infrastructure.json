@@ -1,0 +1,1848 @@
+[
+  {
+    "id": "prologue_001.obj.fire",
+    "type": "campfire",
+    "name": "Ognisko Jasona",
+    "geometry": {
+      "type": "point",
+      "x": 81,
+      "y": 83
+    },
+    "blocking": false
+  },
+  {
+    "id": "prologue_001.obj.bedroll",
+    "type": "bedroll",
+    "name": "Posłanie bohatera",
+    "geometry": {
+      "type": "rect",
+      "x": 80,
+      "y": 86,
+      "w": 1,
+      "h": 2
+    },
+    "blocking": false
+  },
+  {
+    "id": "prologue_001.obj.horse",
+    "type": "horse",
+    "name": "Koń Jasona (rezerwa)",
+    "geometry": {
+      "type": "rect",
+      "x": 85,
+      "y": 81,
+      "w": 1,
+      "h": 2
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.saddle",
+    "type": "crate",
+    "name": "Siodło i zapasy Jasona",
+    "geometry": {
+      "type": "point",
+      "x": 84,
+      "y": 84
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.wreck1",
+    "type": "wagon",
+    "name": "Rozbity wóz karawany",
+    "geometry": {
+      "type": "rect",
+      "x": 73,
+      "y": 72,
+      "w": 2,
+      "h": 5
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.wreck2",
+    "type": "wagon",
+    "name": "Porzucony wóz karawany",
+    "geometry": {
+      "type": "rect",
+      "x": 64,
+      "y": 76,
+      "w": 2,
+      "h": 5
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.baggage",
+    "type": "chest",
+    "name": "Bagaż bohatera",
+    "geometry": {
+      "type": "point",
+      "x": 70,
+      "y": 72
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.supply1",
+    "type": "crate",
+    "name": "Skrzynia z zapasami",
+    "geometry": {
+      "type": "point",
+      "x": 73,
+      "y": 71
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.supply2",
+    "type": "barrel",
+    "name": "Beczka karawany",
+    "geometry": {
+      "type": "point",
+      "x": 75,
+      "y": 72
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.supply3",
+    "type": "crate",
+    "name": "Porzucone towary",
+    "geometry": {
+      "type": "point",
+      "x": 66,
+      "y": 78
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.weapon",
+    "type": "debris",
+    "name": "Porzucona broń",
+    "geometry": {
+      "type": "point",
+      "x": 69,
+      "y": 70
+    },
+    "blocking": false
+  },
+  {
+    "id": "prologue_001.obj.corpse1",
+    "type": "corpse",
+    "name": "Poległy — ork",
+    "geometry": {
+      "type": "point",
+      "x": 79,
+      "y": 80
+    },
+    "blocking": false
+  },
+  {
+    "id": "prologue_001.obj.corpse2",
+    "type": "corpse",
+    "name": "Poległy — karawana",
+    "geometry": {
+      "type": "point",
+      "x": 83,
+      "y": 79
+    },
+    "blocking": false
+  },
+  {
+    "id": "prologue_001.obj.corpse3",
+    "type": "corpse",
+    "name": "Poległy — karawana",
+    "geometry": {
+      "type": "point",
+      "x": 77,
+      "y": 80
+    },
+    "blocking": false
+  },
+  {
+    "id": "prologue_001.obj.corpse4",
+    "type": "corpse",
+    "name": "Poległy — ork",
+    "geometry": {
+      "type": "point",
+      "x": 72,
+      "y": 78
+    },
+    "blocking": false
+  },
+  {
+    "id": "prologue_001.obj.corpse5",
+    "type": "corpse",
+    "name": "Poległy — karawana",
+    "geometry": {
+      "type": "point",
+      "x": 68,
+      "y": 72
+    },
+    "blocking": false
+  },
+  {
+    "id": "prologue_001.obj.corpse6",
+    "type": "corpse",
+    "name": "Poległy — ork",
+    "geometry": {
+      "type": "point",
+      "x": 69,
+      "y": 75
+    },
+    "blocking": false
+  },
+  {
+    "id": "prologue_001.obj.corpse7",
+    "type": "corpse",
+    "name": "Poległy — karawana",
+    "geometry": {
+      "type": "point",
+      "x": 65,
+      "y": 73
+    },
+    "blocking": false
+  },
+  {
+    "id": "prologue_001.obj.corpse8",
+    "type": "corpse",
+    "name": "Poległy — karawana",
+    "geometry": {
+      "type": "point",
+      "x": 76,
+      "y": 78
+    },
+    "blocking": false
+  },
+  {
+    "id": "prologue_001.obj.shelter",
+    "type": "bedroll",
+    "name": "Kryjówka rannego",
+    "geometry": {
+      "type": "rect",
+      "x": 82,
+      "y": 55,
+      "w": 1,
+      "h": 2
+    },
+    "blocking": false
+  },
+  {
+    "id": "prologue_001.obj.tracks1",
+    "type": "tracks",
+    "name": "Ślady na ziemi",
+    "geometry": {
+      "type": "point",
+      "x": 74,
+      "y": 65
+    },
+    "blocking": false
+  },
+  {
+    "id": "prologue_001.obj.tracks2",
+    "type": "tracks",
+    "name": "Ślady na ziemi",
+    "geometry": {
+      "type": "point",
+      "x": 78,
+      "y": 61
+    },
+    "blocking": false
+  },
+  {
+    "id": "prologue_001.obj.tracks3",
+    "type": "tracks",
+    "name": "Ślady na ziemi",
+    "geometry": {
+      "type": "point",
+      "x": 33,
+      "y": 42
+    },
+    "blocking": false
+  },
+  {
+    "id": "prologue_001.obj.scoutlog",
+    "type": "log",
+    "name": "Powalone drzewo",
+    "geometry": {
+      "type": "rect",
+      "x": 39,
+      "y": 44,
+      "w": 2,
+      "h": 1
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.campfire",
+    "type": "campfire",
+    "name": "Palenisko napastników",
+    "geometry": {
+      "type": "point",
+      "x": 14,
+      "y": 23
+    },
+    "blocking": false
+  },
+  {
+    "id": "prologue_001.obj.tent1",
+    "type": "tent",
+    "name": "Namiot napastników",
+    "geometry": {
+      "type": "rect",
+      "x": 11,
+      "y": 20,
+      "w": 3,
+      "h": 3
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tent2",
+    "type": "tent",
+    "name": "Namiot napastników",
+    "geometry": {
+      "type": "rect",
+      "x": 17,
+      "y": 27,
+      "w": 3,
+      "h": 3
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.cage",
+    "type": "cage",
+    "name": "Miejsce przetrzymywania jeńców",
+    "geometry": {
+      "type": "rect",
+      "x": 18,
+      "y": 20,
+      "w": 2,
+      "h": 3
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.loot1",
+    "type": "crate",
+    "name": "Skradzione towary",
+    "geometry": {
+      "type": "point",
+      "x": 12,
+      "y": 26
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.loot2",
+    "type": "barrel",
+    "name": "Zapasy napastników",
+    "geometry": {
+      "type": "point",
+      "x": 11,
+      "y": 26
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.stash",
+    "type": "chest",
+    "name": "Skrzynia napastników",
+    "geometry": {
+      "type": "point",
+      "x": 10,
+      "y": 25
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.logcamp",
+    "type": "log",
+    "name": "Drewno opałowe",
+    "geometry": {
+      "type": "rect",
+      "x": 11,
+      "y": 27,
+      "w": 2,
+      "h": 1
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.jason",
+    "type": "actor_marker",
+    "name": "Jason Woolf",
+    "geometry": {
+      "type": "point",
+      "x": 81,
+      "y": 81
+    },
+    "blocking": false,
+    "storyRole": "ally",
+    "previewOnly": true
+  },
+  {
+    "id": "prologue_001.obj.survivor",
+    "type": "actor_marker",
+    "name": "Ranny podróżny",
+    "geometry": {
+      "type": "point",
+      "x": 81,
+      "y": 55
+    },
+    "blocking": false,
+    "storyRole": "civilian",
+    "previewOnly": true
+  },
+  {
+    "id": "prologue_001.obj.scout",
+    "type": "actor_marker",
+    "name": "Ork zwiadowca",
+    "geometry": {
+      "type": "point",
+      "x": 36,
+      "y": 46
+    },
+    "blocking": false,
+    "storyRole": "hostile",
+    "previewOnly": true
+  },
+  {
+    "id": "prologue_001.obj.orc1",
+    "type": "actor_marker",
+    "name": "Ork wojownik",
+    "geometry": {
+      "type": "point",
+      "x": 14,
+      "y": 22
+    },
+    "blocking": false,
+    "storyRole": "hostile",
+    "previewOnly": true
+  },
+  {
+    "id": "prologue_001.obj.orc2",
+    "type": "actor_marker",
+    "name": "Ork wojownik",
+    "geometry": {
+      "type": "point",
+      "x": 16,
+      "y": 24
+    },
+    "blocking": false,
+    "storyRole": "hostile",
+    "previewOnly": true
+  },
+  {
+    "id": "prologue_001.obj.orc3",
+    "type": "actor_marker",
+    "name": "Ork wojownik",
+    "geometry": {
+      "type": "point",
+      "x": 13,
+      "y": 26
+    },
+    "blocking": false,
+    "storyRole": "hostile",
+    "previewOnly": true
+  },
+  {
+    "id": "prologue_001.obj.orc4",
+    "type": "actor_marker",
+    "name": "Ork zwiadowca",
+    "geometry": {
+      "type": "point",
+      "x": 17,
+      "y": 18
+    },
+    "blocking": false,
+    "storyRole": "hostile",
+    "previewOnly": true
+  },
+  {
+    "id": "prologue_001.obj.chief",
+    "type": "actor_marker",
+    "name": "Dowódca napastników",
+    "geometry": {
+      "type": "point",
+      "x": 18,
+      "y": 24
+    },
+    "blocking": false,
+    "storyRole": "hostile",
+    "previewOnly": true
+  },
+  {
+    "id": "prologue_001.obj.prisoner1",
+    "type": "actor_marker",
+    "name": "Uprowadzony podróżny",
+    "geometry": {
+      "type": "point",
+      "x": 20,
+      "y": 20
+    },
+    "blocking": false,
+    "storyRole": "civilian",
+    "previewOnly": true
+  },
+  {
+    "id": "prologue_001.obj.prisoner2",
+    "type": "actor_marker",
+    "name": "Uprowadzony podróżny",
+    "geometry": {
+      "type": "point",
+      "x": 20,
+      "y": 21
+    },
+    "blocking": false,
+    "storyRole": "civilian",
+    "previewOnly": true
+  },
+  {
+    "id": "prologue_001.obj.prisoner3",
+    "type": "actor_marker",
+    "name": "Uprowadzony podróżny",
+    "geometry": {
+      "type": "point",
+      "x": 20,
+      "y": 22
+    },
+    "blocking": false,
+    "storyRole": "civilian",
+    "previewOnly": true
+  },
+  {
+    "id": "prologue_001.obj.tree1",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 62,
+      "y": 15
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree2",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 65,
+      "y": 15
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree3",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 59,
+      "y": 18
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree4",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 62,
+      "y": 18
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree5",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 65,
+      "y": 18
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree6",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 59,
+      "y": 21
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree7",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 62,
+      "y": 21
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree8",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 65,
+      "y": 21
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree9",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 68,
+      "y": 21
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree10",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 35,
+      "y": 24
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree11",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 38,
+      "y": 24
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree12",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 41,
+      "y": 24
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree13",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 59,
+      "y": 24
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree14",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 62,
+      "y": 24
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree15",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 65,
+      "y": 24
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree16",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 68,
+      "y": 24
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree17",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 35,
+      "y": 27
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree18",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 38,
+      "y": 27
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree19",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 41,
+      "y": 27
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree20",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 44,
+      "y": 27
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree21",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 59,
+      "y": 27
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree22",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 62,
+      "y": 27
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree23",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 65,
+      "y": 27
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree24",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 68,
+      "y": 27
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree25",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 5,
+      "y": 30
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree26",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 8,
+      "y": 30
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree27",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 35,
+      "y": 30
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree28",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 38,
+      "y": 30
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree29",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 41,
+      "y": 30
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree30",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 44,
+      "y": 30
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree31",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 59,
+      "y": 30
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree32",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 62,
+      "y": 30
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree33",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 65,
+      "y": 30
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree34",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 68,
+      "y": 30
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree35",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 71,
+      "y": 30
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree36",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 2,
+      "y": 33
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree37",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 5,
+      "y": 33
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree38",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 8,
+      "y": 33
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree39",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 11,
+      "y": 33
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree40",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 35,
+      "y": 33
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree41",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 38,
+      "y": 33
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree42",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 41,
+      "y": 33
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree43",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 59,
+      "y": 33
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree44",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 62,
+      "y": 33
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree45",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 65,
+      "y": 33
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree46",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 68,
+      "y": 33
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree47",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 2,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree48",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 5,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree49",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 8,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree50",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 11,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree51",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 14,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree52",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 35,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree53",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 38,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree54",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 41,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree55",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 59,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree56",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 62,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree57",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 65,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree58",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 68,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree59",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 2,
+      "y": 39
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree60",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 5,
+      "y": 39
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree61",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 8,
+      "y": 39
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree62",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 11,
+      "y": 39
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree63",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 14,
+      "y": 39
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree64",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 59,
+      "y": 39
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree65",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 62,
+      "y": 39
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree66",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 65,
+      "y": 39
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree67",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 74,
+      "y": 42
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree68",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 77,
+      "y": 42
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree69",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 80,
+      "y": 42
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree70",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 83,
+      "y": 42
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree71",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 77,
+      "y": 45
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree72",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 80,
+      "y": 45
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree73",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 83,
+      "y": 45
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree74",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 77,
+      "y": 48
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree75",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 80,
+      "y": 48
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree76",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 83,
+      "y": 48
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree77",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 11,
+      "y": 72
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree78",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 14,
+      "y": 72
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree79",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 17,
+      "y": 72
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree80",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 2,
+      "y": 75
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree81",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 5,
+      "y": 75
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree82",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 8,
+      "y": 75
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree83",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 11,
+      "y": 75
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree84",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 14,
+      "y": 75
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree85",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 17,
+      "y": 75
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree86",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 20,
+      "y": 75
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree87",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 2,
+      "y": 78
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree88",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 5,
+      "y": 78
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree89",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 8,
+      "y": 78
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree90",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 11,
+      "y": 78
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree91",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 14,
+      "y": 78
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree92",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 20,
+      "y": 78
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree93",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 56,
+      "y": 78
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree94",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 59,
+      "y": 78
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree95",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 53,
+      "y": 81
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree96",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 56,
+      "y": 81
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree97",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 59,
+      "y": 81
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree98",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 62,
+      "y": 81
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree99",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 53,
+      "y": 84
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree100",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 56,
+      "y": 84
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree101",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 59,
+      "y": 84
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree102",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 62,
+      "y": 84
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree103",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 65,
+      "y": 84
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree104",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 50,
+      "y": 87
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree105",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 53,
+      "y": 87
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree106",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 56,
+      "y": 87
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree107",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 59,
+      "y": 87
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree108",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 62,
+      "y": 87
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree109",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 65,
+      "y": 87
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree110",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 50,
+      "y": 90
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree111",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 53,
+      "y": 90
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree112",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 56,
+      "y": 90
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree113",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 59,
+      "y": 90
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree114",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 62,
+      "y": 90
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree115",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 65,
+      "y": 90
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree116",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 47,
+      "y": 93
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree117",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 50,
+      "y": 93
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree118",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 53,
+      "y": 93
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree119",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 56,
+      "y": 93
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree120",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 59,
+      "y": 93
+    },
+    "blocking": true
+  },
+  {
+    "id": "prologue_001.obj.tree121",
+    "type": "tree",
+    "name": "Drzewo",
+    "geometry": {
+      "type": "point",
+      "x": 62,
+      "y": 93
+    },
+    "blocking": true
+  }
+]

@@ -1,0 +1,9 @@
+import assert from "node:assert/strict";import {chromium} from "playwright";
+const browser=await chromium.launch({headless:true});
+try{const page=await browser.newPage({viewport:{width:853,height:394},isMobile:true,hasTouch:true,serviceWorkers:"block"}),errors=[];page.on("pageerror",e=>errors.push(String(e)));
+await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);
+await page.click("#menuBtn");await page.click('[data-ui-tab="tests"]');await page.locator("#prologuePreviewBtn").click();await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("Skalisty Przesmyk"));
+assert.match(await page.locator("#coordinates").textContent(),/81, 85/);await page.keyboard.press("ArrowRight");await page.waitForFunction(()=>document.querySelector("#coordinates").textContent.includes("82, 85"));
+await page.evaluate(()=>document.querySelector("#saveBtn").click());const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")));assert.equal(saved.state.player.map,"prologue_001");await page.reload({waitUntil:"domcontentloaded"});await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);assert.match(await page.locator("#coordinates").textContent(),/82, 85/);
+await page.click("#menuBtn");await page.click('[data-ui-tab="tests"]');await page.click("#mfsReturnBtn");await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));assert.deepEqual(errors,[]);console.log("Prologue DEV: preview, movement, save/reload and return to city");
+}finally{await browser.close();}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0.0",
+  "mdsVersion": "1.0",
+  "mapId": "prologue_001",
+  "mapRevision": 2,
+  "kind": "test",
+  "name": "Skalisty Przesmyk — podgląd DEV",
+  "sourceType": "manual",
+  "status": "approved",
+  "width": 96,
+  "height": 96,
+  "tileMeters": 1,
+  "baseTilePixels": 32,
+  "elevationStepMeters": 0.5,
+  "interiorScale": 2,
+  "sectorSize": 16,
+  "files": {
+    "terrain": "terrain.json",
+    "parcels": "parcels.json",
+    "roads": "roads.json",
+    "fortifications": "fortifications.json",
+    "buildings": "buildings.json",
+    "infrastructure": "infrastructure.json",
+    "npcZones": "npc_zones.json",
+    "portals": "portals.json"
+  },
+  "interiors": [],
+  "spawnPoints": [
+    {
+      "id": "prologue_001.spawn.default",
+      "sceneId": "prologue_001",
+      "x": 81,
+      "y": 85,
+      "role": "default"
+    }
+  ],
+  "worldExits": [],
+  "previewOnly": true
+}

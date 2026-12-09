@@ -16,6 +16,14 @@
       "profile": "infrastructure",
       "name": "Miasto 1 — organiczny układ",
       "connections": []
+    },
+    {
+      "mapId": "prologue_001",
+      "mapRevision": 2,
+      "manifest": "prologue_001/manifest.json",
+      "kind": "test",
+      "name": "Skalisty Przesmyk — podgląd DEV",
+      "connections": []
     }
   ]
 }

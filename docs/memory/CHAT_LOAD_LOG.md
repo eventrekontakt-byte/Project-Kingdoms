@@ -143,3 +143,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-09 | PROLOGUE-001A | HEAD/CI, WORK_RULES, handover, runtime/UI/save/SW/testy, Lore Bible rozdz. 22–25 z kontekstu; obciążenie wysokie; checkpoint kodu.
 
 2026-12-09 | MAP-START-001 R1 | MDS/MFS, prolog, HEAD/CI, projekt i kontrola V8, kontekst wysoki; checkpoint review.
+
+2026-12-09 | MAP-START-001 R2 | MDS/MFS, R1, kod MFS, renderer, SW, testy; walidacja V8; wysoki kontekst, checkpoint DEV.

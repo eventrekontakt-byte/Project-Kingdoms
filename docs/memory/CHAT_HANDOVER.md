@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-09 | Alpha 0.3.61 | PROLOGUE-001A
+2026-12-09 | Alpha 0.3.62 | MAP-START-001 R2
 ## Kierunek
 D016/D017, Android priorytet, offline, organiczne mapy. WORK_RULES obowiązują. GMS 1.0 mechaniki, MDS/MFS mapy, Lore Bible v0.3 fabuła. Nie wracać do masowego audytu.
 ## Stan
@@ -10,3 +10,5 @@ PROLOGUE-001A | Alpha 0.3.61: silnik 6 slajdów, 67 s nominalnie, pauza/wstecz/d
 Fizyczny Android, odbiór wizualny; IndexedDB/historia/eksport/Ironman, portrety/wiek/płeć, różnice rasowe, pełne modyfikatory GMS. Sprawdź HEAD i Actions przed następną partią. Nie przenosić istniejących kampanii do prologu bez zgody.
 
 MAP-START-001 R1 | karta/topografia/program review: prologue_001 96×96, stała lokacja fabularna MDS, wspólny start, 7 POI, 2 rezerwy wyjść, most 15×6, trakt 6/ścieżki 3, 0 parceli/budynków/losowych NPC. docs/maps/prologue_001/r1/ (design.json, plan.svg, report.json). Kontrola geometryczna w V8: brak kolizji dróg, 7 POI i 2 wyjścia dostępne 1×1/2×2; wóz 2×5 pass (uproszczony model). MDS/MFS rozdz. 11/25: odbiór topografii przed dalszym etapem, pełny MFS/runtime i połączenia świata otwarte. Alpha 0.3.61 CI/Pages success ddc0ba3; kod bez zmian. Następne R2 infrastruktura/obiekty i integracja po odbiorze.
+
+MAP-START-001 R2 | Alpha 0.3.62: mapa prologue_001 96×96 w rejestrze MFS, status approved wyłącznie test DEV (kind=test), 164 obiektów w tym 121 drzew, 11 statycznych znaczników NPC, 8 ciał, 2 wozy, most, ogniska, namioty i rekwizyty. Rzeczywisty compiler i validator wykonane w V8 bez wnętrz: 0 ERROR, 5 WARNING (maski dróg), 7 POI/2 rezerwy wyjść dostępne 1×1 i 2×2. Podgląd przez DEV > Testy > Skalisty Przesmyk, tylko osobny DEV; grafika Canvas robocza, nie finalne NTL/OTL, NPC bez AI. Nowe kampanie nadal Miasto 1 po intro, brak połączeń świata. CI/Pages i fizyczne Android do potwierdzenia. Następne odbiór wizualny R2, poprawki, integracja wspólnego startu; potem 001D.
