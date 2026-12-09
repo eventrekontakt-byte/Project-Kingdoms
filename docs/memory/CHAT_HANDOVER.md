@@ -11,3 +11,5 @@ MAP-START-001 R3A | Alpha 0.3.63: prolog korzysta z istniejącego wspólnego NTL
 ## Otwarte
 Android fizyczny, odbiór wizualny, brak docelowych mediów narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. Po R4: 001D, 001E, PARTY/INVENTORY/DIALOGUE/QUEST/COMBAT/TUTORIAL, PROLOGUE-002. Nie przenosić istniejących kampanii do prologu bez zgody. Sprawdź HEAD/Actions.
 MAP-START-001 R3B | Alpha 0.3.65: 10 nowych definicji OTL outdoor/30 SVG (wozy, namioty, ogniska, klatka, koń, posłanie, polegli człowiek/ork, ślady, broń); wszystkie 30 rekwizytów poza NTL/markerami z katalogu. CTL statyczne sylwetki ludzi/orków; nie AI. Urozmaicony teren przez spójny szum, cieniowane granice i wodę, mniej regularne skupiska skał i roślinności, zróżnicowana skala i depth krzewów. MFS geometria, zapisy i wspólny start bez zmian. CI/Pages 0.3.64 success; nowe testy w toku. Odbiór wizualny Android i docelowa jakość artystyczna nadal otwarte; następne korekty R3C / R4.
+
+R3B-FIX: test skali 4.987499999999999 vs 4.9875 ujawnił zaokrąglenie zmiennoprzecinkowe, nie błąd grafiki. Tolerancja 1e-9; ponowny CI.
