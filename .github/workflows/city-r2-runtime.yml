@@ -41,3 +41,10 @@ jobs:
           node tests/interface-browser.mjs
           node tests/interior-loading-browser.mjs
           node tests/offline-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prologue-review
+          path: qa-artifacts/prologue/
+          if-no-files-found: warn
+          retention-days: 14

@@ -4,7 +4,7 @@ import {validateWorld} from "../engine/mfs/validator.js";
 import {planNature} from "../engine/nature-artwork.js";
 import {preparePrologueArtwork,planPrologueProps,drawPrologue,preparePrologueOverview} from "../engine/prologue-artwork.js";
 import {groundWear,PROLOGUE_VIEWS,stagingAppearance,planSetDressing} from "../engine/prologue-composition.js";
-import {cliffFaces,LANDSCAPE_MATERIALS,landscapeLOD} from "../engine/prologue-landscape.js";
+import {cliffFaces,LANDSCAPE_MATERIALS,landscapeLOD,drawLandscape,landscapeCacheSize} from "../engine/prologue-landscape.js";
 import {mergeCatalog} from "../engine/asset-overrides.js";
 const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
 const get=async p=>{try{return {ok:true,json:async()=>await read(p)};}catch{return {ok:false};}};
@@ -29,5 +29,22 @@ assert.equal(landscapeLOD(32,70,92,75,92),"detail");assert.equal(landscapeLOD(14
 const bakedCalls=[],bakedCtx=new Proxy({drawImage:(...args)=>bakedCalls.push(args)},{get:(o,k)=>k in o?o[k]:["createLinearGradient","createRadialGradient"].includes(k)?()=>({addColorStop(){}}):()=>{},set:(o,k,v)=>(o[k]=v,true)});let yields=0;
 art.overview=await preparePrologueOverview(s,art,{createCanvas:()=>({width:0,height:0,getContext:()=>bakedCtx}),yieldWork:async()=>{yields++;},budgetMs:0});assert.equal(art.overview.width,1152);assert.equal(art.overview.height,1152);assert.ok(yields>0);assert.ok(bakedCalls.some(a=>a[0].url?.includes("/nature/")));assert.ok(bakedCalls.some(a=>a[0].url?.includes("/objects/outdoor_")));assert.ok(bakedCalls.some(a=>a[0].url?.includes("/terrain/bridge_edge/")));assert.ok(bakedCalls.some(a=>a[0].url?.includes("/terrain/bank/")));assert.ok(bakedCalls.some(a=>a[0].url?.includes("/outdoor_rock_recess/")));assert.ok(bakedCalls.some(a=>a[0].url?.includes("/outdoor_broken_wheel/")));
 const before=bakedCalls.length;for(let i=0;i<12;i++){const lowDepth=[];const count=draws.length;const low=drawPrologue(ctx,s,48+i*.1,48,853,394,8,0,95,0,95,lowDepth,art,()=>{throw Error("overview must not request CTL");},i*100);assert.equal(low.overviewBlits,1);assert.equal(low.lod,"overview");assert.equal(lowDepth.length,0);assert.equal(low.fires+low.water,0);assert.equal(draws.length-count,1);}assert.equal(bakedCalls.length,before);
+
+ // Cold cache followed by a left pan: 8 overlapping sectors must survive allocation of 4 new ones.
+ // Mock canvases count actual sector allocations, not timings or browser FPS.
+ const originalDocument=globalThis.document;let sectorBuilds=0;
+ try{
+  globalThis.document={createElement(){sectorBuilds++;return {width:0,height:0,getContext:()=>bakedCtx};}};
+  const cacheArt={...art};
+  const paint=(l,r,t,b)=>drawLandscape(ctx,s,(l+r)/2,(t+b)/2,768,1024,16,l,r,t,b,cacheArt,0);
+  assert.equal(paint(16,63,0,63).chunks,12);assert.equal(sectorBuilds,12);
+  assert.equal(paint(0,47,0,63).chunks,12);assert.equal(sectorBuilds,16);
+  assert.equal(landscapeCacheSize(cacheArt),12);
+  paint(0,47,0,63);assert.equal(sectorBuilds,16);
+  paint(16,63,0,63);assert.equal(sectorBuilds,20);
+  assert.equal(landscapeCacheSize(cacheArt),12);
+ }finally{if(originalDocument===undefined)delete globalThis.document;else globalThis.document=originalDocument;}
+ console.log("Prologue LRU pan regression: 12 initial sectors, 4 per adjacent column, 0 when stationary.");
+
 assert.deepEqual(s.tiles,tiles);assert.deepEqual([...s.objects],objects);
 console.log("Prologue managed art: "+art.nature.existing+" replacements, "+art.nature.details+" details, "+art.nature.cliffs+" cliff sprites, "+art.loadedProps+" FTL props, ATL bridge; immutable geometry, custom variant/scale/anchors");

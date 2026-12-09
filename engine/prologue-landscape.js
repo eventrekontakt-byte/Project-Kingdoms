@@ -50,6 +50,8 @@ export function drawLandscape(c,s,cx,cy,w,h,size,l,r,t,b,art,time=0){
  const sx=x=>(x-cx)*size+w/2,sy=y=>(y-cy)*size+h/2;
  c.fillStyle="#17231f";c.fillRect(0,0,w,h);let chunks=0;
  if(landscapeLOD(size,l,r,t,b)==="overview"){drawFallbackLandscape(c,s,cx,cy,w,h,size,l,r,t,b);return {chunks:0,cacheSize:landscapeCacheSize(art),water:0,overview:true};}
+ // Protect overlapping visible chunks before allocating any new ones, independent of pan direction.
+ const cache=art&&caches.get(art);if(cache)for(let y=Math.floor(t/CHUNK)*CHUNK;y<=b;y+=CHUNK)for(let x=Math.floor(l/CHUNK)*CHUNK;x<=r;x+=CHUNK){const key=x+":"+y,hit=cache.get(key);if(hit){cache.delete(key);cache.set(key,hit);}}
  for(let y=Math.floor(t/CHUNK)*CHUNK;y<=b;y+=CHUNK)for(let x=Math.floor(l/CHUNK)*CHUNK;x<=r;x+=CHUNK){const chunk=chunkFor(s,art,x,y);if(chunk){const x0=Math.floor(sx(x)),y0=Math.floor(sy(y)),x1=Math.floor(sx(x+chunk.width/PIXELS)),y1=Math.floor(sy(y+chunk.height/PIXELS));c.drawImage(chunk,x0,y0,x1-x0,y1-y0);chunks++;}
  else for(let j=Math.max(t,y);j<=Math.min(b,y+CHUNK-1);j++)for(let i=Math.max(l,x);i<=Math.min(r,x+CHUNK-1);i++)drawTile(c,s,i,j,Math.floor(sx(i)),Math.floor(sy(j)),Math.ceil(size)+1,art);}
  let water=0;

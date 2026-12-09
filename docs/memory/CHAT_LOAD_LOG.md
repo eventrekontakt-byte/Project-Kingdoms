@@ -159,3 +159,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-09 | R3D-PERF | HEAD/CI, renderer, cache, camera, Node/Chromium regression; kontekst wysoki; checkpoint kodu.
 
 2026-12-09 | R3E | HEAD/CI, katalogi, plan dekoracji, renderer, LOD fix, testy; kontekst wysoki; checkpoint kodu.
+
+2026-12-09 | R3E-PERF2 | HEAD, handover/rules, CI, ukierunkowany renderer i testy; V8 reprodukcja 12→4; dokumentacja źródłowa sekcje MFS/MDS/GDD; kontekst wysoki; checkpoint WIP.

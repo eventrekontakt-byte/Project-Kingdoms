@@ -1,6 +1,6 @@
 // MAP-START-001 R3: shared managed catalogs; geometry unchanged.
 import {planSetDressing} from "./prologue-composition.js?v=1.1.0";
-import {LANDSCAPE_MATERIALS,drawLandscape,castShadow,drawCampAtmosphere,landscapeLOD,landscapeCacheSize,bakeLandscape,drawFallbackLandscape,OVERVIEW_PIXELS} from "./prologue-landscape.js?v=1.3.0";
+import {LANDSCAPE_MATERIALS,drawLandscape,castShadow,drawCampAtmosphere,landscapeLOD,landscapeCacheSize,bakeLandscape,drawFallbackLandscape,OVERVIEW_PIXELS} from "./prologue-landscape.js?v=1.3.1";
 import {prepareNature,paintNatureReplacement} from "./nature-artwork.js?v=0.3.69";
 import {readOverrides,mergeCatalog,chooseVariant,validSprite,visualRect} from "./asset-overrides.js?v=0.3.50";
 const PROP_IDS={crate:"ftl.crate.v1",barrel:"ftl.barrel.v1",chest:"ftl.chest.v2",campfire:"otl.outdoor_campfire.v1",wagon:"otl.outdoor_wagon.v1",tent:"otl.outdoor_tent.v1",cage:"otl.outdoor_cage.v1",bedroll:"otl.outdoor_bedroll.v1",horse:"otl.outdoor_horse.v1",corpse:"otl.outdoor_corpse.v1",tracks:"otl.outdoor_tracks.v1",debris:"otl.outdoor_debris.v1"};
