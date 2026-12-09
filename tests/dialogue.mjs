@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {validateDialogue,dialogueNode,selectDialogueChoice,nearbyDialogueActor} from "../systems/dialogue.js";
+import {validateDialogue,dialogueNode,selectDialogueChoice,nearbyDialogueActor,beginDialogue,normalizeDialogueMemory,dialoguePresentation,conditionsMet} from "../systems/dialogue.js";
 import {authoredDialogues,graphForActor} from "../story/dialogue-catalog.js";
 for(const g of authoredDialogues)assert.ok(validateDialogue(g));
 const [jason]=authoredDialogues;
@@ -16,3 +16,24 @@ assert.equal(nearbyDialogueActor(scene,{map:scene.id,x:81,y:85},graphForActor),n
 assert.equal(nearbyDialogueActor(scene,{map:scene.id,x:81,y:83},graphForActor).id,actor.id);
 assert.equal(nearbyDialogueActor(scene,{map:"other",x:81,y:83},graphForActor),null);
 console.log("M12 authored graphs, choices, proximity and hostile exclusion verified");
+
+const memory={},record=beginDialogue(memory,actor.id,3),context={memory:record,race:"elf",attributes:{INT:17},reputation:2};
+assert.equal(record.visits,1);
+assert.ok(dialoguePresentation(jason,"hello",context).choices.some(c=>c.id==="name"));
+assert.equal(selectDialogueChoice(jason,"hello","known",context).ok,false);
+assert.equal(selectDialogueChoice(jason,"hello","name",context).ok,true);
+assert.equal(record.choices["hello:name"],1);
+assert.equal(selectDialogueChoice(jason,"hello","name",context).ok,false);
+assert.ok(dialoguePresentation(jason,"hello",context).choices.some(c=>c.id==="known"));
+const restored=normalizeDialogueMemory(JSON.parse(JSON.stringify(memory)));
+const second=beginDialogue(restored,actor.id,4);
+assert.equal(second.visits,2);assert.equal(second.lastDay,4);assert.match(dialoguePresentation(jason,"hello",{memory:second}).text,/Znowu/);
+assert.equal(dialoguePresentation(jason,"hello",{memory:beginDialogue({},actor.id,4)}).choices.some(c=>c.id==="known"),false);
+assert.ok(conditionsMet([{type:"race",id:"elf"},{type:"attribute",key:"INT",min:17},{type:"reputation",min:2}],context));
+assert.equal(conditionsMet([{type:"attribute",key:"INT",min:18}],context),false);
+assert.equal(conditionsMet([{type:"unknown"}],context),false);
+assert.deepEqual(normalizeDialogueMemory(undefined),{});
+assert.deepEqual(normalizeDialogueMemory(JSON.parse('{"__proto__":{"visits":1},"bad":{"visits":-9,"choices":{"ok":3,"bad":-4}}}')),{bad:{visits:0,lastDay:0,choices:{ok:3}}});
+assert.equal(Object.keys(normalizeDialogueMemory(Object.fromEntries(Array.from({length:300},(_,i)=>["npc."+i,{visits:1}])))).length,256);
+assert.equal(validateDialogue({start:"a",nodes:{a:{text:"x",choices:[{id:"x",label:"x",next:null,when:[{type:"unknown"}]}]}}}),false);
+console.log("M12 memory, conditional choices, repeat greeting, malformed legacy data and isolated state verified");

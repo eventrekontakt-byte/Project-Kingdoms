@@ -1,20 +1,73 @@
-// M12 foundation: reusable authored graphs; no quest side effects.
+// M12 foundation: deterministic authored graphs and bounded local dialogue memory.
+const LIMIT_ACTORS=256,LIMIT_CHOICES=128,MAX_COUNT=9999;
+const validKey=k=>typeof k==="string"&&/^[a-zA-Z0-9_.:-]{1,160}$/.test(k)&&!["__proto__","constructor","prototype"].includes(k);
+const count=v=>Number.isSafeInteger(v)&&v>=0?Math.min(MAX_COUNT,v):0;
+const day=v=>Number.isSafeInteger(v)&&v>=0?v:0;
+const blank=()=>({visits:0,lastDay:0,choices:{}});
+export function normalizeDialogueMemory(raw){
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))return {};
+ const rows=Object.entries(raw).filter(([id,v])=>validKey(id)&&v&&typeof v==="object"&&!Array.isArray(v)).slice(-LIMIT_ACTORS);
+ return Object.fromEntries(rows.map(([id,v])=>[id,{visits:count(v.visits),lastDay:day(v.lastDay),choices:Object.fromEntries(Object.entries(v.choices&&typeof v.choices==="object"&&!Array.isArray(v.choices)?v.choices:{}).filter(([k,n])=>validKey(k)&&count(n)>0).slice(-LIMIT_CHOICES).map(([k,n])=>[k,count(n)]))}]));
+}
+export function beginDialogue(memory,id,gameDay){
+ if(!validKey(id))return blank();
+ const entry=Object.hasOwn(memory,id)?memory[id]:blank();
+ if(!Object.hasOwn(memory,id)&&Object.keys(memory).length>=LIMIT_ACTORS)return blank();
+ entry.visits=Math.min(MAX_COUNT,entry.visits+1);entry.lastDay=day(gameDay);memory[id]=entry;return entry;
+}
+export function rememberDialogueChoice(entry,nodeId,choice){
+ if(!entry||!choice?.remember)return;
+ const key=nodeId+":"+choice.id;if(!validKey(key))return;
+ if(!Object.hasOwn(entry.choices,key)&&Object.keys(entry.choices).length>=LIMIT_CHOICES)return;
+ entry.choices[key]=Math.min(MAX_COUNT,count(entry.choices[key])+1);
+}
+function validCondition(c){
+ if(!c||typeof c!=="object")return false;
+ switch(c.type){
+  case "seen":return validKey(c.key)&&(c.value===undefined||typeof c.value==="boolean");
+  case "visits":return Number.isSafeInteger(c.min)&&c.min>=0;
+  case "race":return validKey(c.id);
+  case "attribute":return validKey(c.key)&&Number.isFinite(c.min);
+  case "reputation":return Number.isFinite(c.min);
+  default:return false;
+ }
+}
+const validConditions=conditions=>conditions===undefined||Array.isArray(conditions)&&conditions.every(validCondition);
+export function conditionsMet(conditions,context={}){
+ if(!validConditions(conditions))return false;
+ return (conditions||[]).every(c=>{
+  switch(c.type){
+   case "seen":return (count(context.memory?.choices?.[c.key])>0)===(c.value??true);
+   case "visits":return count(context.memory?.visits)>=c.min;
+   case "race":return context.race===c.id;
+   case "attribute":return Number.isFinite(context.attributes?.[c.key])&&context.attributes[c.key]>=c.min;
+   case "reputation":return Number.isFinite(context.reputation)&&context.reputation>=c.min;
+   default:return false;
+  }
+ });
+}
 export function validateDialogue(graph){
  if(!graph?.nodes||!Object.hasOwn(graph.nodes,graph.start))return false;
- for(const node of Object.values(graph.nodes)){
-  if(typeof node.text!=="string"||!Array.isArray(node.choices)||!node.choices.length)return false;
+ for(const [id,node] of Object.entries(graph.nodes)){
+  if(!validKey(id)||!node||typeof node.text!=="string"||!Array.isArray(node.choices)||!node.choices.length||!node.choices.some(c=>c&&(!c.when||c.when.length===0)))return false;
+  if(node.variants!==undefined&&(!Array.isArray(node.variants)||!node.variants.every(v=>v&&typeof v.text==="string"&&validConditions(v.when))))return false;
   const ids=new Set();
   for(const c of node.choices){
-   if(typeof c.id!=="string"||!c.id||ids.has(c.id)||typeof c.label!=="string"||!c.label||!(c.next===null||typeof c.next==="string"&&Object.hasOwn(graph.nodes,c.next)))return false;
+   if(!c||!validKey(c.id)||ids.has(c.id)||typeof c.label!=="string"||!c.label||!validConditions(c.when)||!(c.next===null||typeof c.next==="string"&&Object.hasOwn(graph.nodes,c.next))||c.remember!==undefined&&typeof c.remember!=="boolean")return false;
    ids.add(c.id);
   }
  }
  return true;
 }
 export function dialogueNode(graph,id=graph.start){return Object.hasOwn(graph.nodes,id)?graph.nodes[id]:null;}
-export function selectDialogueChoice(graph,nodeId,choiceId){
- const choice=dialogueNode(graph,nodeId)?.choices.find(c=>c.id===choiceId);
- return choice?{ok:true,next:choice.next}:{ok:false,next:nodeId};
+export function dialoguePresentation(graph,id,context={}){
+ const node=dialogueNode(graph,id);if(!node)return null;
+ return {text:node.variants?.find(v=>conditionsMet(v.when,context))?.text??node.text,choices:node.choices.filter(c=>conditionsMet(c.when,context))};
+}
+export function selectDialogueChoice(graph,nodeId,choiceId,context={}){
+ const choice=dialoguePresentation(graph,nodeId,context)?.choices.find(c=>c.id===choiceId);
+ if(!choice)return {ok:false,next:nodeId};
+ rememberDialogueChoice(context.memory,nodeId,choice);return {ok:true,next:choice.next};
 }
 const markerCache=new WeakMap();
 export function nearbyDialogueActor(scene,player,resolveGraph,range=2){

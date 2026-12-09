@@ -169,3 +169,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-09 | BUGFIX-001 | HEAD/CI, runtime/camera, SW, CTL cache, UI, Chromium regresje; kontekst wysoki; checkpoint WIP.
 
 2026-12-09 | BUGFIX-001B | HEAD, CI log, SW manifest, statyczne importy w dwóch porcjach, test offline, CMS skrócony; kontekst wysoki; checkpoint WIP.
+
+2026-12-09 | DIALOGUE-001B | HEAD/CI, GMS M12, grafy, save schema10, testy; kontekst wysoki; checkpoint WIP.

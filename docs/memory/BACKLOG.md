@@ -1,10 +1,10 @@
 # Aktywny backlog — CMS 1.0
-2026-12-09 | Alpha 0.3.74 | D018. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-09 | Alpha 0.3.75 | D018. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
-| BUGFIX-001B / QA-002 | P0 | Potwierdzić nowy CI/Pages, offline reload bez automatycznego restartu, test fizyczny Android. 0.3.73 Node i Chromium poza offline success; offline fail. |
-| DIALOGUE-001B | P0 po CI | Pamięć rozmów per kampania, warunki opcji i odpowiedzi M12, zachowanie dawnych dialogów, test offline, bez efektów questów. |
+| QA-002 | P0 | 0.3.74 CI/Pages/Chromium offline success; potwierdzić nowe CI/Pages i fizyczny Android. |
+| DIALOGUE-001B | WIP | Pamięć per kampania i warunki M12 wdrożone; CI/Pages do potwierdzenia. Rozbudowa negocjacji, M05, wiedzy i decyzji przy QUEST. |
 | INVENTORY-001 | P0 | Katalog przedmiotów/ekwipunek/wyposażenie/udźwig/pojemniki M07, zgodność legacy i offline; potem 001D. |
 | INTERACTION-001 | P0 | Uniwersalne kontekstowe interakcje, łupy, skrzynie/ciała, zbieranie zasobów i używanie otoczenia; nie dublować Asset Managera. |
 | QUEST-001 / STORY | P0 po podstawach | Cele, warunki, konsekwencje i powiązania z fabułą zgodnie z D018; nie uruchamiać ich w przykładowych dialogach. |
@@ -19,4 +19,4 @@
 | ASSET-010+ | P1 wg zależności | Odbiór NTL/stylistyki, pozostałe FTL/infrastruktura, portrety, ekwipunek, mechanika zbierania. |
 | SAVE | P1 | IndexedDB, historia, Ironman, import/eksport; schema10 kompatybilny, nie nadpisywać legacy. |
 
-Aktualna poprawka: brak dokładnego URL tbi.js?v=0.3.3 w cache instalacyjnym; dodano test statycznych zależności od index.html i diagnostykę offline Chromium. Nie przywracać automatycznego przeładowania. Nie rozpoczynać nowych mechanik przed potwierdzeniem CI.
+Aktualna partia: DIALOGUE-001B. Po zielonym CI INVENTORY-001, zgodnie z D018.
