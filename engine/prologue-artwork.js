@@ -1,11 +1,12 @@
 // MAP-START-001 R3: shared managed catalogs; geometry unchanged.
-import {LANDSCAPE_MATERIALS,drawLandscape,castShadow,drawCampAtmosphere} from "./prologue-landscape.js?v=1.1.0";
+import {LANDSCAPE_MATERIALS,drawLandscape,castShadow,drawCampAtmosphere,landscapeLOD,landscapeCacheSize,bakeLandscape,drawFallbackLandscape,OVERVIEW_PIXELS} from "./prologue-landscape.js?v=1.2.0";
 import {prepareNature,paintNatureReplacement} from "./nature-artwork.js?v=0.3.67";
 import {readOverrides,mergeCatalog,chooseVariant,validSprite,visualRect} from "./asset-overrides.js?v=0.3.50";
 const PROP_IDS={crate:"ftl.crate.v1",barrel:"ftl.barrel.v1",chest:"ftl.chest.v2",campfire:"otl.outdoor_campfire.v1",wagon:"otl.outdoor_wagon.v1",tent:"otl.outdoor_tent.v1",cage:"otl.outdoor_cage.v1",bedroll:"otl.outdoor_bedroll.v1",horse:"otl.outdoor_horse.v1",corpse:"otl.outdoor_corpse.v1",tracks:"otl.outdoor_tracks.v1",debris:"otl.outdoor_debris.v1"};
 function propId(o){return o.type==="corpse"&&/ork/i.test(o.name||"")?"otl.outdoor_corpse_orc.v1":PROP_IDS[o.type];}
 // MFS stores a distinct object record at every occupied cell. Deduplicate by stable object ID.
-const uniqueObjects=scene=>[...new Map([...scene.objects.values()].map(o=>[o.id,o])).values()];
+const objectCache=new WeakMap();
+const uniqueObjects=scene=>{if(!objectCache.has(scene))objectCache.set(scene,[...new Map([...scene.objects.values()].map(o=>[o.id,o])).values()]);return objectCache.get(scene);};
 export function planPrologueProps(bundle,catalogs){
  const scene=bundle.scenes.get(bundle.manifest.mapId),props=new Map(),needed=new Set();
  function resolve(lib,id,requested){const e=catalogs[lib]?.entries?.find(e=>e.id===id);if(!e)return null;const v=chooseVariant(lib,e,requested);if(!v||!validSprite(v.sprite))return null;needed.add(v.sprite);return {id,lib,path:v.sprite,layout:e.visualLayout};}
@@ -23,14 +24,15 @@ export async function preparePrologueArtwork(bundle,{base,fetcher=fetch,loadImag
  const status=terrainReady&&nature.status==="ready"&&nature.existing===expectedNature&&nature.missing===0&&loadedProps===expectedProps&&bridgeReady?"ready":nature.status==="ready"?"partial":"fallback";
  return {nature,props,images,status,loadedProps,expectedProps,bridgeReady,terrainReady};
 }
-export function drawPrologue(ctx,scene,cx,cy,w,h,size,l,r,t,b,depth,art,drawActor=null,time=0){
+function drawDetailed(ctx,scene,cx,cy,w,h,size,l,r,t,b,depth,art,drawActor=null,time=0,staticOnly=false){
  const sx=x=>(x-cx)*size+w/2,sy=y=>(y-cy)*size+h/2;
- const stats=drawLandscape(ctx,scene,cx,cy,w,h,size,l,r,t,b,art,time);
+ const stats=staticOnly?{chunks:0,cacheSize:landscapeCacheSize(art),water:0}:drawLandscape(ctx,scene,cx,cy,w,h,size,l,r,t,b,art,time);
  const objects=uniqueObjects(scene).filter(o=>{const {x,y,w:ow=1,h:oh=1}=o.geometry;return x+ow>=l-3&&x<=r+3&&y+oh>=t-4&&y<=b+4;});
- const fires=objects.filter(o=>o.type==="campfire");
+ const fires=staticOnly?[]:objects.filter(o=>o.type==="campfire");
  if(size>=8)for(const o of objects){const {x,y,w:ow=1,h:oh=1}=o.geometry;if(["tree","wagon","tent","cage","horse","crate","barrel","chest"].includes(o.type))castShadow(ctx,sx(x),sy(y),ow*size,oh*size,o.type==="tree");}
  for(const e of art?.nature?.plan?.instances||[]){if(e.kind==="existing"||e.x+e.w<l-3||e.x>r+3||e.y+e.h<t-3||e.y>b+3)continue;const im=art.nature.images.get(e.path);if(!im)continue;const dw=e.drawTilesW*size,dh=e.drawTilesH*size,dx=sx(e.x+e.w*.5)-dw*e.anchorX,dy=sy(e.y+e.h)-dh*e.anchorY;const paint=()=>ctx.drawImage(im,dx,dy,dw,dh);if(e.kind==="detail"&&e.drawTilesH>1.05)depth.push({id:e.id,kind:"nature-detail",depth:e.y+.94,priority:1,draw:paint});else paint();}
  for(const o of objects){
+  if(staticOnly&&o.type==="actor_marker")continue;
   const g=o.geometry,x=g.x,y=g.y,ow=g.w||1,oh=g.h||1;if(x+ow<l-3||x>r+3||y+oh<t-4||y>b+4)continue;
   depth.push({id:o.id,kind:o.type==="tree"?"tree":"prologue-prop",depth:y+oh,priority:1,draw:()=>{
    if(["tree","bush","log"].includes(o.type)){if(!paintNatureReplacement(ctx,art?.nature,o,sx(x),sy(y),size)){ctx.fillStyle="#37483d";ctx.fillRect(sx(x),sy(y),ow*size,oh*size);}return;}
@@ -42,5 +44,27 @@ export function drawPrologue(ctx,scene,cx,cy,w,h,size,l,r,t,b,depth,art,drawActo
    ctx.restore();}});
  }
  if(size>=8&&fires.length)depth.push({id:"prologue-fx",kind:"atmosphere",depth:scene.height+100,priority:3,draw:()=>{for(const o of fires)drawCampAtmosphere(ctx,sx(o.geometry.x+.5),sy(o.geometry.y+.5),size,time,o.id);}});
- return {...stats,fires:size>=8?fires.length:0};
+ return {...stats,fires:size>=8?fires.length:0,lod:"detail",overviewBlits:0};
+}
+
+ // Build once per loaded artwork. The world raster contains only static managed sprites.
+ // NPC markers and hero remain dynamic, so movement never invalidates this cache.
+export async function preparePrologueOverview(scene,art,options={}){
+ const c=await bakeLandscape(scene,art,options);if(!c)return null;
+ const ctx=c.getContext("2d"),depth=[],size=OVERVIEW_PIXELS;
+ drawDetailed(ctx,scene,scene.width/2,scene.height/2,c.width,c.height,size,0,scene.width-1,0,scene.height-1,depth,art,null,0,true);
+ depth.sort((a,b)=>a.depth-b.depth||(a.priority||0)-(b.priority||0)||String(a.id).localeCompare(String(b.id)));
+ let start=performance.now();const yieldWork=options.yieldWork||(()=>new Promise(r=>setTimeout(r,0)));
+ for(const item of depth){item.draw();if(performance.now()-start>=(options.budgetMs??7)){await yieldWork();start=performance.now();}}
+ return c;
+}
+export function drawPrologue(ctx,scene,cx,cy,w,h,size,l,r,t,b,depth,art,drawActor=null,time=0){
+ if(landscapeLOD(size,l,r,t,b)==="detail")return drawDetailed(ctx,scene,cx,cy,w,h,size,l,r,t,b,depth,art,drawActor,time);
+ const sx=x=>(x-cx)*size+w/2,sy=y=>(y-cy)*size+h/2;
+ let overviewBlits=0;
+ if(art?.overview){ctx.fillStyle="#17231f";ctx.fillRect(0,0,w,h);ctx.drawImage(art.overview,sx(0),sy(0),scene.width*size,scene.height*size);overviewBlits=1;}
+ else drawFallbackLandscape(ctx,scene,cx,cy,w,h,size,l,r,t,b);
+ // No CTL animation requests or per-tree sorting at this distance.
+ for(const o of uniqueObjects(scene)){if(o.type!=="actor_marker")continue;const {x,y}=o.geometry;if(x<l||x>r||y<t||y>b)continue;const radius=Math.max(1.5,Math.min(3.2,size*.18));ctx.fillStyle=o.storyRole==="hostile"?"#b87954":o.storyRole==="ally"?"#e6c77e":"#c3cabe";ctx.beginPath();ctx.arc(sx(x+.5),sy(y+.5),radius,0,Math.PI*2);ctx.fill();}
+ return {chunks:0,cacheSize:landscapeCacheSize(art),water:0,fires:0,overview:true,lod:"overview",overviewBlits};
 }
