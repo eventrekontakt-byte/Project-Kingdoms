@@ -5,7 +5,6 @@ const PROP_IDS={crate:"ftl.crate.v1",barrel:"ftl.barrel.v1",chest:"ftl.chest.v2"
 export function planPrologueProps(bundle,catalogs){
  const scene=bundle.scenes.get(bundle.manifest.mapId),props=new Map(),needed=new Set();
  function resolve(lib,id,requested){const e=catalogs[lib]?.entries?.find(e=>e.id===id);if(!e)return null;const v=chooseVariant(lib,e,requested);if(!v||!validSprite(v.sprite))return null;needed.add(v.sprite);return {id,lib,path:v.sprite,layout:e.visualLayout};}
- for(const e of art?.nature?.plan?.instances||[]){if(e.kind==="existing"||e.x+e.w<l-3||e.x>r+3||e.y+e.h<t-3||e.y>b+3)continue;const im=art.nature.images.get(e.path);if(!im)continue;const dw=e.drawTilesW*size,dh=e.drawTilesH*size;ctx.drawImage(im,sx(e.x+e.w*.5)-dw*e.anchorX,sy(e.y+e.h)-dh*e.anchorY,dw,dh);}
  for(const o of new Set(scene.objects.values())){const id=PROP_IDS[o.type];if(id){const e=resolve("FTL",id,"plain");if(e)props.set(o.id,e);}}
  const bridge=resolve("ATL","atl.wood.pine","v1");return {props,bridge,needed};
 }
@@ -34,6 +33,7 @@ export function drawPrologue(ctx,scene,cx,cy,w,h,size,l,r,t,b,depth,art){
   else if(tile==="water"){ctx.strokeStyle="#88a8ac66";ctx.lineWidth=Math.max(.5,size*.035);ctx.beginPath();ctx.moveTo(a+size*.13,z+size*.35);ctx.lineTo(a+size*.68,z+size*.48);ctx.stroke();}
   // Ground vegetation comes exclusively from NTL. No procedural grass strokes.
  }
+ for(const e of art?.nature?.plan?.instances||[]){if(e.kind==="existing"||e.x+e.w<l-3||e.x>r+3||e.y+e.h<t-3||e.y>b+3)continue;const im=art.nature.images.get(e.path);if(!im)continue;const dw=e.drawTilesW*size,dh=e.drawTilesH*size;ctx.drawImage(im,sx(e.x+e.w*.5)-dw*e.anchorX,sy(e.y+e.h)-dh*e.anchorY,dw,dh);}
  for(const o of new Set(scene.objects.values())){
   const g=o.geometry,x=g.x,y=g.y,ow=g.w||1,oh=g.h||1;if(x+ow<l-3||x>r+3||y+oh<t-4||y>b+4)continue;
   depth.push({id:o.id,kind:o.type==="tree"?"tree":"prologue-prop",depth:y+oh,priority:1,draw:()=>{
