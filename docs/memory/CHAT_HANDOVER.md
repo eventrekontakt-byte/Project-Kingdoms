@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-10 | Alpha 0.3.93 | MOVEMENT-001 WIP
+2026-12-10 | Alpha 0.3.94 | PATH-001 WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -16,10 +16,11 @@ MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezer
 0.3.86 karta C/♙, CTL, CI/Pages success.
 0.3.87: 16 źródeł obserwacji, detale PER≥12, czas/ID, wybór celów/zasięg; CI/Pages success.
 0.3.88 QUEST-001A: silnik M13, pilot Ślady zasadzki, CI/Pages success.
-0.3.89 QUEST-001B: dziennik J, 4 zakładki, źródła, śledzenie. CI/Pages success (48599790138/48599789412).
+0.3.89 dziennik J, 4 zakładki, źródła, śledzenie. CI/Pages success.
 0.3.90 PARTY/COMBAT-001A: Jason/rozkazy/BFS/LDR, scout, ataki/blok/pauza, schema10. CI/Pages success.
 0.3.91 COMBAT-001B: zapowiedź ciosu, parowanie/unik/kontra/log, schema10. Pages success; CI fail (niezainicjalizowane vitals w teście).
-0.3.92 PARTY-001B: ustępowanie/swap, hold, CTL walk 235ms, lewy portret/HP/E/flyout, naprawa vitals. CI/Pages success (48609571072/48609569025).
-0.3.93 MOVEMENT-001: joystick domyślny nowych gier, 8 kierunków/histereza, krok 125ms/√2, synchronizacja logiki i liniowej interpolacji, 24ms redraw w ruchu, bufor klawiatury, kontrola narożników/drzwi/Z/portali, diagonalne ustępowanie Jasona. Legacy dpad i strategic 4 kierunki zachowane. CI/Pages pending.
+0.3.92 Jason ustępuje, CTL walk, lewy portret/flyout, vitals. CI/Pages success.
+0.3.93 MOVEMENT-001: joystick 8 kierunków, liniowa interpolacja 125/177ms, narożniki/Z, Jason yield, legacy dpad. CI/Pages success (48611441189/48611438422).
+0.3.94 PATH-001: ważony A* 8 kierunków, droga 1/łąka 1.28/las 1.65/skała 1.75; heap, octile, wspólne kolizje narożników/Z/drzwi/portali, omijanie aktywnych wrogów, klik/mapa/minimapa. CI/Pages pending; prędkość manualna bez zmian.
 ## Otwarte
 Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D019: PARTY/COMBAT przed STORY; dalej odbiór i rozszerzenie mechanik, potem TUTORIAL/PROLOGUE-002. Nie przenosić kampanii. Sprawdź HEAD/Actions.

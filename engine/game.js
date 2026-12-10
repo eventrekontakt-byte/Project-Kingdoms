@@ -39,8 +39,8 @@ import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.93";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.2";
 import {setupControls} from "../ui/controls.js?v=1.2.0";
-import {MOVE_VECTORS,localStepDuration,diagonalClear,stepProgress} from "./movement.js?v=1.0.0";
-import {findRoute} from "./pathfinding.js?v=0.3.29";
+import {MOVE_VECTORS,localStepDuration,stepProgress} from "./movement.js?v=1.0.0";
+import {findRoute,localDiagonalClear} from "./pathfinding.js?v=0.3.30";
 import {setupWorldMap} from "../ui/world-map.js?v=1.2.0";
 import {WORLD_START,siteAt,siteForMap} from "./world-map.js";
 import {CITY_BUILDINGS,CITY_GATES,cityDoorAt,cityBuildingAt,cityStepAllowed,cityGateBarrierAt,cityGateControlNear} from "./city-one.js";
@@ -147,11 +147,13 @@ function refreshQuests(announce=true){
 }
 function updateClock(minutes){advanceWorldClock(state,minutes);refreshQuests();}
 function refreshMinimap(force=false){minimap.refresh(force);}
+function routeHostileAt(x,y){const p=state.player;return Object.values(state.encounter?.actors||{}).some(a=>a.map===p.map&&a.floor===p.floor&&a.id!==JASON&&a.vitals.hp>0&&a.x===x&&a.y===y);}
+function planLocalRoute(goal){return findRoute(state.player,goal,state.doors,state.gateStates,{localOnly:true,extraBlocked:routeHostileAt});}
 function minimapRoute(goal){
  if(menuActive()||activeNpc)return;
  if(interiorLoading)return;
  if(goal.map!==state.player.map||goal.floor!==state.player.floor)return;
- const result=findRoute(state.player,goal,state.doors,state.gateStates,{localOnly:true});
+ const result=planLocalRoute(goal);
  path=result.path;notify(result.reason||("Wyznaczono trasę: "+path.length+" pól"));draw();
 }
 function updateJournalHud(){const task=trackedQuest(state,QUESTS),el=$("trackedQuestHud");el.hidden=!task;el.textContent=task?task.title+" · "+task.goals.filter(x=>x.role==="required"&&x.done).length+"/"+task.goals.filter(x=>x.role==="required").length:"";}
@@ -323,7 +325,7 @@ function draw(animationOnly=false){
  }});
  for(const item of depthOrder(depth))item.draw();
  const companion=state.encounter?.actors?.[JASON];if(p.map==="prologue_001"&&companion){const m=actorMotion.update(companion,now);canvas.dataset.jasonPosition=companion.x+","+companion.y;canvas.dataset.jasonVisual=m.x.toFixed(3)+","+m.y.toFixed(3);canvas.dataset.jasonMoving=String(m.moving);}else{delete canvas.dataset.jasonPosition;delete canvas.dataset.jasonVisual;delete canvas.dataset.jasonMoving;}
- canvas.dataset.playerVisual=visual.x.toFixed(3)+","+visual.y.toFixed(3);canvas.dataset.playerMoving=String(visual.active);canvas.dataset.characterArt=characterArt.status();canvas.dataset.playerSprite=hero?"ctl":"fallback";canvas.dataset.playerDirection=playerFacing;canvas.dataset.playerClip=hero?.clip||"fallback";canvas.dataset.playerFrame=String(hero?.frame??-1);canvas.dataset.heldMain=hero?.held?.main||"";canvas.dataset.heldOff=hero?.held?.off||"";canvas.dataset.npcSprites=String(drawnNPCs);canvas.dataset.characterCache=String(characterArt.stats().cache);canvas.dataset.depthTrees=String(depth.filter(e=>e.kind==="tree").length);canvas.dataset.depthObjects=String(depth.filter(e=>e.priority===1).length);
+ canvas.dataset.routeLength=String(path.length);canvas.dataset.routeDiagonals=String(path.reduce((n,q,i)=>{const prev=i?path[i-1]:state.player;return n+(q.x!==prev.x&&q.y!==prev.y?1:0);},0));canvas.dataset.playerVisual=visual.x.toFixed(3)+","+visual.y.toFixed(3);canvas.dataset.playerMoving=String(visual.active);canvas.dataset.characterArt=characterArt.status();canvas.dataset.playerSprite=hero?"ctl":"fallback";canvas.dataset.playerDirection=playerFacing;canvas.dataset.playerClip=hero?.clip||"fallback";canvas.dataset.playerFrame=String(hero?.frame??-1);canvas.dataset.heldMain=hero?.held?.main||"";canvas.dataset.heldOff=hero?.held?.off||"";canvas.dataset.npcSprites=String(drawnNPCs);canvas.dataset.characterCache=String(characterArt.stats().cache);canvas.dataset.depthTrees=String(depth.filter(e=>e.kind==="tree").length);canvas.dataset.depthObjects=String(depth.filter(e=>e.priority===1).length);
  if(!animationOnly||now-lastHudAt>=250){hud();lastHudAt=now;}
  if(p.map==="prologue_001"){canvas.dataset.prologueFrameMs=(performance.now()-now).toFixed(2);canvas.dataset.prologueFrameCount=String(Number(canvas.dataset.prologueFrameCount||0)+1);}
 }
@@ -785,7 +787,7 @@ function move(dir,fromPath=false){
  if(!fromPath)path=[];
  const d=MOVE_VECTORS[dir];if(!d)return false;
  const p=state.player,nx=p.x+d[0],ny=p.y+d[1],diagonal=!!(d[0]&&d[1]);
- if(diagonal){const bounds=mapSize(p.map),z=elevationAt(p.map,p.x,p.y,p.floor),clear=(x,y)=>{if(x<0||y<0||x>=bounds.w||y>=bounds.h||blocked(p.map,p.floor,x,y)||transitionAt(p.map,p.floor,x,y)||elevationAt(p.map,x,y,p.floor)!==z)return false;const door=doorAt(p.map,p.floor,x,y),gate=p.map==="site-city1"?cityGateBarrierAt(x,y):null;if(door&&(state.doors[door.id]||door.initial)!=="open"||gate&&state.gateStates[gate.id]==="closed"||p.map==="site-city1"&&!cityStepAllowed(p.x,p.y,x,y))return false;return !Object.values(state.encounter?.actors||{}).some(a=>a.map===p.map&&a.floor===p.floor&&a.id!==JASON&&a.vitals.hp>0&&a.x===x&&a.y===y);};if(!diagonalClear(p.x,p.y,d[0],d[1],clear)){if(!fromPath)notify("Przejście po skosie zablokowane.");return false;}}
+ if(diagonal&&!localDiagonalClear(p,d[0],d[1],state.doors,state.gateStates,routeHostileAt)){if(!fromPath)notify("Przejście po skosie zablokowane.");return false;}
  const door=doorAt(p.map,p.floor,nx,ny);if(door&&(state.doors[door.id]||door.initial)!=="open"){if(!fromPath)notify(door.name+": użyj Zbadaj / Otwórz (E)");path=[];draw();return false;}
  if(p.map==="site-city1"){const gate=cityGateBarrierAt(nx,ny);if(gate&&state.gateStates[gate.id]==="closed"){if(!fromPath)notify(gate.name+": krata zamknięta — podejdź i użyj Zbadaj");path=[];draw();return false;}}
  const bounds=mapSize(p.map);
@@ -809,7 +811,7 @@ function move(dir,fromPath=false){
 }
 function findPath(goal){
  if(!$("worldMapOverlay").hidden)return [];
- const result=findRoute(state.player,goal,state.doors,state.gateStates);
+ const result=planLocalRoute(goal);
  if(result.reason)notify(result.reason);
  return result.path;
 }
@@ -1156,9 +1158,9 @@ window.addEventListener("keyup",e=>{const dir={ArrowUp:"up",KeyW:"up",ArrowDown:
  if(dir===keyboardDirection){keyboardDirection=null;clearInterval(keyboardTimer);}
 });
 window.addEventListener("blur",()=>{keyboardDirection=null;keyboardQueued=null;clearInterval(keyboardTimer);controls.stop();});
-setInterval(()=>{if(!menuActive()&&path.length&&!strategic.active()&&!interiorLoading&&performance.now()>=Math.max(nextPathStep,nextLocalStep)){nextPathStep=performance.now()+8;const step=path.shift(),p=state.player,dx=step.x-p.x,dy=step.y-p.y;
-  const dir=dx===1&&dy===0?"right":dx===-1&&dy===0?"left":dy===1&&dx===0?"down":dy===-1&&dx===0?"up":null;
-  if(!dir||!move(dir,true))path=[];
+setInterval(()=>{if(!menuActive()&&!activeNpc&&!state.paused&&!document.hidden&&path.length&&!strategic.active()&&!interiorLoading&&performance.now()>=Math.max(nextPathStep,nextLocalStep)){nextPathStep=performance.now()+8;const step=path.shift(),p=state.player,dx=step.x-p.x,dy=step.y-p.y;
+  const dir=Object.keys(MOVE_VECTORS).find(k=>MOVE_VECTORS[k][0]===dx&&MOVE_VECTORS[k][1]===dy);
+  if(!dir||!move(dir,true)){path=[];notify("Trasa przerwana — wybierz ponownie cel.");draw();}
  }},25);
 setInterval(()=>{if(!menuActive()&&!interiorLoading&&!state.paused&&!document.hidden){const minutes=encounterSecond(state);if(minutes)advanceWorldClock(state,minutes,combatActive(state)?"high":"normal");refreshQuests();hud();if(!interiorLoading&&++activeSeconds>=300){if(!saveCurrent(true))activeSeconds=240;}}},1000);
 setInterval(()=>{if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active()||document.hidden)return;const r=stepEncounter(state,mfsScene(state.player.map));if(r.changed){if(r.events.length)notify(r.events.at(-1));draw();encounterHud();}},250);

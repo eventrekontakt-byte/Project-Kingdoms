@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-10 | Alpha 0.3.93 | main | CMS 1.0.
+2026-12-10 | Alpha 0.3.94 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -27,14 +27,16 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.87 16 obserwacji, PER≥12, zasięg/wybór celów, CI/Pages success.
 
-0.3.88 QUEST-001A: model M13, warunki observation/dialogue/item/location/quest/all/any, 4 role, API stanów, pilot bez XP/nagród; schema10, CI/Pages success.
+0.3.88 silnik M13, pilot, warunki/cele/stany, CI/Pages success.
 
 0.3.89 dziennik J, 4 zakładki, źródła, śledzenie, CI/Pages success.
 
 0.3.90 D019 Jason/rozkazy/BFS/LDR, scout, ataki/blok/pauza, vitals/gear, schema10, CI/Pages success.
 
-0.3.91 COMBAT-001B: zapowiedź, parowanie/unik/kontra, log, schema10. Pages success, CI fail: vitals niezainicjalizowane w fixture. Naprawa w 0.3.92; balans/animacje/pozostałe akcje otwarte.
+0.3.91 zapowiedź, parowanie/unik/kontra/log; CI fail vitals, naprawa 0.3.92. Balans/animacje otwarte.
 
 0.3.92 PARTY-001B: ustępowanie/swap, hold, CTL walk 235ms, lewy portret HP/E i flyout, naprawa vitals. CI/Pages success.
 
-0.3.93 MOVEMENT-001 WIP: domyślny joystick nowych kampanii, 8 kierunków/histereza, jednakowa prędkość geometryczna (125ms/177ms), krok synchronizowany z interpolacją liniową, redraw 24ms podczas ruchu, bufor klawiatury, narożniki/kolizje/drzwi/Z/portale, ustępowanie Jasona po skosie. Zapis całkowity, schema10, legacy dpad i strategic 4 kierunki zachowane. CTL 4 kierunki, ścieżki A* nadal kardynalne. CI/Pages pending; Android otwarty.
+0.3.93 MOVEMENT-001: joystick 8 kierunków, interpolacja liniowa 125/177ms, bufor klawiatury, kolizje/Z/portale, yield Jasona. Legacy dpad, CTL 4 kierunki, schema10; CI/Pages success.
+
+0.3.94 PATH-001 WIP: ważony A* ośmiokierunkowy, koszt średniej powierzchni × długość geometryczna, droga 1/łąka 1.28/las 1.65/wzgórza 1.55/skała 1.75, octile/heap/limit 60k, wspólna kontrola diagonal z manualnym ruchem, portale tylko na końcu, dynamiczni wrogowie przy planowaniu. Klik i minimapa; pauza nie kasuje trasy, dynamiczna blokada zatrzymuje. Bez zmiany tempa ruchu, strategic i Jason BFS zachowane. CI/Pages pending, Android otwarty.

@@ -13,7 +13,7 @@ assert.equal(city.spawn.map,"city_001");const s=city.scenes.get(city.spawn.map);
 assert.equal(new Set([...s.doors.values()].filter(d=>d.gate).map(d=>d.id)).size,4);
 assert.equal(s.worldExits.length,3);
 const start={...city.spawn,z:s.elevation[city.spawn.y*s.width+city.spawn.x]};
-for(const e of s.worldExits){const route=findRoute(start,e);assert.ok(route.path.length,e.direction+": "+route.reason);}
+for(const e of s.worldExits){const route=findRoute(start,e);assert.ok(route.path.length,e.direction+": "+route.reason);assert.ok(route.path.some(q=>s.tile(q.x,q.y)==="road"));assert.ok(route.expanded<=60000);}
 for(const [k,portal] of s.portals){assert.deepEqual(transitionAt("city_001",0,k%s.width,Math.floor(k/s.width)),portal);assert.ok(!blocked(portal.map,portal.floor,portal.x,portal.y));}
 assert.ok(city.tavern&&city.scenes.has(city.tavern.map));
 const actors=createCityBackground(city);assert.equal(actors.length,24);stepCityBackground(city,actors,start,{},1000);

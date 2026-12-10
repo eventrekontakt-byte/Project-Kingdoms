@@ -190,3 +190,23 @@ const diagonalAlly={player:{map:s.id,floor:0,x:81,y:85},encounter:normalizeEncou
 const diagonalMotion=createActorMotion({duration:200}),da={id:JASON,map:s.id,floor:0,x:81,y:85};diagonalMotion.update(da,0);Object.assign(da,{x:82,y:84});diagonalMotion.update(da,10);assert.deepEqual(diagonalMotion.update(da,110),{x:81.5,y:84.5,moving:true});
 assert.ok(diagonalClear(81,85,1,1,(x,y)=>!s.blocked(x,y)),"Joystick browser fixture must be an open square");
 console.log("MOVEMENT-001: joystick sectors/hysteresis, equal geometric pace, corner blocking, diagonal companion yield");
+
+ // PATH-001: deterministic weighted routes plus actual MFS prologue.
+const {findRoute:findLocalRoute,searchLocalRoute,routeTerrainCost,localDiagonalClear}=await import("../engine/pathfinding.js");
+const gridStart={x:0,y:1,z:0},gridGoals=[{x:12,y:1,z:0}],gridPass=(x,y)=>x>=0&&x<=12&&y>=0&&y<=4;
+const gridStep=(cur,x,y,dx,dy)=>diagonalClear(cur.x,cur.y,dx,dy,gridPass)?{z:0}:null;
+const roadGrid=(x,y)=>routeTerrainCost(y===0?"road":"forest-floor");
+const preferred=searchLocalRoute(gridStart,gridGoals,{passable:gridPass,step:gridStep,cost:roadGrid}),shortest=searchLocalRoute(gridStart,gridGoals,{passable:gridPass,step:gridStep});
+assert.ok(preferred.path.filter(q=>q.y===0).length>=8);assert.ok(shortest.path.every(q=>q.y===1));assert.ok(preferred.cost<12*routeTerrainCost("forest-floor"));
+const distantRoad=(x,y)=>routeTerrainCost(y===4?"road":"meadow");
+const localShort=searchLocalRoute({x:0,y:0,z:0},[{x:2,y:0,z:0}],{passable:gridPass,step:gridStep,cost:distantRoad});assert.deepEqual(localShort.path.map(q=>[q.x,q.y]),[[1,0],[2,0]]);
+const blockedGrid=(x,y)=>x>=0&&y>=0&&x<3&&y<3&&!(x===1&&y===0);
+const blockedDiagonal=searchLocalRoute({x:0,y:0,z:0},[{x:1,y:1,z:0}],{passable:blockedGrid,step:(cur,x,y,dx,dy)=>diagonalClear(cur.x,cur.y,dx,dy,blockedGrid)?{z:0}:null});
+assert.deepEqual(blockedDiagonal.path.map(q=>[q.x,q.y]),[[0,1],[1,1]]);
+const navStart={...v.bundle.spawn,z:s.elevation[85*s.width+81]};
+const campDiagonal=findLocalRoute(navStart,{x:82,y:86});assert.deepEqual(campDiagonal.path.map(q=>[q.x,q.y]),[[82,86]]);
+assert.equal(findLocalRoute(navStart,{x:82,y:86},{},{},{extraBlocked:(x,y)=>x===82&&y===86}).path.length,0);
+const prologueRoute=findLocalRoute(navStart,{x:50,y:58});assert.ok(prologueRoute.path.length>0,prologueRoute.reason);let navPrevious=navStart;
+for(const q of prologueRoute.path){const dx=q.x-navPrevious.x,dy=q.y-navPrevious.y;assert.ok(Math.max(Math.abs(dx),Math.abs(dy))===1);assert.equal(s.blocked(q.x,q.y),false);assert.ok(localDiagonalClear(navPrevious,dx,dy));navPrevious={...navPrevious,...q};}
+assert.ok(prologueRoute.path.some(q=>s.tile(q.x,q.y)==="road"));assert.ok(prologueRoute.expanded<=s.width*s.height*2);
+console.log("PATH-001: weighted road preference, short offroad access, safe diagonals, real MFS route and hostile avoidance",prologueRoute.path.length,prologueRoute.expanded);
