@@ -1,5 +1,6 @@
-// GMS 1.0 M03/M10 — first playable needs foundation. No injury/death or fictional healing.
-import {definition,itemName} from "./inventory.js?v=1.0.0";
+// GMS 1.0 M03/M10 — needs and basic consumables. No wound/death simulation yet.
+import {definition,itemName,waterPortions} from "./inventory.js?v=1.1.0";
+import {tileAt} from "../engine/world.js?v=0.3.29";
 export const VITAL_LABELS=Object.freeze({hp:"Zdrowie",energy:"Energia",satiety:"Sytość",hydration:"Nawodnienie",rest:"Wypoczęcie",morale:"Morale",comfort:"Komfort"});
 const bound=(n,max)=>Math.min(max,Math.max(0,n));
 const finite=(n,d)=>Number.isFinite(n)?n:d;
@@ -16,24 +17,68 @@ export function advanceNeeds(player,minutes,activity="normal"){
  for(const [k,rate] of Object.entries({satiety:3,hydration:5,rest:4}))v[k]=Math.max(0,v[k]-rate*hours);
  player.vitals=v;
 }
+export function advanceWorldClock(state,minutes,activity="normal"){
+ if(!Number.isSafeInteger(minutes)||minutes<=0)return false;
+ const c=state.clock,total=c.minute+c.hour*60+(c.day-1)*1440+minutes;
+ if(!Number.isSafeInteger(total)||total<0)return false;
+ advanceNeeds(state.player,minutes,activity);c.day=Math.floor(total/1440)+1;c.hour=Math.floor(total%1440/60);c.minute=total%60;return true;
+}
 export function regenerateEnergy(player,seconds){
  if(!Number.isFinite(seconds)||seconds<=0)return;
  const v=normalizeVitals(player.vitals,player),max=vitalLimits(player).energy;
  v.energy=Math.min(max,v.energy+max*.05*seconds);player.vitals=v;
 }
-// An empty effect list is not a consumable. Never consume a container, equipped
-// item, legacy unknown or destroyed item. Injury treatment is deliberately separate.
+const fail=message=>({ok:false,message});
+const WATER_GAIN=25;
+export function nearFreshWater(player){
+ // Only the authored freshwater stream in the prologue is approved for alpha.
+ if(player?.map!=="prologue_001"||player.floor!==0||!Number.isInteger(player.x)||!Number.isInteger(player.y))return false;
+ const {x,y,map,floor}=player;
+ if(["void","wall","tree","water","object"].includes(tileAt(map,floor,x,y)))return false;
+ return [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>tileAt(map,floor,x+dx,y+dy)==="water");
+}
+export function fillFlask(state,uid){
+ if(!nearFreshWater(state.player))return fail("Podejdź do brzegu potoku.");
+ const row=state.inventory.find(r=>r.uid===uid),def=definition(row?.itemId);
+ if(!def?.waterCapacity||row.quantity!==1||row.condition<=0)return fail("Potrzebujesz sprawnego bukłaka.");
+ if(normalizeVitals(state.player.vitals,state.player).hp<=0)return fail("Postać znajduje się w stanie krytycznym.");
+ if(waterPortions(row)>=def.waterCapacity)return fail("Bukłak jest pełny.");
+ row.waterPortions=def.waterCapacity;return {ok:true,message:"Napełniono bukłak: "+def.waterCapacity+" porcje."};
+}
+export function drinkAtStream(state){
+ if(!nearFreshWater(state.player))return fail("Podejdź do brzegu potoku.");
+ const v=normalizeVitals(state.player.vitals,state.player);if(v.hp<=0)return fail("Postać znajduje się w stanie krytycznym.");
+ if(v.hydration>=100)return fail("Nie potrzebujesz teraz wody.");
+ v.hydration=Math.min(100,v.hydration+WATER_GAIN);state.player.vitals=v;return {ok:true,message:"Napito się z potoku."};
+}
 export function consumableEffects(row){
  const def=definition(row?.itemId);
- return def?.category==="food"&&Array.isArray(def.effects)?def.effects.filter(e=>e?.stat==="satiety"&&Number.isFinite(e.amount)&&e.amount>0):[];
+ if(def?.waterCapacity)return [{stat:"hydration",amount:WATER_GAIN}];
+ const stat=def?.category==="food"?"satiety":def?.category==="medicine"?"hp":null;
+ return stat&&Array.isArray(def.effects)?def.effects.filter(e=>e?.stat===stat&&Number.isFinite(e.amount)&&e.amount>0):[];
 }
 export function consumeItem(state,uid){
- const fail=message=>({ok:false,message});
- const i=state.inventory.findIndex(r=>r.uid===uid),row=state.inventory[i],effects=consumableEffects(row);
- if(!row||!effects.length||!Number.isSafeInteger(row.quantity)||row.quantity<1||row.condition<=0||Object.values(state.equipment||{}).includes(uid))return fail("Tego przedmiotu nie można teraz użyć.");
+ const i=state.inventory.findIndex(r=>r.uid===uid),row=state.inventory[i],def=definition(row?.itemId),effects=consumableEffects(row),flask=Boolean(def?.waterCapacity);
+ if(!row||!effects.length||!Number.isSafeInteger(row.quantity)||row.quantity<1||row.condition<=0||(!flask&&Object.values(state.equipment||{}).includes(uid)))return fail("Tego przedmiotu nie można teraz użyć.");
+ if(flask&&(row.quantity!==1||waterPortions(row)<1))return fail("Bukłak jest pusty lub nieprawidłowy.");
  const v=normalizeVitals(state.player.vitals,state.player),limits=vitalLimits(state.player),before={...v};
+ if(v.hp<=0)return fail("Postać znajduje się w stanie krytycznym.");
  for(const e of effects)v[e.stat]=bound(v[e.stat]+e.amount,limits[e.stat]);
  if(effects.every(e=>v[e.stat]===before[e.stat]))return fail("Nie potrzebujesz teraz tego przedmiotu.");
- const name=itemName(row);state.player.vitals=v;if(row.quantity===1)state.inventory.splice(i,1);else row.quantity--;
- return {ok:true,message:"Zjedzono: "+name+" · sytość +"+Math.round((v.satiety-before.satiety)*10)/10};
+ const name=itemName(row);state.player.vitals=v;
+ if(flask)row.waterPortions=waterPortions(row)-1;
+ else if(row.quantity===1)state.inventory.splice(i,1);else row.quantity--;
+ const verb=flask?"Wypito z bukłaka":def.category==="medicine"?"Użyto: "+name:"Zjedzono: "+name;
+ return {ok:true,message:verb+" · "+effects.map(e=>VITAL_LABELS[e.stat]+" +"+Math.round((v[e.stat]-before[e.stat])*10)/10).join(", ")};
+}
+// Rest/sleep use the same campaign clock. Balancing is provisional; wounds remain separate.
+export function restPlayer(state,minutes){
+ if(![60,480].includes(minutes))return fail("Nieprawidłowy czas odpoczynku.");
+ if(state.paused)return fail("Wznów grę przed odpoczynkiem.");
+ const v=normalizeVitals(state.player.vitals,state.player);
+ if(v.hp<=0)return fail("Postać znajduje się w stanie krytycznym.");
+ if(!advanceWorldClock(state,minutes,"low"))return fail("Nie można przesunąć zegara.");
+ const after=state.player.vitals,limits=vitalLimits(state.player);
+ after.rest=bound(after.rest+12*minutes/60,limits.rest);after.energy=limits.energy;
+ return {ok:true,message:minutes===480?"Przespano 8 godzin.":"Odpoczęto 1 godzinę."};
 }

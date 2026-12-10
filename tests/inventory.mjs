@@ -3,7 +3,7 @@ import {ITEMS,CATEGORIES,SLOTS} from "../assets/catalogs/items/item-catalog.js";
 import {normalizeInventory,normalizeEquipment,addItems,inventorySummary,carryCapacity,burdenFor,conditionMultiplier,equipItem,unequip,heldArtwork} from "../systems/inventory.js";
 import {dropItem,pickupItem,gatherResource,resourceAt,groundItems,nearbyWorldItems} from "../systems/world-items.js";
 import {serializeGame} from "../save/storage.js";
-import {normalizeVitals,vitalLimits,advanceNeeds,regenerateEnergy,consumeItem} from "../systems/vitals.js";
+import {normalizeVitals,vitalLimits,advanceNeeds,regenerateEnergy,consumeItem,restPlayer,fillFlask} from "../systems/vitals.js";
 assert.equal(Object.keys(CATEGORIES).length,16);assert.equal(Object.keys(SLOTS).length,12);
 assert.equal(Object.keys(ITEMS).length,49);
 const inventory=normalizeInventory(["Chleb","legacy",{foo:1}]),equipment={};
@@ -64,3 +64,19 @@ const savedVitals=serializeGame({...eater,clock:{day:1,hour:8,minute:0}}).state.
 assert.deepEqual(savedVitals,eater.player.vitals);assert.notEqual(savedVitals,eater.player.vitals);
 assert.equal(normalizeVitals({hp:-1,energy:999,satiety:-10},eater.player).hp,0);assert.equal(normalizeVitals({hp:-1,energy:999,satiety:-10},eater.player).energy,116);
 console.log("M10 needs: effective END, decay, consumption, limits, rejection, energy, persisted snapshot");
+
+const waterState={player:{vitals:{hydration:50,hp:70}},inventory:normalizeInventory([{itemId:"water-flask",waterPortions:2},{itemId:"bandage",quantity:2}]),equipment:{}};
+const flask=waterState.inventory[0],bandage=waterState.inventory[1];assert.equal(flask.waterPortions,2);assert.equal(normalizeInventory([{itemId:"water-flask"}])[0].waterPortions,0);
+assert.equal(normalizeInventory([{itemId:"water-flask",waterPortions:99}])[0].waterPortions,3);
+assert.equal(fillFlask(waterState,flask.uid).ok,false);
+assert.ok(equipItem(waterState.inventory,waterState.equipment,flask.uid,"belt",{}).ok);
+const waterMass=inventorySummary(waterState.inventory,10).mass;
+assert.ok(consumeItem(waterState,flask.uid).ok);assert.equal(waterState.player.vitals.hydration,75);assert.equal(flask.waterPortions,1);
+assert.ok(Math.abs(inventorySummary(waterState.inventory,10).mass-(waterMass-.25))<1e-8);
+assert.ok(consumeItem(waterState,flask.uid).ok);assert.equal(flask.waterPortions,0);assert.equal(waterState.inventory[0].uid,flask.uid);assert.equal(consumeItem(waterState,flask.uid).ok,false);
+assert.ok(consumeItem(waterState,bandage.uid).ok);assert.equal(waterState.player.vitals.hp,80);assert.equal(bandage.quantity,1);
+waterState.player.vitals.hp=0;assert.equal(consumeItem(waterState,bandage.uid).ok,false);assert.equal(bandage.quantity,1);
+const resting={player:{vitals:{rest:40,energy:20,satiety:70,hydration:80}},clock:{day:2,hour:23,minute:30}};
+assert.ok(restPlayer(resting,60).ok);assert.deepEqual(resting.clock,{day:3,hour:0,minute:30});assert.equal(resting.player.vitals.rest,49);assert.equal(resting.player.vitals.energy,100);assert.equal(resting.player.vitals.satiety,67.75);assert.equal(resting.player.vitals.hydration,76.25);
+const waterSave=serializeGame({...waterState,clock:resting.clock}).state;assert.equal(waterSave.inventory.find(x=>x.uid===flask.uid).waterPortions,0);assert.equal(waterSave.equipment.belt,flask.uid);
+console.log("M10-B: finite water, worn flask, water mass, first aid, critical guard, rest clock rollover and save");

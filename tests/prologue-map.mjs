@@ -3,6 +3,8 @@ import {readFile} from "node:fs/promises";
 import {containerItems,transferObjectItem,isContainer,objectActions,useObject,nearbyObjects} from "../systems/interactions.js";
 import {registerMfs} from "../engine/mfs/core.js?v=0.3.29";
 import {serializeGame} from "../save/storage.js";
+import {normalizeInventory} from "../systems/inventory.js";
+import {nearFreshWater,drinkAtStream,fillFlask,consumeItem} from "../systems/vitals.js";
 import {validateWorld} from "../engine/mfs/validator.js";
 const fetcher=async p=>{try{const s=await readFile(new URL("../"+p,import.meta.url),"utf8");return {ok:true,json:async()=>JSON.parse(s)};}catch{return {ok:false};}};
 const results=await validateWorld("maps/",fetcher),v=results.find(v=>v.report.mapId==="prologue_001");
@@ -32,3 +34,15 @@ restored.player={map:s.id,floor:0,x:81,y:85};assert.equal(transferObjectItem(res
 const independent={player:spot,objects:{},inventory:[],equipment:{}};useObject(independent,source,"open");assert.equal(containerItems(independent,source).find(r=>r.itemId==="bread").quantity,3);
 const body=[...s.objects.values()].find(o=>o.type==="corpse");assert.ok(isContainer(body));assert.ok(objectActions(body,{objects:{}}).some(a=>a.label==="Przeszukaj"));
 console.log("M07 actual MFS containers: quantity, conservation, range, equipment guard, save persistence, isolated campaigns");
+
+const shore=[];for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++){const p={map:s.id,floor:0,x,y};if(nearFreshWater(p))shore.push(p);}
+assert.ok(shore.length>0,"authored stream has a reachable bank tile");
+const survivor={player:{...shore[0],vitals:{hydration:20}},inventory:normalizeInventory([{itemId:"water-flask"}]),equipment:{},objects:{},clock:{day:1,hour:23,minute:30}};
+const flask=survivor.inventory[0];assert.ok(drinkAtStream(survivor).ok);assert.equal(survivor.player.vitals.hydration,45);
+assert.ok(fillFlask(survivor,flask.uid).ok);assert.equal(flask.waterPortions,3);assert.equal(fillFlask(survivor,flask.uid).ok,false);assert.ok(consumeItem(survivor,flask.uid).ok);assert.equal(flask.waterPortions,2);
+assert.equal(serializeGame(survivor).state.inventory[0].waterPortions,2);
+const bed=[...s.objects.values()].find(o=>o.id==="prologue_001.obj.bedroll");assert.ok(bed);
+const bedSpot=[[1,0],[-1,0],[0,1],[0,-1],[0,0]].map(([dx,dy])=>({map:s.id,floor:0,x:bed.geometry.x+dx,y:bed.geometry.y+dy})).find(p=>!s.blocked(p.x,p.y)&&nearbyObjects(p).some(o=>o.id===bed.id));assert.ok(bedSpot);
+survivor.player={...bedSpot,vitals:{rest:50,hydration:70,satiety:70,energy:20}};assert.ok(objectActions(bed,survivor).some(a=>a.id==="rest"));assert.match(useObject(survivor,bed,"rest"),/Odpoczęto/);assert.equal(survivor.player.vitals.rest,59);assert.deepEqual(survivor.clock,{day:2,hour:0,minute:30});
+survivor.player={map:s.id,floor:0,x:0,y:0};const prior=JSON.stringify(survivor.clock);assert.equal(nearFreshWater(survivor.player),false);assert.equal(fillFlask(survivor,flask.uid).ok,false);assert.match(useObject(survivor,bed,"rest"),/Podejdź/);assert.equal(JSON.stringify(survivor.clock),prior);
+console.log("M10-B actual MFS stream and bedroll: proximity, water persistence, rest, remote rejection");

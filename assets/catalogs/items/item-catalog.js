@@ -90,6 +90,8 @@ export const ITEMS=Object.freeze({
   "water-flask": {
     "id": "water-flask",
     "name": "Bukłak",
+    "waterCapacity": 3,
+    "waterPortionKg": 0.25,
     "category": "container",
     "material": "skóra",
     "weightKg": 0.8,
@@ -398,7 +400,7 @@ export const ITEMS=Object.freeze({
     "requirements": {},
     "rarity": "common",
     "durability": 100,
-    "effects": [],
+    "effects": [{"stat":"hp","amount":10}],
     "legality": "legal"
   },
   "plank": {
@@ -926,4 +928,4 @@ export const ITEMS=Object.freeze({
 });
 const legacyNames=new Map(Object.values(ITEMS).map(d=>[d.name.toLocaleLowerCase("pl"),d.id]));
 export const legacyItemId=name=>typeof name==="string"?legacyNames.get(name.trim().toLocaleLowerCase("pl")):undefined;
-export const DEV_KIT=Object.freeze([{itemId:"bread",quantity:3},{itemId:"water-flask"},{itemId:"clothes"},{itemId:"sword"},{itemId:"greatsword"},{itemId:"shield"},{itemId:"ring"},{itemId:"bandage",quantity:2},{itemId:"rope"}]);
+export const DEV_KIT=Object.freeze([{itemId:"bread",quantity:3},{itemId:"water-flask",waterPortions:3},{itemId:"clothes"},{itemId:"sword"},{itemId:"greatsword"},{itemId:"shield"},{itemId:"ring"},{itemId:"bandage",quantity:2},{itemId:"rope"}]);

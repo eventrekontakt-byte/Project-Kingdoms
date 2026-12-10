@@ -1,9 +1,9 @@
 import {setupNarrative} from "../ui/narrative.js?v=1.0.1";
 import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.1.0";
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
-import {setupInventory} from "../ui/inventory.js?v=1.4.0";
-import {normalizeVitals,advanceNeeds,regenerateEnergy} from "../systems/vitals.js?v=1.0.0";
-import {itemName as inventoryItemName,inventorySummary,definition as itemDefinition,heldArtwork} from "../systems/inventory.js?v=1.0.0";
+import {setupInventory} from "../ui/inventory.js?v=1.5.0";
+import {normalizeVitals,advanceWorldClock,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask} from "../systems/vitals.js?v=1.1.0";
+import {itemName as inventoryItemName,inventorySummary,definition as itemDefinition,heldArtwork} from "../systems/inventory.js?v=1.1.0";
 import {groundItems,nearbyWorldItems,resourceAt,resourceIndex,dropItem,pickupItem,gatherResource} from "../systems/world-items.js?v=1.0.0";
 import {graphForActor} from "../story/dialogue-catalog.js?v=1.1.0";
 import {newPrologue,needsPrologue,completePrologue} from "../story/prologue.js?v=1.0.0";
@@ -24,8 +24,8 @@ import {createAmbientPopulation,resetAmbientPopulation,syncAmbientPopulation,mov
 import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
 import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v=0.3.12";
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
-import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject} from "../systems/interactions.js?v=0.3.79";
-import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.82";
+import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject} from "../systems/interactions.js?v=0.3.83";
+import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.83";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.1";
 import {setupControls} from "../ui/controls.js?v=1.1.0";
@@ -125,9 +125,7 @@ function animateVisual(now){
  requestAnimationFrame(animateVisual);
 }
 function notify(message){const el=$("toast");el.textContent=message;el.classList.add("visible");clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>el.classList.remove("visible"),2300);}
-function updateClock(minutes){advanceNeeds(state.player,minutes);let total=state.clock.minute+state.clock.hour*60+(state.clock.day-1)*1440+minutes;
- state.clock.day=Math.floor(total/1440)+1;state.clock.hour=Math.floor(total%1440/60);state.clock.minute=total%60;
-}
+function updateClock(minutes){advanceWorldClock(state,minutes);}
 function refreshMinimap(force=false){minimap.refresh(force);}
 function minimapRoute(goal){
  if(menuActive()||activeNpc)return;
@@ -925,6 +923,17 @@ function showWorldItems(){
   for(const row of items){const line=make("div",undefined,"object-transfer");line.append(make("span",inventoryItemName(row)+" ×"+row.quantity));const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.value=String(row.quantity);amount.setAttribute("aria-label","Ilość: "+inventoryItemName(row));line.append(amount,button("Podnieś",()=>{const r=pickupItem(state,pos,row.uid,Number(amount.value));notify(r.message);draw();showWorldItems();}));panel.append(line);}
  }
 }
+function showWaterPanel(message=""){
+ if(!nearFreshWater(state.player)){closeObjectPanel();return;}
+ let panel=$("objectPanel");if(!panel){path=[];drag=null;keyboardDirection=null;clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();panel=document.createElement("div");panel.id="objectPanel";panel.setAttribute("role","dialog");$("gameShell").appendChild(panel);}
+ const make=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el;};
+ const button=(label,fn)=>{const el=make("button",label);el.type="button";el.onclick=fn;return el;};
+ panel.replaceChildren();panel.setAttribute("aria-label","Potok");
+ const heading=make("div",undefined,"object-heading");heading.append(make("h3","Potok"),button("Zamknij ×",closeObjectPanel));panel.append(heading);
+ panel.append(make("p","Źródło słodkiej wody · wersja Alpha."),button("Napij się z potoku",()=>{const r=drinkAtStream(state);draw();showWaterPanel(r.message);}));
+ for(const row of state.inventory.filter(r=>itemDefinition(r.itemId)?.waterCapacity))panel.append(button("Napełnij bukłak ("+(row.waterPortions||0)+"/"+itemDefinition(row.itemId).waterCapacity+")",()=>{const r=fillFlask(state,row.uid);draw();showWaterPanel(r.message);}));
+ if(message)panel.append(make("p",message));
+}
 function showObjectPanel(object,message=""){
  if(!nearbyObjects(state.player).some(o=>o.id===object.id)){closeObjectPanel();return;}
  let panel=$("objectPanel");
@@ -933,7 +942,7 @@ function showObjectPanel(object,message=""){
  const button=(label,fn)=>{const el=make("button",label);el.type="button";el.onclick=fn;return el;};
  panel.replaceChildren();panel.setAttribute("aria-label",object.name);
  const heading=make("div",undefined,"object-heading");heading.append(make("h3",object.name),button("Zamknij ×",closeObjectPanel));panel.append(heading);
- const near=nearbyObjects(state.player).filter(o=>isContainer(o)||o.id===object.id);
+ const near=nearbyObjects(state.player).filter(o=>isContainer(o)||isRestObject(o)||o.id===object.id);
  if(near.length>1){const select=make("select");select.setAttribute("aria-label","Pobliskie obiekty");for(const o of near)select.append(new Option(o.name,o.id));select.value=object.id;select.onchange=()=>showObjectPanel(near.find(o=>o.id===select.value)||object);panel.append(select);}
  panel.append(make("p",object.description||object.name));
  const actions=make("div",undefined,"object-actions");
@@ -1019,6 +1028,7 @@ function performInteraction(){if(menuActive()||activeNpc)return;if(interiorLoadi
  const authored=nearbyDialogueActor(mfsScene(state.player.map),state.player,graphForActor);if(authored){path=[];showNPCDialogue(authored,authored.dialogue.start);return;}
  const npc=nearestNPC(npcs.concat(ambient.actors),state.player);if(npc){showNPCDialogue(npc);return;}
  if(worldNearby.some(e=>e.resource)){showWorldItems();return;}
+ if(nearFreshWater(state.player)){showWaterPanel();return;}
  const obj=interactionNear(state.player);if(obj&&(state.player.map==="prologue_001"||state.player.map==="interior-city1-karczma"||isNewCity(state.player.map))){showObjectPanel(obj);path=[];draw();return;}
  notify(interact(state));path=[];draw();}
 $("interactBtn").addEventListener("click",performInteraction);

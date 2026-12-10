@@ -1,5 +1,5 @@
-import {normalizeVitals} from "../systems/vitals.js?v=1.0.0";
-import {normalizeInventory,normalizeEquipment} from "../systems/inventory.js?v=1.0.0";
+import {normalizeVitals} from "../systems/vitals.js?v=1.1.0";
+import {normalizeInventory,normalizeEquipment} from "../systems/inventory.js?v=1.1.0";
 import {normalizeDialogueMemory} from "../systems/dialogue.js?v=1.1.0";
 import {normalizePrologue} from "../story/prologue.js?v=1.0.0";
 import {normalizeProfile} from "../systems/hero-profile.js?v=1.2.0";

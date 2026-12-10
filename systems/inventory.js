@@ -1,4 +1,4 @@
-import {ITEMS,SLOTS,QUALITY,RARITY_LABELS,legacyItemId} from "../assets/catalogs/items/item-catalog.js?v=1.1.0";
+import {ITEMS,SLOTS,QUALITY,RARITY_LABELS,legacyItemId} from "../assets/catalogs/items/item-catalog.js?v=1.2.0";
 export const definition=id=>typeof id==="string"&&Object.hasOwn(ITEMS,id)?ITEMS[id]:null;
 const validUid=v=>typeof v==="string"&&/^item\.[1-9][0-9]*$/.test(v);
 const qty=v=>Number.isSafeInteger(v)&&v>0?v:1;
@@ -22,6 +22,7 @@ function canonical(raw,uid,meta={}){
   return {...obj,uid,itemId:typeof id==="string"?id:"legacy",quantity:qty(obj.quantity),legacy,name:typeof raw==="string"?raw:typeof obj.name==="string"?obj.name:typeof id==="string"?id:"Nieznany przedmiot",owner:ownerText(obj.owner??meta.owner),origin:ownerText(obj.origin??meta.origin),legal:typeof obj.legal==="string"?obj.legal:meta.legal??"unknown"};
  }
  const out={...obj,uid,itemId:id,quantity:qty(obj.quantity),quality:Object.hasOwn(QUALITY,obj.quality)?obj.quality:"normal",condition:clamp(Number.isFinite(obj.condition)?obj.condition:100,0,100),rarity:Object.hasOwn(RARITY_LABELS,obj.rarity)?obj.rarity:def.rarity,owner:ownerText(obj.owner??meta.owner),origin:resourceOrigin(id,ownerText(obj.origin??meta.origin)),creator:ownerText(obj.creator),legal:typeof obj.legal==="string"?obj.legal:meta.legal??def.legality};
+ if(def.waterCapacity)out.waterPortions=Number.isSafeInteger(obj.waterPortions)?clamp(obj.waterPortions,0,def.waterCapacity):0;
  delete out.name;return out;
 }
 function stable(value){if(Array.isArray(value))return "["+value.map(stable).join(",")+"]";if(value&&typeof value==="object")return "{"+Object.keys(value).sort().map(k=>JSON.stringify(k)+":"+stable(value[k])).join(",")+"}";return JSON.stringify(value);}
@@ -49,9 +50,11 @@ export function addItems(inventory,items,meta={}){
 }
 export function heldArtwork(inventory,equipment){const art=slot=>definition(inventory.find(r=>r.uid===equipment?.[slot])?.itemId)?.heldArt||null;return {main:art("mainHand"),off:equipment?.offHand===equipment?.mainHand?null:art("offHand")};}
 export function itemName(row){return row?.customName||definition(row?.itemId)?.name||row?.name||"Nieznany przedmiot";}
+export function waterPortions(row){const def=definition(row?.itemId);return def?.waterCapacity&&Number.isSafeInteger(row?.waterPortions)?clamp(row.waterPortions,0,def.waterCapacity):0;}
+export function itemUnitMass(row){const def=definition(row?.itemId);return def?def.weightKg+waterPortions(row)*(def.waterPortionKg||0):0;}
 export function inventorySummary(inventory,str){
  let mass=0,unknown=0,quantity=0;
- for(const row of inventory||[]){const def=definition(row.itemId);quantity+=row.quantity;if(def)mass+=def.weightKg*row.quantity;else unknown+=row.quantity;}
+ for(const row of inventory||[]){const def=definition(row.itemId);quantity+=row.quantity;if(def)mass+=itemUnitMass(row)*row.quantity;else unknown+=row.quantity;}
  const capacity=carryCapacity(str);return {mass,capacity,unknown,quantity,...burdenFor(mass,capacity)};
 }
 export function normalizeEquipment(raw,inventory){

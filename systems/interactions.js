@@ -1,4 +1,5 @@
-import {addItems,itemName,normalizeInventory} from "./inventory.js?v=1.0.0";
+import {addItems,itemName,normalizeInventory} from "./inventory.js?v=1.1.0";
+import {restPlayer} from "./vitals.js?v=1.1.0";
 import {OBJECTS,objectAt,doorAt,mapSize} from "../engine/world.js?v=0.3.29";
 export function defaultObjects(){return Object.fromEntries(Object.values(OBJECTS).map(o=>[o.id,{opened:false,inspected:false}]));}
 // M07: physical storage. Runtime MFS records remain immutable; contents live in campaign state.
@@ -65,13 +66,14 @@ export function interact(state){
  return `${object.name}: ${object.description}`;
 }
 
+export function isRestObject(object){return !!object&&(object.kind==="rest"||object.type==="bedroll");}
 export function objectActions(object,state){
  const rec=state.objects[object.id]||{};
  const actions=[{id:"inspect",label:"Zbadaj"}];
  if(isContainer(object))actions.push({id:"open",label:rec.opened?"Zamknij":object.type==="corpse"?"Przeszukaj":"Otwórz"});
  if(isContainer(object)&&rec.opened&&containerItems(state,object).length)actions.push({id:"take",label:"Zabierz zawartość"});
  if(object.kind==="read")actions.push({id:"read",label:"Przeczytaj"});
- if(object.kind==="rest")actions.push({id:"rest",label:"Odpocznij"});
+ if(isRestObject(object))actions.push({id:"rest",label:object.type==="bedroll"?"Odpocznij (1 godz.)":"Śpij (8 godz.)"});
  if(object.kind==="sit")actions.push({id:"sit",label:"Usiądź"});
  if(object.kind==="fireplace")actions.push({id:"light",label:rec.lit?"Zgaś":"Rozpal"});
  return actions;
@@ -89,7 +91,7 @@ export function useObject(state,object,action){
   const messages=[];for(const row of rows){const result=transferObjectItem(state,object,"take",row.uid,row.quantity);messages.push(result.message);}
   return messages.join(" · ");
  }
- if(action==="rest"){state.clock.hour=(state.clock.hour+8)%24;if(state.clock.hour<8)state.clock.day++;return "Odpoczęto 8 godzin.";}
+ if(action==="rest"){const actual=nearbyObjects(state.player).find(o=>o.id===object.id);if(!isRestObject(actual))return "Podejdź do miejsca odpoczynku.";if(hasOwner(actual))return "Nie masz uprawnień do tego miejsca.";return restPlayer(state,actual.type==="bedroll"?60:480).message;}
  if(action==="sit")return "Siadasz na chwilę.";
  if(action==="light"){rec.lit=!rec.lit;return rec.lit?"Rozpalono kominek.":"Zgaszono kominek.";}
  return "Nieznana czynność.";
