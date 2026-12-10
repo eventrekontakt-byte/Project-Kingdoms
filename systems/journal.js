@@ -1,0 +1,44 @@
+// GMS M12/M13/M29: journal projection and campaign-local tracking; no hidden catalog entries.
+import {discoveredObservations} from "./observations.js?v=1.0.0";
+import {questPresentation,QUEST_STATES} from "./quests.js?v=1.0.0";
+const key=v=>typeof v==="string"&&/^[a-zA-Z0-9_.:-]{1,160}$/.test(v)&&!["__proto__","prototype","constructor"].includes(v);
+const stamp=c=>Number.isSafeInteger(c?.day)&&c.day>0&&Number.isInteger(c.hour)&&c.hour>=0&&c.hour<24&&Number.isInteger(c.minute)&&c.minute>=0&&c.minute<60?{day:c.day,hour:c.hour,minute:c.minute}:null;
+const text=(v,max)=>typeof v==="string"?v.trim().slice(0,max):"";
+const time=c=>c?c.day*1440+c.hour*60+c.minute:0;
+const prefix="prologue_001.obj.";
+const ACTORS={jason:"Jason Woolf",survivor:"Ranny podróżny",prisoner1:"Uprowadzony podróżny",prisoner2:"Uprowadzony podróżny",prisoner3:"Uprowadzony podróżny"};
+const names={tracks1:"Ślady na ziemi",tracks2:"Ślady na ziemi",tracks3:"Ślady na ziemi",wreck1:"Rozbity wóz karawany",wreck2:"Porzucony wóz karawany",weapon:"Porzucona broń",shelter:"Kryjówka",cage:"Klatka jeńców"};
+for(let i=1;i<=8;i++)names["corpse"+i]=[1,4,6].includes(i)?"Poległy ork":"Poległy podróżny";
+const actorName=id=>id.startsWith(prefix)?ACTORS[id.slice(prefix.length)]||null:null;
+const trackable=s=>["discovered","accepted","in_progress","suspended"].includes(s);
+export function normalizeJournal(raw){
+ const rows=raw?.statements&&typeof raw.statements==="object"&&!Array.isArray(raw.statements)?Object.entries(raw.statements):[];
+ return {tracked:key(raw?.tracked)?raw.tracked:null,statements:Object.fromEntries(rows.filter(([id,r])=>key(id)&&key(r?.actor)&&key(r?.topic)&&id===r.actor+":"+r.topic&&actorName(r.actor)&&text(r.text,600)&&stamp(r.at)).slice(0,256).map(([id,r])=>[id,{actor:r.actor,topic:r.topic,text:text(r.text,600),at:stamp(r.at)}]))};
+}
+// Store the actual displayed authored response, never a choice preview or hidden node.
+export function recordHeard(state,actor,topic,spoken){
+ if(!actorName(actor)||!["name","place","wellbeing"].includes(topic)||!text(spoken,600)||!stamp(state.clock)||!(state.dialogueMemory?.[actor]?.visits>0))return false;
+ state.journal||=normalizeJournal();const id=actor+":"+topic;
+ if(Object.hasOwn(state.journal.statements,id)||Object.keys(state.journal.statements).length>=256)return false;
+ state.journal.statements[id]={actor,topic,text:text(spoken,600),at:stamp(state.clock)};return true;
+}
+export function trackedQuest(state,catalog){
+ const id=state.journal?.tracked;if(!id)return null;
+ return questPresentation(state,catalog).find(q=>q.id===id&&trackable(q.status))||null;
+}
+export function setTrackedQuest(state,catalog,id){
+ state.journal||=normalizeJournal();
+ if(id===null){state.journal.tracked=null;return true;}
+ if(!questPresentation(state,catalog).some(q=>q.id===id&&trackable(q.status)))return false;
+ state.journal.tracked=id;return true;
+}
+export function journalView(state,catalog){
+ const tasks=questPresentation(state,catalog).map(q=>{const r=state.quests[q.id],def=catalog.find(d=>d.id===q.id);return {...q,difficulty:def.difficulty,priority:def.priority,discoveredAt:stamp(r.discoveredAt),acceptedAt:stamp(r.acceptedAt),resolvedAt:stamp(r.resolvedAt),trackable:trackable(q.status)};});
+ const knowledge=discoveredObservations(state).flatMap(o=>{const source=names[o.id.slice(prefix.length)]||"Obiekt",rows=[{id:o.id+":basic",kind:"observation",source,sourceId:o.id,text:o.basic,at:o.firstSeen,reliability:"Własna obserwacja; interpretacja może być niepełna"}];if(o.detail)rows.push({...rows[0],id:o.id+":detail",text:o.detail,at:o.detailSeen});return rows;});
+ const saved=normalizeJournal(state.journal);
+ for(const [id,r] of Object.entries(saved.statements))knowledge.push({id,kind:"dialogue",source:actorName(r.actor),sourceId:r.actor,text:r.text,at:r.at,reliability:"Relacja rozmówcy – niezweryfikowana"});
+ knowledge.sort((a,b)=>time(b.at)-time(a.at)||a.id.localeCompare(b.id));
+ const contacts=Object.entries(state.dialogueMemory||{}).filter(([id,r])=>actorName(id)&&r?.visits>0).map(([id,r])=>({id,name:actorName(id),visits:r.visits,lastDay:r.lastDay||null}));
+ const events=tasks.flatMap(q=>[["Odkryto",q.discoveredAt],["Przyjęto",q.acceptedAt],["Zakończono",q.resolvedAt]].filter(([,at])=>at).map(([label,at])=>({id:q.id+":"+label,text:label+": "+q.title,at}))).sort((a,b)=>time(b.at)-time(a.at));
+ return {tasks,knowledge,contacts,events,tracked:trackedQuest(state,catalog)?.id||null};
+}

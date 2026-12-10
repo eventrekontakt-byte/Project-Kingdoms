@@ -197,3 +197,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-10 | INTERACTION-001D | HEAD/CI, GMS lokalny M03/M05/M12/M13/M29, kontrakt, obiekty MFS, interakcje i regresje. Kontekst wysoki; checkpoint WIP.
 
 2026-12-10 | QUEST-001A | HEAD/CI, GMS M13 z lokalnego źródła, obserwacje/dialogi/save/runtime, testy; kontekst wysoki; checkpoint WIP.
+
+2026-12-10 | QUEST-001B | HEAD/CI, lokalny GMS M12/M13/M29, runtime/UI/dialogi/save, testy; kontekst wysoki, checkpoint WIP.

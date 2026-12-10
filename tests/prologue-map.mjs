@@ -114,3 +114,18 @@ assert.ok(changeQuestStatus(fake,demo,"resume"));updateQuests(fake,[demo]);asser
 fake.dialogueMemory={actor:{choices:{"hello:name":1}}};assert.ok(questConditionMet(demo.goals[1].condition,fake));updateQuests(fake,[demo]);assert.equal(fake.quests[demo.id].status,"success");assert.ok(!questPresentation(fake,[demo])[0].goals.some(g=>g.id==="hidden"));
 assert.deepEqual(normalizeQuests(null),{});assert.deepEqual(normalizeQuests(fake.quests),fake.quests);
 console.log("QUEST-001A: catalog, actual MFS observations, order-independent goals, live inventory, dialogue, alternatives, suspend/resume and persistence");
+
+ // QUEST-001B: read-only projection, tracking and actual heard source, campaign persistence.
+const {journalView,normalizeJournal,recordHeard,setTrackedQuest,trackedQuest}=await import("../systems/journal.js");
+const journalState=loadGame(JSON.stringify(serializeGame(questExplorer)));assert.ok(journalState);
+assert.equal(journalView(journalState,QUESTS).tasks.length,1);assert.ok(journalView(journalState,QUESTS).knowledge.some(k=>k.sourceId.endsWith(".tracks2")));assert.ok(!journalView(journalState,QUESTS).knowledge.some(k=>k.sourceId.endsWith(".wreck1")));
+assert.equal(recordHeard(journalState,"prologue_001.obj.jason","name","Jason Woolf. Podróżuję przez Minarol."),false);
+journalState.dialogueMemory={"prologue_001.obj.jason":{visits:1,lastDay:1,choices:{"hello:name":1}}};
+assert.equal(journalView(journalState,QUESTS).contacts.length,1);assert.ok(!journalView(journalState,QUESTS).knowledge.some(k=>k.kind==="dialogue"));
+assert.ok(recordHeard(journalState,"prologue_001.obj.jason","name","Jason Woolf. Podróżuję przez Minarol."));assert.equal(recordHeard(journalState,"prologue_001.obj.jason","name","repeat"),false);
+assert.ok(journalView(journalState,QUESTS).knowledge.some(k=>k.kind==="dialogue"&&k.reliability.includes("niezweryfikowana")));
+assert.ok(setTrackedQuest(journalState,QUESTS,questId));assert.equal(trackedQuest(journalState,QUESTS).id,questId);assert.equal(setTrackedQuest(journalState,QUESTS,"unknown"),false);
+const journalAgain=loadGame(JSON.stringify(serializeGame(journalState)));assert.deepEqual(journalAgain.journal,journalState.journal);assert.equal(journalView(journalAgain,QUESTS).tracked,questId);
+examine("wreck1",journalAgain);assert.equal(trackedQuest(journalAgain,QUESTS),null);assert.ok(journalView(journalAgain,QUESTS).events.some(e=>e.text==="Zakończono: Ślady zasadzki"));
+assert.deepEqual(journalView({objects:{},quests:{},dialogueMemory:{}},QUESTS),{tasks:[],knowledge:[],contacts:[],events:[],tracked:null});
+assert.deepEqual(normalizeJournal(null),{tracked:null,statements:{}});console.log("QUEST-001B: actual observed/heard entries, sources, date, isolation, tracking and persistence");

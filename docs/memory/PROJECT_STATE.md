@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-10 | Alpha 0.3.88 | main | CMS 1.0.
+2026-12-10 | Alpha 0.3.89 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -18,7 +18,7 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.82 M10-A: 7 parametrów, zegar, regeneracja, żywność, schema10, CI/Pages success.
 
-0.3.83 M10-B: potok/bukłak 3 porcje, +25 nawodnienia, 0,25 kg/porcję, bandaż +10 HP tylko >0, odpoczynek 1h/8h, wspólny zegar. Robocze wartości, M30/przerwania snu otwarte. CI/Pages success.
+0.3.83 M10-B: potok, bukłak 3 porcje, bandaż, odpoczynek 1h/8h, wspólny zegar M28. CI/Pages success.
 
 0.3.84 M10-C: progi HP/potrzeb, kary fizyczne/regeneracji, ruch/udźwig, 0 HP blok ruchu, bez autośmierci. CI/Pages success.
 
@@ -28,4 +28,6 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.87 INTERACTION-001D: 16 źródeł prologu, trwałe obserwacje, podstawy bez PER, detale PER≥12 roboczo, wybór celów i walidacja zasięgu, schema10. CI/Pages success.
 
-0.3.88 QUEST-001A WIP: model M13 (10 kategorii, 20 typów, stany), walidacja katalogu i zależności, warunki observation/dialogue/item/location/quest/all/any, cele obowiązkowe/opcjonalne/alternatywne/ukryte, live/latched, przyjęcie/ręczne odrzucenie/anulowanie/wstrzymanie/wznowienie API, trwały stan schema10. Pilot osobisty Ślady zasadzki: dowolny wrak i ślady, opcjonalny detal; auto-accept, bez nagród/XP, nie zmienia głównego wątku. UI komunikat i postęp w panelu badania, bez pełnego dziennika. CI/Pages pending. Terminy M28, dynamiczne zadania, pozostałe stany i skutki później.
+0.3.88 QUEST-001A: model M13 10 kategorii/20 typów/12 stanów, warunki observation/dialogue/item/location/quest/all/any, 4 role, live/latched, API accept/reject/cancel/suspend/resume; pilot Ślady zasadzki, bez XP/nagród. Schema10, CI/Pages success. Terminy M28 i skutki otwarte.
+
+0.3.89 QUEST-001B WIP: modal J/📖, 4 zakładki M29, filtrowanie/szukaj, śledzenie zadania HUD i zapis, zdarzenia z rzeczywistych dat zadań, kontakty z pamięci dialogów, wiedza z obserwacji i faktycznie wyświetlonych autorskich odpowiedzi, źródło/data/wiarygodność M12. Brak backfill rozmów, ukryte cele bez spoilerów, schema10. CI/Pages pending. Pełne zdarzenia/kontakty i wiarygodność dynamiczna otwarte.
