@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-10 | Alpha 0.3.85 | main | CMS 1.0.
+2026-12-10 | Alpha 0.3.86 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -8,18 +8,20 @@ CITY-001a D012–D017, [r2](../CITY_001_R2_BUILD_REPORT.md): 192×192, 96 dział
 ## Asset Manager
 FTL/ATL/OTL/CTL/NTL współdzielone; ASSET-001–010D, Viewer 2.0, Manager 3.0, warianty i override, grafika wnętrz i natury, cache/offline. NTL 1.0 71 typów/297 SVG (26 z wariantami zbioru). Brak pełnych portretów/ekwipunku, odbiór stylistyki otwarty. Nie tworzyć drugiej biblioteki.
 ## Kampanie / prolog
-GAMEPLAY-001A–C-R3: 20 lokalnych slotów, autozapis 300s, DEV/legacy oddzielne; 7 ras/21 sylwetek, 36 opcji Lifepath, +12 poza 80 bazowymi, 15 presetów, profil v1/v2; brak pełnego IndexedDB, Ironman, eksport/import, wieku/płci i pełnych modyfikatorów. 001D R1 bagaż, 001E karta otwarta.
+GAMEPLAY-001A–C-R3: 20 lokalnych slotów, autozapis 300s, DEV/legacy oddzielne; 7 ras/21 sylwetek, 36 opcji Lifepath, +12 poza 80 bazowymi, 15 presetów, profil v1/v2; brak pełnego IndexedDB, Ironman, eksport/import, wieku/płci i pełnych modyfikatorów. 001D R1 bagaż, 001E R1 karta.
 PROLOGUE-001A: Minarol 427 IV, karawana, zasadzka Orków, ratunek Jasona; 6 slajdów/TTS roboczo, pending/complete. MAP-START-001 R1–R4: Skalisty Przesmyk 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezerwy wyjść; 0 ERROR/5 RDS WARNING dla review r2, dostęp 1×1 i 2×2; final MFS nadal otwarty. Odbiór Alpha 8 zrzutów, nie final; drogi kanciaste i zimny sektor CPU 43,6 ms. Render ATL/FTL/OTL/CTL/NTL, LOD overview 1152², cache 12 chunków, pan 12→4 alokacji. R4 nowe kampanie spawn 81,85, wcześniejsze bez migracji, mapa świata/teleporty w kampanii zablokowane, DEV osobno. Wyjście i symulacja NPC prologu niezaimplementowane.
 D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMBAT/TUTORIAL i 001D/001E według zależności. DIALOGUE-001A/B: grafy autorskie, Jason/cywile, pamięć kampanii i warunki; stare rozmowy zachowane; bez questów. 0.3.73: CTL prewarm, modal rozmowy, kamera 460 ms, SW bez auto-reload.
 ## Źródła
 [BACKLOG](BACKLOG.md), [ROADMAP](ROADMAP.md), [DECISIONS](DECISIONS.md), [DNS](../DNS-ARCHITECTURE.md). Nie powtarzać zamkniętych partii; fizyczny Android, odbiór artystyczny i final MFS otwarte.
 
-0.3.75–81: pamięć dialogów, UI CRPG/PoE, katalog M07 49 definicji, 16 kategorii/12 slotów, transfer, drop/pickup, gathering NTL, kary obciążenia, stosy, obrysy, miecz/tarcza CTL. 0.3.81 CI/Pages success; Android otwarty.
+0.3.75–81: M12 dialogi, M07 49 definicji, UI, transfer, drop/pickup, gathering, stosy, obrysy, CTL, CI/Pages success.
 
 0.3.82 M10-A: 7 parametrów, zegar, regeneracja, żywność, schema10, CI/Pages success.
 
-0.3.83 M10-B: istniejący potok, uzupełnianie bukłaka 3 porcje, +25 nawodnienia, 0,25 kg/porcję, stary bukłak pusty; bez usuwania pojemnika, można pić bezpośrednio. Bandaż +10 HP tylko >0, bez leczenia urazów. Posłanie 1h/łóżko 8h, +12 wypoczęcia/h brutto, niskie zużycie potrzeb i wspólny zegar. Dostęp sprawdzany; pełna symulacja M30 i przerwania snu nadal otwarte. Wartości robocze. Node/Chromium i Pages success.
+0.3.83 M10-B: potok/bukłak 3 porcje, +25 nawodnienia, 0,25 kg/porcję, bandaż +10 HP tylko >0, odpoczynek 1h/8h, wspólny zegar. Robocze wartości, M30/przerwania snu otwarte. CI/Pages success.
 
-0.3.84 M10-C: progi HP −10/−25%, potrzeby ≤50/25/0; robocza kara najsilniejszej potrzeby fizyczna −5/15/40%, regen −20/50/75%, mnożenie z HP. STR/DEX/END, udźwig, wymagania, ruch lokalny i koszt mapy świata, HUD/UI. Maksima HP/energii wg END przed karami; 0 HP blok ruchu/regeneracji, bez autośmierci; brak urazów/chorób, pancerzy, walki/sprintu. CI/Pages success.
+0.3.84 M10-C: HP −10/−25%, potrzeby ≤50/25/0; robocza kara najsilniejszej potrzeby −5/15/40%, regen −20/50/75%, mnożenie z HP. STR/DEX/END, udźwig, wymagania, ruch i koszt mapy świata. Maksima END przed karami; 0 HP blok ruchu/regeneracji, bez autośmierci; brak urazów/chorób, pancerzy, walki/sprintu. CI/Pages success.
 
-0.3.85 GAMEPLAY-001D R1 WIP: GMS M02/M07 i PROLOGUE_001, 36 jawnych reguł (wrodzone bez materialnej premii), 15 presetów, przenośne przedmioty z katalogu i robocze monety; preview kreatora. Seed w delcie istniejącej skrzyni prologue_001.obj.baggage 70,72 tylko przy tworzeniu nowej nazwanej kampanii, przed intro; plecak pusty, M07 transfer z własnością, bez regrantu, legacy/DEV bez migracji. Nieruchomości, realne kontakty, stan startowy i specjalistyczne narzędzia otwarte. Node/Chromium regresje dodane; CI/Pages pending.
+0.3.85 GAMEPLAY-001D R1: GMS M02/M07 i PROLOGUE_001, 36 jawnych reguł (wrodzone bez materialnej premii), 15 presetów, przenośne przedmioty z katalogu i robocze monety; preview kreatora. Seed w delcie istniejącej skrzyni prologue_001.obj.baggage 70,72 tylko przy tworzeniu nowej nazwanej kampanii, przed intro; plecak pusty, M07 transfer z własnością, bez regrantu, legacy/DEV bez migracji. Nieruchomości, realne kontakty, stan startowy i specjalistyczne narzędzia otwarte. CI/Pages success.
+
+0.3.86 GAMEPLAY-001E R1 WIP: karta C/♙, wspólny CTL preview, read-only stan, 8 atrybutów baza/Lifepath/kondycja/efekt, 7 potrzeb, HP/energia/udźwig/ruch/regeneracja, wzory GMS oznaczone podglądem, historia, sprzęt, monety w plecaku/bagażu i reputacja; legacy brak danych zamiast fikcji. Modal blokuje zegar/ruch; schema10 bez zmian. CI/Pages pending; wiek/płeć/XP/umiejętności/magia otwarte.

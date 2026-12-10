@@ -1,5 +1,5 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-0385-v1";
+const CACHE_VERSION="kingdoms-alpha-0386-v1";
 const ASSETS=[
  "./",
  "./index.html",
@@ -268,7 +268,10 @@ const ASSETS=[
  "./assets/sprites/characters/body/human/broad/north.svg",
  "./assets/sprites/characters/body/human/broad/east.svg",
  "./assets/sprites/characters/body/human/broad/west.svg",
- "./engine/game.js?v=0.3.85",
+ "./engine/game.js?v=0.3.86",
+ "./systems/character-sheet.js?v=1.0.0",
+ "./ui/character-sheet.js?v=1.0.0",
+ "./styles/interface.css?v=1.2.3",
  "./save/storage.js?v=0.3.61",
  "./save/storage.js?v=0.3.75",
  "./save/storage.js?v=0.3.76",

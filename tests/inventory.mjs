@@ -97,3 +97,16 @@ conditionPlayer.vitals={hp:80,energy:20,satiety:70,hydration:70,rest:70,morale:0
 const recovering={player:{vitals:{hp:40,energy:20,satiety:24,hydration:75,rest:80}},inventory:normalizeInventory([{itemId:"bread",quantity:2},{itemId:"bandage",quantity:2}]),equipment:{}};
 const food=recovering.inventory[0].uid,med=recovering.inventory[1].uid;assert.equal(conditionEffects(recovering.player).level,"severe");assert.ok(consumeItem(recovering,food).ok);assert.equal(conditionEffects(recovering.player).level,"mild");assert.ok(consumeItem(recovering,food).ok);assert.equal(conditionEffects(recovering.player).level,"normal");assert.ok(consumeItem(recovering,med).ok);assert.equal(conditionEffects(recovering.player).health,"moderate");assert.ok(consumeItem(recovering,med).ok);assert.equal(conditionEffects(recovering.player).health,"light");assert.equal(conditionEffects(recovering.player).physical,1);
 console.log("M10-C health thresholds, worst-need scaling, attributes, energy regen, critical guard, recovery");
+
+// GAMEPLAY-001E read-only projection.
+const {characterSheet}=await import("../systems/character-sheet.js");
+const {scenarioHistory,balancedAttributes,LIFEPATH_VERSION}=await import("../systems/hero-profile.js");
+const {BAGGAGE_ID,initializeStartingBaggage}=await import("../systems/starting-baggage.js");
+const cardState={player:{map:"prologue_001",floor:0,x:81,y:85,hero:{name:"Test",raceId:"elf",build:"slender",hair:"long",palette:"forest"},heroProfile:{version:2,lifepathVersion:LIFEPATH_VERSION,scenario:"soldier",creationMode:"preset",attributes:balancedAttributes(),lifepath:scenarioHistory("soldier")},prologue:{intro:"pending"},vitals:{hp:30,satiety:25,hydration:80,rest:90,energy:20}},objects:{},inventory:normalizeInventory([{itemId:"coins",quantity:7}]),equipment:{}};
+assert.ok(initializeStartingBaggage(cardState));const beforeCard=JSON.stringify(cardState),sheet=characterSheet(cardState);
+assert.equal(JSON.stringify(cardState),beforeCard);assert.equal(sheet.attributes.length,8);assert.equal(sheet.history.length,6);assert.equal(sheet.race,"Elf");assert.equal(sheet.coins,7);assert.equal(sheet.baggage.coins,29);assert.equal(sheet.baggage.available,true);assert.equal(sheet.vitalRows.length,7);assert.equal(sheet.condition.level,"severe");
+assert.ok(sheet.attributes.find(a=>a.id==="STR").condition<0);assert.equal(sheet.attributes.find(a=>a.id==="INT").condition,0);assert.equal(sheet.load.capacity,10+3*sheet.attributes.find(a=>a.id==="STR").effective);
+assert.equal(sheet.limits.hp,vitalLimits(cardState.player).hp);assert.equal(sheet.regenPerSecond,sheet.limits.energy*.05*.5);
+cardState.objects[BAGGAGE_ID].loot=[];assert.equal(characterSheet(cardState).baggage.coins,0);assert.equal(characterSheet(cardState).baggage.count,0);
+const legacySheet=characterSheet({player:{},inventory:[],equipment:{},objects:{}});assert.equal(legacySheet.hasProfile,false);assert.equal(legacySheet.attributes.find(a=>a.id==="INT").effective,null);assert.equal(legacySheet.baggage.available,false);assert.equal(legacySheet.formula,null);
+console.log("001E read-only sheet: eight attributes, history, actual inventory/baggage, condition, legacy");
