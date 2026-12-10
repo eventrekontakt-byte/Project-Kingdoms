@@ -1,5 +1,6 @@
 import {addItems,itemName,normalizeInventory} from "./inventory.js?v=1.1.0";
-import {restPlayer} from "./vitals.js?v=1.1.0";
+import {restPlayer} from "./vitals.js?v=1.2.0";
+import {recordObservation} from "./observations.js?v=1.0.0";
 import {OBJECTS,objectAt,doorAt,mapSize} from "../engine/world.js?v=0.3.29";
 export function defaultObjects(){return Object.fromEntries(Object.values(OBJECTS).map(o=>[o.id,{opened:false,inspected:false}]));}
 // M07: physical storage. Runtime MFS records remain immutable; contents live in campaign state.
@@ -79,10 +80,15 @@ export function objectActions(object,state){
  return actions;
 }
 export function useObject(state,object,action){
- const rec=state.objects[object.id]||(state.objects[object.id]={opened:false,inspected:false});
- const owned=object.owner&&object.owner!=="publiczny"&&object.owner!=="gracz";
- if(action==="inspect"){rec.inspected=true;return object.name+": "+object.description;}
- if(action==="open"){if(!isContainer(object))return "To nie jest pojemnik.";rec.opened=!rec.opened;return object.name+(rec.opened?": otwarto.":": zamknięto.");}
+ const actual=nearbyObjects(state.player).find(o=>o.id===object?.id);
+ if(!actual)return "Podejdź do obiektu.";
+ object=actual;
+ if(!["inspect","open","take","read","rest","sit","light"].includes(action))return "Nieznana czynność.";
+ if(["open","take"].includes(action)&&!isContainer(object))return "To nie jest pojemnik.";
+ if(action==="read"&&object.kind!=="read"||action==="sit"&&object.kind!=="sit"||action==="light"&&object.kind!=="fireplace"||action==="rest"&&!isRestObject(object))return "Ta czynność nie jest dostępna.";
+ const rec=recordFor(state,object);
+ if(action==="inspect"){rec.inspected=true;const observed=recordObservation(state,object,rec);return observed?observed.basic+(observed.detail?" "+observed.detail:""):object.name+": "+(object.description||object.name);}
+ if(action==="open"){rec.opened=!rec.opened;if(rec.opened&&object.type==="corpse"){rec.inspected=true;recordObservation(state,object,rec);}return object.name+(rec.opened?": otwarto.":": zamknięto.");}
  if(action==="read"){rec.inspected=true;return object.description;}
  if(action==="take"){
   if(!rec.opened)return "Najpierw otwórz pojemnik.";

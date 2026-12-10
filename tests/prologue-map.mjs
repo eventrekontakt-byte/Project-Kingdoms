@@ -71,3 +71,24 @@ useObject(loaded,personal,"take");assert.equal(total(loaded.inventory),before);a
 assert.equal(initializeStartingBaggage(loaded),false);useObject(loaded,personal,"open");useObject(loaded,personal,"open");assert.equal(containerItems(loaded,personal).length,0);
 assert.equal(personal.loot,undefined);assert.equal(scholar.inventory.length,0);assert.ok(scholar.objects[BAGGAGE_ID].loot.length>0);
 console.log("001D: 36 lifepath choices, 15 presets, actual MFS baggage, save, transfer conservation and isolation");
+
+// INTERACTION-001D: all authored clues are physically accessible; observations survive save.
+const {PROLOGUE_OBSERVATIONS}=await import("../story/prologue-observations.js");
+const {observationFor,discoveredObservations}=await import("../systems/observations.js");
+assert.equal(Object.keys(PROLOGUE_OBSERVATIONS).length,16);
+const reachable=[{...v.bundle.spawn}],reachableKeys=new Set(["81,85"]),clueSpots=new Map();
+for(let n=0;n<reachable.length;n++){const p=reachable[n];for(const o of nearbyObjects(p))if(PROLOGUE_OBSERVATIONS[o.id]&&!clueSpots.has(o.id))clueSpots.set(o.id,p);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=p.x+dx,y=p.y+dy,k=x+","+y;if(reachableKeys.has(k)||s.blocked(x,y))continue;reachableKeys.add(k);reachable.push({...p,x,y});}}
+assert.equal(clueSpots.size,16);
+const explorer={player:{...v.bundle.spawn,heroProfile:makeProfile("wanderer")},clock:{day:1,hour:10,minute:12},objects:{},inventory:[],equipment:{}};
+const track=objects.find(o=>o.id.endsWith(".tracks1"));assert.equal(observationFor(explorer,track.id),null);
+assert.match(useObject(explorer,track,"inspect"),/Podejdź/);assert.deepEqual(explorer.objects,{});
+explorer.player={...explorer.player,...clueSpots.get(track.id)};explorer.player.heroProfile={attributes:{PER:6}};
+assert.match(useObject(explorer,{...track,description:"fałszywa treść"},"inspect"),/Ślady prowadzą/);let evidence=observationFor(explorer,track.id);assert.equal(evidence.detail,null);assert.deepEqual(evidence.firstSeen,{day:1,hour:10,minute:12});
+const first=JSON.stringify(explorer.objects);explorer.clock.minute=13;useObject(explorer,track,"inspect");assert.equal(JSON.stringify(explorer.objects),first);
+explorer.player.heroProfile={attributes:{PER:12}};useObject(explorer,track,"inspect");evidence=observationFor(explorer,track.id);assert.ok(evidence.detail);assert.equal(evidence.firstSeen.minute,12);assert.equal(evidence.detailSeen.minute,13);
+explorer.player.heroProfile=makeProfile("wanderer");const savedExplorer=loadGame(JSON.stringify(serializeGame(explorer)));assert.ok(savedExplorer);assert.deepEqual(observationFor(savedExplorer,track.id),evidence);assert.equal(discoveredObservations(savedExplorer).length,1);
+for(const [id,p] of clueSpots){savedExplorer.player={...savedExplorer.player,...p};const o=nearbyObjects(p).find(o=>o.id===id);assert.ok(useObject(savedExplorer,o,o.type==="corpse"?"open":"inspect"));assert.ok(observationFor(savedExplorer,id));}
+assert.equal(discoveredObservations(savedExplorer).length,16);assert.equal(savedExplorer.inventory.length,0);assert.equal(discoveredObservations({objects:{}}).length,0);
+const previous={player:clueSpots.get(track.id),objects:{[track.id]:{inspected:true}}};assert.equal(observationFor(previous,track.id),null);useObject(previous,track,"inspect");assert.ok(observationFor(previous,track.id));
+assert.match(useObject(previous,track,"open"),/nie jest pojemnik/);
+console.log("001D interactions: 16 reachable sources, routine clues, PER details, no remote access, timestamp/save/isolation");

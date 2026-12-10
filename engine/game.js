@@ -26,7 +26,8 @@ import {createAmbientPopulation,resetAmbientPopulation,syncAmbientPopulation,mov
 import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
 import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v=0.3.12";
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
-import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject} from "../systems/interactions.js?v=0.3.83";
+import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject} from "../systems/interactions.js?v=0.3.87";
+import {observationFor} from "../systems/observations.js?v=1.0.0";
 import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.83";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.2";
@@ -915,6 +916,19 @@ document.querySelectorAll("[data-visit]").forEach(button=>button.addEventListene
  interfaceUI.closeOnOverlay();notify("Podejdź do żółtych drzwi, aby wejść.");
 }));
 function closeObjectPanel(){$("objectPanel")?.remove();characterRedraw=true;}
+// Preserve existing E priority while allowing a player to switch among nearby targets.
+function nearbyInteractionSelector(panel,selected){
+ const p=state.player,near=nearbyObjects(p),targets=near.map(o=>({id:o.id,label:o.name,open:()=>showObjectPanel(o)}));
+ if(nearbyWorldItems(state,activeNature(),mapSize(p.map)).length)targets.push({id:"world-items",label:"Przedmioty i zasoby",open:showWorldItems});
+ if(nearFreshWater(p))targets.push({id:"fresh-water",label:"Potok",open:()=>showWaterPanel()});
+ const authored=nearbyDialogueActor(mfsScene(p.map),p,graphForActor);
+ if(authored)targets.push({id:"dialogue:"+authored.id,label:"Rozmowa: "+authored.name,open:()=>showNPCDialogue(authored,authored.dialogue.start)});
+ else {const npc=nearestNPC(npcs.concat(ambient.actors),p);if(npc)targets.push({id:"dialogue:"+npc.id,label:"Rozmowa: "+npc.name,open:()=>showNPCDialogue(npc)});}
+ if(targets.length<2)return;
+ const select=document.createElement("select");select.id="nearbyInteractionTarget";select.setAttribute("aria-label","Pobliskie cele interakcji");
+ for(const target of targets)select.append(new Option(target.label,target.id));
+ select.value=selected;select.onchange=()=>targets.find(t=>t.id===select.value)?.open();panel.append(select);
+}
 function showWorldItems(){
  const near=nearbyWorldItems(state,activeNature(),mapSize(state.player.map));
  if(!near.length){closeObjectPanel();return;}
@@ -922,7 +936,7 @@ function showWorldItems(){
  const make=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el;};
  const button=(label,fn)=>{const el=make("button",label);el.type="button";el.onclick=fn;return el;};
  panel.replaceChildren();panel.setAttribute("aria-label","Przedmioty w otoczeniu");
- const head=make("div",undefined,"object-heading");head.append(make("h3","Przedmioty w otoczeniu"),button("Zamknij ×",closeObjectPanel));panel.append(head);
+ const head=make("div",undefined,"object-heading");head.append(make("h3","Przedmioty w otoczeniu"),button("Zamknij ×",closeObjectPanel));panel.append(head);nearbyInteractionSelector(panel,"world-items");
  for(const entry of near){const {pos,items,resource}=entry;const title=make("h4","Pole "+pos.x+", "+pos.y);panel.append(title);
   if(resource){const name=itemDefinition("nature."+resource.assetId).name;panel.append(button("Zbierz: "+name,()=>{const r=gatherResource(state,pos,activeNature());notify(r.message);draw();showWorldItems();}));}
   for(const row of items){const line=make("div",undefined,"object-transfer");line.append(make("span",inventoryItemName(row)+" ×"+row.quantity));const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.value=String(row.quantity);amount.setAttribute("aria-label","Ilość: "+inventoryItemName(row));line.append(amount,button("Podnieś",()=>{const r=pickupItem(state,pos,row.uid,Number(amount.value));notify(r.message);draw();showWorldItems();}));panel.append(line);}
@@ -934,7 +948,7 @@ function showWaterPanel(message=""){
  const make=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el;};
  const button=(label,fn)=>{const el=make("button",label);el.type="button";el.onclick=fn;return el;};
  panel.replaceChildren();panel.setAttribute("aria-label","Potok");
- const heading=make("div",undefined,"object-heading");heading.append(make("h3","Potok"),button("Zamknij ×",closeObjectPanel));panel.append(heading);
+ const heading=make("div",undefined,"object-heading");heading.append(make("h3","Potok"),button("Zamknij ×",closeObjectPanel));panel.append(heading);nearbyInteractionSelector(panel,"fresh-water");
  panel.append(make("p","Źródło słodkiej wody · wersja Alpha."),button("Napij się z potoku",()=>{const r=drinkAtStream(state);draw();showWaterPanel(r.message);}));
  for(const row of state.inventory.filter(r=>itemDefinition(r.itemId)?.waterCapacity))panel.append(button("Napełnij bukłak ("+(row.waterPortions||0)+"/"+itemDefinition(row.itemId).waterCapacity+")",()=>{const r=fillFlask(state,row.uid);draw();showWaterPanel(r.message);}));
  if(message)panel.append(make("p",message));
@@ -947,9 +961,9 @@ function showObjectPanel(object,message=""){
  const button=(label,fn)=>{const el=make("button",label);el.type="button";el.onclick=fn;return el;};
  panel.replaceChildren();panel.setAttribute("aria-label",object.name);
  const heading=make("div",undefined,"object-heading");heading.append(make("h3",object.name),button("Zamknij ×",closeObjectPanel));panel.append(heading);
- const near=nearbyObjects(state.player).filter(o=>isContainer(o)||isRestObject(o)||o.id===object.id);
- if(near.length>1){const select=make("select");select.setAttribute("aria-label","Pobliskie obiekty");for(const o of near)select.append(new Option(o.name,o.id));select.value=object.id;select.onchange=()=>showObjectPanel(near.find(o=>o.id===select.value)||object);panel.append(select);}
+ nearbyInteractionSelector(panel,object.id);
  panel.append(make("p",object.description||object.name));
+ const observation=observationFor(state,object.id);if(observation){const note=make("div",undefined,"object-observation");note.dataset.source=observation.id;note.append(make("h4","Odkryta obserwacja"),make("p",observation.basic));if(observation.detail)note.append(make("p","Szczegół: "+observation.detail));if(observation.firstSeen)note.append(make("small","Pierwsze badanie: dzień "+observation.firstSeen.day+", "+String(observation.firstSeen.hour).padStart(2,"0")+":"+String(observation.firstSeen.minute).padStart(2,"0")));panel.append(note);}
  const actions=make("div",undefined,"object-actions");
  for(const action of objectActions(object,state)){actions.append(button(action.label,()=>{const result=useObject(state,object,action.id);draw();showObjectPanel(object,result);}));}
  panel.append(actions);
