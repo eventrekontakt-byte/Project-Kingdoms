@@ -28,7 +28,10 @@ import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
 import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject} from "../systems/interactions.js?v=0.3.87";
 import {observationFor} from "../systems/observations.js?v=1.0.0";
-import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.83";
+import {updateQuests,questPresentation,validateQuestCatalog} from "../systems/quests.js?v=1.0.0";
+import {QUESTS} from "../story/quest-catalog.js?v=1.0.0";
+if(!validateQuestCatalog(QUESTS))throw Error("Nieprawidłowy katalog zadań.");
+import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.88";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.2";
 import {setupControls} from "../ui/controls.js?v=1.1.0";
@@ -49,7 +52,7 @@ const activePlots=()=>cityBundle?.plots||CITY_PLOTS;
 const activePlotAt=(x,y)=>activePlots().find(p=>x>=p.bounds[0]&&x<=p.bounds[2]&&y>=p.bounds[1]&&y<=p.bounds[3])||null;
 const activePlotSummary=edits=>activePlots().reduce((a,p)=>{const s=plotStatus(p,edits).status;a[s]=(a[s]||0)+1;return a;},{total:activePlots().length});
 const cityBackground=createCityBackground(cityBundle);
-const state={player:{...START,z:elevationAt(START.map,START.x,START.y,START.floor)},camera:{x:START.x,y:START.y,zoom:1},clock:{day:1,hour:8,minute:0},controlMode:"dpad",paused:false,objects:defaultObjects(),doors:defaultDoors(),worldRegion:"pogranicze",worldPosition:{...WORLD_START},worldTravelMinutes:0,inventory:[],equipment:{},dialogueMemory:{},buildingEdits:{},plotEdits:{},plotMode:false,selectedPlot:null,gateStates:{},crimes:0,reputation:0};
+const state={player:{...START,z:elevationAt(START.map,START.x,START.y,START.floor)},camera:{x:START.x,y:START.y,zoom:1},clock:{day:1,hour:8,minute:0},controlMode:"dpad",paused:false,objects:defaultObjects(),doors:defaultDoors(),worldRegion:"pogranicze",worldPosition:{...WORLD_START},worldTravelMinutes:0,inventory:[],equipment:{},dialogueMemory:{},quests:{},buildingEdits:{},plotEdits:{},plotMode:false,selectedPlot:null,gateStates:{},crimes:0,reputation:0};
 const npcs=createNPCs();state.npcs=npcs;
 const initialPayload=serializeGame(state),DEV_SAVE_KEY="kingdoms-dev-sandbox-v1",registry=createCampaignRegistry();
 let activeCampaignId=null,activeSeconds=0,inventoryUI=null,characterUI=null;
@@ -130,7 +133,14 @@ function animateVisual(now){
  requestAnimationFrame(animateVisual);
 }
 function notify(message){const el=$("toast");el.textContent=message;el.classList.add("visible");clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>el.classList.remove("visible"),2300);}
-function updateClock(minutes){advanceWorldClock(state,minutes);}
+function refreshQuests(announce=true){
+ // Prologue pilot is a local personal goal; never activate in legacy/other maps.
+ if(state.player.map!=="prologue_001"||state.player.prologue?.intro==="pending")return [];
+ const events=updateQuests(state,QUESTS);
+ if(announce){const e=events.find(x=>x.type==="success")||events.find(x=>x.type==="discovered");if(e)notify((e.type==="success"?"Ukończono: ":"Nowy cel osobisty: ")+e.title);}
+ return events;
+}
+function updateClock(minutes){advanceWorldClock(state,minutes);refreshQuests();}
 function refreshMinimap(force=false){minimap.refresh(force);}
 function minimapRoute(goal){
  if(menuActive()||activeNpc)return;
@@ -822,7 +832,7 @@ $("plotReserveBtn").addEventListener("click",()=>{
  refreshPlotPanel();draw();notify(current==="reserved"?"Zwolniono działkę":"Zarezerwowano działkę");
 });
 $("zoomIn").addEventListener("click",()=>zoom(1));$("zoomOut").addEventListener("click",()=>zoom(-1));$("centerCamera").addEventListener("click",()=>{if(state.player.map==="prologue_001"){state.camera.zoom=1;state.camera.x=visual.x;state.camera.y=visual.y;}visual.manualPan=false;visual.cameraTargetX=visual.x;visual.cameraTargetY=visual.y;draw();refreshMinimap(true);});
-function captureCampaign(){state.worldMode=strategic.active();state.ambientState=exportAmbientState(ambient,performance.now());return serializeGame({...state,camera:dialogueView?.camera||state.camera});}
+function captureCampaign(){state.worldMode=strategic.active();refreshQuests(false);state.ambientState=exportAmbientState(ambient,performance.now());return serializeGame({...state,camera:dialogueView?.camera||state.camera});}
 function saveCurrent(quiet=false){
  try{
   if(activeCampaignId){const payload=captureCampaign();const prior=registry.get(activeCampaignId);if(!cityBundle&&prior?.payload?.state?.player?.map?.startsWith("city_001"))throw Error("Brak zgodnej mapy — istniejący zapis jest chroniony.");registry.save(activeCampaignId,payload);}
@@ -836,7 +846,7 @@ function applyCampaign(data){
  inventoryUI?.close();characterUI?.close();closeNPCDialogue(true);$("objectPanel")?.remove();minimap.resetTarget();resetAmbientPopulation(ambient);
  npcs.splice(0,npcs.length,...createNPCs());restoreNPCState(npcs,data.npcState);
  cityBackground.splice(0,cityBackground.length,...createCityBackground(cityBundle));playerFacing="south";
- delete state.player.hero;delete state.player.heroProfile;delete state.player.prologue;delete state.player.vitals;Object.assign(state.player,data.player);state.player.vitals=normalizeVitals(state.player.vitals,state.player);state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);Object.assign(state.clock,data.clock);state.buildingEdits=data.buildingEdits||{};state.objects=data.objects||defaultObjects();state.inventory=data.inventory||[];state.equipment=data.equipment||{};syncPlayerGear(true);state.dialogueMemory=data.dialogueMemory||{};state.plotEdits=data.plotEdits||{};state.gateStates=data.gateStates||{};state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();state.crimes=data.crimes||0;state.reputation=data.reputation||0;state.doors=data.doors||defaultDoors();state.worldRegion="pogranicze";state.worldPosition=data.worldPosition&&Number.isInteger(data.worldPosition.x)&&Number.isInteger(data.worldPosition.y)?{...data.worldPosition}:{...WORLD_START};state.worldTravelMinutes=data.worldTravelMinutes||0;
+ delete state.player.hero;delete state.player.heroProfile;delete state.player.prologue;delete state.player.vitals;Object.assign(state.player,data.player);state.player.vitals=normalizeVitals(state.player.vitals,state.player);state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);Object.assign(state.clock,data.clock);state.buildingEdits=data.buildingEdits||{};state.objects=data.objects||defaultObjects();state.inventory=data.inventory||[];state.equipment=data.equipment||{};syncPlayerGear(true);state.dialogueMemory=data.dialogueMemory||{};state.quests=data.quests||{};state.plotEdits=data.plotEdits||{};state.gateStates=data.gateStates||{};state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();state.crimes=data.crimes||0;state.reputation=data.reputation||0;state.doors=data.doors||defaultDoors();state.worldRegion="pogranicze";state.worldPosition=data.worldPosition&&Number.isInteger(data.worldPosition.x)&&Number.isInteger(data.worldPosition.y)?{...data.worldPosition}:{...WORLD_START};state.worldTravelMinutes=data.worldTravelMinutes||0;
  state.camera.zoom=state.player.map==="city_001"?clampCityZoom(data.camera?.zoom):clampZoom(data.camera?.zoom);
  restoreAmbientState(ambient,data.ambientState,performance.now(),state.player,npcs,state.gateStates);
  state.controlMode=data.controlMode==="joystick"?"joystick":"dpad";state.paused=Boolean(data.paused);
@@ -965,16 +975,17 @@ function showObjectPanel(object,message=""){
  panel.append(make("p",object.description||object.name));
  const observation=observationFor(state,object.id);if(observation){const note=make("div",undefined,"object-observation");note.dataset.source=observation.id;note.append(make("h4","Odkryta obserwacja"),make("p",observation.basic));if(observation.detail)note.append(make("p","Szczegół: "+observation.detail));if(observation.firstSeen)note.append(make("small","Pierwsze badanie: dzień "+observation.firstSeen.day+", "+String(observation.firstSeen.hour).padStart(2,"0")+":"+String(observation.firstSeen.minute).padStart(2,"0")));panel.append(note);}
  const actions=make("div",undefined,"object-actions");
- for(const action of objectActions(object,state)){actions.append(button(action.label,()=>{const result=useObject(state,object,action.id);draw();showObjectPanel(object,result);}));}
+ for(const action of objectActions(object,state)){actions.append(button(action.label,()=>{const result=useObject(state,object,action.id);refreshQuests();draw();showObjectPanel(object,result);}));}
  panel.append(actions);
  if(isContainer(object)&&state.objects[object.id]?.opened){
   const list=make("div",undefined,"object-loot");list.append(make("h4","Zawartość"));
-  const transfer=(row,direction)=>{const line=make("div",undefined,"object-transfer");line.dataset.direction=direction;line.append(make("span",inventoryItemName(row)+" ×"+row.quantity));const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.step="1";amount.value="1";amount.setAttribute("aria-label","Ilość: "+inventoryItemName(row));const take=button(direction==="take"?"Zabierz":"Odłóż",()=>{const result=transferObjectItem(state,object,direction,row.uid,Number(amount.value));showObjectPanel(object,result.message);});line.append(amount,take);return line;};
+  const transfer=(row,direction)=>{const line=make("div",undefined,"object-transfer");line.dataset.direction=direction;line.append(make("span",inventoryItemName(row)+" ×"+row.quantity));const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.step="1";amount.value="1";amount.setAttribute("aria-label","Ilość: "+inventoryItemName(row));const take=button(direction==="take"?"Zabierz":"Odłóż",()=>{const result=transferObjectItem(state,object,direction,row.uid,Number(amount.value));refreshQuests();showObjectPanel(object,result.message);});line.append(amount,take);return line;};
   const items=containerItems(state,object);if(!items.length)list.append(make("p",object.type==="corpse"?"Brak dostępnego wyposażenia.":"Pojemnik jest pusty."));
   for(const row of items)list.append(transfer(row,"take"));
   if(object.type!=="corpse"){list.append(make("h4","Odłóż z ekwipunku"));const rows=state.inventory.filter(r=>!Object.values(state.equipment||{}).includes(r.uid));if(!rows.length)list.append(make("p","Brak przedmiotów do odłożenia."));for(const row of rows)list.append(transfer(row,"put"));}
   panel.append(list);
  }
+ const tasks=questPresentation(state,QUESTS);if(observation&&tasks.length){for(const task of tasks){const line=make("p",task.title+" · "+(task.status==="success"?"Ukończono":task.goals.filter(o=>o.role==="required"&&o.done).length+"/"+task.goals.filter(o=>o.role==="required").length+" celów"),"object-status");line.dataset.questId=task.id;line.dataset.questStatus=task.status;panel.append(line);}}
  const status=make("p",message,"object-status");status.setAttribute("role","status");panel.append(status);
 }
 function restoreDialogueView(){
@@ -1015,7 +1026,7 @@ function showNPCDialogue(n,topic="hello"){
  const body=make("p","dialogue-line",node?node.text:topic==="hello"?npcGreeting(n,state.clock):npcDialogue(n,topic,state.clock));body.setAttribute("aria-live","polite");content.append(body);
  const row=make("div","dialogue-choices");row.setAttribute("aria-label","Odpowiedzi");
  const add=(label,fn)=>{const btn=make("button","dialogue-choice");btn.type="button";btn.setAttribute("aria-label",label);const num=make("span","dialogue-choice-number",String(row.children.length+1)+".");num.setAttribute("aria-hidden","true");btn.append(num,make("span","dialogue-choice-label",label));btn.onclick=fn;row.append(btn);};
- if(node){for(const choice of node.choices)add(choice.label,()=>{const result=selectDialogueChoice(n.dialogue,topic,choice.id,context);if(!result.ok)return;if(result.next===null)closeNPCDialogue();else showNPCDialogue(n,result.next);});}
+ if(node){for(const choice of node.choices)add(choice.label,()=>{const result=selectDialogueChoice(n.dialogue,topic,choice.id,context);if(!result.ok)return;refreshQuests();if(result.next===null)closeNPCDialogue();else showNPCDialogue(n,result.next);});}
  else{
   add("Czym się zajmujesz?",()=>showNPCDialogue(n,"work"));
   add("Co teraz robisz?",()=>showNPCDialogue(n,"activity"));

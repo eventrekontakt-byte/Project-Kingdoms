@@ -1,13 +1,13 @@
 # Aktywny backlog — CMS 1.0
-2026-12-10 | Alpha 0.3.87 | D018. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-10 | Alpha 0.3.88 | D018. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
-| QA-002 | P0 | 0.3.74 CI/Pages/Chromium offline success; 0.3.86 CI/Pages success; fizyczny Android i nowe CI/Pages 0.3.87 otwarte. |
+| QA-002 | P0 | 0.3.74 CI/Pages/Chromium offline success; 0.3.87 CI/Pages success; fizyczny Android i nowe CI/Pages 0.3.88 otwarte. |
 | DIALOGUE-001B | Fundament zakończony | CI/Pages success 0.3.75; negocjacje, M05, wiedza i decyzje przy QUEST. |
 | INVENTORY-001A/B | P0 WIP | A: katalog/stack/sloty/udźwig, UI PoE (CTL, siatka, sloty), 0.3.77 CI/Pages success. B: fizyczne pojemniki/transfer/drop, quicksloty/zestawy/warstwy, skutki obciążenia, item Asset Manager, 001D po podstawach. |
-| INTERACTION-001 | P0 | 001D WIP: obserwacje/wybór pobliskich celów/zasięg; NPC gear, odrastanie, pojemność i używanie otoczenia otwarte; nie dublować Asset Managera. |
-| QUEST-001 / STORY | P0 po podstawach | Cele, warunki, konsekwencje i powiązania z fabułą zgodnie z D018; nie uruchamiać ich w przykładowych dialogach. |
+| INTERACTION-001 | P0 | 001D CI/Pages success: obserwacje/wybór celów/zasięg; NPC gear, odrastanie, pojemność i używanie otoczenia otwarte; nie dublować Asset Managera. |
+| QUEST-001 / STORY | P0 po podstawach | 001A WIP: silnik M13, pilot osobisty, warunki i cele; 001B dziennik, STORY główna fabuła, terminy M28, dynamiczne zadania, skutki/XP/nagrody wg zależności. |
 | GAMEPLAY-001D/E | P1 wg zależności | 001D R1 bagaż CI/Pages success; 001E R1 karta CI/Pages success, realne kontakty/majątek nieprzenośny i warunki startowe; płeć/wiek/portrety, różnice rasowe, modyfikatory GMS. |
 | PARTY/COMBAT/TUTORIAL | P1 wg zależności | Jason i drużyna, walka, integracja tutorialu; PROLOGUE-002 docelowe media; wyjścia i połączenie świata. |
 | MAP-START-001 | Odbiór końcowy | Alpha odbiór 8 zrzutów, R4 w runtime; 5 RDS WARNING, PROGRAM_TARGET, kanciaste drogi, zimne sektory, Android i final MFS otwarte. |
@@ -19,4 +19,4 @@
 | ASSET-010+ | P1 wg zależności | Odbiór NTL/stylistyki, pozostałe FTL/infrastruktura, portrety, ekwipunek, mechanika zbierania. |
 | SAVE | P1 | IndexedDB, historia, Ironman, import/eksport; schema10 kompatybilny, nie nadpisywać legacy. |
 
-Aktualna partia: INTERACTION-001D WIP — obserwacje i wybór celów, CI/Pages do potwierdzenia. Dalej QUEST-001: cele oparte o stan i źródła, dziennik, potem PARTY/COMBAT/TUTORIAL; XP/umiejętności, NPC gear, potrzeby wg zależności.
+Aktualna partia: QUEST-001A WIP — silnik i pilot osobisty; CI/Pages do potwierdzenia. Dalej QUEST-001B dziennik zadań/wiedzy, STORY, PARTY/COMBAT/TUTORIAL. Nie uruchamiać przedwcześnie głównego wątku.

@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-10 | Alpha 0.3.87 | INTERACTION-001D WIP
+2026-12-10 | Alpha 0.3.88 | QUEST-001A WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -12,8 +12,9 @@ MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezer
 0.3.80–81: drop/pickup, gathering NTL, delty, kary ruchu, stosy, obrysy, CTL broń/tarcza; CI/Pages success.
 0.3.82–83 M10-A/B: 7 parametrów END, zegar/żywność, potok/bukłak 3 porcje, bandaż, odpoczynek; schema10, CI/Pages success.
 0.3.84 M10-C: progi HP/potrzeb, STR/DEX/END, ruch/udźwig/regeneracja, HUD; 0 HP bez ruchu, bez autośmierci. CI/Pages success.
-0.3.85 001D R1: 36 reguł Lifepath/15 presetów, podgląd dobytku, rzeczywisty bagaż w skrzyni 70,72; seed tylko nowych kampanii przed intro, transfer M07, bez migracji i ponownego generowania. Robocze monety/przedmioty; bez nieruchomości/kontaktów. CI/Pages success (48569272379/48569269356).
-0.3.86 001E R1: osobna karta C/♙, 8 atrybutów (baza/Lifepath/kondycja/efekt), 7 potrzeb, rzeczywiste pochodne, historia, monety w plecaku i bagażu, gear/reputacja, CTL, legacy. Wzory nieaktywne oznaczone; CI/Pages success (48571344203/48571341386).
-0.3.87 INTERACTION-001D: 16 źródeł obserwacji prologu, podstawy bez PER, detale PER≥12 roboczo; trwały ID/odkrycie/czas w objects, bez zadań/XP. Wybór pobliskich celów (obiekty, zasoby, potok, NPC), weryfikacja zasięgu akcji. CI/Pages pending.
+0.3.85 001D R1: Lifepath/15 presetów, bagaż 70,72 jednorazowo, podgląd, bez migracji i regrantu. CI/Pages success.
+0.3.86 001E R1: karta C/♙, 8 atrybutów, 7 potrzeb, rzeczywiste statystyki, historia, majątek/gear/reputacja, CTL, legacy. CI/Pages success.
+0.3.87 INTERACTION-001D: 16 źródeł obserwacji prologu, podstawy bez PER, detale PER≥12 roboczo; trwały ID/odkrycie/czas w objects, bez zadań/XP. Wybór pobliskich celów (obiekty, zasoby, potok, NPC), weryfikacja zasięgu. CI/Pages success (48584620438/48584615061).
+0.3.88 QUEST-001A: model M13, warunki obserwacja/dialog/item/lokacja/quest, cele required/optional/alternative/hidden, auto/manual acceptance, suspend/resume/reject/cancel, trwały stan schema10, pilot osobisty Ślady zasadzki (dowolny wrak i ślady), bez XP/nagród/zmiany wątku. CI/Pages pending.
 ## Otwarte
-Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D018: dialogi → ekwipunek → interakcje → quest/fabuła; dalej QUEST-001, PARTY/COMBAT/TUTORIAL i PROLOGUE-002 wg zależności. Nie przenosić kampanii. Sprawdź HEAD/Actions.
+Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D018: dialogi → ekwipunek → interakcje → quest/fabuła; dalej QUEST-001B dziennik, STORY, PARTY/COMBAT/TUTORIAL i PROLOGUE-002 wg zależności. Nie przenosić kampanii. Sprawdź HEAD/Actions.

@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-10 | Alpha 0.3.87 | main | CMS 1.0.
+2026-12-10 | Alpha 0.3.88 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -20,10 +20,12 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.83 M10-B: potok/bukłak 3 porcje, +25 nawodnienia, 0,25 kg/porcję, bandaż +10 HP tylko >0, odpoczynek 1h/8h, wspólny zegar. Robocze wartości, M30/przerwania snu otwarte. CI/Pages success.
 
-0.3.84 M10-C: HP −10/−25%, potrzeby ≤50/25/0; robocze kary najsilniejszej potrzeby −5/15/40%, regen −20/50/75%, mnożenie z HP. Atrybuty/udźwig/ruch; 0 HP blok ruchu/regeneracji, bez autośmierci. CI/Pages success.
+0.3.84 M10-C: progi HP/potrzeb, kary fizyczne/regeneracji, ruch/udźwig, 0 HP blok ruchu, bez autośmierci. CI/Pages success.
 
-0.3.85 001D R1: 36 reguł Lifepath, 15 presetów, podgląd, fizyczny bagaż 70,72 jednorazowo przed intro; bez grantów do plecaka, regrantu i migracji. Monety/przedmioty robocze, nieruchomości/kontakty/narzędzia otwarte. CI/Pages success.
+0.3.85 001D R1: Lifepath/15 presetów, fizyczny bagaż 70,72, bez regrantu/migracji. Monety/przedmioty robocze, nieruchomości/kontakty/narzędzia otwarte. CI/Pages success.
 
-0.3.86 GAMEPLAY-001E R1: karta C/♙, wspólny CTL preview, read-only stan, 8 atrybutów baza/Lifepath/kondycja/efekt, 7 potrzeb, HP/energia/udźwig/ruch/regeneracja, wzory GMS oznaczone podglądem, historia, sprzęt, monety w plecaku/bagażu i reputacja; legacy brak danych zamiast fikcji. Modal blokuje zegar/ruch; schema10 bez zmian. CI/Pages success; wiek/płeć/XP/umiejętności/magia otwarte.
+0.3.86 001E R1: karta C/♙, CTL, 8 atrybutów, 7 potrzeb, realne pochodne, historia, majątek/gear/reputacja. Legacy, modal, schema10; CI/Pages success. Wiek/płeć/XP/umiejętności/magia otwarte.
 
-0.3.87 INTERACTION-001D WIP: 16 istniejących źródeł prologu (3 ślady, 2 wraki, 8 ciał, broń, kryjówka, klatka), trwałe obserwacje ze źródłem i czasem, podstawy niezależnie od PER, detale roboczo PER≥12, bez XP/questów. Walidacja zasięgu useObject, menu celów obiekt/zasób/potok/NPC; bez zmian map i schema10. Node i Chromium regresje; CI/Pages pending. Dalej QUEST-001, nie nadawać łupów NPC bez gear.
+0.3.87 INTERACTION-001D: 16 źródeł prologu, trwałe obserwacje, podstawy bez PER, detale PER≥12 roboczo, wybór celów i walidacja zasięgu, schema10. CI/Pages success.
+
+0.3.88 QUEST-001A WIP: model M13 (10 kategorii, 20 typów, stany), walidacja katalogu i zależności, warunki observation/dialogue/item/location/quest/all/any, cele obowiązkowe/opcjonalne/alternatywne/ukryte, live/latched, przyjęcie/ręczne odrzucenie/anulowanie/wstrzymanie/wznowienie API, trwały stan schema10. Pilot osobisty Ślady zasadzki: dowolny wrak i ślady, opcjonalny detal; auto-accept, bez nagród/XP, nie zmienia głównego wątku. UI komunikat i postęp w panelu badania, bez pełnego dziennika. CI/Pages pending. Terminy M28, dynamiczne zadania, pozostałe stany i skutki później.

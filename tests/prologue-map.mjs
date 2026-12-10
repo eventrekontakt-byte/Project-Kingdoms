@@ -92,3 +92,25 @@ assert.equal(discoveredObservations(savedExplorer).length,16);assert.equal(saved
 const previous={player:clueSpots.get(track.id),objects:{[track.id]:{inspected:true}}};assert.equal(observationFor(previous,track.id),null);useObject(previous,track,"inspect");assert.ok(observationFor(previous,track.id));
 assert.match(useObject(previous,track,"open"),/nie jest pojemnik/);
 console.log("001D interactions: 16 reachable sources, routine clues, PER details, no remote access, timestamp/save/isolation");
+
+ // QUEST-001A: real observations, alternative order, save persistence, no XP or duplicate reward.
+const {QUESTS}=await import("../story/quest-catalog.js");
+const {validateQuestCatalog,questConditionMet,updateQuests,questPresentation,changeQuestStatus,normalizeQuests}=await import("../systems/quests.js");
+assert.ok(validateQuestCatalog(QUESTS));assert.equal(validateQuestCatalog([QUESTS[0],QUESTS[0]]),false);
+const questId=QUESTS[0].id,questExplorer={player:{...v.bundle.spawn,heroProfile:makeProfile("wanderer")},clock:{day:1,hour:8,minute:0},inventory:[],equipment:{},objects:{},dialogueMemory:{},quests:{}};
+assert.deepEqual(updateQuests(questExplorer,QUESTS),[]);assert.deepEqual(questExplorer.quests,{});
+const examine=(id,target=questExplorer)=>{const full="prologue_001.obj."+id;target.player={...target.player,...clueSpots.get(full)};const o=nearbyObjects(target.player).find(o=>o.id===full);useObject(target,o,"inspect");return updateQuests(target,QUESTS);};
+assert.ok(examine("tracks2").some(e=>e.type==="discovered"));assert.equal(questExplorer.quests[questId].status,"in_progress");assert.ok(questExplorer.quests[questId].goals.tracks.done);assert.equal(questExplorer.quests[questId].goals.wreck,undefined);
+assert.deepEqual(updateQuests(questExplorer,QUESTS),[]);assert.equal(questPresentation(questExplorer,QUESTS)[0].goals.filter(g=>g.role==="required"&&g.done).length,1);
+const persistedQuest=loadGame(JSON.stringify(serializeGame(questExplorer)));assert.ok(persistedQuest);assert.deepEqual(persistedQuest.quests,questExplorer.quests);
+assert.ok(examine("wreck2",persistedQuest).some(e=>e.type==="success"));assert.equal(persistedQuest.quests[questId].status,"success");assert.deepEqual(persistedQuest.inventory,[]);assert.deepEqual(updateQuests(persistedQuest,QUESTS),[]);
+assert.equal(changeQuestStatus(persistedQuest,QUESTS[0],"accept"),false);
+const otherQuest={...questExplorer,objects:{},quests:{},inventory:[]};assert.deepEqual(updateQuests(otherQuest,QUESTS),[]);
+assert.ok(examine("wreck1",otherQuest).some(e=>e.type==="discovered"));assert.ok(examine("tracks3",otherQuest).some(e=>e.type==="success"));
+const demo={id:"test.branch",title:"test",category:"personal",difficulty:2,dependencies:[],discover:{kind:"location",map:"prologue_001"},autoAccept:false,goals:[{id:"item",type:"find",label:"item",role:"alternative",group:"path",condition:{kind:"item",itemId:"bread",quantity:2},live:true},{id:"dialogue",type:"talk",label:"dialogue",role:"alternative",group:"path",condition:{kind:"dialogue",actor:"actor",choice:"hello:name"}},{id:"hidden",type:"discover",label:"hidden",role:"hidden",condition:{kind:"observation",id:"missing"}},{id:"required",type:"visit",role:"required",label:"visit",condition:{kind:"location",map:"prologue_001",x:81,y:85}}]};
+assert.ok(validateQuestCatalog([demo]));const fake={player:{map:"prologue_001",floor:0,x:80,y:85},clock:{day:1,hour:9,minute:0},inventory:[],dialogueMemory:{},quests:{}};
+updateQuests(fake,[demo]);assert.equal(fake.quests[demo.id].status,"discovered");assert.ok(changeQuestStatus(fake,demo,"accept"));assert.ok(changeQuestStatus(fake,demo,"suspend"));fake.inventory=[{itemId:"bread",quantity:2}];updateQuests(fake,[demo]);assert.equal(fake.quests[demo.id].goals.item,undefined);
+assert.ok(changeQuestStatus(fake,demo,"resume"));updateQuests(fake,[demo]);assert.ok(fake.quests[demo.id].goals.item.done);fake.inventory=[];fake.player.x=81;updateQuests(fake,[demo]);assert.equal(fake.quests[demo.id].goals.item,undefined);assert.equal(fake.quests[demo.id].status,"in_progress");
+fake.dialogueMemory={actor:{choices:{"hello:name":1}}};assert.ok(questConditionMet(demo.goals[1].condition,fake));updateQuests(fake,[demo]);assert.equal(fake.quests[demo.id].status,"success");assert.ok(!questPresentation(fake,[demo])[0].goals.some(g=>g.id==="hidden"));
+assert.deepEqual(normalizeQuests(null),{});assert.deepEqual(normalizeQuests(fake.quests),fake.quests);
+console.log("QUEST-001A: catalog, actual MFS observations, order-independent goals, live inventory, dialogue, alternatives, suspend/resume and persistence");

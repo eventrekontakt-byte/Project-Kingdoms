@@ -1,0 +1,90 @@
+// QUEST-001A / GMS M13. Deterministic state predicates and bounded campaign-local progress.
+import {observationFor} from "./observations.js?v=1.0.0";
+export const QUEST_VERSION=1;
+export const QUEST_CATEGORIES=Object.freeze(["main","side","regional","organization","profession","personal","contract","dynamic","hidden","repeatable"]);
+export const GOAL_TYPES=Object.freeze(["defeat","protect","capture","survive","discover","visit","investigate","find","deliver","produce","buy","sell","talk","persuade","recruit","negotiate","build","takeover","infiltrate","puzzle"]);
+export const QUEST_STATES=Object.freeze(["discovered","accepted","in_progress","success","partial_success","failure","expired","rejected","cancelled","suspended","npc_resolved"]);
+const terminal=new Set(["success","partial_success","failure","expired","rejected","cancelled","npc_resolved"]);
+const active=new Set(["accepted","in_progress"]);
+const key=v=>typeof v==="string"&&/^[a-zA-Z0-9_.:-]{1,160}$/.test(v)&&!["__proto__","prototype","constructor"].includes(v);
+const posInt=v=>Number.isSafeInteger(v)&&v>0;
+const stamp=c=>posInt(c?.day)&&Number.isInteger(c.hour)&&c.hour>=0&&c.hour<24&&Number.isInteger(c.minute)&&c.minute>=0&&c.minute<60?{day:c.day,hour:c.hour,minute:c.minute}:null;
+const record=(q,status,clock)=>({version:QUEST_VERSION,id:q.id,status,discoveredAt:stamp(clock),acceptedAt:null,resolvedAt:null,goals:{}});
+export function validQuestCondition(c,depth=0){
+ if(!c||typeof c!=="object"||depth>8)return false;
+ switch(c.kind){
+  case "all":case "any":return Array.isArray(c.conditions)&&c.conditions.length>0&&c.conditions.length<=32&&c.conditions.every(x=>validQuestCondition(x,depth+1));
+  case "observation":return key(c.id)&&(c.detail===undefined||typeof c.detail==="boolean");
+  case "dialogue":return key(c.actor)&&key(c.choice);
+  case "item":return key(c.itemId)&&posInt(c.quantity);
+  case "location":return key(c.map)&&(c.floor===undefined||Number.isInteger(c.floor))&&(c.x===undefined&&c.y===undefined||Number.isInteger(c.x)&&Number.isInteger(c.y));
+  case "quest":return key(c.id)&&QUEST_STATES.includes(c.status);
+  default:return false;
+ }
+}
+export function questConditionMet(c,state){
+ if(!validQuestCondition(c))return false;
+ switch(c.kind){
+  case "all":return c.conditions.every(x=>questConditionMet(x,state));
+  case "any":return c.conditions.some(x=>questConditionMet(x,state));
+  case "observation":{const o=observationFor(state,c.id);return !!o&&(!c.detail||!!o.detail);}
+  case "dialogue":return (state.dialogueMemory?.[c.actor]?.choices?.[c.choice]||0)>0;
+  case "item":return (state.inventory||[]).filter(r=>r.itemId===c.itemId&&posInt(r.quantity)).reduce((n,r)=>n+r.quantity,0)>=c.quantity;
+  case "location":return !state.worldMode&&state.player?.map===c.map&&(c.floor===undefined||state.player.floor===c.floor)&&(c.x===undefined||state.player.x===c.x&&state.player.y===c.y);
+  case "quest":return state.quests?.[c.id]?.status===c.status;
+  default:return false;
+ }
+}
+export function validateQuestCatalog(list){
+ if(!Array.isArray(list))return false;const ids=new Set();
+ for(const q of list){
+  if(!q||!key(q.id)||ids.has(q.id)||typeof q.title!=="string"||!q.title||!QUEST_CATEGORIES.includes(q.category)||!Number.isInteger(q.difficulty)||q.difficulty<1||q.difficulty>10||!validQuestCondition(q.discover)||!Array.isArray(q.dependencies)||q.dependencies.some(d=>!key(d)||d===q.id)||!Array.isArray(q.goals)||!q.goals.length)return false;
+  const goalIds=new Set();
+  for(const g of q.goals){if(!g||!key(g.id)||goalIds.has(g.id)||!GOAL_TYPES.includes(g.type)||!["required","optional","alternative","hidden"].includes(g.role)||typeof g.label!=="string"||!g.label||!validQuestCondition(g.condition)||g.role==="alternative"&&!key(g.group)||g.live!==undefined&&typeof g.live!=="boolean")return false;goalIds.add(g.id);}
+  if(!q.goals.some(g=>g.role==="required"||g.role==="alternative"))return false;
+  ids.add(q.id);
+ }
+ if(list.some(q=>q.dependencies.some(d=>!ids.has(d))))return false;
+ const visiting=new Set(),done=new Set(),byId=new Map(list.map(q=>[q.id,q]));
+ function visit(id){if(visiting.has(id))return false;if(done.has(id))return true;visiting.add(id);if(!byId.get(id).dependencies.every(visit))return false;visiting.delete(id);done.add(id);return true;}
+ return list.every(q=>visit(q.id));
+}
+export function normalizeQuests(raw){
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))return {};
+ return Object.fromEntries(Object.entries(raw).filter(([id,r])=>key(id)&&r?.id===id&&r.version===QUEST_VERSION&&QUEST_STATES.includes(r.status)).slice(0,512).map(([id,r])=>[id,{version:QUEST_VERSION,id,status:r.status,discoveredAt:stamp(r.discoveredAt),acceptedAt:stamp(r.acceptedAt),resolvedAt:stamp(r.resolvedAt),goals:Object.fromEntries(Object.entries(r.goals&&typeof r.goals==="object"&&!Array.isArray(r.goals)?r.goals:{}).filter(([gid,g])=>key(gid)&&g?.done===true).slice(0,128).map(([gid,g])=>[gid,{done:true,at:stamp(g.at)}]))}]));
+}
+const dependenciesMet=(state,q)=>q.dependencies.every(id=>state.quests?.[id]?.status==="success");
+export function changeQuestStatus(state,q,action){
+ const r=state.quests?.[q.id];if(!r||terminal.has(r.status))return false;
+ const next={accept:{discovered:"accepted"},reject:{discovered:"rejected"},cancel:{accepted:"cancelled",in_progress:"cancelled",suspended:"cancelled"},suspend:{accepted:"suspended",in_progress:"suspended"},resume:{suspended:"in_progress"}}[action]?.[r.status];
+ if(!next||action==="accept"&&!dependenciesMet(state,q))return false;
+ r.status=next;if(action==="accept")r.acceptedAt=stamp(state.clock);if(terminal.has(next))r.resolvedAt=stamp(state.clock);return true;
+}
+function goalsSatisfied(q,r){
+ if(!q.goals.filter(g=>g.role==="required").every(g=>r.goals[g.id]?.done))return false;
+ const groups=new Set(q.goals.filter(g=>g.role==="alternative").map(g=>g.group));
+ return [...groups].every(group=>q.goals.some(g=>g.role==="alternative"&&g.group===group&&r.goals[g.id]?.done));
+}
+// Called on real campaign state changes; returns transitions for notification.
+// No synthetic rewards or XP, no timers independent of the shared clock.
+export function updateQuests(state,list,{allowDiscovery=true}={}){
+ state.quests||={};const events=[];
+ for(const q of list){
+  let r=state.quests[q.id];
+  if(!r&&allowDiscovery&&dependenciesMet(state,q)&&questConditionMet(q.discover,state)){if(Object.keys(state.quests).length>=512)continue;r=record(q,"discovered",state.clock);state.quests[q.id]=r;events.push({id:q.id,type:"discovered",title:q.title});}
+  if(!r||terminal.has(r.status))continue;
+  if(r.status==="discovered"&&q.autoAccept)changeQuestStatus(state,q,"accept");
+  if(!active.has(r.status))continue;
+  for(const g of q.goals){
+   const met=questConditionMet(g.condition,state);
+   if(met&&!r.goals[g.id]?.done){r.goals[g.id]={done:true,at:stamp(state.clock)};events.push({id:q.id,type:"goal",goal:g.id,title:q.title});}
+   if(g.live&&!met&&r.goals[g.id])delete r.goals[g.id];
+  }
+  if(goalsSatisfied(q,r)){r.status="success";r.resolvedAt=stamp(state.clock);events.push({id:q.id,type:"success",title:q.title});}
+  else r.status="in_progress";
+ }
+ return events;
+}
+export function questPresentation(state,list){
+ return list.filter(q=>state.quests?.[q.id]).map(q=>{const r=state.quests[q.id];return {id:q.id,title:q.title,category:q.category,status:r.status,source:q.source,goals:q.goals.filter(g=>g.role!=="hidden"||r.goals[g.id]?.done).map(g=>({id:g.id,label:g.label,role:g.role,done:!!r.goals[g.id]?.done}))};});
+}
