@@ -35,7 +35,7 @@ export function framePose(clip,index,rig){
  }
  return p;
 }
-export function renderAnimationFrame(lib,body,direction,source,selection,paletteId,clipId,index,parts=null){
+export function renderAnimationFrame(lib,body,direction,source,selection,paletteId,clipId,index,parts=null,held=null){
  const clip=lib.animationCatalog.clips.find(x=>x.id===clipId);if(!clip)throw Error("Unknown animation");
  const r=bodyRig(body,direction),{S,c,f,k,hip,shoulder,neck,torsoW,waist,armW,side,flip}=r,p=framePose(clip,index,r),b=parts||splitBody(source);
  const leftHip=c-(side?torsoW*.27*.20:waist*.28),rightHip=c+(side?torsoW*.27*.20:waist*.28);
@@ -49,7 +49,22 @@ export function renderAnimationFrame(lib,body,direction,source,selection,palette
  }
  const layers=Object.fromEntries(selectedLayers(lib,body,direction,selection,paletteId).map(l=>[l.layer,overlayInner(l.svg)]));
  let figure=group(b.leftLeg,leg(leftHip,p.leftLeg))+group(b.rightLeg,leg(rightHip,p.rightLeg))+group(b.leftArm,armL)+group(b.torso,upper)+group(layers.clothing,upper)+group(layers.armor,upper)+group(b.rightArm,armR)+group(b.head,head)+group(layers.hair,head)+group(layers.headgear,head)+group(layers.accessories,upper);
- if(!p.rest)figure+=group(layers.heldEquipment,armR);
+ if(!p.rest){
+  if(held===null)figure+=group(layers.heldEquipment,armR);
+  else{
+   const hand=(shape,left)=>{
+    if(!shape)return "";
+    const id=shape==="greatsword"?"sword":shape;
+    const layer=selectedLayers(lib,body,direction,{heldEquipment:id},paletteId).find(l=>l.layer==="heldEquipment");
+    if(!layer)return "";
+    let art=overlayInner(layer.svg);
+    if(shape==="greatsword")art=group(art,scaleAt(r.handX,r.handY,1.12,1.22));
+    if(left)art=group(art,trans(2*c,0)+" scale(-1 1)");
+    return '<g data-ctl-hand="'+(left?"off":"main")+'" data-ctl-item="'+shape+'">'+group(art,left?armL:armR)+'</g>';
+   };
+   figure+=hand(held.off,true)+hand(held.main,false);
+  }
+ }
  let shadow=b.shadow;
  if(p.rest){const centerY=(r.H-r.ry+f)/2;figure=group(figure,trans(c, S/2)+" rotate(90) "+trans(-c,-centerY));shadow='<ellipse cx="'+c+'" cy="'+fmt(S/2+3*k)+'" rx="'+fmt(S*.43)+'" ry="'+fmt(torsoW*.55)+'" fill="#19191455"/>';}
  const mirror=flip?trans(S,0)+" scale(-1 1)":"";

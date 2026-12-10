@@ -1,4 +1,4 @@
-import {addItems,definition,itemName} from "./inventory.js?v=1.0.0";
+import {addItems,definition,itemName,NATURAL_ORIGIN} from "./inventory.js?v=1.0.0";
 // State uses existing campaign-local objects delta. Tile coordinates and resource IDs are stable.
 const key=(p,kind)=>"worlditem:"+kind+":"+p.map+":"+p.floor+":"+p.x+":"+p.y;
 const indexCache=new WeakMap();
@@ -46,7 +46,7 @@ export function gatherResource(state,p,art){
  if(!inReach(state.player,p))return {ok:false,message:"Podejdź bliżej."};
  const e=resourceAt(state,p,art);if(!e)return {ok:false,message:"Nie ma tu dostępnego zasobu."};
  const id="nature."+e.assetId;state.objects||={};
- addItems(state.inventory,[{itemId:id}],{owner:"gracz",origin:p.map+":"+e.id,legal:"legal"});
+ addItems(state.inventory,[{itemId:id}],{owner:"gracz",origin:NATURAL_ORIGIN,legal:"legal"});
  state.objects[key(p,"gather")+":"+e.assetId]={taken:true};
  return {ok:true,message:"Zebrano: "+definition(id).name};
 }

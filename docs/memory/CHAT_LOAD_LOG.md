@@ -181,3 +181,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-10 | INVENTORY-001B / INTERACTION-001A | HEAD/CI, GMS M07, MFS runtime, legacy loot, transfer/UI, testy; kontekst wysoki; checkpoint WIP.
 
 2026-12-10 | INTERACTION-001B | HEAD/CI, GMS M03/M07, NTL, dynamiczny render, inventory, sterowanie, testy; kontekst wysoki; checkpoint WIP.
+
+2026-12-10 | INTERACTION-001C / CTL-EQUIP | HEAD/CI fail, Android screenshot, inventory stack, CTL rig/cache, resource highlights, regresje; kontekst wysoki; checkpoint WIP.

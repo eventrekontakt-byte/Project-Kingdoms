@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-09 | Alpha 0.3.80 | main | CMS 1.0.
+2026-12-09 | Alpha 0.3.81 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -12,7 +12,6 @@ GAMEPLAY-001A–C-R3: 20 lokalnych slotów, autozapis 300s, DEV/legacy oddzielne
 PROLOGUE-001A: Minarol 427 IV, karawana, zasadzka Orków, ratunek Jasona; 6 slajdów/TTS roboczo, pending/complete. MAP-START-001 R1–R4: Skalisty Przesmyk 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezerwy wyjść; 0 ERROR/5 RDS WARNING dla review r2, dostęp 1×1 i 2×2; final MFS nadal otwarty. Odbiór Alpha 8 zrzutów, nie final; drogi kanciaste i zimny sektor CPU 43,6 ms. Render ATL/FTL/OTL/CTL/NTL, LOD overview 1152², cache 12 chunków, pan 12→4 alokacji. R4 nowe kampanie spawn 81,85, wcześniejsze bez migracji, mapa świata/teleporty w kampanii zablokowane, DEV osobno. Wyjście i symulacja NPC prologu niezaimplementowane.
 D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMBAT/TUTORIAL i 001D/001E według zależności. DIALOGUE-001A/B: grafy autorskie, Jason/cywile, pamięć kampanii i warunki; stare rozmowy zachowane; bez questów. 0.3.73: CTL prewarm, modal rozmowy, kamera 460 ms, SW bez auto-reload.
 ## Aktualna partia
-0.3.74 CI/Pages success w tym offline reload, tbi.js uzupełniony.
 0.3.75 DIALOGUE-001B CI/Pages success, w tym offline.
 0.3.76: 22 definicje, 16 kategorii, 12 slotów, stosy, jakość/stan/pochodzenie, udźwig (kary nieaktywne), wyposażenie, DEV kit, legacy schema10; ceny/masy robocze, 15 ikon OTL, bez startowego wyposażenia. Pages success, CI fail legacy assertion.
 ## Źródła
@@ -21,4 +20,5 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 0.3.77 UI PoE: sylwetka CTL, siatka i sloty, CI/Pages success. Brak sprzętu na sprite i 7 ikon.
 0.3.78 UI-002: dialog CTL, numeracja i wspólna stylistyka gry; CI/Pages success.
 0.3.79: pojemniki fizyczne, transfer, 2 robocze skrzynie; CI/Pages success.
-INTERACTION-001B | Alpha 0.3.80 WIP: 0.3.79 CI/Pages success aafd582. GMS M07/M03 odczytano. Drop/pickup ilościowy na bieżącym polu, zasięg 1, metadata/ochrona założonych itemów, trwałe delty objects schema10. Zbieranie NTL harvestable + rock_small na istniejących detalach City/Prologue; 27 nowych katalogowych definicji (masy/ceny robocze), tylko istniejące grafiki, bez kolizji, brak odrastania na tym etapie. Dynamiczny rendering zasobów oddzielony od cache statycznego, indeks planu i limit widocznych pól; brak obiektów na overview. E pokazuje pobliskie przedmioty; pojemniki/NPC zachowane. M07 kary prędkości lokalnej 5/15/50% i brak ruchu >125%, repeat touch/keyboard/path; energia/sprint niepodłączone. M10 używanie i Lifepath bagaż 001D nadal otwarte, bez fikcyjnego leczenia/łupów. Node/Chromium regresje dodane; CI/Pages pending, Android otwarty.
+0.3.80: drop/pickup, gathering NTL 27 definicji (49 ogółem), kary ruchu M07, schema10; Pages success, CI fail stara asercja nature. Bez odrastania/energii/sprintu, M10/001D otwarte.
+INTERACTION-001C / CTL-EQUIP | Alpha 0.3.81 WIP: Android użytkownik potwierdził zebranie zasobów, osobne stosy. Normalizacja naturalnego pochodzenia nature.gathered także w starych zapisach (dokładne pola pozostają w delcie zbioru), tylko identyczne parametry/owner/legal/quality/condition. Złote obrysy zasobów i dropów w promieniu 3 Manhattan, jaśniejsze w zasięgu 1. CTL: aktualne main/off z item katalogu, niezależne warstwy animowanych ramion, miecz/dwuręczny/tarcza, bez domyślnego kostura gdy puste ręce; cache i prewarm zachowane, odświeżanie podglądu po zmianie. Dwuręczny obraz roboczy na głównej ręce, bez docelowego chwytu dwoma dłońmi. 0.3.80 Pages success, CI fail test static nature count 170 vs 304 (zasoby dynamiczne); asercja poprawiona. Dodano regresje stosów, 84 rig/direction i browser UI/map. CI/Pages pending; Android niezweryfikowany.

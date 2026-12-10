@@ -48,7 +48,7 @@ const parcelCells=new Set([...city.parcels.values()].flatMap(p=>[...p.cells]));
 for(const e of details){const k=e.y*s.width+e.x;assert.ok(["grass","meadow","hill"].includes(s.tile(e.x,e.y)));assert.ok(!s.blocked(e.x,e.y)&&!s.objects.has(k)&&!parcelCells.has(k)&&!s.portals.has(k)&&!s.doors.has(k));}
 for(const path of nature.needed)assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).startsWith("<svg"),path);
 const natureArt=await prepareNature(city,{base,fetcher:fetchURL,loadImage:async url=>({url})});assert.equal(natureArt.status,"ready");assert.equal(natureArt.existing,35);assert.equal(natureArt.details,details.length);
-const drawn=[];const mock={drawImage:(...args)=>drawn.push(args)};paintNatureDetails(mock,natureArt,16);assert.equal(drawn.length,details.length);
+const drawn=[];const mock={drawImage:(...args)=>drawn.push(args)};paintNatureDetails(mock,natureArt,16);assert.equal(drawn.length,details.filter(e=>!e.resource).length);assert.ok(details.some(e=>e.resource));
 const tree=[...s.objects.values()].find(o=>o.type==="tree");assert.equal(paintNatureReplacement(mock,natureArt,tree,0,0,16),true);
 // Regression: every tree keeps a 1x1 logical footprint but is drawn 3 tiles high,
  // preserving sprite aspect ratio and anchoring at the bottom-center of its own tile.

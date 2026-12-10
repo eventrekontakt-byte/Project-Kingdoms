@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {ITEMS,CATEGORIES,SLOTS} from "../assets/catalogs/items/item-catalog.js";
-import {normalizeInventory,normalizeEquipment,addItems,inventorySummary,carryCapacity,burdenFor,conditionMultiplier,equipItem,unequip} from "../systems/inventory.js";
+import {normalizeInventory,normalizeEquipment,addItems,inventorySummary,carryCapacity,burdenFor,conditionMultiplier,equipItem,unequip,heldArtwork} from "../systems/inventory.js";
 import {dropItem,pickupItem,gatherResource,resourceAt,groundItems,nearbyWorldItems} from "../systems/world-items.js";
 import {serializeGame} from "../save/storage.js";
 assert.equal(Object.keys(CATEGORIES).length,16);assert.equal(Object.keys(SLOTS).length,12);
@@ -43,3 +43,8 @@ assert.equal(ws.inventory.find(r=>r.itemId==="nature.rock_small").quantity,1);
 const restored=JSON.parse(JSON.stringify(ws));assert.equal(resourceAt(restored,restored.player,art),null);
 assert.equal(resourceAt({...ws,objects:{}},ws.player,art),e);
 console.log("World items: drop/pickup conservation, equipment guard, range, persisted gathering");
+
+const oldNatural=normalizeInventory([{itemId:"nature.rock_small",quantity:1,owner:"gracz",origin:"prologue_001:visual-nature:1:2"},{itemId:"nature.rock_small",quantity:3,owner:"gracz",origin:"prologue_001:visual-nature:2:2"},{itemId:"nature.rock_small",quantity:2,owner:"gracz",quality:"good",origin:"prologue_001:visual-nature:3:2"}]);
+assert.equal(oldNatural.length,2);assert.equal(oldNatural[0].quantity,4);assert.equal(oldNatural[1].quantity,2);assert.equal(oldNatural[0].origin,"nature.gathered");
+const e2={...e,id:"visual-nature:2:2",x:2};const art2={plan:{instances:[e,e2]},images:art.images};assert.ok(gatherResource(ws,{...ws.player,x:2},art2).ok);assert.equal(ws.inventory.filter(r=>r.itemId==="nature.rock_small").length,1);assert.equal(ws.inventory.find(r=>r.itemId==="nature.rock_small").quantity,2);
+assert.ok(equipItem(inventory,equipment,get("sword"),"mainHand",{STR:10}).ok);assert.ok(equipItem(inventory,equipment,get("shield"),"offHand",{STR:10}).ok);assert.deepEqual(heldArtwork(inventory,equipment),{main:"sword",off:"shield"});assert.ok(equipItem(inventory,equipment,get("greatsword"),"mainHand",{STR:11}).ok);assert.deepEqual(heldArtwork(inventory,equipment),{main:"greatsword",off:null});unequip(equipment,"mainHand");assert.deepEqual(heldArtwork(inventory,equipment),{main:null,off:null});

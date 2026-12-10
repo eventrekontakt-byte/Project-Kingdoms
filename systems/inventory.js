@@ -4,6 +4,8 @@ const validUid=v=>typeof v==="string"&&/^item\.[1-9][0-9]*$/.test(v);
 const qty=v=>Number.isSafeInteger(v)&&v>0?v:1;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const ownerText=v=>typeof v==="string"?v:null;
+export const NATURAL_ORIGIN="nature.gathered";
+function resourceOrigin(id,origin){return id?.startsWith("nature.")&&typeof origin==="string"&&/^[^:]+:visual-nature:\d+:\d+$/.test(origin)?NATURAL_ORIGIN:origin;}
 export function conditionMultiplier(value){const n=clamp(Number.isFinite(value)?value:100,0,100);return n===0?0:n>=90?1:n>=70?.95:n>=40?.85:n>=10?.65:.4;}
 export function carryCapacity(str){return 10+3*clamp(Number.isFinite(str)?str:10,1,30);}
 export function burdenFor(mass,capacity){
@@ -19,7 +21,7 @@ function canonical(raw,uid,meta={}){
   const legacy=Object.hasOwn(obj,"legacy")?obj.legacy:structuredClone(raw);
   return {...obj,uid,itemId:typeof id==="string"?id:"legacy",quantity:qty(obj.quantity),legacy,name:typeof raw==="string"?raw:typeof obj.name==="string"?obj.name:typeof id==="string"?id:"Nieznany przedmiot",owner:ownerText(obj.owner??meta.owner),origin:ownerText(obj.origin??meta.origin),legal:typeof obj.legal==="string"?obj.legal:meta.legal??"unknown"};
  }
- const out={...obj,uid,itemId:id,quantity:qty(obj.quantity),quality:Object.hasOwn(QUALITY,obj.quality)?obj.quality:"normal",condition:clamp(Number.isFinite(obj.condition)?obj.condition:100,0,100),rarity:Object.hasOwn(RARITY_LABELS,obj.rarity)?obj.rarity:def.rarity,owner:ownerText(obj.owner??meta.owner),origin:ownerText(obj.origin??meta.origin),creator:ownerText(obj.creator),legal:typeof obj.legal==="string"?obj.legal:meta.legal??def.legality};
+ const out={...obj,uid,itemId:id,quantity:qty(obj.quantity),quality:Object.hasOwn(QUALITY,obj.quality)?obj.quality:"normal",condition:clamp(Number.isFinite(obj.condition)?obj.condition:100,0,100),rarity:Object.hasOwn(RARITY_LABELS,obj.rarity)?obj.rarity:def.rarity,owner:ownerText(obj.owner??meta.owner),origin:resourceOrigin(id,ownerText(obj.origin??meta.origin)),creator:ownerText(obj.creator),legal:typeof obj.legal==="string"?obj.legal:meta.legal??def.legality};
  delete out.name;return out;
 }
 function stable(value){if(Array.isArray(value))return "["+value.map(stable).join(",")+"]";if(value&&typeof value==="object")return "{"+Object.keys(value).sort().map(k=>JSON.stringify(k)+":"+stable(value[k])).join(",")+"}";return JSON.stringify(value);}
@@ -30,7 +32,7 @@ export function normalizeInventory(raw){
  for(const input of raw){
   let uid;if(input&&validUid(input.uid)&&!used.has(input.uid)){uid=input.uid;used.add(uid);}else{uid=nextUid(reserved);used.add(uid);}
   const row=canonical(input,uid),def=definition(row.itemId);
-  const stack=typeof input==="string"&&def?.stackable?out.find(r=>r.itemId===row.itemId&&signature(r)===signature(row)&&Number.isSafeInteger(r.quantity+row.quantity)):null;
+  const stack=(typeof input==="string"||row.origin===NATURAL_ORIGIN)&&def?.stackable?out.find(r=>r.itemId===row.itemId&&signature(r)===signature(row)&&Number.isSafeInteger(r.quantity+row.quantity)):null;
   if(stack)stack.quantity+=row.quantity;else out.push(row);
  }
  return out;
@@ -45,6 +47,7 @@ export function addItems(inventory,items,meta={}){
  }
  return added;
 }
+export function heldArtwork(inventory,equipment){const art=slot=>definition(inventory.find(r=>r.uid===equipment?.[slot])?.itemId)?.heldArt||null;return {main:art("mainHand"),off:equipment?.offHand===equipment?.mainHand?null:art("offHand")};}
 export function itemName(row){return row?.customName||definition(row?.itemId)?.name||row?.name||"Nieznany przedmiot";}
 export function inventorySummary(inventory,str){
  let mass=0,unknown=0,quantity=0;

@@ -303,7 +303,8 @@ export const ITEMS=Object.freeze({
     "effects": [],
     "legality": "legal",
     "assetId": "otl.prop_guard_shield.v1",
-    "sprite": "assets/sprites/objects/prop_guard_shield/v1/plain.svg"
+    "sprite": "assets/sprites/objects/prop_guard_shield/v1/plain.svg",
+    "heldArt": "shield"
   },
   "sword": {
     "id": "sword",
@@ -321,7 +322,8 @@ export const ITEMS=Object.freeze({
     "rarity": "common",
     "durability": 100,
     "effects": [],
-    "legality": "legal"
+    "legality": "legal",
+    "heldArt": "sword"
   },
   "greatsword": {
     "id": "greatsword",
@@ -341,7 +343,8 @@ export const ITEMS=Object.freeze({
     "rarity": "common",
     "durability": 100,
     "effects": [],
-    "legality": "legal"
+    "legality": "legal",
+    "heldArt": "greatsword"
   },
   "ring": {
     "id": "ring",
