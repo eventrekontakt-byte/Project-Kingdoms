@@ -1,6 +1,6 @@
 import {CATEGORIES,SLOTS,QUALITY_LABELS,RARITY_LABELS,QUALITY,DEV_KIT} from "../assets/catalogs/items/item-catalog.js?v=1.2.0";
 import {definition,itemName,inventorySummary,conditionMultiplier,equipItem,unequip,addItems,itemUnitMass,waterPortions} from "../systems/inventory.js?v=1.1.0";
-import {VITAL_LABELS,vitalLimits,normalizeVitals,consumableEffects,consumeItem,nearFreshWater,fillFlask,drinkAtStream} from "../systems/vitals.js?v=1.1.0";
+import {VITAL_LABELS,vitalLimits,normalizeVitals,consumableEffects,consumeItem,nearFreshWater,fillFlask,drinkAtStream,conditionEffects,conditionSummary} from "../systems/vitals.js?v=1.2.0";
 export function setupInventory({getState,attributes,canOpen,isDev,onOpen,onClose,onChange,onDrop=()=>({ok:false,message:"Niedostępne."}),drawHero=async()=>false}){
  const $=id=>document.getElementById(id),panel=$("inventoryPanel"),list=$("inventoryList"),detail=$("inventoryDetail"),slots=$("inventorySlots"),filter=$("inventoryCategory"),sort=$("inventorySort"),search=$("inventorySearch");
  let selected=null,previewRevision=0;
@@ -16,11 +16,13 @@ export function setupInventory({getState,attributes,canOpen,isDev,onOpen,onClose
   const s=getState(),a=attributes(),summary=inventorySummary(s.inventory,a.STR),eq=s.equipment;
   $("inventoryHeroName").textContent=s.player.hero?.name||"Bohater";
   $("inventoryAttributes").replaceChildren(...["STR","DEX","END","INT","WIL","CHA"].filter(k=>Number.isFinite(a[k])).map(k=>{const el=make("div");el.append(make("span",k),make("strong",String(a[k])));return el;}));
-  const limits=vitalLimits(s.player),vitals=normalizeVitals(s.player.vitals,s.player);
-  $("inventoryVitals").replaceChildren(...Object.entries(VITAL_LABELS).map(([k,label])=>{const el=make("div");el.dataset.stat=k;el.append(make("span",label),make("strong",Math.ceil(vitals[k])+" / "+limits[k]));return el;}));
+  const limits=vitalLimits(s.player),vitals=normalizeVitals(s.player.vitals,s.player),condition=conditionEffects(s.player);
+  $("inventoryVitals").replaceChildren(...Object.entries(VITAL_LABELS).map(([k,label])=>{const el=make("div");el.dataset.stat=k;el.dataset.level=k==="hp"?condition.health:condition.needs[k]||"normal";el.append(make("span",label),make("strong",Math.ceil(vitals[k])+" / "+limits[k]));return el;}));
+  const effect=$("inventoryCondition");effect.dataset.health=condition.health;effect.dataset.needs=condition.level;effect.dataset.physical=String(Math.round(condition.physical*100));effect.dataset.regeneration=String(Math.round(condition.energy*100));
+  const summaryText=conditionSummary(s.player);effect.textContent=(summaryText||"Brak kar zdrowia i potrzeb")+" · Sprawność "+effect.dataset.physical+"% · Regeneracja "+effect.dataset.regeneration+"%";
   if(nearFreshWater(s.player))$("inventoryVitals").append(button("Napij się z potoku",()=>{const r=drinkAtStream(s);if(r.ok){changed();render();}$("inventoryMessage").textContent=r.message;}));
   $("inventoryCount").textContent=s.inventory.length+" pozycji";
-  $("inventoryLoad").textContent=summary.mass.toFixed(2)+" / "+summary.capacity+" kg · "+Math.round(summary.ratio*100)+"%"+(summary.unknown?" · "+summary.unknown+" bez danych masy":"");
+  $("inventoryLoad").textContent=summary.mass.toFixed(2)+" / "+Number(summary.capacity.toFixed(2))+" kg · "+Math.round(summary.ratio*100)+"%"+(summary.unknown?" · "+summary.unknown+" bez danych masy":"");
   $("inventoryBurden").textContent=(summary.speed===0?"Przeciążenie — brak ruchu":summary.speed===1?"Brak kar obciążenia":"Próg M07: prędkość "+Math.round(summary.speed*100)+"%")+"";
   $("inventoryMeter").value=Math.min(125,summary.ratio*100);$("inventoryMeter").max=125;
   $("inventoryDevKit").hidden=!isDev();$("inventoryDevKit").disabled=s.inventory.some(r=>r.origin==="dev.test-kit");

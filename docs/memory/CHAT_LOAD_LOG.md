@@ -187,3 +187,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-10 | QA-002 / M10-A | HEAD, CI log, GMS M02/03/07/10, kontrakt prologu, kod zegara/zapisu/ekwipunku, testy; kontekst wysoki; checkpoint WIP.
 
 2026-12-10 | M10-B | HEAD/CI, GMS M07/M10/M30, wybrane MFS/loot, zegar/UI/katalog/zapis i regresje; kontekst wysoki; checkpoint WIP.
+
+2026-12-10 | M10-C | HEAD/CI, lokalny GMS M03/M07/M08/M10, ruch/mapa/UI i regresje, kontekst wysoki; checkpoint WIP.

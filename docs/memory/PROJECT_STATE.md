@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-10 | Alpha 0.3.83 | main | CMS 1.0.
+2026-12-10 | Alpha 0.3.84 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -18,4 +18,6 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.82 M10-A: 7 parametrów M10, END wg M03, spadek sytości/nawodnienia/wypoczęcia na godzinę gry, regeneracja energii poza walką, chleb/ser/suszone mięso (roboczo +15/+12/+18 sytości), bez konsumpcji pełnej sytości i pojemników, UI i zapis schema10. CI/Pages success. Bez kar i urazów. Bagaż odzyskiwany przy wrakach wg kontraktu prologu.
 
-0.3.83 M10-B WIP: istniejący potok, uzupełnianie bukłaka 3 porcje, +25 nawodnienia, 0,25 kg/porcję, stary bukłak pusty; bez usuwania pojemnika, można pić bezpośrednio. Bandaż +10 HP tylko >0, bez leczenia urazów. Posłanie 1h/łóżko 8h, +12 wypoczęcia/h brutto, niskie zużycie potrzeb i wspólny zegar. Dostęp sprawdzany; pełna symulacja M30 i przerwania snu nadal otwarte. Wartości robocze. Node/Chromium regresje dodane; CI/Pages pending. Dalej M10-C, 001D.
+0.3.83 M10-B: istniejący potok, uzupełnianie bukłaka 3 porcje, +25 nawodnienia, 0,25 kg/porcję, stary bukłak pusty; bez usuwania pojemnika, można pić bezpośrednio. Bandaż +10 HP tylko >0, bez leczenia urazów. Posłanie 1h/łóżko 8h, +12 wypoczęcia/h brutto, niskie zużycie potrzeb i wspólny zegar. Dostęp sprawdzany; pełna symulacja M30 i przerwania snu nadal otwarte. Wartości robocze. Node/Chromium i Pages success.
+
+0.3.84 M10-C WIP: progi HP −10/−25%, potrzeby ≤50/25/0; robocza kara najsilniejszej potrzeby fizyczna −5/15/40%, regen −20/50/75%, mnożenie z HP. STR/DEX/END, udźwig, wymagania, ruch lokalny i koszt mapy świata, HUD/UI. Maksima HP/energii wg END przed karami; 0 HP blok ruchu/regeneracji, bez autośmierci; brak urazów/chorób, pancerzy, walki/sprintu. Testy dodane, CI/Pages pending; 001D następne.

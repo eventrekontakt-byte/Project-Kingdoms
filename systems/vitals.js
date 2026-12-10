@@ -11,6 +11,38 @@ export function vitalLimits(player){
 export function normalizeVitals(raw,player){
  const limits=vitalLimits(player);return Object.fromEntries(Object.entries(limits).map(([k,max])=>[k,bound(finite(raw?.[k],max),max)]));
 }
+// M10: HP bands are normative. Need effect magnitudes are provisional alpha balance.
+// The worst unmet physiological need drives one penalty instead of stacking three.
+// Morale and comfort have separate future mechanics.
+export const NEED_EFFECTS=Object.freeze({
+ normal:Object.freeze({physical:1,energy:1,label:"zaspokojona"}),
+ mild:Object.freeze({physical:.95,energy:.8,label:"łagodne skutki"}),
+ severe:Object.freeze({physical:.85,energy:.5,label:"poważne skutki"}),
+ critical:Object.freeze({physical:.6,energy:.25,label:"stan krytyczny"})
+});
+export function needLevel(value){return value<=0?"critical":value<=25?"severe":value<=50?"mild":"normal";}
+export function conditionEffects(player){
+ const limits=vitalLimits(player),v=normalizeVitals(player?.vitals,player),ratio=v.hp/limits.hp;
+ const health=ratio<=0?"critical":ratio<=.25?"severe":ratio<=.5?"moderate":ratio<=.75?"light":"normal";
+ const hpPhysical=health==="critical"?0:health==="severe"?.75:health==="moderate"?.9:1;
+ const needs=Object.fromEntries(["satiety","hydration","rest"].map(k=>[k,needLevel(v[k])]));
+ const level=needLevel(Math.min(v.satiety,v.hydration,v.rest)),effect=NEED_EFFECTS[level];
+ return {health,hpPhysical,needs,level,physical:hpPhysical*effect.physical,energy:health==="critical"?0:effect.energy,movable:health!=="critical"};
+}
+export function conditionAttributes(attributes,player){
+ const factor=conditionEffects(player).physical,out={...attributes};
+ // Keep HP/energy maxima based on pre-condition END to avoid a self-reinforcing HP
+ // ratio and accidental death. Current physical checks use these transient values.
+ for(const k of ["STR","DEX","END"])if(Number.isFinite(out[k]))out[k]=Math.max(1,Math.min(30,Math.round(out[k]*factor*100)/100));
+ return out;
+}
+export function conditionSummary(player){
+ const c=conditionEffects(player),parts=[];
+ if(c.health!=="normal")parts.push(({light:"Lekki uraz",moderate:"Uraz −10%",severe:"Ciężki uraz −25%",critical:"Stan krytyczny"})[c.health]);
+ const names={satiety:"Głód",hydration:"Pragnienie",rest:"Zmęczenie"};
+ for(const [k,level] of Object.entries(c.needs))if(level!=="normal")parts.push(names[k]+": "+NEED_EFFECTS[level].label);
+ return parts.join(" · ");
+}
 export function advanceNeeds(player,minutes,activity="normal"){
  if(!Number.isFinite(minutes)||minutes<=0)return;
  const v=normalizeVitals(player.vitals,player),factor=({low:.75,normal:1,high:1.5})[activity]??1,hours=minutes/60*factor;
@@ -26,7 +58,7 @@ export function advanceWorldClock(state,minutes,activity="normal"){
 export function regenerateEnergy(player,seconds){
  if(!Number.isFinite(seconds)||seconds<=0)return;
  const v=normalizeVitals(player.vitals,player),max=vitalLimits(player).energy;
- v.energy=Math.min(max,v.energy+max*.05*seconds);player.vitals=v;
+ const factor=conditionEffects(player).energy;v.energy=Math.min(max,v.energy+max*.05*seconds*factor);player.vitals=v;
 }
 const fail=message=>({ok:false,message});
 const WATER_GAIN=25;

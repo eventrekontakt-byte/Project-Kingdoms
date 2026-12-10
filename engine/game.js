@@ -1,8 +1,8 @@
 import {setupNarrative} from "../ui/narrative.js?v=1.0.1";
 import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.1.0";
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
-import {setupInventory} from "../ui/inventory.js?v=1.5.0";
-import {normalizeVitals,advanceWorldClock,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask} from "../systems/vitals.js?v=1.1.0";
+import {setupInventory} from "../ui/inventory.js?v=1.6.0";
+import {normalizeVitals,advanceWorldClock,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask,conditionEffects,conditionAttributes,conditionSummary} from "../systems/vitals.js?v=1.2.0";
 import {itemName as inventoryItemName,inventorySummary,definition as itemDefinition,heldArtwork} from "../systems/inventory.js?v=1.1.0";
 import {groundItems,nearbyWorldItems,resourceAt,resourceIndex,dropItem,pickupItem,gatherResource} from "../systems/world-items.js?v=1.0.0";
 import {graphForActor} from "../story/dialogue-catalog.js?v=1.1.0";
@@ -30,7 +30,7 @@ import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.1";
 import {setupControls} from "../ui/controls.js?v=1.1.0";
 import {findRoute} from "./pathfinding.js?v=0.3.29";
-import {setupWorldMap} from "../ui/world-map.js?v=1.1.0";
+import {setupWorldMap} from "../ui/world-map.js?v=1.2.0";
 import {WORLD_START,siteAt,siteForMap} from "./world-map.js";
 import {CITY_BUILDINGS,CITY_GATES,cityDoorAt,cityBuildingAt,cityStepAllowed,cityGateBarrierAt,cityGateControlNear} from "./city-one.js";
 import {CITY_PLOTS,plotStatus} from "./plots.js?v=0.3.14";
@@ -71,8 +71,10 @@ const visual={x:START.x+.5,y:START.y+.5,map:START.map,floor:START.floor,
  started:0,duration:150,active:false,cameraTargetX:START.x+.5,cameraTargetY:START.y+.5,
  manualPan:false,lastFrame:0,lastPaint:0};
 const VIS={stepMs:150,cameraResponse:10,deadZoneX:.9,deadZoneY:.65};
-function movementBurden(){const p=state.player.heroProfile;return inventorySummary(state.inventory,p?effectiveAttributes(p.attributes,p.modifiers).STR:10);}
-function repeatDelay(base=125){return Math.ceil(base/Math.max(.5,movementBurden().speed));}
+function playerAttributes(){const p=state.player.heroProfile;return conditionAttributes(p?effectiveAttributes(p.attributes,p.modifiers):{STR:10,DEX:10,END:10},state.player);}
+function movementBurden(){const c=conditionEffects(state.player),burden=inventorySummary(state.inventory,playerAttributes().STR);return {...burden,speed:burden.speed*c.physical,movable:burden.movable&&c.movable,critical:!c.movable};}
+function canTravel(){const b=movementBurden();if(b.movable)return true;path=[];notify(b.critical?"Stan krytyczny — ruch niedostępny.":"Przeciążenie: odłóż część ekwipunku.");return false;}
+function repeatDelay(base=125){return Math.ceil(base/Math.max(.1,movementBurden().speed));}
 let lastLocalStep=-Infinity,nextPathStep=0;
 function snapVisual(){
  const p=state.player;visual.map=p.map;visual.floor=p.floor;
@@ -150,6 +152,7 @@ function hud(){
  }
  if(p.map==="interior-city1-karczma")$("coordinates").textContent=`Karczma: ${p.x},${p.y} • piętro ${p.floor} • mapa ${mapSize(p.map).w}×${mapSize(p.map).h}`;
  $("pauseBtn").textContent=state.paused?"Wznów":"Pauza";
+ const condition=conditionEffects(p),summary=conditionSummary(p),status=$("playerCondition");status.hidden=!summary;if(status.textContent!==summary)status.textContent=summary;status.dataset.level=condition.health==="critical"||condition.level==="critical"?"critical":condition.health==="severe"||condition.health==="moderate"||condition.level==="severe"?"severe":"mild";canvas.dataset.physicalCondition=String(Math.round(condition.physical*100));
  interfaceUI.update({location:$("location").textContent,clock:$("clock").textContent,scene:p.map,world:strategic?.active(),canvas:canvas.dataset});
  refreshMinimap();
 }
@@ -735,7 +738,7 @@ function move(dir,fromPath=false){
  if(dialogueView)restoreDialogueView();
  if(strategic?.active())return strategic.move(dir);
  if(interiorLoading)return false;
- const burden=movementBurden(),now=performance.now();if(!burden.movable){path=[];notify("Przeciążenie: odłóż część ekwipunku.");return false;}
+ const burden=movementBurden(),now=performance.now();if(!burden.movable){canTravel();return false;}
  if(burden.speed<1&&now-lastLocalStep<repeatDelay(125)-8)return false;
  if(!fromPath)path=[];
  const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(!d)return false;
@@ -991,7 +994,7 @@ function showNPCDialogue(n,topic="hello"){
  }
  const content=$("dialogueContent");content.replaceChildren();
  const title=make("h3","dialogue-speaker",n.name+" — "+n.role);content.append(title);
- const profile=state.player.heroProfile,context={memory:activeDialogueMemory,race:state.player.hero?.raceId,attributes:profile?effectiveAttributes(profile.attributes,profile.modifiers):{},reputation:state.reputation};
+ const profile=state.player.heroProfile,context={memory:activeDialogueMemory,race:state.player.hero?.raceId,attributes:profile?playerAttributes():{},reputation:state.reputation};
  const node=n.dialogue?dialoguePresentation(n.dialogue,topic,context):null;
  const body=make("p","dialogue-line",node?node.text:topic==="hello"?npcGreeting(n,state.clock):npcDialogue(n,topic,state.clock));body.setAttribute("aria-live","polite");content.append(body);
  const row=make("div","dialogue-choices");row.setAttribute("aria-label","Odpowiedzi");
@@ -1043,13 +1046,15 @@ const strategic=setupWorldMap({
   notify("Wejście: "+site.name);
  },
  onExit:()=>{snapVisual();draw();},
+ canTravel,
+ travelCost:minutes=>Math.ceil(minutes/Math.max(.1,movementBurden().speed)),
  onStep:minutes=>{updateClock(minutes);hud();}
 });
 $("openWorldMap").addEventListener("click",()=>interfaceUI.closeOnOverlay());
 $("worldMapMobile").addEventListener("click",()=>$("openWorldMap").click());
 const minimap=setupMinimap({getFrame:()=>({player:state.player,camera:state.camera,view:geometry(),fixed:npcs,ambient:cityBundle?cityBackground:ambient.actors,focusId:ambient.focusId,gateStates:state.gateStates,route:path,hidden:!$("worldMapOverlay").hidden}),onRoute:minimapRoute,onCancel:()=>{path=[];draw();},onCenterMain:()=>{visual.manualPan=false;visual.cameraTargetX=visual.x;visual.cameraTargetY=visual.y;draw();}});
 const controls=setupControls(dir=>move(dir),mode=>{state.controlMode=mode;},()=>repeatDelay());
-inventoryUI=setupInventory({getState:()=>state,drawHero:async(c,valid)=>{const a=playerAppearance;if(!await characterArt.prepareFrame(a)||!valid()||a!==playerAppearance)return false;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;const frame=characterArt.draw(ctx,a,"south",false,96,164,150,0);c.dataset.heldMain=frame?.held?.main||"";c.dataset.heldOff=frame?.held?.off||"";return Boolean(frame);},attributes:()=>{const p=state.player.heroProfile;return p?effectiveAttributes(p.attributes,p.modifiers):{STR:10,END:10};},canOpen:()=>!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),isDev:()=>!activeCampaignId&&document.body.dataset.interface==="dev",onOpen:()=>{path=[];drag=null;keyboardDirection=null;clearInterval(keyboardTimer);controls.setMode(state.controlMode);controls.stop();$("objectPanel")?.remove();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;},onDrop:(uid,amount)=>dropItem(state,uid,amount),onChange:()=>{characterRedraw=true;$("inventoryMessage").textContent="Zmieniono ekwipunek.";return syncPlayerGear();}});
+inventoryUI=setupInventory({getState:()=>state,drawHero:async(c,valid)=>{const a=playerAppearance;if(!await characterArt.prepareFrame(a)||!valid()||a!==playerAppearance)return false;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;const frame=characterArt.draw(ctx,a,"south",false,96,164,150,0);c.dataset.heldMain=frame?.held?.main||"";c.dataset.heldOff=frame?.held?.off||"";return Boolean(frame);},attributes:playerAttributes,canOpen:()=>!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),isDev:()=>!activeCampaignId&&document.body.dataset.interface==="dev",onOpen:()=>{path=[];drag=null;keyboardDirection=null;clearInterval(keyboardTimer);controls.setMode(state.controlMode);controls.stop();$("objectPanel")?.remove();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;},onDrop:(uid,amount)=>dropItem(state,uid,amount),onChange:()=>{characterRedraw=true;$("inventoryMessage").textContent="Zmieniono ekwipunek.";return syncPlayerGear();}});
 async function prepareCampaignFrame(){
  const started=performance.now(),deadline=started+5000;
  let heroWarmDone=false;Promise.resolve(heroWarmPromise||characterArt.preparePlayer(playerAppearance)).finally(()=>{heroWarmDone=true;});

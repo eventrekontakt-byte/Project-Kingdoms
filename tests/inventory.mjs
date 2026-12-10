@@ -3,7 +3,7 @@ import {ITEMS,CATEGORIES,SLOTS} from "../assets/catalogs/items/item-catalog.js";
 import {normalizeInventory,normalizeEquipment,addItems,inventorySummary,carryCapacity,burdenFor,conditionMultiplier,equipItem,unequip,heldArtwork} from "../systems/inventory.js";
 import {dropItem,pickupItem,gatherResource,resourceAt,groundItems,nearbyWorldItems} from "../systems/world-items.js";
 import {serializeGame} from "../save/storage.js";
-import {normalizeVitals,vitalLimits,advanceNeeds,regenerateEnergy,consumeItem,restPlayer,fillFlask} from "../systems/vitals.js";
+import {normalizeVitals,vitalLimits,advanceNeeds,regenerateEnergy,consumeItem,restPlayer,fillFlask,needLevel,conditionEffects,conditionAttributes,conditionSummary} from "../systems/vitals.js";
 assert.equal(Object.keys(CATEGORIES).length,16);assert.equal(Object.keys(SLOTS).length,12);
 assert.equal(Object.keys(ITEMS).length,49);
 const inventory=normalizeInventory(["Chleb","legacy",{foo:1}]),equipment={};
@@ -59,7 +59,7 @@ advanceNeeds(eater.player,60,"high");assert.equal(eater.player.vitals.satiety,92
 const foodUid=eater.inventory[0].uid;assert.ok(consumeItem(eater,foodUid).ok);assert.equal(eater.player.vitals.satiety,100);assert.equal(eater.inventory[0].quantity,1);
 assert.equal(consumeItem(eater,foodUid).ok,false);advanceNeeds(eater.player,60);assert.ok(consumeItem(eater,foodUid).ok);assert.equal(eater.inventory.some(r=>r.uid===foodUid),false);
 assert.ok(eater.inventory.every(r=>!consumeItem(eater,r.uid).ok));
-eater.player.vitals.hp=0;eater.player.vitals.energy=50;regenerateEnergy(eater.player,2);assert.equal(eater.player.vitals.hp,0);assert.ok(Math.abs(eater.player.vitals.energy-61.6)<1e-8);
+eater.player.vitals.energy=50;regenerateEnergy(eater.player,2);assert.ok(Math.abs(eater.player.vitals.energy-61.6)<1e-8);eater.player.vitals.hp=0;regenerateEnergy(eater.player,2);assert.equal(eater.player.vitals.hp,0);assert.ok(Math.abs(eater.player.vitals.energy-61.6)<1e-8);
 const savedVitals=serializeGame({...eater,clock:{day:1,hour:8,minute:0}}).state.player.vitals;
 assert.deepEqual(savedVitals,eater.player.vitals);assert.notEqual(savedVitals,eater.player.vitals);
 assert.equal(normalizeVitals({hp:-1,energy:999,satiety:-10},eater.player).hp,0);assert.equal(normalizeVitals({hp:-1,energy:999,satiety:-10},eater.player).energy,116);
@@ -80,3 +80,20 @@ const resting={player:{vitals:{rest:40,energy:20,satiety:70,hydration:80}},clock
 assert.ok(restPlayer(resting,60).ok);assert.deepEqual(resting.clock,{day:3,hour:0,minute:30});assert.equal(resting.player.vitals.rest,49);assert.equal(resting.player.vitals.energy,100);assert.equal(resting.player.vitals.satiety,67.75);assert.equal(resting.player.vitals.hydration,76.25);
 const waterSave=serializeGame({...waterState,clock:resting.clock}).state;assert.equal(waterSave.inventory.find(x=>x.uid===flask.uid).waterPortions,0);assert.equal(waterSave.equipment.belt,flask.uid);
 console.log("M10-B: finite water, worn flask, water mass, first aid, critical guard, rest clock rollover and save");
+
+const conditionPlayer={vitals:{hp:100,energy:20,satiety:100,hydration:100,rest:100}};
+assert.deepEqual([100,50.01,50,25.01,25,.01,0].map(needLevel),["normal","normal","mild","mild","severe","severe","critical"]);
+for(const [hp,band,factor] of [[100,"normal",1],[75.01,"normal",1],[75,"light",1],[50.01,"light",1],[50,"moderate",.9],[25.01,"moderate",.9],[25,"severe",.75],[.01,"severe",.75],[0,"critical",0]]){
+ conditionPlayer.vitals.hp=hp;const c=conditionEffects(conditionPlayer);assert.equal(c.health,band);assert.equal(c.hpPhysical,factor);assert.equal(c.movable,hp>0);
+}
+conditionPlayer.vitals={hp:40,energy:20,satiety:25,hydration:20,rest:90};
+let c=conditionEffects(conditionPlayer);assert.equal(c.level,"severe");assert.equal(c.physical,.9*.85);assert.equal(c.energy,.5);assert.equal(c.needs.rest,"normal");
+assert.deepEqual(conditionAttributes({STR:10,DEX:10,END:10,INT:10},conditionPlayer),{STR:7.65,DEX:7.65,END:7.65,INT:10});
+assert.equal(vitalLimits(conditionPlayer).hp,100);assert.ok(conditionSummary(conditionPlayer).includes("Głód"));
+regenerateEnergy(conditionPlayer,2);assert.equal(conditionPlayer.vitals.energy,25);assert.equal(conditionPlayer.vitals.hp,40);
+conditionPlayer.vitals.hydration=0;assert.equal(conditionEffects(conditionPlayer).energy,.25);assert.ok(conditionEffects(conditionPlayer).movable);
+conditionPlayer.vitals.hp=0;regenerateEnergy(conditionPlayer,10);assert.equal(conditionPlayer.vitals.energy,25);assert.equal(conditionEffects(conditionPlayer).physical,0);assert.equal(conditionEffects(conditionPlayer).movable,false);
+conditionPlayer.vitals={hp:80,energy:20,satiety:70,hydration:70,rest:70,morale:0,comfort:0};assert.equal(conditionEffects(conditionPlayer).level,"normal");regenerateEnergy(conditionPlayer,1);assert.equal(conditionPlayer.vitals.energy,25);assert.equal(conditionSummary(conditionPlayer),"");
+const recovering={player:{vitals:{hp:40,energy:20,satiety:24,hydration:75,rest:80}},inventory:normalizeInventory([{itemId:"bread",quantity:2},{itemId:"bandage",quantity:2}]),equipment:{}};
+const food=recovering.inventory[0].uid,med=recovering.inventory[1].uid;assert.equal(conditionEffects(recovering.player).level,"severe");assert.ok(consumeItem(recovering,food).ok);assert.equal(conditionEffects(recovering.player).level,"mild");assert.ok(consumeItem(recovering,food).ok);assert.equal(conditionEffects(recovering.player).level,"normal");assert.ok(consumeItem(recovering,med).ok);assert.equal(conditionEffects(recovering.player).health,"moderate");assert.ok(consumeItem(recovering,med).ok);assert.equal(conditionEffects(recovering.player).health,"light");assert.equal(conditionEffects(recovering.player).physical,1);
+console.log("M10-C health thresholds, worst-need scaling, attributes, energy regen, critical guard, recovery");

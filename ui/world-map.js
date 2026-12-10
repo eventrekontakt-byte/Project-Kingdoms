@@ -1,5 +1,5 @@
 import {WORLD_WIDTH,WORLD_HEIGHT,SITES,WORLD_START,SITE_COLORS,siteAt,worldTile,roadAt,walkableWorld,terrainCost,factionAt,borderAt,FACTIONS} from "../engine/world-map.js";
-export function setupWorldMap({getState,onEnter,onExit,onStep,canOpen=()=>true}){
+export function setupWorldMap({getState,onEnter,onExit,onStep,canOpen=()=>true,canTravel=()=>true,travelCost=minutes=>minutes}){
  const overlay=document.getElementById("worldMapOverlay"),canvas=document.getElementById("strategicMap"),ctx=canvas.getContext("2d");
  document.getElementById("viewport").appendChild(overlay);
  const title=document.getElementById("worldRegionTitle"),desc=document.getElementById("worldRegionDescription");
@@ -10,12 +10,12 @@ export function setupWorldMap({getState,onEnter,onExit,onStep,canOpen=()=>true})
  function close(){overlay.hidden=true;route=[];onExit();}
  function move(dir,auto=false){
   if(!auto)route=[];
-  if(!active())return false;
+  if(!active()||!canTravel())return false;
   const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(!d)return false;
   const p=getState().worldPosition,nx=p.x+d[0],ny=p.y+d[1];
   if(!walkableWorld(nx,ny))return false;
   p.x=nx;p.y=ny;if(followPlayer)camera={...p};selected=siteAt(nx,ny);
-  const minutes=terrainCost(nx,ny);getState().worldTravelMinutes=(getState().worldTravelMinutes||0)+minutes;onStep(minutes);
+  const minutes=travelCost(terrainCost(nx,ny));getState().worldTravelMinutes=(getState().worldTravelMinutes||0)+minutes;onStep(minutes);
   render();return true;
  }
  function render(){
@@ -51,7 +51,7 @@ export function setupWorldMap({getState,onEnter,onExit,onStep,canOpen=()=>true})
   enter.disabled=!here;enter.textContent=here?"Wejdź: "+here.name+" (E)":"Stań na polu lokacji";
   travel.disabled=true;travel.hidden=true;
  }
- function interact(){const p=getState().worldPosition,s=siteAt(p.x,p.y);if(!s)return false;close();onEnter(s);return true;}
+ function interact(){if(!canTravel())return false;const p=getState().worldPosition,s=siteAt(p.x,p.y);if(!s)return false;close();onEnter(s);return true;}
  function zoomBy(delta){zoom=Math.max(.35,Math.min(3.5,Math.round((zoom+delta)*100)/100));render();}
  function center(){camera={...getState().worldPosition};followPlayer=true;render();}
  function screenToTile(clientX,clientY){const rect=canvas.getBoundingClientRect(),size=18*zoom;return {x:Math.floor(camera.x+(clientX-rect.left-rect.width/2)/size),y:Math.floor(camera.y+(clientY-rect.top-rect.height/2)/size)};}
