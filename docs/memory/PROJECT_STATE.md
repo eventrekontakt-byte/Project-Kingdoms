@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-10 | Alpha 0.3.90 | main | CMS 1.0.
+2026-12-10 | Alpha 0.3.91 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -31,4 +31,6 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.89 QUEST-001B: 4 zakładki, filtry, HUD śledzenie, źródła/czas wiedzy, kontakty/zdarzenia, schema10, CI/Pages success.
 
-0.3.90 D019 PARTY/COMBAT-001A WIP: rekrutacja Jasona przez dialog, LDR limit, lojalność 65 roboczo, własny ekwipunek/HP/energia/potrzeby, follow/hold/assist, BFS po MFS, dynamiczne pozycje w CTL i LOD. Ork scout aktywny w zasięgu 4, chase, wycofanie >8, real-time 250ms, lekki/ciężki/blok, pauza, M08 wzór i M10 regen 2% w przerwie, zegar 1:1, HP0 bez respawn. Schema10 encounter, izolacja, CI/Pages pending. Balans, animacje, NPC loot, śmierć, pełne role/AI, dystans/parowanie/efekty, pozostałe orki i fabuła otwarte.
+0.3.90 D019 PARTY/COMBAT-001A: rekrutacja Jasona, LDR, rozkazy, BFS/CTL/LOD, osobne vitals/gear; ork scout, real-time 250ms, HP/energia, lekkie/ciężkie/blok/pauza, wycofanie, 1:1 zegar, bez respawn. Schema10, CI/Pages success. Balans/AI/gear/łupy/śmierć/role otwarte.
+
+0.3.91 COMBAT-001B WIP: M08 zapowiedź 1/1,5s, cel zamknięty na cios, parowanie wymaga broni/8 E i zasięgu, kontra 8 E/+25% okno 2s, unik 10 E na wolne pole, blok koszt przy trafieniu, brak energii regen podczas przygotowanej obrony. Log 8 wpisów, HUD/klawisze P/Q/R, zapis encounter v1 kompatybilny. Robocze czasy/redukcje i kolejność AI, bez RNG/animacji/nowych broni. CI/Pages pending.

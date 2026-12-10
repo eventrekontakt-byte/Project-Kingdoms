@@ -6,7 +6,7 @@ import {setupInventory} from "../ui/inventory.js?v=1.6.0";
 import {setupCharacterSheet} from "../ui/character-sheet.js?v=1.0.0";
 import {setupJournal} from "../ui/journal.js?v=1.0.0";
 import {normalizeJournal,recordHeard,trackedQuest} from "../systems/journal.js?v=1.0.0";
-import {JASON,SCOUT,normalizeEncounter,recruitJason,partyOrder,actorMarker,actorBlocks,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond} from "../systems/party-combat.js?v=1.0.0";
+import {JASON,SCOUT,normalizeEncounter,recruitJason,partyOrder,actorMarker,actorBlocks,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond} from "../systems/party-combat.js?v=1.1.0";
 import {normalizeVitals,advanceWorldClock,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask,conditionEffects,conditionAttributes,conditionSummary} from "../systems/vitals.js?v=1.2.0";
 import {itemName as inventoryItemName,inventorySummary,definition as itemDefinition,heldArtwork} from "../systems/inventory.js?v=1.1.0";
 import {groundItems,nearbyWorldItems,resourceAt,resourceIndex,dropItem,pickupItem,gatherResource} from "../systems/world-items.js?v=1.0.0";
@@ -34,7 +34,7 @@ import {observationFor} from "../systems/observations.js?v=1.0.0";
 import {updateQuests,questPresentation,validateQuestCatalog} from "../systems/quests.js?v=1.0.0";
 import {QUESTS} from "../story/quest-catalog.js?v=1.0.0";
 if(!validateQuestCatalog(QUESTS))throw Error("Nieprawidłowy katalog zadań.");
-import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.90";
+import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.91";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.2";
 import {setupControls} from "../ui/controls.js?v=1.1.0";
@@ -159,10 +159,15 @@ function encounterHud(){
  $("partyStatus").textContent=v.party.length?v.party.map(a=>a.name+" · HP "+Math.ceil(a.hp)+"/"+a.max+" · E "+Math.ceil(a.energy)+" · Lojalność "+a.loyalty).join(" | ")+" ("+v.party.length+"/"+v.limit+")":"";
  $("partyOrders").hidden=!v.party.length;$("partyOrders").querySelectorAll("button").forEach(b=>{b.disabled=v.party[0]?.hp<=0;b.setAttribute("aria-pressed",String(v.party[0]?.order===b.dataset.order));});
  $("combatControls").hidden=!v.active;$("combatStatus").textContent=v.active?"Ork zwiadowca · HP "+Math.ceil(v.enemy.hp)+"/"+v.enemy.max+" · Dystans "+v.enemy.range+" · Bohater "+Math.ceil(v.player.hp)+"/"+v.playerMax+" HP, "+Math.ceil(v.player.energy)+" E":v.enemy?.hp===0&&v.enemy.range<=5?"Ork zwiadowca pokonany.":"";$("combatPause").textContent=v.paused?"Wznów":"Pauza";$("combatBlock").setAttribute("aria-pressed",String(v.blocking));
- for(const b of [$("combatLight"),$("combatHeavy")])b.disabled=!v.active||v.paused||v.cooldown>0||v.enemy.range>1||v.player.hp<=0;
- $("combatBlock").disabled=!v.active||v.paused||v.cooldown>0;
+ const busy=!v.active||v.paused||v.cooldown>0||v.player.hp<=0,close=v.enemy?.range<=1,aimed=v.pending?.target==="player";
+ for(const [id,kind,label] of [["combatLight","light","Atak F"],["combatHeavy","heavy","Ciężki G"],["combatBlock","block","Blok B"],["combatParry","parry","Paruj P"],["combatDodge","dodge","Unik Q"],["combatCounter","counter","Kontra R"]]){
+  const b=$(id);b.textContent=label+" · "+v.costs[kind]+" E";b.disabled=busy||v.player.energy<v.costs[kind]||!!v.guard||(["light","heavy","counter","parry"].includes(kind)&&!close)||(kind==="parry"&&(!aimed||!v.canParry))||(kind==="dodge"&&!aimed)||(kind==="counter"&&!v.counterTicks);
+  if(kind==="block"&&v.blocking&&!busy)b.disabled=false;
+ }
+ const intent=$("combatIntent");intent.hidden=!v.active;intent.dataset.danger=String(aimed);intent.textContent=v.pending?(v.pending.heavy?"CIĘŻKI CIOS":"Nadchodzący cios")+" → "+(aimed?"Ty":"Jason")+" · "+(v.pending.ticks*.25).toFixed(2)+" s"+(v.guard?" · "+(v.guard==="parry"?"Parowanie":"Unik"):""):v.counterTicks?"OKNO KONTRY · "+(v.counterTicks*.25).toFixed(2)+" s":"Brak przygotowanego ciosu";
+ $("combatLog").hidden=!v.active&&!v.enemy;const last=v.log.slice(-3).join(" • ");if($("combatLog").textContent!==last)$("combatLog").textContent=last;
 }
-function combatInput(action){if(menuActive()||activeNpc||interiorLoading||strategic?.active())return;const r=playerCombatAction(state,action);notify(r.message);draw();encounterHud();}
+function combatInput(action){if(menuActive()||activeNpc||interiorLoading||strategic?.active())return;const r=playerCombatAction(state,action,mfsScene(state.player.map));if(r.moved){path=[];drag=null;keyboardDirection=null;clearInterval(keyboardTimer);controls.stop();state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);playerFacing=r.direction;snapVisual();}notify(r.message);draw();encounterHud();}
 function hud(){
  updateJournalHud();encounterHud();
  const p=state.player;$("location").textContent=mapName(p.map,p.floor);
@@ -1076,7 +1081,7 @@ function performInteraction(){if(menuActive()||activeNpc)return;if(combatActive(
  if(nearFreshWater(state.player)){showWaterPanel();return;}
  const obj=interactionNear(state.player);if(obj&&(state.player.map==="prologue_001"||state.player.map==="interior-city1-karczma"||isNewCity(state.player.map))){showObjectPanel(obj);path=[];draw();return;}
  notify(interact(state));path=[];draw();}
-$("combatLight").onclick=()=>combatInput("light");$("combatHeavy").onclick=()=>combatInput("heavy");$("combatBlock").onclick=()=>combatInput("block");$("combatPause").onclick=()=>{if(combatActive(state)){state.paused=!state.paused;draw();}};for(const b of $("partyOrders").querySelectorAll("button"))b.onclick=()=>{partyOrder(state,JASON,b.dataset.order);encounterHud();};
+$("combatLight").onclick=()=>combatInput("light");$("combatHeavy").onclick=()=>combatInput("heavy");$("combatBlock").onclick=()=>combatInput("block");$("combatParry").onclick=()=>combatInput("parry");$("combatDodge").onclick=()=>combatInput("dodge");$("combatCounter").onclick=()=>combatInput("counter");$("combatPause").onclick=()=>{if(combatActive(state)){state.paused=!state.paused;draw();}};for(const b of $("partyOrders").querySelectorAll("button"))b.onclick=()=>{partyOrder(state,JASON,b.dataset.order);encounterHud();};
 $("interactBtn").addEventListener("click",performInteraction);
 $("interactMobile").addEventListener("click",performInteraction);
 const strategic=setupWorldMap({
@@ -1127,7 +1132,7 @@ window.addEventListener("keydown",e=>{
  if(e.code==="KeyJ"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();journalUI?.open();return;}
  if(activeNpc){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeNPCDialogue();}else if(!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-9]$/.test(e.key)){const option=$("npcDialoguePanel")?.querySelectorAll(".dialogue-choice")[Number(e.key)-1];if(option){e.preventDefault();option.click();}}else if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS","KeyD","KeyM","KeyE"].includes(e.code))e.preventDefault();return;}
  if(e.code==="Escape"&&!e.repeat&&strategic.active()){e.preventDefault();strategic.close();return;}
- if(combatActive(state)&&["KeyF","KeyG","KeyB","Space"].includes(e.code)&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();if(e.code==="Space"){state.paused=!state.paused;draw();}else combatInput({KeyF:"light",KeyG:"heavy",KeyB:"block"}[e.code]);return;}
+ if(combatActive(state)&&["KeyF","KeyG","KeyB","KeyP","KeyQ","KeyR","Space"].includes(e.code)&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();if(e.code==="Space"){state.paused=!state.paused;draw();}else combatInput({KeyF:"light",KeyG:"heavy",KeyB:"block",KeyP:"parry",KeyQ:"dodge",KeyR:"counter"}[e.code]);return;}
  if(e.code==="KeyM"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();if(strategic.active())strategic.close();else strategic.open();return;}
  if(e.code==="KeyE"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();performInteraction();return;}
  const dir={ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down",ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right"}[e.code];

@@ -143,3 +143,27 @@ scoutTest.paused=true;assert.equal(playerCombatAction(scoutTest,"heavy").ok,fals
 assert.equal(encounterSecond(scoutTest),0);assert.equal(scoutTest.encounter.clockSeconds,1);
 const persistedFight=loadGame(JSON.stringify(serializeGame(scoutTest)));assert.ok(persistedFight);assert.deepEqual(persistedFight.encounter,normalizeEncounter(scoutTest.encounter));persistedFight.encounter.actors[SCOUT].vitals.hp=1;persistedFight.encounter.playerCooldown=0;assert.ok(playerCombatAction(persistedFight,"light").ok);assert.equal(persistedFight.encounter.actors[SCOUT].vitals.hp,0);assert.equal(combatView(persistedFight).active,false);for(let i=0;i<8;i++)stepEncounter(persistedFight,s);assert.equal(persistedFight.encounter.actors[SCOUT].vitals.hp,0);assert.equal(playerCombatAction(persistedFight,"light").ok,false);
 assert.deepEqual(normalizeEncounter(null).members,[]);console.log("PARTY/COMBAT: real MFS recruitment/follow/hold, melee formula/energy/cooldown, pause, persistence, no respawn");
+
+ // COMBAT-001B: fixed-tick windup, M08 costs, block/parry/counter/dodge, save/resume.
+const {normalizeInventory:combatInventory}=await import("../systems/inventory.js");
+function defensiveFixture(weapon=true){
+ const inventory=weapon?combatInventory([{itemId:"sword",quantity:1}]):[];
+ const state={player:{map:s.id,floor:0,...adj,heroProfile:makeProfile("soldier")},clock:{day:1,hour:8,minute:0},inventory,equipment:weapon?{mainHand:inventory[0].uid}:{},objects:{},encounter:normalizeEncounter()};
+ stepEncounter(state,s);assert.equal(combatView(state).pending.target,"player");assert.equal(combatView(state).pending.ticks,4);return state;
+}
+const parryFight=defensiveFixture(),parryHp=parryFight.player.vitals?.hp??combatView(parryFight).player.hp,parryEnergy=combatView(parryFight).player.energy;
+assert.ok(playerCombatAction(parryFight,"parry").ok);assert.equal(parryFight.player.vitals.energy,parryEnergy-8);assert.equal(playerCombatAction(parryFight,"parry").ok,false);
+const savedParry=loadGame(JSON.stringify(serializeGame(parryFight)));assert.ok(savedParry);assert.equal(savedParry.encounter.guard,"parry");assert.equal(savedParry.encounter.pending.ticks,4);
+for(let n=0;n<4;n++)stepEncounter(savedParry,s);assert.equal(savedParry.player.vitals.hp,parryHp);assert.equal(savedParry.encounter.counterTicks,8);
+const cEnergy=savedParry.player.vitals.energy,hit=playerCombatAction(savedParry,"counter");assert.ok(hit.ok);assert.equal(savedParry.player.vitals.energy,cEnergy-8);assert.equal(savedParry.encounter.counterTicks,0);
+assert.equal(meleeDamage({base:16,str:10,skill:0,counter:true}),15);
+const plainFight=defensiveFixture(false),plainHp=combatView(plainFight).player.hp;assert.equal(playerCombatAction(plainFight,"parry").ok,false);
+for(let n=0;n<4;n++)stepEncounter(plainFight,s);assert.ok(plainFight.player.vitals.hp<plainHp);
+const blockFight=defensiveFixture(),blockHp=combatView(blockFight).player.hp;assert.ok(playerCombatAction(blockFight,"block").ok);
+for(let n=0;n<4;n++)stepEncounter(blockFight,s);assert.ok(blockFight.player.vitals.hp<blockHp);assert.ok(blockFight.player.vitals.hp>plainFight.player.vitals.hp);
+const dodgeFight=defensiveFixture(),dodgeHp=combatView(dodgeFight).player.hp,dodgeEnergy=combatView(dodgeFight).player.energy,oldPos={x:dodgeFight.player.x,y:dodgeFight.player.y};
+const dodgeResult=playerCombatAction(dodgeFight,"dodge",s);assert.ok(dodgeResult.ok&&dodgeResult.moved);assert.equal(dodgeFight.player.vitals.energy,dodgeEnergy-10);assert.equal(Math.abs(dodgeFight.player.x-oldPos.x)+Math.abs(dodgeFight.player.y-oldPos.y),1);assert.equal(s.blocked(dodgeFight.player.x,dodgeFight.player.y),false);
+for(let n=0;n<4;n++)stepEncounter(dodgeFight,s);assert.equal(dodgeFight.player.vitals.hp,dodgeHp);assert.ok(dodgeFight.encounter.log.some(l=>l.includes("skuteczny unik")));
+const noEnergy=defensiveFixture();noEnergy.player.vitals=combatView(noEnergy).player;noEnergy.player.vitals.energy=7;assert.equal(playerCombatAction(noEnergy,"parry").ok,false);assert.equal(noEnergy.encounter.guard,null);
+const pausedIntent=defensiveFixture();pausedIntent.paused=true;for(let n=0;n<6;n++)stepEncounter(pausedIntent,s);assert.equal(pausedIntent.encounter.pending.ticks,4);assert.equal(playerCombatAction(pausedIntent,"dodge",s).ok,false);
+console.log("COMBAT-001B: windup, parry, counter +25%, dodge collision/energy, block, pause and save");

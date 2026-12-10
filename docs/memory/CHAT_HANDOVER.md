@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-10 | Alpha 0.3.90 | PARTY/COMBAT-001A WIP
+2026-12-10 | Alpha 0.3.91 | COMBAT-001B WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -12,11 +12,12 @@ MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezer
 0.3.80–81: drop/pickup, gathering NTL, delty, kary ruchu, stosy, obrysy, CTL broń/tarcza; CI/Pages success.
 0.3.82–83 M10-A/B: 7 parametrów END, zegar/żywność, potok/bukłak 3 porcje, bandaż, odpoczynek; schema10, CI/Pages success.
 0.3.84 M10-C: progi HP/potrzeb, STR/DEX/END, ruch/udźwig/regeneracja, HUD; 0 HP bez ruchu, bez autośmierci. CI/Pages success.
-0.3.85 001D R1: Lifepath/15 presetów, bagaż 70,72 jednorazowo, podgląd, bez migracji i regrantu. CI/Pages success.
-0.3.86 001E R1: karta C/♙, 8 atrybutów, 7 potrzeb, rzeczywiste statystyki, historia, majątek/gear/reputacja, CTL, legacy. CI/Pages success.
+0.3.85 Lifepath, bagaż fizyczny, CI/Pages success.
+0.3.86 karta C/♙, CTL, CI/Pages success.
 0.3.87: 16 źródeł obserwacji, detale PER≥12, czas/ID, wybór celów/zasięg; CI/Pages success.
 0.3.88 QUEST-001A: silnik M13, pilot Ślady zasadzki, CI/Pages success.
 0.3.89 QUEST-001B: dziennik J, 4 zakładki, źródła, śledzenie. CI/Pages success (48599790138/48599789412).
-0.3.90 PARTY/COMBAT-001A: Jason rekrutacja w dialogu, 3 rozkazy, podążanie BFS, LDR limit, runtime CTL/LOD; jeden aktywny ork zwiadowca, real-time 250ms, lekki/ciężki/blok/pauza, M08 obrażenia/M10 energia, HP0, brak respawn, zapis schema10. Balans/gear robocze, CI/Pages pending.
+0.3.90 PARTY/COMBAT-001A: Jason rekrutacja/3 rozkazy/BFS, LDR, CTL/LOD; ork scout real-time, HP/energia, lekki/ciężki/blok/pauza, schema10. CI/Pages success (48606470797/48606466756).
+0.3.91 COMBAT-001B: zapowiedź ciosu (4/6 ticków), parowanie 8 E, unik 10 E (kolizje), kontra 8 E/+25%, blok, log 8 wpisów, HUD/klawisze, zapis w encounter v1. CI/Pages pending; balans/animacje/pozostałe akcje otwarte.
 ## Otwarte
 Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D019: PARTY/COMBAT przed STORY; dalej odbiór i rozszerzenie mechanik, potem TUTORIAL/PROLOGUE-002. Nie przenosić kampanii. Sprawdź HEAD/Actions.
