@@ -45,7 +45,8 @@
       "x": 84,
       "y": 84
     },
-    "blocking": true
+    "blocking": true,
+    "owner": "Jason Woolf"
   },
   {
     "id": "prologue_001.obj.wreck1",
@@ -93,7 +94,17 @@
       "x": 73,
       "y": 71
     },
-    "blocking": true
+    "blocking": true,
+    "loot": [
+      {
+        "itemId": "bread",
+        "quantity": 3
+      },
+      {
+        "itemId": "rope",
+        "quantity": 1
+      }
+    ]
   },
   {
     "id": "prologue_001.obj.supply2",
@@ -115,7 +126,17 @@
       "x": 66,
       "y": 78
     },
-    "blocking": true
+    "blocking": true,
+    "loot": [
+      {
+        "itemId": "wood",
+        "quantity": 2
+      },
+      {
+        "itemId": "grain",
+        "quantity": 2
+      }
+    ]
   },
   {
     "id": "prologue_001.obj.weapon",

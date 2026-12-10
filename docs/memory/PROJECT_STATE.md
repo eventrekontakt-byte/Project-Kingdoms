@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-09 | Alpha 0.3.78 | main | CMS 1.0.
+2026-12-09 | Alpha 0.3.79 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -19,4 +19,5 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 [BACKLOG](BACKLOG.md), [ROADMAP](ROADMAP.md), [DECISIONS](DECISIONS.md), [DNS](../DNS-ARCHITECTURE.md). Nie powtarzać zamkniętych partii; fizyczny Android, odbiór artystyczny i final MFS otwarte.
 
 0.3.77 UI PoE: sylwetka CTL, siatka i sloty, CI/Pages success. Brak sprzętu na sprite i 7 ikon.
-UI-002 | Alpha 0.3.78 WIP: 0.3.77 CI/Pages success acfb497. Na polecenie użytkownika: PoE-inspired własny dialog dolny (CTL miniatura przodu/tułowia z cache, rail, przewijany tekst i numerowane wybory, 1–9/Esc/dotyk), bez zmian grafów/pamięci/kamery. Wspólne tokeny drewniano-metalowe z ekwipunku dla DEV/GRACZ, nagłówka, paneli, HUD, sterowania, minimapy, mapy świata, obiektów, menu/kreatora, ładowania i narracji oraz theme-color PWA; bez zmian grafik świata i zewnętrznych edytorów Asset Manager/Map Viewer. Miniatura CTL zamiast docelowego portretu malowanego; brak assetów portretów. Testy Chromium numeracji/klawiszy/CTL i zrzuty UI 3 viewportów, nowe CI/Pages pending; fizyczny Android i odbiór wizualny otwarte. Dalej INVENTORY-001B/INTERACTION.
+0.3.78 UI-002: dialog CTL, numeracja i wspólna stylistyka gry; CI/Pages success.
+INVENTORY-001B / INTERACTION-001A | Alpha 0.3.79 WIP: 0.3.78 CI/Pages success 8a404c1. M07 fizyczne pojemniki: rzeczywisty stan zawartości per kampania, ilościowy transfer dwukierunkowy, zabierz całość, ochrona założonych itemów, kontrola zasięgu, pochodzenie/własność i kradzież, brak respawnu po zabraniu. MFS crate/chest/barrel/wagon/corpse, panel CRPG, obiekty osiągalne przez E. Robocze jawnie zdefiniowane zapasy w supply1/supply3 (bez zmiany geometrii), bagaż bohatera/Jason/ciała bez wymyślonych łupów do 001D i NPC gear. UID lokalny dla posiadacza, transfer nadaje UID docelowe; metadata zachowane. Brak drop na ziemię, udźwigu ruchowego i pojemności pojemników. Testy Node MFS/Chromium dodane; CI/Pages pending; fizyczny Android otwarty.

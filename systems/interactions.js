@@ -1,10 +1,49 @@
 import {addItems,itemName,normalizeInventory} from "./inventory.js?v=1.0.0";
-import {OBJECTS,objectAt,doorAt} from "../engine/world.js?v=0.3.29";
+import {OBJECTS,objectAt,doorAt,mapSize} from "../engine/world.js?v=0.3.29";
 export function defaultObjects(){return Object.fromEntries(Object.values(OBJECTS).map(o=>[o.id,{opened:false,inspected:false}]));}
-export function interactionNear(player){
- const positions=[[player.x,player.y],[player.x+1,player.y],[player.x-1,player.y],[player.x,player.y+1],[player.x,player.y-1]];
- for(const [x,y] of positions){const object=objectAt(player.map,player.floor,x,y);if(object)return object;}
- return null;
+// M07: physical storage. Runtime MFS records remain immutable; contents live in campaign state.
+export function isContainer(o){return !!o&&(["container","chest"].includes(o.kind)||["crate","chest","barrel","corpse","wagon"].includes(o.type));}
+const hasOwner=o=>Boolean(o.owner&&o.owner!=="publiczny"&&o.owner!=="gracz");
+export function nearbyObjects(player){
+ const {w,h}=mapSize(player.map),seen=new Set(),out=[];
+ for(const [x,y] of [[player.x,player.y],[player.x+1,player.y],[player.x-1,player.y],[player.x,player.y+1],[player.x,player.y-1]]){
+  if(x<0||y<0||x>=w||y>=h)continue;
+  const o=objectAt(player.map,player.floor,x,y);
+  if(!o||seen.has(o.id)||o.type==="actor_marker")continue;
+  seen.add(o.id);out.push(o);
+ }
+ return out;
+}
+export function interactionNear(player){const out=nearbyObjects(player);return out.find(isContainer)||out[0]||null;}
+function recordFor(state,object){state.objects ||= {};return state.objects[object.id]||(state.objects[object.id]={opened:false,inspected:false});}
+export function containerItems(state,object){
+ if(!isContainer(object))return [];
+ const rec=recordFor(state,object);
+ if(!rec.opened)return [];
+ if(!rec.lootCanonical){
+  const source=Array.isArray(rec.loot)?rec.loot:rec.taken?[]:Array.isArray(object.loot)?object.loot:[];
+  const items=[];addItems(items,source,{owner:hasOwner(object)?object.owner:"gracz",origin:object.id,legal:"legal"});
+  rec.loot=items;rec.lootCanonical=true;
+ }
+ return rec.loot;
+}
+export function transferObjectItem(state,object,direction,uid,amount){
+ const actual=nearbyObjects(state.player).find(o=>o.id===object.id);
+ if(!isContainer(actual))return {ok:false,message:"Podejdź do pojemnika."};
+ object=actual;
+ if(!recordFor(state,object).opened)return {ok:false,message:"Najpierw otwórz pojemnik."};
+ if(direction!=="take"&&direction!=="put")return {ok:false,message:"Nieznany kierunek transferu."};
+ if(direction==="put"&&object.type==="corpse")return {ok:false,message:"Nie można odkładać przedmiotów do ciała."};
+ if(!Number.isSafeInteger(amount)||amount<1)return {ok:false,message:"Nieprawidłowa ilość."};
+ const contents=containerItems(state,object);state.inventory=normalizeInventory(state.inventory);
+ const from=direction==="take"?contents:state.inventory,to=direction==="take"?state.inventory:contents;
+ const row=from.find(r=>r.uid===uid);if(!row||row.quantity<amount)return {ok:false,message:"Nie ma takiej ilości przedmiotów."};
+ if(direction==="put"&&Object.values(state.equipment||{}).includes(uid))return {ok:false,message:"Najpierw zdejmij wyposażenie."};
+ const moved={...row,quantity:amount},theft=direction==="take"&&hasOwner(object)&&row.owner===object.owner&&row.legal!=="stolen";
+ if(theft)moved.legal="stolen";
+ addItems(to,[moved]);row.quantity-=amount;if(row.quantity===0)from.splice(from.indexOf(row),1);
+ if(theft){state.crimes=(state.crimes||0)+1;state.reputation=(state.reputation||0)-2;}
+ return {ok:true,message:(direction==="take"?"Zabrano: ":"Odłożono: ")+itemName(moved)+" ×"+amount+(theft?" · Kradzież! Reputacja -2.":"")};
 }
 export function interact(state){
  const positions=[[state.player.x+1,state.player.y],[state.player.x-1,state.player.y],[state.player.x,state.player.y+1],[state.player.x,state.player.y-1]];
@@ -29,8 +68,8 @@ export function interact(state){
 export function objectActions(object,state){
  const rec=state.objects[object.id]||{};
  const actions=[{id:"inspect",label:"Zbadaj"}];
- if(object.kind==="container")actions.push({id:"open",label:rec.opened?"Zamknij":"Otwórz"});
- if(object.kind==="container"&&rec.opened&&(rec.loot||object.loot||[]).length)actions.push({id:"take",label:"Zabierz zawartość"});
+ if(isContainer(object))actions.push({id:"open",label:rec.opened?"Zamknij":object.type==="corpse"?"Przeszukaj":"Otwórz"});
+ if(isContainer(object)&&rec.opened&&containerItems(state,object).length)actions.push({id:"take",label:"Zabierz zawartość"});
  if(object.kind==="read")actions.push({id:"read",label:"Przeczytaj"});
  if(object.kind==="rest")actions.push({id:"rest",label:"Odpocznij"});
  if(object.kind==="sit")actions.push({id:"sit",label:"Usiądź"});
@@ -41,16 +80,14 @@ export function useObject(state,object,action){
  const rec=state.objects[object.id]||(state.objects[object.id]={opened:false,inspected:false});
  const owned=object.owner&&object.owner!=="publiczny"&&object.owner!=="gracz";
  if(action==="inspect"){rec.inspected=true;return object.name+": "+object.description;}
- if(action==="open"){rec.opened=!rec.opened;return object.name+(rec.opened?": otwarto.":": zamknięto.");}
+ if(action==="open"){if(!isContainer(object))return "To nie jest pojemnik.";rec.opened=!rec.opened;return object.name+(rec.opened?": otwarto.":": zamknięto.");}
  if(action==="read"){rec.inspected=true;return object.description;}
  if(action==="take"){
   if(!rec.opened)return "Najpierw otwórz pojemnik.";
-  const loot=rec.loot||object.loot||[];
-  if(!loot.length)return "Pojemnik jest pusty.";
-  state.inventory=normalizeInventory(state.inventory);addItems(state.inventory,loot,{owner:owned?object.owner:"gracz",origin:object.id,legal:owned?"stolen":"legal"});
-  rec.loot=[];rec.taken=true;
-  if(owned){state.crimes=(state.crimes||0)+1;state.reputation=(state.reputation||0)-2;}
-  return "Zabrano: "+loot.map(r=>typeof r==="string"?r:itemName(r)).join(", ")+(owned?". Kradzież! Reputacja -2.":"");
+  const rows=containerItems(state,object).map(r=>({uid:r.uid,quantity:r.quantity}));
+  if(!rows.length)return "Pojemnik jest pusty.";
+  const messages=[];for(const row of rows){const result=transferObjectItem(state,object,"take",row.uid,row.quantity);messages.push(result.message);}
+  return messages.join(" · ");
  }
  if(action==="rest"){state.clock.hour=(state.clock.hour+8)%24;if(state.clock.hour<8)state.clock.day++;return "Odpoczęto 8 godzin.";}
  if(action==="sit")return "Siadasz na chwilę.";

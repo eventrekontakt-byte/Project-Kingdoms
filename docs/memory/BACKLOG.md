@@ -1,5 +1,5 @@
 # Aktywny backlog — CMS 1.0
-2026-12-09 | Alpha 0.3.78 | D018. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-09 | Alpha 0.3.79 | D018. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
@@ -19,4 +19,4 @@
 | ASSET-010+ | P1 wg zależności | Odbiór NTL/stylistyki, pozostałe FTL/infrastruktura, portrety, ekwipunek, mechanika zbierania. |
 | SAVE | P1 | IndexedDB, historia, Ironman, import/eksport; schema10 kompatybilny, nie nadpisywać legacy. |
 
-Aktualna partia: UI-002 — dialog i wspólna stylistyka gry; CI/Pages, zrzuty i fizyczny Android do potwierdzenia. Następnie INVENTORY-001B/INTERACTION.
+Aktualna partia: INVENTORY-001B / INTERACTION-001A — pojemniki/transfer, CI/Pages do potwierdzenia. Dalej drop, obciążenie i wyposażenie startowe; NPC gear i questy według zależności.

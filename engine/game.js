@@ -2,6 +2,7 @@ import {setupNarrative} from "../ui/narrative.js?v=1.0.1";
 import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.1.0";
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
 import {setupInventory} from "../ui/inventory.js?v=1.1.0";
+import {itemName as inventoryItemName} from "../systems/inventory.js?v=1.0.0";
 import {graphForActor} from "../story/dialogue-catalog.js?v=1.1.0";
 import {newPrologue,needsPrologue,completePrologue} from "../story/prologue.js?v=1.0.0";
 import {setupInterface} from "../ui/interface.js?v=1.0.0";
@@ -21,7 +22,7 @@ import {createAmbientPopulation,resetAmbientPopulation,syncAmbientPopulation,mov
 import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
 import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v=0.3.12";
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
-import {defaultObjects,interact,interactionNear,objectActions,useObject} from "../systems/interactions.js?v=0.3.76";
+import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject} from "../systems/interactions.js?v=0.3.79";
 import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.76";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.1";
@@ -47,7 +48,7 @@ const state={player:{...START,z:elevationAt(START.map,START.x,START.y,START.floo
 const npcs=createNPCs();state.npcs=npcs;
 const initialPayload=serializeGame(state),DEV_SAVE_KEY="kingdoms-dev-sandbox-v1",registry=createCampaignRegistry();
 let activeCampaignId=null,activeSeconds=0,inventoryUI=null;
-const menuActive=()=>inventoryUI?.active()||document.body.dataset.mainMenu==="true"||!$("campaignLoading").hidden||!$("narrativeScreen").hidden;
+const menuActive=()=>!!$("objectPanel")||inventoryUI?.active()||document.body.dataset.mainMenu==="true"||!$("campaignLoading").hidden||!$("narrativeScreen").hidden;
 const characterArt=createCharacterArtwork({base:new URL("../",import.meta.url),onReady:()=>{characterRedraw=true;}});
 let characterRedraw=false,characterVisible=false,playerFacing="south",prologueFXTime=0,prologueFXVisible=false;
 let playerAppearance=actorAppearance(null,true);const npcAppearances=new WeakMap();
@@ -884,17 +885,30 @@ document.querySelectorAll("[data-visit]").forEach(button=>button.addEventListene
  Object.assign(state.player,{map:"overworld",floor:0,...point});path=[];snapVisual();draw();
  interfaceUI.closeOnOverlay();notify("Podejdź do żółtych drzwi, aby wejść.");
 }));
-function showObjectPanel(object){
- let panel=document.getElementById("objectPanel");
- if(!panel){panel=document.createElement("div");panel.id="objectPanel";document.getElementById("gameShell").appendChild(panel);}
- panel.replaceChildren();
- const title=document.createElement("h3");title.textContent=object.name;panel.appendChild(title);
- const description=document.createElement("p");description.textContent=object.description;panel.appendChild(description);
- for(const action of objectActions(object,state)){
-  const button=document.createElement("button");button.textContent=action.label;button.style.margin="4px";
-  button.addEventListener("click",()=>{notify(useObject(state,object,action.id));draw();showObjectPanel(object);});panel.appendChild(button);
+function closeObjectPanel(){$("objectPanel")?.remove();characterRedraw=true;}
+function showObjectPanel(object,message=""){
+ if(!nearbyObjects(state.player).some(o=>o.id===object.id)){closeObjectPanel();return;}
+ let panel=$("objectPanel");
+ if(!panel){path=[];drag=null;keyboardDirection=null;clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();panel=document.createElement("div");panel.id="objectPanel";panel.setAttribute("role","dialog");$("gameShell").appendChild(panel);}
+ const make=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el;};
+ const button=(label,fn)=>{const el=make("button",label);el.type="button";el.onclick=fn;return el;};
+ panel.replaceChildren();panel.setAttribute("aria-label",object.name);
+ const heading=make("div",undefined,"object-heading");heading.append(make("h3",object.name),button("Zamknij ×",closeObjectPanel));panel.append(heading);
+ const near=nearbyObjects(state.player).filter(o=>isContainer(o)||o.id===object.id);
+ if(near.length>1){const select=make("select");select.setAttribute("aria-label","Pobliskie obiekty");for(const o of near)select.append(new Option(o.name,o.id));select.value=object.id;select.onchange=()=>showObjectPanel(near.find(o=>o.id===select.value)||object);panel.append(select);}
+ panel.append(make("p",object.description||object.name));
+ const actions=make("div",undefined,"object-actions");
+ for(const action of objectActions(object,state)){actions.append(button(action.label,()=>{const result=useObject(state,object,action.id);draw();showObjectPanel(object,result);}));}
+ panel.append(actions);
+ if(isContainer(object)&&state.objects[object.id]?.opened){
+  const list=make("div",undefined,"object-loot");list.append(make("h4","Zawartość"));
+  const transfer=(row,direction)=>{const line=make("div",undefined,"object-transfer");line.dataset.direction=direction;line.append(make("span",inventoryItemName(row)+" ×"+row.quantity));const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.step="1";amount.value="1";amount.setAttribute("aria-label","Ilość: "+inventoryItemName(row));const take=button(direction==="take"?"Zabierz":"Odłóż",()=>{const result=transferObjectItem(state,object,direction,row.uid,Number(amount.value));showObjectPanel(object,result.message);});line.append(amount,take);return line;};
+  const items=containerItems(state,object);if(!items.length)list.append(make("p",object.type==="corpse"?"Brak dostępnego wyposażenia.":"Pojemnik jest pusty."));
+  for(const row of items)list.append(transfer(row,"take"));
+  if(object.type!=="corpse"){list.append(make("h4","Odłóż z ekwipunku"));const rows=state.inventory.filter(r=>!Object.values(state.equipment||{}).includes(r.uid));if(!rows.length)list.append(make("p","Brak przedmiotów do odłożenia."));for(const row of rows)list.append(transfer(row,"put"));}
+  panel.append(list);
  }
- const close=document.createElement("button");close.textContent="Zamknij okno";close.style.margin="4px";close.addEventListener("click",()=>panel.remove());panel.appendChild(close);
+ const status=make("p",message,"object-status");status.setAttribute("role","status");panel.append(status);
 }
 function restoreDialogueView(){
  const v=dialogueView;if(!v)return;Object.assign(state.camera,v.camera);visual.cameraTargetX=v.targetX;visual.cameraTargetY=v.targetY;visual.manualPan=v.manualPan;dialogueView=null;dialogueMotion=null;characterRedraw=true;
@@ -961,9 +975,10 @@ function performInteraction(){if(menuActive()||activeNpc)return;if(interiorLoadi
   if(building){const dest=transitionAt(p.map,p.floor,building.door.x,building.door.y);if(dest){Object.assign(p,dest);path=[];if(p.map==="interior-city1-karczma"){p.x=16;p.y=25;state.camera.zoom=clampZoom(state.camera.zoom);}snapVisual();draw();notify("Wejście: "+building.name);return;}}
  }
  if(isNewCity(state.player.map)){const p=state.player;for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){const x=p.x+dx,y=p.y+dy,door=doorAt(p.map,p.floor,x,y),dest=transitionAt(p.map,p.floor,x,y);if(door&&dest&&(state.doors[door.id]||door.initial)==="open"){Object.assign(p,dest);p.z=elevationAt(p.map,p.x,p.y,p.floor);path=[];snapVisual();draw();notify(mapName(p.map,p.floor));return;}}}
+ const container=nearbyObjects(state.player).find(isContainer);if(container){showObjectPanel(container);return;}
  const authored=nearbyDialogueActor(mfsScene(state.player.map),state.player,graphForActor);if(authored){path=[];showNPCDialogue(authored,authored.dialogue.start);return;}
  const npc=nearestNPC(npcs.concat(ambient.actors),state.player);if(npc){showNPCDialogue(npc);return;}
- const obj=interactionNear(state.player);if(obj&&(state.player.map==="interior-city1-karczma"||isNewCity(state.player.map))){showObjectPanel(obj);path=[];draw();return;}
+ const obj=interactionNear(state.player);if(obj&&(state.player.map==="prologue_001"||state.player.map==="interior-city1-karczma"||isNewCity(state.player.map))){showObjectPanel(obj);path=[];draw();return;}
  notify(interact(state));path=[];draw();}
 $("interactBtn").addEventListener("click",performInteraction);
 $("interactMobile").addEventListener("click",performInteraction);
@@ -1000,6 +1015,7 @@ async function runPendingPrologue(){
 }
 const mainMenuUI=setupCampaignMenu({registry,onNarrative:runPendingPrologue,onPrepare:prepareCampaignFrame,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onPreview:startProloguePreview,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
 window.addEventListener("keydown",e=>{
+ if($("objectPanel")){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeObjectPanel();}return;}
  if(inventoryUI?.active()){if(e.code==="KeyI"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();inventoryUI.close();}return;}
  if(menuActive())return;
  if(e.code==="KeyI"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();inventoryUI?.open();return;}
@@ -1037,7 +1053,7 @@ setInterval(()=>{
 },220);
 new ResizeObserver(resize).observe(canvas);
 snapVisual();refreshPlotPanel();primePopulation();resize();interiorArt.prime();mainMenuUI.initialize();$("bootLoading").hidden=true;requestAnimationFrame(animateVisual);
-if(cityBundle){$("status").textContent="Alpha 0.3.78 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
+if(cityBundle){$("status").textContent="Alpha 0.3.79 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
 
 // Optional NTL graphics load after the first playable frame; legacy artwork remains available.
 if(cityBundle)prepareNature(cityBundle,{base:new URL("../",import.meta.url)}).then(art=>{natureArt=art;if(state.player.map==="city_001")draw();});
