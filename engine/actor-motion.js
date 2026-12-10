@@ -9,7 +9,7 @@ export function createActorMotion({duration=235}={}){
  }
  function update(actor,now){
   const key=actor.id,old=tracks.get(key),same=old&&old.map===actor.map&&old.floor===actor.floor;
-  if(!same||Math.abs(old.toX-actor.x)+Math.abs(old.toY-actor.y)>1){const fresh={map:actor.map,floor:actor.floor,fromX:actor.x,fromY:actor.y,toX:actor.x,toY:actor.y,started:now,duration};tracks.set(key,fresh);return sample(fresh,now);}
+  if(!same||Math.max(Math.abs(old.toX-actor.x),Math.abs(old.toY-actor.y))>1){const fresh={map:actor.map,floor:actor.floor,fromX:actor.x,fromY:actor.y,toX:actor.x,toY:actor.y,started:now,duration};tracks.set(key,fresh);return sample(fresh,now);}
   if(old.toX!==actor.x||old.toY!==actor.y){const pos=sample(old,now),next={map:actor.map,floor:actor.floor,fromX:pos.x,fromY:pos.y,toX:actor.x,toY:actor.y,started:now,duration};tracks.set(key,next);return sample(next,now);}
   return sample(old,now);
  }

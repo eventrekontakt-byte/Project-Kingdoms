@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-10 | Alpha 0.3.92 | main | CMS 1.0.
+2026-12-10 | Alpha 0.3.93 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -31,8 +31,10 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.89 dziennik J, 4 zakładki, źródła, śledzenie, CI/Pages success.
 
-0.3.90 D019 PARTY/COMBAT-001A: rekrutacja Jasona, LDR, rozkazy, BFS/CTL/LOD, osobne vitals/gear; ork scout, real-time 250ms, HP/energia, lekkie/ciężkie/blok/pauza, wycofanie, 1:1 zegar, bez respawn. Schema10, CI/Pages success. Balans/AI/gear/łupy/śmierć/role otwarte.
+0.3.90 D019 Jason/rozkazy/BFS/LDR, scout, ataki/blok/pauza, vitals/gear, schema10, CI/Pages success.
 
 0.3.91 COMBAT-001B: zapowiedź, parowanie/unik/kontra, log, schema10. Pages success, CI fail: vitals niezainicjalizowane w fixture. Naprawa w 0.3.92; balans/animacje/pozostałe akcje otwarte.
 
-0.3.92 PARTY-001B WIP: gracz ma pierwszeństwo, Jason ustępuje na boczne wolne pole lub zamienia się w wąskim przejściu, bez zmiany hold i kolizji wrogów. Interpolacja 235ms z ciągłego położenia (CTL walk), stan logiczny i zapis bez zmian. Portret CTL, HP/E po lewej, flyout 180/220ms/aria/inert, osobny HUD walki. Naprawa inicjalizacji vitals z 0.3.91, testy Node/Chromium dodane; CI/Pages pending, Android otwarty.
+0.3.92 PARTY-001B: ustępowanie/swap, hold, CTL walk 235ms, lewy portret HP/E i flyout, naprawa vitals. CI/Pages success.
+
+0.3.93 MOVEMENT-001 WIP: domyślny joystick nowych kampanii, 8 kierunków/histereza, jednakowa prędkość geometryczna (125ms/177ms), krok synchronizowany z interpolacją liniową, redraw 24ms podczas ruchu, bufor klawiatury, narożniki/kolizje/drzwi/Z/portale, ustępowanie Jasona po skosie. Zapis całkowity, schema10, legacy dpad i strategic 4 kierunki zachowane. CTL 4 kierunki, ścieżki A* nadal kardynalne. CI/Pages pending; Android otwarty.

@@ -179,3 +179,14 @@ Object.assign(ally,{x:82,y:85});const beforeYield=JSON.stringify(ally);assert.eq
 const hostileState=structuredClone(scoutTest);assert.equal(yieldCompanion(hostileState,s,36,46),false);assert.ok(actorBlocks(hostileState,36,46));
 const motion=createActorMotion({duration:200}),movingActor={id:JASON,map:s.id,floor:0,x:81,y:85};assert.deepEqual(motion.update(movingActor,0),{x:81,y:85,moving:false});movingActor.x=82;assert.deepEqual(motion.update(movingActor,10),{x:81,y:85,moving:true});assert.deepEqual(motion.update(movingActor,110),{x:81.5,y:85,moving:true});movingActor.x=83;assert.deepEqual(motion.update(movingActor,110),{x:81.5,y:85,moving:true});assert.deepEqual(motion.update(movingActor,310),{x:83,y:85,moving:false});motion.reset();assert.deepEqual(motion.update(movingActor,320),{x:83,y:85,moving:false});
 console.log("PARTY-001B: legal player-priority sidestep/corridor swap, hostile collision, hold preserved, continuous interpolation");
+
+ // MOVEMENT-001: eight sectors, dead-zone hysteresis, normalized diagonal duration, corner rules.
+const {MOVE_VECTORS,joystickDirection,localStepDuration,diagonalClear,stepProgress}=await import("../engine/movement.js");
+for(const [dir,[dx,dy]] of Object.entries(MOVE_VECTORS))assert.equal(joystickDirection(dx*40,dy*40),dir);
+assert.equal(joystickDirection(15,0),null);assert.equal(joystickDirection(15,0,"right"),"right");assert.equal(joystickDirection(10,0,"right"),null);assert.equal(joystickDirection(40,18,"right"),"right");assert.equal(joystickDirection(40,40,"right"),"downRight");
+assert.equal(localStepDuration(1,0,1),125);assert.equal(localStepDuration(1,1,1),177);assert.equal(localStepDuration(1,1,.5),354);assert.equal(stepProgress(100,125,162.5),.5);assert.equal(stepProgress(100,125,500),1);
+assert.ok(diagonalClear(1,1,1,1,()=>true));assert.ok(!diagonalClear(1,1,1,1,(x,y)=>!(x===2&&y===1)));assert.ok(!diagonalClear(1,1,1,1,(x,y)=>!(x===1&&y===2)));assert.ok(!diagonalClear(1,1,1,1,(x,y)=>!(x===2&&y===2)));
+const diagonalAlly={player:{map:s.id,floor:0,x:81,y:85},encounter:normalizeEncounter(partyTest.encounter)};const dj=diagonalAlly.encounter.actors[JASON];Object.assign(dj,{x:82,y:84,order:"hold"});const openScene={id:s.id,width:96,height:96,blocked:()=>false};assert.ok(yieldCompanion(diagonalAlly,openScene,82,84));assert.equal(Math.abs(dj.x-82)+Math.abs(dj.y-84),1);assert.equal(dj.order,"hold");
+const diagonalMotion=createActorMotion({duration:200}),da={id:JASON,map:s.id,floor:0,x:81,y:85};diagonalMotion.update(da,0);Object.assign(da,{x:82,y:84});diagonalMotion.update(da,10);assert.deepEqual(diagonalMotion.update(da,110),{x:81.5,y:84.5,moving:true});
+assert.ok(diagonalClear(81,85,1,1,(x,y)=>!s.blocked(x,y)),"Joystick browser fixture must be an open square");
+console.log("MOVEMENT-001: joystick sectors/hysteresis, equal geometric pace, corner blocking, diagonal companion yield");

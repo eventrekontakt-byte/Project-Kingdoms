@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-10 | Alpha 0.3.92 | PARTY-001B WIP
+2026-12-10 | Alpha 0.3.93 | MOVEMENT-001 WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -8,8 +8,8 @@ GAMEPLAY-001A–C-R3: kampanie 20 slotów, autozapis 300s, legacy/DEV osobno, 7 
 PROLOGUE-001A: 6 slajdów/TTS, pending/complete. Minarol 427 IV, zasadzka Orków, ratunek Jasona, wspólny start niezależnie od historii, potem drużyna i tutorial. docs/story/PROLOGUE_001.md. Bagaż przy wrakach, nie przy ognisku.
 MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezerwy wyjść; 0 ERROR/5 RDS WARNING; NTL/FTL/ATL/OTL/CTL, LOD overview 1152², cache 12 chunków. R4 spawn 81,85, DEV/legacy bez migracji, brak wyjść; final MFS i Android otwarte. Alpha odbiór 8 zrzutów.
 0.3.73–75: SW/CTL/offline i M12 dialogi.
-0.3.76–79: M07 16 kategorii/12 slotów, stosy, jakość/stan/własność, udźwig, UI PoE/CTL, pojemniki/transfer, DEV kit.
-0.3.80–81: drop/pickup, gathering NTL, delty, kary ruchu, stosy, obrysy, CTL broń/tarcza; CI/Pages success.
+0.3.76–79 M07 katalog/sloty/udźwig/transfer, UI PoE/CTL.
+0.3.80–81 drop/pickup/gathering, kary ruchu, CTL. CI/Pages success.
 0.3.82–83 M10-A/B: 7 parametrów END, zegar/żywność, potok/bukłak 3 porcje, bandaż, odpoczynek; schema10, CI/Pages success.
 0.3.84 M10-C: progi HP/potrzeb, STR/DEX/END, ruch/udźwig/regeneracja, HUD; 0 HP bez ruchu, bez autośmierci. CI/Pages success.
 0.3.85 Lifepath, bagaż fizyczny, CI/Pages success.
@@ -19,6 +19,7 @@ MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezer
 0.3.89 QUEST-001B: dziennik J, 4 zakładki, źródła, śledzenie. CI/Pages success (48599790138/48599789412).
 0.3.90 PARTY/COMBAT-001A: Jason/rozkazy/BFS/LDR, scout, ataki/blok/pauza, schema10. CI/Pages success.
 0.3.91 COMBAT-001B: zapowiedź ciosu, parowanie/unik/kontra/log, schema10. Pages success; CI fail (niezainicjalizowane vitals w teście).
-0.3.92 PARTY-001B: pierwszeństwo gracza, zejście w bok/zamiana pól w korytarzu, hold bez zmiany; interpolacja 235ms/CTL walk, portret CTL lewa krawędź/HP/E, animowane rozkazy. Naprawa inicjalizacji vitals. CI/Pages pending.
+0.3.92 PARTY-001B: ustępowanie/swap, hold, CTL walk 235ms, lewy portret/HP/E/flyout, naprawa vitals. CI/Pages success (48609571072/48609569025).
+0.3.93 MOVEMENT-001: joystick domyślny nowych gier, 8 kierunków/histereza, krok 125ms/√2, synchronizacja logiki i liniowej interpolacji, 24ms redraw w ruchu, bufor klawiatury, kontrola narożników/drzwi/Z/portali, diagonalne ustępowanie Jasona. Legacy dpad i strategic 4 kierunki zachowane. CI/Pages pending.
 ## Otwarte
 Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D019: PARTY/COMBAT przed STORY; dalej odbiór i rozszerzenie mechanik, potem TUTORIAL/PROLOGUE-002. Nie przenosić kampanii. Sprawdź HEAD/Actions.

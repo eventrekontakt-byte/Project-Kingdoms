@@ -53,12 +53,12 @@ export function actorBlocks(state,x,y){return state.player.map===MAP&&state.play
 // This is an atomic local move, not a teleport across obstacles. Hold remains hold.
 export function yieldCompanion(state,scene,nx,ny){
  const p=state.player,e=state.encounter,j=e?.actors?.[JASON];
- if(!j||!e.members.includes(JASON)||j.vitals.hp<=0||p.map!==MAP||p.floor!==0||scene?.id!==MAP||distance(p,{x:nx,y:ny})!==1||scene.blocked(nx,ny)||j.x!==nx||j.y!==ny)return false;
+ if(!j||!e.members.includes(JASON)||j.vitals.hp<=0||p.map!==MAP||p.floor!==0||scene?.id!==MAP||Math.max(Math.abs(nx-p.x),Math.abs(ny-p.y))!==1||scene.blocked(nx,ny)||j.x!==nx||j.y!==ny)return false;
  const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!scene.blocked(x,y)&&!Object.values(e.actors).some(a=>a.id!==JASON&&a.vitals.hp>0&&a.x===x&&a.y===y);
  // Prefer a perpendicular sidestep; never place an ally on the enemy or on an obstacle.
  const dx=nx-p.x,dy=ny-p.y;
- const candidates=directions.filter(([ax,ay])=>ax*dx+ay*dy===0).map(([ax,ay,dir])=>({x:j.x+ax,y:j.y+ay,dir}));
- candidates.push({x:p.x,y:p.y,dir:directions.find(([ax,ay])=>ax===-dx&&ay===-dy)?.[2]});
+ const candidates=directions.filter(([ax,ay])=>dx&&dy?ax*dx+ay*dy>0:ax*dx+ay*dy===0).map(([ax,ay,dir])=>({x:j.x+ax,y:j.y+ay,dir}));
+ if(!dx||!dy||free(p.x+dx,p.y)&&free(p.x,p.y+dy))candidates.push({x:p.x,y:p.y,dir:directions.find(([ax,ay])=>dx?ax===-dx:ay===-dy)?.[2]});
  const next=candidates.find(q=>free(q.x,q.y));if(!next)return false;
  j.x=next.x;j.y=next.y;j.direction=next.dir;j.cooldown=Math.max(j.cooldown,2);return true;
 }
