@@ -49,3 +49,6 @@ Data 2026-11-25; użytkownik zaakceptował skorygowane podejście po wskazaniu p
 
 ## D018 — kolejność mechanik przed integracją fabuły
 2026-12-09; użytkownik polecił najpierw wdrożyć rozmowy NPC, ekwipunek i interakcje z otoczeniem, następnie połączyć z zadaniami i fabułą. M12/M07 bez zmian. Najpierw usunąć regresje R4. D018 zastępuje kolejność operacyjną PROLOGUE-001, nie zmienia kanonu.
+
+## D019 — drużyna i walka przed integracją fabuły
+2026-12-10; użytkownik polecił najpierw dokończyć mechaniki drużyny i walki, umożliwić przyłączenie Jasona i walkę z orkiem. PARTY/COMBAT przed STORY; M08/M10/M11 i kanon bez zmian. Pierwszy pilot na istniejących markerach Jasona i zwiadowcy, pozostałe markery zachowane. Parametry/wyposażenie robocze, pełny zakres M08/M11 nieuznany za zakończony.

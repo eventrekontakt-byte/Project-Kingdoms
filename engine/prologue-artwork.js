@@ -27,10 +27,10 @@ export async function preparePrologueArtwork(bundle,{base,fetcher=fetch,loadImag
  const status=loadedDecorations===expectedDecorations&&terrainReady&&nature.status==="ready"&&nature.existing===expectedNature&&nature.missing===0&&loadedProps===expectedProps&&bridgeReady?"ready":nature.status==="ready"?"partial":"fallback";
  return {nature,props,images,status,loadedProps,expectedProps,bridgeReady,terrainReady,loadedDecorations,expectedDecorations};
 }
-function drawDetailed(ctx,scene,cx,cy,w,h,size,l,r,t,b,depth,art,drawActor=null,time=0,staticOnly=false){
+function drawDetailed(ctx,scene,cx,cy,w,h,size,l,r,t,b,depth,art,drawActor=null,time=0,staticOnly=false,resolveActor=o=>o){
  const sx=x=>(x-cx)*size+w/2,sy=y=>(y-cy)*size+h/2;
  const stats=staticOnly?{chunks:0,cacheSize:landscapeCacheSize(art),water:0}:drawLandscape(ctx,scene,cx,cy,w,h,size,l,r,t,b,art,time);
- const objects=uniqueObjects(scene).filter(o=>{const {x,y,w:ow=1,h:oh=1}=o.geometry;return x+ow>=l-3&&x<=r+3&&y+oh>=t-4&&y<=b+4;});
+ const objects=uniqueObjects(scene).map(o=>o.type==="actor_marker"?resolveActor(o):o).filter(Boolean).filter(o=>{const {x,y,w:ow=1,h:oh=1}=o.geometry;return x+ow>=l-3&&x<=r+3&&y+oh>=t-4&&y<=b+4;});
  const fires=staticOnly?[]:objects.filter(o=>o.type==="campfire");
  if(size>=8)for(const o of objects){const {x,y,w:ow=1,h:oh=1}=o.geometry;if(["tree","wagon","tent","cage","horse","crate","barrel","chest"].includes(o.type))castShadow(ctx,sx(x),sy(y),ow*size,oh*size,o.type==="tree");}
  for(const e of art?.nature?.plan?.instances||[]){if(e.kind==="existing"||e.resource||e.x+e.w<l-3||e.x>r+3||e.y+e.h<t-3||e.y>b+3)continue;const im=art.nature.images.get(e.path);if(!im)continue;const dw=e.drawTilesW*size,dh=e.drawTilesH*size,dx=sx(e.x+e.w*.5)-dw*e.anchorX,dy=sy(e.y+e.h)-dh*e.anchorY;const paint=()=>ctx.drawImage(im,dx,dy,dw,dh);if(e.kind==="detail"&&e.drawTilesH>1.05)depth.push({id:e.id,kind:"nature-detail",depth:e.y+.94,priority:1,draw:paint});else paint();}
@@ -62,13 +62,13 @@ export async function preparePrologueOverview(scene,art,options={}){
  for(const item of depth){item.draw();if(performance.now()-start>=(options.budgetMs??7)){await yieldWork();start=performance.now();}}
  return c;
 }
-export function drawPrologue(ctx,scene,cx,cy,w,h,size,l,r,t,b,depth,art,drawActor=null,time=0){
- if(landscapeLOD(size,l,r,t,b)==="detail")return drawDetailed(ctx,scene,cx,cy,w,h,size,l,r,t,b,depth,art,drawActor,time);
+export function drawPrologue(ctx,scene,cx,cy,w,h,size,l,r,t,b,depth,art,drawActor=null,time=0,resolveActor=o=>o){
+ if(landscapeLOD(size,l,r,t,b)==="detail")return drawDetailed(ctx,scene,cx,cy,w,h,size,l,r,t,b,depth,art,drawActor,time,false,resolveActor);
  const sx=x=>(x-cx)*size+w/2,sy=y=>(y-cy)*size+h/2;
  let overviewBlits=0;
  if(art?.overview){ctx.fillStyle="#17231f";ctx.fillRect(0,0,w,h);ctx.drawImage(art.overview,sx(0),sy(0),scene.width*size,scene.height*size);overviewBlits=1;}
  else drawFallbackLandscape(ctx,scene,cx,cy,w,h,size,l,r,t,b);
  // No CTL animation requests or per-tree sorting at this distance.
- for(const o of uniqueObjects(scene)){if(o.type!=="actor_marker")continue;const {x,y}=o.geometry;if(x<l||x>r||y<t||y>b)continue;const radius=Math.max(1.5,Math.min(3.2,size*.18));ctx.fillStyle=o.storyRole==="hostile"?"#b87954":o.storyRole==="ally"?"#e6c77e":"#c3cabe";ctx.beginPath();ctx.arc(sx(x+.5),sy(y+.5),radius,0,Math.PI*2);ctx.fill();}
+ for(const raw of uniqueObjects(scene)){if(raw.type!=="actor_marker")continue;const o=resolveActor(raw);if(!o)continue;const {x,y}=o.geometry;if(x<l||x>r||y<t||y>b)continue;const radius=Math.max(1.5,Math.min(3.2,size*.18));ctx.fillStyle=o.storyRole==="hostile"?"#b87954":o.storyRole==="ally"?"#e6c77e":"#c3cabe";ctx.beginPath();ctx.arc(sx(x+.5),sy(y+.5),radius,0,Math.PI*2);ctx.fill();}
  return {chunks:0,cacheSize:landscapeCacheSize(art),water:0,fires:0,overview:true,lod:"overview",overviewBlits};
 }

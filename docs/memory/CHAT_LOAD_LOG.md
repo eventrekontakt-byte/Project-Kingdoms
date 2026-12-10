@@ -199,3 +199,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-10 | QUEST-001A | HEAD/CI, GMS M13 z lokalnego źródła, obserwacje/dialogi/save/runtime, testy; kontekst wysoki; checkpoint WIP.
 
 2026-12-10 | QUEST-001B | HEAD/CI, lokalny GMS M12/M13/M29, runtime/UI/dialogi/save, testy; kontekst wysoki, checkpoint WIP.
+
+2026-12-10 | PARTY/COMBAT-001A | HEAD/CI, GMS M08/M10/M11 z lokalnego źródła, marker/renderer/dialog/save/runtime, regresje. Kontekst wysoki; checkpoint WIP.

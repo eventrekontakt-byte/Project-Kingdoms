@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-10 | Alpha 0.3.89 | main | CMS 1.0.
+2026-12-10 | Alpha 0.3.90 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -16,18 +16,19 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.75–81: M12 dialogi, M07 49 definicji, UI, transfer, drop/pickup, gathering, stosy, obrysy, CTL, CI/Pages success.
 
-0.3.82 M10-A: 7 parametrów, zegar, regeneracja, żywność, schema10, CI/Pages success.
+0.3.82–83 M10 potrzeby/żywność/woda/odpoczynek, CI/Pages success.
 
-0.3.83 M10-B: potok, bukłak 3 porcje, bandaż, odpoczynek 1h/8h, wspólny zegar M28. CI/Pages success.
 
 0.3.84 M10-C: progi HP/potrzeb, kary fizyczne/regeneracji, ruch/udźwig, 0 HP blok ruchu, bez autośmierci. CI/Pages success.
 
-0.3.85 001D R1: Lifepath/15 presetów, fizyczny bagaż 70,72, bez regrantu/migracji. Monety/przedmioty robocze, nieruchomości/kontakty/narzędzia otwarte. CI/Pages success.
+0.3.85 Lifepath, bagaż fizyczny, CI/Pages success.
 
-0.3.86 001E R1: karta C/♙, CTL, 8 atrybutów, 7 potrzeb, realne pochodne, historia, majątek/gear/reputacja. Legacy, modal, schema10; CI/Pages success. Wiek/płeć/XP/umiejętności/magia otwarte.
+0.3.86 karta postaci C/♙, CI/Pages success. Wiek/płeć/XP/umiejętności/magia otwarte.
 
 0.3.87 INTERACTION-001D: 16 źródeł prologu, trwałe obserwacje, podstawy bez PER, detale PER≥12 roboczo, wybór celów i walidacja zasięgu, schema10. CI/Pages success.
 
-0.3.88 QUEST-001A: model M13 10 kategorii/20 typów/12 stanów, warunki observation/dialogue/item/location/quest/all/any, 4 role, live/latched, API accept/reject/cancel/suspend/resume; pilot Ślady zasadzki, bez XP/nagród. Schema10, CI/Pages success. Terminy M28 i skutki otwarte.
+0.3.88 QUEST-001A: model M13, warunki observation/dialogue/item/location/quest/all/any, 4 role, API stanów, pilot bez XP/nagród; schema10, CI/Pages success.
 
-0.3.89 QUEST-001B WIP: modal J/📖, 4 zakładki M29, filtrowanie/szukaj, śledzenie zadania HUD i zapis, zdarzenia z rzeczywistych dat zadań, kontakty z pamięci dialogów, wiedza z obserwacji i faktycznie wyświetlonych autorskich odpowiedzi, źródło/data/wiarygodność M12. Brak backfill rozmów, ukryte cele bez spoilerów, schema10. CI/Pages pending. Pełne zdarzenia/kontakty i wiarygodność dynamiczna otwarte.
+0.3.89 QUEST-001B: 4 zakładki, filtry, HUD śledzenie, źródła/czas wiedzy, kontakty/zdarzenia, schema10, CI/Pages success.
+
+0.3.90 D019 PARTY/COMBAT-001A WIP: rekrutacja Jasona przez dialog, LDR limit, lojalność 65 roboczo, własny ekwipunek/HP/energia/potrzeby, follow/hold/assist, BFS po MFS, dynamiczne pozycje w CTL i LOD. Ork scout aktywny w zasięgu 4, chase, wycofanie >8, real-time 250ms, lekki/ciężki/blok, pauza, M08 wzór i M10 regen 2% w przerwie, zegar 1:1, HP0 bez respawn. Schema10 encounter, izolacja, CI/Pages pending. Balans, animacje, NPC loot, śmierć, pełne role/AI, dystans/parowanie/efekty, pozostałe orki i fabuła otwarte.

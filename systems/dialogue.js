@@ -70,13 +70,13 @@ export function selectDialogueChoice(graph,nodeId,choiceId,context={}){
  rememberDialogueChoice(context.memory,nodeId,choice);return {ok:true,next:choice.next};
 }
 const markerCache=new WeakMap();
-export function nearbyDialogueActor(scene,player,resolveGraph,range=2){
+export function nearbyDialogueActor(scene,player,resolveGraph,range=2,resolveActor=o=>o){
  if(!scene||scene.id!==player.map)return null;
  let actors=markerCache.get(scene);
  if(!actors){actors=[...new Map([...scene.objects.values()].filter(o=>o.type==="actor_marker").map(o=>[o.id,o])).values()];markerCache.set(scene,actors);}
  let best=null,dist=Infinity;
- for(const o of actors){
-  if(o.storyRole==="hostile")continue;
+ for(const raw of actors){
+  const o=resolveActor(raw);if(!o||o.storyRole==="hostile"||o.runtimeActor?.vitals.hp===0)continue;
   const g=o.geometry,d=Math.abs(g.x-player.x)+Math.abs(g.y-player.y);if(d>range||d>=dist)continue;
   const graph=resolveGraph(o);if(!graph)continue;
   best={id:o.id,name:o.name,role:o.storyRole==="ally"?"Podróżnik":"Cywil",map:player.map,x:g.x,y:g.y,dialogue:graph};dist=d;

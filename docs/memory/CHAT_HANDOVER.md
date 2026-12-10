@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-10 | Alpha 0.3.89 | QUEST-001B WIP
+2026-12-10 | Alpha 0.3.90 | PARTY/COMBAT-001A WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -15,7 +15,8 @@ MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezer
 0.3.85 001D R1: Lifepath/15 presetów, bagaż 70,72 jednorazowo, podgląd, bez migracji i regrantu. CI/Pages success.
 0.3.86 001E R1: karta C/♙, 8 atrybutów, 7 potrzeb, rzeczywiste statystyki, historia, majątek/gear/reputacja, CTL, legacy. CI/Pages success.
 0.3.87: 16 źródeł obserwacji, detale PER≥12, czas/ID, wybór celów/zasięg; CI/Pages success.
-0.3.88 QUEST-001A: model M13, predykaty, cele 4 rodzajów, trwały stan i pilot Ślady zasadzki bez XP/nagród. CI/Pages success (48595471414/48595468218).
-0.3.89 QUEST-001B: J/📖, zadania/zdarzenia/kontakty/wiedza, filtry/szukaj/śledzenie HUD. Źródło i data, obserwacje vs usłyszane relacje; bez spoilerów/backfill, per kampania schema10. CI/Pages pending.
+0.3.88 QUEST-001A: silnik M13, pilot Ślady zasadzki, CI/Pages success.
+0.3.89 QUEST-001B: dziennik J, 4 zakładki, źródła, śledzenie. CI/Pages success (48599790138/48599789412).
+0.3.90 PARTY/COMBAT-001A: Jason rekrutacja w dialogu, 3 rozkazy, podążanie BFS, LDR limit, runtime CTL/LOD; jeden aktywny ork zwiadowca, real-time 250ms, lekki/ciężki/blok/pauza, M08 obrażenia/M10 energia, HP0, brak respawn, zapis schema10. Balans/gear robocze, CI/Pages pending.
 ## Otwarte
-Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D018: dialogi → ekwipunek → interakcje → quest/fabuła; dalej STORY-001, PARTY/COMBAT/TUTORIAL i PROLOGUE-002 wg zależności. Nie przenosić kampanii. Sprawdź HEAD/Actions.
+Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D019: PARTY/COMBAT przed STORY; dalej odbiór i rozszerzenie mechanik, potem TUTORIAL/PROLOGUE-002. Nie przenosić kampanii. Sprawdź HEAD/Actions.
