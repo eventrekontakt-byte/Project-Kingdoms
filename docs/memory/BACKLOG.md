@@ -1,9 +1,9 @@
 # Aktywny backlog — CMS 1.0
-2026-12-09 | Alpha 0.3.81 | D018. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-10 | Alpha 0.3.82 | D018. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
-| QA-002 | P0 | 0.3.74 CI/Pages/Chromium offline success; potwierdzić nowe CI/Pages i fizyczny Android. |
+| QA-002 | P0 | 0.3.74 CI/Pages/Chromium offline success; 0.3.81 CI/Pages success; fizyczny Android i nowe CI/Pages 0.3.82 otwarte. |
 | DIALOGUE-001B | Fundament zakończony | CI/Pages success 0.3.75; negocjacje, M05, wiedza i decyzje przy QUEST. |
 | INVENTORY-001A/B | P0 WIP | A: katalog/stack/sloty/udźwig, UI PoE (CTL, siatka, sloty), 0.3.77 CI/Pages success. B: fizyczne pojemniki/transfer/drop, quicksloty/zestawy/warstwy, skutki obciążenia, item Asset Manager, 001D po podstawach. |
 | INTERACTION-001 | P0 | Uniwersalne kontekstowe interakcje, łupy, skrzynie/ciała, zbieranie zasobów i używanie otoczenia; nie dublować Asset Managera. |
@@ -19,4 +19,4 @@
 | ASSET-010+ | P1 wg zależności | Odbiór NTL/stylistyki, pozostałe FTL/infrastruktura, portrety, ekwipunek, mechanika zbierania. |
 | SAVE | P1 | IndexedDB, historia, Ironman, import/eksport; schema10 kompatybilny, nie nadpisywać legacy. |
 
-Aktualna partia: INTERACTION-001C / CTL-EQUIP — stosy naturalne, highlight, grafika broni w rękach. CI/Pages do potwierdzenia. Dalej M10, 001D, odrastanie, pojemność, energia/sprint, NPC gear.
+Aktualna partia: M10-A WIP — potrzeby, żywność, zapis. CI/Pages do potwierdzenia; dalej woda/leczenie/konsekwencje M10, 001D bagaż przy wrakach, odrastanie, pojemność, energia/sprint, NPC gear.

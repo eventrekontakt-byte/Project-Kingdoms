@@ -1,7 +1,8 @@
 import {setupNarrative} from "../ui/narrative.js?v=1.0.1";
 import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.1.0";
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
-import {setupInventory} from "../ui/inventory.js?v=1.3.0";
+import {setupInventory} from "../ui/inventory.js?v=1.4.0";
+import {normalizeVitals,advanceNeeds,regenerateEnergy} from "../systems/vitals.js?v=1.0.0";
 import {itemName as inventoryItemName,inventorySummary,definition as itemDefinition,heldArtwork} from "../systems/inventory.js?v=1.0.0";
 import {groundItems,nearbyWorldItems,resourceAt,resourceIndex,dropItem,pickupItem,gatherResource} from "../systems/world-items.js?v=1.0.0";
 import {graphForActor} from "../story/dialogue-catalog.js?v=1.1.0";
@@ -24,7 +25,7 @@ import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
 import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v=0.3.12";
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
 import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject} from "../systems/interactions.js?v=0.3.79";
-import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.76";
+import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.82";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.1";
 import {setupControls} from "../ui/controls.js?v=1.1.0";
@@ -124,7 +125,7 @@ function animateVisual(now){
  requestAnimationFrame(animateVisual);
 }
 function notify(message){const el=$("toast");el.textContent=message;el.classList.add("visible");clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>el.classList.remove("visible"),2300);}
-function updateClock(minutes){let total=state.clock.minute+state.clock.hour*60+(state.clock.day-1)*1440+minutes;
+function updateClock(minutes){advanceNeeds(state.player,minutes);let total=state.clock.minute+state.clock.hour*60+(state.clock.day-1)*1440+minutes;
  state.clock.day=Math.floor(total/1440)+1;state.clock.hour=Math.floor(total%1440/60);state.clock.minute=total%60;
 }
 function refreshMinimap(force=false){minimap.refresh(force);}
@@ -831,7 +832,7 @@ function applyCampaign(data){
  inventoryUI?.close();closeNPCDialogue(true);$("objectPanel")?.remove();minimap.resetTarget();resetAmbientPopulation(ambient);
  npcs.splice(0,npcs.length,...createNPCs());restoreNPCState(npcs,data.npcState);
  cityBackground.splice(0,cityBackground.length,...createCityBackground(cityBundle));playerFacing="south";
- delete state.player.hero;delete state.player.heroProfile;delete state.player.prologue;Object.assign(state.player,data.player);state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);Object.assign(state.clock,data.clock);state.buildingEdits=data.buildingEdits||{};state.objects=data.objects||defaultObjects();state.inventory=data.inventory||[];state.equipment=data.equipment||{};syncPlayerGear(true);state.dialogueMemory=data.dialogueMemory||{};state.plotEdits=data.plotEdits||{};state.gateStates=data.gateStates||{};state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();state.crimes=data.crimes||0;state.reputation=data.reputation||0;state.doors=data.doors||defaultDoors();state.worldRegion="pogranicze";state.worldPosition=data.worldPosition&&Number.isInteger(data.worldPosition.x)&&Number.isInteger(data.worldPosition.y)?{...data.worldPosition}:{...WORLD_START};state.worldTravelMinutes=data.worldTravelMinutes||0;
+ delete state.player.hero;delete state.player.heroProfile;delete state.player.prologue;delete state.player.vitals;Object.assign(state.player,data.player);state.player.vitals=normalizeVitals(state.player.vitals,state.player);state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);Object.assign(state.clock,data.clock);state.buildingEdits=data.buildingEdits||{};state.objects=data.objects||defaultObjects();state.inventory=data.inventory||[];state.equipment=data.equipment||{};syncPlayerGear(true);state.dialogueMemory=data.dialogueMemory||{};state.plotEdits=data.plotEdits||{};state.gateStates=data.gateStates||{};state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();state.crimes=data.crimes||0;state.reputation=data.reputation||0;state.doors=data.doors||defaultDoors();state.worldRegion="pogranicze";state.worldPosition=data.worldPosition&&Number.isInteger(data.worldPosition.x)&&Number.isInteger(data.worldPosition.y)?{...data.worldPosition}:{...WORLD_START};state.worldTravelMinutes=data.worldTravelMinutes||0;
  state.camera.zoom=state.player.map==="city_001"?clampCityZoom(data.camera?.zoom):clampZoom(data.camera?.zoom);
  restoreAmbientState(ambient,data.ambientState,performance.now(),state.player,npcs,state.gateStates);
  state.controlMode=data.controlMode==="joystick"?"joystick":"dpad";state.paused=Boolean(data.paused);
@@ -845,7 +846,7 @@ function loadNamed(id){
 function createNamed(name,hero,profile){
  if(!prologueBundle?.spawn)throw Error(prologueError());
  const payload=freshPayload();const spawn=prologueBundle.spawn;
- Object.assign(payload.state.player,spawn,{z:elevationAt(spawn.map,spawn.x,spawn.y,spawn.floor)});payload.state.camera={x:spawn.x+.5,y:spawn.y+.5,zoom:1};payload.state.worldMode=false;payload.state.player.hero=hero;payload.state.player.heroProfile=profile;payload.state.player.prologue=newPrologue();const data=loadGame(JSON.stringify(payload));if(!data)throw Error("Nie można rozpocząć kampanii na bieżącej mapie.");
+ Object.assign(payload.state.player,spawn,{z:elevationAt(spawn.map,spawn.x,spawn.y,spawn.floor)});payload.state.camera={x:spawn.x+.5,y:spawn.y+.5,zoom:1};payload.state.worldMode=false;payload.state.player.hero=hero;payload.state.player.heroProfile=profile;payload.state.player.vitals=normalizeVitals(undefined,payload.state.player);payload.state.player.prologue=newPrologue();const data=loadGame(JSON.stringify(payload));if(!data)throw Error("Nie można rozpocząć kampanii na bieżącej mapie.");
  const id=registry.create(name,payload);loadNamed(id);
 }
 function startDev(){
@@ -1038,7 +1039,7 @@ $("openWorldMap").addEventListener("click",()=>interfaceUI.closeOnOverlay());
 $("worldMapMobile").addEventListener("click",()=>$("openWorldMap").click());
 const minimap=setupMinimap({getFrame:()=>({player:state.player,camera:state.camera,view:geometry(),fixed:npcs,ambient:cityBundle?cityBackground:ambient.actors,focusId:ambient.focusId,gateStates:state.gateStates,route:path,hidden:!$("worldMapOverlay").hidden}),onRoute:minimapRoute,onCancel:()=>{path=[];draw();},onCenterMain:()=>{visual.manualPan=false;visual.cameraTargetX=visual.x;visual.cameraTargetY=visual.y;draw();}});
 const controls=setupControls(dir=>move(dir),mode=>{state.controlMode=mode;},()=>repeatDelay());
-inventoryUI=setupInventory({getState:()=>state,drawHero:async(c,valid)=>{const a=playerAppearance;if(!await characterArt.prepareFrame(a)||!valid()||a!==playerAppearance)return false;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;const frame=characterArt.draw(ctx,a,"south",false,96,164,150,0);c.dataset.heldMain=frame?.held?.main||"";c.dataset.heldOff=frame?.held?.off||"";return Boolean(frame);},attributes:()=>{const p=state.player.heroProfile;return p?effectiveAttributes(p.attributes,p.modifiers):{STR:10};},canOpen:()=>!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),isDev:()=>!activeCampaignId&&document.body.dataset.interface==="dev",onOpen:()=>{path=[];drag=null;keyboardDirection=null;clearInterval(keyboardTimer);controls.setMode(state.controlMode);controls.stop();$("objectPanel")?.remove();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;},onDrop:(uid,amount)=>dropItem(state,uid,amount),onChange:()=>{characterRedraw=true;$("inventoryMessage").textContent="Zmieniono ekwipunek.";return syncPlayerGear();}});
+inventoryUI=setupInventory({getState:()=>state,drawHero:async(c,valid)=>{const a=playerAppearance;if(!await characterArt.prepareFrame(a)||!valid()||a!==playerAppearance)return false;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;const frame=characterArt.draw(ctx,a,"south",false,96,164,150,0);c.dataset.heldMain=frame?.held?.main||"";c.dataset.heldOff=frame?.held?.off||"";return Boolean(frame);},attributes:()=>{const p=state.player.heroProfile;return p?effectiveAttributes(p.attributes,p.modifiers):{STR:10,END:10};},canOpen:()=>!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),isDev:()=>!activeCampaignId&&document.body.dataset.interface==="dev",onOpen:()=>{path=[];drag=null;keyboardDirection=null;clearInterval(keyboardTimer);controls.setMode(state.controlMode);controls.stop();$("objectPanel")?.remove();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;},onDrop:(uid,amount)=>dropItem(state,uid,amount),onChange:()=>{characterRedraw=true;$("inventoryMessage").textContent="Zmieniono ekwipunek.";return syncPlayerGear();}});
 async function prepareCampaignFrame(){
  const started=performance.now(),deadline=started+5000;
  let heroWarmDone=false;Promise.resolve(heroWarmPromise||characterArt.preparePlayer(playerAppearance)).finally(()=>{heroWarmDone=true;});
@@ -1075,7 +1076,7 @@ setInterval(()=>{if(!menuActive()&&path.length&&!strategic.active()&&!interiorLo
   const dir=dx===1&&dy===0?"right":dx===-1&&dy===0?"left":dy===1&&dx===0?"down":dy===-1&&dx===0?"up":null;
   if(!dir||!move(dir,true))path=[];
  }},25);
-setInterval(()=>{if(!menuActive()&&!interiorLoading&&!state.paused&&!document.hidden){updateClock(1);hud();if(!interiorLoading&&++activeSeconds>=300){if(!saveCurrent(true))activeSeconds=240;}}},1000);
+setInterval(()=>{if(!menuActive()&&!interiorLoading&&!state.paused&&!document.hidden){updateClock(1);regenerateEnergy(state.player,1);hud();if(!interiorLoading&&++activeSeconds>=300){if(!saveCurrent(true))activeSeconds=240;}}},1000);
 setInterval(()=>{
  if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active())return;
  const now=performance.now();

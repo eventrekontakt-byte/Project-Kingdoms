@@ -1,5 +1,6 @@
 import {CATEGORIES,SLOTS,QUALITY_LABELS,RARITY_LABELS,QUALITY,DEV_KIT} from "../assets/catalogs/items/item-catalog.js?v=1.1.0";
 import {definition,itemName,inventorySummary,conditionMultiplier,equipItem,unequip,addItems} from "../systems/inventory.js?v=1.0.0";
+import {VITAL_LABELS,vitalLimits,normalizeVitals,consumableEffects,consumeItem} from "../systems/vitals.js?v=1.0.0";
 export function setupInventory({getState,attributes,canOpen,isDev,onOpen,onClose,onChange,onDrop=()=>({ok:false,message:"Niedostępne."}),drawHero=async()=>false}){
  const $=id=>document.getElementById(id),panel=$("inventoryPanel"),list=$("inventoryList"),detail=$("inventoryDetail"),slots=$("inventorySlots"),filter=$("inventoryCategory"),sort=$("inventorySort"),search=$("inventorySearch");
  let selected=null,previewRevision=0;
@@ -15,6 +16,8 @@ export function setupInventory({getState,attributes,canOpen,isDev,onOpen,onClose
   const s=getState(),a=attributes(),summary=inventorySummary(s.inventory,a.STR),eq=s.equipment;
   $("inventoryHeroName").textContent=s.player.hero?.name||"Bohater";
   $("inventoryAttributes").replaceChildren(...["STR","DEX","END","INT","WIL","CHA"].filter(k=>Number.isFinite(a[k])).map(k=>{const el=make("div");el.append(make("span",k),make("strong",String(a[k])));return el;}));
+  const limits=vitalLimits(s.player),vitals=normalizeVitals(s.player.vitals,s.player);
+  $("inventoryVitals").replaceChildren(...Object.entries(VITAL_LABELS).map(([k,label])=>{const el=make("div");el.dataset.stat=k;el.append(make("span",label),make("strong",Math.ceil(vitals[k])+" / "+limits[k]));return el;}));
   $("inventoryCount").textContent=s.inventory.length+" pozycji";
   $("inventoryLoad").textContent=summary.mass.toFixed(2)+" / "+summary.capacity+" kg · "+Math.round(summary.ratio*100)+"%"+(summary.unknown?" · "+summary.unknown+" bez danych masy":"");
   $("inventoryBurden").textContent=(summary.speed===0?"Przeciążenie — brak ruchu":summary.speed===1?"Brak kar obciążenia":"Próg M07: prędkość "+Math.round(summary.speed*100)+"%")+"";
@@ -37,6 +40,8 @@ export function setupInventory({getState,attributes,canOpen,isDev,onOpen,onClose
   const equipped=Object.keys(eq).find(k=>eq[k]===row.uid);
   if(equipped)actions.append(button("Zdejmij",()=>{unequip(eq,equipped);changed();render();}));
   else for(const slot of def.slots)actions.append(button("Załóż · "+SLOTS[slot],()=>{const result=equipItem(s.inventory,eq,row.uid,slot,a);if(result.ok){selected=result.uid;changed();render();}else $("inventoryMessage").textContent=result.reason;}));
+  const effects=consumableEffects(row);
+  if(effects.length){data.append(make("dt","Efekt (wartość robocza)"),make("dd",effects.map(e=>VITAL_LABELS[e.stat]+" +"+e.amount).join(", ")));actions.append(button("Zjedz",()=>{const result=consumeItem(s,row.uid);if(result.ok){changed();render();}$("inventoryMessage").textContent=result.message;}));}
   detail.append(actions);}
   if(!Object.values(eq).includes(row.uid)){const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.value="1";amount.setAttribute("aria-label","Ilość do odłożenia");const drop=button("Odłóż na ziemię",()=>{const result=onDrop(row.uid,Number(amount.value));if(result.ok){changed();render();}$("inventoryMessage").textContent=result.message;});const line=make("div");line.className="object-transfer";line.append(make("span","Na ziemię"),amount,drop);detail.append(line);}
  }

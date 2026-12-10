@@ -183,3 +183,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-10 | INTERACTION-001B | HEAD/CI, GMS M03/M07, NTL, dynamiczny render, inventory, sterowanie, testy; kontekst wysoki; checkpoint WIP.
 
 2026-12-10 | INTERACTION-001C / CTL-EQUIP | HEAD/CI fail, Android screenshot, inventory stack, CTL rig/cache, resource highlights, regresje; kontekst wysoki; checkpoint WIP.
+
+2026-12-10 | QA-002 / M10-A | HEAD, CI log, GMS M02/03/07/10, kontrakt prologu, kod zegara/zapisu/ekwipunku, testy; kontekst wysoki; checkpoint WIP.

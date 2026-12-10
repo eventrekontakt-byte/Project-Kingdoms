@@ -48,7 +48,7 @@ export const ITEMS=Object.freeze({
     "requirements": {},
     "rarity": "common",
     "durability": 100,
-    "effects": [],
+    "effects": [{"stat":"satiety","amount":15}],
     "legality": "legal",
     "assetId": "otl.prop_bread.v1",
     "sprite": "assets/sprites/objects/prop_bread/v1/plain.svg"
@@ -66,7 +66,7 @@ export const ITEMS=Object.freeze({
     "requirements": {},
     "rarity": "common",
     "durability": 100,
-    "effects": [],
+    "effects": [{"stat":"satiety","amount":12}],
     "legality": "legal"
   },
   "dried-meat": {
@@ -82,7 +82,7 @@ export const ITEMS=Object.freeze({
     "requirements": {},
     "rarity": "common",
     "durability": 100,
-    "effects": [],
+    "effects": [{"stat":"satiety","amount":18}],
     "legality": "legal",
     "assetId": "otl.prop_meat.v1",
     "sprite": "assets/sprites/objects/prop_meat/v1/plain.svg"

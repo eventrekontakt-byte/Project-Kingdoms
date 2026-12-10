@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-09 | Alpha 0.3.81 | main | CMS 1.0.
+2026-12-10 | Alpha 0.3.82 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -21,4 +21,6 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 0.3.78 UI-002: dialog CTL, numeracja i wspólna stylistyka gry; CI/Pages success.
 0.3.79: pojemniki fizyczne, transfer, 2 robocze skrzynie; CI/Pages success.
 0.3.80: drop/pickup, gathering NTL 27 definicji (49 ogółem), kary ruchu M07, schema10; Pages success, CI fail stara asercja nature. Bez odrastania/energii/sprintu, M10/001D otwarte.
-INTERACTION-001C / CTL-EQUIP | Alpha 0.3.81 WIP: Android użytkownik potwierdził zebranie zasobów, osobne stosy. Normalizacja naturalnego pochodzenia nature.gathered także w starych zapisach (dokładne pola pozostają w delcie zbioru), tylko identyczne parametry/owner/legal/quality/condition. Złote obrysy zasobów i dropów w promieniu 3 Manhattan, jaśniejsze w zasięgu 1. CTL: aktualne main/off z item katalogu, niezależne warstwy animowanych ramion, miecz/dwuręczny/tarcza, bez domyślnego kostura gdy puste ręce; cache i prewarm zachowane, odświeżanie podglądu po zmianie. Dwuręczny obraz roboczy na głównej ręce, bez docelowego chwytu dwoma dłońmi. 0.3.80 Pages success, CI fail test static nature count 170 vs 304 (zasoby dynamiczne); asercja poprawiona. Dodano regresje stosów, 84 rig/direction i browser UI/map. CI/Pages pending; Android niezweryfikowany.
+INTERACTION-001C / CTL-EQUIP | Alpha 0.3.81 WIP: Android użytkownik potwierdził zebranie zasobów, osobne stosy. Normalizacja naturalnego pochodzenia nature.gathered także w starych zapisach (dokładne pola pozostają w delcie zbioru), tylko identyczne parametry/owner/legal/quality/condition. Złote obrysy zasobów i dropów w promieniu 3 Manhattan, jaśniejsze w zasięgu 1. CTL: aktualne main/off z item katalogu, niezależne warstwy animowanych ramion, miecz/dwuręczny/tarcza, bez domyślnego kostura gdy puste ręce; cache i prewarm zachowane, odświeżanie podglądu po zmianie. Dwuręczny obraz roboczy na głównej ręce, bez docelowego chwytu dwoma dłońmi. 0.3.80 Pages success, CI fail test static nature count 170 vs 304 (zasoby dynamiczne); asercja poprawiona. Dodano regresje stosów, 84 rig/direction i browser UI/map. CI/Pages success; Android niezweryfikowany.
+
+0.3.82 M10-A: 7 parametrów M10, END wg M03, spadek sytości/nawodnienia/wypoczęcia na godzinę gry, regeneracja energii poza walką, chleb/ser/suszone mięso (roboczo +15/+12/+18 sytości), bez konsumpcji pełnej sytości i pojemników, UI i zapis schema10. Testy dodane, CI/Pages pending. Bez kar, urazów, wody, leczenia, 001D. Bagaż odzyskiwany przy wrakach wg kontraktu prologu.

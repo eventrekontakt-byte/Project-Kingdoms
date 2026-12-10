@@ -3,6 +3,7 @@ import {ITEMS,CATEGORIES,SLOTS} from "../assets/catalogs/items/item-catalog.js";
 import {normalizeInventory,normalizeEquipment,addItems,inventorySummary,carryCapacity,burdenFor,conditionMultiplier,equipItem,unequip,heldArtwork} from "../systems/inventory.js";
 import {dropItem,pickupItem,gatherResource,resourceAt,groundItems,nearbyWorldItems} from "../systems/world-items.js";
 import {serializeGame} from "../save/storage.js";
+import {normalizeVitals,vitalLimits,advanceNeeds,regenerateEnergy,consumeItem} from "../systems/vitals.js";
 assert.equal(Object.keys(CATEGORIES).length,16);assert.equal(Object.keys(SLOTS).length,12);
 assert.equal(Object.keys(ITEMS).length,49);
 const inventory=normalizeInventory(["Chleb","legacy",{foo:1}]),equipment={};
@@ -48,3 +49,18 @@ const oldNatural=normalizeInventory([{itemId:"nature.rock_small",quantity:1,owne
 assert.equal(oldNatural.length,2);assert.equal(oldNatural[0].quantity,4);assert.equal(oldNatural[1].quantity,2);assert.equal(oldNatural[0].origin,"nature.gathered");
 const e2={...e,id:"visual-nature:2:2",x:2};const art2={plan:{instances:[e,e2]},images:art.images};assert.ok(gatherResource(ws,{...ws.player,x:2},art2).ok);assert.equal(ws.inventory.filter(r=>r.itemId==="nature.rock_small").length,1);assert.equal(ws.inventory.find(r=>r.itemId==="nature.rock_small").quantity,2);
 assert.ok(equipItem(inventory,equipment,get("sword"),"mainHand",{STR:10}).ok);assert.ok(equipItem(inventory,equipment,get("shield"),"offHand",{STR:10}).ok);assert.deepEqual(heldArtwork(inventory,equipment),{main:"sword",off:"shield"});assert.ok(equipItem(inventory,equipment,get("greatsword"),"mainHand",{STR:11}).ok);assert.deepEqual(heldArtwork(inventory,equipment),{main:"greatsword",off:null});unequip(equipment,"mainHand");assert.deepEqual(heldArtwork(inventory,equipment),{main:null,off:null});
+
+const eater={player:{heroProfile:{attributes:{END:12},modifiers:{END:2}}},inventory:normalizeInventory([{itemId:"bread",quantity:2},{itemId:"bandage"},{itemId:"water-flask"},{itemId:"cheese",condition:0}]),equipment:{}};
+assert.equal(vitalLimits(eater.player).hp,116);
+assert.deepEqual(normalizeVitals(undefined,eater.player),{hp:116,energy:116,satiety:100,hydration:100,rest:100,morale:100,comfort:100});
+assert.equal(consumeItem(eater,eater.inventory[0].uid).ok,false);
+advanceNeeds(eater.player,60);assert.equal(eater.player.vitals.satiety,97);assert.equal(eater.player.vitals.hydration,95);assert.equal(eater.player.vitals.rest,96);
+advanceNeeds(eater.player,60,"high");assert.equal(eater.player.vitals.satiety,92.5);assert.equal(eater.player.vitals.hydration,87.5);
+const foodUid=eater.inventory[0].uid;assert.ok(consumeItem(eater,foodUid).ok);assert.equal(eater.player.vitals.satiety,100);assert.equal(eater.inventory[0].quantity,1);
+assert.equal(consumeItem(eater,foodUid).ok,false);advanceNeeds(eater.player,60);assert.ok(consumeItem(eater,foodUid).ok);assert.equal(eater.inventory.some(r=>r.uid===foodUid),false);
+assert.ok(eater.inventory.every(r=>!consumeItem(eater,r.uid).ok));
+eater.player.vitals.hp=0;eater.player.vitals.energy=50;regenerateEnergy(eater.player,2);assert.equal(eater.player.vitals.hp,0);assert.ok(Math.abs(eater.player.vitals.energy-61.6)<1e-8);
+const savedVitals=serializeGame({...eater,clock:{day:1,hour:8,minute:0}}).state.player.vitals;
+assert.deepEqual(savedVitals,eater.player.vitals);assert.notEqual(savedVitals,eater.player.vitals);
+assert.equal(normalizeVitals({hp:-1,energy:999,satiety:-10},eater.player).hp,0);assert.equal(normalizeVitals({hp:-1,energy:999,satiety:-10},eater.player).energy,116);
+console.log("M10 needs: effective END, decay, consumption, limits, rejection, energy, persisted snapshot");

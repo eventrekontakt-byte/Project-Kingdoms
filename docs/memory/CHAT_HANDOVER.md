@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-10 | Alpha 0.3.81 | INTERACTION-001C / CTL-EQUIP WIP
+2026-12-10 | Alpha 0.3.82 | M10-A WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -15,6 +15,7 @@ INVENTORY-001A: katalog M07, 16 kategorii, 12 slotów, stosy/UID, jakość/stan/
 0.3.78 wspólne UI CRPG/CTL dialog, CI/Pages success.
 0.3.79: fizyczne pojemniki MFS, transfer ilościowy, zabierz całość, wyposażenie chronione, stan per zapis, 2 robocze skrzynie. Ciała bez NPC gear, bagaż 001D później. CI/Pages success.
 0.3.80: drop/pickup na polu, NTL harvestable/rock_small, trwałe delty, dynamiczne zasoby poza cache, kary ruchu M07. Bez odrastania/energii/sprintu. Pages success, CI fail stara asercja static nature.
-0.3.81: stosy naturalnych zasobów + migracja, złote obrysy, CTL realne sloty miecz/dwuręczny/tarcza (animacja i podgląd), poprawiona asercja static nature. CI/Pages pending, dwuręczny chwyt roboczy. Dalej M10 i 001D.
+0.3.81: stosy naturalnych zasobów + migracja, złote obrysy, CTL realne sloty miecz/dwuręczny/tarcza (animacja i podgląd), poprawiona asercja static nature. CI/Pages success (48543789611/48543787309); Android i dwuręczny chwyt roboczy.
+0.3.82: M10-A 7 parametrów, limity END, spadki potrzeb wg zegara, regeneracja energii poza walką, żywność z efektami roboczymi, zapis schema10. CI/Pages pending; bez kar potrzeb, obrażeń, wody, leczenia i 001D.
 ## Otwarte
 Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D018: dialogi → ekwipunek → interakcje → quest/fabuła; potem 001D/001E, PARTY/COMBAT/TUTORIAL i PROLOGUE-002 według zależności. Nie przenosić istniejących kampanii. Sprawdź HEAD/Actions.
