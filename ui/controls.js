@@ -1,10 +1,11 @@
 // Touch buttons support long press. Releasing or cancelling always stops motion.
-export function setupControls(onMove,onMode){
+export function setupControls(onMove,onMode,delay=()=>125){
  const dpad=document.getElementById("dpad"),joystick=document.getElementById("joystick");
  const modeSelect=document.getElementById("controlMode");
  let held=null,repeat=null,joyPointer=null;
- function stop(){held=null;if(repeat!==null)clearInterval(repeat);repeat=null;}
- function start(dir){stop();held=dir;onMove(dir);repeat=setInterval(()=>{if(held)onMove(held);},125);}
+ function stop(){held=null;if(repeat!==null)clearTimeout(repeat);repeat=null;}
+ function tick(){if(!held)return;onMove(held);if(held)repeat=setTimeout(tick,delay());}
+ function start(dir){stop();held=dir;tick();}
  dpad.querySelectorAll("[data-dir]").forEach(button=>{
   button.addEventListener("pointerdown",e=>{e.preventDefault();button.setPointerCapture(e.pointerId);start(button.dataset.dir);});
   for(const type of ["pointerup","pointercancel","lostpointercapture"])button.addEventListener(type,stop);

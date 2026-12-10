@@ -1,18 +1,19 @@
 import {setupNarrative} from "../ui/narrative.js?v=1.0.1";
 import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.1.0";
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
-import {setupInventory} from "../ui/inventory.js?v=1.1.0";
-import {itemName as inventoryItemName} from "../systems/inventory.js?v=1.0.0";
+import {setupInventory} from "../ui/inventory.js?v=1.2.0";
+import {itemName as inventoryItemName,inventorySummary,definition as itemDefinition} from "../systems/inventory.js?v=1.0.0";
+import {groundItems,nearbyWorldItems,resourceAt,resourceIndex,dropItem,pickupItem,gatherResource} from "../systems/world-items.js?v=1.0.0";
 import {graphForActor} from "../story/dialogue-catalog.js?v=1.1.0";
 import {newPrologue,needsPrologue,completePrologue} from "../story/prologue.js?v=1.0.0";
 import {setupInterface} from "../ui/interface.js?v=1.0.0";
 import {drawCityArtwork,cityDepthItems,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.53";
-import {prepareNature} from "./nature-artwork.js?v=0.3.69";
+import {prepareNature} from "./nature-artwork.js?v=0.3.80";
 import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "./character-artwork.js?v=0.3.78";
 import {createInteriorArtwork,drawInteriorArtwork} from "./mfs/interior-assets.js?v=0.3.55";
 import {validateWorld} from "./mfs/validator.js?v=0.3.35";
 import {PROLOGUE_VIEWS,stagingAppearance} from "./prologue-composition.js?v=1.1.0";
-import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.6.1";
+import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.7.0";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
 import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground} from "./city-runtime.js?v=0.3.45";
 import {clampZoom} from "../ui/minimap.js?v=0.3.29";
@@ -26,7 +27,7 @@ import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,contai
 import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.76";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.1";
-import {setupControls} from "../ui/controls.js";
+import {setupControls} from "../ui/controls.js?v=1.1.0";
 import {findRoute} from "./pathfinding.js?v=0.3.29";
 import {setupWorldMap} from "../ui/world-map.js?v=1.1.0";
 import {WORLD_START,siteAt,siteForMap} from "./world-map.js";
@@ -68,6 +69,9 @@ const visual={x:START.x+.5,y:START.y+.5,map:START.map,floor:START.floor,
  started:0,duration:150,active:false,cameraTargetX:START.x+.5,cameraTargetY:START.y+.5,
  manualPan:false,lastFrame:0,lastPaint:0};
 const VIS={stepMs:150,cameraResponse:10,deadZoneX:.9,deadZoneY:.65};
+function movementBurden(){const p=state.player.heroProfile;return inventorySummary(state.inventory,p?effectiveAttributes(p.attributes,p.modifiers).STR:10);}
+function repeatDelay(base=125){return Math.ceil(base/Math.max(.5,movementBurden().speed));}
+let lastLocalStep=-Infinity,nextPathStep=0;
 function snapVisual(){
  const p=state.player;visual.map=p.map;visual.floor=p.floor;
  visual.x=visual.fromX=visual.toX=p.x+.5;visual.y=visual.fromY=visual.toY=p.y+.5;
@@ -84,7 +88,7 @@ function startVisualStep(previous,now=performance.now()){
  visual.fromZ=Number.isFinite(visual.z)?visual.z:(previous.z??elevationAt(previous.map,previous.x,previous.y,previous.floor));
  visual.toZ=Number.isInteger(p.z)?p.z:elevationAt(p.map,p.x,p.y,p.floor);
  visual.toX=p.x+.5;visual.toY=p.y+.5;
- visual.started=now;visual.duration=VIS.stepMs;visual.active=true;
+ visual.started=now;visual.duration=repeatDelay(VIS.stepMs);visual.active=true;
  visual.manualPan=false;
 }
 function animateVisual(now){
@@ -178,6 +182,19 @@ function warmNearbyInterior(now){
  if(!nearest){lastWarmKey="";return;}if(lastWarmKey===nearest.map)return;
  if(interiorArt.warm(mfsScene(nearest.map),interiorTypes.get(nearest.map)))lastWarmKey=nearest.map;
 }
+function activeNature(){return state.player.map==="prologue_001"?prologueArt?.nature:state.player.map==="city_001"?natureArt:null;}
+const groundImages=new Map();
+function groundImage(row){const src=itemDefinition(row.itemId)?.sprite;if(!src)return null;if(!groundImages.has(src)){if(groundImages.size>=48)groundImages.delete(groundImages.keys().next().value);const im=new Image();im.onload=()=>{characterRedraw=true;};im.src=new URL("../"+src,import.meta.url).href;groundImages.set(src,im);}const im=groundImages.get(src);return im.complete&&im.naturalWidth?im:null;}
+function drawWorldItems(cx,cy,w,h,size,left,right,top,bottom,depth){
+ if(size<12||(right-left+1)*(bottom-top+1)>2400)return;
+ const p=state.player,art=activeNature(),index=resourceIndex(art);
+ for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
+  const pos={map:p.map,floor:p.floor,x,y};const e=index&&resourceAt(state,pos,art);
+  const sx=(x+.5-cx)*size+w/2,sy=(y+1-cy)*size+h/2;
+  if(e){const im=art.images.get(e.path),dw=e.drawTilesW*size,dh=e.drawTilesH*size;if(im)depth.push({id:e.id,kind:"resource",depth:y+.94,priority:1,draw:()=>ctx.drawImage(im,sx-dw*e.anchorX,sy-dh*e.anchorY,dw,dh)});}
+  const rows=groundItems(state,pos);if(rows.length){const im=groundImage(rows[0]);depth.push({id:"drop:"+x+":"+y,kind:"ground-item",depth:y+.95,priority:1,draw:()=>{if(im)ctx.drawImage(im,sx-size*.32,sy-size*.64,size*.64,size*.64);else{ctx.fillStyle="#e9ce8d";ctx.font="bold "+Math.max(10,size*.35)+"px system-ui";ctx.textAlign="center";ctx.fillText("•",sx,sy-size*.2);}if(rows.length>1){ctx.fillStyle="#e9ce8d";ctx.font="bold 10px system-ui";ctx.fillText("+"+(rows.length-1),sx,sy-size*.1);}}});}
+ }
+}
 function draw(animationOnly=false){
  ensureValidPosition();
  if(!Number.isInteger(state.player.z))state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);
@@ -232,6 +249,7 @@ function draw(animationOnly=false){
  }
  if(p.map==="site-city1"){drawCityElevation(cx,cy,w,h,size);drawRampartDetails(cx,cy,w,h,size);drawCityGates(cx,cy,w,h,size);if(state.plotMode)drawPlotOverlay(cx,cy,w,h,size);drawCityLabels(cx,cy,w,h,size);}
  if(p.map==="city_001"&&cityBundle){if(state.plotMode)drawPlotOverlay(cx,cy,w,h,size);depth.push(...cityDepthItems(ctx,cityBundle,natureArt,cx,cy,w,h,size));}
+ if(!prologueOverview)drawWorldItems(cx,cy,w,h,size,left,right,top,bottom,depth);
  if(!prologueOverview){drawNPCs(cx,cy,w,h,size,npcs,depth,()=>drawnNPCs++);
  drawNPCs(cx,cy,w,h,size,ambient.actors,depth,()=>drawnNPCs++);}
  if(p.map==="city_001")drawNPCs(cx,cy,w,h,size,cityBackground,depth,()=>drawnNPCs++);
@@ -713,6 +731,8 @@ function move(dir,fromPath=false){
  if(dialogueView)restoreDialogueView();
  if(strategic?.active())return strategic.move(dir);
  if(interiorLoading)return false;
+ const burden=movementBurden(),now=performance.now();if(!burden.movable){path=[];notify("Przeciążenie: odłóż część ekwipunku.");return false;}
+ if(burden.speed<1&&now-lastLocalStep<repeatDelay(125)-8)return false;
  if(!fromPath)path=[];
  const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(!d)return false;
  const p=state.player,nx=p.x+d[0],ny=p.y+d[1];
@@ -734,7 +754,7 @@ function move(dir,fromPath=false){
  if(p.map==="site-city1"&&heightChange&&heightChange.z===0&&previous.z>0&&!fromPath)notify("Zejście z podwyższenia");
  const dest=transitionAt(p.map,p.floor,p.x,p.y);
  if(dest){Object.assign(p,dest);p.z=elevationAt(p.map,p.x,p.y,p.floor);path=[];if(p.map===TAVERN_MAP){state.camera.zoom=clampZoom(state.camera.zoom);}notify(mapName(p.map,p.floor));}
- startVisualStep(previous);draw();return true;
+ lastLocalStep=performance.now();startVisualStep(previous);draw();return true;
 }
 function findPath(goal){
  if(!$("worldMapOverlay").hidden)return [];
@@ -810,7 +830,7 @@ function applyCampaign(data){
  state.camera.zoom=state.player.map==="city_001"?clampCityZoom(data.camera?.zoom):clampZoom(data.camera?.zoom);
  restoreAmbientState(ambient,data.ambientState,performance.now(),state.player,npcs,state.gateStates);
  state.controlMode=data.controlMode==="joystick"?"joystick":"dpad";state.paused=Boolean(data.paused);
- snapVisual();controls.setMode(state.controlMode);path=[];drag=null;primePopulation();if(data.worldMode)strategic.open();else strategic.close();draw();activeSeconds=0;
+ lastLocalStep=-Infinity;nextPathStep=0;snapVisual();controls.setMode(state.controlMode);path=[];drag=null;primePopulation();if(data.worldMode)strategic.open();else strategic.close();draw();activeSeconds=0;
 }
 function freshPayload(){const payload=structuredClone(initialPayload);payload.savedAt=new Date().toISOString();payload.state.controlMode=$("mainControlMode").value;return payload;}
 function loadNamed(id){
@@ -886,6 +906,19 @@ document.querySelectorAll("[data-visit]").forEach(button=>button.addEventListene
  interfaceUI.closeOnOverlay();notify("Podejdź do żółtych drzwi, aby wejść.");
 }));
 function closeObjectPanel(){$("objectPanel")?.remove();characterRedraw=true;}
+function showWorldItems(){
+ const near=nearbyWorldItems(state,activeNature(),mapSize(state.player.map));
+ if(!near.length){closeObjectPanel();return;}
+ let panel=$("objectPanel");if(!panel){path=[];drag=null;keyboardDirection=null;clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();panel=document.createElement("div");panel.id="objectPanel";panel.setAttribute("role","dialog");$("gameShell").appendChild(panel);}
+ const make=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el;};
+ const button=(label,fn)=>{const el=make("button",label);el.type="button";el.onclick=fn;return el;};
+ panel.replaceChildren();panel.setAttribute("aria-label","Przedmioty w otoczeniu");
+ const head=make("div",undefined,"object-heading");head.append(make("h3","Przedmioty w otoczeniu"),button("Zamknij ×",closeObjectPanel));panel.append(head);
+ for(const entry of near){const {pos,items,resource}=entry;const title=make("h4","Pole "+pos.x+", "+pos.y);panel.append(title);
+  if(resource){const name=itemDefinition("nature."+resource.assetId).name;panel.append(button("Zbierz: "+name,()=>{const r=gatherResource(state,pos,activeNature());notify(r.message);draw();showWorldItems();}));}
+  for(const row of items){const line=make("div",undefined,"object-transfer");line.append(make("span",inventoryItemName(row)+" ×"+row.quantity));const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.value=String(row.quantity);amount.setAttribute("aria-label","Ilość: "+inventoryItemName(row));line.append(amount,button("Podnieś",()=>{const r=pickupItem(state,pos,row.uid,Number(amount.value));notify(r.message);draw();showWorldItems();}));panel.append(line);}
+ }
+}
 function showObjectPanel(object,message=""){
  if(!nearbyObjects(state.player).some(o=>o.id===object.id)){closeObjectPanel();return;}
  let panel=$("objectPanel");
@@ -975,9 +1008,11 @@ function performInteraction(){if(menuActive()||activeNpc)return;if(interiorLoadi
   if(building){const dest=transitionAt(p.map,p.floor,building.door.x,building.door.y);if(dest){Object.assign(p,dest);path=[];if(p.map==="interior-city1-karczma"){p.x=16;p.y=25;state.camera.zoom=clampZoom(state.camera.zoom);}snapVisual();draw();notify("Wejście: "+building.name);return;}}
  }
  if(isNewCity(state.player.map)){const p=state.player;for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){const x=p.x+dx,y=p.y+dy,door=doorAt(p.map,p.floor,x,y),dest=transitionAt(p.map,p.floor,x,y);if(door&&dest&&(state.doors[door.id]||door.initial)==="open"){Object.assign(p,dest);p.z=elevationAt(p.map,p.x,p.y,p.floor);path=[];snapVisual();draw();notify(mapName(p.map,p.floor));return;}}}
+ const worldNearby=nearbyWorldItems(state,activeNature(),mapSize(state.player.map));if(worldNearby.some(e=>e.items.length)){showWorldItems();return;}
  const container=nearbyObjects(state.player).find(isContainer);if(container){showObjectPanel(container);return;}
  const authored=nearbyDialogueActor(mfsScene(state.player.map),state.player,graphForActor);if(authored){path=[];showNPCDialogue(authored,authored.dialogue.start);return;}
  const npc=nearestNPC(npcs.concat(ambient.actors),state.player);if(npc){showNPCDialogue(npc);return;}
+ if(worldNearby.some(e=>e.resource)){showWorldItems();return;}
  const obj=interactionNear(state.player);if(obj&&(state.player.map==="prologue_001"||state.player.map==="interior-city1-karczma"||isNewCity(state.player.map))){showObjectPanel(obj);path=[];draw();return;}
  notify(interact(state));path=[];draw();}
 $("interactBtn").addEventListener("click",performInteraction);
@@ -997,8 +1032,8 @@ const strategic=setupWorldMap({
 $("openWorldMap").addEventListener("click",()=>interfaceUI.closeOnOverlay());
 $("worldMapMobile").addEventListener("click",()=>$("openWorldMap").click());
 const minimap=setupMinimap({getFrame:()=>({player:state.player,camera:state.camera,view:geometry(),fixed:npcs,ambient:cityBundle?cityBackground:ambient.actors,focusId:ambient.focusId,gateStates:state.gateStates,route:path,hidden:!$("worldMapOverlay").hidden}),onRoute:minimapRoute,onCancel:()=>{path=[];draw();},onCenterMain:()=>{visual.manualPan=false;visual.cameraTargetX=visual.x;visual.cameraTargetY=visual.y;draw();}});
-const controls=setupControls(dir=>move(dir),mode=>{state.controlMode=mode;});
-inventoryUI=setupInventory({getState:()=>state,drawHero:async(c,valid)=>{const a=playerAppearance;await (heroWarmPromise||characterArt.preparePlayer(a));if(!valid())return false;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;return Boolean(characterArt.draw(ctx,a,"south",false,96,164,150,0));},attributes:()=>{const p=state.player.heroProfile;return p?effectiveAttributes(p.attributes,p.modifiers):{STR:10};},canOpen:()=>!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),isDev:()=>!activeCampaignId&&document.body.dataset.interface==="dev",onOpen:()=>{path=[];drag=null;keyboardDirection=null;clearInterval(keyboardTimer);controls.setMode(state.controlMode);controls.stop();$("objectPanel")?.remove();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;},onChange:()=>{$("inventoryMessage").textContent="Zmieniono ekwipunek.";}});
+const controls=setupControls(dir=>move(dir),mode=>{state.controlMode=mode;},()=>repeatDelay());
+inventoryUI=setupInventory({getState:()=>state,drawHero:async(c,valid)=>{const a=playerAppearance;await (heroWarmPromise||characterArt.preparePlayer(a));if(!valid())return false;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;return Boolean(characterArt.draw(ctx,a,"south",false,96,164,150,0));},attributes:()=>{const p=state.player.heroProfile;return p?effectiveAttributes(p.attributes,p.modifiers):{STR:10};},canOpen:()=>!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),isDev:()=>!activeCampaignId&&document.body.dataset.interface==="dev",onOpen:()=>{path=[];drag=null;keyboardDirection=null;clearInterval(keyboardTimer);controls.setMode(state.controlMode);controls.stop();$("objectPanel")?.remove();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;},onDrop:(uid,amount)=>dropItem(state,uid,amount),onChange:()=>{characterRedraw=true;$("inventoryMessage").textContent="Zmieniono ekwipunek.";}});
 async function prepareCampaignFrame(){
  const started=performance.now(),deadline=started+5000;
  let heroWarmDone=false;Promise.resolve(heroWarmPromise||characterArt.preparePlayer(playerAppearance)).finally(()=>{heroWarmDone=true;});
@@ -1025,16 +1060,16 @@ window.addEventListener("keydown",e=>{
  if(e.code==="KeyE"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();performInteraction();return;}
  const dir={ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down",ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right"}[e.code];
  if(!dir||e.target?.matches("input,select,textarea"))return;e.preventDefault();
- if(keyboardDirection===dir)return;keyboardDirection=dir;clearInterval(keyboardTimer);move(dir);keyboardTimer=setInterval(()=>move(dir),125);
+ if(keyboardDirection===dir)return;keyboardDirection=dir;clearInterval(keyboardTimer);move(dir);const repeat=()=>{if(keyboardDirection!==dir)return;move(dir);if(keyboardDirection===dir)keyboardTimer=setTimeout(repeat,repeatDelay());};keyboardTimer=setTimeout(repeat,repeatDelay());
 });
 window.addEventListener("keyup",e=>{const dir={ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down",ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right"}[e.code];
  if(dir===keyboardDirection){keyboardDirection=null;clearInterval(keyboardTimer);}
 });
 window.addEventListener("blur",()=>{keyboardDirection=null;clearInterval(keyboardTimer);controls.stop();});
-setInterval(()=>{if(!menuActive()&&path.length&&!strategic.active()&&!interiorLoading){const step=path.shift(),p=state.player,dx=step.x-p.x,dy=step.y-p.y;
+setInterval(()=>{if(!menuActive()&&path.length&&!strategic.active()&&!interiorLoading&&performance.now()>=nextPathStep){nextPathStep=performance.now()+repeatDelay(145);const step=path.shift(),p=state.player,dx=step.x-p.x,dy=step.y-p.y;
   const dir=dx===1&&dy===0?"right":dx===-1&&dy===0?"left":dy===1&&dx===0?"down":dy===-1&&dx===0?"up":null;
   if(!dir||!move(dir,true))path=[];
- }},145);
+ }},25);
 setInterval(()=>{if(!menuActive()&&!interiorLoading&&!state.paused&&!document.hidden){updateClock(1);hud();if(!interiorLoading&&++activeSeconds>=300){if(!saveCurrent(true))activeSeconds=240;}}},1000);
 setInterval(()=>{
  if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active())return;
@@ -1053,7 +1088,7 @@ setInterval(()=>{
 },220);
 new ResizeObserver(resize).observe(canvas);
 snapVisual();refreshPlotPanel();primePopulation();resize();interiorArt.prime();mainMenuUI.initialize();$("bootLoading").hidden=true;requestAnimationFrame(animateVisual);
-if(cityBundle){$("status").textContent="Alpha 0.3.79 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
+if(cityBundle){$("status").textContent="Alpha 0.3.80 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
 
 // Optional NTL graphics load after the first playable frame; legacy artwork remains available.
 if(cityBundle)prepareNature(cityBundle,{base:new URL("../",import.meta.url)}).then(art=>{natureArt=art;if(state.player.map==="city_001")draw();});

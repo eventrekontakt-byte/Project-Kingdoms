@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import {ITEMS,CATEGORIES,SLOTS} from "../assets/catalogs/items/item-catalog.js";
 import {normalizeInventory,normalizeEquipment,addItems,inventorySummary,carryCapacity,burdenFor,conditionMultiplier,equipItem,unequip} from "../systems/inventory.js";
+import {dropItem,pickupItem,gatherResource,resourceAt,groundItems,nearbyWorldItems} from "../systems/world-items.js";
 import {serializeGame} from "../save/storage.js";
 assert.equal(Object.keys(CATEGORIES).length,16);assert.equal(Object.keys(SLOTS).length,12);
-assert.equal(Object.keys(ITEMS).length,22);
+assert.equal(Object.keys(ITEMS).length,49);
 const inventory=normalizeInventory(["Chleb","legacy",{foo:1}]),equipment={};
 assert.equal(inventory[0].itemId,"bread");assert.equal(inventory[1].legacy,"legacy");assert.deepEqual(inventory[2].legacy,{foo:1});
 assert.equal(normalizeInventory(["Chleb","Chleb"])[0].quantity,2);
@@ -27,3 +28,18 @@ const payload=serializeGame({player:{map:"overworld",floor:0,x:1,y:1},clock:{day
 assert.deepEqual(payload.state.inventory,normalizeInventory(inventory));assert.deepEqual(payload.state.equipment,equipment);
 assert.deepEqual(normalizeInventory(payload.state.inventory),payload.state.inventory);
 console.log("M07 catalog, legacy preservation, stack identity, gear, two-handed conflicts, weight and condition thresholds verified");
+
+const ws={player:{map:"test",floor:0,x:1,y:2},objects:{},equipment:{},inventory:normalizeInventory([{itemId:"bread",quantity:3}])};
+const breadUid=ws.inventory[0].uid;assert.equal(dropItem(ws,breadUid,4).ok,false);
+ws.equipment.mainHand=breadUid;assert.equal(dropItem(ws,breadUid,1).ok,false);ws.equipment={};
+assert.ok(dropItem(ws,breadUid,2).ok);assert.equal(ws.inventory[0].quantity,1);
+const pile=groundItems(ws,ws.player);assert.equal(pile[0].quantity,2);
+assert.equal(pickupItem(ws,{...ws.player,x:9},pile[0].uid,1).ok,false);
+assert.ok(pickupItem(ws,ws.player,pile[0].uid,2).ok);assert.equal(ws.inventory[0].quantity,3);assert.equal(groundItems(ws,ws.player).length,0);
+const e={id:"visual-nature:1:2",kind:"detail",assetId:"rock_small",x:1,y:2,path:"stone.svg"};
+const art={plan:{instances:[e]},images:new Map([["stone.svg",{}]])};
+assert.equal(resourceAt(ws,ws.player,art),e);assert.ok(gatherResource(ws,ws.player,art).ok);assert.equal(gatherResource(ws,ws.player,art).ok,false);
+assert.equal(ws.inventory.find(r=>r.itemId==="nature.rock_small").quantity,1);
+const restored=JSON.parse(JSON.stringify(ws));assert.equal(resourceAt(restored,restored.player,art),null);
+assert.equal(resourceAt({...ws,objects:{}},ws.player,art),e);
+console.log("World items: drop/pickup conservation, equipment guard, range, persisted gathering");

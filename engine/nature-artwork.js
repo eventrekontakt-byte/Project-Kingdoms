@@ -1,6 +1,6 @@
 import {groundWear,planSetDressing} from "./prologue-composition.js?v=1.1.0";
 import {readOverrides,mergeCatalog,validSprite} from "./asset-overrides.js?v=0.3.50";
-// NTL outdoor artwork: purely visual; no objects, collisions, inventory or resource timers.
+// NTL artwork: resource details are rendered separately from static caches.
 const hash=(x,y,n=0)=>((Math.imul(x+31,374761393)^Math.imul(y+71,668265263)^Math.imul(n+13,1274126177))>>>0);
 const select=(a,x,y,n=0)=>a[hash(x,y,n)%a.length];
 const naturalTiles=new Set(["grass","meadow","hill"]);
@@ -33,7 +33,7 @@ export function planNature(bundle,lib){
   const canvasW=v.canvas?.w||e.footprint?.w*32||32,canvasH=v.canvas?.h||e.footprint?.h*32||32;
   const localScale=prologue?(tree?.85+(hash(x,y,62)%41)/100:kind==="detail"&&e.category==="shrubs"?1.1+(hash(x,y,63)%36)/100:kind==="detail"?.78+(hash(x,y,64)%45)/100:1):1;
   const scale=(e.visualLayout?.scale??1)*localScale,drawTilesH=(tree?(prologue?3.5:3):(footprint?.h||1))*scale,drawTilesW=tree?drawTilesH*canvasW/canvasH:(footprint?.w||1)*scale;
-  const entry={id:sourceId||"visual-nature:"+x+":"+y,assetId:id,path:v.sprite,state,kind,x,y,w:footprint?.w||1,h:footprint?.h||1,drawTilesW,drawTilesH,anchorX:e.visualLayout?.anchorX??.5,anchorY:e.visualLayout?.anchorY??1};
+  const entry={id:sourceId||"visual-nature:"+x+":"+y,assetId:id,path:v.sprite,state,kind,resource:kind==="detail"&&(e.interactionType==="harvestable"||id==="rock_small"),x,y,w:footprint?.w||1,h:footprint?.h||1,drawTilesW,drawTilesH,anchorX:e.visualLayout?.anchorX??.5,anchorY:e.visualLayout?.anchorY??1};
   instances.push(entry);needed.add(entry.path);return entry;
  }
  function nearWater(x,y){for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(Math.abs(dx)+Math.abs(dy)<=2&&s.tile(x+dx,y+dy)==="water")return true;return false;}
@@ -92,7 +92,7 @@ export async function prepareNature(bundle,{base,fetcher=fetch,loadImage=loadBro
  }catch{return {plan:null,images:new Map(),status:"fallback",existing:0,details:0};}
 }
 export function paintNatureDetails(c,art,pixels){
- if(!art?.plan)return;for(const e of art.plan.instances)if(e.kind==="detail"){const im=art.images.get(e.path);if(im){const w=e.drawTilesW*pixels,h=e.drawTilesH*pixels;c.drawImage(im,(e.x+.5)*pixels-w*e.anchorX,(e.y+1)*pixels-h*e.anchorY,w,h);}}
+ if(!art?.plan)return;for(const e of art.plan.instances)if(e.kind==="detail"&&!e.resource){const im=art.images.get(e.path);if(im){const w=e.drawTilesW*pixels,h=e.drawTilesH*pixels;c.drawImage(im,(e.x+.5)*pixels-w*e.anchorX,(e.y+1)*pixels-h*e.anchorY,w,h);}}
 }
 export function paintNatureReplacement(c,art,o,x,y,pixels){
  const e=art?.plan?.replacements.get(o.id),im=e&&art.images.get(e.path);if(!im)return false;

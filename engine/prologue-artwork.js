@@ -1,7 +1,7 @@
 // MAP-START-001 R3: shared managed catalogs; geometry unchanged.
 import {planSetDressing} from "./prologue-composition.js?v=1.1.0";
 import {LANDSCAPE_MATERIALS,drawLandscape,castShadow,drawCampAtmosphere,landscapeLOD,landscapeCacheSize,bakeLandscape,drawFallbackLandscape,OVERVIEW_PIXELS} from "./prologue-landscape.js?v=1.3.1";
-import {prepareNature,paintNatureReplacement} from "./nature-artwork.js?v=0.3.69";
+import {prepareNature,paintNatureReplacement} from "./nature-artwork.js?v=0.3.80";
 import {readOverrides,mergeCatalog,chooseVariant,validSprite,visualRect} from "./asset-overrides.js?v=0.3.50";
 const PROP_IDS={crate:"ftl.crate.v1",barrel:"ftl.barrel.v1",chest:"ftl.chest.v2",campfire:"otl.outdoor_campfire.v1",wagon:"otl.outdoor_wagon.v1",tent:"otl.outdoor_tent.v1",cage:"otl.outdoor_cage.v1",bedroll:"otl.outdoor_bedroll.v1",horse:"otl.outdoor_horse.v1",corpse:"otl.outdoor_corpse.v1",tracks:"otl.outdoor_tracks.v1",debris:"otl.outdoor_debris.v1"};
 function propId(o){return o.type==="corpse"&&/ork/i.test(o.name||"")?"otl.outdoor_corpse_orc.v1":PROP_IDS[o.type];}
@@ -33,7 +33,7 @@ function drawDetailed(ctx,scene,cx,cy,w,h,size,l,r,t,b,depth,art,drawActor=null,
  const objects=uniqueObjects(scene).filter(o=>{const {x,y,w:ow=1,h:oh=1}=o.geometry;return x+ow>=l-3&&x<=r+3&&y+oh>=t-4&&y<=b+4;});
  const fires=staticOnly?[]:objects.filter(o=>o.type==="campfire");
  if(size>=8)for(const o of objects){const {x,y,w:ow=1,h:oh=1}=o.geometry;if(["tree","wagon","tent","cage","horse","crate","barrel","chest"].includes(o.type))castShadow(ctx,sx(x),sy(y),ow*size,oh*size,o.type==="tree");}
- for(const e of art?.nature?.plan?.instances||[]){if(e.kind==="existing"||e.x+e.w<l-3||e.x>r+3||e.y+e.h<t-3||e.y>b+3)continue;const im=art.nature.images.get(e.path);if(!im)continue;const dw=e.drawTilesW*size,dh=e.drawTilesH*size,dx=sx(e.x+e.w*.5)-dw*e.anchorX,dy=sy(e.y+e.h)-dh*e.anchorY;const paint=()=>ctx.drawImage(im,dx,dy,dw,dh);if(e.kind==="detail"&&e.drawTilesH>1.05)depth.push({id:e.id,kind:"nature-detail",depth:e.y+.94,priority:1,draw:paint});else paint();}
+ for(const e of art?.nature?.plan?.instances||[]){if(e.kind==="existing"||e.resource||e.x+e.w<l-3||e.x>r+3||e.y+e.h<t-3||e.y>b+3)continue;const im=art.nature.images.get(e.path);if(!im)continue;const dw=e.drawTilesW*size,dh=e.drawTilesH*size,dx=sx(e.x+e.w*.5)-dw*e.anchorX,dy=sy(e.y+e.h)-dh*e.anchorY;const paint=()=>ctx.drawImage(im,dx,dy,dw,dh);if(e.kind==="detail"&&e.drawTilesH>1.05)depth.push({id:e.id,kind:"nature-detail",depth:e.y+.94,priority:1,draw:paint});else paint();}
  for(const d of art?.props?.decorations||[]){if(d.x+d.w<l-2||d.x>r+2||d.y+d.h<t-2||d.y>b+2)continue;const im=d.entry&&art.images.get(d.entry.path);if(!im)continue;const [dx,dy,dw,dh]=visualRect(d.w*size,d.h*size,d.entry.layout);depth.push({id:d.id,kind:"set-dressing",depth:d.y+d.h-.06,priority:1,draw:()=>ctx.drawImage(im,sx(d.x)+dx,sy(d.y)+dy,dw,dh)});}
  for(const o of objects){
   if(staticOnly&&o.type==="actor_marker")continue;
