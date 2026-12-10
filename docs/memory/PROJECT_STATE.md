@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-10 | Alpha 0.3.91 | main | CMS 1.0.
+2026-12-10 | Alpha 0.3.92 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -25,12 +25,14 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.86 karta postaci C/♙, CI/Pages success. Wiek/płeć/XP/umiejętności/magia otwarte.
 
-0.3.87 INTERACTION-001D: 16 źródeł prologu, trwałe obserwacje, podstawy bez PER, detale PER≥12 roboczo, wybór celów i walidacja zasięgu, schema10. CI/Pages success.
+0.3.87 16 obserwacji, PER≥12, zasięg/wybór celów, CI/Pages success.
 
 0.3.88 QUEST-001A: model M13, warunki observation/dialogue/item/location/quest/all/any, 4 role, API stanów, pilot bez XP/nagród; schema10, CI/Pages success.
 
-0.3.89 QUEST-001B: 4 zakładki, filtry, HUD śledzenie, źródła/czas wiedzy, kontakty/zdarzenia, schema10, CI/Pages success.
+0.3.89 dziennik J, 4 zakładki, źródła, śledzenie, CI/Pages success.
 
 0.3.90 D019 PARTY/COMBAT-001A: rekrutacja Jasona, LDR, rozkazy, BFS/CTL/LOD, osobne vitals/gear; ork scout, real-time 250ms, HP/energia, lekkie/ciężkie/blok/pauza, wycofanie, 1:1 zegar, bez respawn. Schema10, CI/Pages success. Balans/AI/gear/łupy/śmierć/role otwarte.
 
-0.3.91 COMBAT-001B WIP: M08 zapowiedź 1/1,5s, cel zamknięty na cios, parowanie wymaga broni/8 E i zasięgu, kontra 8 E/+25% okno 2s, unik 10 E na wolne pole, blok koszt przy trafieniu, brak energii regen podczas przygotowanej obrony. Log 8 wpisów, HUD/klawisze P/Q/R, zapis encounter v1 kompatybilny. Robocze czasy/redukcje i kolejność AI, bez RNG/animacji/nowych broni. CI/Pages pending.
+0.3.91 COMBAT-001B: zapowiedź, parowanie/unik/kontra, log, schema10. Pages success, CI fail: vitals niezainicjalizowane w fixture. Naprawa w 0.3.92; balans/animacje/pozostałe akcje otwarte.
+
+0.3.92 PARTY-001B WIP: gracz ma pierwszeństwo, Jason ustępuje na boczne wolne pole lub zamienia się w wąskim przejściu, bez zmiany hold i kolizji wrogów. Interpolacja 235ms z ciągłego położenia (CTL walk), stan logiczny i zapis bez zmian. Portret CTL, HP/E po lewej, flyout 180/220ms/aria/inert, osobny HUD walki. Naprawa inicjalizacji vitals z 0.3.91, testy Node/Chromium dodane; CI/Pages pending, Android otwarty.

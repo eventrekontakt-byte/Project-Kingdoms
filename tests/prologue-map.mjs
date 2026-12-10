@@ -167,3 +167,15 @@ for(let n=0;n<4;n++)stepEncounter(dodgeFight,s);assert.equal(dodgeFight.player.v
 const noEnergy=defensiveFixture();noEnergy.player.vitals=combatView(noEnergy).player;noEnergy.player.vitals.energy=7;assert.equal(playerCombatAction(noEnergy,"parry").ok,false);assert.equal(noEnergy.encounter.guard,null);
 const pausedIntent=defensiveFixture();pausedIntent.paused=true;for(let n=0;n<6;n++)stepEncounter(pausedIntent,s);assert.equal(pausedIntent.encounter.pending.ticks,4);assert.equal(playerCombatAction(pausedIntent,"dodge",s).ok,false);
 console.log("COMBAT-001B: windup, parry, counter +25%, dodge collision/energy, block, pause and save");
+
+ // PARTY-001B: player priority, legal sidestep, narrow-corridor swap, hold preserved, interpolation.
+const {yieldCompanion,actorBlocks}=await import("../systems/party-combat.js");
+const {createActorMotion}=await import("../engine/actor-motion.js");
+const yielding={player:{map:s.id,floor:0,x:81,y:85},encounter:normalizeEncounter(partyTest.encounter)};
+const ally=yielding.encounter.actors[JASON];Object.assign(ally,{x:82,y:85,order:"hold",cooldown:0});
+assert.equal(s.blocked(81,85),false);assert.equal(s.blocked(82,85),false);assert.ok(actorBlocks(yielding,82,85));assert.ok(yieldCompanion(yielding,s,82,85));assert.equal(actorBlocks(yielding,82,85),false);assert.equal(s.blocked(ally.x,ally.y),false);assert.equal(ally.order,"hold");assert.equal(Math.abs(ally.x-82)+Math.abs(ally.y-85),1);
+const corridor={id:s.id,width:96,height:96,blocked:(x,y)=>y!==85||x<81||x>82};Object.assign(ally,{x:82,y:85});assert.ok(yieldCompanion(yielding,corridor,82,85));assert.deepEqual({x:ally.x,y:ally.y},{x:81,y:85});assert.equal(ally.order,"hold");
+Object.assign(ally,{x:82,y:85});const beforeYield=JSON.stringify(ally);assert.equal(yieldCompanion(yielding,s,83,85),false);assert.equal(JSON.stringify(ally),beforeYield);
+const hostileState=structuredClone(scoutTest);assert.equal(yieldCompanion(hostileState,s,36,46),false);assert.ok(actorBlocks(hostileState,36,46));
+const motion=createActorMotion({duration:200}),movingActor={id:JASON,map:s.id,floor:0,x:81,y:85};assert.deepEqual(motion.update(movingActor,0),{x:81,y:85,moving:false});movingActor.x=82;assert.deepEqual(motion.update(movingActor,10),{x:81,y:85,moving:true});assert.deepEqual(motion.update(movingActor,110),{x:81.5,y:85,moving:true});movingActor.x=83;assert.deepEqual(motion.update(movingActor,110),{x:81.5,y:85,moving:true});assert.deepEqual(motion.update(movingActor,310),{x:83,y:85,moving:false});motion.reset();assert.deepEqual(motion.update(movingActor,320),{x:83,y:85,moving:false});
+console.log("PARTY-001B: legal player-priority sidestep/corridor swap, hostile collision, hold preserved, continuous interpolation");

@@ -48,7 +48,20 @@ function gear(inventory,equipment){const row=(inventory||[]).find(r=>r.uid===equ
 function playerArmor(state){return (state.inventory||[]).some(r=>Object.values(state.equipment||{}).includes(r.uid)&&r.itemId==="clothes"&&r.condition>0)?3:0;}
 function blockInfo(state){const shield=(state.inventory||[]).find(r=>r.uid===state.equipment?.offHand&&r.itemId==="shield"&&r.condition>0);return shield?{reduction:.8,cost:5}:gear(state.inventory,state.equipment).name!=="unarmed"?{reduction:.4,cost:5}:{reduction:.3,cost:5};}
 function occupied(state,x,y,except){return state.player.x===x&&state.player.y===y||Object.values(state.encounter.actors).some(a=>a.id!==except&&a.x===x&&a.y===y&&a.vitals.hp>0);}
-export function actorBlocks(state,x,y){return state.player.map===MAP&&Object.values(state.encounter?.actors||{}).some(a=>a.x===x&&a.y===y&&a.vitals.hp>0);}
+export function actorBlocks(state,x,y){return state.player.map===MAP&&state.player.floor===0&&Object.values(state.encounter?.actors||{}).some(a=>a.x===x&&a.y===y&&a.vitals.hp>0);}
+// Player priority: yield to a free side tile; in a one-tile corridor swap with the departing hero.
+// This is an atomic local move, not a teleport across obstacles. Hold remains hold.
+export function yieldCompanion(state,scene,nx,ny){
+ const p=state.player,e=state.encounter,j=e?.actors?.[JASON];
+ if(!j||!e.members.includes(JASON)||j.vitals.hp<=0||p.map!==MAP||p.floor!==0||scene?.id!==MAP||distance(p,{x:nx,y:ny})!==1||scene.blocked(nx,ny)||j.x!==nx||j.y!==ny)return false;
+ const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!scene.blocked(x,y)&&!Object.values(e.actors).some(a=>a.id!==JASON&&a.vitals.hp>0&&a.x===x&&a.y===y);
+ // Prefer a perpendicular sidestep; never place an ally on the enemy or on an obstacle.
+ const dx=nx-p.x,dy=ny-p.y;
+ const candidates=directions.filter(([ax,ay])=>ax*dx+ay*dy===0).map(([ax,ay,dir])=>({x:j.x+ax,y:j.y+ay,dir}));
+ candidates.push({x:p.x,y:p.y,dir:directions.find(([ax,ay])=>ax===-dx&&ay===-dy)?.[2]});
+ const next=candidates.find(q=>free(q.x,q.y));if(!next)return false;
+ j.x=next.x;j.y=next.y;j.direction=next.dir;j.cooldown=Math.max(j.cooldown,2);return true;
+}
 // BFS to a neighboring walkable tile. No jumps, no wall crossing; capped local search.
 function stepToward(state,scene,a,target){
  if(distance(a,target)<=1)return false;
@@ -99,7 +112,8 @@ export function stepEncounter(state,scene){
  if(e.counterTicks>0){e.counterTicks--;changed=true;}
  for(const a of Object.values(e.actors))if(a.cooldown>0){a.cooldown--;changed=true;}
  const j=e.members.includes(JASON)?e.actors[JASON]:null,s=ensureScout(state,scene);
- if(s&&s.vitals.hp>0&&normalizeVitals(p.vitals,p).hp>0){
+ if(s&&s.vitals.hp>0){p.vitals=normalizeVitals(p.vitals,p);}
+ if(s&&s.vitals.hp>0&&p.vitals.hp>0){
   if(!e.active&&distance(p,s)<=4){e.active=true;events.push("Ork zwiadowca zaatakował!");changed=true;}
   if(e.active&&distance(p,s)>8){e.active=false;clearDefense(e);events.push("Wycofano się ze starcia.");changed=true;}
   if(e.active){
@@ -127,6 +141,7 @@ export function stepEncounter(state,scene){
    }
   }
  }
+ if(j&&j.vitals.hp>0&&distance(j,p)===0){const tile=directions.map(([dx,dy,dir])=>({x:j.x+dx,y:j.y+dy,dir})).find(q=>q.x>=0&&q.y>=0&&q.x<scene.width&&q.y<scene.height&&!scene.blocked(q.x,q.y)&&!occupied(state,q.x,q.y,j.id));if(tile){j.x=tile.x;j.y=tile.y;j.direction=tile.dir;j.cooldown=2;changed=true;}}
  if(j&&j.vitals.hp>0&&!j.cooldown){
   const target=e.active&&s?.vitals.hp>0&&j.order==="assist"?s:p;
   if(j.order!=="hold"&&distance(j,target)>1){if(stepToward(state,scene,j,target)){j.cooldown=1;changed=true;}}
