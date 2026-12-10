@@ -189,3 +189,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-10 | M10-B | HEAD/CI, GMS M07/M10/M30, wybrane MFS/loot, zegar/UI/katalog/zapis i regresje; kontekst wysoki; checkpoint WIP.
 
 2026-12-10 | M10-C | HEAD/CI, lokalny GMS M03/M07/M08/M10, ruch/mapa/UI i regresje, kontekst wysoki; checkpoint WIP.
+
+2026-12-10 | GAMEPLAY-001D R1 | HEAD/CI, GMS M02/M07 z pliku lokalnego (Files search niedostępne), kontrakt prologu, profil, katalog, MFS bagaż, save/UI, regresje; kontekst wysoki; checkpoint WIP.

@@ -1,14 +1,14 @@
 # Aktywny backlog — CMS 1.0
-2026-12-10 | Alpha 0.3.84 | D018. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-10 | Alpha 0.3.85 | D018. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
-| QA-002 | P0 | 0.3.74 CI/Pages/Chromium offline success; 0.3.83 CI/Pages success; fizyczny Android i nowe CI/Pages 0.3.84 otwarte. |
+| QA-002 | P0 | 0.3.74 CI/Pages/Chromium offline success; 0.3.84 CI/Pages success; fizyczny Android i nowe CI/Pages 0.3.85 otwarte. |
 | DIALOGUE-001B | Fundament zakończony | CI/Pages success 0.3.75; negocjacje, M05, wiedza i decyzje przy QUEST. |
 | INVENTORY-001A/B | P0 WIP | A: katalog/stack/sloty/udźwig, UI PoE (CTL, siatka, sloty), 0.3.77 CI/Pages success. B: fizyczne pojemniki/transfer/drop, quicksloty/zestawy/warstwy, skutki obciążenia, item Asset Manager, 001D po podstawach. |
 | INTERACTION-001 | P0 | Uniwersalne kontekstowe interakcje, łupy, skrzynie/ciała, zbieranie zasobów i używanie otoczenia; nie dublować Asset Managera. |
 | QUEST-001 / STORY | P0 po podstawach | Cele, warunki, konsekwencje i powiązania z fabułą zgodnie z D018; nie uruchamiać ich w przykładowych dialogach. |
-| GAMEPLAY-001D/E | P1 wg zależności | Majątek/warunki startowe Lifepath i pełna karta; płeć/wiek/portrety, różnice rasowe, modyfikatory GMS. |
+| GAMEPLAY-001D/E | P1 wg zależności | 001D R1 bagaż WIP; realne kontakty/majątek nieprzenośny i warunki startowe, pełna karta; płeć/wiek/portrety, różnice rasowe, modyfikatory GMS. |
 | PARTY/COMBAT/TUTORIAL | P1 wg zależności | Jason i drużyna, walka, integracja tutorialu; PROLOGUE-002 docelowe media; wyjścia i połączenie świata. |
 | MAP-START-001 | Odbiór końcowy | Alpha odbiór 8 zrzutów, R4 w runtime; 5 RDS WARNING, PROGRAM_TARGET, kanciaste drogi, zimne sektory, Android i final MFS otwarte. |
 | QA-001 / MTL-006 | P0 przed integracją MTL | Node tests/mtl-r14.mjs i r15, warunkowe E01–E14/C01–C02 (D010), maska E04, wizualny i techniczny odbiór; r15 zamrożona, bez masowego audytu. |
@@ -19,4 +19,4 @@
 | ASSET-010+ | P1 wg zależności | Odbiór NTL/stylistyki, pozostałe FTL/infrastruktura, portrety, ekwipunek, mechanika zbierania. |
 | SAVE | P1 | IndexedDB, historia, Ironman, import/eksport; schema10 kompatybilny, nie nadpisywać legacy. |
 
-Aktualna partia: M10-C WIP — progi HP/potrzeb, efekty, HUD, regeneracja/ruch. CI/Pages do potwierdzenia. Dalej 001D bagaż przy wrakach, odrastanie, pojemność, energia/sprint, NPC gear. Szczegółowe urazy, choroby, morale/komfort, M00 i walka wg zależności.
+Aktualna partia: GAMEPLAY-001D R1 WIP — bagaż przy wrakach, 36 reguł i 15 presetów, podgląd kreatora, transfer; CI/Pages do potwierdzenia. Dalej 001E, INTERACTION-001D, odrastanie, pojemność, energia/sprint, NPC gear; urazy, choroby, morale/komfort i walka wg zależności.

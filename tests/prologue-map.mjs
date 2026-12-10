@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {containerItems,transferObjectItem,isContainer,objectActions,useObject,nearbyObjects} from "../systems/interactions.js";
 import {registerMfs} from "../engine/mfs/core.js?v=0.3.29";
-import {serializeGame} from "../save/storage.js";
+import {serializeGame,loadGame} from "../save/storage.js";
+import {BAGGAGE_ID,LIFE_BAGGAGE,plannedBaggage,initializeStartingBaggage} from "../systems/starting-baggage.js";
+import {SCENARIOS,LIFEPATH_STAGES,LIFEPATH_VERSION,scenarioHistory,balancedAttributes} from "../systems/hero-profile.js";
+import {newPrologue} from "../story/prologue.js";
 import {normalizeInventory} from "../systems/inventory.js";
 import {nearFreshWater,drinkAtStream,fillFlask,consumeItem} from "../systems/vitals.js";
 import {validateWorld} from "../engine/mfs/validator.js";
@@ -46,3 +49,25 @@ const bedSpot=[[1,0],[-1,0],[0,1],[0,-1],[0,0]].map(([dx,dy])=>({map:s.id,floor:
 survivor.player={...bedSpot,vitals:{rest:50,hydration:70,satiety:70,energy:20}};assert.ok(objectActions(bed,survivor).some(a=>a.id==="rest"));assert.match(useObject(survivor,bed,"rest"),/Odpoczęto/);assert.equal(survivor.player.vitals.rest,59);assert.deepEqual(survivor.clock,{day:2,hour:0,minute:30});
 survivor.player={map:s.id,floor:0,x:0,y:0};const prior=JSON.stringify(survivor.clock);assert.equal(nearFreshWater(survivor.player),false);assert.equal(fillFlask(survivor,flask.uid).ok,false);assert.match(useObject(survivor,bed,"rest"),/Podejdź/);assert.equal(JSON.stringify(survivor.clock),prior);
 console.log("M10-B actual MFS stream and bedroll: proximity, water persistence, rest, remote rejection");
+
+const makeProfile=(scenario="wanderer",creationMode="preset",lifepath=scenarioHistory(scenario))=>({version:2,lifepathVersion:LIFEPATH_VERSION,scenario,creationMode,attributes:balancedAttributes(),lifepath});
+const total=rows=>rows.reduce((n,r)=>n+r.quantity,0);
+for(const scenario of Object.keys(SCENARIOS)){const plan=plannedBaggage(makeProfile(scenario));assert.ok(plan?.loot.length);assert.equal(plan.loot.find(r=>r.itemId==="coins")?.quantity||0,plan.coins);assert.ok(plan.loot.every(r=>r.owner==="gracz"&&r.legal==="legal"&&r.origin===BAGGAGE_ID));assert.equal(plan.loot.find(r=>r.itemId==="water-flask").waterPortions,3);}
+for(const stage of LIFEPATH_STAGES){assert.deepEqual(Object.keys(LIFE_BAGGAGE[stage.id]).sort(),stage.options.map(o=>o.id).sort());for(const option of stage.options)assert.ok(plannedBaggage(makeProfile("wanderer","custom",{...scenarioHistory("wanderer"),[stage.id]:option.id}))?.loot.length);}
+assert.ok(plannedBaggage(makeProfile("heir")).coins>plannedBaggage(makeProfile("impoverished_noble")).coins);
+assert.ok(plannedBaggage(makeProfile("soldier")).loot.some(r=>r.itemId==="sword"));assert.ok(plannedBaggage(makeProfile("scholar")).loot.some(r=>r.itemId==="book"));
+const personal=objects.find(o=>o.id===BAGGAGE_ID);assert.ok(personal&&isContainer(personal));assert.equal(personal.loot,undefined);
+const bagBank=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({map:s.id,floor:0,x:personal.geometry.x+dx,y:personal.geometry.y+dy})).find(p=>!s.blocked(p.x,p.y)&&nearbyObjects(p).some(o=>o.id===BAGGAGE_ID));assert.ok(bagBank);
+const makeCampaign=profile=>({player:{...v.bundle.spawn,heroProfile:profile,prologue:newPrologue()},clock:{day:1,hour:8,minute:0},inventory:[],equipment:{},objects:{}});
+const soldier=makeCampaign(makeProfile("soldier")),scholar=makeCampaign(makeProfile("scholar"));
+assert.ok(initializeStartingBaggage(soldier));assert.ok(initializeStartingBaggage(scholar));assert.equal(initializeStartingBaggage(soldier),false);assert.deepEqual(soldier.inventory,[]);
+assert.notDeepEqual(soldier.objects[BAGGAGE_ID].loot,scholar.objects[BAGGAGE_ID].loot);
+const old=makeCampaign(makeProfile("soldier"));old.player.prologue.intro="complete";assert.equal(initializeStartingBaggage(old),false);assert.deepEqual(old.objects,{});
+assert.deepEqual(containerItems(soldier,personal),[]);assert.equal(transferObjectItem(soldier,personal,"take","item.1",1).ok,false);
+soldier.player={...soldier.player,...bagBank};useObject(soldier,personal,"open");const before=total(containerItems(soldier,personal));
+const sword=containerItems(soldier,personal).find(r=>r.itemId==="sword");assert.ok(transferObjectItem(soldier,personal,"take",sword.uid,1).ok);assert.equal(total(soldier.inventory)+total(containerItems(soldier,personal)),before);
+const loaded=loadGame(JSON.stringify(serializeGame(soldier)));assert.ok(loaded);assert.equal(total(loaded.inventory)+total(containerItems(loaded,personal)),before);
+useObject(loaded,personal,"take");assert.equal(total(loaded.inventory),before);assert.equal(containerItems(loaded,personal).length,0);assert.equal(loaded.crimes,0);
+assert.equal(initializeStartingBaggage(loaded),false);useObject(loaded,personal,"open");useObject(loaded,personal,"open");assert.equal(containerItems(loaded,personal).length,0);
+assert.equal(personal.loot,undefined);assert.equal(scholar.inventory.length,0);assert.ok(scholar.objects[BAGGAGE_ID].loot.length>0);
+console.log("001D: 36 lifepath choices, 15 presets, actual MFS baggage, save, transfer conservation and isolation");
