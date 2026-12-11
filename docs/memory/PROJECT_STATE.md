@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-11 | Alpha 0.3.103 | main | CMS 1.0.
+2026-12-11 | Alpha 0.3.104 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -16,25 +16,7 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.75–89: dialogi M12, inventory M07, potrzeby M10, Lifepath, karta, obserwacje, quest M13 i dziennik; CI/Pages success.
 
-0.3.90 Jason i scout, CI/Pages success.
-
-0.3.91–92 obrona i ruch Jasona, CI/Pages success.
-
-
-
-0.3.93 joystick, CI/Pages success.
-
-0.3.94 A*, CI/Pages success.
-
-0.3.95 mobilny HUD/PC mouse, CI/Pages success.
-
-0.3.96 CTL combat, CI/Pages success.
-
-0.3.97 COMBAT-001E: łup scout, Jason Użyj fix, CI/Pages success.
-
-0.3.98 ekwipunek Jasona, CI/Pages success.
-
-0.3.99 crit/rear/wear/AI, CI/Pages success.
+0.3.90–99: drużyna, walka, yield, joystick, A*, HUD, CTL, loot, gear, leczenie, crit/AI; CI/Pages success.
 
 0.3.100 COMBAT-001G R1: łuk/strzały/LOS/odzysk/assist, CI/Pages success; legacy bow/arrow fix 0.3.101.
 
@@ -43,3 +25,5 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 0.3.102: dystans Jasona 2 pola Manhattan, interakcje i walka bez zmian, testy regresji rozszerzone, CI/Pages pending. 0.3.101 CI failure (browser), Pages success. Reset DEV w R3.
 
 0.3.103 POLISH-001 R3: reset całego osobnego DEV z potwierdzeniem (menu/testy), spawn 81,85, bez dotykania kampanii/legacy; naprawa cache 1.8.0 i regresji chord/release. 0.3.102 CI failure offline-shell; 0.3.101 browser chord timeout. Nowe CI/Pages pending.
+
+0.3.104 POLISH-001 R4: bufor jednego krótkiego tapu joystick/D-pad podczas cooldown, bez zmiany tempa/kolizji; anulowanie przy stop/cancel/blur, regresja szybkiego nawrotu. 0.3.103 Node/offline PASS, Pages PASS, browser timeout joystick; 0.3.104 CI/Pages pending.
