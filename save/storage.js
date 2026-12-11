@@ -1,7 +1,7 @@
 import {normalizeVitals} from "../systems/vitals.js?v=1.1.0";
 import {normalizeQuests} from "../systems/quests.js?v=1.0.0";
 import {normalizeJournal} from "../systems/journal.js?v=1.0.0";
-import {normalizeEncounter} from "../systems/party-combat.js?v=1.4.0";
+import {normalizeEncounter} from "../systems/party-combat.js?v=1.5.0";
 import {normalizeInventory,normalizeEquipment} from "../systems/inventory.js?v=1.1.0";
 import {normalizeDialogueMemory} from "../systems/dialogue.js?v=1.1.0";
 import {normalizePrologue} from "../story/prologue.js?v=1.0.0";
@@ -9,7 +9,7 @@ import {normalizeProfile} from "../systems/hero-profile.js?v=1.2.0";
 import {normalizeHero} from "../systems/hero.js?v=1.0.0";
 import {validLocation,blocked,defaultDoors} from "../engine/world.js?v=0.3.29";
 import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
-import {defaultObjects} from "../systems/interactions.js?v=0.3.29";
+import {defaultObjects} from "../systems/interactions.js?v=0.3.98";
 export const SAVE_KEY="project-kingdoms-alpha-01";
 export const SAVE_SCHEMA=10;
 export const LEGACY_BACKUP_KEY=SAVE_KEY+"-before-city-r2";

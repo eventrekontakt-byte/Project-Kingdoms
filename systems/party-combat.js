@@ -1,7 +1,7 @@
 // PARTY-001A / COMBAT-001B. Local real-time actors, no plot flags or level scaling.
-import {normalizeVitals,vitalLimits,conditionEffects,conditionAttributes,advanceNeeds} from "./vitals.js?v=1.2.0";
+import {normalizeVitals,vitalLimits,conditionEffects,conditionAttributes,advanceNeeds,consumeItem} from "./vitals.js?v=1.2.0";
 import {effectiveAttributes} from "./hero-profile.js?v=1.2.0";
-import {conditionMultiplier,normalizeInventory,normalizeEquipment,inventorySummary} from "./inventory.js?v=1.1.0";
+import {conditionMultiplier,normalizeInventory,normalizeEquipment,inventorySummary,addItems,itemName,definition,equipItem,unequip} from "./inventory.js?v=1.1.0";
 import {QUALITY} from "../assets/catalogs/items/item-catalog.js?v=1.2.0";
 export const JASON="prologue_001.obj.jason",SCOUT="prologue_001.obj.scout",MAP="prologue_001";
 const SPECS=Object.freeze({
@@ -40,6 +40,47 @@ export function actorMarker(state,o){
 }
 export function playerAttributesForCombat(p){const h=p.heroProfile;return conditionAttributes(h?effectiveAttributes(h.attributes,h.modifiers):{STR:10,DEX:10,END:10},p);}
 const asPlayer=a=>({heroProfile:actorProfile(a.id),vitals:a.vitals});
+// PARTY-001C: physical items, existing M07/M10 rules, proximity and combat checks.
+export function manageableCompanion(state,id=JASON){
+ const a=actorAt(state,id),p=state.player;
+ return id===JASON&&a&&state.encounter.members.includes(id)&&a.vitals.hp>0&&p.map===a.map&&p.floor===a.floor&&distance(p,a)<=2&&normalizeVitals(p.vitals,p).hp>0&&!combatActive(state)?a:null;
+}
+const failParty=message=>({ok:false,message});
+const partyAttributes=a=>conditionAttributes(actorProfile(a.id).attributes,asPlayer(a));
+const partyBurden=a=>inventorySummary(a.inventory,partyAttributes(a).STR);
+export function companionInventoryView(state,id=JASON){
+ const a=manageableCompanion(state,id);if(!a)return null;
+ return {name:SPECS[id].name,inventory:a.inventory,equipment:a.equipment,vitals:a.vitals,limits:vitalLimits(asPlayer(a)),burden:partyBurden(a)};
+}
+export function transferCompanionItem(state,id,direction,uid,amount){
+ const a=manageableCompanion(state,id);if(!a)return failParty("Podejdź do towarzysza poza walką.");
+ if(!["give","take"].includes(direction)||!Number.isSafeInteger(amount)||amount<1)return failParty("Nieprawidłowy transfer.");
+ const giving=direction==="give",from=giving?state.inventory:a.inventory,to=giving?a.inventory:state.inventory,equipment=giving?state.equipment:a.equipment;
+ const row=from.find(r=>r.uid===uid);if(!row||row.quantity<amount)return failParty("Nie ma takiej ilości.");
+ if(Object.values(equipment||{}).includes(uid))return failParty("Najpierw zdejmij wyposażenie.");
+ const moved={...row,quantity:amount,owner:giving?a.id:"gracz"};
+ addItems(to,[moved]);row.quantity-=amount;if(!row.quantity)from.splice(from.indexOf(row),1);
+ return {ok:true,message:(giving?"Przekazano Jasonowi: ":"Odebrano od Jasona: ")+itemName(moved)+" ×"+amount};
+}
+export function equipCompanionItem(state,id,uid,slot){
+ const a=manageableCompanion(state,id);if(!a)return failParty("Podejdź do towarzysza poza walką.");
+ const r=equipItem(a.inventory,a.equipment,uid,slot,partyAttributes(a));
+ return r.ok?{ok:true,message:"Zmieniono wyposażenie Jasona."}:failParty(r.reason);
+}
+export function unequipCompanionItem(state,id,slot){
+ const a=manageableCompanion(state,id);if(!a)return failParty("Podejdź do towarzysza poza walką.");
+ return unequip(a.equipment,slot)?{ok:true,message:"Zdjęto wyposażenie Jasona."}:failParty("Pusty slot.");
+}
+export function consumeForCompanion(state,id,source,uid){
+ const a=manageableCompanion(state,id);if(!a)return failParty("Podejdź do towarzysza poza walką.");
+ if(!["player","companion"].includes(source))return failParty("Nieznane źródło.");
+ const fromHero=source==="player",inventory=fromHero?state.inventory:a.inventory,equipment=fromHero?state.equipment:a.equipment;
+ const row=inventory.find(r=>r.uid===uid);
+ if(fromHero&&definition(row?.itemId)?.category!=="medicine")return failParty("Przekaż żywność lub wodę do ekwipunku Jasona.");
+ const proxy={player:asPlayer(a),inventory,equipment},r=consumeItem(proxy,uid);
+ if(r.ok)a.vitals=proxy.player.vitals;
+ return r.ok?{ok:true,message:"Jason: "+r.message}:r;
+}
 const round=v=>Math.round(v*100)/100;
 export function meleeDamage({base,quality=1,condition=1,str=10,skill=0,heavy=false,armor=0,block=0,counter=false}){
  return round(Math.max(0,base*quality*condition*(1+.025*(str-10))*(.75+.005*skill)*(heavy?1.5:1)*(counter?1.25:1)*100/(100+Math.max(0,armor))*(1-clamp(block,0,.95,0))));
@@ -128,7 +169,7 @@ export function stepEncounter(state,scene){
      }else{
       let reduction=0;
       if(target===p){p.vitals=normalizeVitals(p.vitals,p);if(e.blocking){const b=blockInfo(state);if(p.vitals.energy>=b.cost){p.vitals.energy=round(p.vitals.energy-b.cost);reduction=b.reduction;feedback.push({kind:"block",target:"player"});events.push("Blok: redukcja "+Math.round(reduction*100)+"%.");}else events.push("Blok nieudany — brak energii.");e.blocking=false;}}
-      const armor=target===p?playerArmor(state):SPECS[JASON].armor,damage=meleeDamage({...gear(s.inventory,s.equipment),str:conditionAttributes(actorProfile(SCOUT).attributes,asPlayer(s)).STR,skill:SPECS[SCOUT].skill,heavy:pending.heavy,armor,block:reduction});
+      const armor=target===p?playerArmor(state):SPECS[JASON].armor+playerArmor(j),damage=meleeDamage({...gear(s.inventory,s.equipment),str:conditionAttributes(actorProfile(SCOUT).attributes,asPlayer(s)).STR,skill:SPECS[SCOUT].skill,heavy:pending.heavy,armor,block:reduction});
       hitActor(target,damage,feedback,pending.target,direction);events.push((target===p?"Ork trafia bohatera":"Ork trafia Jasona")+": "+damage+" HP.");
      }
     }
@@ -144,10 +185,10 @@ export function stepEncounter(state,scene){
  }
  if(j&&j.vitals.hp>0&&distance(j,p)===0){const tile=directions.map(([dx,dy,dir])=>({x:j.x+dx,y:j.y+dy,dir})).find(q=>q.x>=0&&q.y>=0&&q.x<scene.width&&q.y<scene.height&&!scene.blocked(q.x,q.y)&&!occupied(state,q.x,q.y,j.id));if(tile){j.x=tile.x;j.y=tile.y;j.direction=tile.dir;j.cooldown=2;changed=true;}}
  if(j&&j.vitals.hp>0&&!j.cooldown){
-  const target=e.active&&s?.vitals.hp>0&&j.order==="assist"?s:p;
-  if(j.order!=="hold"&&distance(j,target)>1){if(stepToward(state,scene,j,target)){j.cooldown=1;changed=true;}}
-  else if(j.order==="assist"&&e.active&&s?.vitals.hp>0&&distance(j,s)<=1&&j.vitals.energy>=5){
-   j.vitals.energy-=5;j.cooldown=5;const damage=meleeDamage({...gear(j.inventory,j.equipment),str:conditionAttributes(actorProfile(JASON).attributes,asPlayer(j)).STR,skill:SPECS[JASON].skill,armor:SPECS[SCOUT].armor});const direction=attackDirection(j,s);j.direction=direction;feedback.push({kind:"attack",actor:JASON,target:SCOUT,action:"light",direction});hitActor(s,damage,feedback,SCOUT,direction);events.push("Jason trafia orka: "+damage+" HP.");changed=true;
+  const target=e.active&&s?.vitals.hp>0&&j.order==="assist"?s:p,burden=partyBurden(j),speed=burden.speed*conditionEffects(asPlayer(j)).physical,cost=Math.ceil(5*burden.energy);
+  if(j.order!=="hold"&&distance(j,target)>1){if(speed>0&&stepToward(state,scene,j,target)){j.cooldown=Math.max(1,Math.ceil(1/speed));changed=true;}}
+  else if(j.order==="assist"&&e.active&&s?.vitals.hp>0&&distance(j,s)<=1&&j.vitals.energy>=cost){
+   j.vitals.energy-=cost;j.cooldown=5;const damage=meleeDamage({...gear(j.inventory,j.equipment),str:conditionAttributes(actorProfile(JASON).attributes,asPlayer(j)).STR,skill:SPECS[JASON].skill,armor:SPECS[SCOUT].armor});const direction=attackDirection(j,s);j.direction=direction;feedback.push({kind:"attack",actor:JASON,target:SCOUT,action:"light",direction});hitActor(s,damage,feedback,SCOUT,direction);events.push("Jason trafia orka: "+damage+" HP.");changed=true;
   }
  }
  endIfNeeded(state,events);if(events.length)appendLog(e,events);return {changed:changed||events.length>0,events,feedback};

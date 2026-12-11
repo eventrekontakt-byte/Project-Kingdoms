@@ -1,15 +1,15 @@
 # Aktywny backlog — CMS 1.0
-2026-12-11 | Alpha 0.3.97 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-11 | Alpha 0.3.98 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
-| QA-002 | P0 | 0.3.74 CI/Pages/Chromium offline success; 0.3.90 CI/Pages success; 0.3.96 CI/Pages success; fizyczny Android i CI/Pages 0.3.97 otwarte. |
+| QA-002 | P0 | 0.3.74 CI/Pages/Chromium offline success; 0.3.90 CI/Pages success; 0.3.97 CI/Pages success; fizyczny Android i CI/Pages 0.3.98 otwarte. |
 | DIALOGUE-001B | Fundament zakończony | CI/Pages success 0.3.75; negocjacje, M05, wiedza i decyzje przy QUEST. |
 | INVENTORY-001A/B | P0 WIP | A: katalog/stack/sloty/udźwig, UI PoE (CTL, siatka, sloty), 0.3.77 CI/Pages success. B: fizyczne pojemniki/transfer/drop, quicksloty/zestawy/warstwy, skutki obciążenia, item Asset Manager, 001D po podstawach. |
 | INTERACTION-001 | P0 | 001D CI/Pages success: obserwacje/wybór celów/zasięg; NPC gear, odrastanie, pojemność i używanie otoczenia otwarte; nie dublować Asset Managera. |
 | QUEST-001 / STORY | P0 po podstawach | 001A CI/Pages success; 001B CI/Pages success; STORY główna fabuła, terminy M28, dynamiczne zadania, skutki/XP/nagrody wg zależności. |
 | GAMEPLAY-001D/E | P1 wg zależności | 001D R1 bagaż CI/Pages success; 001E R1 karta CI/Pages success, realne kontakty/majątek nieprzenośny i warunki startowe; płeć/wiek/portrety, różnice rasowe, modyfikatory GMS. |
-| PARTY/COMBAT/TUTORIAL | P1 wg zależności | P0 przed STORY wg D019: 001A rekrutacja/podążanie/rozkazy i jeden ork, COMBAT-001B telegraph/parry/dodge/counter/log, PARTY-001B CI/Pages success, MOVEMENT-001 CI/Pages success, PATH-001 CI/Pages success, COMBAT-001C CI/Pages success, COMBAT-001D CI/Pages success, COMBAT-001E WIP loot + Jason Użyj fix; pełne potrzeby/role/AI/gear, walka dystansowa/pozostałe akcje i odbiór, potem integracja tutorialu; PROLOGUE-002 docelowe media; wyjścia i połączenie świata. |
+| PARTY/COMBAT/TUTORIAL | P1 wg zależności | P0 przed STORY wg D019: 001A rekrutacja/podążanie/rozkazy i jeden ork, COMBAT-001B telegraph/parry/dodge/counter/log, PARTY-001B CI/Pages success, MOVEMENT-001 CI/Pages success, PATH-001 CI/Pages success, COMBAT-001C CI/Pages success, COMBAT-001D CI/Pages success, COMBAT-001E CI/Pages success, PARTY-001C WIP inventory/gear/needs; pełne potrzeby/role/AI/gear, walka dystansowa/pozostałe akcje i odbiór, potem integracja tutorialu; PROLOGUE-002 docelowe media; wyjścia i połączenie świata. |
 | MAP-START-001 | Odbiór końcowy | Alpha odbiór 8 zrzutów, R4 w runtime; 5 RDS WARNING, PROGRAM_TARGET, kanciaste drogi, zimne sektory, Android i final MFS otwarte. |
 | QA-001 / MTL-006 | P0 przed integracją MTL | Node tests/mtl-r14.mjs i r15, warunkowe E01–E14/C01–C02 (D010), maska E04, wizualny i techniczny odbiór; r15 zamrożona, bez masowego audytu. |
 | MTL-001/002 | P1 | 33 pozycje zamknięte technicznie, E04 statycznie wyjaśnione; IDS_PROGRAM/MDS_MANUAL zgodnie z rzeczywistymi wymaganiami. |
@@ -19,4 +19,4 @@
 | ASSET-010+ | P1 wg zależności | Odbiór NTL/stylistyki, pozostałe FTL/infrastruktura, portrety, ekwipunek, mechanika zbierania. |
 | SAVE | P1 | IndexedDB, historia, Ironman, import/eksport; schema10 kompatybilny, nie nadpisywać legacy. |
 
-Aktualna partia: COMBAT-001E WIP — łup scout, Jason Użyj fix; CI/Pages pending; dalej PARTY-001C i rozwój walki przed STORY/TUTORIAL.
+Aktualna partia: PARTY-001C WIP — ekwipunek/transfer/leczenie Jasona; CI/Pages pending; dalej rozwój walki i drużyny przed STORY/TUTORIAL.

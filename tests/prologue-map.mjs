@@ -242,3 +242,18 @@ console.log("COMBAT-001D: real HP deltas, structured enemy/player events, non-lo
  const marker=objects.find(o=>o.id===JASON);assert.ok(marker);assert.equal(interactionActorMarker(partyTest,marker),null);assert.equal(interactionActorMarker(partyTest,marker,true).geometry.x,partyTest.encounter.actors[JASON].x);assert.equal(interactionActorMarker({encounter:normalizeEncounter()},marker),marker);
 }
 console.log("COMBAT-001E: inventory conservation, corpse access/persistence, no regeneration; recruited Jason excluded from automatic dialogue");
+
+{
+ const {transferCompanionItem,equipCompanionItem,unequipCompanionItem,consumeForCompanion,companionInventoryView}=await import("../systems/party-combat.js");
+ const party=structuredClone(partyTest),a=party.encounter.actors[JASON];Object.assign(party.player,{x:a.x,y:a.y+1});party.encounter.active=false;
+ party.inventory=combatInventory([{itemId:"bread",quantity:3,owner:"gracz",origin:"test",legal:"legal"},{itemId:"bandage",quantity:2},{itemId:"sword",quantity:1,condition:73,quality:"good"}]);party.equipment={};
+ const bread=party.inventory.find(r=>r.itemId==="bread"),bandage=party.inventory.find(r=>r.itemId==="bandage"),weapon=party.inventory.find(r=>r.itemId==="sword");assert.ok(companionInventoryView(party));
+ assert.equal(transferCompanionItem(party,JASON,"give",bread.uid,4).ok,false);assert.ok(transferCompanionItem(party,JASON,"give",bread.uid,2).ok);assert.equal(bread.quantity,1);
+ const food=a.inventory.find(r=>r.itemId==="bread");assert.equal(food.quantity,2);assert.equal(food.origin,"test");a.vitals.satiety=60;assert.ok(consumeForCompanion(party,JASON,"companion",food.uid).ok);assert.equal(a.vitals.satiety,75);assert.equal(food.quantity,1);
+ a.vitals.hp=70;assert.ok(consumeForCompanion(party,JASON,"player",bandage.uid).ok);assert.equal(a.vitals.hp,80);assert.equal(bandage.quantity,1);
+ assert.ok(transferCompanionItem(party,JASON,"give",weapon.uid,1).ok);const better=a.inventory.find(r=>r.itemId==="sword"&&r.condition===73);assert.ok(better);assert.equal(better.quality,"good");assert.ok(equipCompanionItem(party,JASON,better.uid,"mainHand").ok);assert.equal(a.equipment.mainHand,better.uid);assert.equal(transferCompanionItem(party,JASON,"take",better.uid,1).ok,false);assert.ok(unequipCompanionItem(party,JASON,"mainHand").ok);assert.ok(transferCompanionItem(party,JASON,"take",better.uid,1).ok);
+ assert.ok(party.inventory.some(r=>r.itemId==="sword"&&r.condition===73&&r.quality==="good"));
+ const saved=loadGame(JSON.stringify(serializeGame(party)));assert.ok(saved);assert.equal(saved.encounter.actors[JASON].vitals.hp,80);assert.equal(saved.encounter.actors[JASON].inventory.find(r=>r.itemId==="bread").quantity,1);
+ Object.assign(party.player,{x:10,y:10});assert.equal(transferCompanionItem(party,JASON,"give",bread.uid,1).ok,false);Object.assign(party.player,{x:a.x,y:a.y+1});a.vitals.hp=0;assert.equal(consumeForCompanion(party,JASON,"player",bandage.uid).ok,false);
+}
+console.log("PARTY-001C: conserved transfer, equipment, consumables, proximity and save");

@@ -205,3 +205,6 @@ body[data-dialogue=true] #combatControls,body[data-main-menu=true] #combatContro
 
 /* Explicit companion interaction; never hijack the world action. */
 #partyTalk{width:100%;margin-top:5px;min-height:32px;text-align:left;padding:5px 8px;font-size:.76rem;touch-action:manipulation}#partyTalk:disabled{opacity:.45}
+
+/* PARTY-001C */
+#partyGear{width:100%;margin-top:5px;min-height:32px;text-align:left;padding:5px 8px;font-size:.76rem;touch-action:manipulation}#partyGear:disabled{opacity:.45}#partyFlyout{max-height:calc(100dvh - 110px);overflow-y:auto}.party-inventory-columns,.party-gear-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.party-gear-slots h4{grid-column:1/-1}.party-gear-slot{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px;border:1px solid #85725255;font-size:.75rem}.party-item{display:grid;gap:3px;padding:6px;border-bottom:1px solid #85725266;overflow-wrap:anywhere}.party-item small{font-size:.68rem}.party-item-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.party-item-actions input{width:56px;min-width:0}.party-item-actions select{max-width:100%}.party-item-actions button,.party-gear-slot button{min-height:32px;padding:4px 7px;font-size:.72rem}@media(max-width:480px){.party-inventory-columns{grid-template-columns:1fr}.party-gear-slots{grid-template-columns:1fr}}

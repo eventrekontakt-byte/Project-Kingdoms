@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-10 | Alpha 0.3.97 | main | CMS 1.0.
+2026-12-10 | Alpha 0.3.98 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -33,16 +33,18 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.90 D019 Jason/rozkazy/BFS/LDR, scout, ataki/blok/pauza, vitals/gear, schema10, CI/Pages success.
 
-0.3.91 zapowiedź, parowanie/unik/kontra/log; CI fail vitals, naprawa 0.3.92. Balans/animacje otwarte.
+0.3.91–92 obrona i ruch Jasona, CI/Pages success.
 
-0.3.92 Jason ustępuje, CTL walk 235ms, portret/flyout, vitals. CI/Pages success.
+
 
 0.3.93 joystick 8 kierunków, 125/177ms, kolizje, legacy dpad, CI/Pages success.
 
-0.3.94 PATH-001: A* 8 kierunków, ważone drogi/kolizje, heap/octile, klik/minimapa. CI/Pages success.
+0.3.94 ważony A* 8 kierunków, CI/Pages success.
 
 0.3.95 COMBAT-001C: mobilny klaster i joystick, HP/E, PC LPM/PPM/ŚPM/Shift/Ctrl, klawiatura i pauza. CI/Pages success.
 
 0.3.96 COMBAT-001D: CTL atak/feedback/upadek, CI/Pages success.
 
-0.3.97 COMBAT-001E WIP: corpse scout HP0, inventory aktora jedyne źródło łupu, M07 transfer/zasięg/gear, quality/condition/origin, legalny łup, schema10, legacy HP0 działa. FIX Jason po rekrutacji nie przejmuje Użyj; Rozmawiaj w flyout, zasięg2, przed rekrutacją stary dialog. Node/Chromium regresje, CI/Pages pending; Android otwarty. Loot pozostałych NPC otwarty.
+0.3.97 COMBAT-001E: łup scout, Jason Użyj fix, CI/Pages success.
+
+0.3.98 PARTY-001C WIP: własny ekwipunek Jasona, transfer ilości/proweniencja, zakaz transferu założonych, equip/unequip M07, konsumpcja M10 z własnych zasobów lub medykamentów gracza, zasięg2 poza walką, brak wskrzeszania; udźwig/koszt ataku, ubranie dodatkowy pancerz. Schema10, Node/Chromium regresje, CI/Pages pending, Android otwarty. Automatyzacja potrzeb i pozostałe role otwarte.
