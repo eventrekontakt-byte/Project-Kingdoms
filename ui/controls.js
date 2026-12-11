@@ -1,5 +1,5 @@
 // Touch input: stable eight-way joystick, dead-zone hysteresis and one repeat loop.
-import {joystickDirection} from "../engine/movement.js?v=1.0.0";
+import {joystickDirection} from "../engine/movement.js?v=1.1.0";
 export function setupControls(onMove,onMode,delay=()=>125){
  const dpad=document.getElementById("dpad"),joystick=document.getElementById("joystick"),modeSelect=document.getElementById("controlMode"),base=document.getElementById("stickBase"),knob=document.getElementById("stickKnob");
  let held=null,repeat=null,joyPointer=null,buttonPointer=null;

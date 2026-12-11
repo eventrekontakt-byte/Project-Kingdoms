@@ -1,4 +1,4 @@
-import {ITEMS,SLOTS,QUALITY,RARITY_LABELS,legacyItemId} from "../assets/catalogs/items/item-catalog.js?v=1.3.0";
+import {ITEMS,SLOTS,QUALITY,RARITY_LABELS,legacyItemId} from "../assets/catalogs/items/item-catalog.js?v=1.3.1";
 export const definition=id=>typeof id==="string"&&Object.hasOwn(ITEMS,id)?ITEMS[id]:null;
 const validUid=v=>typeof v==="string"&&/^item\.[1-9][0-9]*$/.test(v);
 const qty=v=>Number.isSafeInteger(v)&&v>0?v:1;
@@ -23,7 +23,7 @@ function canonical(raw,uid,meta={}){
  }
  const out={...obj,uid,itemId:id,quantity:qty(obj.quantity),quality:Object.hasOwn(QUALITY,obj.quality)?obj.quality:"normal",condition:clamp(Number.isFinite(obj.condition)?obj.condition:100,0,100),rarity:Object.hasOwn(RARITY_LABELS,obj.rarity)?obj.rarity:def.rarity,owner:ownerText(obj.owner??meta.owner),origin:resourceOrigin(id,ownerText(obj.origin??meta.origin)),creator:ownerText(obj.creator),legal:typeof obj.legal==="string"?obj.legal:meta.legal??def.legality};
  if(def.waterCapacity)out.waterPortions=Number.isSafeInteger(obj.waterPortions)?clamp(obj.waterPortions,0,def.waterCapacity):0;
- delete out.name;return out;
+ delete out.name;delete out.legacy;return out;
 }
 function stable(value){if(Array.isArray(value))return "["+value.map(stable).join(",")+"]";if(value&&typeof value==="object")return "{"+Object.keys(value).sort().map(k=>JSON.stringify(k)+":"+stable(value[k])).join(",")+"}";return JSON.stringify(value);}
 function signature(row){const {uid,quantity,...rest}=row;return stable(rest);}

@@ -1,9 +1,9 @@
 // GAMEPLAY-001E R1: read-only projection of actual campaign state (GMS M02/M03/M07/M10).
 import {ATTRIBUTES,LIFEPATH_STAGES,LIFE_FIELDS,SCENARIOS,normalizeProfile,effectiveAttributes,derivedStats} from "./hero-profile.js?v=1.2.0";
 import {normalizeHero} from "./hero.js?v=1.0.0";
-import {conditionEffects,conditionAttributes,conditionSummary,normalizeVitals,vitalLimits,VITAL_LABELS} from "./vitals.js?v=1.2.0";
-import {inventorySummary,itemName} from "./inventory.js?v=1.1.0";
-import {BAGGAGE_ID} from "./starting-baggage.js?v=1.0.0";
+import {conditionEffects,conditionAttributes,conditionSummary,normalizeVitals,vitalLimits,VITAL_LABELS} from "./vitals.js?v=1.3.0";
+import {inventorySummary,itemName} from "./inventory.js?v=1.2.0";
+import {BAGGAGE_ID} from "./starting-baggage.js?v=1.2.0";
 const RACES={human:"Człowiek",dwarf:"Krasnolud",elf:"Elf",goblin:"Goblin",orc:"Ork",troll:"Troll",ogre:"Ogr"};
 const BUILDS={slender:"Smukła",balanced:"Proporcjonalna",broad:"Masywna"};
 const coins=rows=>rows.filter(r=>r?.itemId==="coins"&&Number.isSafeInteger(r.quantity)&&r.quantity>0).reduce((n,r)=>n+r.quantity,0);

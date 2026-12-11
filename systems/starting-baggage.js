@@ -1,6 +1,6 @@
 // GAMEPLAY-001D R1: GMS M02/M07, PROLOGUE_001. Versioned alpha portable assets.
 import {normalizeProfile,LIFEPATH_STAGES} from "./hero-profile.js?v=1.2.0";
-import {addItems,definition,itemName} from "./inventory.js?v=1.1.0";
+import {addItems,definition,itemName} from "./inventory.js?v=1.2.0";
 export const BAGGAGE_ID="prologue_001.obj.baggage";
 export const BAGGAGE_VERSION=1;
 // [coin delta, [catalog item, quantity, optional quality] ...].

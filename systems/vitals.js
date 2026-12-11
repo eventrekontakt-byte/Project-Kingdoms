@@ -1,5 +1,5 @@
 // GMS 1.0 M03/M10 — needs and basic consumables. No wound/death simulation yet.
-import {definition,itemName,waterPortions} from "./inventory.js?v=1.1.0";
+import {definition,itemName,waterPortions} from "./inventory.js?v=1.2.0";
 import {tileAt} from "../engine/world.js?v=0.3.29";
 export const VITAL_LABELS=Object.freeze({hp:"Zdrowie",energy:"Energia",satiety:"Sytość",hydration:"Nawodnienie",rest:"Wypoczęcie",morale:"Morale",comfort:"Komfort"});
 const bound=(n,max)=>Math.min(max,Math.max(0,n));

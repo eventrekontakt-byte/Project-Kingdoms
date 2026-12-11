@@ -110,3 +110,9 @@ assert.equal(sheet.limits.hp,vitalLimits(cardState.player).hp);assert.equal(shee
 cardState.objects[BAGGAGE_ID].loot=[];assert.equal(characterSheet(cardState).baggage.coins,0);assert.equal(characterSheet(cardState).baggage.count,0);
 const legacySheet=characterSheet({player:{},inventory:[],equipment:{},objects:{}});assert.equal(legacySheet.hasProfile,false);assert.equal(legacySheet.attributes.find(a=>a.id==="INT").effective,null);assert.equal(legacySheet.baggage.available,false);assert.equal(legacySheet.formula,null);
 console.log("001E read-only sheet: eight attributes, history, actual inventory/baggage, condition, legacy");
+
+{
+ const migrated=normalizeInventory([{uid:"item.1",itemId:"shortbow",quantity:1,name:"shortbow",legacy:{itemId:"shortbow"},origin:"dev.ranged-kit"},{uid:"item.2",itemId:"arrow",quantity:20,name:"arrow",legacy:{itemId:"arrow"},origin:"dev.ranged-kit"}]);
+ const gear={};assert.equal(migrated[0].condition,100);assert.equal(migrated[0].quality,"normal");assert.equal(migrated[0].legacy,undefined);assert.equal(inventorySummary(migrated,10).unknown,0);assert.ok(Math.abs(inventorySummary(migrated,10).mass-1.6)<1e-8);
+ assert.ok(equipItem(migrated,gear,"item.1","mainHand",{DEX:10}).ok);assert.equal(gear.mainHand,gear.offHand);assert.deepEqual(heldArtwork(migrated,gear),{main:"shortbow",off:null});
+}

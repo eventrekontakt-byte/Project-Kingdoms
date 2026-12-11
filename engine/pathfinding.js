@@ -2,7 +2,7 @@
 import {blocked,doorAt,mapSize,objectAt,transitionAt,tileAt} from "./world.js?v=0.3.29";
 import {cityStepAllowed,cityGateBarrierAt} from "./city-one.js";
 import {elevationAt,resolveSurfaceStep} from "./elevation.js?v=0.3.29";
-import {diagonalClear} from "./movement.js?v=1.0.0";
+import {diagonalClear} from "./movement.js?v=1.1.0";
 const CARDINAL=[[0,-1],[1,0],[0,1],[-1,0]],DIRS=[...CARDINAL,[1,-1],[1,1],[-1,1],[-1,-1]];
 const key=(x,y,z=0)=>x+","+y+","+z;
 export const ROUTE_COSTS=Object.freeze({road:1,stone:1,wood:1,marble:1,rampart:1,"stairs-up":1,"stairs-down":1,door:1,grass:1.28,meadow:1.28,"forest-floor":1.65,hill:1.55,rock:1.75});

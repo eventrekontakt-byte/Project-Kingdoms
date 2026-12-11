@@ -184,7 +184,7 @@ console.log("PARTY-001B: legal player-priority sidestep/corridor swap, hostile c
 const {MOVE_VECTORS,joystickDirection,localStepDuration,diagonalClear,stepProgress}=await import("../engine/movement.js");
 for(const [dir,[dx,dy]] of Object.entries(MOVE_VECTORS))assert.equal(joystickDirection(dx*40,dy*40),dir);
 assert.equal(joystickDirection(15,0),null);assert.equal(joystickDirection(15,0,"right"),"right");assert.equal(joystickDirection(10,0,"right"),null);assert.equal(joystickDirection(40,18,"right"),"right");assert.equal(joystickDirection(40,40,"right"),"downRight");
-assert.equal(localStepDuration(1,0,1),125);assert.equal(localStepDuration(1,1,1),177);assert.equal(localStepDuration(1,1,.5),354);assert.equal(stepProgress(100,125,162.5),.5);assert.equal(stepProgress(100,125,500),1);
+assert.equal(localStepDuration(1,0,1),250);assert.equal(localStepDuration(1,1,1),354);assert.equal(localStepDuration(1,1,.5),708);assert.equal(stepProgress(100,125,162.5),.5);assert.equal(stepProgress(100,125,500),1);
 assert.ok(diagonalClear(1,1,1,1,()=>true));assert.ok(!diagonalClear(1,1,1,1,(x,y)=>!(x===2&&y===1)));assert.ok(!diagonalClear(1,1,1,1,(x,y)=>!(x===1&&y===2)));assert.ok(!diagonalClear(1,1,1,1,(x,y)=>!(x===2&&y===2)));
 const diagonalAlly={player:{map:s.id,floor:0,x:81,y:85},encounter:normalizeEncounter(partyTest.encounter)};const dj=diagonalAlly.encounter.actors[JASON];Object.assign(dj,{x:82,y:84,order:"hold"});const openScene={id:s.id,width:96,height:96,blocked:()=>false};assert.ok(yieldCompanion(diagonalAlly,openScene,82,84));assert.equal(Math.abs(dj.x-82)+Math.abs(dj.y-84),1);assert.equal(dj.order,"hold");
 const diagonalMotion=createActorMotion({duration:200}),da={id:JASON,map:s.id,floor:0,x:81,y:85};diagonalMotion.update(da,0);Object.assign(da,{x:82,y:84});diagonalMotion.update(da,10);assert.deepEqual(diagonalMotion.update(da,110),{x:81.5,y:84.5,moving:true});
@@ -295,3 +295,11 @@ console.log("COMBAT-001F: rear/critical multipliers, deterministic saved rolls, 
  const support=testBow(),sj=structuredClone(partyTest.encounter.actors[JASON]);Object.assign(sj,{x:support.player.x-4,y:support.player.y+3,order:"assist",cooldown:0});sj.inventory=combatInventory([{itemId:"shortbow"},{itemId:"arrow",quantity:3}]);sj.equipment={mainHand:sj.inventory[0].uid,offHand:sj.inventory[0].uid};support.encounter.members=[JASON];support.encounter.actors[JASON]=sj;support.encounter.actors[SCOUT].cooldown=10;const result=stepEncounter(support,empty);assert.equal(arrowCount(sj.inventory),2);assert.ok(result.feedback.some(e=>e.kind==="projectile"));
 }
 console.log("COMBAT-001G: physical ammunition, range, obstructed ray, friendly protection, recovery persistence and companion shot");
+
+{
+ const {keyboardMove}=await import("../engine/movement.js"),{stepCompanionMovement}=await import("../systems/party-combat.js");
+ assert.equal(keyboardMove(new Set(["KeyW","KeyD"])),"upRight");assert.equal(keyboardMove(new Set(["KeyS","ArrowLeft"])),"downLeft");assert.equal(keyboardMove(new Set(["KeyW","KeyS"])),null);assert.equal(keyboardMove(new Set(["KeyD","ArrowRight"])),"right");
+ const party=structuredClone(partyTest),j=party.encounter.actors[JASON],scene={id:s.id,width:96,height:96,blocked:()=>false};party.encounter.active=false;j.order="follow";j.cooldown=0;Object.assign(j,{x:10,y:10});Object.assign(party.player,{x:14,y:14});
+ assert.ok(stepCompanionMovement(party,scene,25));assert.deepEqual([j.x,j.y],[11,11]);assert.equal(j.moveDurationMs,354);assert.equal(stepCompanionMovement(party,scene,250),false);assert.ok(stepCompanionMovement(party,scene,104));assert.deepEqual([j.x,j.y],[12,12]);
+ const corner=structuredClone(party);Object.assign(corner.encounter.actors[JASON],{x:10,y:10,cooldown:0});assert.ok(stepCompanionMovement(corner,{...scene,blocked:(x,y)=>x===11&&y===10},25));assert.notDeepEqual([corner.encounter.actors[JASON].x,corner.encounter.actors[JASON].y],[11,11]);
+}

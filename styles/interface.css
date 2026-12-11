@@ -208,3 +208,13 @@ body[data-dialogue=true] #combatControls,body[data-main-menu=true] #combatContro
 
 /* PARTY-001C */
 #partyGear{width:100%;margin-top:5px;min-height:32px;text-align:left;padding:5px 8px;font-size:.76rem;touch-action:manipulation}#partyGear:disabled{opacity:.45}#partyFlyout{max-height:calc(100dvh - 110px);overflow-y:auto}.party-inventory-columns,.party-gear-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.party-gear-slots h4{grid-column:1/-1}.party-gear-slot{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px;border:1px solid #85725255;font-size:.75rem}.party-item{display:grid;gap:3px;padding:6px;border-bottom:1px solid #85725266;overflow-wrap:anywhere}.party-item small{font-size:.68rem}.party-item-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.party-item-actions input{width:56px;min-width:0}.party-item-actions select{max-width:100%}.party-item-actions button,.party-gear-slot button{min-height:32px;padding:4px 7px;font-size:.72rem}@media(max-width:480px){.party-inventory-columns{grid-template-columns:1fr}.party-gear-slots{grid-template-columns:1fr}}
+
+/* POLISH-001: stable inventory viewport, shared companion window. */
+#inventoryPanel{height:min(900px,calc(100dvh - 12px));box-sizing:border-box}
+#inventoryOwnerTabs{display:flex;gap:6px;margin:0 0 7px}#inventoryOwnerTabs[hidden]{display:none}#inventoryOwnerTabs button{flex:1;min-height:32px}#inventoryOwnerTabs button[aria-pressed=true]{border-color:#e3c88a;background:#524731}
+#inventoryVitals>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .35em}#inventoryVitals>div strong{font-variant-numeric:tabular-nums}
+#inventoryList{height:clamp(110px,29dvh,270px);max-height:clamp(110px,29dvh,270px);overflow-y:auto;align-content:start}
+#inventoryDetail{min-height:126px;max-height:clamp(135px,32dvh,310px);overflow-y:auto;overscroll-behavior:contain}
+.inventory-description summary{cursor:pointer;padding:7px 0;color:#e3c88a;min-height:28px;box-sizing:border-box}
+#inventoryDevBow{width:100%;margin-bottom:6px;font-size:12px}
+@media(max-height:500px){#inventoryPanel{height:calc(100dvh - 12px)}#inventoryDetail{max-height:240px}#inventoryList{height:140px;max-height:140px}}

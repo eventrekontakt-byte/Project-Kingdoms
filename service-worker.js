@@ -1,5 +1,5 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03100-v1";
+const CACHE_VERSION="kingdoms-alpha-03101-v1";
 const ASSETS=[
  "./",
  "./index.html",
@@ -268,7 +268,23 @@ const ASSETS=[
  "./assets/sprites/characters/body/human/broad/north.svg",
  "./assets/sprites/characters/body/human/broad/east.svg",
  "./assets/sprites/characters/body/human/broad/west.svg",
- "./engine/game.js?v=0.3.100",
+ "./engine/game.js?v=0.3.101",
+ "./systems/inventory.js?v=1.2.0",
+ "./assets/catalogs/items/item-catalog.js?v=1.3.1",
+ "./systems/vitals.js?v=1.3.0",
+ "./systems/party-combat.js?v=1.8.0",
+ "./systems/interactions.js?v=0.3.101",
+ "./systems/world-items.js?v=1.2.0",
+ "./systems/starting-baggage.js?v=1.2.0",
+ "./save/storage.js?v=0.3.101",
+ "./systems/character-sheet.js?v=1.1.0",
+ "./ui/character-sheet.js?v=1.1.0",
+ "./ui/inventory.js?v=1.8.0",
+ "./engine/movement.js?v=1.1.0",
+ "./engine/actor-motion.js?v=1.2.0",
+ "./engine/pathfinding.js?v=0.3.31",
+ "./ui/controls.js?v=1.3.0",
+ "./styles/interface.css?v=1.3.3",
  "./systems/party-combat.js?v=1.7.0",
  "./systems/ranged-combat.js?v=1.0.0",
  "./systems/interactions.js?v=0.3.100",

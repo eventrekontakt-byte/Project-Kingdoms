@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-10 | Alpha 0.3.100 | main | CMS 1.0.
+2026-12-10 | Alpha 0.3.101 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -37,9 +37,9 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 
 
-0.3.93 joystick 8 kierunków, 125/177ms, kolizje, legacy dpad, CI/Pages success.
+0.3.93 joystick, CI/Pages success.
 
-0.3.94 ważony A* 8 kierunków, CI/Pages success.
+0.3.94 A*, CI/Pages success.
 
 0.3.95 mobilny HUD/PC mouse, CI/Pages success.
 
@@ -49,6 +49,8 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.98 ekwipunek Jasona, CI/Pages success.
 
-0.3.99 COMBAT-001F: crit/rear/wear/AI, RNG/facing, CI/Pages success.
+0.3.99 crit/rear/wear/AI, CI/Pages success.
 
-0.3.100 COMBAT-001G R1 WIP: M08 strzał 5E, shortbow/arrow M07, zasięg6 Manhattan, DEX/skill/dystans szansa robocza, zwykły/celowany (dłuższe odnowienie), ray i narożniki, bez friendly fire; przeszkoda zatrzymuje pocisk, odzysk 60% fizycznie na ziemi, stan/RNG zapis, Jason assist z łukiem. CTL proceduralny łuk, visual projectile, rozstrzygnięcie przy zwolnieniu, nie w locie. DEV kit osobny, hunt bagaż nowych kampanii. Ręczne celowanie, friendly fire toggle, inne łuki/kusza, czas lotu i dedykowany CTL draw/aim otwarte. CI/Pages pending, Android otwarty.
+0.3.100 COMBAT-001G R1: łuk/strzały/LOS/odzysk/assist, CI/Pages success; legacy bow/arrow fix 0.3.101.
+
+0.3.101 POLISH-001 WIP: 9 poprawek. Ruch 250ms (4 pola/s), skos354ms, Jason wspólny czas/obciążenie i diagonal z bezpiecznymi narożnikami/Z, oddzielny tick od walki. PC chords WASD/strzałki, kamera lerp po pan, bez toasta sukcesu. Wersje aktywnego łańcucha inventory/katalog/SW, legacy shortbow/arrow normalizacja w inventory/actor/drop/loot, schema10. Wspólny dialog bohater/Jason z tabami/transfer/leczenie, CTL, stałe wymiary, przewijany grid i rozwijane szczegóły, odstęp stat. Node/Chromium regresje; CI/Pages pending, Android otwarty.

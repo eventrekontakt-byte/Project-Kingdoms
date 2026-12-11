@@ -1,18 +1,19 @@
-import {normalizeVitals} from "../systems/vitals.js?v=1.1.0";
+import {normalizeVitals} from "../systems/vitals.js?v=1.3.0";
 import {normalizeQuests} from "../systems/quests.js?v=1.0.0";
 import {normalizeJournal} from "../systems/journal.js?v=1.0.0";
-import {normalizeEncounter} from "../systems/party-combat.js?v=1.7.0";
-import {normalizeInventory,normalizeEquipment} from "../systems/inventory.js?v=1.1.0";
+import {normalizeEncounter} from "../systems/party-combat.js?v=1.8.0";
+import {normalizeInventory,normalizeEquipment} from "../systems/inventory.js?v=1.2.0";
 import {normalizeDialogueMemory} from "../systems/dialogue.js?v=1.1.0";
 import {normalizePrologue} from "../story/prologue.js?v=1.0.0";
 import {normalizeProfile} from "../systems/hero-profile.js?v=1.2.0";
 import {normalizeHero} from "../systems/hero.js?v=1.0.0";
 import {validLocation,blocked,defaultDoors} from "../engine/world.js?v=0.3.29";
 import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
-import {defaultObjects} from "../systems/interactions.js?v=0.3.100";
+import {defaultObjects} from "../systems/interactions.js?v=0.3.101";
 export const SAVE_KEY="project-kingdoms-alpha-01";
 export const SAVE_SCHEMA=10;
 export const LEGACY_BACKUP_KEY=SAVE_KEY+"-before-city-r2";
+function normalizeObjectLoot(objects){const result=structuredClone(objects||defaultObjects());for(const [id,rec] of Object.entries(result))if(rec&&Array.isArray(rec.loot)&&(rec.lootCanonical||id.startsWith("worlditem:drop:")))rec.loot=normalizeInventory(rec.loot);return result;}
 export function serializeGame(state){
  const inventory=normalizeInventory(state.inventory);
  const payload={schema:SAVE_SCHEMA,app:"0.3.61-alpha",savedAt:new Date().toISOString(),state:{
@@ -21,7 +22,7 @@ export function serializeGame(state){
   npcState:(state.npcs||[]).map(n=>({id:n.id,map:n.map,x:n.x,y:n.y,direction:n.direction,indoors:Boolean(n.indoors),indoorActivity:n.indoorActivity||null,phase:n.phase||"",met:n.met||0})),
   ambientState:structuredClone(state.ambientState||{serial:0,remembered:[],active:[]}),
   dialogueMemory:normalizeDialogueMemory(state.dialogueMemory),quests:normalizeQuests(state.quests),journal:normalizeJournal(state.journal),encounter:normalizeEncounter(state.encounter),inventory,equipment:normalizeEquipment(state.equipment,inventory),crimes:state.crimes||0,reputation:state.reputation||0,
-  objects:structuredClone(state.objects||defaultObjects()),doors:structuredClone(state.doors||defaultDoors())
+  objects:normalizeObjectLoot(state.objects),doors:structuredClone(state.doors||defaultDoors())
  }};
  return payload;
 }
@@ -41,6 +42,6 @@ export function loadGame(rawOverride){
   }
   if(!validLocation(p.map,p.floor)||!Number.isInteger(p.x)||!Number.isInteger(p.y)||blocked(p.map,p.floor,p.x,p.y))return null;
   const inventory=normalizeInventory(data.state.inventory);const equipment=normalizeEquipment(data.state.equipment,inventory);
-  return {...data.state,inventory,equipment,dialogueMemory:normalizeDialogueMemory(data.state.dialogueMemory),quests:normalizeQuests(data.state.quests),journal:normalizeJournal(data.state.journal),encounter:normalizeEncounter(data.state.encounter),cityMigrated,npcState:Array.isArray(data.state.npcState)?data.state.npcState:[],gateStates:data.state.gateStates&&typeof data.state.gateStates==="object"?data.state.gateStates:{},plotEdits:data.schema>=8&&data.state.plotEdits&&typeof data.state.plotEdits==="object"?data.state.plotEdits:{},buildingEdits:data.schema>=7&&data.state.buildingEdits&&typeof data.state.buildingEdits==="object"?data.state.buildingEdits:{},worldRegion:data.schema>=4&&typeof data.state.worldRegion==="string"?data.state.worldRegion:"pogranicze",objects:data.schema>=2&&data.state.objects&&typeof data.state.objects==="object"?data.state.objects:defaultObjects(),doors:data.schema>=3&&data.state.doors&&typeof data.state.doors==="object"?{...defaultDoors(),...data.state.doors}:defaultDoors()};
+  return {...data.state,inventory,equipment,dialogueMemory:normalizeDialogueMemory(data.state.dialogueMemory),quests:normalizeQuests(data.state.quests),journal:normalizeJournal(data.state.journal),encounter:normalizeEncounter(data.state.encounter),cityMigrated,npcState:Array.isArray(data.state.npcState)?data.state.npcState:[],gateStates:data.state.gateStates&&typeof data.state.gateStates==="object"?data.state.gateStates:{},plotEdits:data.schema>=8&&data.state.plotEdits&&typeof data.state.plotEdits==="object"?data.state.plotEdits:{},buildingEdits:data.schema>=7&&data.state.buildingEdits&&typeof data.state.buildingEdits==="object"?data.state.buildingEdits:{},worldRegion:data.schema>=4&&typeof data.state.worldRegion==="string"?data.state.worldRegion:"pogranicze",objects:normalizeObjectLoot(data.schema>=2&&data.state.objects&&typeof data.state.objects==="object"?data.state.objects:defaultObjects()),doors:data.schema>=3&&data.state.doors&&typeof data.state.doors==="object"?{...defaultDoors(),...data.state.doors}:defaultDoors()};
  }catch(e){console.error("Load failed",e);return null;}
 }
