@@ -1181,20 +1181,20 @@ async function runPendingPrologue(){
 const mainMenuUI=setupCampaignMenu({registry,onNarrative:runPendingPrologue,onPrepare:prepareCampaignFrame,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onPreview:startProloguePreview,onResetPreview:resetProloguePreview,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
 window.addEventListener("keydown",e=>{
  if($("objectPanel")){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeObjectPanel();}return;}
- if(journalUI?.active()){if(e.code==="KeyJ"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();journalUI.close();}return;}
- if(characterUI?.active()){if(e.code==="KeyC"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();characterUI.close();}return;}
- if(inventoryUI?.active()){if(e.code==="KeyI"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();inventoryUI.close();}return;}
+ if(journalUI?.active()){if(e.code==="KeyJ"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();journalUI.close();}return;}
+ if(characterUI?.active()){if(e.code==="KeyC"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();characterUI.close();}return;}
+ if(inventoryUI?.active()){if(e.code==="KeyI"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();inventoryUI.close();}return;}
  if(menuActive())return;
  if(e.code==="Escape"&&$("partyDock").dataset.open==="true"){e.preventDefault();setPartyExpanded(false);return;}
- if(e.code==="KeyI"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();inventoryUI?.open();return;}
- if(e.code==="KeyC"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();characterUI?.open();return;}
- if(e.code==="KeyJ"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();journalUI?.open();return;}
+ if(e.code==="KeyI"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();inventoryUI?.open();return;}
+ if(e.code==="KeyC"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();characterUI?.open();return;}
+ if(e.code==="KeyJ"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();journalUI?.open();return;}
  if(activeNpc){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeNPCDialogue();}else if(!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-9]$/.test(e.key)){const option=$("npcDialoguePanel")?.querySelectorAll(".dialogue-choice")[Number(e.key)-1];if(option){e.preventDefault();option.click();}}else if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS","KeyD","KeyM","KeyE"].includes(e.code))e.preventDefault();return;}
  if(e.code==="Escape"&&!e.repeat&&strategic.active()){e.preventDefault();strategic.close();return;}
- if(combatActive(state)&&["KeyF","KeyG","KeyB","KeyP","KeyQ","KeyR","Space"].includes(e.code)&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();if(e.code==="Space"){releaseMouseGuard();state.paused=!state.paused;draw();}else combatInput({KeyF:"light",KeyG:"heavy",KeyB:"block",KeyP:"parry",KeyQ:"dodge",KeyR:"counter"}[e.code]);return;}
- if(e.code==="KeyM"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();if(strategic.active())strategic.close();else strategic.open();return;}
- if(e.code==="KeyE"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();performInteraction();return;}
- if(!KEY_DIRECTIONS[e.code]||e.target?.matches("input,select,textarea"))return;e.preventDefault();
+ if(combatActive(state)&&["KeyF","KeyG","KeyB","KeyP","KeyQ","KeyR","Space"].includes(e.code)&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();if(e.code==="Space"){releaseMouseGuard();state.paused=!state.paused;draw();}else combatInput({KeyF:"light",KeyG:"heavy",KeyB:"block",KeyP:"parry",KeyQ:"dodge",KeyR:"counter"}[e.code]);return;}
+ if(e.code==="KeyM"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();if(strategic.active())strategic.close();else strategic.open();return;}
+ if(e.code==="KeyE"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();performInteraction();return;}
+ if(!KEY_DIRECTIONS[e.code]||e.target?.matches?.("input,select,textarea"))return;e.preventDefault();
  if(pressedMoveKeys.has(e.code))return;
  pressedMoveKeys.add(e.code);const dir=keyboardMove(pressedMoveKeys);keyboardDirection=dir;keyboardQueued=dir;
  if(!dir)return;
@@ -1227,7 +1227,7 @@ setInterval(()=>{
 },220);
 new ResizeObserver(resize).observe(canvas);
 snapVisual();refreshPlotPanel();primePopulation();resize();interiorArt.prime();mainMenuUI.initialize();$("bootLoading").hidden=true;requestAnimationFrame(animateVisual);
-if(cityBundle){$("status").textContent="Alpha 0.3.81 · Miasto 1 r2";notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
+if(cityBundle){$("status").textContent=document.title.split(" — ").at(-1);notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
 
 // Optional NTL graphics load after the first playable frame; legacy artwork remains available.
 if(cityBundle)prepareNature(cityBundle,{base:new URL("../",import.meta.url)}).then(art=>{natureArt=art;if(state.player.map==="city_001")draw();});

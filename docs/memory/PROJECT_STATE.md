@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-11 | Alpha 0.3.104 | main | CMS 1.0.
+2026-12-11 | Alpha 0.3.105 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -20,10 +20,12 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.100 COMBAT-001G R1: łuk/strzały/LOS/odzysk/assist, CI/Pages success; legacy bow/arrow fix 0.3.101.
 
-0.3.101 POLISH-001 WIP: 9 poprawek. Ruch 250ms (4 pola/s), skos354ms, Jason wspólny czas/obciążenie i diagonal z bezpiecznymi narożnikami/Z, oddzielny tick od walki. PC chords WASD/strzałki, kamera lerp po pan, bez toasta sukcesu. Wersje aktywnego łańcucha inventory/katalog/SW, legacy shortbow/arrow normalizacja w inventory/actor/drop/loot, schema10. Wspólny dialog bohater/Jason z tabami/transfer/leczenie, CTL, stałe wymiary, przewijany grid i rozwijane szczegóły, odstęp stat. Node/Chromium regresje; CI/Pages pending, Android otwarty.
+0.3.101–103 POLISH-001: ruch 250/354ms, Jason diagonal/osobny tick/dystans 2, kamera, WASD, łuk/migracja, wspólny inventory, reset DEV z potwierdzeniem i cache fix.
 
 0.3.102: dystans Jasona 2 pola Manhattan, interakcje i walka bez zmian, testy regresji rozszerzone, CI/Pages pending. 0.3.101 CI failure (browser), Pages success. Reset DEV w R3.
 
 0.3.103 POLISH-001 R3: reset całego osobnego DEV z potwierdzeniem (menu/testy), spawn 81,85, bez dotykania kampanii/legacy; naprawa cache 1.8.0 i regresji chord/release. 0.3.102 CI failure offline-shell; 0.3.101 browser chord timeout. Nowe CI/Pages pending.
 
-0.3.104 POLISH-001 R4: bufor jednego krótkiego tapu joystick/D-pad podczas cooldown, bez zmiany tempa/kolizji; anulowanie przy stop/cancel/blur, regresja szybkiego nawrotu. 0.3.103 Node/offline PASS, Pages PASS, browser timeout joystick; 0.3.104 CI/Pages pending.
+0.3.104 POLISH-001 R4: bufor jednego krótkiego tapu joystick/D-pad podczas cooldown, bez zmiany tempa/kolizji; anulowanie przy stop/cancel/blur, regresja szybkiego nawrotu. 0.3.103 Node/offline PASS, Pages PASS, browser timeout joystick; 0.3.104 Node/offline/Pages PASS, browser chord fail.
+
+0.3.105 POLISH-001 R5: 0.3.104 Node/offline/Pages i campaign-browser PASS (reset DEV), joystick/pointer route PASS, chord timeout na Window (brak matches). Bezpieczne guards, test body/Window i brak błędów, poprawny status wersji HUD, cache bump; nowe CI/Pages pending. PARTY-002A po stabilizacji.
