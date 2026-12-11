@@ -31,7 +31,7 @@ import {createAmbientPopulation,resetAmbientPopulation,syncAmbientPopulation,mov
 import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
 import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v=0.3.12";
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
-import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject} from "../systems/interactions.js?v=0.3.87";
+import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker} from "../systems/interactions.js?v=0.3.97";
 import {observationFor} from "../systems/observations.js?v=1.0.0";
 import {updateQuests,questPresentation,validateQuestCatalog} from "../systems/quests.js?v=1.0.0";
 import {QUESTS} from "../story/quest-catalog.js?v=1.0.0";
@@ -176,6 +176,7 @@ function encounterHud(){
  $("partyStatus").textContent=ally?ally.name+" · Lojalność "+ally.loyalty+" · "+v.party.length+"/"+v.limit:"";
  if(ally){$("partyHp").max=ally.max;$("partyHp").value=ally.hp;$("partyEnergy").max=ally.max;$("partyEnergy").value=ally.energy;$("partyVitals").textContent="HP "+Math.ceil(ally.hp)+"/"+ally.max+" · E "+Math.ceil(ally.energy);$("partyIcon").dataset.order=ally.order;$("partyIcon").title=ally.name+" — "+({assist:"Wspieraj",follow:"Podążaj",hold:"Zostań"}[ally.order]);$("partyIcon").dataset.critical=String(ally.hp<=0);preparePartyPortrait();}
  $("partyOrders").querySelectorAll("button").forEach(b=>{b.disabled=!ally||ally.hp<=0;b.setAttribute("aria-pressed",String(ally?.order===b.dataset.order));});
+ $("partyTalk").disabled=!ally||ally.hp<=0||fighting||!companionDialogue();$("partyTalk").title=fighting?"Rozmowa po zakończeniu starcia.":"Rozmowa wymaga podejścia do Jasona.";
  $("combatControls").hidden=!fighting;$("combatVitals").hidden=!fighting;$("combatPause").hidden=!fighting;
  $("combatStatus").textContent=fighting?"WALKA · Dystans "+v.enemy.range:v.enemy?.hp===0&&v.enemy.range<=5?"Ork zwiadowca pokonany.":"";
  if(fighting){const hp=$("combatHeroHealth"),en=$("combatHeroEnergy"),enemy=$("combatEnemyHealth");hp.max=v.playerMax;hp.value=v.player.hp;en.max=v.playerMax;en.value=v.player.energy;enemy.max=v.enemy.max;enemy.value=v.enemy.hp;$("combatHeroHealthLabel").textContent="Bohater · "+Math.ceil(v.player.hp)+"/"+v.playerMax+" HP · "+Math.ceil(v.player.energy)+" E";$("combatEnemyHealthLabel").textContent="Ork zwiadowca · "+Math.ceil(v.enemy.hp)+"/"+v.enemy.max+" HP";}
@@ -978,13 +979,14 @@ document.querySelectorAll("[data-visit]").forEach(button=>button.addEventListene
 }));
 function closeObjectPanel(){$("objectPanel")?.remove();characterRedraw=true;}
 // Preserve existing E priority while allowing a player to switch among nearby targets.
+function companionDialogue(){return nearbyDialogueActor(mfsScene(state.player.map),state.player,graphForActor,2,o=>o.id===JASON&&state.encounter?.members?.includes(JASON)?interactionActorMarker(state,o,true):null);}
 function nearbyInteractionSelector(panel,selected){
- const p=state.player,near=nearbyObjects(p),targets=near.map(o=>({id:o.id,label:o.name,open:()=>showObjectPanel(o)}));
+ const p=state.player,near=nearbyObjects(p,state),targets=near.map(o=>({id:o.id,label:o.name,open:()=>showObjectPanel(o)}));
  if(nearbyWorldItems(state,activeNature(),mapSize(p.map)).length)targets.push({id:"world-items",label:"Przedmioty i zasoby",open:showWorldItems});
  if(nearFreshWater(p))targets.push({id:"fresh-water",label:"Potok",open:()=>showWaterPanel()});
- const authored=nearbyDialogueActor(mfsScene(p.map),p,graphForActor,2,o=>actorMarker(state,o));
- if(authored)targets.push({id:"dialogue:"+authored.id,label:"Rozmowa: "+authored.name,open:()=>showNPCDialogue(authored,authored.dialogue.start)});
- else {const npc=nearestNPC(npcs.concat(ambient.actors),p);if(npc)targets.push({id:"dialogue:"+npc.id,label:"Rozmowa: "+npc.name,open:()=>showNPCDialogue(npc)});}
+ const authored=nearbyDialogueActor(mfsScene(p.map),p,graphForActor,2,o=>interactionActorMarker(state,o));
+ if(authored)targets.push({id:"dialogue:"+authored.id,label:"Rozmowa: "+authored.name,open:()=>{closeObjectPanel();showNPCDialogue(authored,authored.dialogue.start);}});
+ else {const npc=nearestNPC(npcs.concat(ambient.actors),p);if(npc)targets.push({id:"dialogue:"+npc.id,label:"Rozmowa: "+npc.name,open:()=>{closeObjectPanel();showNPCDialogue(npc);}});}
  if(targets.length<2)return;
  const select=document.createElement("select");select.id="nearbyInteractionTarget";select.setAttribute("aria-label","Pobliskie cele interakcji");
  for(const target of targets)select.append(new Option(target.label,target.id));
@@ -1015,7 +1017,7 @@ function showWaterPanel(message=""){
  if(message)panel.append(make("p",message));
 }
 function showObjectPanel(object,message=""){
- if(!nearbyObjects(state.player).some(o=>o.id===object.id)){closeObjectPanel();return;}
+ if(!nearbyObjects(state.player,state).some(o=>o.id===object.id)){closeObjectPanel();return;}
  let panel=$("objectPanel");
  if(!panel){path=[];drag=null;keyboardDirection=null;keyboardQueued=null;clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();panel=document.createElement("div");panel.id="objectPanel";panel.setAttribute("role","dialog");$("gameShell").appendChild(panel);}
  const make=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el;};
@@ -1105,14 +1107,15 @@ function performInteraction(){if(menuActive()||activeNpc)return;if(combatActive(
  }
  if(isNewCity(state.player.map)){const p=state.player;for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){const x=p.x+dx,y=p.y+dy,door=doorAt(p.map,p.floor,x,y),dest=transitionAt(p.map,p.floor,x,y);if(door&&dest&&(state.doors[door.id]||door.initial)==="open"){Object.assign(p,dest);p.z=elevationAt(p.map,p.x,p.y,p.floor);path=[];snapVisual();draw();notify(mapName(p.map,p.floor));return;}}}
  const worldNearby=nearbyWorldItems(state,activeNature(),mapSize(state.player.map));if(worldNearby.some(e=>e.items.length)){showWorldItems();return;}
- const container=nearbyObjects(state.player).find(isContainer);if(container){showObjectPanel(container);return;}
- const authored=nearbyDialogueActor(mfsScene(state.player.map),state.player,graphForActor,2,o=>actorMarker(state,o));if(authored){path=[];showNPCDialogue(authored,authored.dialogue.start);return;}
+ const container=nearbyObjects(state.player,state).find(isContainer);if(container){showObjectPanel(container);return;}
+ const authored=nearbyDialogueActor(mfsScene(state.player.map),state.player,graphForActor,2,o=>interactionActorMarker(state,o));if(authored){path=[];showNPCDialogue(authored,authored.dialogue.start);return;}
  const npc=nearestNPC(npcs.concat(ambient.actors),state.player);if(npc){showNPCDialogue(npc);return;}
  if(worldNearby.some(e=>e.resource)){showWorldItems();return;}
  if(nearFreshWater(state.player)){showWaterPanel();return;}
- const obj=interactionNear(state.player);if(obj&&(state.player.map==="prologue_001"||state.player.map==="interior-city1-karczma"||isNewCity(state.player.map))){showObjectPanel(obj);path=[];draw();return;}
+ const obj=interactionNear(state.player,state);if(obj&&(state.player.map==="prologue_001"||state.player.map==="interior-city1-karczma"||isNewCity(state.player.map))){showObjectPanel(obj);path=[];draw();return;}
  notify(interact(state));path=[];draw();}
 $("combatLight").onclick=()=>combatInput("light");$("combatHeavy").onclick=()=>combatInput("heavy");$("combatBlock").onclick=()=>combatInput("block");$("combatParry").onclick=()=>combatInput("parry");$("combatDodge").onclick=()=>combatInput("dodge");$("combatCounter").onclick=()=>combatInput("counter");$("combatPause").onclick=()=>{if(combatActive(state)){releaseMouseGuard();state.paused=!state.paused;draw();}};$("partyIcon").onclick=()=>setPartyExpanded($("partyDock").dataset.open!=="true");for(const b of $("partyOrders").querySelectorAll("button"))b.onclick=()=>{partyOrder(state,JASON,b.dataset.order);encounterHud();setPartyExpanded(false);$("partyIcon").focus({preventScroll:true});};
+$("partyTalk").onclick=()=>{if(menuActive()||activeNpc||combatActive(state)||interiorLoading||strategic?.active())return;const n=companionDialogue();if(!n){notify("Podejdź do Jasona.");return;}setPartyExpanded(false);path=[];showNPCDialogue(n,n.dialogue.start);};
 canvas.addEventListener("pointerdown",()=>setPartyExpanded(false));
 $("interactBtn").addEventListener("click",performInteraction);
 $("interactMobile").addEventListener("click",performInteraction);

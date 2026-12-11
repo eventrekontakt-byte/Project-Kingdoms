@@ -1,4 +1,5 @@
-import {addItems,itemName,normalizeInventory} from "./inventory.js?v=1.1.0";
+import {addItems,itemName,normalizeInventory,normalizeEquipment} from "./inventory.js?v=1.1.0";
+import {SCOUT,MAP,actorMarker} from "./party-combat.js?v=1.4.0";
 import {restPlayer} from "./vitals.js?v=1.2.0";
 import {recordObservation} from "./observations.js?v=1.0.0";
 import {OBJECTS,objectAt,doorAt,mapSize} from "../engine/world.js?v=0.3.29";
@@ -6,8 +7,20 @@ export function defaultObjects(){return Object.fromEntries(Object.values(OBJECTS
 // M07: physical storage. Runtime MFS records remain immutable; contents live in campaign state.
 export function isContainer(o){return !!o&&(["container","chest"].includes(o.kind)||["crate","chest","barrel","corpse","wagon"].includes(o.type));}
 const hasOwner=o=>Boolean(o.owner&&o.owner!=="publiczny"&&o.owner!=="gracz");
-export function nearbyObjects(player){
+// Defeated hostile inventory remains the sole source of loot.
+export const SCOUT_CORPSE_ID=SCOUT+".body";
+function defeatedScout(state){
+ const a=state?.encounter?.actors?.[SCOUT];
+ return a&&a.map===MAP&&a.floor===0&&a.vitals?.hp===0&&Array.isArray(a.inventory)?a:null;
+}
+export function interactionActorMarker(state,o,explicit=false){
+ if(!explicit&&state.encounter?.members?.includes(o.id))return null;
+ return actorMarker(state,o);
+}
+export function nearbyObjects(player,state=null){
  const {w,h}=mapSize(player.map),seen=new Set(),out=[];
+ const a=defeatedScout(state);
+ if(a&&player.map===a.map&&player.floor===a.floor&&Math.abs(player.x-a.x)+Math.abs(player.y-a.y)<=1){out.push({id:SCOUT_CORPSE_ID,name:"Ciało orka zwiadowcy",type:"corpse",kind:"container",description:"Pokonany ork. Możesz przeszukać jego rzeczy.",geometry:{x:a.x,y:a.y},blocking:false});seen.add(SCOUT_CORPSE_ID);}
  for(const [x,y] of [[player.x,player.y],[player.x+1,player.y],[player.x-1,player.y],[player.x,player.y+1],[player.x,player.y-1]]){
   if(x<0||y<0||x>=w||y>=h)continue;
   const o=objectAt(player.map,player.floor,x,y);
@@ -16,12 +29,13 @@ export function nearbyObjects(player){
  }
  return out;
 }
-export function interactionNear(player){const out=nearbyObjects(player);return out.find(isContainer)||out[0]||null;}
+export function interactionNear(player,state=null){const out=nearbyObjects(player,state);return out.find(isContainer)||out[0]||null;}
 function recordFor(state,object){state.objects ||= {};return state.objects[object.id]||(state.objects[object.id]={opened:false,inspected:false});}
 export function containerItems(state,object){
  if(!isContainer(object))return [];
  const rec=recordFor(state,object);
  if(!rec.opened)return [];
+ if(object.id===SCOUT_CORPSE_ID)return defeatedScout(state)?.inventory||[];
  if(!rec.lootCanonical){
   const source=Array.isArray(rec.loot)?rec.loot:rec.taken?[]:Array.isArray(object.loot)?object.loot:[];
   const items=[];addItems(items,source,{owner:hasOwner(object)?object.owner:"gracz",origin:object.id,legal:"legal"});
@@ -30,7 +44,7 @@ export function containerItems(state,object){
  return rec.loot;
 }
 export function transferObjectItem(state,object,direction,uid,amount){
- const actual=nearbyObjects(state.player).find(o=>o.id===object.id);
+ const actual=nearbyObjects(state.player,state).find(o=>o.id===object.id);
  if(!isContainer(actual))return {ok:false,message:"Podejdź do pojemnika."};
  object=actual;
  if(!recordFor(state,object).opened)return {ok:false,message:"Najpierw otwórz pojemnik."};
@@ -43,7 +57,9 @@ export function transferObjectItem(state,object,direction,uid,amount){
  if(direction==="put"&&Object.values(state.equipment||{}).includes(uid))return {ok:false,message:"Najpierw zdejmij wyposażenie."};
  const moved={...row,quantity:amount},theft=direction==="take"&&hasOwner(object)&&row.owner===object.owner&&row.legal!=="stolen";
  if(theft)moved.legal="stolen";
+ if(object.id===SCOUT_CORPSE_ID&&direction==="take"){moved.owner="gracz";if(moved.legal!=="stolen")moved.legal="legal";}
  addItems(to,[moved]);row.quantity-=amount;if(row.quantity===0)from.splice(from.indexOf(row),1);
+ if(object.id===SCOUT_CORPSE_ID){const a=defeatedScout(state);a.equipment=normalizeEquipment(a.equipment,a.inventory);}
  if(theft){state.crimes=(state.crimes||0)+1;state.reputation=(state.reputation||0)-2;}
  return {ok:true,message:(direction==="take"?"Zabrano: ":"Odłożono: ")+itemName(moved)+" ×"+amount+(theft?" · Kradzież! Reputacja -2.":"")};
 }
@@ -56,7 +72,7 @@ export function interact(state){
   state.doors[door.id]=status==="open"?"closed":"open";return door.name+": "+(state.doors[door.id]==="open"?"otwarte.":"zamknięte.");
  }
 
- const object=interactionNear(state.player);
+ const object=interactionNear(state.player,state);
  if(!object)return "Nie ma tu niczego do zbadania.";
  const record=state.objects[object.id]||(state.objects[object.id]={opened:false,inspected:false});
  record.inspected=true;
@@ -80,7 +96,7 @@ export function objectActions(object,state){
  return actions;
 }
 export function useObject(state,object,action){
- const actual=nearbyObjects(state.player).find(o=>o.id===object?.id);
+ const actual=nearbyObjects(state.player,state).find(o=>o.id===object?.id);
  if(!actual)return "Podejdź do obiektu.";
  object=actual;
  if(!["inspect","open","take","read","rest","sit","light"].includes(action))return "Nieznana czynność.";
@@ -97,7 +113,7 @@ export function useObject(state,object,action){
   const messages=[];for(const row of rows){const result=transferObjectItem(state,object,"take",row.uid,row.quantity);messages.push(result.message);}
   return messages.join(" · ");
  }
- if(action==="rest"){const actual=nearbyObjects(state.player).find(o=>o.id===object.id);if(!isRestObject(actual))return "Podejdź do miejsca odpoczynku.";if(hasOwner(actual))return "Nie masz uprawnień do tego miejsca.";return restPlayer(state,actual.type==="bedroll"?60:480).message;}
+ if(action==="rest"){const actual=nearbyObjects(state.player,state).find(o=>o.id===object.id);if(!isRestObject(actual))return "Podejdź do miejsca odpoczynku.";if(hasOwner(actual))return "Nie masz uprawnień do tego miejsca.";return restPlayer(state,actual.type==="bedroll"?60:480).message;}
  if(action==="sit")return "Siadasz na chwilę.";
  if(action==="light"){rec.lit=!rec.lit;return rec.lit?"Rozpalono kominek.":"Zgaszono kominek.";}
  return "Nieznana czynność.";

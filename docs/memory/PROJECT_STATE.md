@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-10 | Alpha 0.3.96 | main | CMS 1.0.
+2026-12-10 | Alpha 0.3.97 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -43,4 +43,6 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.95 COMBAT-001C: mobilny klaster i joystick, HP/E, PC LPM/PPM/ŚPM/Shift/Ctrl, klawiatura i pauza. CI/Pages success.
 
-0.3.96 COMBAT-001D WIP: zdarzenia z faktycznych rozstrzygnięć (HP delta, attack/hit/defeat/block/parry/miss/dodge), CTL 6 klatek bez pętli, kierunek, lunge/recoil/brightness, liczby i etykiety obrony, wizualny upadek NPC. Prewarm, ograniczone efekty, pauza przez prologueFXTime, reset kampanii. Formuły/schema10 bez zmian; crit/loot/injury otwarte. CI/Pages pending, Android/visual QA otwarte.
+0.3.96 COMBAT-001D: CTL atak/feedback/upadek, CI/Pages success.
+
+0.3.97 COMBAT-001E WIP: corpse scout HP0, inventory aktora jedyne źródło łupu, M07 transfer/zasięg/gear, quality/condition/origin, legalny łup, schema10, legacy HP0 działa. FIX Jason po rekrutacji nie przejmuje Użyj; Rozmawiaj w flyout, zasięg2, przed rekrutacją stary dialog. Node/Chromium regresje, CI/Pages pending; Android otwarty. Loot pozostałych NPC otwarty.

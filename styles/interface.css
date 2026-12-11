@@ -202,3 +202,6 @@ body[data-combat=true] #touchControls{bottom:10px;left:10px}
 @media(max-height:360px) and (pointer:coarse){#combatControls{grid-template-columns:44px 48px 64px;grid-template-rows:44px 44px 48px;gap:4px}#combatControls button{width:44px;height:44px}#combatControls #combatHeavy{width:48px;height:48px}#combatControls #combatLight{width:64px;height:64px}}
 @media(max-width:420px){body[data-combat=true] #encounterHud{width:calc(100% - 86px);max-width:calc(100% - 86px)}body[data-combat=true] #partyDock{top:105px}body[data-combat=true] #toast{display:none}}
 body[data-dialogue=true] #combatControls,body[data-main-menu=true] #combatControls,body[data-main-menu=true] #combatPause{display:none!important}
+
+/* Explicit companion interaction; never hijack the world action. */
+#partyTalk{width:100%;margin-top:5px;min-height:32px;text-align:left;padding:5px 8px;font-size:.76rem;touch-action:manipulation}#partyTalk:disabled{opacity:.45}

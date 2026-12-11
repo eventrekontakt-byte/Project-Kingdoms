@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-11 | Alpha 0.3.96 | COMBAT-001D WIP
+2026-12-11 | Alpha 0.3.97 | COMBAT-001E WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -21,8 +21,9 @@ MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezer
 0.3.91 COMBAT-001B: zapowiedź ciosu, parowanie/unik/kontra/log, schema10. Pages success; CI fail (niezainicjalizowane vitals w teście).
 0.3.92 Jason ustępuje, CTL walk, lewy portret/flyout, vitals. CI/Pages success.
 0.3.93 joystick 8 kierunków, płynność/kolizje; CI/Pages success.
-0.3.94 PATH-001: ważony A* 8 kierunków, drogi/kolizje/heap, klik/minimapa. CI/Pages success (48614804549/48614802824).
-0.3.95 COMBAT-001C: mobile akcje prawy dół, joystick, HP/E, PC mouse, ukrycie HUD. CI/Pages success (48760253227/48760251486).
-0.3.96 COMBAT-001D: zdarzenia atak/hit/defeat/obrona, CTL 6 klatek bez pętli, kierunek, lunge/recoil/flash, liczby HP, upadek NPC, pauza, prewarm. Bez zmian formuł/save, CI/Pages pending.
+0.3.94 ważony A* 8 kierunków, drogi/kolizje. CI/Pages success.
+0.3.95 mobile HUD/PC mouse, CI/Pages success.
+0.3.96 COMBAT-001D: CTL atak/feedback/upadek, CI/Pages success (48762348698/48762346344).
+0.3.97 COMBAT-001E: ciało scout w zapisanej pozycji/HP0, loot z inventory aktora bez kopii, transfer/zasięg/gear, reload pusty. FIX Jason wykluczony z auto-dialogu po rekrutacji; Rozmawiaj w flyout, zbieranie/Użyj przywrócone. CI/Pages pending.
 ## Otwarte
 Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D019: PARTY/COMBAT przed STORY; dalej odbiór i rozszerzenie mechanik, potem TUTORIAL/PROLOGUE-002. Nie przenosić kampanii. Sprawdź HEAD/Actions.

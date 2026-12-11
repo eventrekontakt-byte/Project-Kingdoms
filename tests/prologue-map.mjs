@@ -222,3 +222,23 @@ const lastHit=defensiveFixture();lastHit.encounter.actors[SCOUT].vitals.hp=1;con
 assert.equal(combatFrameIndex({frames:6,fps:10,loop:false},850),5);assert.equal(combatFrameIndex({frames:6,fps:10,loop:true},850),2);
 const enemyEffects=defensiveFixture();let received=[];for(let i=0;i<4;i++)received.push(...stepEncounter(enemyEffects,s).feedback);assert.ok(received.some(e=>e.kind==="attack"&&e.actor===SCOUT));assert.ok(received.some(e=>e.kind==="hit"&&e.target==="player"));
 console.log("COMBAT-001D: real HP deltas, structured enemy/player events, non-loop clip, transient feedback and defeat");
+
+ // COMBAT-001E: actual inventory of the defeated actor, no duplicate storage.
+{
+ const {SCOUT_CORPSE_ID,interactionActorMarker}=await import("../systems/interactions.js");
+ const lootFight=defensiveFixture(),scoutActor=lootFight.encounter.actors[SCOUT],scoutSword=scoutActor.inventory[0];
+ assert.ok(!nearbyObjects(lootFight.player,lootFight).some(o=>o.id===SCOUT_CORPSE_ID));
+ scoutActor.vitals.hp=1;assert.ok(playerCombatAction(lootFight,"light").ok);
+ const body=nearbyObjects(lootFight.player,lootFight).find(o=>o.id===SCOUT_CORPSE_ID);assert.ok(body);assert.deepEqual(containerItems(lootFight,body),[]);
+ assert.equal(transferObjectItem(lootFight,body,"take",scoutSword.uid,1).ok,false);
+ useObject(lootFight,body,"open");assert.equal(containerItems(lootFight,body),scoutActor.inventory);assert.equal(scoutSword.itemId,"sword");
+ const totalSwords=lootFight.inventory.filter(r=>r.itemId==="sword").reduce((n,r)=>n+r.quantity,0);
+ assert.ok(transferObjectItem(lootFight,body,"take",scoutSword.uid,1).ok);assert.equal(scoutActor.inventory.length,0);assert.deepEqual(scoutActor.equipment,{});assert.equal(lootFight.inventory.filter(r=>r.itemId==="sword").reduce((n,r)=>n+r.quantity,0),totalSwords+1);
+ const seized=lootFight.inventory.find(r=>r.origin===SCOUT);assert.equal(seized.condition,scoutSword.condition);assert.equal(seized.quality,scoutSword.quality);assert.equal(seized.owner,"gracz");
+ assert.equal(transferObjectItem(lootFight,body,"take",scoutSword.uid,1).ok,false);assert.equal(transferObjectItem(lootFight,body,"put",seized.uid,1).ok,false);
+ useObject(lootFight,body,"open");useObject(lootFight,body,"open");assert.deepEqual(containerItems(lootFight,body),[]);
+ const loadedLoot=loadGame(JSON.stringify(serializeGame(lootFight)));assert.ok(loadedLoot);const loadedBody=nearbyObjects(loadedLoot.player,loadedLoot).find(o=>o.id===SCOUT_CORPSE_ID);assert.ok(loadedBody);assert.deepEqual(containerItems(loadedLoot,loadedBody),[]);assert.deepEqual(loadedLoot.encounter.actors[SCOUT].inventory,[]);assert.equal(loadedLoot.encounter.actors[SCOUT].vitals.hp,0);
+ Object.assign(loadedLoot.player,{x:81,y:85});assert.equal(transferObjectItem(loadedLoot,loadedBody,"take",scoutSword.uid,1).ok,false);assert.ok(!nearbyObjects(loadedLoot.player,loadedLoot).some(o=>o.id===SCOUT_CORPSE_ID));
+ const marker=objects.find(o=>o.id===JASON);assert.ok(marker);assert.equal(interactionActorMarker(partyTest,marker),null);assert.equal(interactionActorMarker(partyTest,marker,true).geometry.x,partyTest.encounter.actors[JASON].x);assert.equal(interactionActorMarker({encounter:normalizeEncounter()},marker),marker);
+}
+console.log("COMBAT-001E: inventory conservation, corpse access/persistence, no regeneration; recruited Jason excluded from automatic dialogue");
