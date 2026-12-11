@@ -139,13 +139,13 @@ export function yieldCompanion(state,scene,nx,ny){
  j.x=next.x;j.y=next.y;j.direction=next.dir;j.cooldown=Math.max(j.cooldown,2);return true;
 }
 // BFS to a neighboring walkable tile. No jumps, no wall crossing; capped local search.
-function stepToward(state,scene,a,target){
- if(distance(a,target)<=1)return false;
+function stepToward(state,scene,a,target,stopDistance=1){
+ if(distance(a,target)<=stopDistance)return false;
  const start={x:a.x,y:a.y},queue=[{...start,first:null}],seen=new Set([a.x+","+a.y]);
  const steps=a.id===JASON?[...directions,[1,1,"east"],[1,-1,"east"],[-1,1,"west"],[-1,-1,"west"]]:directions;
  const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!scene.blocked(x,y)&&!scene.portals?.has(y*scene.width+x)&&!occupied(state,x,y,a.id);
  for(let i=0;i<queue.length&&i<2400;i++){
-  const p=queue[i];if(distance(p,target)<=1&&p.first){a.x=p.first.x;a.y=p.first.y;a.direction=p.first.dir;return true;}
+  const p=queue[i];if(distance(p,target)<=stopDistance&&p.first){a.x=p.first.x;a.y=p.first.y;a.direction=p.first.dir;return true;}
   for(const [dx,dy,dir] of (a.id===JASON?[...steps].sort((a,b)=>Math.hypot(p.x+a[0]-target.x,p.y+a[1]-target.y)-Math.hypot(p.x+b[0]-target.x,p.y+b[1]-target.y)):steps)){const x=p.x+dx,y=p.y+dy,k=x+","+y;if(seen.has(k)||!free(x,y)||!diagonalClear(p.x,p.y,dx,dy,(tx,ty)=>free(tx,ty)&&(!scene.elevation||scene.elevation[ty*scene.width+tx]===scene.elevation[p.y*scene.width+p.x])))continue;seen.add(k);queue.push({x,y,first:p.first||{x,y,dir}});}
  }return false;
 }
@@ -204,8 +204,11 @@ export function stepCompanionMovement(state,scene,elapsed=250){
  const assisting=e.active&&s?.vitals.hp>0&&j.order==="assist",bow=isBow(j),arrows=arrowCount(j.inventory),target=assisting&&(!bow||arrows>0)?s:p;
  if(bow&&assisting&&arrows>0&&distance(j,s)>=1&&distance(j,s)<=SHORTBOW.range&&shotTrace(state,scene,j,s,JASON).clear)return false;
  const speed=partyBurden(j).speed*conditionEffects(asPlayer(j)).physical;
- if(speed<=0||distance(j,target)<=1)return false;
- const x=j.x,y=j.y;if(!stepToward(state,scene,j,target)){followWait.set(j,250);return false;}
+ // Keep a two-tile buffer on the grid, within the existing interaction range.
+ // Do not retreat when the hero deliberately approaches; combat keeps melee range.
+ const stopDistance=target===p?2:1;
+ if(speed<=0||distance(j,target)<=stopDistance)return false;
+ const x=j.x,y=j.y;if(!stepToward(state,scene,j,target,stopDistance)){followWait.set(j,250);return false;}
  j.moveDurationMs=localStepDuration(j.x-x,j.y-y,speed,WALK_STEP_MS);followWait.set(j,j.moveDurationMs);return true;
 }
 export function stepEncounter(state,scene,{moveCompanion=true}={}){

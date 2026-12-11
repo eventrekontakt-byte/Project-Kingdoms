@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-11 | Alpha 0.3.101 | POLISH-001 WIP
+2026-12-11 | Alpha 0.3.102 | POLISH-001 WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -29,5 +29,6 @@ MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezer
 0.3.99 crit/rear/wear/AI, CI/Pages success.
 0.3.100 łuk/strzały/LOS/odzysk/assist, CI/Pages PASS (48786107798/48786106327); legacy bow fix poniżej.
 0.3.101 POLISH-001: 250/354ms, Jason diagonal/osobny tick, WASD chords, kamera lerp po pan, bez toast sukcesu; katalog/import/cache i migracja łuku, wspólny dialog inventory Bohater/Jason, stały rozmiar, details, odstęp stat. CI/Pages pending.
+0.3.102 POLISH-001 R2: Jason stop na dystansie Manhattan 2 od gracza, bez wymuszonego odwrotu przy interakcji; walka 1, diagonal zachowany. CI/Pages 0.3.101 failure/success; nowe CI/Pages pending. Reset DEV nadal otwarty.
 ## Otwarte
 Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D019: PARTY/COMBAT przed STORY; dalej odbiór i rozszerzenie mechanik, potem TUTORIAL/PROLOGUE-002. Nie przenosić kampanii. Sprawdź HEAD/Actions.

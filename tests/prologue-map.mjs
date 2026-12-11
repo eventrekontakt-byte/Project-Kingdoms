@@ -134,7 +134,7 @@ assert.deepEqual(normalizeJournal(null),{tracked:null,statements:{}});console.lo
 const {JASON,SCOUT,normalizeEncounter,recruitJason,partyLimit,partyOrder,actorMarker,combatView,playerCombatAction,stepEncounter,encounterSecond,meleeDamage}=await import("../systems/party-combat.js");
 const partyTest={player:{...v.bundle.spawn,heroProfile:makeProfile("soldier")},clock:{day:1,hour:8,minute:0},inventory:[],equipment:{},objects:{},encounter:normalizeEncounter()};
 assert.equal(recruitJason(partyTest,s),false);partyTest.player.y=83;assert.ok(recruitJason(partyTest,s));assert.equal(recruitJason(partyTest,s),false);assert.equal(partyTest.encounter.members.length,1);assert.equal(partyLimit({heroProfile:{attributes:{LDR:14}}}),4);
-partyTest.player.y=85;for(let i=0;i<16;i++)stepEncounter(partyTest,s);const j=partyTest.encounter.actors[JASON];assert.ok(Math.abs(j.x-partyTest.player.x)+Math.abs(j.y-partyTest.player.y)<=1);assert.equal(s.blocked(j.x,j.y),false);assert.ok(partyOrder(partyTest,JASON,"hold"));const held={x:j.x,y:j.y};partyTest.player.y=86;for(let i=0;i<8;i++)stepEncounter(partyTest,s);assert.deepEqual({x:j.x,y:j.y},held);
+partyTest.player.y=85;for(let i=0;i<16;i++)stepEncounter(partyTest,s);const j=partyTest.encounter.actors[JASON];assert.equal(Math.abs(j.x-partyTest.player.x)+Math.abs(j.y-partyTest.player.y),2);assert.equal(s.blocked(j.x,j.y),false);assert.ok(partyOrder(partyTest,JASON,"hold"));const held={x:j.x,y:j.y};partyTest.player.y=86;for(let i=0;i<8;i++)stepEncounter(partyTest,s);assert.deepEqual({x:j.x,y:j.y},held);
 assert.equal(actorMarker(partyTest,objects.find(o=>o.id===JASON)).geometry.x,j.x);assert.equal(meleeDamage({base:16,str:10,skill:0,armor:0}),12);
 const scoutTest={player:{map:s.id,floor:0,x:36,y:46,heroProfile:makeProfile("soldier")},clock:{day:1,hour:8,minute:0},inventory:[],equipment:{},objects:{},encounter:normalizeEncounter()};
 const adj=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:36+dx,y:46+dy})).find(p=>!s.blocked(p.x,p.y));assert.ok(adj);Object.assign(scoutTest.player,adj);
@@ -301,5 +301,10 @@ console.log("COMBAT-001G: physical ammunition, range, obstructed ray, friendly p
  assert.equal(keyboardMove(new Set(["KeyW","KeyD"])),"upRight");assert.equal(keyboardMove(new Set(["KeyS","ArrowLeft"])),"downLeft");assert.equal(keyboardMove(new Set(["KeyW","KeyS"])),null);assert.equal(keyboardMove(new Set(["KeyD","ArrowRight"])),"right");
  const party=structuredClone(partyTest),j=party.encounter.actors[JASON],scene={id:s.id,width:96,height:96,blocked:()=>false};party.encounter.active=false;j.order="follow";j.cooldown=0;Object.assign(j,{x:10,y:10});Object.assign(party.player,{x:14,y:14});
  assert.ok(stepCompanionMovement(party,scene,25));assert.deepEqual([j.x,j.y],[11,11]);assert.equal(j.moveDurationMs,354);assert.equal(stepCompanionMovement(party,scene,250),false);assert.ok(stepCompanionMovement(party,scene,104));assert.deepEqual([j.x,j.y],[12,12]);
+ assert.ok(stepCompanionMovement(party,scene,354));assert.deepEqual([j.x,j.y],[13,13]);assert.equal(stepCompanionMovement(party,scene,354),false);
+ Object.assign(party.player,{x:14,y:13});assert.equal(stepCompanionMovement(party,scene,354),false); // deliberate approach for interaction
+ Object.assign(party.player,{x:14,y:14});
  const corner=structuredClone(party);Object.assign(corner.encounter.actors[JASON],{x:10,y:10,cooldown:0});assert.ok(stepCompanionMovement(corner,{...scene,blocked:(x,y)=>x===11&&y===10},25));assert.notDeepEqual([corner.encounter.actors[JASON].x,corner.encounter.actors[JASON].y],[11,11]);
 }
+
+console.log('POLISH-001 R2: follow buffer, diagonal pacing, deliberate approach, corner clearance');

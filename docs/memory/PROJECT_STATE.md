@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-10 | Alpha 0.3.101 | main | CMS 1.0.
+2026-12-11 | Alpha 0.3.102 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -54,3 +54,5 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 0.3.100 COMBAT-001G R1: łuk/strzały/LOS/odzysk/assist, CI/Pages success; legacy bow/arrow fix 0.3.101.
 
 0.3.101 POLISH-001 WIP: 9 poprawek. Ruch 250ms (4 pola/s), skos354ms, Jason wspólny czas/obciążenie i diagonal z bezpiecznymi narożnikami/Z, oddzielny tick od walki. PC chords WASD/strzałki, kamera lerp po pan, bez toasta sukcesu. Wersje aktywnego łańcucha inventory/katalog/SW, legacy shortbow/arrow normalizacja w inventory/actor/drop/loot, schema10. Wspólny dialog bohater/Jason z tabami/transfer/leczenie, CTL, stałe wymiary, przewijany grid i rozwijane szczegóły, odstęp stat. Node/Chromium regresje; CI/Pages pending, Android otwarty.
+
+0.3.102: dystans Jasona 2 pola Manhattan, interakcje i walka bez zmian, testy regresji rozszerzone, CI/Pages pending. 0.3.101 CI failure (browser), Pages success. Reset DEV otwarty.
