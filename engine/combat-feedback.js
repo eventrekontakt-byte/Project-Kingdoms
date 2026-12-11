@@ -6,7 +6,7 @@ export function createCombatFeedback(){
  function add(events,now){
   for(const e of events||[]){
    if(e.kind==="attack")poses.set(e.actor,{...e,at:now});
-   if(e.kind==="hit"){hits.set(e.target,{...e,at:now});labels.push({target:e.target,text:"−"+Math.round(e.amount*10)/10,kind:"hit",at:now});}
+   if(e.kind==="hit"){hits.set(e.target,{...e,at:now});labels.push({target:e.target,text:(e.critical?"KRYTYK ":"")+(e.rear?"OD TYŁU ":"")+"−"+Math.round(e.amount*10)/10,kind:e.critical?"critical":"hit",at:now});}
    if(["block","parry","miss","dodge"].includes(e.kind))labels.push({target:e.target,text:{block:"BLOK",parry:"PARADA",miss:"CHYBIONO",dodge:"UNIK"}[e.kind],kind:e.kind,at:now});
    if(e.kind==="defeat")falls.set(e.target,now);
   }

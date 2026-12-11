@@ -1,5 +1,5 @@
 import {addItems,itemName,normalizeInventory,normalizeEquipment} from "./inventory.js?v=1.1.0";
-import {SCOUT,MAP,actorMarker} from "./party-combat.js?v=1.5.0";
+import {SCOUT,MAP,actorMarker} from "./party-combat.js?v=1.6.0";
 import {restPlayer} from "./vitals.js?v=1.2.0";
 import {recordObservation} from "./observations.js?v=1.0.0";
 import {OBJECTS,objectAt,doorAt,mapSize} from "../engine/world.js?v=0.3.29";

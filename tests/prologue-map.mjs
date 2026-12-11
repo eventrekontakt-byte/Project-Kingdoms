@@ -149,7 +149,7 @@ const {normalizeInventory:combatInventory}=await import("../systems/inventory.js
 function defensiveFixture(weapon=true){
  const inventory=weapon?combatInventory([{itemId:"sword",quantity:1}]):[];
  const state={player:{map:s.id,floor:0,...adj,heroProfile:makeProfile("soldier")},clock:{day:1,hour:8,minute:0},inventory,equipment:weapon?{mainHand:inventory[0].uid}:{},objects:{},encounter:normalizeEncounter()};
- stepEncounter(state,s);assert.equal(combatView(state).pending.target,"player");assert.equal(combatView(state).pending.ticks,4);return state;
+ state.encounter.rng=123456789;stepEncounter(state,s);assert.equal(combatView(state).pending.target,"player");assert.equal(combatView(state).pending.ticks,4);return state;
 }
 const parryFight=defensiveFixture(),parryHp=parryFight.player.vitals?.hp??combatView(parryFight).player.hp,parryEnergy=combatView(parryFight).player.energy;
 assert.ok(playerCombatAction(parryFight,"parry").ok);assert.equal(parryFight.player.vitals.energy,parryEnergy-8);assert.equal(playerCombatAction(parryFight,"parry").ok,false);
@@ -257,3 +257,22 @@ console.log("COMBAT-001E: inventory conservation, corpse access/persistence, no 
  Object.assign(party.player,{x:10,y:10});assert.equal(transferCompanionItem(party,JASON,"give",bread.uid,1).ok,false);Object.assign(party.player,{x:a.x,y:a.y+1});a.vitals.hp=0;assert.equal(consumeForCompanion(party,JASON,"player",bandage.uid).ok,false);
 }
 console.log("PARTY-001C: conserved transfer, equipment, consumables, proximity and save");
+
+{
+ const {WEAPON_PROFILES,rearAttack,criticalChance,nextCombatRoll,scoutHeavy}=await import("../systems/combat-rules.js");
+ assert.equal(meleeDamage({base:16,rear:true}),15);
+ assert.equal(meleeDamage({base:16,critical:true}),18);
+ assert.equal(meleeDamage({base:16,rear:true,critical:true,counter:true}),28.13);
+ assert.ok(rearAttack({x:1,y:2},{x:1,y:1},"north"));assert.ok(!rearAttack({x:1,y:0},{x:1,y:1},"north"));assert.ok(!rearAttack({x:2,y:1},{x:1,y:1},"north"));
+ assert.equal(criticalChance(10,0),.05);assert.ok(criticalChance(20,50)>.05);assert.ok(criticalChance(100,1000)<=.20);
+ const rng={rng:123456789};nextCombatRoll(rng);const copy={...rng};assert.equal(nextCombatRoll(rng),nextCombatRoll(copy));assert.equal(rng.rng,copy.rng);
+ const fight=defensiveFixture(),row=fight.inventory[0];row.condition=1;fight.encounter.rng=1;
+ const strike=playerCombatAction(fight,"light");assert.ok(strike.ok&&strike.critical);assert.equal(row.condition,0);assert.equal(fight.equipment.mainHand,undefined);assert.ok(fight.inventory.includes(row));assert.ok(strike.feedback.some(e=>e.kind==="hit"&&e.critical));
+ const save=loadGame(JSON.stringify(serializeGame(fight)));assert.equal(save.encounter.rng,fight.encounter.rng);assert.equal(save.encounter.playerFacing,fight.encounter.playerFacing);assert.equal(save.inventory[0].condition,0);
+ const heavy=defensiveFixture();heavy.inventory=combatInventory([{itemId:"greatsword",quantity:1}]);heavy.equipment={mainHand:heavy.inventory[0].uid,offHand:heavy.inventory[0].uid};assert.ok(playerCombatAction(heavy,"heavy").ok);assert.equal(heavy.encounter.playerCooldown,WEAPON_PROFILES.greatsword.heavyTicks);assert.equal(heavy.inventory[0].condition,98);
+ const directional=defensiveFixture(),front=structuredClone(directional),foe=directional.encounter.actors[SCOUT];const deltaX=directional.player.x-foe.x,deltaY=directional.player.y-foe.y;foe.direction=deltaX===1?"west":deltaX===-1?"east":deltaY===1?"north":"south";front.encounter.actors[SCOUT].direction={north:"south",south:"north",east:"west",west:"east"}[foe.direction];const rearHit=playerCombatAction(directional,"light"),frontHit=playerCombatAction(front,"light");assert.ok(rearHit.rear&&!frontHit.rear);assert.ok(Math.abs(rearHit.damage-frontHit.damage*1.25)<.02);
+ const guarded=defensiveFixture();guarded.encounter.pending=null;guarded.encounter.blocking=true;guarded.encounter.actors[SCOUT].cooldown=0;stepEncounter(guarded,s);assert.ok(guarded.encounter.pending.heavy);assert.equal(guarded.encounter.pending.ticks,6);
+ assert.equal(scoutHeavy({strikes:2,energy:11,guarded:true,healthRatio:.1}),false);
+ const shielded=defensiveFixture();shielded.inventory.push(...combatInventory([{itemId:"shield",quantity:1}]).map(r=>({...r,uid:"item.99"})));shielded.equipment.offHand="item.99";assert.ok(playerCombatAction(shielded,"block").ok);for(let n=0;n<4;n++)stepEncounter(shielded,s);assert.equal(shielded.inventory.find(r=>r.itemId==="shield").condition,99);
+}
+console.log("COMBAT-001F: rear/critical multipliers, deterministic saved rolls, breakage, weapon tempo, guarded AI");

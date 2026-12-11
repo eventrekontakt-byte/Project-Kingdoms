@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-10 | Alpha 0.3.98 | main | CMS 1.0.
+2026-12-10 | Alpha 0.3.99 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -31,7 +31,7 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.89 dziennik J, 4 zakładki, źródła, śledzenie, CI/Pages success.
 
-0.3.90 D019 Jason/rozkazy/BFS/LDR, scout, ataki/blok/pauza, vitals/gear, schema10, CI/Pages success.
+0.3.90 D019 Jason i scout, CI/Pages success.
 
 0.3.91–92 obrona i ruch Jasona, CI/Pages success.
 
@@ -41,10 +41,12 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.94 ważony A* 8 kierunków, CI/Pages success.
 
-0.3.95 COMBAT-001C: mobilny klaster i joystick, HP/E, PC LPM/PPM/ŚPM/Shift/Ctrl, klawiatura i pauza. CI/Pages success.
+0.3.95 mobilny HUD/PC mouse, CI/Pages success.
 
 0.3.96 COMBAT-001D: CTL atak/feedback/upadek, CI/Pages success.
 
 0.3.97 COMBAT-001E: łup scout, Jason Użyj fix, CI/Pages success.
 
-0.3.98 PARTY-001C WIP: własny ekwipunek Jasona, transfer ilości/proweniencja, zakaz transferu założonych, equip/unequip M07, konsumpcja M10 z własnych zasobów lub medykamentów gracza, zasięg2 poza walką, brak wskrzeszania; udźwig/koszt ataku, ubranie dodatkowy pancerz. Schema10, Node/Chromium regresje, CI/Pages pending, Android otwarty. Automatyzacja potrzeb i pozostałe role otwarte.
+0.3.98 PARTY-001C: inventory/gear/leczenie/udźwig Jasona, CI/Pages success.
+
+0.3.99 COMBAT-001F WIP: GMS M08 rear +25%, crit ×1.5, kumulacja mnożników robocza; DEX/skill szansa 2–20% (bazowo5%), RNG seed i facing w encounter v1. Trzy istniejące profile unarmed/sword/greatsword, cięższy miecz wolniejszy, wear 1/2 za kontakt, parowanie/blok/odzież, 0% auto-unequip bez kasowania. AI reaguje na gardę/HP, słabszy cel przy remisie, wycofanie przy braku energii; feedback. Bez nowych broni/dystansu/urazów, CI/Pages pending, Android otwarty.
