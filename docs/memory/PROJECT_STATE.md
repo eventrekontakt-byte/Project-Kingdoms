@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-10 | Alpha 0.3.94 | main | CMS 1.0.
+2026-12-10 | Alpha 0.3.95 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -35,8 +35,10 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.91 zapowiedź, parowanie/unik/kontra/log; CI fail vitals, naprawa 0.3.92. Balans/animacje otwarte.
 
-0.3.92 PARTY-001B: ustępowanie/swap, hold, CTL walk 235ms, lewy portret HP/E i flyout, naprawa vitals. CI/Pages success.
+0.3.92 Jason ustępuje, CTL walk 235ms, portret/flyout, vitals. CI/Pages success.
 
-0.3.93 MOVEMENT-001: joystick 8 kierunków, interpolacja liniowa 125/177ms, bufor klawiatury, kolizje/Z/portale, yield Jasona. Legacy dpad, CTL 4 kierunki, schema10; CI/Pages success.
+0.3.93 joystick 8 kierunków, 125/177ms, kolizje, legacy dpad, CI/Pages success.
 
-0.3.94 PATH-001 WIP: ważony A* ośmiokierunkowy, koszt średniej powierzchni × długość geometryczna, droga 1/łąka 1.28/las 1.65/wzgórza 1.55/skała 1.75, octile/heap/limit 60k, wspólna kontrola diagonal z manualnym ruchem, portale tylko na końcu, dynamiczni wrogowie przy planowaniu. Klik i minimapa; pauza nie kasuje trasy, dynamiczna blokada zatrzymuje. Bez zmiany tempa ruchu, strategic i Jason BFS zachowane. CI/Pages pending, Android otwarty.
+0.3.94 PATH-001: A* 8 kierunków, ważone drogi/kolizje, heap/octile, klik/minimapa. CI/Pages success.
+
+0.3.95 COMBAT-001C WIP: mobilny HUD, sześć okrągłych akcji prawy dół, główny atak większy, joystick lewy, HP/E, intent, pauza, ukrycie zbędnego UI. PC LPM lekki, Shift+LPM ciężki, PPM trzymana garda, Shift+PPM parowanie, ŚPM unik, Ctrl+LPM kontra, klawiatura zachowana. Formuły i zapisy bez zmian. Klik mapy nie wyznacza trasy w walce. Chromium testy mobile/desktop dodane, SW, CI/Pages pending; Android otwarty.

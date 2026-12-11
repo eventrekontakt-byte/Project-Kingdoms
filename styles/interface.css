@@ -173,3 +173,32 @@ dialog:not(#inventoryPanel),#objectPanel{background:var(--kingdoms-wood);color:v
 
 /* MOVEMENT-001: compact centered thumbstick with direction feedback. */
 #dpad[hidden],#joystick[hidden]{display:none!important}#stickBase{width:clamp(112px,28vmin,146px);height:clamp(112px,28vmin,146px);touch-action:none;user-select:none;isolation:isolate}#stickBase::before{content:'';position:absolute;inset:9px;border-radius:50%;border:1px solid #c1a77955;pointer-events:none;background:repeating-conic-gradient(from 22.5deg,#c1a77920 0deg 1deg,transparent 1deg 45deg)}#stickKnob{left:calc(50% - 23px);top:calc(50% - 23px);pointer-events:none;will-change:transform;box-shadow:0 2px 6px #0008}#stickBase[data-direction]:not([data-direction='']){border-color:#e4c890}
+
+/* COMBAT-001C — mobile-first controls; reference concerns layout only. */
+body[data-combat=true] #openInventory,body[data-combat=true] #openJournal,body[data-combat=true] #openCharacter,body[data-combat=true] #menuBtn,body[data-combat=true] #interfaceMode,body[data-combat=true] #interfaceBadge,body[data-combat=true] #sidePanel,body[data-combat=true] #playerHud,body[data-combat=true] #minimapPanel,body[data-combat=true] #interactMobile,body[data-combat=true] #worldMapMobile{display:none!important}
+body[data-combat=true] #gameShell{grid-template-columns:minmax(0,1fr)!important}
+body[data-combat=true] #encounterHud{top:6px;max-width:calc(100% - 86px);width:min(380px,calc(100% - 86px));pointer-events:none;background:#24231ed9;padding:5px 8px;z-index:7}
+body[data-combat=true] #combatStatus{font-size:.64rem;letter-spacing:.07em;margin:0;color:#e3c794}
+#combatVitals{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left;margin:3px 0}
+#combatVitals[hidden],#combatControls[hidden],#combatPause[hidden]{display:none!important}
+#combatVitals>div{min-width:0}#combatVitals span{display:block;font-size:.62rem;line-height:1.2;overflow-wrap:anywhere}
+#combatVitals progress{display:block;width:100%;height:6px;appearance:none;border:0;background:#131711;border-radius:2px;overflow:hidden;margin:2px 0;accent-color:#b9514c}
+#combatVitals progress::-webkit-progress-bar{background:#131711}#combatVitals progress::-webkit-progress-value{background:#b9514c}#combatVitals #combatHeroEnergy{height:4px;accent-color:#c4aa61}#combatVitals #combatHeroEnergy::-webkit-progress-value{background:#c4aa61}
+body[data-combat=true] #combatIntent{font-size:.69rem;margin:3px 0;min-height:0}body[data-combat=true] #combatLog{font-size:.58rem;max-height:1.4em;overflow:hidden}
+body[data-combat=true] #toast{top:auto;bottom:6px;max-width:calc(100% - 220px);z-index:9;font-size:.65rem}
+#combatControls{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:48px 52px 72px;grid-template-rows:48px 48px 56px;grid-template-areas:"parry counter ." "block heavy light" "dodge . light";gap:6px;align-items:center;justify-items:center;z-index:32;pointer-events:none;user-select:none;touch-action:none}
+#combatControls button{pointer-events:auto;touch-action:manipulation;box-sizing:border-box;min-height:0;min-width:0;width:48px;height:48px;padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.05;border-radius:50%;border:1.5px solid #bba06a;background:radial-gradient(circle at 36% 25%,#61543d,#282721 80%);box-shadow:0 2px 6px #000b,inset 0 0 0 2px #241f19;color:#f8e6bf;font-size:.57rem}
+#combatControls button svg{width:20px;height:20px;flex-shrink:0}#combatControls .combat-cost{font-size:.53rem;color:#cbb58a}
+#combatControls button:disabled{opacity:.42;filter:saturate(.6)}
+#combatControls button[aria-pressed=true]{border-color:#d7e5df;background:radial-gradient(circle at 35% 20%,#46665f,#243b36);box-shadow:0 0 8px #98bdbb66}
+#combatControls button:active:not(:disabled){transform:scale(.94);filter:brightness(1.25)}
+#combatLight{grid-area:light}#combatHeavy{grid-area:heavy}#combatBlock{grid-area:block}#combatParry{grid-area:parry}#combatDodge{grid-area:dodge}#combatCounter{grid-area:counter}
+#combatControls #combatLight{width:72px;height:72px;align-self:end;background:radial-gradient(circle at 38% 25%,#957044,#473124 80%);border:2px solid #dbb67b;font-size:.68rem}
+#combatControls #combatLight svg{width:31px;height:31px}#combatControls #combatHeavy{width:52px;height:52px}#combatControls #combatCounter:not(:disabled){border-color:#ead29a;box-shadow:0 0 9px #dcba6277}
+#combatPause{position:absolute;top:7px;right:7px;width:34px;height:34px;min-height:0;padding:0;border-radius:5px;font-size:1rem;z-index:33;touch-action:manipulation}
+#combatMouseHint{display:none}
+body[data-combat=true] #touchControls{bottom:10px;left:10px}
+@media (pointer:fine) and (hover:hover){#combatControls{grid-template-columns:repeat(3,44px);grid-template-rows:44px 44px auto;grid-template-areas:"parry counter dodge" "block heavy light" "hint hint hint";gap:5px}#combatControls button,#combatControls #combatHeavy,#combatControls #combatLight{width:44px;height:44px;align-self:center}#combatControls #combatLight svg{width:22px;height:22px}#combatMouseHint{display:block;grid-area:hint;width:190px;justify-self:end;text-align:right;font-size:.57rem;color:#f1ddba;background:#252621ce;padding:4px;border-radius:4px;line-height:1.3}}
+@media(max-height:360px) and (pointer:coarse){#combatControls{grid-template-columns:44px 48px 64px;grid-template-rows:44px 44px 48px;gap:4px}#combatControls button{width:44px;height:44px}#combatControls #combatHeavy{width:48px;height:48px}#combatControls #combatLight{width:64px;height:64px}}
+@media(max-width:420px){body[data-combat=true] #encounterHud{width:calc(100% - 86px);max-width:calc(100% - 86px)}body[data-combat=true] #partyDock{top:105px}body[data-combat=true] #toast{display:none}}
+body[data-dialogue=true] #combatControls,body[data-main-menu=true] #combatControls,body[data-main-menu=true] #combatPause{display:none!important}
