@@ -276,3 +276,22 @@ console.log("PARTY-001C: conserved transfer, equipment, consumables, proximity a
  const shielded=defensiveFixture();shielded.inventory.push(...combatInventory([{itemId:"shield",quantity:1}]).map(r=>({...r,uid:"item.99"})));shielded.equipment.offHand="item.99";assert.ok(playerCombatAction(shielded,"block").ok);for(let n=0;n<4;n++)stepEncounter(shielded,s);assert.equal(shielded.inventory.find(r=>r.itemId==="shield").condition,99);
 }
 console.log("COMBAT-001F: rear/critical multipliers, deterministic saved rolls, breakage, weapon tempo, guarded AI");
+
+{
+ const {traceShot,arrowCount,shotChance}=await import("../systems/ranged-combat.js");
+ const {groundItems,pickupItem}=await import("../systems/world-items.js");
+ const empty={id:s.id,width:96,height:96,blocked:()=>false};
+ const testBow=()=>{const a=defensiveFixture();a.encounter.pending=null;const foe=a.encounter.actors[SCOUT];Object.assign(a.player,{x:foe.x+4,y:foe.y});a.inventory=combatInventory([{itemId:"shortbow"},{itemId:"arrow",quantity:3,origin:"bow.test",owner:"gracz"}]);a.equipment={mainHand:a.inventory[0].uid,offHand:a.inventory[0].uid};a.encounter.rng=2;return a;};
+ const archer=testBow(),foe=archer.encounter.actors[SCOUT],hp=foe.vitals.hp,en=archer.player.vitals.energy;assert.ok(combatView(archer,empty).ranged);
+ const shot=playerCombatAction(archer,"light",empty);assert.ok(shot.ok&&shot.damage>0);assert.equal(arrowCount(archer.inventory),2);assert.equal(archer.player.vitals.energy,en-5);assert.ok(foe.vitals.hp<hp);assert.equal(archer.inventory[0].condition,99);assert.ok(shot.feedback.some(e=>e.kind==="projectile"));
+ const wall=testBow(),wallFoe=wall.encounter.actors[SCOUT],wallHp=wallFoe.vitals.hp,blockedScene={...empty,blocked:(x,y)=>x===wallFoe.x+2&&y===wallFoe.y};const blockedShot=playerCombatAction(wall,"light",blockedScene);assert.ok(blockedShot.ok);assert.equal(blockedShot.damage,0);assert.equal(wallFoe.vitals.hp,wallHp);assert.equal(arrowCount(wall.inventory),2);
+ const landing={map:s.id,floor:0,x:wallFoe.x+3,y:wallFoe.y};const recovered=groundItems(wall,landing);assert.equal(recovered.reduce((n,r)=>n+r.quantity,0),1);assert.equal(recovered[0].origin,"bow.test");
+ const reloaded=loadGame(JSON.stringify(serializeGame(wall)));assert.equal(arrowCount(reloaded.inventory),2);assert.equal(groundItems(reloaded,landing).length,1);assert.ok(pickupItem(reloaded,landing,groundItems(reloaded,landing)[0].uid,1).ok);assert.equal(arrowCount(reloaded.inventory),3);assert.equal(groundItems(reloaded,landing).length,0);
+ const ally=testBow(),j=structuredClone(partyTest.encounter.actors[JASON]);Object.assign(j,{x:ally.player.x-1,y:ally.player.y});ally.encounter.members=[JASON];ally.encounter.actors[JASON]=j;assert.equal(playerCombatAction(ally,"light",empty).ok,false);assert.equal(arrowCount(ally.inventory),3);
+ const far=testBow();far.player.x+=3;assert.equal(playerCombatAction(far,"light",empty).ok,false);assert.equal(arrowCount(far.inventory),3);
+ const noAmmo=testBow();noAmmo.inventory.pop();assert.equal(playerCombatAction(noAmmo,"light",empty).ok,false);
+ const aimed=testBow();assert.ok(playerCombatAction(aimed,"heavy",empty).ok);assert.equal(aimed.encounter.playerCooldown,6);assert.ok(shotChance(10,0,6,true)>shotChance(10,0,6,false));
+ assert.equal(traceShot({...empty,blocked:(x,y)=>x===2&&y===1},{x:1,y:1},{x:3,y:3}).clear,false);
+ const support=testBow(),sj=structuredClone(partyTest.encounter.actors[JASON]);Object.assign(sj,{x:support.player.x-4,y:support.player.y+3,order:"assist",cooldown:0});sj.inventory=combatInventory([{itemId:"shortbow"},{itemId:"arrow",quantity:3}]);sj.equipment={mainHand:sj.inventory[0].uid,offHand:sj.inventory[0].uid};support.encounter.members=[JASON];support.encounter.actors[JASON]=sj;support.encounter.actors[SCOUT].cooldown=10;const result=stepEncounter(support,empty);assert.equal(arrowCount(sj.inventory),2);assert.ok(result.feedback.some(e=>e.kind==="projectile"));
+}
+console.log("COMBAT-001G: physical ammunition, range, obstructed ray, friendly protection, recovery persistence and companion shot");

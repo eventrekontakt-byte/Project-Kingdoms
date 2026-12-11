@@ -2,7 +2,7 @@ import {heroArtwork} from "../systems/hero.js?v=1.0.0";
 import {readOverrides} from "./asset-overrides.js?v=0.3.50";
 import {mergeCtl} from "../assets/catalogs/characters/ctl-managed.mjs?v=1.0.0";
 // CTL runtime: bounded, lazy decoded clip cache. Appearance is visual only.
-import {renderAnimationFrame,splitBody} from "../assets/catalogs/characters/animation-art.mjs?v=1.2.0";
+import {renderAnimationFrame,splitBody} from "../assets/catalogs/characters/animation-art.mjs?v=1.3.0";
 const directions={up:"north",down:"south",left:"west",right:"east",north:"north",south:"south",east:"east",west:"west"};
 const hash=s=>Array.from(String(s)).reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(0))>>>0,7);
 export const facingFromStep=(dx,dy,fallback="south")=>dx>0?"east":dx<0?"west":dy>0?"south":dy<0?"north":fallback;

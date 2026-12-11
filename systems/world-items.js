@@ -11,6 +11,7 @@ export function resourceIndex(art){
  return indexCache.get(art.plan);
 }
 export function groundItems(state,p){const rows=state.objects?.[key(p,"drop")]?.loot;return Array.isArray(rows)?rows:[];}
+export function placeGroundItem(state,p,row){state.objects||={};const rows=groundItems(state,p);addItems(rows,[row]);state.objects[key(p,"drop")]={loot:rows};}
 export function gathered(state,p,e){return !!state.objects?.[key(p,"gather")+":"+e.assetId]?.taken;}
 export function resourceAt(state,p,art){if(p.floor!==0)return null;const e=resourceIndex(art)?.get(p.x+":"+p.y);return e&&!gathered(state,p,e)?e:null;}
 const inReach=(a,b)=>a.map===b.map&&a.floor===b.floor&&Math.abs(a.x-b.x)+Math.abs(a.y-b.y)<=1;

@@ -348,6 +348,12 @@ export const ITEMS=Object.freeze({
     "legality": "legal",
     "heldArt": "greatsword"
   },
+  "shortbow": {
+    "id":"shortbow","name":"Łuk krótki","category":"weapon","material":"drewno","weightKg":0.8,"baseValue":55,"stackable":false,"slots":["mainHand"],"twoHanded":true,"requirements":{"DEX":8},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"shortbow"
+  },
+  "arrow": {
+    "id":"arrow","name":"Strzała","category":"goods","material":"drewno i metal","weightKg":0.04,"baseValue":2,"stackable":true,"slots":[],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"legal"
+  },
   "ring": {
     "id": "ring",
     "name": "Prosty pierścień",

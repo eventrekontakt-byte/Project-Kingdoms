@@ -9,7 +9,7 @@ export const LIFE_BAGGAGE=Object.freeze({
  origin:{farm:[4,["grain",1]],artisan:[6,["wood",1]],merchant:[12,["purse",1]],soldier:[6,["bandage",1]],scholar:[6,["book",1]],noble:[16,["ring",1]]},
  innate:{strong:[0],nimble:[0],curious:[0],resolve:[0],eloquent:[0],leader:[0]},
  childhood:{fields:[0,["bread",1]],workshop:[0,["candle",1]],woods:[0,["rope",1]],books:[0,["documents",1]],streets:[1],games:[1,["cup",1]]},
- youth:{militia:[2,["shield",1,"poor"]],apprentice:[3,["wood",1]],caravan:[5,["dried-meat",1]],school:[2,["book",1]],hunt:[2,["dried-meat",1]],community:[2,["bandage",1]]},
+ youth:{militia:[2,["shield",1,"poor"]],apprentice:[3,["wood",1]],caravan:[5,["dried-meat",1]],school:[2,["book",1]],hunt:[2,["dried-meat",1],["shortbow",1],["arrow",12]],community:[2,["bandage",1]]},
  adulthood:{labor:[8,["rope",1],["bread",1]],trade:[18,["documents",1],["wine",1]],service:[12,["sword",1],["bandage",1]],craft:[12,["plank",1],["candle",1]],travel:[5,["dried-meat",1]],care:[7,["bandage",2],["bowl",1]]},
  acquired:{hardship:[0,["dried-meat",1]],rescue:[2,["bandage",1]],dispute:[3],invention:[3,["documents",1]],loss:[-8],responsibility:[4]}
 });

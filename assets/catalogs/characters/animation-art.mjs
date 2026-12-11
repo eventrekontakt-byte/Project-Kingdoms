@@ -54,6 +54,7 @@ export function renderAnimationFrame(lib,body,direction,source,selection,palette
   else{
    const hand=(shape,left)=>{
     if(!shape)return "";
+    if(shape==="shortbow"){const x=r.handX,y=r.handY,a=9*k,b=14*k;return '<g data-ctl-hand="main" data-ctl-item="shortbow">'+group('<path d="M '+(x-a)+' '+(y-b)+' Q '+(x+a)+' '+y+' '+(x-a)+' '+(y+b)+'" stroke="#9a7145" stroke-width="'+(2.2*k)+'" stroke-linecap="round" fill="none"/><path d="M '+(x-a)+' '+(y-b)+' L '+(x-a)+' '+(y+b)+'" stroke="#dbcfaa" stroke-width="'+(.7*k)+'" fill="none"/>',armR)+'</g>';}
     const id=shape==="greatsword"?"sword":shape;
     const layer=selectedLayers(lib,body,direction,{heldEquipment:id},paletteId).find(l=>l.layer==="heldEquipment");
     if(!layer)return "";

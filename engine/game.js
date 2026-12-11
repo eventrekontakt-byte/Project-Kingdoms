@@ -1,24 +1,24 @@
 import {setupNarrative} from "../ui/narrative.js?v=1.0.1";
 import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.2.0";
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
-import {initializeStartingBaggage,BAGGAGE_ID} from "../systems/starting-baggage.js?v=1.0.0";
-import {setupInventory} from "../ui/inventory.js?v=1.6.0";
-import {renderCompanionInventory} from "../ui/party-inventory.js?v=1.1.0";
+import {initializeStartingBaggage,BAGGAGE_ID} from "../systems/starting-baggage.js?v=1.1.0";
+import {setupInventory} from "../ui/inventory.js?v=1.7.0";
+import {renderCompanionInventory} from "../ui/party-inventory.js?v=1.2.0";
 import {setupCharacterSheet} from "../ui/character-sheet.js?v=1.0.0";
 import {setupJournal} from "../ui/journal.js?v=1.0.0";
 import {normalizeJournal,recordHeard,trackedQuest} from "../systems/journal.js?v=1.0.0";
-import {JASON,SCOUT,normalizeEncounter,recruitJason,partyOrder,actorMarker,actorBlocks,yieldCompanion,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion} from "../systems/party-combat.js?v=1.6.0";
-import {createCombatFeedback,drawCombatActor} from "./combat-feedback.js?v=1.1.0";
+import {JASON,SCOUT,normalizeEncounter,recruitJason,partyOrder,actorMarker,actorBlocks,yieldCompanion,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion} from "../systems/party-combat.js?v=1.7.0";
+import {createCombatFeedback,drawCombatActor} from "./combat-feedback.js?v=1.2.0";
 import {createActorMotion} from "./actor-motion.js?v=1.1.0";
 import {normalizeVitals,advanceWorldClock,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask,conditionEffects,conditionAttributes,conditionSummary} from "../systems/vitals.js?v=1.2.0";
 import {itemName as inventoryItemName,inventorySummary,definition as itemDefinition,heldArtwork} from "../systems/inventory.js?v=1.1.0";
-import {groundItems,nearbyWorldItems,resourceAt,resourceIndex,dropItem,pickupItem,gatherResource} from "../systems/world-items.js?v=1.0.0";
+import {groundItems,nearbyWorldItems,resourceAt,resourceIndex,dropItem,pickupItem,gatherResource} from "../systems/world-items.js?v=1.1.0";
 import {graphForActor} from "../story/dialogue-catalog.js?v=1.2.0";
 import {newPrologue,needsPrologue,completePrologue} from "../story/prologue.js?v=1.0.0";
 import {setupInterface} from "../ui/interface.js?v=1.0.0";
 import {drawCityArtwork,cityDepthItems,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.53";
 import {prepareNature} from "./nature-artwork.js?v=0.3.80";
-import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "./character-artwork.js?v=0.3.96";
+import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "./character-artwork.js?v=0.3.100";
 import {createInteriorArtwork,drawInteriorArtwork} from "./mfs/interior-assets.js?v=0.3.55";
 import {validateWorld} from "./mfs/validator.js?v=0.3.35";
 import {PROLOGUE_VIEWS,stagingAppearance} from "./prologue-composition.js?v=1.1.0";
@@ -32,12 +32,12 @@ import {createAmbientPopulation,resetAmbientPopulation,syncAmbientPopulation,mov
 import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
 import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v=0.3.12";
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
-import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker} from "../systems/interactions.js?v=0.3.99";
+import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker} from "../systems/interactions.js?v=0.3.100";
 import {observationFor} from "../systems/observations.js?v=1.0.0";
 import {updateQuests,questPresentation,validateQuestCatalog} from "../systems/quests.js?v=1.0.0";
 import {QUESTS} from "../story/quest-catalog.js?v=1.0.0";
 if(!validateQuestCatalog(QUESTS))throw Error("Nieprawidłowy katalog zadań.");
-import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.99";
+import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.100";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.2";
 import {setupControls} from "../ui/controls.js?v=1.2.0";
@@ -168,7 +168,7 @@ function preparePartyPortrait(){if(partyPortraitReady||partyPortraitPending)retu
 let mouseGuardHeld=false;
 function releaseMouseGuard(){if(!mouseGuardHeld)return;mouseGuardHeld=false;if(state.encounter)state.encounter.blocking=false;}
 function encounterHud(){
- const v=combatView(state),host=$("encounterHud"),local=state.player.map==="prologue_001"&&!strategic?.active();
+ const v=combatView(state,mfsScene(state.player.map)),host=$("encounterHud"),local=state.player.map==="prologue_001"&&!strategic?.active();
  const fighting=local&&v.active,wasFighting=document.body.dataset.combat==="true";document.body.dataset.combat=String(fighting);
  if(fighting&&!wasFighting){path=[];drag=null;setPartyExpanded(false);warmCombatClips();}if(!fighting||v.paused||menuActive())releaseMouseGuard();
  host.hidden=!local||(!v.active&&!(v.enemy&&v.enemy.hp===0&&v.enemy.range<=5));
@@ -179,12 +179,12 @@ function encounterHud(){
  $("partyOrders").querySelectorAll("button").forEach(b=>{b.disabled=!ally||ally.hp<=0;b.setAttribute("aria-pressed",String(ally?.order===b.dataset.order));});
  $("partyGear").disabled=!manageableCompanion(state);$("partyTalk").disabled=!ally||ally.hp<=0||fighting||!companionDialogue();$("partyTalk").title=fighting?"Rozmowa po zakończeniu starcia.":"Rozmowa wymaga podejścia do Jasona.";
  $("combatControls").hidden=!fighting;$("combatVitals").hidden=!fighting;$("combatPause").hidden=!fighting;
- $("combatStatus").textContent=fighting?"WALKA · Dystans "+v.enemy.range:v.enemy?.hp===0&&v.enemy.range<=5?"Ork zwiadowca pokonany.":"";
+ $("combatStatus").textContent=fighting?"WALKA · Dystans "+v.enemy.range+(v.ranged?" · Strzały "+v.ammo+" · Zasięg "+v.range:""):v.enemy?.hp===0&&v.enemy.range<=5?"Ork zwiadowca pokonany.":"";
  if(fighting){const hp=$("combatHeroHealth"),en=$("combatHeroEnergy"),enemy=$("combatEnemyHealth");hp.max=v.playerMax;hp.value=v.player.hp;en.max=v.playerMax;en.value=v.player.energy;enemy.max=v.enemy.max;enemy.value=v.enemy.hp;$("combatHeroHealthLabel").textContent="Bohater · "+Math.ceil(v.player.hp)+"/"+v.playerMax+" HP · "+Math.ceil(v.player.energy)+" E";$("combatEnemyHealthLabel").textContent="Ork zwiadowca · "+Math.ceil(v.enemy.hp)+"/"+v.enemy.max+" HP";}
  $("combatPause").textContent=v.paused?"▶":"Ⅱ";$("combatPause").setAttribute("aria-label",v.paused?"Wznów walkę":"Pauza taktyczna");$("combatBlock").setAttribute("aria-pressed",String(!!state.encounter?.blocking));
  const busy=!v.active||v.paused||v.cooldown>0||v.player.hp<=0,close=v.enemy?.range<=1,aimed=v.pending?.target==="player";
  for(const [id,kind,label] of [["combatLight","light","Atak F"],["combatHeavy","heavy","Ciężki G"],["combatBlock","block","Blok B"],["combatParry","parry","Paruj P"],["combatDodge","dodge","Unik Q"],["combatCounter","counter","Kontra R"]]){
-  const b=$(id);b.querySelector(".combat-cost").textContent=v.costs[kind]+" E";b.title=label+" · "+v.costs[kind]+" E";b.disabled=busy||v.player.energy<v.costs[kind]||!!v.guard||(["light","heavy","counter","parry"].includes(kind)&&!close)||(kind==="parry"&&(!aimed||!v.canParry))||(kind==="dodge"&&!aimed)||(kind==="counter"&&!v.counterTicks);
+  const b=$(id),shoot=v.ranged&&["light","heavy"].includes(kind);if(["light","heavy"].includes(kind)){const name=v.ranged?(kind==="light"?"Strzał":"Celowany"):(kind==="light"?"Atak":"Ciężki");b.querySelector("span").textContent=name;b.setAttribute("aria-label",name+" ("+(kind==="light"?"F":"G")+")");}b.querySelector(".combat-cost").textContent=v.costs[kind]+" E";b.title=(shoot?(kind==="light"?"Strzał":"Strzał celowany"):label)+" · "+v.costs[kind]+" E";b.disabled=busy||v.player.energy<v.costs[kind]||!!v.guard||(shoot?(v.enemy.range<1||v.enemy.range>v.range||!v.ammo||v.shotAlly):(["light","heavy","counter","parry"].includes(kind)&&!close))||(kind==="parry"&&(!aimed||!v.canParry))||(kind==="dodge"&&!aimed)||(kind==="counter"&&(!v.counterTicks||v.ranged));
   if(kind==="block"&&v.blocking&&!busy)b.disabled=false;
  }
  const intent=$("combatIntent");intent.hidden=!v.active;intent.dataset.danger=String(aimed);intent.textContent=v.pending?(v.pending.heavy?"CIĘŻKI CIOS":"Nadchodzący cios")+" → "+(aimed?"Ty":"Jason")+" · "+(v.pending.ticks*.25).toFixed(2)+" s"+(v.guard?" · "+(v.guard==="parry"?"Parowanie":"Unik"):""):v.counterTicks?"OKNO KONTRY · "+(v.counterTicks*.25).toFixed(2)+" s":"Brak przygotowanego ciosu";
@@ -337,6 +337,8 @@ function draw(animationOnly=false){
   else{ctx.fillStyle=elevated?"#9be7ff":"#6dd4fc";ctx.beginPath();ctx.arc(px,sy,prologueOverview?Math.max(2.5,size*.24):Math.max(5,size*.32),0,Math.PI*2);ctx.fill();ctx.strokeStyle="#e9fbff";ctx.lineWidth=prologueOverview?1:2;ctx.stroke();}
  }});
  for(const item of depthOrder(depth))item.draw();
+ const fxShots=p.map==="prologue_001"?combatFeedback.projectiles(prologueFXTime):[];
+ if(!prologueOverview){ctx.save();ctx.strokeStyle="#eadcc0";ctx.lineWidth=Math.max(1,Math.min(2,size*.055));ctx.lineCap="round";for(const s of fxShots){const dx=s.to.x-s.from.x,dy=s.to.y-s.from.y,x=(s.from.x+dx*s.t-cx)*size+w/2,y=(s.from.y+dy*s.t-cy)*size+h/2-size*.3,tail=Math.max(0,s.t-.18);ctx.beginPath();ctx.moveTo((s.from.x+dx*tail-cx)*size+w/2,(s.from.y+dy*tail-cy)*size+h/2-size*.3);ctx.lineTo(x,y);ctx.stroke();}ctx.restore();}canvas.dataset.combatProjectiles=String(fxShots.length);
  const fxLabels=p.map==="prologue_001"?combatFeedback.floating(prologueFXTime):[];
  if(!prologueOverview&&size>=10){ctx.save();ctx.textAlign="center";ctx.font="bold "+Math.max(10,Math.min(16,size*.42))+"px system-ui";ctx.lineWidth=3;ctx.strokeStyle="#151812";for(const [i,l] of fxLabels.entries()){const a=l.target==="player"?{x:visual.x,y:visual.y}:state.encounter?.actors?.[l.target];if(!a)continue;const pos=l.target==="player"?a:actorMotion.update(a,now),x=(pos.x+(l.target==="player"?0:.5)-cx)*size+w/2,y=(pos.y+(l.target==="player"?0:.5)-cy)*size+h/2-size*(.8+.65*l.t)-i%3*9;ctx.globalAlpha=1-l.t*.85;ctx.fillStyle=l.kind==="critical"?"#ffd35c":l.kind==="hit"?"#ffd2a3":"#d4e5e3";ctx.strokeText(l.text,x,y);ctx.fillText(l.text,x,y);}ctx.restore();}
  canvas.dataset.combatFeedback=String(fxLabels.length);canvas.dataset.combatPlayerPose=combatFeedback.sample("player",prologueFXTime).pose||"idle";

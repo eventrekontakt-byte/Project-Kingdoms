@@ -1,4 +1,4 @@
-import {JASON,companionInventoryView,transferCompanionItem,equipCompanionItem,unequipCompanionItem,consumeForCompanion} from "../systems/party-combat.js?v=1.6.0";
+import {JASON,companionInventoryView,transferCompanionItem,equipCompanionItem,unequipCompanionItem,consumeForCompanion} from "../systems/party-combat.js?v=1.7.0";
 import {definition,itemName} from "../systems/inventory.js?v=1.1.0";
 import {SLOTS,QUALITY_LABELS} from "../assets/catalogs/items/item-catalog.js?v=1.2.0";
 import {consumableEffects} from "../systems/vitals.js?v=1.2.0";

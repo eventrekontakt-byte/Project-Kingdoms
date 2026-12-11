@@ -1,4 +1,4 @@
-import {CATEGORIES,SLOTS,QUALITY_LABELS,RARITY_LABELS,QUALITY,DEV_KIT} from "../assets/catalogs/items/item-catalog.js?v=1.2.0";
+import {CATEGORIES,SLOTS,QUALITY_LABELS,RARITY_LABELS,QUALITY,DEV_KIT} from "../assets/catalogs/items/item-catalog.js?v=1.3.0";
 import {definition,itemName,inventorySummary,conditionMultiplier,equipItem,unequip,addItems,itemUnitMass,waterPortions} from "../systems/inventory.js?v=1.1.0";
 import {VITAL_LABELS,vitalLimits,normalizeVitals,consumableEffects,consumeItem,nearFreshWater,fillFlask,drinkAtStream,conditionEffects,conditionSummary} from "../systems/vitals.js?v=1.2.0";
 export function setupInventory({getState,attributes,canOpen,isDev,onOpen,onClose,onChange,onDrop=()=>({ok:false,message:"Niedostępne."}),drawHero=async()=>false}){
@@ -25,7 +25,7 @@ export function setupInventory({getState,attributes,canOpen,isDev,onOpen,onClose
   $("inventoryLoad").textContent=summary.mass.toFixed(2)+" / "+Number(summary.capacity.toFixed(2))+" kg · "+Math.round(summary.ratio*100)+"%"+(summary.unknown?" · "+summary.unknown+" bez danych masy":"");
   $("inventoryBurden").textContent=(summary.speed===0?"Przeciążenie — brak ruchu":summary.speed===1?"Brak kar obciążenia":"Próg M07: prędkość "+Math.round(summary.speed*100)+"%")+"";
   $("inventoryMeter").value=Math.min(125,summary.ratio*100);$("inventoryMeter").max=125;
-  $("inventoryDevKit").hidden=!isDev();$("inventoryDevKit").disabled=s.inventory.some(r=>r.origin==="dev.test-kit");
+  $("inventoryDevKit").hidden=!isDev();$("inventoryDevKit").disabled=s.inventory.some(r=>r.origin==="dev.test-kit");$("inventoryDevBow").hidden=!isDev();$("inventoryDevBow").disabled=!!s.objects?.["dev.ranged-kit"]?.taken;
   const slotButton=id=>{const label=SLOTS[id],r=s.inventory.find(x=>x.uid===eq[id]),b=button("",()=>{if(r){selected=r.uid;render();return;}const choice=s.inventory.find(x=>x.uid===selected);if(choice){const result=equipItem(s.inventory,eq,choice.uid,id,a);if(result.ok){selected=result.uid;changed();render();}else $("inventoryMessage").textContent=result.reason;}});b.dataset.slot=id;b.dataset.filled=String(Boolean(r));b.title=label+" · "+(r?itemName(r):"puste");b.setAttribute("aria-label",b.title);b.disabled=!r&&!definition(s.inventory.find(x=>x.uid===selected)?.itemId)?.slots.includes(id);const art=make("span");art.className="inventory-slot-art";art.append(r?icon(r):make("span",glyphs[id]));b.append(art,make("span",label),make("small",r?itemName(r):"—"));return b;};
   $("inventorySlotsLeft").replaceChildren(...left.map(slotButton));$("inventorySlotsRight").replaceChildren(...right.map(slotButton));
   const term=search.value.toLocaleLowerCase("pl").trim();
@@ -54,6 +54,7 @@ export function setupInventory({getState,attributes,canOpen,isDev,onOpen,onClose
  $("openInventory").onclick=open;$("inventoryClose").onclick=close;
  for(const input of [filter,sort,search])input.addEventListener(input===search?"input":"change",render);
  panel.addEventListener("close",()=>{previewRevision++;onClose();});
+ $("inventoryDevBow").onclick=()=>{const s=getState();if(!isDev()||s.objects?.["dev.ranged-kit"]?.taken)return;addItems(s.inventory,[{itemId:"shortbow"},{itemId:"arrow",quantity:20}],{owner:"gracz",origin:"dev.ranged-kit",legal:"legal"});s.objects||={};s.objects["dev.ranged-kit"]={taken:true};changed();render();};
  $("inventoryDevKit").onclick=()=>{const s=getState();if(!isDev()||s.inventory.some(r=>r.origin==="dev.test-kit"))return;addItems(s.inventory,DEV_KIT,{owner:"gracz",origin:"dev.test-kit"});changed();render();};
  return {open,close,active:()=>panel.open,render};
 }

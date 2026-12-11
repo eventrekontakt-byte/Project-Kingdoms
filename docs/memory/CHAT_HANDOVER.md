@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-11 | Alpha 0.3.99 | COMBAT-001F WIP
+2026-12-11 | Alpha 0.3.100 | COMBAT-001G R1 WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -14,7 +14,7 @@ MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezer
 0.3.84 M10-C: progi HP/potrzeb, STR/DEX/END, ruch/udźwig/regeneracja, HUD; 0 HP bez ruchu, bez autośmierci. CI/Pages success.
 0.3.85 Lifepath, bagaż fizyczny, CI/Pages success.
 0.3.86 karta C/♙, CTL, CI/Pages success.
-0.3.87: 16 źródeł obserwacji, detale PER≥12, czas/ID, wybór celów/zasięg; CI/Pages success.
+0.3.87 obserwacje/zasięg/ID, CI/Pages success.
 0.3.88 QUEST-001A: silnik M13, pilot Ślady zasadzki, CI/Pages success.
 0.3.89 dziennik J, CI/Pages success.
 0.3.90 Jason/rozkazy, ork, ataki/blok/pauza. CI/Pages success.
@@ -23,9 +23,10 @@ MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezer
 0.3.93 joystick 8 kierunków, płynność/kolizje; CI/Pages success.
 0.3.94 ważony A* 8 kierunków, drogi/kolizje. CI/Pages success.
 0.3.95 mobile HUD/PC mouse, CI/Pages success.
-0.3.96 CTL atak/feedback/upadek, CI/Pages success.
-0.3.97 COMBAT-001E: łupy scout z inventory, Jason auto-dialog fix. CI/Pages success (48769137049/48769135259).
-0.3.98 PARTY-001C: inventory/transfer/gear/leczenie/udźwig Jasona, CI/Pages success (48771495892/48771493513).
-0.3.99 COMBAT-001F: M08 rear +25%, crit ×1.5, RNG zapis, DEX/skill chance robocza, 3 profile broni, wear/0% bez kasowania, AI garda/HP/energia/cel, feedback. CI/Pages pending.
+0.3.96 CTL combat, CI/Pages success.
+0.3.97 loot scout, Jason Użyj fix, CI/Pages success.
+0.3.98 inventory/gear/leczenie Jasona, CI/Pages success.
+0.3.99 COMBAT-001F: crit/rear/wear/AI, CI/Pages success (48773616950/48773614791).
+0.3.100 COMBAT-001G R1: shortbow/arrow, 5E, zasięg6, auto-cel/strzał celowany, ray kolizji, ally safe, 60% odzysk ground delta, Jason assist, CTL bow, projectile FX (trafienie przy zwolnieniu). DEV osobny zestaw, hunt bagaż nowych kampanii. CI/Pages pending.
 ## Otwarte
 Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D019: PARTY/COMBAT przed STORY; dalej odbiór i rozszerzenie mechanik, potem TUTORIAL/PROLOGUE-002. Nie przenosić kampanii. Sprawdź HEAD/Actions.

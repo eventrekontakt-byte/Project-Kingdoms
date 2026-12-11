@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-10 | Alpha 0.3.99 | main | CMS 1.0.
+2026-12-10 | Alpha 0.3.100 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -25,13 +25,13 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.86 karta postaci C/♙, CI/Pages success. Wiek/płeć/XP/umiejętności/magia otwarte.
 
-0.3.87 16 obserwacji, PER≥12, zasięg/wybór celów, CI/Pages success.
+0.3.87 obserwacje, CI/Pages success.
 
 0.3.88 silnik M13, pilot, warunki/cele/stany, CI/Pages success.
 
 0.3.89 dziennik J, 4 zakładki, źródła, śledzenie, CI/Pages success.
 
-0.3.90 D019 Jason i scout, CI/Pages success.
+0.3.90 Jason i scout, CI/Pages success.
 
 0.3.91–92 obrona i ruch Jasona, CI/Pages success.
 
@@ -43,10 +43,12 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.95 mobilny HUD/PC mouse, CI/Pages success.
 
-0.3.96 COMBAT-001D: CTL atak/feedback/upadek, CI/Pages success.
+0.3.96 CTL combat, CI/Pages success.
 
 0.3.97 COMBAT-001E: łup scout, Jason Użyj fix, CI/Pages success.
 
-0.3.98 PARTY-001C: inventory/gear/leczenie/udźwig Jasona, CI/Pages success.
+0.3.98 ekwipunek Jasona, CI/Pages success.
 
-0.3.99 COMBAT-001F WIP: GMS M08 rear +25%, crit ×1.5, kumulacja mnożników robocza; DEX/skill szansa 2–20% (bazowo5%), RNG seed i facing w encounter v1. Trzy istniejące profile unarmed/sword/greatsword, cięższy miecz wolniejszy, wear 1/2 za kontakt, parowanie/blok/odzież, 0% auto-unequip bez kasowania. AI reaguje na gardę/HP, słabszy cel przy remisie, wycofanie przy braku energii; feedback. Bez nowych broni/dystansu/urazów, CI/Pages pending, Android otwarty.
+0.3.99 COMBAT-001F: crit/rear/wear/AI, RNG/facing, CI/Pages success.
+
+0.3.100 COMBAT-001G R1 WIP: M08 strzał 5E, shortbow/arrow M07, zasięg6 Manhattan, DEX/skill/dystans szansa robocza, zwykły/celowany (dłuższe odnowienie), ray i narożniki, bez friendly fire; przeszkoda zatrzymuje pocisk, odzysk 60% fizycznie na ziemi, stan/RNG zapis, Jason assist z łukiem. CTL proceduralny łuk, visual projectile, rozstrzygnięcie przy zwolnieniu, nie w locie. DEV kit osobny, hunt bagaż nowych kampanii. Ręczne celowanie, friendly fire toggle, inne łuki/kusza, czas lotu i dedykowany CTL draw/aim otwarte. CI/Pages pending, Android otwarty.

@@ -5,7 +5,7 @@ import {dropItem,pickupItem,gatherResource,resourceAt,groundItems,nearbyWorldIte
 import {serializeGame} from "../save/storage.js";
 import {normalizeVitals,vitalLimits,advanceNeeds,regenerateEnergy,consumeItem,restPlayer,fillFlask,needLevel,conditionEffects,conditionAttributes,conditionSummary} from "../systems/vitals.js";
 assert.equal(Object.keys(CATEGORIES).length,16);assert.equal(Object.keys(SLOTS).length,12);
-assert.equal(Object.keys(ITEMS).length,49);
+assert.equal(Object.keys(ITEMS).length,51);assert.ok(ITEMS.shortbow.twoHanded);assert.ok(ITEMS.arrow.stackable);
 const inventory=normalizeInventory(["Chleb","legacy",{foo:1}]),equipment={};
 assert.equal(inventory[0].itemId,"bread");assert.equal(inventory[1].legacy,"legacy");assert.deepEqual(inventory[2].legacy,{foo:1});
 assert.equal(normalizeInventory(["Chleb","Chleb"])[0].quantity,2);

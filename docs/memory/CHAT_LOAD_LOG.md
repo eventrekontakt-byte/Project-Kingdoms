@@ -219,3 +219,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-11 | PARTY-001C | HEAD/CI, GMS M07/10/11, combat/inventory/vitals/UI/save, testy; korekta nazwy współczynnika, kontekst wysoki, checkpoint WIP.
 
 2026-12-11 | COMBAT-001F | HEAD/CI, GMS M07/M08 z załączonego pliku, combat/inventory/feedback/save, testy; kontekst wysoki, checkpoint WIP.
+
+2026-12-11 | COMBAT-001G R1 | HEAD/CI, GMS M07/M08 odczyt lokalny po pustym Files, combat/catalog/world-items/CTL/UI/save, testy; limit wywołań pierwszej próby, korekta kotwicy UI, limit CMS, podział drzew; kontekst wysoki, checkpoint WIP.
