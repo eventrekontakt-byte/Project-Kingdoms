@@ -225,3 +225,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-11 | POLISH-001 | HEAD/CI, runtime, catalog/inventory graph, UI/CSS, ruch/camera, testy; 3 drzewa + checkpoint, limit CMS skorygowany, kontekst wysoki, WIP.
 
 2026-12-11 | POLISH-001 R2 | HEAD/CI, party-combat, import/cache, regresje, CMS; kontekst umiarkowany, checkpoint WIP.
+
+2026-12-11 | POLISH-001 R3 | logi CI, runtime/menu/save/cache i testy browser, CMS; kontekst umiarkowany, WIP.

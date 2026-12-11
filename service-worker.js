@@ -1,5 +1,5 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03102-v1";
+const CACHE_VERSION="kingdoms-alpha-03103-v1";
 const ASSETS=[
  "./",
  "./index.html",
@@ -268,11 +268,12 @@ const ASSETS=[
  "./assets/sprites/characters/body/human/broad/north.svg",
  "./assets/sprites/characters/body/human/broad/east.svg",
  "./assets/sprites/characters/body/human/broad/west.svg",
- "./engine/game.js?v=0.3.102",
+ "./engine/game.js?v=0.3.103",
  "./systems/inventory.js?v=1.2.0",
  "./assets/catalogs/items/item-catalog.js?v=1.3.1",
  "./systems/vitals.js?v=1.3.0",
  "./systems/party-combat.js?v=1.8.1",
+ "./systems/party-combat.js?v=1.8.0",
  "./systems/interactions.js?v=0.3.102",
  "./systems/world-items.js?v=1.2.0",
  "./systems/starting-baggage.js?v=1.2.0",
@@ -421,6 +422,7 @@ const ASSETS=[
  "./assets/sprites/objects/prop_wine_flask/v1/plain.svg",
  "./save/campaigns.js?v=1.0.0",
  "./ui/campaign-menu.js?v=1.5.1",
+ "./ui/campaign-menu.js?v=1.5.3",
  "./ui/campaign-menu.js?v=1.5.2",
  "./ui/hero-profile.js?v=1.3.0",
  "./systems/starting-baggage.js?v=1.0.0",

@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-11 | Alpha 0.3.102 | main | CMS 1.0.
+2026-12-11 | Alpha 0.3.103 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -14,22 +14,7 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 ## Źródła
 [BACKLOG](BACKLOG.md), [ROADMAP](ROADMAP.md), [DECISIONS](DECISIONS.md), [DNS](../DNS-ARCHITECTURE.md). Nie powtarzać zamkniętych partii; fizyczny Android, odbiór artystyczny i final MFS otwarte.
 
-0.3.75–81: M12 dialogi, M07 49 definicji, UI, transfer, drop/pickup, gathering, stosy, obrysy, CTL, CI/Pages success.
-
-0.3.82–83 M10 potrzeby/żywność/woda/odpoczynek, CI/Pages success.
-
-
-0.3.84 M10-C: progi HP/potrzeb, kary fizyczne/regeneracji, ruch/udźwig, 0 HP blok ruchu, bez autośmierci. CI/Pages success.
-
-0.3.85 Lifepath, bagaż fizyczny, CI/Pages success.
-
-0.3.86 karta postaci C/♙, CI/Pages success. Wiek/płeć/XP/umiejętności/magia otwarte.
-
-0.3.87 obserwacje, CI/Pages success.
-
-0.3.88 silnik M13, pilot, warunki/cele/stany, CI/Pages success.
-
-0.3.89 dziennik J, 4 zakładki, źródła, śledzenie, CI/Pages success.
+0.3.75–89: dialogi M12, inventory M07, potrzeby M10, Lifepath, karta, obserwacje, quest M13 i dziennik; CI/Pages success.
 
 0.3.90 Jason i scout, CI/Pages success.
 
@@ -55,4 +40,6 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.101 POLISH-001 WIP: 9 poprawek. Ruch 250ms (4 pola/s), skos354ms, Jason wspólny czas/obciążenie i diagonal z bezpiecznymi narożnikami/Z, oddzielny tick od walki. PC chords WASD/strzałki, kamera lerp po pan, bez toasta sukcesu. Wersje aktywnego łańcucha inventory/katalog/SW, legacy shortbow/arrow normalizacja w inventory/actor/drop/loot, schema10. Wspólny dialog bohater/Jason z tabami/transfer/leczenie, CTL, stałe wymiary, przewijany grid i rozwijane szczegóły, odstęp stat. Node/Chromium regresje; CI/Pages pending, Android otwarty.
 
-0.3.102: dystans Jasona 2 pola Manhattan, interakcje i walka bez zmian, testy regresji rozszerzone, CI/Pages pending. 0.3.101 CI failure (browser), Pages success. Reset DEV otwarty.
+0.3.102: dystans Jasona 2 pola Manhattan, interakcje i walka bez zmian, testy regresji rozszerzone, CI/Pages pending. 0.3.101 CI failure (browser), Pages success. Reset DEV w R3.
+
+0.3.103 POLISH-001 R3: reset całego osobnego DEV z potwierdzeniem (menu/testy), spawn 81,85, bez dotykania kampanii/legacy; naprawa cache 1.8.0 i regresji chord/release. 0.3.102 CI failure offline-shell; 0.3.101 browser chord timeout. Nowe CI/Pages pending.

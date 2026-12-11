@@ -1,6 +1,6 @@
 import {setupHeroProfile} from "./hero-profile.js?v=1.3.0";
 import {setupHeroCreator} from "./hero-creator.js?v=1.0.0";
-export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onPreview,onResume,onSettings,onPrepare=()=>{},onNarrative=()=>{}}){
+export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onPreview,onResetPreview,onResume,onSettings,onPrepare=()=>{},onNarrative=()=>{}}){
  const $=id=>document.getElementById(id);let visible=true,ready=false,hasSession=false,busy=false,heroReady=false;
  const hero=setupHeroCreator(new URL('../',import.meta.url));hero.ready.then(ok=>{heroReady=ok;refresh();});
  const profile=setupHeroProfile();
@@ -13,7 +13,7 @@ export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onPreview,onRe
  const say=s=>{$("mainStatus").textContent=s;$("creatorStatus").textContent=s;};
  function pane(name){for(const id of ["New","Load","Settings"])$("mainPane"+id).hidden=id!==name;$("mainMenu").dataset.creator=String(name==="New");$("mainMenu").setAttribute("aria-label",name==="New"?"Kreator bohatera":"Menu główne");$("mainMenu").scrollTop=0;}
  function refresh(){let slots=[],last=null;try{slots=registry.list();last=registry.last();}catch(e){say(e.message);}
-  $("heroNext").disabled=$("mainCreate").disabled=!ready||busy||!heroReady;$("mainContinue").disabled=!ready||busy||!slots.some(s=>s.id===last);$("mainNew").disabled=!ready||busy;$("mainLoad").disabled=!ready||busy||!slots.length;$("mainSettings").disabled=!ready||busy;$("mainDev").disabled=!ready||busy;$("mainPrologue").disabled=!ready||busy;$("mainResume").hidden=!hasSession;$("mainResume").disabled=busy;
+  $("heroNext").disabled=$("mainCreate").disabled=!ready||busy||!heroReady;$("mainContinue").disabled=!ready||busy||!slots.some(s=>s.id===last);$("mainNew").disabled=!ready||busy;$("mainLoad").disabled=!ready||busy||!slots.length;$("mainSettings").disabled=!ready||busy;$("mainDev").disabled=!ready||busy;$("mainPrologue").disabled=$("mainPrologueReset").disabled=!ready||busy;$("mainResume").hidden=!hasSession;$("mainResume").disabled=busy;
   $("mainContinue").textContent=slots.find(s=>s.id===last)?"Kontynuuj · "+slots.find(s=>s.id===last).name:"Kontynuuj kampanię";
   $("campaignList").replaceChildren(...slots.map(s=>{const row=document.createElement("div");row.className="main-slot";const info=document.createElement("div"),title=document.createElement("strong"),sub=document.createElement("small"),b=document.createElement("button");title.textContent=s.name;sub.textContent="Dzień "+s.clock.day+" · "+(s.player.hero?.name?s.player.hero.name+" · ":"")+s.player.map+" · "+s.updatedAt.slice(0,10)+" · standardowy";info.append(title,sub);b.textContent="Wczytaj";b.type="button";b.dataset.campaignId=s.id;b.onclick=()=>run(()=>onLoad(s.id));row.append(info,b);return row;}));
  }
@@ -31,6 +31,7 @@ export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onPreview,onRe
  $("mainSettings").onclick=()=>pane("Settings");
  $("mainDev").onclick=()=>run(onDev,"dev");
  $("mainPrologue").onclick=()=>run(onPreview,"preview");
+ $("mainPrologueReset").onclick=()=>{if(confirm("Usunąć cały zapis DEV i rozpocząć Skalisty Przesmyk od początku? Kampanie pozostaną bez zmian."))run(onResetPreview,"preview");};
  $("mainResume").onclick=()=>run(onResume,"resume");
  $("heroNext").onclick=()=>{if(!heroReady||!hero.choice()||!$("campaignName").value.trim()){say("Podaj nazwę kampanii, imię i wygląd bohatera.");return;}step(2);say("Wybierz własną historię lub gotowy scenariusz.");};
  $("modeBack").onclick=()=>step(1);
@@ -43,5 +44,5 @@ export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onPreview,onRe
  $("mainCreate").onclick=()=>{const h=hero.choice(),p=profile.choice();if(currentStep!==finalStep||!heroReady||!h||!p){say("Rozdaj dokładnie 80 punktów i ukończ historię bohatera.");return;}run(()=>onCreate($("campaignName").value,h,p),"new");};
  $("mainControlMode").onchange=()=>onSettings($("mainControlMode").value);
  function initialize(){ready=true;try{registry.migrate();say("Zapisy lokalne · DEV pozostaje domyślny.");}catch(e){say(e.message);}refresh();}
- return {initialize,show,close,loadSession:fn=>run(fn),preview:()=>run(onPreview,"preview"),active:()=>visible,hasSession:()=>hasSession,say,refresh};
+ return {initialize,show,close,loadSession:fn=>run(fn),preview:()=>run(onPreview,"preview"),resetPreview:()=>run(onResetPreview,"preview"),active:()=>visible,hasSession:()=>hasSession,say,refresh};
 }

@@ -1,5 +1,5 @@
 # Aktywny backlog — CMS 1.0
-2026-12-11 | Alpha 0.3.102 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-11 | Alpha 0.3.103 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
@@ -19,4 +19,5 @@
 | ASSET-010+ | P1 wg zależności | Odbiór NTL/stylistyki, pozostałe FTL/infrastruktura, portrety, ekwipunek, mechanika zbierania. |
 | SAVE | P1 | IndexedDB, historia, Ironman, import/eksport; schema10 kompatybilny, nie nadpisywać legacy. |
 
-Aktualna partia: POLISH-001 WIP — dziewięć poprawek ruchu, kamery, łuku i wspólnego inventory; R2 dystans Jasona wdrożony w kodzie; CI/Pages pending; reset zapisu DEV otwarty; potem urazy/potrzeby drużyny i STORY/TUTORIAL.
+Aktualna partia: POLISH-001 WIP — dziewięć poprawek ruchu, kamery, łuku i wspólnego inventory; R2 dystans Jasona wdrożony w kodzie; CI/Pages pending; reset zapisu DEV wdrożony w R3; potem urazy/potrzeby drużyny i STORY/TUTORIAL.
+0.3.103 POLISH-001 R3: reset całego osobnego DEV z potwierdzeniem (menu/testy), spawn 81,85, bez dotykania kampanii/legacy; naprawa cache 1.8.0 i regresji chord/release. 0.3.102 CI failure offline-shell; 0.3.101 browser chord timeout. Nowe CI/Pages pending.

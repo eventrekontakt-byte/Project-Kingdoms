@@ -38,7 +38,7 @@ import {QUESTS} from "../story/quest-catalog.js?v=1.0.0";
 if(!validateQuestCatalog(QUESTS))throw Error("Nieprawidłowy katalog zadań.");
 import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.102";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
-import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.2";
+import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.3";
 import {setupControls} from "../ui/controls.js?v=1.3.0";
 import {MOVE_VECTORS,localStepDuration,stepProgress,WALK_STEP_MS,KEY_DIRECTIONS,keyboardMove} from "./movement.js?v=1.1.0";
 import {findRoute,localDiagonalClear} from "./pathfinding.js?v=0.3.31";
@@ -939,7 +939,7 @@ const interfaceUI=setupInterface({onMode:mode=>{
  draw();refreshMinimap(true);
 }});
 $("mfsTestBtn").disabled=!mfsTest;
- $("prologuePreviewBtn").disabled=false;
+ $("prologuePreviewBtn").disabled=false;$("prologueResetBtn").disabled=!prologueBundle;
  const prologueReport=mfsReports.find(r=>r.mapId==="prologue_001");
  const prologueError=()=>prologueReport?"Mapa prologu niedostępna: "+prologueReport.counts.ERROR+" błędów MFS. Sprawdź raport JSON.":"Brak mapy prologu w aktualnym pakiecie. Odśwież grę online; nie usuwaj zapisów.";
  $("prologuePreviewStatus").textContent=prologueBundle?"R3E · 96×96 · NTL/FTL/ATL/OTL/CTL. Z kampanii przejdziesz do osobnego DEV po zapisaniu gry.":prologueError();
@@ -960,11 +960,24 @@ function enterProloguePreview(){
  state.camera.zoom=1;state.paused=false;state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();
  travelMfs(prologueBundle.spawn,"Skalisty Przesmyk — podgląd DEV R4");
 }
+function resetProloguePreview(){
+ if(!prologueBundle?.spawn)throw Error(prologueError());
+ const payload=freshPayload(),spawn=prologueBundle.spawn;
+ Object.assign(payload.state.player,spawn,{z:elevationAt(spawn.map,spawn.x,spawn.y,spawn.floor)});payload.state.camera={x:spawn.x+.5,y:spawn.y+.5,zoom:1};payload.state.worldMode=false;payload.state.paused=false;
+ const data=loadGame(JSON.stringify(payload));if(!data)throw Error("Nie można przygotować czystego zapisu DEV.");
+ // Replace only the dedicated sandbox, even if its old JSON is corrupt.
+ localStorage.setItem(DEV_SAVE_KEY,JSON.stringify(payload));applyCampaign(data);activeCampaignId=null;
+ $("activeCampaign").textContent="Środowisko testowe DEV";$("saveStatus").textContent="Zresetowano zapis DEV";$("prologuePreviewStatus").textContent="Nowy test · dzień 1, 08:00";notify("Rozpoczęto czysty test Skalistego Przesmyku");
+}
 function startProloguePreview(){if(!prologueBundle)throw Error(prologueError());startDev();enterProloguePreview();}
 $("prologuePreviewBtn").addEventListener("click",()=>{
  if(!prologueBundle){$("prologuePreviewStatus").textContent=prologueError();notify(prologueError());return;}
  if(activeCampaignId){if(returnToMenu())mainMenuUI.preview();return;}
  try{enterProloguePreview();}catch(e){$("prologuePreviewStatus").textContent=e.message;notify(e.message);}
+});
+$("prologueResetBtn").addEventListener("click",()=>{
+ if(!prologueBundle||!confirm("Usunąć cały zapis DEV i rozpocząć Skalisty Przesmyk od początku? Kampanie pozostaną bez zmian."))return;
+ if(!returnToMenu())return;mainMenuUI.resetPreview();
 });
  $("mfsReturnBtn").addEventListener("click",()=>travelMfs(START,"Miasto 1"));
 $("fastTravelTavern").addEventListener("click",()=>{if(activeCampaignId&&state.player.map==="prologue_001"){notify("Użyj osobnego środowiska DEV.");return;}
@@ -1161,7 +1174,7 @@ async function runPendingPrologue(){
  try{registry.save(activeCampaignId,captureCampaign());}catch(e){state.player.prologue=old;throw Error("Nie zapisano ukończenia prologu. Możesz wznowić kampanię.");}
  notify(state.player.map==="prologue_001"?"Odzyskujesz przytomność przy ognisku.":"Prolog narracyjny ukończony — zachowano miejsce startu wcześniejszej kampanii.");
 }
-const mainMenuUI=setupCampaignMenu({registry,onNarrative:runPendingPrologue,onPrepare:prepareCampaignFrame,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onPreview:startProloguePreview,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
+const mainMenuUI=setupCampaignMenu({registry,onNarrative:runPendingPrologue,onPrepare:prepareCampaignFrame,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onPreview:startProloguePreview,onResetPreview:resetProloguePreview,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
 window.addEventListener("keydown",e=>{
  if($("objectPanel")){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeObjectPanel();}return;}
  if(journalUI?.active()){if(e.code==="KeyJ"&&!e.repeat&&!e.target?.matches("input,select,textarea")){e.preventDefault();journalUI.close();}return;}
@@ -1184,7 +1197,7 @@ window.addEventListener("keydown",e=>{
  if(strategic.active()){move(dir);keyboardQueued=null;nextKeyboardTry=performance.now()+inputDelay(dir);return;}
  nextKeyboardTry=Math.max(performance.now()+32,nextLocalStep);
 });
-window.addEventListener("keyup",e=>{if(!KEY_DIRECTIONS[e.code])return;pressedMoveKeys.delete(e.code);keyboardDirection=keyboardMove(pressedMoveKeys);if(keyboardDirection)keyboardQueued=keyboardDirection;else if(pressedMoveKeys.size)keyboardQueued=null;});
+window.addEventListener("keyup",e=>{if(!KEY_DIRECTIONS[e.code])return;pressedMoveKeys.delete(e.code);keyboardDirection=keyboardMove(pressedMoveKeys);if(pressedMoveKeys.size&& !keyboardDirection)keyboardQueued=null;});
 window.addEventListener("blur",()=>{keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();});
 let companionTick=performance.now();setInterval(()=>{const now=performance.now(),dt=Math.min(100,now-companionTick);companionTick=now;if(!menuActive()&&!activeNpc&&!state.paused&&!document.hidden&&!strategic.active()&&!interiorLoading&&stepCompanionMovement(state,mfsScene(state.player.map),dt)){characterRedraw=true;draw();}},25);
 setInterval(()=>{if(!menuActive()&&!activeNpc&&!state.paused&&!document.hidden&&path.length&&!strategic.active()&&!interiorLoading&&performance.now()>=Math.max(nextPathStep,nextLocalStep)){nextPathStep=performance.now()+8;const step=path.shift(),p=state.player,dx=step.x-p.x,dy=step.y-p.y;
