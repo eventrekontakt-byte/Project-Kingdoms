@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-10 | Alpha 0.3.95 | main | CMS 1.0.
+2026-12-10 | Alpha 0.3.96 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -41,4 +41,6 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.94 PATH-001: A* 8 kierunków, ważone drogi/kolizje, heap/octile, klik/minimapa. CI/Pages success.
 
-0.3.95 COMBAT-001C WIP: mobilny HUD, sześć okrągłych akcji prawy dół, główny atak większy, joystick lewy, HP/E, intent, pauza, ukrycie zbędnego UI. PC LPM lekki, Shift+LPM ciężki, PPM trzymana garda, Shift+PPM parowanie, ŚPM unik, Ctrl+LPM kontra, klawiatura zachowana. Formuły i zapisy bez zmian. Klik mapy nie wyznacza trasy w walce. Chromium testy mobile/desktop dodane, SW, CI/Pages pending; Android otwarty.
+0.3.95 COMBAT-001C: mobilny klaster i joystick, HP/E, PC LPM/PPM/ŚPM/Shift/Ctrl, klawiatura i pauza. CI/Pages success.
+
+0.3.96 COMBAT-001D WIP: zdarzenia z faktycznych rozstrzygnięć (HP delta, attack/hit/defeat/block/parry/miss/dodge), CTL 6 klatek bez pętli, kierunek, lunge/recoil/brightness, liczby i etykiety obrony, wizualny upadek NPC. Prewarm, ograniczone efekty, pauza przez prologueFXTime, reset kampanii. Formuły/schema10 bez zmian; crit/loot/injury otwarte. CI/Pages pending, Android/visual QA otwarte.

@@ -210,3 +210,15 @@ const prologueRoute=findLocalRoute(navStart,{x:50,y:58});assert.ok(prologueRoute
 for(const q of prologueRoute.path){const dx=q.x-navPrevious.x,dy=q.y-navPrevious.y;assert.ok(Math.max(Math.abs(dx),Math.abs(dy))===1);assert.equal(s.blocked(q.x,q.y),false);assert.ok(localDiagonalClear(navPrevious,dx,dy));navPrevious={...navPrevious,...q};}
 assert.ok(prologueRoute.path.some(q=>s.tile(q.x,q.y)==="road"));assert.ok(prologueRoute.expanded<=s.width*s.height*2);
 console.log("PATH-001: weighted road preference, short offroad access, safe diagonals, real MFS route and hostile avoidance",prologueRoute.path.length,prologueRoute.expanded);
+
+ // COMBAT-001D: structured events, finite animation, bounded transient feedback.
+const {createCombatFeedback}=await import("../engine/combat-feedback.js");
+const {frameIndex:combatFrameIndex}=await import("../engine/character-artwork.js");
+const effectFight=defensiveFixture(),beforeEffect=effectFight.encounter.actors[SCOUT].vitals.hp;
+const effectAttack=playerCombatAction(effectFight,"light");assert.ok(effectAttack.ok);
+assert.equal(effectAttack.feedback[0].kind,"attack");assert.equal(effectAttack.feedback[0].actor,"player");assert.equal(effectAttack.feedback[1].target,SCOUT);assert.equal(effectAttack.feedback[1].amount,Math.round((beforeEffect-effectFight.encounter.actors[SCOUT].vitals.hp)*100)/100);
+const fx=createCombatFeedback();fx.add(effectAttack.feedback,100);assert.equal(fx.sample("player",100).pose,"combat");assert.ok(fx.sample(SCOUT,150).impact>0);assert.equal(fx.floating(150).length,1);assert.equal(fx.sample("player",700).pose,null);assert.equal(fx.active(1000),false);
+const lastHit=defensiveFixture();lastHit.encounter.actors[SCOUT].vitals.hp=1;const lethal=playerCombatAction(lastHit,"light");assert.equal(lethal.feedback.find(e=>e.kind==="hit").amount,1);assert.ok(lethal.feedback.some(e=>e.kind==="defeat"&&e.target===SCOUT));fx.add(lethal.feedback,1100);assert.equal(fx.sample(SCOUT,1100,true).fall,0);assert.equal(fx.sample(SCOUT,1550,true).fall,1);fx.reset();assert.equal(fx.active(1550),false);
+assert.equal(combatFrameIndex({frames:6,fps:10,loop:false},850),5);assert.equal(combatFrameIndex({frames:6,fps:10,loop:true},850),2);
+const enemyEffects=defensiveFixture();let received=[];for(let i=0;i<4;i++)received.push(...stepEncounter(enemyEffects,s).feedback);assert.ok(received.some(e=>e.kind==="attack"&&e.actor===SCOUT));assert.ok(received.some(e=>e.kind==="hit"&&e.target==="player"));
+console.log("COMBAT-001D: real HP deltas, structured enemy/player events, non-loop clip, transient feedback and defeat");

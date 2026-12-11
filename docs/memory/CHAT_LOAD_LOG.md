@@ -211,3 +211,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-10 | PATH-001 | HEAD/CI, pathfinding/world/MFS/controls i runtime, testy; kontekst wysoki, checkpoint WIP.
 
 2026-12-11 | COMBAT-001C | HEAD/CI, runtime/UI/CSS, testy; pierwsza próba zatrzymana limitem CMS, skrócono stan; kontekst wysoki, checkpoint WIP.
+
+2026-12-11 | COMBAT-001D | HEAD/CI, CTL, resolver/renderer, testy; pierwszą próbę przerwał limit CMS, skrócono stan; kontekst wysoki, checkpoint WIP.
