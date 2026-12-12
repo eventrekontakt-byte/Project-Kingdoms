@@ -233,3 +233,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-11 | POLISH-001 R5 | Actions log, runtime keyboard, regression target body/Window, HUD/cache/CMS; kontekst umiarkowany, WIP.
 
 2026-12-12 | PARTY-002A | HEAD/CI, GMS M10/M11, vitals/party/clock/rest/HUD/cache/testy, CMS; kontekst umiarkowany, WIP.
+
+2026-12-12 | PARTY-002B | HEAD/CI, GMS M10/M11, inventory/vitals/party/HUD/cache/testy, CMS; kontekst umiarkowany, WIP.

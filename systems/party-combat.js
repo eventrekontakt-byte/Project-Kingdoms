@@ -1,7 +1,7 @@
 // PARTY-001A / COMBAT-001B. Local real-time actors, no plot flags or level scaling.
-import {normalizeVitals,vitalLimits,conditionEffects,conditionAttributes,advanceNeeds,advanceWorldClock,restPlayer,conditionSummary,consumeItem} from "./vitals.js?v=1.3.0";
+import {normalizeVitals,vitalLimits,conditionEffects,conditionAttributes,advanceNeeds,advanceWorldClock,restPlayer,conditionSummary,consumeItem,consumableEffects} from "./vitals.js?v=1.3.0";
 import {effectiveAttributes} from "./hero-profile.js?v=1.2.0";
-import {conditionMultiplier,normalizeInventory,normalizeEquipment,inventorySummary,addItems,itemName,definition,equipItem,unequip} from "./inventory.js?v=1.2.0";
+import {conditionMultiplier,normalizeInventory,normalizeEquipment,inventorySummary,addItems,itemName,definition,equipItem,unequip,waterPortions} from "./inventory.js?v=1.2.0";
 import {QUALITY} from "../assets/catalogs/items/item-catalog.js?v=1.3.1";
 import {WALK_STEP_MS,localStepDuration,diagonalClear} from "../engine/movement.js?v=1.1.0";
 import {WEAPON_PROFILES,validFacing,strikeModifiers,scoutHeavy,nextCombatRoll,criticalChance} from "./combat-rules.js?v=1.0.0";
@@ -17,11 +17,11 @@ const distance=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const clamp=(v,min,max,d)=>Number.isFinite(v)?Math.min(max,Math.max(min,v)):d;
 const actorProfile=id=>({attributes:{STR:SPECS[id].STR,DEX:SPECS[id].DEX,END:SPECS[id].END},modifiers:{}});
 const blank=()=>({version:1,members:[],actors:{},active:false,playerCooldown:0,blocking:false,clockSeconds:0,pending:null,guard:null,counterTicks:0,strikes:0,rng:0,playerFacing:"south",log:[]});
-const createActor=id=>{const spec=SPECS[id],inventory=normalizeInventory([{itemId:spec.weapon,quantity:1,owner:id,origin:id}]);return {id,map:MAP,floor:0,x:spec.x,y:spec.y,direction:"south",order:"assist",loyalty:spec.loyalty||0,vitals:normalizeVitals(undefined,{heroProfile:actorProfile(id)}),inventory,equipment:{mainHand:inventory[0].uid},cooldown:0};};
+const createActor=id=>{const spec=SPECS[id],inventory=normalizeInventory([{itemId:spec.weapon,quantity:1,owner:id,origin:id}]);return {id,map:MAP,floor:0,x:spec.x,y:spec.y,direction:"south",order:"assist",autoSupply:true,loyalty:spec.loyalty||0,vitals:normalizeVitals(undefined,{heroProfile:actorProfile(id)}),inventory,equipment:{mainHand:inventory[0].uid},cooldown:0};};
 export function normalizeEncounter(raw){
  const out=blank();if(raw?.version!==1)return out;
  for(const id of Object.keys(SPECS)){const r=raw.actors?.[id];if(!r||!Number.isInteger(r.x)||!Number.isInteger(r.y)||r.x<0||r.y<0||r.x>=96||r.y>=96)continue;
-  const a=createActor(id);a.x=r.x;a.y=r.y;a.direction=directions.some(d=>d[2]===r.direction)?r.direction:"south";a.order=["follow","hold","assist"].includes(r.order)?r.order:"assist";a.loyalty=clamp(r.loyalty,0,100,a.loyalty);a.vitals=normalizeVitals(r.vitals,{heroProfile:actorProfile(id)});a.inventory=normalizeInventory(r.inventory??a.inventory);a.equipment=normalizeEquipment(r.equipment??a.equipment,a.inventory);a.cooldown=Math.trunc(clamp(r.cooldown,0,20,0));out.actors[id]=a;
+  const a=createActor(id);a.x=r.x;a.y=r.y;a.direction=directions.some(d=>d[2]===r.direction)?r.direction:"south";a.order=["follow","hold","assist"].includes(r.order)?r.order:"assist";a.autoSupply=r.autoSupply!==false;a.loyalty=clamp(r.loyalty,0,100,a.loyalty);a.vitals=normalizeVitals(r.vitals,{heroProfile:actorProfile(id)});a.inventory=normalizeInventory(r.inventory??a.inventory);a.equipment=normalizeEquipment(r.equipment??a.equipment,a.inventory);a.cooldown=Math.trunc(clamp(r.cooldown,0,20,0));out.actors[id]=a;
  }
  out.members=Array.isArray(raw.members)&&raw.members.includes(JASON)&&out.actors[JASON]?[JASON]:[];
  out.active=raw.active===true&&!!out.actors[SCOUT]&&out.actors[SCOUT].vitals.hp>0;out.playerCooldown=Math.trunc(clamp(raw.playerCooldown,0,20,0));out.blocking=raw.blocking===true&&out.active;out.clockSeconds=Math.trunc(clamp(raw.clockSeconds,0,59,0));
@@ -84,6 +84,36 @@ export function consumeForCompanion(state,id,source,uid){
  const proxy={player:asPlayer(a),inventory,equipment},r=consumeItem(proxy,uid);
  if(r.ok)a.vitals=proxy.player.vitals;
  return r.ok?{ok:true,message:"Jason: "+r.message}:r;
+}
+// PARTY-002B: M10 threshold, actual M07 supplies, no player inventory access.
+export const AUTO_SUPPLY_THRESHOLD=50;
+function usableSupply(a,row,stat){
+ if(!row||!Number.isSafeInteger(row.quantity)||row.quantity<1||row.condition<=0)return false;
+ const flask=Boolean(definition(row.itemId)?.waterCapacity);
+ if(flask?(row.quantity!==1||waterPortions(row)<1):Object.values(a.equipment||{}).includes(row.uid))return false;
+ return consumableEffects(row).some(e=>e.stat===stat);
+}
+export function companionSupplyView(a){
+ return {auto:a.autoSupply!==false,food:a.inventory.reduce((n,row)=>n+(usableSupply(a,row,"satiety")?row.quantity:0),0),water:a.inventory.reduce((n,row)=>n+(usableSupply(a,row,"hydration")?waterPortions(row):0),0)};
+}
+export function setCompanionAutoSupply(state,id,enabled){
+ const a=actorAt(state,id);if(!a||!state.encounter.members.includes(id)||a.vitals.hp<=0||typeof enabled!=="boolean")return false;
+ a.autoSupply=enabled;return true;
+}
+export function consumeCompanionSupplies(state){
+ const e=state.encounter,events=[];
+ if(!e||state.paused||combatActive(state))return events;
+ for(const id of e.members){
+  const a=e.actors[id];if(!a||a.vitals.hp<=0||a.autoSupply===false)continue;
+  for(const stat of ["hydration","satiety"]){
+   if(a.vitals[stat]>AUTO_SUPPLY_THRESHOLD)continue;
+   const row=a.inventory.find(row=>usableSupply(a,row,stat));if(!row)continue;
+   const proxy={player:asPlayer(a),inventory:a.inventory,equipment:a.equipment},r=consumeItem(proxy,row.uid);
+   if(r.ok){a.vitals=proxy.player.vitals;events.push(SPECS[id].name+": "+r.message);}
+  }
+ }
+ if(events.length)appendLog(e,events);
+ return events;
 }
 const round=v=>Math.round(v*100)/100;
 export function meleeDamage({base,quality=1,condition=1,str=10,skill=0,heavy=false,armor=0,block=0,counter=false,rear=false,critical=false}){
@@ -155,7 +185,7 @@ const appendLog=(e,events)=>{e.log=[...(e.log||[]),...events].slice(-8);};
 const clearDefense=e=>{e.pending=null;e.guard=null;e.counterTicks=0;e.blocking=false;};
 function actionCost(state,base){return Math.ceil(base*inventorySummary(state.inventory||[],playerAttributesForCombat(state.player).STR).energy);}
 function dodgeTile(state,scene,s){const p=state.player;if(scene?.id!==MAP)return null;return directions.map(([dx,dy,dir])=>({x:p.x+dx,y:p.y+dy,dir})).filter(q=>q.x>=0&&q.y>=0&&q.x<scene.width&&q.y<scene.height&&!scene.blocked(q.x,q.y)&&!actorBlocks(state,q.x,q.y)).sort((a,b)=>distance(b,s)-distance(a,s))[0]||null;}
-export function combatView(state,scene){const e=state.encounter||blank(),scout=e.actors[SCOUT],p=state.player,j=e.actors[JASON],energyFactor=inventorySummary(state.inventory||[],playerAttributesForCombat(p).STR).energy,cost=base=>Math.ceil(base*energyFactor);return {active:combatActive(state),paused:!!state.paused,player:normalizeVitals(p.vitals,p),playerMax:vitalLimits(p).hp,enemy:scout?{name:SPECS[SCOUT].name,hp:scout.vitals.hp,max:vitalLimits(asPlayer(scout)).hp,range:distance(p,scout)}:null,party:e.members.map(id=>({id,name:SPECS[id].name,hp:e.actors[id].vitals.hp,max:vitalLimits(asPlayer(e.actors[id])).hp,energy:e.actors[id].vitals.energy,needs:{satiety:e.actors[id].vitals.satiety,hydration:e.actors[id].vitals.hydration,rest:e.actors[id].vitals.rest},condition:conditionSummary(asPlayer(e.actors[id])),order:e.actors[id].order,loyalty:e.actors[id].loyalty})),limit:partyLimit(p),blocking:e.blocking,cooldown:e.playerCooldown,pending:e.pending?{...e.pending}:null,guard:e.guard,counterTicks:e.counterTicks,log:[...(e.log||[])],canParry:meleeReady(state),ranged:isBow(state),ammo:arrowCount(state.inventory),range:SHORTBOW.range,shotAlly:!!(isBow(state)&&scout&&scene?.id===MAP&&shotTrace(state,scene,p,scout,"player").reason==="ally"),costs:{light:cost(5),heavy:cost(isBow(state)?5:12),block:blockInfo(state).cost,parry:cost(8),dodge:cost(10),counter:cost(8)}};}
+export function combatView(state,scene){const e=state.encounter||blank(),scout=e.actors[SCOUT],p=state.player,j=e.actors[JASON],energyFactor=inventorySummary(state.inventory||[],playerAttributesForCombat(p).STR).energy,cost=base=>Math.ceil(base*energyFactor);return {active:combatActive(state),paused:!!state.paused,player:normalizeVitals(p.vitals,p),playerMax:vitalLimits(p).hp,enemy:scout?{name:SPECS[SCOUT].name,hp:scout.vitals.hp,max:vitalLimits(asPlayer(scout)).hp,range:distance(p,scout)}:null,party:e.members.map(id=>({id,name:SPECS[id].name,hp:e.actors[id].vitals.hp,max:vitalLimits(asPlayer(e.actors[id])).hp,energy:e.actors[id].vitals.energy,needs:{satiety:e.actors[id].vitals.satiety,hydration:e.actors[id].vitals.hydration,rest:e.actors[id].vitals.rest},condition:conditionSummary(asPlayer(e.actors[id])),supplies:companionSupplyView(e.actors[id]),order:e.actors[id].order,loyalty:e.actors[id].loyalty})),limit:partyLimit(p),blocking:e.blocking,cooldown:e.playerCooldown,pending:e.pending?{...e.pending}:null,guard:e.guard,counterTicks:e.counterTicks,log:[...(e.log||[])],canParry:meleeReady(state),ranged:isBow(state),ammo:arrowCount(state.inventory),range:SHORTBOW.range,shotAlly:!!(isBow(state)&&scout&&scene?.id===MAP&&shotTrace(state,scene,p,scout,"player").reason==="ally"),costs:{light:cost(5),heavy:cost(isBow(state)?5:12),block:blockInfo(state).cost,parry:cost(8),dodge:cost(10),counter:cost(8)}};}
 const attackDirection=(a,b)=>Math.abs(b.x-a.x)>=Math.abs(b.y-a.y)?(b.x<a.x?"west":"east"):(b.y<a.y?"north":"south");
 function hitActor(a,damage,feedback,target,direction,modifiers={}){const before=a.vitals.hp;a.vitals.hp=round(Math.max(0,before-damage));feedback.push({kind:"hit",target,amount:round(before-a.vitals.hp),direction,...modifiers});if(before>0&&a.vitals.hp===0)feedback.push({kind:"defeat",target});}
 function endIfNeeded(state,events){const e=state.encounter,s=e.actors[SCOUT];if(s&&s.vitals.hp<=0&&e.active){e.active=false;clearDefense(e);events.push("Ork zwiadowca pokonany.");}else if(normalizeVitals(state.player.vitals,state.player).hp<=0&&e.active){e.active=false;clearDefense(e);events.push("Bohater w stanie krytycznym.");}}
@@ -274,7 +304,7 @@ function advanceEncounterNeeds(state,minutes,activity){
 }
 export function advanceEncounterClock(state,minutes,activity="normal"){
  if(state.paused||!advanceWorldClock(state,minutes,activity))return false;
- advanceEncounterNeeds(state,minutes,activity);return true;
+ advanceEncounterNeeds(state,minutes,activity);consumeCompanionSupplies(state);return true;
 }
 export function restParty(state,minutes){
  if(combatActive(state))return failParty("Nie można odpoczywać podczas walki.");
@@ -285,7 +315,7 @@ export function restParty(state,minutes){
   const a=e.actors[id];if(!a||a.vitals.hp<=0||a.map!==p.map||a.floor!==p.floor||distance(a,p)>2)continue;
   const limits=vitalLimits(asPlayer(a));a.vitals.rest=Math.min(limits.rest,a.vitals.rest+12*minutes/60);a.vitals.energy=limits.energy;rested.push(SPECS[id].name);
  }
- return rested.length?{...result,message:result.message+" Odpoczywa także: "+rested.join(", ")+"."}:result;
+ const supplies=consumeCompanionSupplies(state);return {...result,message:result.message+(rested.length?" Odpoczywa także: "+rested.join(", ")+".":"")+(supplies.length?" "+supplies.join(" · "):"")};
 }
 export function encounterSecond(state){
  if(state.paused)return 0;

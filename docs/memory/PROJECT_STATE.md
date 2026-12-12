@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-12 | Alpha 0.3.106 | main | CMS 1.0.
+2026-12-12 | Alpha 0.3.107 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -28,4 +28,6 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.104–105 POLISH: bufor joystick/D-pad, keyboard guards, cache, CI/Pages PASS 0.3.105.
 
-0.3.106 PARTY-002A: 0.3.105 CI/Pages PASS (48812729954/48812727952); POLISH zamknięty technicznie. Wspólny zegar potrzeb Jasona (tick/podróż/odpoczynek), GMS M10 3/5/4 i 0,75/1/1,5, hold low, regeneracja wspólnego odpoczynku do 2 pól, HUD potrzeb/kar, schema10; testy regresji dodane, CI/Pages pending, Android otwarty. B: autonomiczne zapasy.
+0.3.106 PARTY-002A: wspólny zegar potrzeb, odpoczynek do 2 pól, HUD; CI/Pages PASS.
+
+0.3.107 PARTY-002B: 0.3.106 CI/Pages PASS (48978465678/48978464519). Autozapasy Jasona z własnego inventory, próg <=50, po jednej porcji wody/żywności na aktualizację zegara poza walką/pauzą, bez leków, przełącznik zapisywany domyślnie ON, liczniki HUD, regresje; schema10, CI/Pages pending, Android otwarty. Dalej PARTY-002C rozkazy.

@@ -263,3 +263,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 2026-12-11 | 0.3.105 POLISH-001 R5: 0.3.104 Node/offline/Pages i campaign-browser PASS (reset DEV), joystick/pointer route PASS, chord timeout na Window (brak matches). Bezpieczne guards, test body/Window i brak błędów, poprawny status wersji HUD, cache bump; nowe CI/Pages pending. PARTY-002A po stabilizacji.
 
 2026-12-12 | 0.3.106 PARTY-002A: 0.3.105 CI/Pages PASS (48812729954/48812727952); POLISH zamknięty technicznie. Wspólny zegar potrzeb Jasona (tick/podróż/odpoczynek), GMS M10 3/5/4 i 0,75/1/1,5, hold low, regeneracja wspólnego odpoczynku do 2 pól, HUD potrzeb/kar, schema10; testy regresji dodane, CI/Pages pending, Android otwarty. B: autonomiczne zapasy.
+
+2026-12-12 | 0.3.107 PARTY-002B: 0.3.106 CI/Pages PASS (48978465678/48978464519). Autozapasy Jasona z własnego inventory, próg <=50, po jednej porcji wody/żywności na aktualizację zegara poza walką/pauzą, bez leków, przełącznik zapisywany domyślnie ON, liczniki HUD, regresje; schema10, CI/Pages pending, Android otwarty. Dalej PARTY-002C rozkazy.

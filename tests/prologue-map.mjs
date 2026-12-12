@@ -325,3 +325,25 @@ console.log('POLISH-001 R2: follow buffer, diagonal pacing, deliberate approach,
  j.vitals.hp=0;const dead=structuredClone(j.vitals);assert.ok(advanceEncounterClock(party,60));assert.deepEqual(j.vitals,dead);
 }
 console.log("PARTY-002A: shared clock, low/normal/high needs, pause, nearby rest, persistence, critical HP");
+
+{
+ const {consumeCompanionSupplies,setCompanionAutoSupply,companionSupplyView,advanceEncounterClock}=await import("../systems/party-combat.js");
+ const party=structuredClone(partyTest),j=party.encounter.actors[JASON];party.encounter.active=false;party.paused=false;
+ j.inventory=combatInventory([{itemId:"bread",quantity:2},{itemId:"waterskin",quantity:1,waterPortions:2},{itemId:"bandage",quantity:1}]);j.equipment={};
+ // Resolve the canonical flask ID from the catalogue if it is named differently.
+ const {definition:definitionForTest}=await import("../systems/inventory.js");
+ if(!j.inventory.some(r=>definitionForTest(r.itemId)?.waterCapacity)){
+  const {normalizeInventory}=await import("../systems/inventory.js");
+  const flask=["flask","water_flask","waterskin","water_skin","water-flask"].map(itemId=>normalizeInventory([{itemId,quantity:1,waterPortions:2}])).find(rows=>rows.some(r=>definitionForTest(r.itemId)?.waterCapacity));assert.ok(flask,"canonical flask must exist");j.inventory.push(...flask);
+ }
+ const flask=j.inventory.find(r=>definitionForTest(r.itemId)?.waterCapacity);flask.waterPortions=2;
+ party.inventory=combatInventory([{itemId:"bread",quantity:3}]);const hero=structuredClone(party.inventory);
+ Object.assign(j.vitals,{satiety:51,hydration:51,hp:30});assert.deepEqual(consumeCompanionSupplies(party),[]);
+ Object.assign(j.vitals,{satiety:50,hydration:50});assert.equal(consumeCompanionSupplies(party).length,2);assert.equal(j.vitals.satiety,65);assert.equal(j.vitals.hydration,75);assert.equal(j.vitals.hp,30);assert.equal(companionSupplyView(j).food,1);assert.equal(companionSupplyView(j).water,1);assert.deepEqual(party.inventory,hero);assert.equal(j.inventory.find(r=>r.itemId==="bandage").quantity,1);
+ Object.assign(j.vitals,{satiety:20,hydration:20});assert.ok(setCompanionAutoSupply(party,JASON,false));assert.deepEqual(consumeCompanionSupplies(party),[]);assert.ok(advanceEncounterClock(party,1));assert.equal(companionSupplyView(j).food,1);
+ const loaded=loadGame(JSON.stringify(serializeGame(party)));assert.ok(loaded);assert.equal(loaded.encounter.actors[JASON].autoSupply,false);
+ assert.equal(normalizeEncounter({ ...party.encounter,actors:{[JASON]:{...j,autoSupply:undefined}}}).actors[JASON].autoSupply,true);
+ assert.ok(setCompanionAutoSupply(party,JASON,true));party.paused=true;assert.deepEqual(consumeCompanionSupplies(party),[]);party.paused=false;
+ assert.equal(consumeCompanionSupplies(party).length,2);assert.equal(companionSupplyView(j).food,0);assert.equal(companionSupplyView(j).water,0);assert.deepEqual(consumeCompanionSupplies(party),[]);assert.deepEqual(party.inventory,hero);
+}
+console.log("PARTY-002B: actual food/water consumption, threshold, toggle persistence, pause, no hero supplies or auto-medicine");
