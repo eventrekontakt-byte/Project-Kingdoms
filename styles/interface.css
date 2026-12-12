@@ -218,3 +218,6 @@ body[data-dialogue=true] #combatControls,body[data-main-menu=true] #combatContro
 .inventory-description summary{cursor:pointer;padding:7px 0;color:#e3c88a;min-height:28px;box-sizing:border-box}
 #inventoryDevBow{width:100%;margin-bottom:6px;font-size:12px}
 @media(max-height:500px){#inventoryPanel{height:calc(100dvh - 12px)}#inventoryDetail{max-height:240px}#inventoryList{height:140px;max-height:140px}}
+
+/* PARTY-002C: keep all five orders reachable on short landscape screens. */
+#partyOrders{grid-template-columns:repeat(2,minmax(0,1fr))}#partyOrders button{padding:4px;line-height:1.15;overflow-wrap:anywhere}#partyOrders [data-order="retreat"]{grid-column:1/-1}#partyTactic:not([hidden]){display:block;color:#ffca9b;margin:4px 0}#partyFlyout{max-height:min(calc(100dvh - 110px),calc(60dvh - 32px));overscroll-behavior:contain}

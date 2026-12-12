@@ -341,3 +341,15 @@ console.log("PARTY-002A: shared clock, low/normal/high needs, pause, nearby rest
  assert.equal(consumeCompanionSupplies(party).length,2);assert.equal(companionSupplyView(j).food,0);assert.equal(companionSupplyView(j).water,0);assert.deepEqual(consumeCompanionSupplies(party),[]);assert.deepEqual(party.inventory,hero);
 }
 console.log("PARTY-002B: actual food/water consumption, threshold, toggle persistence, pause, no hero supplies or auto-medicine");
+
+{
+ const {companionTactic,stepCompanionMovement}=await import("../systems/party-combat.js");
+ const scene={id:s.id,width:96,height:96,blocked:()=>false};
+ const fixture=()=>{const f=defensiveFixture(),j=structuredClone(partyTest.encounter.actors[JASON]);Object.assign(f.player,{x:40,y:40});Object.assign(f.encounter.actors[SCOUT],{x:44,y:40,cooldown:10});Object.assign(j,{x:41,y:40,cooldown:0,order:"assist"});f.encounter.actors[JASON]=j;f.encounter.members=[JASON];f.encounter.active=true;return f;};
+ const guard=fixture(),j=guard.encounter.actors[JASON],enemy=guard.encounter.actors[SCOUT];assert.ok(partyOrder(guard,JASON,"guard"));assert.equal(stepCompanionMovement(guard,scene),false,"guard does not chase");assert.deepEqual([j.x,j.y],[41,40]);
+ Object.assign(enemy,{x:42,y:40});const before=enemy.vitals.hp;stepEncounter(guard,scene,{moveCompanion:false});assert.ok(enemy.vitals.hp<before,"guard attacks within reach");
+ const retreat=fixture(),a=retreat.encounter.actors[JASON],scout=retreat.encounter.actors[SCOUT];assert.ok(partyOrder(retreat,JASON,"retreat"));assert.ok(stepCompanionMovement(retreat,scene,500));assert.ok(Math.abs(a.x-scout.x)+Math.abs(a.y-scout.y)>=4);assert.equal(stepCompanionMovement(retreat,scene,500),false);assert.equal(normalizeEncounter(retreat.encounter).actors[JASON].order,"retreat");
+ const hurt=fixture(),w=hurt.encounter.actors[JASON];w.vitals.hp=27;assert.equal(companionTactic(hurt,w).order,"retreat");assert.equal(w.order,"assist");assert.ok(stepCompanionMovement(hurt,scene,500));w.vitals.hp=28;assert.equal(companionTactic(hurt,w).order,"assist");assert.equal(w.order,"assist");w.vitals.hp=0;assert.equal(stepCompanionMovement(hurt,scene,500),false);
+ const blocked=fixture(),b=blocked.encounter.actors[JASON];assert.ok(partyOrder(blocked,JASON,"retreat"));assert.equal(stepCompanionMovement(blocked,{...scene,blocked:()=>true},500),false);assert.deepEqual([b.x,b.y],[41,40]);assert.ok(partyOrder(blocked,JASON,"guard"));assert.equal(normalizeEncounter(blocked.encounter).actors[JASON].order,"guard");assert.equal(partyOrder(blocked,JASON,"unknown"),false);
+}
+console.log("PARTY-002C: guard without pursuit, guard attack, retreat, severe HP override, collision and persistence");

@@ -1,5 +1,5 @@
 import {addItems,itemName,normalizeInventory,normalizeEquipment} from "./inventory.js?v=1.2.0";
-import {SCOUT,MAP,actorMarker,restParty} from "./party-combat.js?v=1.8.3";
+import {SCOUT,MAP,actorMarker,restParty} from "./party-combat.js?v=1.8.4";
 import {recordObservation} from "./observations.js?v=1.0.0";
 import {OBJECTS,objectAt,doorAt,mapSize} from "../engine/world.js?v=0.3.29";
 export function defaultObjects(){return Object.fromEntries(Object.values(OBJECTS).map(o=>[o.id,{opened:false,inspected:false}]));}

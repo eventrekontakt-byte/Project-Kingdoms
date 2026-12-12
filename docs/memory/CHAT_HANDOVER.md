@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-12 | Alpha 0.3.107 | PARTY-002B WIP
+2026-12-12 | Alpha 0.3.108 | PARTY-002C WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -13,6 +13,7 @@ MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezer
 0.3.101–103: ruch 250/354ms, kamera/chords, migracja łuku, wspólny inventory; Jason stop Manhattan 2; reset osobnego DEV z potwierdzeniem (menu/testy), spawn 81,85, bez dotykania kampanii/legacy; cache fix.
 0.3.104–105: bufor joystick/D-pad, keyboard guards, cache, CI/Pages PASS 0.3.105.
 0.3.106 PARTY-002A: wspólny zegar potrzeb, odpoczynek do 2 pól, HUD, CI/Pages PASS.
-0.3.107 PARTY-002B: 0.3.106 CI/Pages PASS (48978465678/48978464519). Autozapasy Jasona z własnego inventory, próg <=50, po jednej porcji wody/żywności na aktualizację zegara poza walką/pauzą, bez leków, przełącznik zapisywany domyślnie ON, liczniki HUD, regresje; schema10, CI/Pages pending, Android otwarty. Dalej PARTY-002C rozkazy.
+0.3.107 PARTY-002B: autozapasy własne <=50, przełącznik ON, HUD, CI/Pages PASS.
+0.3.108 PARTY-002C: 0.3.107 CI/Pages PASS (48980218604/48980217784). Guard przy bohaterze do 2 pól, atak bez pościgu; retreat lokalnie od orka do 4 pól, poza walką follow; ciężki HP <=25% (M10) tymczasowy retreat przy assist/guard; rozkaz trwały, brak zmiany schema10, UI 5 rozkazów, regresje. CI/Pages pending, Android otwarty. Dalej PARTY-002D role.
 ## Otwarte
 Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D019: PARTY/COMBAT przed STORY; dalej odbiór i rozszerzenie mechanik, potem TUTORIAL/PROLOGUE-002. Nie przenosić kampanii. Sprawdź HEAD/Actions.
