@@ -329,14 +329,8 @@ console.log("PARTY-002A: shared clock, low/normal/high needs, pause, nearby rest
 {
  const {consumeCompanionSupplies,setCompanionAutoSupply,companionSupplyView,advanceEncounterClock}=await import("../systems/party-combat.js");
  const party=structuredClone(partyTest),j=party.encounter.actors[JASON];party.encounter.active=false;party.paused=false;
- j.inventory=combatInventory([{itemId:"bread",quantity:2},{itemId:"waterskin",quantity:1,waterPortions:2},{itemId:"bandage",quantity:1}]);j.equipment={};
- // Resolve the canonical flask ID from the catalogue if it is named differently.
- const {definition:definitionForTest}=await import("../systems/inventory.js");
- if(!j.inventory.some(r=>definitionForTest(r.itemId)?.waterCapacity)){
-  const {normalizeInventory}=await import("../systems/inventory.js");
-  const flask=["flask","water_flask","waterskin","water_skin","water-flask"].map(itemId=>normalizeInventory([{itemId,quantity:1,waterPortions:2}])).find(rows=>rows.some(r=>definitionForTest(r.itemId)?.waterCapacity));assert.ok(flask,"canonical flask must exist");j.inventory.push(...flask);
- }
- const flask=j.inventory.find(r=>definitionForTest(r.itemId)?.waterCapacity);flask.waterPortions=2;
+ j.inventory=combatInventory([{itemId:"bread",quantity:2},{itemId:"water-flask",quantity:1,waterPortions:2},{itemId:"bandage",quantity:1}]);j.equipment={};
+ assert.equal(new Set(j.inventory.map(r=>r.uid)).size,j.inventory.length);
  party.inventory=combatInventory([{itemId:"bread",quantity:3}]);const hero=structuredClone(party.inventory);
  Object.assign(j.vitals,{satiety:51,hydration:51,hp:30});assert.deepEqual(consumeCompanionSupplies(party),[]);
  Object.assign(j.vitals,{satiety:50,hydration:50});assert.equal(consumeCompanionSupplies(party).length,2);assert.equal(j.vitals.satiety,65);assert.equal(j.vitals.hydration,75);assert.equal(j.vitals.hp,30);assert.equal(companionSupplyView(j).food,1);assert.equal(companionSupplyView(j).water,1);assert.deepEqual(party.inventory,hero);assert.equal(j.inventory.find(r=>r.itemId==="bandage").quantity,1);
