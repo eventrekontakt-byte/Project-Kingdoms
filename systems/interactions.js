@@ -1,6 +1,5 @@
 import {addItems,itemName,normalizeInventory,normalizeEquipment} from "./inventory.js?v=1.2.0";
-import {SCOUT,MAP,actorMarker} from "./party-combat.js?v=1.8.1";
-import {restPlayer} from "./vitals.js?v=1.3.0";
+import {SCOUT,MAP,actorMarker,restParty} from "./party-combat.js?v=1.8.2";
 import {recordObservation} from "./observations.js?v=1.0.0";
 import {OBJECTS,objectAt,doorAt,mapSize} from "../engine/world.js?v=0.3.29";
 export function defaultObjects(){return Object.fromEntries(Object.values(OBJECTS).map(o=>[o.id,{opened:false,inspected:false}]));}
@@ -113,7 +112,7 @@ export function useObject(state,object,action){
   const messages=[];for(const row of rows){const result=transferObjectItem(state,object,"take",row.uid,row.quantity);messages.push(result.message);}
   return messages.join(" · ");
  }
- if(action==="rest"){const actual=nearbyObjects(state.player,state).find(o=>o.id===object.id);if(!isRestObject(actual))return "Podejdź do miejsca odpoczynku.";if(hasOwner(actual))return "Nie masz uprawnień do tego miejsca.";return restPlayer(state,actual.type==="bedroll"?60:480).message;}
+ if(action==="rest"){const actual=nearbyObjects(state.player,state).find(o=>o.id===object.id);if(!isRestObject(actual))return "Podejdź do miejsca odpoczynku.";if(hasOwner(actual))return "Nie masz uprawnień do tego miejsca.";return restParty(state,actual.type==="bedroll"?60:480).message;}
  if(action==="sit")return "Siadasz na chwilę.";
  if(action==="light"){rec.lit=!rec.lit;return rec.lit?"Rozpalono kominek.":"Zgaszono kominek.";}
  return "Nieznana czynność.";

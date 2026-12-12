@@ -261,3 +261,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 2026-12-11 | 0.3.104 POLISH-001 R4: bufor jednego krótkiego tapu joystick/D-pad podczas cooldown, bez zmiany tempa/kolizji; anulowanie przy stop/cancel/blur, regresja szybkiego nawrotu. 0.3.103 Node/offline PASS, Pages PASS, browser timeout joystick; 0.3.104 CI/Pages pending. Następnie PARTY-002 po stabilizacji.
 
 2026-12-11 | 0.3.105 POLISH-001 R5: 0.3.104 Node/offline/Pages i campaign-browser PASS (reset DEV), joystick/pointer route PASS, chord timeout na Window (brak matches). Bezpieczne guards, test body/Window i brak błędów, poprawny status wersji HUD, cache bump; nowe CI/Pages pending. PARTY-002A po stabilizacji.
+
+2026-12-12 | 0.3.106 PARTY-002A: 0.3.105 CI/Pages PASS (48812729954/48812727952); POLISH zamknięty technicznie. Wspólny zegar potrzeb Jasona (tick/podróż/odpoczynek), GMS M10 3/5/4 i 0,75/1/1,5, hold low, regeneracja wspólnego odpoczynku do 2 pól, HUD potrzeb/kar, schema10; testy regresji dodane, CI/Pages pending, Android otwarty. B: autonomiczne zapasy.

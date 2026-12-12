@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-11 | Alpha 0.3.105 | main | CMS 1.0.
+2026-12-12 | Alpha 0.3.106 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -26,6 +26,6 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.103 POLISH-001 R3: reset całego osobnego DEV z potwierdzeniem (menu/testy), spawn 81,85, bez dotykania kampanii/legacy; naprawa cache 1.8.0 i regresji chord/release. 0.3.102 CI failure offline-shell; 0.3.101 browser chord timeout. Nowe CI/Pages pending.
 
-0.3.104 POLISH-001 R4: bufor jednego krótkiego tapu joystick/D-pad podczas cooldown, bez zmiany tempa/kolizji; anulowanie przy stop/cancel/blur, regresja szybkiego nawrotu. 0.3.103 Node/offline PASS, Pages PASS, browser timeout joystick; 0.3.104 Node/offline/Pages PASS, browser chord fail.
+0.3.104–105 POLISH: bufor joystick/D-pad, keyboard guards, cache, CI/Pages PASS 0.3.105.
 
-0.3.105 POLISH-001 R5: 0.3.104 Node/offline/Pages i campaign-browser PASS (reset DEV), joystick/pointer route PASS, chord timeout na Window (brak matches). Bezpieczne guards, test body/Window i brak błędów, poprawny status wersji HUD, cache bump; nowe CI/Pages pending. PARTY-002A po stabilizacji.
+0.3.106 PARTY-002A: 0.3.105 CI/Pages PASS (48812729954/48812727952); POLISH zamknięty technicznie. Wspólny zegar potrzeb Jasona (tick/podróż/odpoczynek), GMS M10 3/5/4 i 0,75/1/1,5, hold low, regeneracja wspólnego odpoczynku do 2 pól, HUD potrzeb/kar, schema10; testy regresji dodane, CI/Pages pending, Android otwarty. B: autonomiczne zapasy.

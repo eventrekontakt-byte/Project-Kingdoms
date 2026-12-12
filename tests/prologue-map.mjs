@@ -308,3 +308,20 @@ console.log("COMBAT-001G: physical ammunition, range, obstructed ray, friendly p
 }
 
 console.log('POLISH-001 R2: follow buffer, diagonal pacing, deliberate approach, corner clearance');
+
+{
+ const {advanceEncounterClock,restParty}=await import("../systems/party-combat.js");
+ const party=structuredClone(partyTest),j=party.encounter.actors[JASON];party.encounter.active=false;party.paused=false;j.order="follow";
+ Object.assign(party.player,{x:j.x,y:j.y+1});Object.assign(j.vitals,{satiety:100,hydration:100,rest:60,energy:50});
+ assert.equal(encounterSecond(party),1);assert.equal(j.vitals.satiety,100,"one clock path, not two");
+ assert.ok(advanceEncounterClock(party,60));assert.equal(j.vitals.satiety,97);assert.equal(j.vitals.hydration,95);assert.equal(j.vitals.rest,56);
+ assert.ok(advanceEncounterClock(party,60,"high"));assert.equal(j.vitals.satiety,92.5);assert.equal(j.vitals.hydration,87.5);assert.equal(j.vitals.rest,50);
+ j.order="hold";assert.ok(advanceEncounterClock(party,60));assert.equal(j.vitals.satiety,90.25);assert.equal(j.vitals.rest,47);
+ const saved=structuredClone(j.vitals);party.paused=true;assert.equal(advanceEncounterClock(party,60),false);assert.equal(encounterSecond(party),0);assert.deepEqual(j.vitals,saved);party.paused=false;
+ assert.ok(restParty(party,60).ok);assert.equal(j.vitals.rest,56);assert.equal(j.vitals.satiety,88);assert.equal(j.vitals.energy,108);assert.equal(j.vitals.hp,saved.hp);
+ const view=combatView(party).party[0];assert.equal(view.needs.rest,56);assert.equal(view.needs.satiety,88);
+ const loaded=loadGame(JSON.stringify(serializeGame(party)));assert.ok(loaded);assert.deepEqual(loaded.encounter.actors[JASON].vitals,j.vitals);
+ party.player.x=10;assert.ok(restParty(party,60).ok);assert.equal(j.vitals.rest,53,"distant companion does not recover by player resting");
+ j.vitals.hp=0;const dead=structuredClone(j.vitals);assert.ok(advanceEncounterClock(party,60));assert.deepEqual(j.vitals,dead);
+}
+console.log("PARTY-002A: shared clock, low/normal/high needs, pause, nearby rest, persistence, critical HP");
