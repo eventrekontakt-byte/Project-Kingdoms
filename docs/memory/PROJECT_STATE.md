@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-13 | Alpha 0.3.115 | main | CMS 1.0.
+2026-12-13 | Alpha 0.3.116 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -39,4 +39,6 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.114: overlap fix, buława/młot, DEV kit, CI/Pages PASS.
 
-0.3.115 COMBAT-002B R3: 0.3.114 CI/Pages PASS (49105411394/49105409872). Sztylet 12/kłute/reach1, topór 1H 20/cięte/reach1, topór 2H 30/cięte/reach2; balans alpha, CTL robocze, DEV kit, M07 56, M08 9/13. Regresje gear/combat/CTL, schema10, CI/Pages pending. Dalej włócznia/halabarda, potem łuk długi/kusza.
+0.3.115: sztylet i topory, DEV/CTL, CI success, Pages cancelled.
+
+0.3.116 COMBAT-002B R4: 0.3.115 CI success, Pages cancelled. Włócznia 19/kłute/reach3, halabarda 27/cięte/reach2, dwuręczne, LOS/ally guard, CTL robocze, DEV kit, M07 58, M08 11/13. Regresje gear/combat/CTL, schema10, CI/Pages pending. Dalej łuk długi/kusza.
