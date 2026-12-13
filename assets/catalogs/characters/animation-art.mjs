@@ -55,6 +55,12 @@ export function renderAnimationFrame(lib,body,direction,source,selection,palette
    const hand=(shape,left)=>{
     if(!shape)return "";
     if(shape==="shortbow"){const x=r.handX,y=r.handY,a=9*k,b=14*k;return '<g data-ctl-hand="main" data-ctl-item="shortbow">'+group('<path d="M '+(x-a)+' '+(y-b)+' Q '+(x+a)+' '+y+' '+(x-a)+' '+(y+b)+'" stroke="#9a7145" stroke-width="'+(2.2*k)+'" stroke-linecap="round" fill="none"/><path d="M '+(x-a)+' '+(y-b)+' L '+(x-a)+' '+(y+b)+'" stroke="#dbcfaa" stroke-width="'+(.7*k)+'" fill="none"/>',armR)+'</g>';}
+    if(shape==="mace"||shape==="warhammer"){
+     const x=r.handX,y=r.handY,hammer=shape==="warhammer",length=(hammer?23:15)*k,top=y-length;
+     const shaft='<path d="M '+x+' '+(y+5*k)+' L '+x+' '+top+'" stroke="#745139" stroke-width="'+(2.5*k)+'" stroke-linecap="round"/>';
+     const head=hammer?'<path d="M '+(x-8*k)+' '+(top-4*k)+' h '+(16*k)+' v '+(8*k)+' h '+(-16*k)+' Z" fill="#929d9e" stroke="#424c50" stroke-width="'+k+'"/><path d="M '+(x-7*k)+' '+(top-3*k)+' h '+(14*k)+'" stroke="#c7cfd0" stroke-width="'+k+'"/>':'<circle cx="'+x+'" cy="'+top+'" r="'+(5*k)+'" fill="#929d9e" stroke="#424c50" stroke-width="'+k+'"/><path d="M '+(x-4*k)+' '+top+' h '+(8*k)+' M '+x+' '+(top-4*k)+' v '+(8*k)+'" stroke="#d0d5d4" stroke-width="'+k+'"/>';
+     return '<g data-ctl-hand="main" data-ctl-item="'+shape+'">'+group(shaft+head,armR)+'</g>';
+    }
     const id=shape==="greatsword"?"sword":shape;
     const layer=selectedLayers(lib,body,direction,{heldEquipment:id},paletteId).find(l=>l.layer==="heldEquipment");
     if(!layer)return "";

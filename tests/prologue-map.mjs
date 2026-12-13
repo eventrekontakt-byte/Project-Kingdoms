@@ -419,3 +419,14 @@ console.log("COMBAT-002A R3: disarm fallback without item loss, panic AI, knockd
  delete f.encounter.actors[JASON];f.encounter.members=[];assert.ok(playerCombatAction(f,"light",scene).ok);assert.equal(f.encounter.playerCooldown,WEAPON_PROFILES.greatsword.lightTicks);
 }
 console.log("COMBAT-002B R1: weapon pacing, two-tile reach, obstacle/ally guards, HUD reach");
+
+{
+ const {WEAPON_PROFILES}=await import("../systems/combat-rules.js");
+ const scene={id:s.id,width:96,height:96,blocked:()=>false};
+ const f=defensiveFixture(),scout=f.encounter.actors[SCOUT];Object.assign(f.player,{x:40,y:40});Object.assign(scout,{x:40,y:40,cooldown:10});stepEncounter(f,scene,{moveCompanion:false});assert.equal(Math.abs(scout.x-40)+Math.abs(scout.y-40),1);assert.equal(combatView(f,scene).meleeInReach,true);
+ for(const id of ["mace","warhammer"]){
+  const test=defensiveFixture(),enemy=test.encounter.actors[SCOUT];test.inventory=combatInventory([{itemId:id}]);test.equipment={mainHand:test.inventory[0].uid,...(id==="warhammer"?{offHand:test.inventory[0].uid}:{})};
+  const result=playerCombatAction(test,"heavy",s);assert.ok(result.ok);assert.equal(test.encounter.playerCooldown,WEAPON_PROFILES[id].heavyTicks);assert.equal(enemy.vitals.statusEffects.slow,4);assert.equal(enemy.vitals.statusEffects.knockdown,result.damage>=12?3:undefined);assert.equal(test.inventory[0].condition,98);
+ }
+}
+console.log("COMBAT-002B R2: overlap recovery, blunt weapons, heavy status effects");

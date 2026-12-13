@@ -4,7 +4,7 @@ import {effectiveAttributes} from "./hero-profile.js?v=1.2.0";
 import {conditionMultiplier,normalizeInventory,normalizeEquipment,inventorySummary,addItems,itemName,definition,equipItem,unequip,waterPortions} from "./inventory.js?v=1.2.0";
 import {QUALITY} from "../assets/catalogs/items/item-catalog.js?v=1.3.1";
 import {WALK_STEP_MS,localStepDuration,diagonalClear} from "../engine/movement.js?v=1.1.0";
-import {WEAPON_PROFILES,validFacing,strikeModifiers,scoutHeavy,nextCombatRoll,criticalChance} from "./combat-rules.js?v=1.0.1";
+import {WEAPON_PROFILES,validFacing,strikeModifiers,scoutHeavy,nextCombatRoll,criticalChance} from "./combat-rules.js?v=1.0.2";
 import {SHORTBOW,shotRange,shotChance,traceShot,takeArrow,arrowCount} from "./ranged-combat.js?v=1.0.0";
 import {placeGroundItem} from "./world-items.js?v=1.2.0";
 export const JASON="prologue_001.obj.jason",SCOUT="prologue_001.obj.scout",MAP="prologue_001";
@@ -293,6 +293,11 @@ export function stepEncounter(state,scene,{moveCompanion=true}={}){
  if(e.counterTicks>0){e.counterTicks--;changed=true;}
  for(const a of Object.values(e.actors))if(a.cooldown>0){a.cooldown--;changed=true;}
  const j=e.members.includes(JASON)?e.actors[JASON]:null,s=ensureScout(state,scene);
+ // DEV teleports and legacy saves: separate overlapping live actors before combat.
+ if(s&&s.vitals.hp>0&&distance(s,p)===0){
+  const tile=directions.map(([dx,dy,dir])=>({x:s.x+dx,y:s.y+dy,direction:dir})).find(q=>q.x>=0&&q.y>=0&&q.x<scene.width&&q.y<scene.height&&!scene.blocked(q.x,q.y)&&!scene.portals?.has(q.y*scene.width+q.x)&&!occupied(state,q.x,q.y,SCOUT));
+  if(tile){Object.assign(s,tile);e.pending=null;e.guard=null;changed=true;}
+ }
  if(s&&s.vitals.hp>0){p.vitals=normalizeVitals(p.vitals,p);}
  if(s&&s.vitals.hp>0&&p.vitals.hp>0){
   if(!e.active&&(distance(p,s)<=4||isBow(state)&&arrowCount(state.inventory)>0&&distance(p,s)<=SHORTBOW.range&&shotTrace(state,scene,p,s,"player").clear)){e.active=true;events.push("Ork zwiadowca zaatakował!");changed=true;}

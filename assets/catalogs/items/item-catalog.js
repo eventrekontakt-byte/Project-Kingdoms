@@ -348,6 +348,12 @@ export const ITEMS=Object.freeze({
     "legality": "legal",
     "heldArt": "greatsword"
   },
+  "mace": {
+    "id":"mace","name":"Buława","category":"weapon","material":"żelazo i drewno","weightKg":1.6,"baseValue":55,"stackable":false,"slots":["mainHand"],"twoHanded":false,"requirements":{"STR":10},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"mace"
+  },
+  "warhammer": {
+    "id":"warhammer","name":"Młot bojowy","category":"weapon","material":"stal i drewno","weightKg":2.5,"baseValue":95,"stackable":false,"slots":["mainHand"],"twoHanded":true,"requirements":{"STR":12},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"warhammer"
+  },
   "shortbow": {
     "id":"shortbow","name":"Łuk krótki","category":"weapon","material":"drewno","weightKg":0.8,"baseValue":55,"stackable":false,"slots":["mainHand"],"twoHanded":true,"requirements":{"DEX":8},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"shortbow"
   },
