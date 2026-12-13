@@ -1,5 +1,5 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03109-v1";
+const CACHE_VERSION="kingdoms-alpha-03110-v1";
 const ASSETS=[
  "./",
  "./index.html",
@@ -268,10 +268,12 @@ const ASSETS=[
  "./assets/sprites/characters/body/human/broad/north.svg",
  "./assets/sprites/characters/body/human/broad/east.svg",
  "./assets/sprites/characters/body/human/broad/west.svg",
- "./engine/game.js?v=0.3.109",
+ "./engine/game.js?v=0.3.110",
  "./systems/inventory.js?v=1.2.0",
  "./assets/catalogs/items/item-catalog.js?v=1.3.1",
+ "./systems/vitals.js?v=1.3.1",
  "./systems/vitals.js?v=1.3.0",
+ "./systems/party-combat.js?v=1.8.6",
  "./systems/party-combat.js?v=1.8.5",
  "./systems/party-combat.js?v=1.8.4",
  "./systems/party-combat.js?v=1.8.3",
@@ -282,6 +284,7 @@ const ASSETS=[
  "./systems/interactions.js?v=0.3.107",
  "./systems/interactions.js?v=0.3.108",
  "./systems/interactions.js?v=0.3.109",
+ "./systems/interactions.js?v=0.3.110",
  "./systems/interactions.js?v=0.3.102",
  "./systems/world-items.js?v=1.2.0",
  "./systems/starting-baggage.js?v=1.2.0",
@@ -289,9 +292,11 @@ const ASSETS=[
  "./save/storage.js?v=0.3.107",
  "./save/storage.js?v=0.3.108",
  "./save/storage.js?v=0.3.109",
+ "./save/storage.js?v=0.3.110",
  "./save/storage.js?v=0.3.102",
  "./systems/character-sheet.js?v=1.1.0",
  "./ui/character-sheet.js?v=1.1.0",
+ "./ui/inventory.js?v=1.8.5",
  "./ui/inventory.js?v=1.8.4",
  "./ui/inventory.js?v=1.8.3",
  "./ui/inventory.js?v=1.8.2",

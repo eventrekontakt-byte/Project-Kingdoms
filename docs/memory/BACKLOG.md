@@ -1,5 +1,5 @@
 # Aktywny backlog — CMS 1.0
-2026-12-13 | Alpha 0.3.109 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-13 | Alpha 0.3.110 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
@@ -19,4 +19,6 @@
 | ASSET-010+ | P1 wg zależności | Odbiór NTL/stylistyki, pozostałe FTL/infrastruktura, portrety, ekwipunek, mechanika zbierania. |
 | SAVE | P1 | IndexedDB, historia, Ironman, import/eksport; schema10 kompatybilny, nie nadpisywać legacy. |
 
-Aktualna partia: 0.3.109 PARTY-002D: 0.3.108 CI/Pages PASS (48984671655/48984670648). GMS M11 katalog 10 ról, 3 aktywne łączone (wojownik, obrońca priorytet guard w assist, strzelec wymaga łuku/amunicji), UI poza walką, default warrior/migracja, bez premii M05; pozostałe 7 katalog. Regresje, schema10, CI/Pages pending, Android otwarty. Dalej COMBAT-002.
+Aktualna partia: 0.3.109 PARTY-002D: 10 ról, 3 aktywne łączone, CI/Pages PASS; 7 otwartych.
+
+0.3.110 COMBAT-002A R1: 0.3.109 CI/Pages PASS (49102179025/49102177844). M08/M10: krwawienie (ciężkie/kryt. cięte, kryt. strzała; 6×1 HP/s), spowolnienie (ciężkie obuchowe; 4s ×0,8 ruch), odświeżanie bez stack, bandaż, pause/save, HUD, obrażenia okresowe poza walką; wartości alpha. Schema10, regresje dodane; CI/Pages pending, Android otwarty. Dalej pozostałe efekty/urazy.

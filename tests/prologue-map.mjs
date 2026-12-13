@@ -370,3 +370,15 @@ console.log("PARTY-002C: guard without pursuit, guard attack, retreat, severe HP
  f.encounter.active=false;assert.ok(setCompanionRoles(f,JASON,["warrior","marksman"]));f.encounter.active=true;assert.equal(companionTactic(f,j).order,"assist");
 }
 console.log("PARTY-002D: 10 role definitions, 3 assignable duties, migration, guard precedence, marksman supplies and persistence");
+
+{
+ const {advanceEncounterStatuses}=await import("../systems/party-combat.js");
+ const {applyCombatStatus}=await import("../systems/vitals.js");
+ const fight=defensiveFixture(),scout=fight.encounter.actors[SCOUT];fight.player.vitals=combatView(fight).player;
+ const hp=scout.vitals.hp;assert.ok(playerCombatAction(fight,"heavy").ok);assert.ok(scout.vitals.hp<hp);assert.equal(scout.vitals.statusEffects.bleeding,6);
+ const saved=loadGame(JSON.stringify(serializeGame(fight)));assert.ok(saved);assert.equal(saved.encounter.actors[SCOUT].vitals.statusEffects.bleeding,6);
+ const before=scout.vitals.hp;fight.paused=true;advanceEncounterStatuses(fight,1);assert.equal(scout.vitals.hp,before);fight.paused=false;advanceEncounterStatuses(fight,1);assert.equal(scout.vitals.hp,before-1);
+ scout.vitals.hp=1;advanceEncounterStatuses(fight,1);assert.equal(scout.vitals.hp,0);assert.equal(fight.encounter.active,false);
+ applyCombatStatus(fight.player.vitals,{type:"slash",heavy:true,damage:5});const restored=loadGame(JSON.stringify(serializeGame(fight)));assert.ok(restored);assert.equal(restored.player.vitals.statusEffects.bleeding,6);
+}
+console.log("COMBAT-002A: heavy slash, periodic defeat, pause, campaign persistence");

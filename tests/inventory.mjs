@@ -116,3 +116,18 @@ console.log("001E read-only sheet: eight attributes, history, actual inventory/b
  const gear={};assert.equal(migrated[0].condition,100);assert.equal(migrated[0].quality,"normal");assert.equal(migrated[0].legacy,undefined);assert.equal(inventorySummary(migrated,10).unknown,0);assert.ok(Math.abs(inventorySummary(migrated,10).mass-1.6)<1e-8);
  assert.ok(equipItem(migrated,gear,"item.1","mainHand",{DEX:10}).ok);assert.equal(gear.mainHand,gear.offHand);assert.deepEqual(heldArtwork(migrated,gear),{main:"shortbow",off:null});
 }
+
+{
+ const {applyCombatStatus,advanceStatuses,statusSummary}=await import("../systems/vitals.js");
+ const state={player:{vitals:normalizeVitals({hp:90},{})},inventory:normalizeInventory([{itemId:"bandage"}]),equipment:{}};
+ assert.equal(applyCombatStatus(state.player.vitals,{type:"slash",heavy:true,damage:8}),"bleeding");
+ assert.equal(applyCombatStatus(state.player.vitals,{type:"slash",critical:true,damage:8}),"bleeding");assert.equal(state.player.vitals.statusEffects.bleeding,6);
+ assert.equal(advanceStatuses(state.player,2),2);assert.equal(state.player.vitals.hp,88);assert.equal(state.player.vitals.statusEffects.bleeding,4);
+ assert.equal(applyCombatStatus(state.player.vitals,{type:"blunt",heavy:true,damage:0}),null);
+ assert.equal(applyCombatStatus(state.player.vitals,{type:"blunt",heavy:true,damage:4}),"slow");assert.equal(conditionEffects(state.player).movement,.8);assert.equal(conditionEffects(state.player).physical,1);assert.match(statusSummary(state.player.vitals),/Krwawienie/);
+ assert.ok(consumeItem(state,state.inventory[0].uid).ok);assert.equal(state.player.vitals.statusEffects.bleeding,undefined);assert.equal(state.player.vitals.hp,98);assert.equal(state.inventory.length,0);
+ assert.equal(advanceStatuses(state.player,4),0);assert.equal(conditionEffects(state.player).movement,1);assert.equal(state.player.vitals.statusEffects,undefined);
+ assert.deepEqual(normalizeVitals({hp:90,statusEffects:{bleeding:900,slow:-1,unknown:3}},{}).statusEffects,{bleeding:6});
+ state.player.vitals={hp:1,statusEffects:{bleeding:6}};assert.equal(advanceStatuses(state.player,1),1);assert.equal(state.player.vitals.hp,0);assert.equal(state.player.vitals.statusEffects,undefined);
+}
+console.log("COMBAT-002A: status effects, refresh, nonstacking, periodic damage, bandage, expiry, validation");

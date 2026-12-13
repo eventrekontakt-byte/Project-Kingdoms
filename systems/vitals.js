@@ -1,4 +1,4 @@
-// GMS 1.0 M03/M10 — needs and basic consumables. No wound/death simulation yet.
+// GMS 1.0 M03/M08/M10 — needs, basic consumables and temporary wound effects.
 import {definition,itemName,waterPortions} from "./inventory.js?v=1.2.0";
 import {tileAt} from "../engine/world.js?v=0.3.29";
 export const VITAL_LABELS=Object.freeze({hp:"Zdrowie",energy:"Energia",satiety:"Sytość",hydration:"Nawodnienie",rest:"Wypoczęcie",morale:"Morale",comfort:"Komfort"});
@@ -8,8 +8,29 @@ export function vitalLimits(player){
  const profile=player?.heroProfile,end=Math.min(30,Math.max(1,finite(profile?.attributes?.END,10)+finite(profile?.modifiers?.END,0))),maximum=60+4*end;
  return {hp:maximum,energy:maximum,satiety:100,hydration:100,rest:100,morale:100,comfort:100};
 }
+// COMBAT-002A: provisional durations in action seconds; refresh, never stack.
+export const STATUS_RULES=Object.freeze({bleeding:Object.freeze({label:"Krwawienie",seconds:6,hpPerSecond:1}),slow:Object.freeze({label:"Spowolnienie",seconds:4,movement:.8})});
+export function normalizeStatuses(raw){
+ const out={};for(const [id,rule] of Object.entries(STATUS_RULES)){const n=raw?.[id];if(Number.isSafeInteger(n)&&n>0)out[id]=Math.min(n,rule.seconds);}return out;
+}
 export function normalizeVitals(raw,player){
- const limits=vitalLimits(player);return Object.fromEntries(Object.entries(limits).map(([k,max])=>[k,bound(finite(raw?.[k],max),max)]));
+ const limits=vitalLimits(player),out=Object.fromEntries(Object.entries(limits).map(([k,max])=>[k,bound(finite(raw?.[k],max),max)]));
+ const effects=normalizeStatuses(raw?.statusEffects);if(out.hp>0&&Object.keys(effects).length)out.statusEffects=effects;return out;
+}
+export function statusSummary(vitals){return Object.entries(normalizeStatuses(vitals?.statusEffects)).map(([id,left])=>STATUS_RULES[id].label+" ("+left+" s)").join(" · ");}
+export function applyCombatStatus(vitals,{type,heavy=false,critical=false,damage=0}={}){
+ if(!vitals||vitals.hp<=0||!Number.isFinite(damage)||damage<=0)return null;
+ const id=(type==="slash"&&(heavy||critical)||type==="pierce"&&critical)?"bleeding":type==="blunt"&&heavy?"slow":null;
+ if(!id)return null;const effects=normalizeStatuses(vitals.statusEffects);effects[id]=STATUS_RULES[id].seconds;vitals.statusEffects=effects;return id;
+}
+export function advanceStatuses(player,seconds){
+ if(!Number.isSafeInteger(seconds)||seconds<=0)return 0;
+ const v=normalizeVitals(player.vitals,player),effects=normalizeStatuses(v.statusEffects),before=v.hp;
+ if(!Object.keys(effects).length)return 0;
+ if(effects.bleeding)v.hp=Math.max(0,Math.round((v.hp-Math.min(seconds,effects.bleeding)*STATUS_RULES.bleeding.hpPerSecond)*100)/100);
+ for(const id of Object.keys(effects)){effects[id]-=seconds;if(effects[id]<=0)delete effects[id];}
+ delete v.statusEffects;if(v.hp>0&&Object.keys(effects).length)v.statusEffects=effects;
+ player.vitals=v;return Math.round((before-v.hp)*100)/100;
 }
 // M10: HP bands are normative. Need effect magnitudes are provisional alpha balance.
 // The worst unmet physiological need drives one penalty instead of stacking three.
@@ -27,7 +48,7 @@ export function conditionEffects(player){
  const hpPhysical=health==="critical"?0:health==="severe"?.75:health==="moderate"?.9:1;
  const needs=Object.fromEntries(["satiety","hydration","rest"].map(k=>[k,needLevel(v[k])]));
  const level=needLevel(Math.min(v.satiety,v.hydration,v.rest)),effect=NEED_EFFECTS[level];
- return {health,hpPhysical,needs,level,physical:hpPhysical*effect.physical,energy:health==="critical"?0:effect.energy,movable:health!=="critical"};
+ return {health,hpPhysical,needs,level,physical:hpPhysical*effect.physical,movement:v.statusEffects?.slow?STATUS_RULES.slow.movement:1,energy:health==="critical"?0:effect.energy,movable:health!=="critical"};
 }
 export function conditionAttributes(attributes,player){
  const factor=conditionEffects(player).physical,out={...attributes};
@@ -41,7 +62,7 @@ export function conditionSummary(player){
  if(c.health!=="normal")parts.push(({light:"Lekki uraz",moderate:"Uraz −10%",severe:"Ciężki uraz −25%",critical:"Stan krytyczny"})[c.health]);
  const names={satiety:"Głód",hydration:"Pragnienie",rest:"Zmęczenie"};
  for(const [k,level] of Object.entries(c.needs))if(level!=="normal")parts.push(names[k]+": "+NEED_EFFECTS[level].label);
- return parts.join(" · ");
+ const statuses=statusSummary(player?.vitals);if(statuses)parts.push(statuses);return parts.join(" · ");
 }
 export function advanceNeeds(player,minutes,activity="normal"){
  if(!Number.isFinite(minutes)||minutes<=0)return;
@@ -96,12 +117,13 @@ export function consumeItem(state,uid){
  const v=normalizeVitals(state.player.vitals,state.player),limits=vitalLimits(state.player),before={...v};
  if(v.hp<=0)return fail("Postać znajduje się w stanie krytycznym.");
  for(const e of effects)v[e.stat]=bound(v[e.stat]+e.amount,limits[e.stat]);
- if(effects.every(e=>v[e.stat]===before[e.stat]))return fail("Nie potrzebujesz teraz tego przedmiotu.");
+ const stoppedBleeding=row.itemId==="bandage"&&Boolean(v.statusEffects?.bleeding);if(stoppedBleeding){delete v.statusEffects.bleeding;if(!Object.keys(v.statusEffects).length)delete v.statusEffects;}
+ if(!stoppedBleeding&&effects.every(e=>v[e.stat]===before[e.stat]))return fail("Nie potrzebujesz teraz tego przedmiotu.");
  const name=itemName(row);state.player.vitals=v;
  if(flask)row.waterPortions=waterPortions(row)-1;
  else if(row.quantity===1)state.inventory.splice(i,1);else row.quantity--;
  const verb=flask?"Wypito z bukłaka":def.category==="medicine"?"Użyto: "+name:"Zjedzono: "+name;
- return {ok:true,message:verb+" · "+effects.map(e=>VITAL_LABELS[e.stat]+" +"+Math.round((v[e.stat]-before[e.stat])*10)/10).join(", ")};
+ return {ok:true,message:verb+" · "+effects.map(e=>VITAL_LABELS[e.stat]+" +"+Math.round((v[e.stat]-before[e.stat])*10)/10).join(", ")+(stoppedBleeding?" · Zatamowano krwawienie.":"")};
 }
 // Rest/sleep use the same campaign clock. Balancing is provisional; wounds remain separate.
 export function restPlayer(state,minutes){
