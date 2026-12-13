@@ -279,3 +279,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 2026-12-13 | 0.3.113 COMBAT-002B R1: 0.3.111 CI/Pages PASS; 0.3.112 Pages PASS/CI FAIL (test expiry: 1s bleed pozostaje po panic). Poprawa testu; M08 4/13 typy aktywne, pięści szybsze, greatsword reach2 z LOS/ally guard, HUD i szczegóły broni, koszty/wzór bez zmian; CI/Pages pending, Android otwarty. Dalej nowe typy po assetach.
 
 2026-12-13 | 0.3.114 COMBAT-002B R2: 0.3.113 Node PASS, browser FAIL combatLight (hero/scout overlap, reach>=1). Separacja na wolne pole, regresja; buława 18/reach1, młot 28/reach2, obuchowe, CTL robocze, katalog M07 53, DEV kit wyłącznie sandbox, 6/13 typów. CI/Pages pending; Android/odbiór art otwarte.
+
+2026-12-13 | 0.3.115 COMBAT-002B R3: 0.3.114 CI/Pages PASS (49105411394/49105409872). Sztylet 12/kłute/reach1, topór 1H 20/cięte/reach1, topór 2H 30/cięte/reach2; balans alpha, CTL robocze, DEV kit, M07 56, M08 9/13. Regresje gear/combat/CTL, schema10, CI/Pages pending. Dalej włócznia/halabarda, potem łuk długi/kusza.

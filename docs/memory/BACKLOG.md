@@ -1,5 +1,5 @@
 # Aktywny backlog — CMS 1.0
-2026-12-13 | Alpha 0.3.114 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-13 | Alpha 0.3.115 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
@@ -19,4 +19,4 @@
 | ASSET-010+ | P1 wg zależności | Odbiór NTL/stylistyki, pozostałe FTL/infrastruktura, portrety, ekwipunek, mechanika zbierania. |
 | SAVE | P1 | IndexedDB, historia, Ironman, import/eksport; schema10 kompatybilny, nie nadpisywać legacy. |
 
-Aktualna partia: 0.3.114 COMBAT-002B R2: 0.3.113 Node PASS, browser FAIL combatLight (hero/scout overlap, reach>=1). Separacja na wolne pole, regresja; buława 18/reach1, młot 28/reach2, obuchowe, CTL robocze, katalog M07 53, DEV kit wyłącznie sandbox, 6/13 typów. CI/Pages pending; Android/odbiór art otwarte.
+Aktualna partia: 0.3.115 COMBAT-002B R3: 0.3.114 CI/Pages PASS (49105411394/49105409872). Sztylet 12/kłute/reach1, topór 1H 20/cięte/reach1, topór 2H 30/cięte/reach2; balans alpha, CTL robocze, DEV kit, M07 56, M08 9/13. Regresje gear/combat/CTL, schema10, CI/Pages pending. Dalej włócznia/halabarda, potem łuk długi/kusza.

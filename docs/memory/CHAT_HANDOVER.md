@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-13 | Alpha 0.3.114 | COMBAT-002B R2 WIP
+2026-12-13 | Alpha 0.3.115 | COMBAT-002B R3 WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -18,6 +18,7 @@ MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezer
 0.3.109 PARTY-002D: katalog 10 ról, 3 aktywne łączone, CI/Pages PASS. Pozostałe 7 otwarte.
 0.3.110–112: 8 efektów M08, bandaż, pause/save/HUD; 0.3.110–111 CI/Pages PASS, 0.3.112 test expiry FAIL.
 0.3.113: test expiry poprawiony, reach/pacing/HUD; Node PASS, browser FAIL, Pages PASS.
-0.3.114 COMBAT-002B R2: 0.3.113 Node PASS, browser FAIL combatLight (hero/scout overlap, reach>=1). Separacja na wolne pole, regresja; buława 18/reach1, młot 28/reach2, obuchowe, CTL robocze, katalog M07 53, DEV kit wyłącznie sandbox, 6/13 typów. CI/Pages pending; Android/odbiór art otwarte.
+0.3.114: overlap fix, buława/młot, DEV kit, CI/Pages PASS.
+0.3.115 COMBAT-002B R3: 0.3.114 CI/Pages PASS (49105411394/49105409872). Sztylet 12/kłute/reach1, topór 1H 20/cięte/reach1, topór 2H 30/cięte/reach2; balans alpha, CTL robocze, DEV kit, M07 56, M08 9/13. Regresje gear/combat/CTL, schema10, CI/Pages pending. Dalej włócznia/halabarda, potem łuk długi/kusza.
 ## Otwarte
 Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D019: PARTY/COMBAT przed STORY; dalej odbiór i rozszerzenie mechanik, potem TUTORIAL/PROLOGUE-002. Nie przenosić kampanii. Sprawdź HEAD/Actions.
