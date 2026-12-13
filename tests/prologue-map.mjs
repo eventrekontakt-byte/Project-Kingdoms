@@ -404,3 +404,18 @@ console.log("COMBAT-002A R2: action interruption, no energy loss on rejection, p
  const j=structuredClone(partyTest.encounter.actors[JASON]);Object.assign(j,{x:40,y:41,order:"hold",cooldown:0});panic.encounter.members=[JASON];panic.encounter.actors[JASON]=j;j.vitals.statusEffects={panic:5};assert.equal(companionTactic(panic,j).order,"retreat");assert.equal(j.order,"hold");j.vitals.statusEffects={knockdown:3};j.order="follow";assert.equal(stepCompanionMovement(panic,scene,500),false);advanceEncounterStatuses(panic,3);assert.equal(j.vitals.statusEffects,undefined);
 }
 console.log("COMBAT-002A R3: disarm fallback without item loss, panic AI, knockdown movement gate, persistence");
+
+{
+ const {WEAPON_PROFILES}=await import("../systems/combat-rules.js");
+ const {meleeReach}=await import("../systems/party-combat.js");
+ assert.ok(WEAPON_PROFILES.unarmed.lightTicks<WEAPON_PROFILES.sword.lightTicks);assert.ok(WEAPON_PROFILES.sword.heavyTicks<WEAPON_PROFILES.greatsword.heavyTicks);
+ const scene={id:s.id,width:96,height:96,blocked:()=>false};
+ const f=defensiveFixture(),scout=f.encounter.actors[SCOUT];Object.assign(f.player,{x:40,y:40});Object.assign(scout,{x:42,y:40});f.player.vitals=combatView(f).player;
+ assert.equal(meleeReach(f,scene,f,f.player,scout,"player"),false);assert.equal(playerCombatAction(f,"light",scene).ok,false);
+ f.inventory=combatInventory([{itemId:"greatsword"}]);f.equipment={mainHand:f.inventory[0].uid,offHand:f.inventory[0].uid};
+ assert.equal(combatView(f,scene).range,2);assert.equal(combatView(f,scene).meleeInReach,true);
+ assert.equal(playerCombatAction(f,"light",{...scene,blocked:(x,y)=>x===41&&y===40}).ok,false);
+ const j=structuredClone(partyTest.encounter.actors[JASON]);Object.assign(j,{x:41,y:40});f.encounter.actors[JASON]=j;f.encounter.members=[JASON];assert.equal(playerCombatAction(f,"light",scene).ok,false);
+ delete f.encounter.actors[JASON];f.encounter.members=[];assert.ok(playerCombatAction(f,"light",scene).ok);assert.equal(f.encounter.playerCooldown,WEAPON_PROFILES.greatsword.lightTicks);
+}
+console.log("COMBAT-002B R1: weapon pacing, two-tile reach, obstacle/ally guards, HUD reach");

@@ -1,8 +1,8 @@
 // COMBAT-001F. M08 multipliers are approved; chance, timing and wear are provisional.
 export const WEAPON_PROFILES=Object.freeze({
- unarmed:Object.freeze({base:8,type:"blunt",lightTicks:3,heavyTicks:5}),
- sword:Object.freeze({base:16,type:"slash",lightTicks:3,heavyTicks:5}),
- greatsword:Object.freeze({base:24,type:"slash",lightTicks:4,heavyTicks:7})
+ unarmed:Object.freeze({base:8,type:"blunt",reach:1,lightTicks:2,heavyTicks:4}),
+ sword:Object.freeze({base:16,type:"slash",reach:1,lightTicks:3,heavyTicks:5}),
+ greatsword:Object.freeze({base:24,type:"slash",reach:2,lightTicks:4,heavyTicks:7})
 });
 const vectors={north:[0,-1],east:[1,0],south:[0,1],west:[-1,0]};
 export const validFacing=d=>Object.hasOwn(vectors,d);

@@ -1,5 +1,5 @@
 # Aktywny backlog — CMS 1.0
-2026-12-13 | Alpha 0.3.112 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-13 | Alpha 0.3.113 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
@@ -19,4 +19,4 @@
 | ASSET-010+ | P1 wg zależności | Odbiór NTL/stylistyki, pozostałe FTL/infrastruktura, portrety, ekwipunek, mechanika zbierania. |
 | SAVE | P1 | IndexedDB, historia, Ironman, import/eksport; schema10 kompatybilny, nie nadpisywać legacy. |
 
-Aktualna partia: 0.3.112 COMBAT-002A R3: rozbrojenie 4s (kryt. kontra, pięści zamiast broni), panika 5s (ciężki cios HP<=25% lub kryt. morale<=25; AI odwrót, gracz bez ofensywy), przewrócenie 3s (ciężki obuch >=12 HP, blok ruchu/akcji). 8/8 katalogu M08, schema10, testy dodane. CI/Pages pending, Android i animacje otwarte. Dalej odbiór i COMBAT-002B.
+Aktualna partia: 0.3.113 COMBAT-002B R1: 0.3.111 CI/Pages PASS; 0.3.112 Pages PASS/CI FAIL (test expiry: 1s bleed pozostaje po panic). Poprawa testu; M08 4/13 typy aktywne, pięści szybsze, greatsword reach2 z LOS/ally guard, HUD i szczegóły broni, koszty/wzór bez zmian; CI/Pages pending, Android otwarty. Dalej nowe typy po assetach.

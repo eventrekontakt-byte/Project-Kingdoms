@@ -275,3 +275,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 2026-12-13 | 0.3.111 COMBAT-002A R2: 0.3.110 CI/Pages PASS (49102730222/49102728822). GMS M08: stun 2s (kryt. obuch), stagger 1s (ciężki kryt. cięty), weakness 5s (kryt. strzała; physical×0,9, regen×0,75); blokady akcji/ruchu, przerwanie windup orka, UI, pause/save, 5/8 efektów. Parametry alpha, schema10, regresje dodane; CI/Pages pending, Android otwarty. Dalej rozbrojenie/panika/przewrócenie.
 
 2026-12-13 | 0.3.112 COMBAT-002A R3: rozbrojenie 4s (kryt. kontra, pięści zamiast broni), panika 5s (ciężki cios HP<=25% lub kryt. morale<=25; AI odwrót, gracz bez ofensywy), przewrócenie 3s (ciężki obuch >=12 HP, blok ruchu/akcji). 8/8 katalogu M08, schema10, testy dodane. CI/Pages pending, Android i animacje otwarte. Dalej odbiór i COMBAT-002B.
+
+2026-12-13 | 0.3.113 COMBAT-002B R1: 0.3.111 CI/Pages PASS; 0.3.112 Pages PASS/CI FAIL (test expiry: 1s bleed pozostaje po panic). Poprawa testu; M08 4/13 typy aktywne, pięści szybsze, greatsword reach2 z LOS/ally guard, HUD i szczegóły broni, koszty/wzór bez zmian; CI/Pages pending, Android otwarty. Dalej nowe typy po assetach.
