@@ -55,6 +55,13 @@ export function renderAnimationFrame(lib,body,direction,source,selection,palette
    const hand=(shape,left)=>{
     if(!shape)return "";
     if(shape==="shortbow"){const x=r.handX,y=r.handY,a=9*k,b=14*k;return '<g data-ctl-hand="main" data-ctl-item="shortbow">'+group('<path d="M '+(x-a)+' '+(y-b)+' Q '+(x+a)+' '+y+' '+(x-a)+' '+(y+b)+'" stroke="#9a7145" stroke-width="'+(2.2*k)+'" stroke-linecap="round" fill="none"/><path d="M '+(x-a)+' '+(y-b)+' L '+(x-a)+' '+(y+b)+'" stroke="#dbcfaa" stroke-width="'+(.7*k)+'" fill="none"/>',armR)+'</g>';}
+    if(shape==="spear"||shape==="halberd"){
+     const x=r.handX,y=r.handY,halberd=shape==="halberd",top=y-(halberd?27:30)*k;
+     const shaft='<path d="M '+x+' '+(y+14*k)+' L '+x+' '+top+'" stroke="#745139" stroke-width="'+(2*k)+'" stroke-linecap="round"/>';
+     const point='<path d="M '+x+' '+(top-9*k)+' L '+(x+2.7*k)+' '+(top-2*k)+' L '+x+' '+(top+3*k)+' L '+(x-2.7*k)+' '+(top-2*k)+' Z" fill="#b9c3c4" stroke="#424c50" stroke-width="'+(.8*k)+'"/>';
+     const blade=halberd?'<path d="M '+x+' '+top+' L '+(x+9*k)+' '+(top-2*k)+' Q '+(x+13*k)+' '+(top+5*k)+' '+(x+9*k)+' '+(top+11*k)+' L '+x+' '+(top+5*k)+' Z M '+x+' '+(top+1*k)+' L '+(x-7*k)+' '+(top+3*k)+' L '+x+' '+(top+5*k)+' Z" fill="#9ea9aa" stroke="#424c50" stroke-width="'+(.8*k)+'"/>':'';
+     return '<g data-ctl-hand="main" data-ctl-item="'+shape+'">'+group(shaft+point+blade,armR)+'</g>';
+    }
     if(["dagger","axe","greataxe"].includes(shape)){
      const x=r.handX,y=r.handY,big=shape==="greataxe",top=y-(big?24:15)*k;
      const shaft='<path d="M '+x+' '+(y+5*k)+' L '+x+' '+top+'" stroke="#745139" stroke-width="'+(2.4*k)+'" stroke-linecap="round"/>';

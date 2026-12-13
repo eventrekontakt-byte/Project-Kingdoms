@@ -7,7 +7,9 @@ export const WEAPON_PROFILES=Object.freeze({
  warhammer:Object.freeze({base:28,type:"blunt",reach:2,lightTicks:5,heavyTicks:8}),
  dagger:Object.freeze({base:12,type:"pierce",reach:1,lightTicks:2,heavyTicks:4}),
  axe:Object.freeze({base:20,type:"slash",reach:1,lightTicks:4,heavyTicks:6}),
- greataxe:Object.freeze({base:30,type:"slash",reach:2,lightTicks:5,heavyTicks:8})
+ greataxe:Object.freeze({base:30,type:"slash",reach:2,lightTicks:5,heavyTicks:8}),
+ spear:Object.freeze({base:19,type:"pierce",reach:3,lightTicks:4,heavyTicks:6}),
+ halberd:Object.freeze({base:27,type:"slash",reach:2,lightTicks:5,heavyTicks:8})
 });
 const vectors={north:[0,-1],east:[1,0],south:[0,1],west:[-1,0]};
 export const validFacing=d=>Object.hasOwn(vectors,d);

@@ -445,3 +445,19 @@ console.log("COMBAT-002B R2: overlap recovery, blunt weapons, heavy status effec
  assert.ok(playerCombatAction(f,"light",scene).ok);
 }
 console.log("COMBAT-002B R3: dagger and axes, pacing, bleeding, two-tile reach");
+
+{
+ const {WEAPON_PROFILES}=await import("../systems/combat-rules.js");
+ const scene={id:s.id,width:96,height:96,blocked:()=>false};
+ for(const id of ["spear","halberd"]){
+  const f=defensiveFixture(),enemy=f.encounter.actors[SCOUT],reach=WEAPON_PROFILES[id].reach;Object.assign(f.player,{x:40,y:40});Object.assign(enemy,{x:40+reach,y:40});
+  f.inventory=combatInventory([{itemId:id}]);f.equipment={mainHand:f.inventory[0].uid,offHand:f.inventory[0].uid};
+  assert.equal(combatView(f,scene).range,reach);assert.equal(combatView(f,scene).meleeInReach,true);
+  assert.equal(playerCombatAction(f,"heavy",{...scene,blocked:(x,y)=>x===41&&y===40}).ok,false);
+  const j=structuredClone(partyTest.encounter.actors[JASON]);Object.assign(j,{x:41,y:40});f.encounter.actors[JASON]=j;f.encounter.members=[JASON];assert.equal(playerCombatAction(f,"heavy",scene).ok,false);
+  delete f.encounter.actors[JASON];f.encounter.members=[];enemy.x=41+reach;assert.equal(playerCombatAction(f,"heavy",scene).ok,false);enemy.x=40+reach;
+  assert.ok(playerCombatAction(f,"heavy",scene).ok);assert.equal(f.encounter.playerCooldown,WEAPON_PROFILES[id].heavyTicks);assert.equal(f.inventory[0].condition,98);
+  if(id==="halberd"&&enemy.vitals.hp>0)assert.equal(enemy.vitals.statusEffects.bleeding,6);
+ }
+}
+console.log("COMBAT-002B R4: polearm reach, obstacle/ally safety, two-handed gear, cooldown and damage type");

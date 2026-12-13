@@ -363,6 +363,12 @@ export const ITEMS=Object.freeze({
   "greataxe": {
     "id":"greataxe","name":"Topór dwuręczny","category":"weapon","material":"stal i drewno","weightKg":2.7,"baseValue":105,"stackable":false,"slots":["mainHand"],"twoHanded":true,"requirements":{"STR":13},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"greataxe"
   },
+  "spear": {
+    "id":"spear","name":"Włócznia","category":"weapon","material":"żelazo i drewno","weightKg":1.8,"baseValue":65,"stackable":false,"slots":["mainHand"],"twoHanded":true,"requirements":{"STR":10,"DEX":9},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"spear"
+  },
+  "halberd": {
+    "id":"halberd","name":"Halabarda","category":"weapon","material":"stal i drewno","weightKg":2.8,"baseValue":110,"stackable":false,"slots":["mainHand"],"twoHanded":true,"requirements":{"STR":12,"DEX":9},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"halberd"
+  },
   "shortbow": {
     "id":"shortbow","name":"Łuk krótki","category":"weapon","material":"drewno","weightKg":0.8,"baseValue":55,"stackable":false,"slots":["mainHand"],"twoHanded":true,"requirements":{"DEX":8},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"shortbow"
   },

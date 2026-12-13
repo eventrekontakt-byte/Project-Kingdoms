@@ -5,7 +5,7 @@ import {dropItem,pickupItem,gatherResource,resourceAt,groundItems,nearbyWorldIte
 import {serializeGame} from "../save/storage.js";
 import {normalizeVitals,vitalLimits,advanceNeeds,regenerateEnergy,consumeItem,restPlayer,fillFlask,needLevel,conditionEffects,conditionAttributes,conditionSummary} from "../systems/vitals.js";
 assert.equal(Object.keys(CATEGORIES).length,16);assert.equal(Object.keys(SLOTS).length,12);
-assert.equal(Object.keys(ITEMS).length,56);assert.ok(ITEMS.shortbow.twoHanded);assert.ok(ITEMS.arrow.stackable);
+assert.equal(Object.keys(ITEMS).length,58);assert.ok(ITEMS.shortbow.twoHanded);assert.ok(ITEMS.arrow.stackable);
 const inventory=normalizeInventory(["Chleb","legacy",{foo:1}]),equipment={};
 assert.equal(inventory[0].itemId,"bread");assert.equal(inventory[1].legacy,"legacy");assert.deepEqual(inventory[2].legacy,{foo:1});
 assert.equal(normalizeInventory(["Chleb","Chleb"])[0].quantity,2);
@@ -176,4 +176,15 @@ console.log("COMBAT-002A R3: all eight effects, disarm, panic, knockdown and exp
  assert.equal(equipItem(rows,eq,rows[2].uid,"mainHand",{STR:12}).ok,false);
  assert.ok(equipItem(rows,eq,rows[2].uid,"mainHand",{STR:13}).ok);
  assert.equal(eq.mainHand,eq.offHand);assert.deepEqual(heldArtwork(rows,eq),{main:"greataxe",off:null});
+}
+
+{
+ const rows=normalizeInventory([{itemId:"spear"},{itemId:"halberd"},{itemId:"shield"}]),eq={};
+ assert.ok(equipItem(rows,eq,rows[2].uid,"offHand",{STR:10,DEX:10}).ok);
+ assert.equal(equipItem(rows,eq,rows[0].uid,"mainHand",{STR:10,DEX:8}).ok,false);
+ assert.ok(equipItem(rows,eq,rows[0].uid,"mainHand",{STR:10,DEX:9}).ok);
+ assert.equal(eq.mainHand,eq.offHand);assert.deepEqual(heldArtwork(rows,eq),{main:"spear",off:null});
+ assert.equal(equipItem(rows,eq,rows[1].uid,"mainHand",{STR:11,DEX:9}).ok,false);
+ assert.ok(equipItem(rows,eq,rows[1].uid,"mainHand",{STR:12,DEX:9}).ok);
+ assert.equal(eq.mainHand,eq.offHand);assert.deepEqual(heldArtwork(rows,eq),{main:"halberd",off:null});
 }
