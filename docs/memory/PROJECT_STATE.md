@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-13 | Alpha 0.3.113 | main | CMS 1.0.
+2026-12-13 | Alpha 0.3.114 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -35,4 +35,6 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.110–112: 8 efektów M08, bandaż, pause/save/HUD; 0.3.110–111 CI/Pages PASS, 0.3.112 test expiry FAIL.
 
-0.3.113 COMBAT-002B R1: 0.3.111 CI/Pages PASS; 0.3.112 Pages PASS/CI FAIL (test expiry: 1s bleed pozostaje po panic). Poprawa testu; M08 4/13 typy aktywne, pięści szybsze, greatsword reach2 z LOS/ally guard, HUD i szczegóły broni, koszty/wzór bez zmian; CI/Pages pending, Android otwarty. Dalej nowe typy po assetach.
+0.3.113: reach/pacing/HUD, Node PASS, browser FAIL, Pages PASS.
+
+0.3.114 COMBAT-002B R2: 0.3.113 Node PASS, browser FAIL combatLight (hero/scout overlap, reach>=1). Separacja na wolne pole, regresja; buława 18/reach1, młot 28/reach2, obuchowe, CTL robocze, katalog M07 53, DEV kit wyłącznie sandbox, 6/13 typów. CI/Pages pending; Android/odbiór art otwarte.
