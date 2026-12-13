@@ -1,5 +1,5 @@
 // PARTY-001A / COMBAT-001B. Local real-time actors, no plot flags or level scaling.
-import {normalizeVitals,vitalLimits,conditionEffects,conditionAttributes,advanceNeeds,advanceWorldClock,restPlayer,conditionSummary,consumeItem,consumableEffects,applyCombatStatus,advanceStatuses,statusSummary} from "./vitals.js?v=1.3.1";
+import {normalizeVitals,vitalLimits,conditionEffects,conditionAttributes,advanceNeeds,advanceWorldClock,restPlayer,conditionSummary,consumeItem,consumableEffects,applyCombatStatus,advanceStatuses,statusSummary,combatActionBlocked} from "./vitals.js?v=1.3.2";
 import {effectiveAttributes} from "./hero-profile.js?v=1.2.0";
 import {conditionMultiplier,normalizeInventory,normalizeEquipment,inventorySummary,addItems,itemName,definition,equipItem,unequip,waterPortions} from "./inventory.js?v=1.2.0";
 import {QUALITY} from "../assets/catalogs/items/item-catalog.js?v=1.3.1";
@@ -227,6 +227,7 @@ function endIfNeeded(state,events){const e=state.encounter,s=e.actors[SCOUT];if(
 export function playerCombatAction(state,action,scene){
  const e=state.encounter,s=e?.actors[SCOUT],p=state.player;if(!combatActive(state)||state.paused||!s||s.vitals.hp<=0)return {ok:false,message:"Brak aktywnego starcia."};
  p.vitals=normalizeVitals(p.vitals,p);if(p.vitals.hp<=0)return {ok:false,message:"Stan krytyczny."};
+ const blocked=combatActionBlocked(p.vitals,action);if(blocked)return {ok:false,message:blocked};
  if(e.playerCooldown>0)return {ok:false,message:"Poczekaj na zakończenie akcji."};
  const feedback=[];const success=(message,extra={})=>{appendLog(e,[message]);return {ok:true,message,feedback,...extra};};
  if(action==="block"){if(e.guard)return {ok:false,message:"Obrona już przygotowana."};if(!e.blocking&&p.vitals.energy<blockInfo(state).cost)return {ok:false,message:"Za mało energii."};e.blocking=!e.blocking;return success(e.blocking?"Blok przygotowany.":"Opuszczono obronę.");}
@@ -265,7 +266,7 @@ export function stepCompanionMovement(state,scene,elapsed=250){
  const p=state.player,e=state.encounter,j=e?.members.includes(JASON)?e.actors[JASON]:null,s=e?.actors[SCOUT];
  if(!j||j.vitals.hp<=0||j.order==="hold"||p.map!==MAP||p.floor!==0||scene?.id!==MAP||state.paused)return false;
  const wait=Math.max(0,(followWait.get(j)||0)-Math.max(0,elapsed));followWait.set(j,wait);
- if(wait>0||j.cooldown)return false;
+ if(wait>0||j.cooldown||!conditionEffects(asPlayer(j)).movable)return false;
  const tactic=companionTactic(state,j),assisting=e.active&&s?.vitals.hp>0&&tactic.order==="assist",bow=isBow(j),arrows=arrowCount(j.inventory),target=assisting&&(!bow||arrows>0)?s:p;
  if(bow&&assisting&&arrows>0&&distance(j,s)>=1&&distance(j,s)<=SHORTBOW.range&&shotTrace(state,scene,j,s,JASON).clear)return false;
  const condition=conditionEffects(asPlayer(j)),speed=partyBurden(j).speed*condition.physical*condition.movement;
@@ -288,7 +289,11 @@ export function stepEncounter(state,scene,{moveCompanion=true}={}){
   if(!e.active&&(distance(p,s)<=4||isBow(state)&&arrowCount(state.inventory)>0&&distance(p,s)<=SHORTBOW.range&&shotTrace(state,scene,p,s,"player").clear)){e.active=true;events.push("Ork zwiadowca zaatakował!");changed=true;}
   if(e.active&&distance(p,s)>8){e.active=false;clearDefense(e);events.push("Wycofano się ze starcia.");changed=true;}
   if(e.active){
-   if(e.pending){
+   // A control effect interrupts the prepared strike without refunding spent energy.
+   const stunned=Boolean(s.vitals.statusEffects?.stun),staggered=Boolean(s.vitals.statusEffects?.stagger);
+   if((stunned||staggered)&&e.pending){e.pending=null;e.guard=null;events.push("Przerwano przygotowywany cios orka.");changed=true;}
+   if(stunned){/* no voluntary movement or attacks */}
+   else if(e.pending){
     const pending=e.pending;pending.ticks--;changed=true;
     if(pending.ticks<=0){
      const target=pending.target==="player"?p:j,guard=e.guard;e.pending=null;e.guard=null;s.cooldown=pending.heavy?gear(s.inventory,s.equipment).heavyTicks+1:gear(s.inventory,s.equipment).lightTicks+2;const direction=target?attackDirection(s,target):s.direction;s.direction=direction;feedback.push({kind:"attack",actor:SCOUT,target:pending.target,action:pending.heavy?"heavy":"light",direction});
@@ -300,7 +305,7 @@ export function stepEncounter(state,scene,{moveCompanion=true}={}){
       if(target===p){p.vitals=normalizeVitals(p.vitals,p);if(e.blocking){const b=blockInfo(state);if(p.vitals.energy>=b.cost){p.vitals.energy=round(p.vitals.energy-b.cost);reduction=b.reduction;feedback.push({kind:"block",target:"player"});events.push("Blok: redukcja "+Math.round(reduction*100)+"%.");if(b.slot)wearSlot(state,b.slot,pending.heavy?2:1,events);}else events.push("Blok nieudany — brak energii.");e.blocking=false;}}
       const holder=target===p?state:j,weapon=gear(s.inventory,s.equipment),attrs=partyAttributes(s),modifiers=strikeModifiers(e,s,target,target===p?e.playerFacing:j.direction,attrs,SPECS[SCOUT].skill);
       const armor=target===p?playerArmor(state):SPECS[JASON].armor+playerArmor(j),damage=meleeDamage({...weapon,str:attrs.STR,skill:SPECS[SCOUT].skill,heavy:pending.heavy,armor,block:reduction,...modifiers});
-      hitActor(target,damage,feedback,pending.target,direction,modifiers,weapon.type,pending.heavy);events.push((target===p?"Ork trafia bohatera":"Ork trafia Jasona")+": "+damage+" HP"+damageLabel(modifiers)+".");if(weapon.name!=="unarmed")wearSlot(s,"mainHand",pending.heavy?2:1,events);if(damage>0)armorWear(holder,events);
+      hitActor(target,damage,feedback,pending.target,direction,modifiers,weapon.type,pending.heavy);if(target===p&&(p.vitals.statusEffects?.stun||p.vitals.statusEffects?.stagger)){e.blocking=false;e.guard=null;e.counterTicks=0;}events.push((target===p?"Ork trafia bohatera":"Ork trafia Jasona")+": "+damage+" HP"+damageLabel(modifiers)+".");if(weapon.name!=="unarmed")wearSlot(s,"mainHand",pending.heavy?2:1,events);if(damage>0)armorWear(holder,events);
      }
     }
    }else{
@@ -308,7 +313,7 @@ export function stepEncounter(state,scene,{moveCompanion=true}={}){
     if(distance(s,target)>1){if(!s.cooldown&&s.vitals.energy>=5&&stepToward(state,scene,s,target)){s.cooldown=Math.ceil(2/conditionEffects(asPlayer(s)).movement);changed=true;}}
     else if(!s.cooldown&&s.vitals.energy<5){
      const retreat=directions.map(([dx,dy,dir])=>({x:s.x+dx,y:s.y+dy,dir})).filter(q=>q.x>=0&&q.y>=0&&q.x<scene.width&&q.y<scene.height&&!scene.blocked(q.x,q.y)&&!occupied(state,q.x,q.y,s.id)&&distance(q,p)>distance(s,p)&&(!j||j.vitals.hp<=0||distance(q,j)>=distance(s,j))).sort((a,b)=>distance(b,target)-distance(a,target))[0];if(retreat){Object.assign(s,{x:retreat.x,y:retreat.y,direction:retreat.dir,cooldown:2});events.push("Ork wycofuje się, by odzyskać energię.");changed=true;}
-    }else if(!s.cooldown&&s.vitals.energy>=5){
+    }else if(!staggered&&!s.cooldown&&s.vitals.energy>=5){
      const heavy=scoutHeavy({strikes:e.strikes,energy:s.vitals.energy,guarded:target===p&&e.blocking,healthRatio:s.vitals.hp/vitalLimits(asPlayer(s)).hp}),cost=heavy?12:5;s.direction=attackDirection(s,target);s.vitals.energy=round(s.vitals.energy-cost);e.strikes=Math.min(1000000,e.strikes+1);e.pending={target:target===p?"player":JASON,ticks:heavy?6:4,heavy};
      events.push("Ork przygotowuje "+(heavy?"ciężki":"lekki")+" cios: "+(target===p?"bohater":"Jason")+".");changed=true;
     }
@@ -316,7 +321,7 @@ export function stepEncounter(state,scene,{moveCompanion=true}={}){
   }
  }
  if(j&&j.vitals.hp>0&&distance(j,p)===0){const tile=directions.map(([dx,dy,dir])=>({x:j.x+dx,y:j.y+dy,dir})).find(q=>q.x>=0&&q.y>=0&&q.x<scene.width&&q.y<scene.height&&!scene.blocked(q.x,q.y)&&!occupied(state,q.x,q.y,j.id));if(tile){j.x=tile.x;j.y=tile.y;j.direction=tile.dir;j.cooldown=2;changed=true;}}
- if(j&&j.vitals.hp>0&&!j.cooldown){
+ if(j&&j.vitals.hp>0&&!j.cooldown&&!combatActionBlocked(j.vitals,"light")){
   const tactic=companionTactic(state,j),assisting=e.active&&s?.vitals.hp>0&&(tactic.order==="assist"||tactic.order==="guard"&&distance(j,p)<=2),bow=isBow(j),arrows=arrowCount(j.inventory),burden=partyBurden(j),cost=Math.ceil(5*burden.energy);
   if(bow&&assisting&&arrows>0&&distance(j,s)>=1&&distance(j,s)<=SHORTBOW.range&&shotTrace(state,scene,j,s,JASON).clear){
    if(j.vitals.energy>=cost){const r=fireBow(state,scene,j,j,s,JASON,false,partyAttributes(j),SPECS[JASON].skill,feedback,events);if(r.ok){j.vitals.energy-=cost;j.cooldown=SHORTBOW.lightTicks+2;j.direction=r.direction;events.push(r.message);changed=true;}}

@@ -1,9 +1,9 @@
 # Aktywny backlog — CMS 1.0
-2026-12-13 | Alpha 0.3.110 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-13 | Alpha 0.3.111 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
-| QA-002 | P0 | 0.3.74 CI/Pages/Chromium offline success; 0.3.90 CI/Pages success; 0.3.100 CI/Pages success, Android zgłosił legacy łuk; 0.3.101 CI failure (browser), Pages success; 0.3.102 CI failure; 0.3.103 Node/offline/Pages PASS, browser fail; 0.3.104 Node/offline/Pages/campaign PASS, browser chord fail; 0.3.105 CI/Pages PASS; 0.3.106 CI/Pages PASS; 0.3.107 CI/Pages PASS; 0.3.108 CI/Pages PASS; 0.3.109 CI/Pages PASS; 0.3.110 pending. |
+| QA-002 | P0 | 0.3.74 CI/Pages/Chromium offline success; 0.3.90 CI/Pages success; 0.3.100 CI/Pages success, Android zgłosił legacy łuk; 0.3.101 CI failure (browser), Pages success; 0.3.102 CI failure; 0.3.103 Node/offline/Pages PASS, browser fail; 0.3.104 Node/offline/Pages/campaign PASS, browser chord fail; 0.3.105 CI/Pages PASS; 0.3.106 CI/Pages PASS; 0.3.107 CI/Pages PASS; 0.3.108 CI/Pages PASS; 0.3.109 CI/Pages PASS; 0.3.110 CI/Pages PASS; 0.3.111 pending. |
 | DIALOGUE-001B | Fundament zakończony | CI/Pages success 0.3.75; negocjacje, M05, wiedza i decyzje przy QUEST. |
 | INVENTORY-001A/B | P0 WIP | A: katalog/stack/sloty/udźwig, UI PoE (CTL, siatka, sloty), 0.3.77 CI/Pages success. B: fizyczne pojemniki/transfer/drop, quicksloty/zestawy/warstwy, skutki obciążenia, item Asset Manager, 001D po podstawach. |
 | INTERACTION-001 | P0 | 001D CI/Pages success: obserwacje/wybór celów/zasięg; NPC gear, odrastanie, pojemność i używanie otoczenia otwarte; nie dublować Asset Managera. |
@@ -19,4 +19,4 @@
 | ASSET-010+ | P1 wg zależności | Odbiór NTL/stylistyki, pozostałe FTL/infrastruktura, portrety, ekwipunek, mechanika zbierania. |
 | SAVE | P1 | IndexedDB, historia, Ironman, import/eksport; schema10 kompatybilny, nie nadpisywać legacy. |
 
-Aktualna partia: 0.3.110 COMBAT-002A R1: 0.3.109 CI/Pages PASS (49102179025/49102177844). M08/M10: krwawienie (ciężkie/kryt. cięte, kryt. strzała; 6×1 HP/s), spowolnienie (ciężkie obuchowe; 4s ×0,8 ruch), odświeżanie bez stack, bandaż, pause/save, HUD, obrażenia okresowe poza walką; wartości alpha. Schema10, regresje dodane; CI/Pages pending, Android otwarty. Dalej pozostałe efekty/urazy.
+Aktualna partia: 0.3.111 COMBAT-002A R2: 0.3.110 CI/Pages PASS (49102730222/49102728822). GMS M08: stun 2s (kryt. obuch), stagger 1s (ciężki kryt. cięty), weakness 5s (kryt. strzała; physical×0,9, regen×0,75); blokady akcji/ruchu, przerwanie windup orka, UI, pause/save, 5/8 efektów. Parametry alpha, schema10, regresje dodane; CI/Pages pending, Android otwarty. Dalej rozbrojenie/panika/przewrócenie.

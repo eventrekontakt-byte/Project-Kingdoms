@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-13 | Alpha 0.3.110 | main | CMS 1.0.
+2026-12-13 | Alpha 0.3.111 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -36,4 +36,6 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.109 PARTY-002D: 10 ról, 3 aktywne łączone, CI/Pages PASS; 7 otwartych.
 
-0.3.110 COMBAT-002A R1: 0.3.109 CI/Pages PASS (49102179025/49102177844). M08/M10: krwawienie (ciężkie/kryt. cięte, kryt. strzała; 6×1 HP/s), spowolnienie (ciężkie obuchowe; 4s ×0,8 ruch), odświeżanie bez stack, bandaż, pause/save, HUD, obrażenia okresowe poza walką; wartości alpha. Schema10, regresje dodane; CI/Pages pending, Android otwarty. Dalej pozostałe efekty/urazy.
+0.3.110 COMBAT-002A R1: krwawienie/spowolnienie, bandaż, pause/save/HUD, CI/Pages PASS.
+
+0.3.111 COMBAT-002A R2: 0.3.110 CI/Pages PASS (49102730222/49102728822). GMS M08: stun 2s (kryt. obuch), stagger 1s (ciężki kryt. cięty), weakness 5s (kryt. strzała; physical×0,9, regen×0,75); blokady akcji/ruchu, przerwanie windup orka, UI, pause/save, 5/8 efektów. Parametry alpha, schema10, regresje dodane; CI/Pages pending, Android otwarty. Dalej rozbrojenie/panika/przewrócenie.

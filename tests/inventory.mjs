@@ -131,3 +131,16 @@ console.log("001E read-only sheet: eight attributes, history, actual inventory/b
  state.player.vitals={hp:1,statusEffects:{bleeding:6}};assert.equal(advanceStatuses(state.player,1),1);assert.equal(state.player.vitals.hp,0);assert.equal(state.player.vitals.statusEffects,undefined);
 }
 console.log("COMBAT-002A: status effects, refresh, nonstacking, periodic damage, bandage, expiry, validation");
+
+{
+ const {applyCombatStatus,advanceStatuses,combatActionBlocked}=await import("../systems/vitals.js");
+ const p={vitals:normalizeVitals({}, {})};
+ applyCombatStatus(p.vitals,{type:"blunt",heavy:true,critical:true,damage:5});
+ assert.deepEqual(p.vitals.statusEffects,{slow:4,stun:2});assert.equal(conditionEffects(p).movable,false);assert.ok(combatActionBlocked(p.vitals,"light"));assert.ok(combatActionBlocked(p.vitals,"dodge"));
+ advanceStatuses(p,2);assert.equal(conditionEffects(p).movable,true);assert.equal(conditionEffects(p).movement,.8);assert.equal(combatActionBlocked(p.vitals,"heavy"),"");
+ applyCombatStatus(p.vitals,{type:"slash",heavy:true,critical:true,damage:5});assert.equal(p.vitals.statusEffects.stagger,1);assert.ok(combatActionBlocked(p.vitals,"heavy"));assert.ok(combatActionBlocked(p.vitals,"parry"));assert.equal(combatActionBlocked(p.vitals,"light"),"");
+ applyCombatStatus(p.vitals,{type:"pierce",critical:true,damage:5});assert.equal(p.vitals.statusEffects.weakness,5);assert.equal(conditionEffects(p).physical,.9);assert.equal(conditionEffects(p).energy,.75);
+ advanceStatuses(p,5);assert.equal(conditionEffects(p).physical,1);assert.equal(conditionEffects(p).energy,1);assert.equal(combatActionBlocked(p.vitals,"heavy"),"");
+ assert.equal(applyCombatStatus(p.vitals,{type:"blunt",critical:true,damage:0}),null);
+}
+console.log("COMBAT-002A R2: stun, stagger, weakness, expiry and action gates");

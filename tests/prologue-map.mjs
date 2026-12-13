@@ -382,3 +382,15 @@ console.log("PARTY-002D: 10 role definitions, 3 assignable duties, migration, gu
  applyCombatStatus(fight.player.vitals,{type:"slash",heavy:true,damage:5});const restored=loadGame(JSON.stringify(serializeGame(fight)));assert.ok(restored);assert.equal(restored.player.vitals.statusEffects.bleeding,6);
 }
 console.log("COMBAT-002A: heavy slash, periodic defeat, pause, campaign persistence");
+
+{
+ const {advanceEncounterStatuses,stepCompanionMovement}=await import("../systems/party-combat.js");
+ const {applyCombatStatus}=await import("../systems/vitals.js");
+ const f=defensiveFixture(),scout=f.encounter.actors[SCOUT];f.player.vitals=combatView(f).player;const before=f.player.vitals.energy;
+ applyCombatStatus(f.player.vitals,{type:"blunt",critical:true,damage:5});assert.equal(playerCombatAction(f,"light").ok,false);assert.equal(playerCombatAction(f,"block").ok,false);assert.equal(f.player.vitals.energy,before);
+ applyCombatStatus(scout.vitals,{type:"slash",heavy:true,critical:true,damage:5});assert.ok(f.encounter.pending);stepEncounter(f,s,{moveCompanion:false});assert.equal(f.encounter.pending,null);assert.equal(f.encounter.guard,null);
+ f.paused=true;advanceEncounterStatuses(f,2);assert.equal(f.player.vitals.statusEffects.stun,2);f.paused=false;advanceEncounterStatuses(f,2);assert.equal(f.player.vitals.statusEffects?.stun,undefined);
+ const saved=loadGame(JSON.stringify(serializeGame(f)));assert.ok(saved);assert.deepEqual(saved.encounter.actors[SCOUT].vitals.statusEffects,scout.vitals.statusEffects);
+ const party=structuredClone(partyTest),j=party.encounter.actors[JASON],scene={id:s.id,width:96,height:96,blocked:()=>false};j.order="follow";j.cooldown=0;Object.assign(j,{x:10,y:10});Object.assign(party.player,{x:14,y:14});applyCombatStatus(j.vitals,{type:"blunt",critical:true,damage:5});assert.equal(stepCompanionMovement(party,scene,500),false);advanceEncounterStatuses(party,2);assert.ok(stepCompanionMovement(party,scene,500));
+}
+console.log("COMBAT-002A R2: action interruption, no energy loss on rejection, pause/save, companion stun");
