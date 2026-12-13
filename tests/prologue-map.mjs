@@ -430,3 +430,18 @@ console.log("COMBAT-002B R1: weapon pacing, two-tile reach, obstacle/ally guards
  }
 }
 console.log("COMBAT-002B R2: overlap recovery, blunt weapons, heavy status effects");
+
+{
+ const {WEAPON_PROFILES}=await import("../systems/combat-rules.js");
+ const scene={id:s.id,width:96,height:96,blocked:()=>false};
+ for(const id of ["dagger","axe","greataxe"]){
+  const f=defensiveFixture(),enemy=f.encounter.actors[SCOUT];f.inventory=combatInventory([{itemId:id}]);f.equipment={mainHand:f.inventory[0].uid,...(id==="greataxe"?{offHand:f.inventory[0].uid}:{})};
+  const result=playerCombatAction(f,"heavy",s);assert.ok(result.ok);assert.equal(f.encounter.playerCooldown,WEAPON_PROFILES[id].heavyTicks);assert.equal(f.inventory[0].condition,98);
+  if(id!=="dagger"&&enemy.vitals.hp>0)assert.equal(enemy.vitals.statusEffects.bleeding,6);
+  assert.equal(combatView(f,scene).range,WEAPON_PROFILES[id].reach);
+ }
+ const f=defensiveFixture(),enemy=f.encounter.actors[SCOUT];Object.assign(f.player,{x:40,y:40});Object.assign(enemy,{x:42,y:40});f.inventory=combatInventory([{itemId:"greataxe"}]);f.equipment={mainHand:f.inventory[0].uid,offHand:f.inventory[0].uid};
+ assert.equal(playerCombatAction(f,"light",{...scene,blocked:(x,y)=>x===41&&y===40}).ok,false);
+ assert.ok(playerCombatAction(f,"light",scene).ok);
+}
+console.log("COMBAT-002B R3: dagger and axes, pacing, bleeding, two-tile reach");
