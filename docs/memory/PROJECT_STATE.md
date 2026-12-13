@@ -34,4 +34,6 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.108 PARTY-002C: guard/retreat, ciężki HP tymczasowy odwrót, 5 rozkazów; CI/Pages PASS.
 
-0.3.109 PARTY-002D: katalog 10 ról, 3 aktywne łączone, CI/Pages PASS. Pozostałe 7 otwarte.
+0.3.109 PARTY-002D: 10 ról, 3 aktywne łączone, CI/Pages PASS; 7 otwartych.
+
+0.3.110 COMBAT-002A R1: 0.3.109 CI/Pages PASS (49102179025/49102177844). M08/M10: krwawienie (ciężkie/kryt. cięte, kryt. strzała; 6×1 HP/s), spowolnienie (ciężkie obuchowe; 4s ×0,8 ruch), odświeżanie bez stack, bandaż, pause/save, HUD, obrażenia okresowe poza walką; wartości alpha. Schema10, regresje dodane; CI/Pages pending, Android otwarty. Dalej pozostałe efekty/urazy.
