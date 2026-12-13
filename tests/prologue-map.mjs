@@ -353,3 +353,20 @@ console.log("PARTY-002B: actual food/water consumption, threshold, toggle persis
  const blocked=fixture(),b=blocked.encounter.actors[JASON];assert.ok(partyOrder(blocked,JASON,"retreat"));assert.equal(stepCompanionMovement(blocked,{...scene,blocked:()=>true},500),false);assert.deepEqual([b.x,b.y],[41,40]);assert.ok(partyOrder(blocked,JASON,"guard"));assert.equal(normalizeEncounter(blocked.encounter).actors[JASON].order,"guard");assert.equal(partyOrder(blocked,JASON,"unknown"),false);
 }
 console.log("PARTY-002C: guard without pursuit, guard attack, retreat, severe HP override, collision and persistence");
+
+{
+ const {PARTY_ROLES,ACTIVE_PARTY_ROLES,setCompanionRoles,companionRoleView,companionTactic}=await import("../systems/party-combat.js");
+ assert.equal(Object.keys(PARTY_ROLES).length,10);assert.equal(ACTIVE_PARTY_ROLES.length,3);
+ const f=structuredClone(partyTest),j=f.encounter.actors[JASON];f.encounter.active=false;j.order="assist";
+ assert.deepEqual(companionRoleView(j).assigned,["warrior"]);assert.ok(setCompanionRoles(f,JASON,["warrior","defender","defender"]));assert.deepEqual(j.roles,["warrior","defender"]);
+ assert.equal(setCompanionRoles(f,JASON,[]),false);assert.equal(setCompanionRoles(f,JASON,["mage"]),false);
+ const restored=loadGame(JSON.stringify(serializeGame(f)));assert.ok(restored);assert.deepEqual(restored.encounter.actors[JASON].roles,j.roles);
+ assert.deepEqual(normalizeEncounter({...f.encounter,actors:{[JASON]:{...j,roles:undefined}}}).actors[JASON].roles,["warrior"]);
+ assert.deepEqual(normalizeEncounter({...f.encounter,actors:{[JASON]:{...j,roles:["mage","unknown"]}}}).actors[JASON].roles,["warrior"]);
+ const enemy=structuredClone(scoutTest.encounter.actors[SCOUT]);enemy.vitals.hp=100;f.encounter.actors[SCOUT]=enemy;f.encounter.active=true;
+ assert.equal(companionTactic(f,j).order,"guard");assert.equal(setCompanionRoles(f,JASON,["marksman"]),false);j.order="hold";assert.equal(companionTactic(f,j).order,"hold");j.order="assist";j.vitals.hp=27;assert.equal(companionTactic(f,j).order,"retreat");j.vitals.hp=108;
+ f.encounter.active=false;assert.ok(setCompanionRoles(f,JASON,["marksman"]));f.encounter.active=true;assert.equal(companionTactic(f,j).order,"follow");
+ j.inventory=combatInventory([{itemId:"shortbow"},{itemId:"arrow",quantity:2}]);j.equipment={mainHand:j.inventory[0].uid,offHand:j.inventory[0].uid};assert.equal(companionTactic(f,j).order,"assist");assert.equal(companionRoleView(j).ranged,true);j.inventory.pop();assert.equal(companionTactic(f,j).order,"follow");
+ f.encounter.active=false;assert.ok(setCompanionRoles(f,JASON,["warrior","marksman"]));f.encounter.active=true;assert.equal(companionTactic(f,j).order,"assist");
+}
+console.log("PARTY-002D: 10 role definitions, 3 assignable duties, migration, guard precedence, marksman supplies and persistence");

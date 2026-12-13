@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-12 | Alpha 0.3.108 | main | CMS 1.0.
+2026-12-13 | Alpha 0.3.109 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -32,4 +32,6 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.107 PARTY-002B: autozapasy własne <=50, przełącznik ON, HUD; CI/Pages PASS.
 
-0.3.108 PARTY-002C: 0.3.107 CI/Pages PASS (48980218604/48980217784). Guard przy bohaterze do 2 pól, atak bez pościgu; retreat lokalnie od orka do 4 pól, poza walką follow; ciężki HP <=25% (M10) tymczasowy retreat przy assist/guard; rozkaz trwały, brak zmiany schema10, UI 5 rozkazów, regresje. CI/Pages pending, Android otwarty. Dalej PARTY-002D role.
+0.3.108 PARTY-002C: guard/retreat, ciężki HP tymczasowy odwrót, 5 rozkazów; CI/Pages PASS.
+
+0.3.109 PARTY-002D: 0.3.108 CI/Pages PASS (48984671655/48984670648). GMS M11 katalog 10 ról, 3 aktywne łączone (wojownik, obrońca priorytet guard w assist, strzelec wymaga łuku/amunicji), UI poza walką, default warrior/migracja, bez premii M05; pozostałe 7 katalog. Regresje, schema10, CI/Pages pending, Android otwarty. Dalej COMBAT-002.

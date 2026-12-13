@@ -237,3 +237,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-12 | PARTY-002B | HEAD/CI, GMS M10/M11, inventory/vitals/party/HUD/cache/testy, CMS; kontekst umiarkowany, WIP.
 
 2026-12-12 | PARTY-002C | HEAD/CI, GMS M10/M11, party movement/tactics/UI/cache, Node i browser regresje, CMS; kontekst umiarkowany, WIP.
+
+2026-12-13 | PARTY-002D | HEAD/CI, GMS M05/M11, role/tactics/UI/cache, Node i browser regresje, CMS; kontekst umiarkowany, WIP.

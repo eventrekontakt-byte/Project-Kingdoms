@@ -221,3 +221,6 @@ body[data-dialogue=true] #combatControls,body[data-main-menu=true] #combatContro
 
 /* PARTY-002C: keep all five orders reachable on short landscape screens. */
 #partyOrders{grid-template-columns:repeat(2,minmax(0,1fr))}#partyOrders button{padding:4px;line-height:1.15;overflow-wrap:anywhere}#partyOrders [data-order="retreat"]{grid-column:1/-1}#partyTactic:not([hidden]){display:block;color:#ffca9b;margin:4px 0}#partyFlyout{max-height:min(calc(100dvh - 110px),calc(60dvh - 32px));overscroll-behavior:contain}
+
+/* PARTY-002D: collapsed multi-role selector, touch-sized options. */
+#partyRolePanel{margin:4px 0 6px;border:1px solid #85725255;padding:4px;border-radius:4px}#partyRoleSummary{cursor:pointer;min-height:28px;line-height:1.35;overflow-wrap:anywhere;touch-action:manipulation}#partyRoles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:4px 0}#partyRoles button{font-size:.73rem;min-height:36px;padding:4px;overflow-wrap:anywhere;touch-action:manipulation}#partyRoles button[aria-pressed=true]{border-color:#e1c98d;background:#675238;color:#fff4da}#partyRolePanel small{display:block;line-height:1.3;margin:4px 0}.party-role-future{color:#b4a890}
