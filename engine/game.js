@@ -2,14 +2,14 @@ import {setupNarrative} from "../ui/narrative.js?v=1.0.1";
 import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.2.0";
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
 import {initializeStartingBaggage,BAGGAGE_ID} from "../systems/starting-baggage.js?v=1.2.0";
-import {setupInventory} from "../ui/inventory.js?v=1.8.6";
+import {setupInventory} from "../ui/inventory.js?v=1.8.7";
 import {setupCharacterSheet} from "../ui/character-sheet.js?v=1.1.0";
 import {setupJournal} from "../ui/journal.js?v=1.0.0";
 import {normalizeJournal,recordHeard,trackedQuest} from "../systems/journal.js?v=1.0.0";
-import {JASON,SCOUT,normalizeEncounter,recruitJason,partyOrder,actorMarker,actorBlocks,yieldCompanion,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles} from "../systems/party-combat.js?v=1.8.7";
+import {JASON,SCOUT,normalizeEncounter,recruitJason,partyOrder,actorMarker,actorBlocks,yieldCompanion,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles} from "../systems/party-combat.js?v=1.8.8";
 import {createCombatFeedback,drawCombatActor} from "./combat-feedback.js?v=1.2.0";
 import {createActorMotion} from "./actor-motion.js?v=1.2.0";
-import {normalizeVitals,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask,conditionEffects,conditionAttributes,conditionSummary,statusSummary,combatActionBlocked} from "../systems/vitals.js?v=1.3.2";
+import {normalizeVitals,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask,conditionEffects,conditionAttributes,conditionSummary,statusSummary,combatActionBlocked} from "../systems/vitals.js?v=1.3.3";
 import {itemName as inventoryItemName,inventorySummary,definition as itemDefinition,heldArtwork} from "../systems/inventory.js?v=1.2.0";
 import {groundItems,nearbyWorldItems,resourceAt,resourceIndex,dropItem,pickupItem,gatherResource} from "../systems/world-items.js?v=1.2.0";
 import {graphForActor} from "../story/dialogue-catalog.js?v=1.2.0";
@@ -31,12 +31,12 @@ import {createAmbientPopulation,resetAmbientPopulation,syncAmbientPopulation,mov
 import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
 import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v=0.3.12";
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
-import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker} from "../systems/interactions.js?v=0.3.111";
+import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker} from "../systems/interactions.js?v=0.3.112";
 import {observationFor} from "../systems/observations.js?v=1.0.0";
 import {updateQuests,questPresentation,validateQuestCatalog} from "../systems/quests.js?v=1.0.0";
 import {QUESTS} from "../story/quest-catalog.js?v=1.0.0";
 if(!validateQuestCatalog(QUESTS))throw Error("Nieprawidłowy katalog zadań.");
-import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.111";
+import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.112";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.3";
 import {setupControls} from "../ui/controls.js?v=1.3.1";
@@ -90,8 +90,8 @@ function acceptCombatFeedback(events){if(!events?.length)return;combatFeedback.a
 function runtimeActors(){return state.player.map==="prologue_001"?Object.values(state.encounter?.actors||{}):[];}
 function visualActorMarker(o,now){const marker=actorMarker(state,o);if(!marker.runtimeActor)return marker;const m=actorMotion.update(marker.runtimeActor,now);return {...marker,geometry:{...marker.geometry,x:m.x,y:m.y},visualMoving:m.moving};}
 function playerAttributes(){const p=state.player.heroProfile;return conditionAttributes(p?effectiveAttributes(p.attributes,p.modifiers):{STR:10,DEX:10,END:10},state.player);}
-function movementBurden(){const c=conditionEffects(state.player),burden=inventorySummary(state.inventory,playerAttributes().STR);return {...burden,speed:burden.speed*c.physical*c.movement,movable:burden.movable&&c.movable,critical:c.health==="critical",stunned:!!state.player.vitals?.statusEffects?.stun};}
-function canTravel(){const b=movementBurden();if(b.movable)return true;path=[];notify(b.critical?"Stan krytyczny — ruch niedostępny.":b.stunned?"Ogłuszenie — ruch niedostępny.":"Przeciążenie: odłóż część ekwipunku.");return false;}
+function movementBurden(){const c=conditionEffects(state.player),burden=inventorySummary(state.inventory,playerAttributes().STR);return {...burden,speed:burden.speed*c.physical*c.movement,movable:burden.movable&&c.movable,critical:c.health==="critical",stunned:!!state.player.vitals?.statusEffects?.stun,knockedDown:!!state.player.vitals?.statusEffects?.knockdown};}
+function canTravel(){const b=movementBurden();if(b.movable)return true;path=[];notify(b.critical?"Stan krytyczny — ruch niedostępny.":b.knockedDown?"Przewrócenie — ruch niedostępny.":b.stunned?"Ogłuszenie — ruch niedostępny.":"Przeciążenie: odłóż część ekwipunku.");return false;}
 function repeatDelay(base=125){return Math.ceil(base/Math.max(.1,movementBurden().speed));}
 let lastLocalStep=-Infinity,nextLocalStep=0,nextPathStep=0;
 function inputDelay(dir){const d=MOVE_VECTORS[dir]||[1,0],remaining=nextLocalStep-performance.now();return remaining>0?Math.ceil(remaining):localStepDuration(d[0],d[1],movementBurden().speed,VIS.stepMs);}

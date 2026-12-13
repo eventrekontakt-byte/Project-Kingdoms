@@ -144,3 +144,14 @@ console.log("COMBAT-002A: status effects, refresh, nonstacking, periodic damage,
  assert.equal(applyCombatStatus(p.vitals,{type:"blunt",critical:true,damage:0}),null);
 }
 console.log("COMBAT-002A R2: stun, stagger, weakness, expiry and action gates");
+
+{
+ const {STATUS_RULES,applyCombatStatus,advanceStatuses,combatActionBlocked}=await import("../systems/vitals.js");
+ assert.equal(Object.keys(STATUS_RULES).length,8);
+ const p={vitals:normalizeVitals({hp:90},{})};
+ applyCombatStatus(p.vitals,{type:"slash",counter:true,critical:true,damage:8});assert.equal(p.vitals.statusEffects.disarm,4);assert.ok(combatActionBlocked(p.vitals,"parry"));assert.equal(combatActionBlocked(p.vitals,"light"),"");
+ applyCombatStatus(p.vitals,{type:"blunt",heavy:true,damage:12});assert.equal(p.vitals.statusEffects.knockdown,3);assert.equal(conditionEffects(p).movable,false);assert.ok(combatActionBlocked(p.vitals,"dodge"));advanceStatuses(p,3);assert.equal(conditionEffects(p).movable,true);assert.equal(p.vitals.statusEffects.disarm,1);
+ applyCombatStatus(p.vitals,{type:"slash",heavy:true,damage:5,healthRatio:.25});assert.equal(p.vitals.statusEffects.panic,5);assert.ok(combatActionBlocked(p.vitals,"light"));assert.equal(combatActionBlocked(p.vitals,"block"),"");assert.equal(combatActionBlocked(p.vitals,"dodge"),"");advanceStatuses(p,5);assert.equal(p.vitals.statusEffects,undefined);
+ assert.equal(applyCombatStatus(p.vitals,{type:"blunt",heavy:true,damage:0}),null);
+}
+console.log("COMBAT-002A R3: all eight effects, disarm, panic, knockdown and expiry");

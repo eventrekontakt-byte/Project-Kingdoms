@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-13 | Alpha 0.3.111 | COMBAT-002A R2 WIP
+2026-12-13 | Alpha 0.3.112 | COMBAT-002A R3 WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -17,6 +17,7 @@ MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezer
 0.3.108 PARTY-002C: guard/retreat, ciężki HP tymczasowy odwrót, 5 rozkazów, CI/Pages PASS.
 0.3.109 PARTY-002D: katalog 10 ról, 3 aktywne łączone, CI/Pages PASS. Pozostałe 7 otwarte.
 0.3.110 COMBAT-002A R1: krwawienie/spowolnienie, bandaż, pause/save/HUD, CI/Pages PASS.
-0.3.111 COMBAT-002A R2: 0.3.110 CI/Pages PASS (49102730222/49102728822). GMS M08: stun 2s (kryt. obuch), stagger 1s (ciężki kryt. cięty), weakness 5s (kryt. strzała; physical×0,9, regen×0,75); blokady akcji/ruchu, przerwanie windup orka, UI, pause/save, 5/8 efektów. Parametry alpha, schema10, regresje dodane; CI/Pages pending, Android otwarty. Dalej rozbrojenie/panika/przewrócenie.
+0.3.111 R2: stun/stagger/weakness, blokady ruchu/akcji i windup; Pages PASS, CI sprawdź.
+0.3.112 COMBAT-002A R3: rozbrojenie 4s (kryt. kontra, pięści zamiast broni), panika 5s (ciężki cios HP<=25% lub kryt. morale<=25; AI odwrót, gracz bez ofensywy), przewrócenie 3s (ciężki obuch >=12 HP, blok ruchu/akcji). 8/8 katalogu M08, schema10, testy dodane. CI/Pages pending, Android i animacje otwarte. Dalej odbiór i COMBAT-002B.
 ## Otwarte
 Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D019: PARTY/COMBAT przed STORY; dalej odbiór i rozszerzenie mechanik, potem TUTORIAL/PROLOGUE-002. Nie przenosić kampanii. Sprawdź HEAD/Actions.

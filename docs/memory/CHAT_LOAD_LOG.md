@@ -243,3 +243,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-13 | COMBAT-002A R1 | HEAD/CI, GMS M08/M10, vitals/combat/HUD/save/cache, regresje, CMS; kontekst wysoki, WIP.
 
 2026-12-13 | COMBAT-002A R2 | HEAD/CI, GMS M08 lokalny, vitals/combat/HUD/save/cache, regresje, CMS; kontekst wysoki, WIP.
+
+2026-12-13 | COMBAT-002A R3 | HEAD/CI, GMS M08, vitals/combat/HUD/save/cache, regresje, CMS; kontekst wysoki, WIP.

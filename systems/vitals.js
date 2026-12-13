@@ -9,7 +9,7 @@ export function vitalLimits(player){
  return {hp:maximum,energy:maximum,satiety:100,hydration:100,rest:100,morale:100,comfort:100};
 }
 // COMBAT-002A: provisional durations in action seconds; refresh, never stack.
-export const STATUS_RULES=Object.freeze({bleeding:Object.freeze({label:"Krwawienie",seconds:6,hpPerSecond:1}),slow:Object.freeze({label:"Spowolnienie",seconds:4,movement:.8}),stun:Object.freeze({label:"Ogłuszenie",seconds:2}),stagger:Object.freeze({label:"Zachwianie",seconds:1}),weakness:Object.freeze({label:"Osłabienie",seconds:5,physical:.9,energy:.75})});
+export const STATUS_RULES=Object.freeze({bleeding:Object.freeze({label:"Krwawienie",seconds:6,hpPerSecond:1}),slow:Object.freeze({label:"Spowolnienie",seconds:4,movement:.8}),stun:Object.freeze({label:"Ogłuszenie",seconds:2}),stagger:Object.freeze({label:"Zachwianie",seconds:1}),weakness:Object.freeze({label:"Osłabienie",seconds:5,physical:.9,energy:.75}),disarm:Object.freeze({label:"Rozbrojenie",seconds:4}),panic:Object.freeze({label:"Panika",seconds:5}),knockdown:Object.freeze({label:"Przewrócenie",seconds:3})});
 export function normalizeStatuses(raw){
  const out={};for(const [id,rule] of Object.entries(STATUS_RULES)){const n=raw?.[id];if(Number.isSafeInteger(n)&&n>0)out[id]=Math.min(n,rule.seconds);}return out;
 }
@@ -18,7 +18,7 @@ export function normalizeVitals(raw,player){
  const effects=normalizeStatuses(raw?.statusEffects);if(out.hp>0&&Object.keys(effects).length)out.statusEffects=effects;return out;
 }
 export function statusSummary(vitals){return Object.entries(normalizeStatuses(vitals?.statusEffects)).map(([id,left])=>STATUS_RULES[id].label+" ("+left+" s)").join(" · ");}
-export function applyCombatStatus(vitals,{type,heavy=false,critical=false,damage=0}={}){
+export function applyCombatStatus(vitals,{type,heavy=false,critical=false,counter=false,damage=0,healthRatio=1}={}){
  if(!vitals||vitals.hp<=0||!Number.isFinite(damage)||damage<=0)return null;
  const ids=[];
  if(type==="slash"&&(heavy||critical)||type==="pierce"&&critical)ids.push("bleeding");
@@ -26,12 +26,18 @@ export function applyCombatStatus(vitals,{type,heavy=false,critical=false,damage
  if(type==="blunt"&&critical)ids.push("stun");
  if(type==="slash"&&heavy&&critical)ids.push("stagger");
  if(type==="pierce"&&critical)ids.push("weakness");
+ if(counter&&critical&&(type==="slash"||type==="blunt"))ids.push("disarm");
+ if(heavy&&healthRatio<=.25||critical&&vitals.morale<=25)ids.push("panic");
+ if(type==="blunt"&&heavy&&damage>=12)ids.push("knockdown");
  if(!ids.length)return null;const effects=normalizeStatuses(vitals.statusEffects);for(const id of ids)effects[id]=STATUS_RULES[id].seconds;vitals.statusEffects=effects;return ids[0];
 }
 // Shared gate for runtime, HUD and AI. Stagger stops committed actions, not footwork.
 export function combatActionBlocked(vitals,action){
  const e=normalizeStatuses(vitals?.statusEffects);
+ if(e.knockdown)return "Przewrócenie — akcja niedostępna.";
  if(e.stun)return "Ogłuszenie — akcja niedostępna.";
+ if(e.panic&&["light","heavy","counter","parry"].includes(action))return "Panika — akcja niedostępna.";
+ if(e.disarm&&["counter","parry"].includes(action))return "Rozbrojenie — potrzebujesz broni.";
  if(e.stagger&&["heavy","parry","counter"].includes(action))return "Zachwianie — akcja niedostępna.";
  return "";
 }
@@ -60,7 +66,7 @@ export function conditionEffects(player){
  const hpPhysical=health==="critical"?0:health==="severe"?.75:health==="moderate"?.9:1;
  const needs=Object.fromEntries(["satiety","hydration","rest"].map(k=>[k,needLevel(v[k])]));
  const level=needLevel(Math.min(v.satiety,v.hydration,v.rest)),effect=NEED_EFFECTS[level];
- return {health,hpPhysical,needs,level,physical:hpPhysical*effect.physical*(v.statusEffects?.weakness?STATUS_RULES.weakness.physical:1),movement:v.statusEffects?.slow?STATUS_RULES.slow.movement:1,energy:health==="critical"?0:effect.energy*(v.statusEffects?.weakness?STATUS_RULES.weakness.energy:1),movable:health!=="critical"&&!v.statusEffects?.stun};
+ return {health,hpPhysical,needs,level,physical:hpPhysical*effect.physical*(v.statusEffects?.weakness?STATUS_RULES.weakness.physical:1),movement:v.statusEffects?.slow?STATUS_RULES.slow.movement:1,energy:health==="critical"?0:effect.energy*(v.statusEffects?.weakness?STATUS_RULES.weakness.energy:1),movable:health!=="critical"&&!v.statusEffects?.stun&&!v.statusEffects?.knockdown};
 }
 export function conditionAttributes(attributes,player){
  const factor=conditionEffects(player).physical,out={...attributes};

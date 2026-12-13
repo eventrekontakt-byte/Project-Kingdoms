@@ -394,3 +394,13 @@ console.log("COMBAT-002A: heavy slash, periodic defeat, pause, campaign persiste
  const party=structuredClone(partyTest),j=party.encounter.actors[JASON],scene={id:s.id,width:96,height:96,blocked:()=>false};j.order="follow";j.cooldown=0;Object.assign(j,{x:10,y:10});Object.assign(party.player,{x:14,y:14});applyCombatStatus(j.vitals,{type:"blunt",critical:true,damage:5});assert.equal(stepCompanionMovement(party,scene,500),false);advanceEncounterStatuses(party,2);assert.ok(stepCompanionMovement(party,scene,500));
 }
 console.log("COMBAT-002A R2: action interruption, no energy loss on rejection, pause/save, companion stun");
+
+{
+ const {advanceEncounterStatuses,companionTactic,stepCompanionMovement}=await import("../systems/party-combat.js");
+ const f=defensiveFixture(),scout=f.encounter.actors[SCOUT];f.player.vitals=combatView(f).player;f.player.vitals.statusEffects={disarm:4};const gear=structuredClone(f.equipment),before=f.inventory[0].condition;
+ assert.equal(combatView(f).canParry,false);assert.ok(playerCombatAction(f,"light").ok);assert.equal(f.inventory[0].condition,before);assert.deepEqual(f.equipment,gear);
+ const loaded=loadGame(JSON.stringify(serializeGame(f)));assert.ok(loaded);assert.equal(loaded.player.vitals.statusEffects.disarm,4);advanceEncounterStatuses(f,4);assert.equal(combatView(f).canParry,true);
+ const scene={id:s.id,width:96,height:96,blocked:()=>false};const panic=defensiveFixture(),foe=panic.encounter.actors[SCOUT];Object.assign(panic.player,{x:40,y:40});Object.assign(foe,{x:41,y:40,cooldown:0});foe.vitals.statusEffects={panic:5};stepEncounter(panic,scene,{moveCompanion:false});assert.equal(panic.encounter.pending,null);assert.ok(Math.abs(foe.x-40)+Math.abs(foe.y-40)>1);
+ const j=structuredClone(partyTest.encounter.actors[JASON]);Object.assign(j,{x:40,y:41,order:"hold",cooldown:0});panic.encounter.members=[JASON];panic.encounter.actors[JASON]=j;j.vitals.statusEffects={panic:5};assert.equal(companionTactic(panic,j).order,"retreat");assert.equal(j.order,"hold");j.vitals.statusEffects={knockdown:3};j.order="follow";assert.equal(stepCompanionMovement(panic,scene,500),false);advanceEncounterStatuses(panic,3);assert.equal(j.vitals.statusEffects,undefined);
+}
+console.log("COMBAT-002A R3: disarm fallback without item loss, panic AI, knockdown movement gate, persistence");

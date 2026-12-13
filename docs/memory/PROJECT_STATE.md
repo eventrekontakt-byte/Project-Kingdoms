@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-13 | Alpha 0.3.111 | main | CMS 1.0.
+2026-12-13 | Alpha 0.3.112 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -28,14 +28,13 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.104–105 POLISH: bufor joystick/D-pad, keyboard guards, cache, CI/Pages PASS 0.3.105.
 
-0.3.106 PARTY-002A: wspólny zegar potrzeb, odpoczynek do 2 pól, HUD; CI/Pages PASS.
+0.3.106–109: potrzeby, autozapasy, 5 rozkazów, 3 role; CI/Pages PASS.
 
-0.3.107 PARTY-002B: autozapasy własne <=50, przełącznik ON, HUD; CI/Pages PASS.
 
-0.3.108 PARTY-002C: guard/retreat, ciężki HP tymczasowy odwrót, 5 rozkazów; CI/Pages PASS.
 
-0.3.109 PARTY-002D: 10 ról, 3 aktywne łączone, CI/Pages PASS; 7 otwartych.
 
 0.3.110 COMBAT-002A R1: krwawienie/spowolnienie, bandaż, pause/save/HUD, CI/Pages PASS.
 
-0.3.111 COMBAT-002A R2: 0.3.110 CI/Pages PASS (49102730222/49102728822). GMS M08: stun 2s (kryt. obuch), stagger 1s (ciężki kryt. cięty), weakness 5s (kryt. strzała; physical×0,9, regen×0,75); blokady akcji/ruchu, przerwanie windup orka, UI, pause/save, 5/8 efektów. Parametry alpha, schema10, regresje dodane; CI/Pages pending, Android otwarty. Dalej rozbrojenie/panika/przewrócenie.
+0.3.111 R2: stun/stagger/weakness, blokady, Pages PASS, CI sprawdź.
+
+0.3.112 COMBAT-002A R3: rozbrojenie 4s (kryt. kontra, pięści zamiast broni), panika 5s (ciężki cios HP<=25% lub kryt. morale<=25; AI odwrót, gracz bez ofensywy), przewrócenie 3s (ciężki obuch >=12 HP, blok ruchu/akcji). 8/8 katalogu M08, schema10, testy dodane. CI/Pages pending, Android i animacje otwarte. Dalej odbiór i COMBAT-002B.
