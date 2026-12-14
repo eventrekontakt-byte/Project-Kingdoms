@@ -291,3 +291,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-14 | ANIMALS-001 R1A | HEAD/CI, GMS lokalny po braku wyników Files, MFS runtime, katalog/fauna/art, save, regresje, cache i CMS; wysoki.
 
 2026-12-14 | ANIMALS-001 R1B1 | HEAD/CI log inventory, GMS lokalny M05/M07/M08, party/ranged/interactions, hunt, tusza, testy, cache, CMS; wysoki.
+
+2026-12-14 | STARTUP-001 R1: HEAD/rules/handover, boot, SW, narracja, audio, CSS i testy przeglądarkowe, checkpoint QA; monitor wysoki.

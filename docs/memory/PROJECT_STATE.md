@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-14 | Alpha 0.3.133 | main | CMS 1.0.
+2026-12-14 | Alpha 0.3.134 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -33,4 +33,5 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 0.3.129 R3: dialog jeńca, CI/Pages PASS 49335403895/49335402197; dalsze prace wstrzymane.
 0.3.131 AUDIO-001 R1: Strings of the Crown v3.0, menu/offline, CI PASS 49350192507; Pages upload PASS 49349244973; Android otwarte.
 0.3.132 R1A: 3 gatunki, 10 ID, AI, wektorowe klipy, 6 surowców; CI FAIL 49366388015 (licznik ITEM), naprawa 0.3.133. COMBAT-002F odłożone.
-0.3.133 ANIMALS-001 R1B1 WIP: naprawa CI 0.3.132 (61→67 ITEM), wybór zwierzęcia i atak M08 light/heavy, rzeczywiste ammo/energia/cooldown/zużycie/XP broni, tusze M07 i trwałe zasoby, legalność unknown, hit flash, UI dotyk. CI/Pages pending; CTL/asset manager, M05 łowiectwo i test Android dalej.
+0.3.133 ANIMALS-001 R1B1 WIP: naprawa CI 0.3.132 (61→67 ITEM), wybór zwierzęcia i atak M08 light/heavy, rzeczywiste ammo/energia/cooldown/zużycie/XP broni, tusze M07 i trwałe zasoby, legalność unknown, hit flash, UI dotyk. CI/Pages PASS; CTL/asset manager, M05 łowiectwo i test Android dalej.
+0.3.134 STARTUP-001 R1 QA: splash z koroną/Project Kingdoms/Krzysztof Linde Production i postęp etapów, prefetch OST/intro i oczekiwanie SW (limit awaryjny), czarny ekran dotyku, OST z gestu bez restartu przez 7 kart Wielkich Kronik do menu przy każdym uruchomieniu; prolog kampanii 6 kart bez zmian. Testy startu/reload/offline zaktualizowane; CI/Pages/Android otwarte. 0.3.133 CI/Pages PASS 49376341141/49376338561; ANIMALS R1B1 dalej WIP.

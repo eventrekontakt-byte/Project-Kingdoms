@@ -1,12 +1,18 @@
 import assert from "node:assert/strict";
 import {mkdir} from "node:fs/promises";
 import {chromium} from "playwright";
+async function finishStartup(page){
+ await page.locator("#bootContinueButton").click({timeout:120000});
+ await page.locator("#narrativeScreen").waitFor({state:"visible"});
+ await page.locator("#narrativeSkip").click();
+ await page.waitForFunction(()=>document.body.dataset.startup==="menu"&&!document.querySelector("#mainNew").disabled,{},{timeout:60000});
+}
 const browser=await chromium.launch({headless:true});
 try{
  for(const [name,viewport,mobile] of [["desktop",{width:1366,height:768},false],["landscape",{width:853,height:394},true],["portrait",{width:394,height:853},true]]){
   const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile,serviceWorkers:"block"}),errors=[];
   page.on("pageerror",e=>errors.push(String(e)));
-  await page.addInitScript(()=>localStorage.setItem("kingdoms-great-chronicles-v1","1"));await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
+  await page.addInitScript(()=>localStorage.setItem("kingdoms-great-chronicles-v1","1"));await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await finishStartup(page);
  await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);
   await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny")&&document.querySelector("#interfaceTabs").children.length===5,{},{timeout:60000});
   assert.equal(await page.locator("body").getAttribute("data-interface"),"dev");

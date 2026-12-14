@@ -1,5 +1,5 @@
 import {getNarrative} from "../ui/narrative.js?v=1.1.0";
-import {startupIntro,playWorldIntro} from "../ui/startup-intro.js?v=1.0.1";
+import {startStartup,playWorldIntro} from "../ui/startup-intro.js?v=1.1.0";
 import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.2.0";
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
 import {initializeStartingBaggage,BAGGAGE_ID} from "../systems/starting-baggage.js?v=1.2.0";
@@ -1252,7 +1252,7 @@ setInterval(()=>{
  if(changedFixed||changedAmbient)draw();
 },220);
 new ResizeObserver(resize).observe(canvas);
-snapVisual();refreshPlotPanel();primePopulation();resize();interiorArt.prime();$("bootLoading").hidden=true;requestAnimationFrame(animateVisual);startupIntro.then(()=>mainMenuUI.initialize(),()=>mainMenuUI.initialize());
+snapVisual();refreshPlotPanel();primePopulation();resize();interiorArt.prime();requestAnimationFrame(animateVisual);startStartup().then(()=>mainMenuUI.initialize(),error=>{console.error("Startup",error);$("bootLoading").hidden=true;$("bootContinue").hidden=true;document.body.dataset.startup="menu";$("mainMenu").inert=false;mainMenuUI.initialize();});
 if(cityBundle){$("status").textContent=document.title.split(" — ").at(-1);notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
 
 // Optional NTL graphics load after the first playable frame; legacy artwork remains available.

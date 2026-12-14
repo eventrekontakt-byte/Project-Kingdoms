@@ -227,3 +227,21 @@ body[data-dialogue=true] #combatControls,body[data-main-menu=true] #combatContro
 
 /* CIN-INTRO-001 / PROLOGUE-002: local artwork, safe mobile reading. */
 .narrative-screen{z-index:245;justify-content:flex-start;background:#090b0d;overscroll-behavior:contain}.narrative-screen[data-art] .narrative-art{position:relative;inset:auto;z-index:0;flex:1 0 clamp(150px,43vh,460px);min-height:150px;overflow:hidden;background:linear-gradient(0deg,#10131888,transparent 30%),var(--scene-image) center center/cover no-repeat,#101318;animation:cinematic-reveal .65s ease-out}.narrative-content{flex:0 0 auto;max-width:980px;width:100%;margin:auto auto 0;padding:clamp(12px,2.2vw,26px);border-top:1px solid #8a7952;background:linear-gradient(#171914fa,#11130ffb)}.narrative-content #narrativeText{min-height:0;white-space:pre-line;font-size:clamp(.95rem,1.8vw,1.15rem);line-height:1.45;max-width:850px;margin:8px auto 12px}.narrative-content h1{font-size:clamp(1.35rem,3vw,2.5rem);margin:5px 0}.narrative-progress{margin:8px auto}.narrative-actions button{min-height:36px}.narrative-screen[data-scene=dark] .narrative-art,.narrative-screen[data-scene=kingdoms] .narrative-art{background-size:contain}.narrative-screen[data-scene=dark] .narrative-content .loading-kicker{visibility:hidden}@keyframes cinematic-reveal{from{opacity:.35}to{opacity:1}}@media(max-height:500px) and (min-width:650px){.narrative-screen{flex-direction:row;align-items:stretch}.narrative-screen[data-art] .narrative-art{flex:1 1 43%;min-width:0;min-height:100%;background-size:cover}.narrative-content{flex:0 0 57%;width:57%;margin:0;overflow:auto;align-self:stretch;border-top:0;border-left:1px solid #8a7952;padding:10px 14px}.narrative-content #narrativeText{font-size:.92rem;line-height:1.35}.narrative-content h1{font-size:1.4rem}.narrative-actions{gap:4px}.narrative-actions button{padding:5px 8px;min-height:34px}.narrative-content .hint{display:none}}@media(prefers-reduced-motion:reduce){.narrative-screen[data-art] .narrative-art{animation:none}}
+
+/* STARTUP-001: loading -> touch gate -> world chronicle -> menu */
+#bootLoading{z-index:260;background:radial-gradient(ellipse at 50% 30%,#22271e,#0b0e10 75%);padding:16px}
+#bootLoading .loading-inner{gap:clamp(7px,2vh,17px)}
+.boot-logo{width:clamp(76px,24vh,158px);height:auto;color:#d0b77e;filter:drop-shadow(0 0 18px #b69a5740)}
+#bootLoading h1{font-size:clamp(1.7rem,5vw,3rem);letter-spacing:.065em;text-transform:uppercase}
+.boot-credit{font:400 clamp(.82rem,2.1vw,1.1rem) Georgia,serif;letter-spacing:.14em;color:#d2bd8c}
+#bootProgress{width:min(300px,78vw);height:7px;accent-color:#c3a86f;margin-top:8px}
+#bootDetail{font-size:.76rem;color:#c5b88f}
+.startup-gate{position:fixed;inset:0;z-index:270;background:#080b0c;display:grid;place-items:center;opacity:1;transition:opacity .45s ease;touch-action:manipulation}
+.startup-gate[hidden],#bootLoading[hidden]{display:none!important}
+#bootContinueButton{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;background:transparent;color:#e5cc93;font:400 clamp(1.15rem,4vw,1.9rem) Georgia,serif;letter-spacing:.065em;cursor:pointer;touch-action:manipulation}
+#bootContinueButton:focus-visible{outline:2px solid #d0b77e;outline-offset:-6px}
+.startup-gate[data-leaving=true]{opacity:0;pointer-events:none}
+body[data-startup=loading] #mainMenu,body[data-startup=gate] #mainMenu,body[data-startup=intro] #mainMenu{visibility:hidden}
+body[data-startup=menu] #mainMenu.startup-arrival{animation:startup-menu-in .55s ease-out}
+@keyframes startup-menu-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.startup-gate{transition:none}body[data-startup=menu] #mainMenu.startup-arrival{animation:none}}

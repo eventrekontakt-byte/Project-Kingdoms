@@ -321,3 +321,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 2026-12-14 | 0.3.132 ANIMALS-001 R1A WIP: 3 gatunki, 10 trwałych ID, siedliska, pasywne AI/ucieczka, lokalny save objects/schema10, wektorowe sylwetki/klipy i LOD, 6 definicji surowców + zasoby per zwierzę. Bez polowania i transferu łupu; R1B M08/M07, docelowe CTL/Asset Manager. COMBAT-002F odłożone na życzenie. CI/Pages pending.
 
 2026-12-14 | 0.3.133 ANIMALS-001 R1B1 WIP: naprawa CI 0.3.132 (61→67 ITEM), wybór zwierzęcia i atak M08 light/heavy, rzeczywiste ammo/energia/cooldown/zużycie/XP broni, tusze M07 i trwałe zasoby, legalność unknown, hit flash, UI dotyk. CI/Pages pending; CTL/asset manager, M05 łowiectwo i test Android dalej.
+
+2026-12-14 | 0.3.134 STARTUP-001 R1 QA: splash z koroną/Project Kingdoms/Krzysztof Linde Production i postęp etapów, prefetch OST/intro i oczekiwanie SW (limit awaryjny), czarny ekran dotyku, OST z gestu bez restartu przez 7 kart Wielkich Kronik do menu przy każdym uruchomieniu; prolog kampanii 6 kart bez zmian. Testy startu/reload/offline zaktualizowane; CI/Pages/Android otwarte. 0.3.133 CI/Pages PASS 49376341141/49376338561; ANIMALS R1B1 dalej WIP.

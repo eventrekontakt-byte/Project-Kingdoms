@@ -42,3 +42,10 @@ const track=await readFile(new URL(music.TRACK_PATH,base));
 assert.equal(track.length,4171275);
 assert.equal(createHash("sha256").update(track).digest("hex"),"d1af8909d1b861802234c0b46e732bf9995175d42ee21c10e179f4783e6e0312");
 console.log("AUDIO-001: approved MP3 SHA-256 verified");
+
+assert.equal(music.shouldPlayMenuMusic({...active,startup:"gate"}),false);
+assert.equal(music.shouldPlayMenuMusic({...active,startup:"loading"}),false);
+assert.equal(music.shouldPlayMenuMusic({...active,startup:"intro",narrative:true}),true);
+assert.equal(music.shouldPlayMenuMusic({...active,startup:"menu",narrative:true}),false);
+assert.ok(html.includes('id="bootContinueButton"')&&html.includes('id="bootProgress"'));
+console.log("STARTUP-001: silent loading/touch gate; continuous world-intro/menu music; campaign narrative silent");

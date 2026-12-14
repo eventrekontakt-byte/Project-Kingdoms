@@ -1,5 +1,14 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
+async function finishStartup(page){
+ await page.locator("#bootContinueButton").click({timeout:120000});
+ await page.locator("#narrativeScreen").waitFor({state:"visible"});
+ await page.waitForFunction(()=>window.__menuMusicTestAudio?.currentTime>.15&&!window.__menuMusicTestAudio.paused,{},{timeout:30000});
+ const before=await page.evaluate(()=>window.__menuMusicTestAudio.currentTime);
+ await page.locator("#narrativeSkip").click();
+ await page.waitForFunction(t=>window.__menuMusicTestAudio.currentTime>=t&&!window.__menuMusicTestAudio.paused,before,{timeout:30000});
+ await page.waitForFunction(()=>document.body.dataset.startup==="menu"&&!document.querySelector("#mainNew").disabled,{},{timeout:60000});
+}
 const browser=await chromium.launch({headless:true});
 try{
  const context=await browser.newContext({viewport:{width:853,height:394},isMobile:true,hasTouch:true,serviceWorkers:"allow"}),page=await context.newPage(),errors=[];
@@ -10,7 +19,7 @@ try{
   window.Audio=new Proxy(NativeAudio,{construct(target,args){const audio=new target(...args);window.__menuMusicTestAudio=audio;return audio;}});
  });
  async function verifyMusic(){
-  await page.locator("#mainMusicToggle").click();
+  // Startup touch already initiated the same audio element.
   await page.waitForFunction(()=>window.__menuMusicTestAudio?.src,{},{timeout:30000});
   await page.waitForFunction(()=>{const a=window.__menuMusicTestAudio;return a?.currentTime>0||document.querySelector("#mainMusicToggle").textContent==="Odtwórz muzykę";},{},{timeout:30000});
   if(await page.locator("#mainMusicToggle").textContent()==="Odtwórz muzykę")await page.locator("#mainMusicToggle").click();
@@ -19,7 +28,7 @@ try{
   assert.equal(audio.loop,true);assert.ok(Math.abs(audio.volume-.45)<.001);assert.ok(audio.duration>129&&audio.duration<132);
   assert.equal(await page.evaluate(async()=>{const c=await caches.open("project-kingdoms-audio-v3");return (await c.keys()).some(r=>r.url.endsWith("/assets/audio/Kingdoms_Main_Theme_v3_Strings_of_the_Crown.mp3"));}),true);
  }
-await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
+await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await finishStartup(page);
  await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.querySelector("#location").textContent.includes("organiczny")&&!document.querySelector("#offlinePrepare").disabled,{},{timeout:120000});
  await page.waitForTimeout(300);assert.equal(navigations,1,"first service worker claim must not reload the page");await verifyMusic();await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);await page.waitForFunction(()=>window.__menuMusicTestAudio?.paused===true);
  await page.waitForFunction(()=>document.querySelector("#world").dataset.playerSprite==="ctl",{},{timeout:60000});
@@ -29,7 +38,7 @@ await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
  const result=await page.locator("#offlineStatus").textContent();const match=result.match(/(\d+)\/(\d+)/);assert.ok(match&&Number(match[1])>=1167&&match[1]===match[2]);
  await page.evaluate(()=>document.querySelector("#saveBtn").click());
  await context.setOffline(true);
- await page.reload({waitUntil:"domcontentloaded"});
+ await page.reload({waitUntil:"domcontentloaded"});await finishStartup(page);
  try{await page.waitForFunction(()=>!document.querySelector("#mainDev").disabled,{},{timeout:60000});}catch(e){console.error("Offline boot diagnostics",JSON.stringify({failed,errors,boot:await page.locator("#bootDetail").textContent(),toast:await page.locator("#toast").textContent()}));throw e;}
  assert.equal(navigations,2,"offline reload must be the only second navigation");await verifyMusic();await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);await page.waitForFunction(()=>window.__menuMusicTestAudio?.paused===true);
  await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny")&&document.querySelector("#world").dataset.natureArt==="ready"&&document.querySelector("#world").dataset.playerSprite==="ctl",{},{timeout:120000});
