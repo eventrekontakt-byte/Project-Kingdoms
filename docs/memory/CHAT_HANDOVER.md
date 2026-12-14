@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-14 | Alpha 0.3.120 | COMBAT-002D R2 WIP
+2026-12-14 | Alpha 0.3.121 | COMBAT-002E R1 WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -17,6 +17,7 @@ MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezer
 0.3.117: 13/13 typów M08, 14 ikon SVG, animacje CTL, statusy, CI/Pages PASS; Android/visual QA otwarte.
 0.3.118: M05 8 umiejętności, XP 20+5U, hero/NPC, UI/save; CI/Pages PASS.
 0.3.119: DEV 2 orki, roster, wybór celu, niezależne HP/loot/CTL, role fix; CI/Pages PASS.
-0.3.120 COMBAT-002D R2: 0.3.119 CI/Pages PASS (49265406938/49265405279). Niezależne windupy (legacy pending + extraPending), fokus obrony, parry/dodge do źródła, równoczesne rozstrzygnięcia, przerwanie pojedynczego ciosu, HUD wielu zagrożeń, save schema10/cache, regresje. CI/Pages pending; Android/visual QA i AI R3 otwarte.
+0.3.120: niezależne windupy, fokus obrony, HUD/save, CI/Pages PASS.
+0.3.121 COMBAT-002E R1: 0.3.120 CI/Pages PASS (49276231289/49276229375). AI: rozdział celów wg dystansu/presji, ograniczony BFS pozycji/tyłu, zasięg broni wręcz i LOS przy trafieniu, odwrót energia<5 lub HP<=25% i morale<=25, cleanup kontry. Heurystyki alpha, schema10, regresje dodane; CI/Pages pending. Dalej dystansowe AI, koordynacja, poddanie, Android.
 ## Otwarte
 Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D019: PARTY/COMBAT przed STORY; dalej odbiór i rozszerzenie mechanik, potem TUTORIAL/PROLOGUE-002. Nie przenosić kampanii. Sprawdź HEAD/Actions.
