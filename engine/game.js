@@ -2,11 +2,11 @@ import {setupNarrative} from "../ui/narrative.js?v=1.0.1";
 import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.2.0";
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
 import {initializeStartingBaggage,BAGGAGE_ID} from "../systems/starting-baggage.js?v=1.2.0";
-import {setupInventory} from "../ui/inventory.js?v=1.8.20";
+import {setupInventory} from "../ui/inventory.js?v=1.8.21";
 import {setupCharacterSheet} from "../ui/character-sheet.js?v=1.2.0";
 import {setupJournal} from "../ui/journal.js?v=1.0.0";
 import {normalizeJournal,recordHeard,trackedQuest} from "../systems/journal.js?v=1.0.0";
-import {JASON,SCOUT,normalizeEncounter,recruitJason,partyOrder,actorMarker,actorBlocks,yieldCompanion,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles,selectNextEnemy,spawnDevGroup,devHostileMarkers,isHostileId} from "../systems/party-combat.js?v=1.8.21";
+import {JASON,SCOUT,normalizeEncounter,recruitJason,partyOrder,actorMarker,actorBlocks,yieldCompanion,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles,selectNextEnemy,spawnDevGroup,devHostileMarkers,isHostileId} from "../systems/party-combat.js?v=1.8.22";
 import {createCombatFeedback,drawCombatActor} from "./combat-feedback.js?v=1.2.0";
 import {createActorMotion} from "./actor-motion.js?v=1.2.0";
 import {normalizeVitals,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask,conditionEffects,conditionAttributes,conditionSummary,statusSummary,combatActionBlocked} from "../systems/vitals.js?v=1.3.3";
@@ -31,12 +31,12 @@ import {createAmbientPopulation,resetAmbientPopulation,syncAmbientPopulation,mov
 import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
 import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v=0.3.12";
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
-import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker} from "../systems/interactions.js?v=0.3.124";
+import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker} from "../systems/interactions.js?v=0.3.125";
 import {observationFor} from "../systems/observations.js?v=1.0.0";
 import {updateQuests,questPresentation,validateQuestCatalog} from "../systems/quests.js?v=1.0.0";
 import {QUESTS} from "../story/quest-catalog.js?v=1.0.0";
 if(!validateQuestCatalog(QUESTS))throw Error("Nieprawidłowy katalog zadań.");
-import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.124";
+import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.125";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.3";
 import {setupControls} from "../ui/controls.js?v=1.3.1";
@@ -182,7 +182,7 @@ function encounterHud(){
  $("partyGear").disabled=!manageableCompanion(state);$("partyTalk").disabled=!ally||ally.hp<=0||fighting||!companionDialogue();$("partyTalk").title=fighting?"Rozmowa po zakończeniu starcia.":"Rozmowa wymaga podejścia do Jasona.";
  $("combatControls").hidden=!fighting;$("combatVitals").hidden=!fighting;$("combatPause").hidden=!fighting;
  $("combatStatus").textContent=fighting?"WALKA · Dystans "+v.enemy.range+(v.ranged?" · "+v.ammoLabel+" "+v.ammo+" · Zasięg "+v.range:" · Zasięg "+v.range):v.enemy?.surrendered&&v.enemy.range<=5?v.enemy.name+" — poddał się.":v.enemy?.hp===0&&v.enemy.range<=5?v.enemy.name+" pokonany.":"";
- if(fighting){const hp=$("combatHeroHealth"),en=$("combatHeroEnergy"),enemy=$("combatEnemyHealth");hp.max=v.playerMax;hp.value=v.player.hp;en.max=v.playerMax;en.value=v.player.energy;enemy.max=v.enemy.max;enemy.value=v.enemy.hp;$("combatHeroHealthLabel").textContent="Bohater · "+Math.ceil(v.player.hp)+"/"+v.playerMax+" HP · "+Math.ceil(v.player.energy)+" E"+(statusSummary(v.player)?" · "+statusSummary(v.player):"");$("combatEnemyHealthLabel").textContent=v.enemy.name+" · "+Math.ceil(v.enemy.hp)+"/"+v.enemy.max+" HP"+(v.enemy.statuses?" · "+v.enemy.statuses:"");}
+ if(fighting){const hp=$("combatHeroHealth"),en=$("combatHeroEnergy"),enemy=$("combatEnemyHealth");hp.max=v.playerMax;hp.value=v.player.hp;en.max=v.playerMax;en.value=v.player.energy;enemy.max=v.enemy.max;enemy.value=v.enemy.hp;$("combatHeroHealthLabel").textContent="Bohater · "+Math.ceil(v.player.hp)+"/"+v.playerMax+" HP · "+Math.ceil(v.player.energy)+" E"+(statusSummary(v.player)?" · "+statusSummary(v.player):"");$("combatEnemyHealthLabel").textContent=v.enemy.name+(document.body.dataset.interface==="dev"?" · "+v.enemy.styleLabel:"")+" · "+Math.ceil(v.enemy.hp)+"/"+v.enemy.max+" HP"+(v.enemy.statuses?" · "+v.enemy.statuses:"");}
  $("combatPause").textContent=v.paused?"▶":"Ⅱ";$("combatPause").setAttribute("aria-label",v.paused?"Wznów walkę":"Pauza taktyczna");$("combatBlock").setAttribute("aria-pressed",String(!!state.encounter?.blocking));
  $("combatNextTarget").hidden=!v.active||v.enemyCount<2;$("combatNextTarget").textContent="Zmień cel ("+v.enemyCount+")";
  const busy=!v.active||v.paused||v.cooldown>0||v.player.hp<=0,close=v.pendingRange!==null&&v.pendingRange<=1,aimed=v.pending?.target==="player";
@@ -987,9 +987,10 @@ function grantDevWeapons(ids){
 $("devBluntKitBtn").addEventListener("click",()=>grantDevWeapons(["mace","warhammer"]));
 $("devBladeKitBtn").addEventListener("click",()=>grantDevWeapons(["dagger","axe","greataxe"]));
 $("devPolearmKitBtn").addEventListener("click",()=>grantDevWeapons(["spear","halberd"]));
-$("devMixedFightBtn").addEventListener("click",()=>{if(activeCampaignId!==null||document.body.dataset.interface!=="dev")return;const ok=spawnDevGroup(state,mfsScene(state.player.map),"mixed");notify(ok?"Dodano wojownika i kusznika.":"Test wymaga wolnego miejsca poza walką; ponowienie po resecie DEV.");if(ok){characterRedraw=true;draw();hud();}});
-$("devRangedFightBtn").addEventListener("click",()=>{if(activeCampaignId!==null||document.body.dataset.interface!=="dev")return;const ok=spawnDevGroup(state,mfsScene(state.player.map),"ranged");notify(ok?"Dodano łucznika i kusznika.":"Test wymaga wolnego miejsca poza walką; ponowienie po resecie DEV.");if(ok){characterRedraw=true;draw();hud();}});
-$("devGroupFightBtn").addEventListener("click",()=>{if(activeCampaignId!==null||document.body.dataset.interface!=="dev")return;const ok=spawnDevGroup(state,mfsScene(state.player.map));notify(ok?"Dodano dwóch orków testowych. Zamknij panel, aby rozpocząć starcie.":"Test wymaga wolnego miejsca w przesmyku poza walką; ponowienie po resecie DEV.");if(ok){characterRedraw=true;draw();hud();}});
+const devHostileProfiles=()=>[$("devHostileStyleA").value,$("devHostileStyleB").value];
+$("devMixedFightBtn").addEventListener("click",()=>{if(activeCampaignId!==null||document.body.dataset.interface!=="dev")return;const ok=spawnDevGroup(state,mfsScene(state.player.map),"mixed",devHostileProfiles());notify(ok?"Dodano wojownika i kusznika.":"Test wymaga wolnego miejsca poza walką; ponowienie po resecie DEV.");if(ok){characterRedraw=true;draw();hud();}});
+$("devRangedFightBtn").addEventListener("click",()=>{if(activeCampaignId!==null||document.body.dataset.interface!=="dev")return;const ok=spawnDevGroup(state,mfsScene(state.player.map),"ranged",devHostileProfiles());notify(ok?"Dodano łucznika i kusznika.":"Test wymaga wolnego miejsca poza walką; ponowienie po resecie DEV.");if(ok){characterRedraw=true;draw();hud();}});
+$("devGroupFightBtn").addEventListener("click",()=>{if(activeCampaignId!==null||document.body.dataset.interface!=="dev")return;const ok=spawnDevGroup(state,mfsScene(state.player.map),"melee",devHostileProfiles());notify(ok?"Dodano dwóch orków testowych. Zamknij panel, aby rozpocząć starcie.":"Test wymaga wolnego miejsca w przesmyku poza walką; ponowienie po resecie DEV.");if(ok){characterRedraw=true;draw();hud();}});
 $("devRangedKitBtn").addEventListener("click",()=>{if(activeCampaignId!==null||combatActive(state))return;grantDevWeapons(["longbow","crossbow"]);const ammo=["arrow","bolt"].filter(itemId=>!state.inventory.some(r=>r.itemId===itemId&&r.condition>0)).map(itemId=>({itemId,quantity:20,origin:"dev.weapon-test"}));if(ammo.length)addItems(state.inventory,ammo);hud();});
 $("prologueResetBtn").addEventListener("click",()=>{
  if(!prologueBundle||!confirm("Usunąć cały zapis DEV i rozpocząć Skalisty Przesmyk od początku? Kampanie pozostaną bez zmian."))return;

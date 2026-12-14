@@ -597,3 +597,22 @@ console.log("COMBAT-002E R3: mixed DEV group, marksman protection, firing lanes 
  const legacy=normalizeEncounter({version:1,actors:{[SCOUT]:{x:41,y:40}},active:true});assert.equal(isFightingHostile(legacy.actors[SCOUT]),true);
 }
 console.log("COMBAT-002E R4: surrender, retreat alternative, intent cleanup, live actor, save and no re-aggro");
+
+{
+ const {DEV_HOSTILES,spawnDevGroup,HOSTILE_STYLES,normalizeHostileStyle,hostileHeavyChoice,hostileRetreatReason,hostileStyle,hostileSurrenderDecision,chooseHostileTarget}=await import("../systems/party-combat.js");
+ assert.equal(Object.keys(HOSTILE_STYLES).length,7);assert.equal(normalizeHostileStyle("unknown"),"balanced");assert.equal(normalizeHostileStyle("__proto__"),"balanced");
+ const scene={id:s.id,width:96,height:96,blocked:()=>false};
+ const f=defensiveFixture();f.encounter=normalizeEncounter();Object.assign(f.player,{x:40,y:40});assert.ok(spawnDevGroup(f,scene,"melee",["aggressive","defensive"]));
+ const [a,b]=DEV_HOSTILES.map(id=>f.encounter.actors[id]);
+ const context={strikes:0,energy:20,guarded:false,healthRatio:.8,targetHealthRatio:.8};
+ assert.equal(hostileHeavyChoice(a,context),true);assert.equal(hostileHeavyChoice(b,context),false);assert.equal(hostileHeavyChoice(a,{...context,energy:11}),false);
+ a.vitals.energy=b.vitals.energy=10;a.vitals.morale=b.vitals.morale=80;
+ assert.equal(hostileRetreatReason(a,.8),null);assert.equal(hostileRetreatReason(b,.8),"energy");
+ const loaded=loadGame(JSON.stringify(serializeGame(f)));assert.ok(loaded);assert.equal(loaded.encounter.actors[a.id].combatStyle,"aggressive");assert.equal(loaded.encounter.actors[b.id].combatStyle,"defensive");
+ const legacy=normalizeEncounter({version:1,actors:{[SCOUT]:{x:41,y:40}},active:true});assert.equal(hostileStyle(legacy.actors[SCOUT]).label,"Zrównoważony");
+ Object.assign(a,{x:41,y:40});Object.assign(b,{x:45,y:40});a.vitals.hp=20;a.vitals.morale=20;a.vitals.energy=50;
+ const blockedScene={...scene,blocked:(x,y)=>[[42,40],[41,39],[41,41]].some(q=>q[0]===x&&q[1]===y)};
+ a.combatStyle="cautious";assert.equal(hostileSurrenderDecision(f,blockedScene,a),true);a.combatStyle="fanatic";assert.equal(hostileSurrenderDecision(f,blockedScene,a),false);
+ const j=structuredClone(partyTest.encounter.actors[JASON]);Object.assign(j,{x:43,y:40});j.vitals.hp=10;f.encounter.actors[JASON]=j;f.encounter.members=[JASON];f.player.vitals=combatView(f).player;f.player.vitals.hp=combatView(f).playerMax;a.combatStyle="opportunist";assert.equal(chooseHostileTarget(f,a),j);
+}
+console.log("COMBAT-002E R5: 7 combat profiles, energy and heavy choice, target, surrender, save defaults");
