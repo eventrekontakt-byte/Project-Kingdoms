@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-13 | Alpha 0.3.122 | main | CMS 1.0.
+2026-12-14 | Alpha 0.3.123 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -20,21 +20,9 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.100 COMBAT-001G R1: łuk/strzały/LOS/odzysk/assist, CI/Pages success; legacy bow/arrow fix 0.3.101.
 
-0.3.101–103 POLISH-001: ruch 250/354ms, Jason diagonal/osobny tick/dystans 2, kamera, WASD, łuk/migracja, wspólny inventory, reset DEV z potwierdzeniem i cache fix.
-
-0.3.102: dystans Jasona 2 pola Manhattan, interakcje i walka bez zmian, testy regresji rozszerzone, CI/Pages pending. 0.3.101 CI failure (browser), Pages success. Reset DEV w R3.
-
 0.3.103 POLISH-001 R3: reset całego osobnego DEV z potwierdzeniem (menu/testy), spawn 81,85, bez dotykania kampanii/legacy; naprawa cache 1.8.0 i regresji chord/release. 0.3.102 CI failure offline-shell; 0.3.101 browser chord timeout. Nowe CI/Pages pending.
 
 0.3.104–105 POLISH: bufor joystick/D-pad, keyboard guards, cache, CI/Pages PASS 0.3.105.
-
-
-
-
-
-
-
-
 
 0.3.116: włócznia/halabarda, DEV/CTL, CI/Pages PASS.
 
@@ -48,4 +36,5 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.121: AI wybór celu, pozycje, zasięg wręcz i odwrót; CI/Pages PASS.
 
-0.3.122 COMBAT-002E R2: 0.3.121 CI/Pages PASS (49277078935/49277077377). AI łuk/kusza: pozycje z LOS, dystans, windup 4/6, amunicja/odnowienie, przerwanie strzału bez ammo loss, backup sztylet/pięści, tarcza/unik bez parry, DEV 2 strzelców, HUD/save schema10. Balans alpha, regresje dodane; CI/Pages pending. Dalej koordynacja, poddanie, Android.
+0.3.122: CI testy PASS dla kodu 55c9083 (49278850775); Pages niepotwierdzone.
+0.3.123 COMBAT-002E R3 WIP: osłona strzelca przez wybór bezpośredniego zagrożenia (2 pola, lokalne wsparcie), kara za zajęcie czystej linii strzału w ograniczonym BFS, DEV wojownik + kusznik, bez zmiany schema10/kampanii; progi alpha. Regresje dodane; CI/Pages niepotwierdzone. Dalej odbiór koordynacji, poddanie NPC (R4), style walki i Android.

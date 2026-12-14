@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-14 | Alpha 0.3.122 | COMBAT-002E R2 WIP
+2026-12-14 | Alpha 0.3.123 | COMBAT-002E R3 WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -9,16 +9,15 @@ PROLOGUE-001A: 6 slajdów/TTS, pending/complete. Minarol 427 IV, zasadzka Orków
 MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezerwy wyjść; 0 ERROR/5 RDS WARNING; NTL/FTL/ATL/OTL/CTL, LOD overview 1152², cache 12 chunków. R4 spawn 81,85, DEV/legacy bez migracji, brak wyjść; final MFS i Android otwarte. Alpha odbiór 8 zrzutów.
 0.3.73–89: SW/CTL/offline, dialogi M12, inventory M07, potrzeby M10, Lifepath, bagaż, karta, obserwacje, quest M13 i dziennik; CI/Pages success.
 0.3.90–99: drużyna, walka, yield, joystick, A*, HUD, CTL, loot, gear, leczenie, crit/AI; CI/Pages success (0.3.91 poprawione w 0.3.92).
-0.3.100: łuk, amunicja, LOS, odzysk; CI/Pages PASS.
 0.3.101–103: ruch 250/354ms, kamera/chords, migracja łuku, wspólny inventory; Jason stop Manhattan 2; reset osobnego DEV z potwierdzeniem (menu/testy), spawn 81,85, bez dotykania kampanii/legacy; cache fix.
 0.3.104–105: bufor joystick/D-pad, keyboard guards, cache, CI/Pages PASS 0.3.105.
 0.3.106–109: potrzeby, autozapasy, 5 rozkazów, 3 role; CI/Pages PASS, 7 ról otwartych.
-0.3.110–112: 8 efektów M08, bandaż, pause/save/HUD; odbiór później PASS.
 0.3.117: 13/13 typów M08, 14 ikon SVG, animacje CTL, statusy, CI/Pages PASS; Android/visual QA otwarte.
 0.3.118: M05 8 umiejętności, XP 20+5U, hero/NPC, UI/save; CI/Pages PASS.
 0.3.119: DEV 2 orki, roster, wybór celu, niezależne HP/loot/CTL, role fix; CI/Pages PASS.
 0.3.120: niezależne windupy, fokus obrony, HUD/save, CI/Pages PASS.
 0.3.121: AI wybór celu, pozycje, zasięg wręcz i odwrót; CI/Pages PASS.
-0.3.122 COMBAT-002E R2: 0.3.121 CI/Pages PASS (49277078935/49277077377). AI łuk/kusza: pozycje z LOS, dystans, windup 4/6, amunicja/odnowienie, przerwanie strzału bez ammo loss, backup sztylet/pięści, tarcza/unik bez parry, DEV 2 strzelców, HUD/save schema10. Balans alpha, regresje dodane; CI/Pages pending. Dalej koordynacja, poddanie, Android.
+0.3.122: CI testy PASS dla kodu 55c9083 (49278850775); Pages niepotwierdzone.
+0.3.123 COMBAT-002E R3 WIP: osłona strzelca przez wybór bezpośredniego zagrożenia (2 pola, lokalne wsparcie), kara za zajęcie czystej linii strzału w ograniczonym BFS, DEV wojownik + kusznik, bez zmiany schema10/kampanii; progi alpha. Regresje dodane; CI/Pages niepotwierdzone. Dalej odbiór koordynacji, poddanie NPC (R4), style walki i Android.
 ## Otwarte
 Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D019: PARTY/COMBAT przed STORY; dalej odbiór i rozszerzenie mechanik, potem TUTORIAL/PROLOGUE-002. Nie przenosić kampanii. Sprawdź HEAD/Actions.

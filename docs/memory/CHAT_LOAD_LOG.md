@@ -267,3 +267,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-14 | COMBAT-002E R1 | HEAD/CI, GMS M08 lokalny, AI target/position/reach/retreat, regresje, statyczna składnia V8, CMS; wysoki.
 
 2026-12-14 | COMBAT-002E R2 | HEAD/CI, GMS M08 lokalny, AI ranged/LOS/defense/DEV/save/cache, regresje, statyczna składnia V8; wysoki.
+
+2026-12-14 | COMBAT-002E R3 | HEAD/CI, GMS M08/M15, odczyt AI i regresji, koordynacja, DEV, cache i CMS; bez fizycznego Androida; obciążenie wysokie.

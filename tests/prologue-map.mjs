@@ -559,3 +559,22 @@ console.log("COMBAT-002E R1: group pressure, bounded approach, polearm reach and
  a.inventory=a.inventory.filter(r=>r.itemId!=="arrow");a.cooldown=0;f.encounter.pending=null;f.encounter.extraPending={};stepEncounter(f,scene,{moveCompanion:false});assert.equal(a.inventory.find(r=>r.uid===a.equipment.mainHand)?.itemId,"dagger");
 }
 console.log("COMBAT-002E R2: ranged DEV actors, independent shots, ammo, reload, no parry, save/pause, LOS and fallback");
+
+{
+ const {DEV_HOSTILES,spawnDevGroup,chooseHostileTarget,hostileCoverTarget,stepHostileApproach}=await import("../systems/party-combat.js");
+ const scene={id:s.id,width:96,height:96,blocked:()=>false};
+ const f=defensiveFixture();f.encounter=normalizeEncounter();Object.assign(f.player,{x:40,y:40});assert.ok(spawnDevGroup(f,scene,"mixed"));
+ const [a,b]=DEV_HOSTILES.map(id=>f.encounter.actors[id]);
+ assert.equal(a.inventory.find(r=>r.uid===a.equipment.mainHand)?.itemId,"axe");assert.equal(b.inventory.find(r=>r.uid===b.equipment.mainHand)?.itemId,"crossbow");
+ const j=structuredClone(partyTest.encounter.actors[JASON]);Object.assign(j,{x:43,y:43,order:"hold"});j.vitals.hp=108;f.encounter.actors[JASON]=j;f.encounter.members=[JASON];f.encounter.active=true;
+ Object.assign(a,{x:43,y:40});Object.assign(b,{x:40,y:41});
+ assert.equal(hostileCoverTarget(f,a),f.player);assert.equal(chooseHostileTarget(f,a),f.player);
+ b.vitals.statusEffects={panic:3};assert.equal(hostileCoverTarget(f,a),null);delete b.vitals.statusEffects;
+ const bolts=b.inventory.filter(r=>r.itemId==="bolt");b.inventory=b.inventory.filter(r=>r.itemId!=="bolt");assert.equal(hostileCoverTarget(f,a),null);b.inventory.push(...bolts);
+ delete f.encounter.actors[JASON];f.encounter.members=[];
+ Object.assign(a,{x:40,y:37});Object.assign(b,{x:40,y:34});f.encounter.pending={attacker:b.id,target:"player",ticks:4,heavy:false,ranged:true};
+ for(let i=0;i<5&&Math.abs(a.x-40)+Math.abs(a.y-40)>1;i++)assert.ok(stepHostileApproach(f,scene,a,f.player));
+ assert.equal(Math.abs(a.x-40)+Math.abs(a.y-40),1);assert.notDeepEqual({x:a.x,y:a.y},{x:40,y:39});
+ const saved=loadGame(JSON.stringify(serializeGame(f)));assert.ok(saved);assert.equal(saved.encounter.actors[b.id].inventory.find(r=>r.uid===saved.encounter.actors[b.id].equipment.mainHand)?.itemId,"crossbow");
+}
+console.log("COMBAT-002E R3: mixed DEV group, marksman protection, firing lanes and legacy save");

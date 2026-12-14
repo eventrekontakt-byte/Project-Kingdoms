@@ -88,7 +88,7 @@ export function spawnDevGroup(state,scene,style="melee"){
  const a=positions[0],other=positions.find(q=>distance(a,q)>=2);if(!other)return false;
  for(const [n,id] of DEV_HOSTILES.entries()){
   const actor=Object.assign(createActor(id),n?other:a);
-  if(style==="ranged"){
+  if(style==="ranged"||style==="mixed"&&n===1){
    const weapon=n?"crossbow":"longbow",ammo=RANGED_PROFILES[weapon].ammo;
    actor.inventory=normalizeInventory([{itemId:weapon,quantity:1,owner:id,origin:id},{itemId:ammo,quantity:12,owner:id,origin:id},{itemId:"dagger",quantity:1,owner:id,origin:id}]);
    actor.equipment={mainHand:actor.inventory[0].uid,offHand:actor.inventory[0].uid};
@@ -262,7 +262,37 @@ function stepToward(state,scene,a,target,stopDistance=1){
  }return false;
 }
 // COMBAT-002E R1: bounded tactical search. Existing single-opponent target choice stays intact.
+function readyHostileShooter(a){
+ return isBow(a)&&ammoCount(a)>0&&!a.vitals.statusEffects?.panic&&!a.vitals.statusEffects?.stun&&!a.vitals.statusEffects?.knockdown&&!a.vitals.statusEffects?.disarm;
+}
+// R3: local marksman protection, no shared mutable orders.
+export function hostileCoverTarget(state,a){
+ if(isBow(a))return null;
+ const p=state.player,j=state.encounter?.members.includes(JASON)?actorAt(state,JASON):null;
+ const threats=[p,...(j?.vitals.hp>0?[j]:[])].filter(t=>t.vitals?.hp>0),choices=[];
+ for(const shooter of eligibleHostiles(state)){
+  if(shooter.id===a.id||!readyHostileShooter(shooter)||distance(a,shooter)>6)continue;
+  for(const target of threats)if(distance(shooter,target)<=2&&distance(a,target)<=5)choices.push({target,score:2*distance(shooter,target)+distance(a,target)});
+ }
+ choices.sort((x,y)=>x.score-y.score);
+ return choices[0]?.target||null;
+}
+function hostileFiringLanes(state,scene,a,peers){
+ const lanes=[];
+ for(const shooter of peers){
+  if(!readyHostileShooter(shooter))continue;
+  const pending=pendingFor(state.encounter,shooter.id);
+  if(pending&&!pending.ranged)continue;
+  const target=pending?(pending.target==="player"?state.player:actorAt(state,JASON)):chooseHostileTarget(state,shooter);
+  if(!target||target.vitals?.hp<=0||distance(shooter,target)<1||distance(shooter,target)>holderGear(shooter).range)continue;
+  const others=Object.values(state.encounter.actors).filter(v=>v.id!==a.id&&v.id!==shooter.id&&v.id!==target.id);
+  if(target!==state.player)others.push({...state.player,vitals:normalizeVitals(state.player.vitals,state.player)});
+  if(traceShot(scene,shooter,target,others).clear)lanes.push({shooter,target});
+ }
+ return lanes;
+}
 export function chooseHostileTarget(state,a){
+ const cover=hostileCoverTarget(state,a);if(cover)return cover;
  const p=state.player,j=state.encounter?.members.includes(JASON)?actorAt(state,JASON):null;
  if(!j||j.vitals.hp<=0)return p;
  const ratio=t=>t.vitals.hp/vitalLimits(t===p?p:asPlayer(t)).hp;
@@ -276,7 +306,7 @@ export function chooseHostileTarget(state,a){
 // Search only reachable tiles. Prefer an unoccupied sector and rear angle, but never
 // walk a long detour for a bonus: path length dominates after a few steps.
 export function stepHostileApproach(state,scene,a,target){
- const reach=holderGear(a).reach||1,peers=eligibleHostiles(state).filter(v=>v.id!==a.id);
+ const reach=holderGear(a).reach||1,peers=eligibleHostiles(state).filter(v=>v.id!==a.id),lanes=hostileFiringLanes(state,scene,a,peers);
  const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!scene.blocked(x,y)&&!scene.portals?.has(y*scene.width+x)&&!occupied(state,x,y,a.id);
  const sector=q=>attackDirection(target,q),facing=target===state.player?state.encounter.playerFacing:target.direction;
  const opposite={north:"south",south:"north",east:"west",west:"east"}[facing];
@@ -285,7 +315,7 @@ export function stepHostileApproach(state,scene,a,target){
   const q=queue[k];if(best&&q.depth>best.depth+3)break;
   if(q.first&&meleeReach(state,scene,a,{...a,x:q.x,y:q.y},target,a.id)){
    const same=peers.filter(v=>distance(v,target)<=4&&sector(v)===sector(q)).length;
-   const score=q.depth+(peers.length?2*same-(sector(q)===opposite?1:0):0)+.1*Math.abs(reach-distance(q,target));
+   const score=q.depth+(peers.length?2*same-(sector(q)===opposite?1:0):0)+5*lanes.filter(l=>!traceShot(scene,l.shooter,l.target,[{...a,x:q.x,y:q.y}]).clear).length+.1*Math.abs(reach-distance(q,target));
    if(!best||score<best.score)best={...q,score};
   }
   if(q.depth>=16)continue;
