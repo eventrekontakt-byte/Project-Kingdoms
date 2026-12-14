@@ -35,6 +35,12 @@ export const QUALITY=Object.freeze({poor:.7,normal:1,good:1.1,excellent:1.2,mast
 export const QUALITY_LABELS=Object.freeze({poor:"Kiepska",normal:"Zwykła",good:"Dobra",excellent:"Doskonała",masterwork:"Mistrzowska",legendary:"Legendarna"});
 export const RARITY_LABELS=Object.freeze({common:"Pospolita",uncommon:"Niepospolita",rare:"Rzadka",epic:"Epicka",legendary:"Legendarna",unique:"Unikatowa"});
 export const ITEMS=Object.freeze({
+  "fauna.rabbit-meat": {"id":"fauna.rabbit-meat","name":"Surowe mięso królika","category":"raw","material":"mięso","weightKg":0.35,"baseValue":3,"stackable":true,"slots":[],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"unknown"},
+  "fauna.rabbit-hide": {"id":"fauna.rabbit-hide","name":"Skóra królika","category":"raw","material":"skóra","weightKg":0.15,"baseValue":5,"stackable":true,"slots":[],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"unknown"},
+  "fauna.roe-meat": {"id":"fauna.roe-meat","name":"Surowa sarnina","category":"raw","material":"mięso","weightKg":0.75,"baseValue":7,"stackable":true,"slots":[],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"unknown"},
+  "fauna.roe-hide": {"id":"fauna.roe-hide","name":"Skóra sarny","category":"raw","material":"skóra","weightKg":1.3,"baseValue":18,"stackable":true,"slots":[],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"unknown"},
+  "fauna.raven-feather": {"id":"fauna.raven-feather","name":"Pióro kruka","category":"raw","material":"pióro","weightKg":0.01,"baseValue":2,"stackable":true,"slots":[],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"unknown"},
+  "fauna.raven-meat": {"id":"fauna.raven-meat","name":"Surowe mięso kruka","category":"raw","material":"mięso","weightKg":0.15,"baseValue":2,"stackable":true,"slots":[],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"unknown"},
   "bread": {
     "id": "bread",
     "name": "Chleb",

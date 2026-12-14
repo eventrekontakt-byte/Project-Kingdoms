@@ -22,6 +22,8 @@ import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "
 import {createInteriorArtwork,drawInteriorArtwork} from "./mfs/interior-assets.js?v=0.3.55";
 import {validateWorld} from "./mfs/validator.js?v=0.3.35";
 import {PROLOGUE_VIEWS,stagingAppearance} from "./prologue-composition.js?v=1.1.0";
+import {faunaActors,stepFauna} from "../systems/fauna.js?v=1.0.0";
+import {enqueueFauna} from "./fauna-artwork.js?v=1.0.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.8.1";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
 import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground} from "./city-runtime.js?v=0.3.45";
@@ -317,6 +319,7 @@ function draw(animationOnly=false){
  }
  if(p.map==="site-city1"){drawCityElevation(cx,cy,w,h,size);drawRampartDetails(cx,cy,w,h,size);drawCityGates(cx,cy,w,h,size);if(state.plotMode)drawPlotOverlay(cx,cy,w,h,size);drawCityLabels(cx,cy,w,h,size);}
  if(p.map==="city_001"&&cityBundle){if(state.plotMode)drawPlotOverlay(cx,cy,w,h,size);depth.push(...cityDepthItems(ctx,cityBundle,natureArt,cx,cy,w,h,size));}
+ if(p.map==="prologue_001"){const fauna=enqueueFauna(ctx,faunaActors(state),{cx,cy,w,h,size,left,right,top,bottom,overview:prologueOverview},depth,prologueFXTime);canvas.dataset.faunaVisible=String(fauna);if(fauna&&!prologueOverview)characterVisible=true;}else delete canvas.dataset.faunaVisible;
  if(!prologueOverview)drawWorldItems(cx,cy,w,h,size,left,right,top,bottom,depth);else canvas.dataset.nearbyResources="0";
  if(!prologueOverview){drawNPCs(cx,cy,w,h,size,npcs,depth,()=>drawnNPCs++);
  drawNPCs(cx,cy,w,h,size,ambient.actors,depth,()=>drawnNPCs++);}
@@ -1231,7 +1234,7 @@ setInterval(()=>{if(!menuActive()&&!activeNpc&&!state.paused&&!document.hidden&&
   if(!dir||!move(dir,true)){path=[];notify("Trasa przerwana — wybierz ponownie cel.");draw();}
  }},25);
 setInterval(()=>{if(!menuActive()&&!interiorLoading&&!state.paused&&!document.hidden){const minutes=encounterSecond(state);if(minutes)advanceEncounterClock(state,minutes,combatActive(state)?"high":"normal");syncPlayerGear();characterRedraw=true;refreshQuests();hud();if(!interiorLoading&&++activeSeconds>=300){if(!saveCurrent(true))activeSeconds=240;}}},1000);
-setInterval(()=>{if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active()||document.hidden)return;const guardChanged=mouseGuardHeld&&combatActive(state)&&!state.encounter.blocking&&!state.encounter.guard&&!state.encounter.playerCooldown&&playerCombatAction(state,"block",mfsScene(state.player.map)).ok;const r=stepEncounter(state,mfsScene(state.player.map),{moveCompanion:false});acceptCombatFeedback(r.feedback);if(r.changed||guardChanged){syncPlayerGear();if(r.events.length)notify(r.events.at(-1));draw();encounterHud();}},250);
+setInterval(()=>{if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active()||document.hidden)return;const guardChanged=mouseGuardHeld&&combatActive(state)&&!state.encounter.blocking&&!state.encounter.guard&&!state.encounter.playerCooldown&&playerCombatAction(state,"block",mfsScene(state.player.map)).ok;const r=stepEncounter(state,mfsScene(state.player.map),{moveCompanion:false});acceptCombatFeedback(r.feedback);const faunaChanged=stepFauna(state,mfsScene(state.player.map));if(r.changed||guardChanged||faunaChanged){syncPlayerGear();if(r.events.length)notify(r.events.at(-1));draw();encounterHud();}},250);
 setInterval(()=>{
  if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active())return;
  const now=performance.now();

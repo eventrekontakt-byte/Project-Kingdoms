@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-14 | Alpha 0.3.131 | AUDIO-001 R1 QA
+2026-12-14 | Alpha 0.3.132 | ANIMALS-001 R1A WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -12,12 +12,11 @@ MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezer
 0.3.101–103: ruch 250/354ms, kamera/chords, migracja łuku, wspólny inventory; Jason stop Manhattan 2; reset osobnego DEV z potwierdzeniem (menu/testy), spawn 81,85, bez dotykania kampanii/legacy; cache fix.
 0.3.106–109: potrzeby, autozapasy, 5 rozkazów, 3 role; CI/Pages PASS, 7 ról otwartych.
 0.3.117–124: typy M08, XP M05, grupowe AI, poddanie; CI PASS.
-0.3.125 R5: 7 profili AI, DEV wybór A/B, CI PASS 49288438994; Pages niepotwierdzone.
-0.3.126 R1: rozbrojenie/drop, uwolnienie, CI PASS 49295229754; Pages niepotwierdzone.
-0.3.127 R2: niewola, follow/hold, nadzór/zerwanie, CI/Pages PASS 49296307965/49296306405; fizyczna ucieczka i transfer map otwarte.
-0.3.129 COMBAT-002F R3 WIP: M12 dialog jeńca (rola, zasadzka/odmowa, zamiary), pamięć per NPC, brak ponawiania pytania po odmowie, dziennik źródło/data/niezweryfikowane, guard niewola/zasięg/pauza/walka, schema10, regresje. Bez nowych faktów lore i testów M05; CI/Pages PASS 49335403895/49335402197; dalej wiedza/negocjacje/przekazanie.
+0.3.125–127: profile AI, rozbrojenie/niewola/eskorta; CI PASS.
+0.3.129 R3: dialog jeńca, CI/Pages PASS 49335403895/49335402197; dalsze prace wstrzymane.
 ## Otwarte
 Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D019: PARTY/COMBAT przed STORY; dalej odbiór i rozszerzenie mechanik, potem TUTORIAL/PROLOGUE-002. Nie przenosić kampanii. Sprawdź HEAD/Actions.
 0.3.128 CIN-INTRO-001 / PROLOGUE-002 R1: 7+6 kart PL, 13 SVG, intro/replay, prolog po kreatorze, offline, CI PASS 49316009368; Pages i Android/ostateczna grafika otwarte.
-0.3.130 CIN-INTRO-001 R2: sześć zatwierdzonych ilustracji intro WebP 1600×900 (946438 B), assets/cinematics/v2, oryginalne kadry v1 zachowane, logo/prolog/teksty/czas/klucz intro bez zmian; cache 03130, test SHA i browser decode. CI/Pages pending; prolog art i Android otwarte.
-0.3.131 AUDIO-001 R1: Strings of the Crown v3.0 zatwierdzony i wgrany (bc32756), 4171275 B, Git blob 70e11a0 identyczny z oryginałem. Menu, 45%, pętla, wyciszenie/głośność lokalnie, pauza narracja/ładowanie/gra/tło, cache po pobraniu, bez zmian zapisu. Kod CI PASS 49338880645; upload Pages PASS 49349244973. Dodano regresje SHA-256 i odtwarzanie Chromium online/offline; wyniki/Android otwarte.
+0.3.130 intro: 6 WebP, v1 zachowane, prolog art/Android otwarte.
+0.3.131 AUDIO-001 R1: Strings of the Crown v3.0, menu/offline, CI PASS 49350192507; Pages upload PASS 49349244973; Android otwarte.
+0.3.132 ANIMALS-001 R1A WIP: 3 gatunki, 10 trwałych ID, siedliska, pasywne AI/ucieczka, lokalny save objects/schema10, wektorowe sylwetki/klipy i LOD, 6 definicji surowców + zasoby per zwierzę. Bez polowania i transferu łupu; R1B M08/M07, docelowe CTL/Asset Manager. COMBAT-002F odłożone na życzenie. CI/Pages pending.

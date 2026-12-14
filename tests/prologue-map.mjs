@@ -677,3 +677,19 @@ console.log("COMBAT-002F R2: custody, local escort, hold, collision, pause, unat
  assert.equal(normalizeJournal(f.journal).statements[a.id+":captive_ambush"].text,spoken);
 }
 console.log("COMBAT-002F R3: captive dialogue, remembered refusal, journal provenance, save and access guards");
+
+{
+ const {FAUNA_SPECIES,FAUNA_SPAWNS}=await import("../assets/catalogs/fauna/fauna-catalog.js");
+ const {ensureFauna,stepFauna,faunaActors,FAUNA_KEY}=await import("../systems/fauna.js");
+ const {definition}=await import("../systems/inventory.js");
+ const f=defensiveFixture();Object.assign(f.player,{map:s.id,floor:0,x:81,y:85});f.objects={};f.paused=false;
+ const record=ensureFauna(f,s);assert.equal(record.actors.length,10);assert.equal(new Set(record.actors.map(a=>a.id)).size,10);assert.equal(new Set(record.actors.map(a=>a.x+","+a.y)).size,10);
+ for(const a of record.actors){assert.ok(!s.blocked(a.x,a.y));assert.ok(!s.objects.has(a.y*s.width+a.x));assert.ok(FAUNA_SPECIES[a.species].habitats.includes(s.tile(a.x,a.y)));assert.ok(a.loot.every(r=>definition(r.itemId)));}
+ assert.equal(ensureFauna(f,s),record);const copy=structuredClone(f);const loaded=loadGame(JSON.stringify(serializeGame(copy)));assert.ok(loaded);assert.deepEqual(ensureFauna(loaded,s).actors,record.actors);
+ const a=record.actors[0];a.hp=0;a.loot=[];const dead=loadGame(JSON.stringify(serializeGame(f)));assert.equal(ensureFauna(dead,s).actors[0].hp,0);assert.deepEqual(ensureFauna(dead,s).actors[0].loot,[]);
+ const scene={id:s.id,width:96,height:96,blocked:()=>false,tile:()=>"grass"};const test=defensiveFixture();Object.assign(test.player,{map:s.id,floor:0,x:81,y:85});test.objects={};test.encounter=normalizeEncounter();const animals=ensureFauna(test,scene).actors;
+ for(const a of animals){if(a.species==="rabbit"){Object.assign(test.player,{x:a.x-1,y:a.y});const before=Math.abs(test.player.x-a.x)+Math.abs(test.player.y-a.y);assert.ok(stepFauna(test,scene));assert.equal(a.mode,"flee");assert.ok(Math.abs(test.player.x-a.x)+Math.abs(test.player.y-a.y)>before);break;}}
+ test.paused=true;const snapshot=JSON.stringify(test.objects[FAUNA_KEY]);assert.equal(stepFauna(test,scene),false);assert.equal(JSON.stringify(test.objects[FAUNA_KEY]),snapshot);
+ assert.equal(faunaActors({...test,player:{...test.player,map:"city_001"}}).length,0);
+}
+console.log("ANIMALS-001 R1A: 10 local fauna, species catalog/loot definitions, habitat, flee, pause and save persistence");
