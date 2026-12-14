@@ -1,6 +1,15 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03129-v1";
+const CACHE_VERSION="kingdoms-alpha-03130-v1";
 const ASSETS=[
+ "./engine/game.js?v=0.3.130",
+ "./ui/startup-intro.js?v=1.0.1",
+ "./story/intro.js?v=1.0.1",
+ "./assets/cinematics/v2/creation.webp",
+ "./assets/cinematics/v2/gods-war.webp",
+ "./assets/cinematics/v2/liberation.webp",
+ "./assets/cinematics/v2/golden-age.webp",
+ "./assets/cinematics/v2/fracture.webp",
+ "./assets/cinematics/v2/isolation.webp",
  "./engine/game.js?v=0.3.129",
  "./story/dialogue-catalog.js?v=1.3.0",
  "./systems/journal.js?v=1.1.0",

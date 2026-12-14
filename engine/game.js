@@ -1,5 +1,5 @@
 import {getNarrative} from "../ui/narrative.js?v=1.1.0";
-import {startupIntro,playWorldIntro} from "../ui/startup-intro.js?v=1.0.0";
+import {startupIntro,playWorldIntro} from "../ui/startup-intro.js?v=1.0.1";
 import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.2.0";
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
 import {initializeStartingBaggage,BAGGAGE_ID} from "../systems/starting-baggage.js?v=1.2.0";

@@ -311,3 +311,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 2026-12-14 | 0.3.128 CIN-INTRO-001 / PROLOGUE-002 R1: zatwierdzone teksty PL, 7+6 kart (165/105 s), 13 lokalnych SVG 1600×900, intro równolegle z bootem przy pierwszym uruchomieniu, replay w menu, prolog po kreatorze, bez lektora; pending/complete bez zmian, cache offline, regresje. CI/Pages pending; odbiór Android i docelowa oprawa malarska otwarte.
 
 2026-12-14 | 0.3.129 COMBAT-002F R3 WIP: M12 dialog jeńca (rola, zasadzka/odmowa, zamiary), pamięć per NPC, brak ponawiania pytania po odmowie, dziennik źródło/data/niezweryfikowane, guard niewola/zasięg/pauza/walka, schema10, regresje. Bez nowych faktów lore i testów M05; CI/Pages pending; dalej wiedza/negocjacje/przekazanie. Bazą aktualny HEAD 0.3.128, intro/prolog zachowane.
+
+2026-12-14 | 0.3.130 CIN-INTRO-001 R2: sześć zatwierdzonych ilustracji intro WebP 1600×900 (946438 B), assets/cinematics/v2, oryginalne kadry v1 zachowane, logo/prolog/teksty/czas/klucz intro bez zmian; cache 03130, test SHA i browser decode. CI/Pages pending; prolog art i Android otwarte.

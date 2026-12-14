@@ -281,3 +281,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-14 | CIN-INTRO-001 / PROLOGUE-002 R1 | HEAD/CI, silnik narracji, teksty zatwierdzone, SVG, cache, testy i CMS; obciążenie wysokie.
 
 2026-12-14 | COMBAT-002F R3 | HEAD/CI, GMS M12 lokalny po braku wyników Files, dialogi i journal, testy, cache, CMS; wysoki.
+
+2026-12-14 | CIN-INTRO-001 R2 | HEAD, 6 zatwierdzonych obrazów, optymalizacja WebP, transfer ze zgodnością SHA, cache, testy, CMS; wysoki.
