@@ -2,11 +2,11 @@ import {setupNarrative} from "../ui/narrative.js?v=1.0.1";
 import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.2.0";
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
 import {initializeStartingBaggage,BAGGAGE_ID} from "../systems/starting-baggage.js?v=1.2.0";
-import {setupInventory} from "../ui/inventory.js?v=1.8.17";
+import {setupInventory} from "../ui/inventory.js?v=1.8.18";
 import {setupCharacterSheet} from "../ui/character-sheet.js?v=1.2.0";
 import {setupJournal} from "../ui/journal.js?v=1.0.0";
 import {normalizeJournal,recordHeard,trackedQuest} from "../systems/journal.js?v=1.0.0";
-import {JASON,SCOUT,normalizeEncounter,recruitJason,partyOrder,actorMarker,actorBlocks,yieldCompanion,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles,selectNextEnemy,spawnDevGroup,devHostileMarkers,isHostileId} from "../systems/party-combat.js?v=1.8.18";
+import {JASON,SCOUT,normalizeEncounter,recruitJason,partyOrder,actorMarker,actorBlocks,yieldCompanion,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles,selectNextEnemy,spawnDevGroup,devHostileMarkers,isHostileId} from "../systems/party-combat.js?v=1.8.19";
 import {createCombatFeedback,drawCombatActor} from "./combat-feedback.js?v=1.2.0";
 import {createActorMotion} from "./actor-motion.js?v=1.2.0";
 import {normalizeVitals,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask,conditionEffects,conditionAttributes,conditionSummary,statusSummary,combatActionBlocked} from "../systems/vitals.js?v=1.3.3";
@@ -31,12 +31,12 @@ import {createAmbientPopulation,resetAmbientPopulation,syncAmbientPopulation,mov
 import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
 import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v=0.3.12";
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
-import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker} from "../systems/interactions.js?v=0.3.121";
+import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker} from "../systems/interactions.js?v=0.3.122";
 import {observationFor} from "../systems/observations.js?v=1.0.0";
 import {updateQuests,questPresentation,validateQuestCatalog} from "../systems/quests.js?v=1.0.0";
 import {QUESTS} from "../story/quest-catalog.js?v=1.0.0";
 if(!validateQuestCatalog(QUESTS))throw Error("Nieprawidłowy katalog zadań.");
-import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.121";
+import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.122";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.3";
 import {setupControls} from "../ui/controls.js?v=1.3.1";
@@ -187,10 +187,10 @@ function encounterHud(){
  $("combatNextTarget").hidden=!v.active||v.enemyCount<2;$("combatNextTarget").textContent="Zmień cel ("+v.enemyCount+")";
  const busy=!v.active||v.paused||v.cooldown>0||v.player.hp<=0,close=v.pendingRange!==null&&v.pendingRange<=1,aimed=v.pending?.target==="player";
  for(const [id,kind,label] of [["combatLight","light","Atak F"],["combatHeavy","heavy","Ciężki G"],["combatBlock","block","Blok B"],["combatParry","parry","Paruj P"],["combatDodge","dodge","Unik Q"],["combatCounter","counter","Kontra R"]]){
-  const b=$(id),shoot=v.ranged&&["light","heavy"].includes(kind);if(["light","heavy"].includes(kind)){const name=v.ranged?(kind==="light"?"Strzał":"Celowany"):(kind==="light"?"Atak":"Ciężki");b.querySelector("span").textContent=name;b.setAttribute("aria-label",name+" ("+(kind==="light"?"F":"G")+")");}b.querySelector(".combat-cost").textContent=v.costs[kind]+" E";b.title=(shoot?(kind==="light"?"Strzał":"Strzał celowany"):label)+" · "+v.costs[kind]+" E";b.disabled=busy||!!combatActionBlocked(v.player,kind)||v.player.energy<v.costs[kind]||!!v.guard||(shoot?(v.enemy.range<1||v.enemy.range>v.range||!v.ammo||v.shotAlly):(["light","heavy"].includes(kind)&&!v.meleeInReach||kind==="counter"&&!v.counterInReach||kind==="parry"&&!close))||(kind==="parry"&&(!aimed||!v.canParry))||(kind==="dodge"&&!aimed)||(kind==="counter"&&(!v.counterTicks||v.ranged));
+  const b=$(id),shoot=v.ranged&&["light","heavy"].includes(kind);if(["light","heavy"].includes(kind)){const name=v.ranged?(kind==="light"?"Strzał":"Celowany"):(kind==="light"?"Atak":"Ciężki");b.querySelector("span").textContent=name;b.setAttribute("aria-label",name+" ("+(kind==="light"?"F":"G")+")");}b.querySelector(".combat-cost").textContent=v.costs[kind]+" E";b.title=(shoot?(kind==="light"?"Strzał":"Strzał celowany"):label)+" · "+v.costs[kind]+" E";b.disabled=busy||!!combatActionBlocked(v.player,kind)||v.player.energy<v.costs[kind]||!!v.guard||(shoot?(v.enemy.range<1||v.enemy.range>v.range||!v.ammo||v.shotAlly):(["light","heavy"].includes(kind)&&!v.meleeInReach||kind==="counter"&&!v.counterInReach||kind==="parry"&&!close))||(kind==="parry"&&(!aimed||!v.canParry||v.pending?.ranged))||(kind==="dodge"&&!aimed)||(kind==="counter"&&(!v.counterTicks||v.ranged));
   if(kind==="block"&&v.blocking&&!busy&&!combatActionBlocked(v.player,kind))b.disabled=false;
  }
- const intent=$("combatIntent");intent.hidden=!v.active;intent.dataset.danger=String(v.threats.some(t=>t.target==="player"));intent.textContent=v.threats.length?v.threats.map(t=>(t.focused&&v.threats.length>1?"› ":"")+(v.threats.length>1?t.name+" · ":"")+(t.heavy?"CIĘŻKI CIOS":"Cios")+" → "+(t.target==="player"?"Ty":"Jason")+" · "+(t.ticks*.25).toFixed(2)+" s"+(t.guard?" · "+(t.guard==="parry"?"Parowanie":"Unik"):"")).join(" / "):v.counterTicks?"OKNO KONTRY · "+(v.counterTicks*.25).toFixed(2)+" s":"Brak przygotowanego ciosu";
+ const intent=$("combatIntent");intent.hidden=!v.active;intent.dataset.danger=String(v.threats.some(t=>t.target==="player"));intent.textContent=v.threats.length?v.threats.map(t=>(t.focused&&v.threats.length>1?"› ":"")+(v.threats.length>1?t.name+" · ":"")+(t.ranged?(t.heavy?"STRZAŁ CELOWANY":"Strzał"):t.heavy?"CIĘŻKI CIOS":"Cios")+" → "+(t.target==="player"?"Ty":"Jason")+" · "+(t.ticks*.25).toFixed(2)+" s"+(t.guard?" · "+(t.guard==="parry"?"Parowanie":"Unik"):"")).join(" / "):v.counterTicks?"OKNO KONTRY · "+(v.counterTicks*.25).toFixed(2)+" s":"Brak przygotowanego ciosu";
  $("combatLog").hidden=!v.active&&!v.enemy;const last=v.log.slice(-3).join(" • ");if($("combatLog").textContent!==last)$("combatLog").textContent=last;
 }
 $("combatNextTarget").onclick=()=>{if(selectNextEnemy(state)){encounterHud();draw();}};
@@ -987,6 +987,7 @@ function grantDevWeapons(ids){
 $("devBluntKitBtn").addEventListener("click",()=>grantDevWeapons(["mace","warhammer"]));
 $("devBladeKitBtn").addEventListener("click",()=>grantDevWeapons(["dagger","axe","greataxe"]));
 $("devPolearmKitBtn").addEventListener("click",()=>grantDevWeapons(["spear","halberd"]));
+$("devRangedFightBtn").addEventListener("click",()=>{if(activeCampaignId!==null||document.body.dataset.interface!=="dev")return;const ok=spawnDevGroup(state,mfsScene(state.player.map),"ranged");notify(ok?"Dodano łucznika i kusznika.":"Test wymaga wolnego miejsca poza walką; ponowienie po resecie DEV.");if(ok){characterRedraw=true;draw();hud();}});
 $("devGroupFightBtn").addEventListener("click",()=>{if(activeCampaignId!==null||document.body.dataset.interface!=="dev")return;const ok=spawnDevGroup(state,mfsScene(state.player.map));notify(ok?"Dodano dwóch orków testowych. Zamknij panel, aby rozpocząć starcie.":"Test wymaga wolnego miejsca w przesmyku poza walką; ponowienie po resecie DEV.");if(ok){characterRedraw=true;draw();hud();}});
 $("devRangedKitBtn").addEventListener("click",()=>{if(activeCampaignId!==null||combatActive(state))return;grantDevWeapons(["longbow","crossbow"]);const ammo=["arrow","bolt"].filter(itemId=>!state.inventory.some(r=>r.itemId===itemId&&r.condition>0)).map(itemId=>({itemId,quantity:20,origin:"dev.weapon-test"}));if(ammo.length)addItems(state.inventory,ammo);hud();});
 $("prologueResetBtn").addEventListener("click",()=>{

@@ -538,3 +538,24 @@ console.log("COMBAT-002D R2: independent windups, focused parry, simultaneous re
  const tired=defensiveFixture(),foe2=tired.encounter.actors[SCOUT];Object.assign(tired.player,{x:40,y:40});Object.assign(foe2,{x:41,y:40,cooldown:0});tired.encounter.pending=null;foe2.vitals.energy=4;stepEncounter(tired,scene,{moveCompanion:false});assert.equal(Math.abs(foe2.x-40)+Math.abs(foe2.y-40),2);assert.equal(pendingThreats(tired).length,0);
 }
 console.log("COMBAT-002E R1: group pressure, bounded approach, polearm reach and obstacle, exhaustion withdrawal");
+
+{
+ const {DEV_HOSTILES,spawnDevGroup,pendingThreats,stepHostileFiringPosition}=await import("../systems/party-combat.js");
+ const {arrowCount}=await import("../systems/ranged-combat.js");
+ const scene={id:s.id,width:96,height:96,blocked:()=>false};
+ const f=defensiveFixture();f.encounter=normalizeEncounter();Object.assign(f.player,{x:40,y:40});assert.ok(spawnDevGroup(f,scene,"ranged"));
+ const [a,b]=DEV_HOSTILES.map(id=>f.encounter.actors[id]);Object.assign(a,{x:47,y:40,cooldown:0});Object.assign(b,{x:40,y:46,cooldown:0});
+ stepEncounter(f,scene,{moveCompanion:false});assert.equal(f.encounter.active,true);assert.equal(pendingThreats(f).length,2);assert.ok(pendingThreats(f).every(t=>t.ranged));
+ assert.equal(playerCombatAction(f,"parry",scene).ok,false);
+ const loaded=loadGame(JSON.stringify(serializeGame(f)));assert.ok(loaded);assert.equal(pendingThreats(loaded).filter(t=>t.ranged).length,2);
+ const held=JSON.stringify(loaded.encounter);loaded.paused=true;stepEncounter(loaded,scene,{moveCompanion:false});assert.equal(JSON.stringify(loaded.encounter),held);loaded.paused=false;
+ loaded.encounter.pending.ticks=1;for(const t of Object.values(loaded.encounter.extraPending))t.ticks=1;
+ const shots=stepEncounter(loaded,scene,{moveCompanion:false});assert.equal(shots.feedback.filter(t=>t.kind==="projectile").length,2);
+ assert.equal(arrowCount(loaded.encounter.actors[a.id].inventory),11);assert.equal(arrowCount(loaded.encounter.actors[b.id].inventory,"bolt"),11);
+ assert.equal(loaded.encounter.actors[a.id].cooldown,7);assert.equal(loaded.encounter.actors[b.id].cooldown,11);
+ f.encounter.pending.ticks=1;for(const t of Object.values(f.encounter.extraPending))t.ticks=1;
+ stepEncounter(f,{...scene,blocked:(x,y)=>x===44&&y===40},{moveCompanion:false});assert.equal(arrowCount(a.inventory),12);assert.equal(arrowCount(b.inventory,"bolt"),11);
+ Object.assign(a,{x:41,y:40,cooldown:0});assert.ok(stepHostileFiringPosition(f,scene,a,f.player));assert.equal(Math.abs(a.x-40)+Math.abs(a.y-40),2);
+ a.inventory=a.inventory.filter(r=>r.itemId!=="arrow");a.cooldown=0;f.encounter.pending=null;f.encounter.extraPending={};stepEncounter(f,scene,{moveCompanion:false});assert.equal(a.inventory.find(r=>r.uid===a.equipment.mainHand)?.itemId,"dagger");
+}
+console.log("COMBAT-002E R2: ranged DEV actors, independent shots, ammo, reload, no parry, save/pause, LOS and fallback");
