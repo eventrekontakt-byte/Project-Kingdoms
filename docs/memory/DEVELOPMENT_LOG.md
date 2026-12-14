@@ -305,3 +305,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 2026-12-14 | 0.3.125 COMBAT-002E R5 WIP: 7 profili (6 + domyślny), parametry ataku, rezerwy, celu, pozycji, dystansu, morale/kapitulacji; DEV wybór A/B, HUD, save schema10, legacy i prolog bez zmiany domyślnych reguł. Robocze preferencje M08/M21, nie klasy ani pełna osobowość. CI/Pages pending; odbiór AI/Android, jeńcy i tutorial otwarte. Korekta referencji GMS: walka i poddanie M08, AI lochów M16, osobowość M21; M15 podróże.
 
 2026-12-14 | 0.3.126 COMBAT-002F R1 WIP: panel poddanego NPC przy 1 polu, rozbrojenie broni/tarcz na ziemię z metadanymi, uwolnienie trwałe bez ponownego aggro, HUD/marker, schema10; bez automatycznej zmiany własności/reputacji. Uwolniony pozostaje lokalnie neutralny; transport/jeńcy/dialog/prawo dalej. Regresje dodane; CI/Pages pending.
+
+2026-12-14 | 0.3.127 COMBAT-002F R2 WIP: jeniec po rozbrojeniu, follow/hold, lokalny ruch BFS/kolizje/bez portali, odległość 2, nadzór bohater/Jason 6 pól, 48 ticków bez nadzoru => zerwanie eskorty (neutralny NPC), HUD/marker, schema10, regresje. CI/Pages pending; transfer map, fizyczna ucieczka, rozmowy/prawo dalej.

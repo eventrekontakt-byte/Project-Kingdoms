@@ -275,3 +275,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-14 | COMBAT-002E R5 | HEAD/CI, GMS M08/M16/M21 z pliku lokalnego (wyszukiwanie Files bez trafień), profile, DEV, save, cache, regresje, CMS. Kontekst wysoki.
 
 2026-12-14 | COMBAT-002F R1 | HEAD/CI, GMS M07/M08/M16/jeńcy, odczyt lokalny po braku wyników Files, panel, rozbrojenie/drop, uwolnienie, zapis, regresje, CMS; wysoki.
+
+2026-12-14 | COMBAT-002F R2 | HEAD/CI, GMS lokalny (Files bez trafień), custody, follow/hold, nadzór, neutralne zerwanie, HUD/cache/save, regresje, CMS; wysoki.

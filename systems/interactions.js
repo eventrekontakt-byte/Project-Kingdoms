@@ -1,5 +1,5 @@
 import {addItems,itemName,normalizeInventory,normalizeEquipment} from "./inventory.js?v=1.2.0";
-import {SCOUT,MAP,actorMarker,restParty,hostileActors,nearbySurrendered,surrenderedActorAction} from "./party-combat.js?v=1.8.23";
+import {SCOUT,MAP,actorMarker,restParty,hostileActors,nearbySurrendered,surrenderedActorAction} from "./party-combat.js?v=1.8.24";
 import {recordObservation} from "./observations.js?v=1.0.0";
 import {OBJECTS,objectAt,doorAt,mapSize} from "../engine/world.js?v=0.3.29";
 export function defaultObjects(){return Object.fromEntries(Object.values(OBJECTS).map(o=>[o.id,{opened:false,inspected:false}]));}
@@ -18,7 +18,7 @@ export function interactionActorMarker(state,o,explicit=false){
 }
 export function nearbyObjects(player,state=null){
  const {w,h}=mapSize(player.map),seen=new Set(),out=[];
- for(const a of nearbySurrendered(state)){const id=a.id+".surrender";out.push({id,actorId:a.id,name:a.id===SCOUT?"Poddany ork zwiadowca":"Poddany ork testowy "+(a.id.endsWith("_a")?"A":"B"),type:"surrendered",kind:"surrendered",description:a.disarmed?"Żywy, rozbrojony przeciwnik.":"Żywy przeciwnik, który zaprzestał walki.",geometry:{x:a.x,y:a.y},blocking:true});seen.add(id);}
+ for(const a of nearbySurrendered(state)){const id=a.id+".surrender";out.push({id,actorId:a.id,name:(a.captive?"Jeniec — ":"Poddany ")+(a.id===SCOUT?"ork zwiadowca":"ork testowy "+(a.id.endsWith("_a")?"A":"B")),type:"surrendered",kind:"surrendered",description:a.captive?"Jeniec — "+(a.captiveOrder==="hold"?"pozostaje na miejscu.":"podąża za bohaterem."):a.disarmed?"Żywy, rozbrojony przeciwnik.":"Żywy przeciwnik, który zaprzestał walki.",geometry:{x:a.x,y:a.y},blocking:true});seen.add(id);}
  for(const a of hostileActors(state||{},false)){const id=a.id+".body";if(defeatedScout(state,id)&&player.map===a.map&&player.floor===a.floor&&Math.abs(player.x-a.x)+Math.abs(player.y-a.y)<=1){out.push({id,name:a.id===SCOUT?"Ciało orka zwiadowcy":"Ciało orka testowego "+(a.id.endsWith("_a")?"A":"B"),type:"corpse",kind:"container",description:"Pokonany ork. Możesz przeszukać jego rzeczy.",geometry:{x:a.x,y:a.y},blocking:false});seen.add(id);}}
  for(const [x,y] of [[player.x,player.y],[player.x+1,player.y],[player.x-1,player.y],[player.x,player.y+1],[player.x,player.y-1]]){
   if(x<0||y<0||x>=w||y>=h)continue;
@@ -84,7 +84,7 @@ export function interact(state){
 
 export function isRestObject(object){return !!object&&(object.kind==="rest"||object.type==="bedroll");}
 export function objectActions(object,state){
- if(object.kind==="surrendered"){const a=nearbySurrendered(state).find(a=>a.id===object.actorId);if(!a)return [];return [{id:"inspect",label:"Zbadaj"},...(!a.disarmed?[{id:"disarm",label:"Rozbrój (broń na ziemię)"}]:[]),{id:"release",label:"Uwolnij"}];}
+ if(object.kind==="surrendered"){const a=nearbySurrendered(state).find(a=>a.id===object.actorId);if(!a)return [];return [{id:"inspect",label:"Zbadaj"},...(!a.disarmed?[{id:"disarm",label:"Rozbrój (broń na ziemię)"}]:!a.captive?[{id:"capture",label:"Weź do niewoli"}]:[{id:a.captiveOrder==="hold"?"follow":"hold",label:a.captiveOrder==="hold"?"Podążaj za mną":"Pozostań tutaj"}]),{id:"release",label:"Uwolnij"}];}
  const rec=state.objects[object.id]||{};
  const actions=[{id:"inspect",label:"Zbadaj"}];
  if(isContainer(object))actions.push({id:"open",label:rec.opened?"Zamknij":object.type==="corpse"?"Przeszukaj":"Otwórz"});

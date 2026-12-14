@@ -634,3 +634,23 @@ console.log("COMBAT-002E R5: 7 combat profiles, energy and heavy choice, target,
  const loaded=loadGame(JSON.stringify(serializeGame(f)));assert.ok(loaded);assert.equal(loaded.encounter.actors[b.id].released,true);assert.equal(loaded.encounter.actors[b.id].disarmed,true);assert.equal(groundItems(loaded,b).length,1);stepEncounter(loaded,scene,{moveCompanion:false});assert.equal(loaded.encounter.active,false);
 }
 console.log("COMBAT-002F R1: living interaction, real disarm/drop, ownership, guards, release and persistence");
+
+{
+ const {DEV_HOSTILES,spawnDevGroup,nearbySurrendered,surrenderedActorAction,captiveActors,CAPTIVE_RULES,stepCaptives}=await import("../systems/party-combat.js");
+ const scene={id:s.id,width:96,height:96,blocked:()=>false};
+ const f=defensiveFixture();f.encounter=normalizeEncounter();Object.assign(f.player,{x:40,y:40});assert.ok(spawnDevGroup(f,scene,"melee"));
+ const [a,b]=DEV_HOSTILES.map(id=>f.encounter.actors[id]);Object.assign(a,{x:41,y:40,surrendered:true});b.vitals.hp=0;f.encounter.active=false;
+ assert.equal(surrenderedActorAction(f,a.id,"capture").ok,false);assert.equal(surrenderedActorAction(f,a.id,"disarm").ok,true);assert.equal(surrenderedActorAction(f,a.id,"capture").ok,true);assert.equal(surrenderedActorAction(f,a.id,"capture").ok,false);
+ assert.equal(captiveActors(f).length,1);assert.equal(f.encounter.members.includes(a.id),false);
+ const o=nearbyObjects(f.player,f).find(o=>o.id===a.id+".surrender");assert.ok(o);assert.ok(objectActions(o,f).some(o=>o.id==="hold"));
+ const loaded=loadGame(JSON.stringify(serializeGame(f)));assert.ok(loaded);assert.equal(captiveActors(loaded).length,1);assert.equal(loaded.encounter.actors[a.id].captiveOrder,"follow");
+ Object.assign(f.player,{x:45,y:40});const before=a.x;stepEncounter(f,scene,{moveCompanion:false});assert.equal(a.x,before+1);assert.equal(a.y,40);
+ a.cooldown=0;const wall={...scene,blocked:(x,y)=>x===a.x+1&&y===a.y};const old={x:a.x,y:a.y};stepCaptives(f,wall,[]);assert.notDeepEqual({x:a.x,y:a.y},{x:old.x+1,y:old.y});
+ Object.assign(f.player,{x:a.x-1,y:a.y});assert.equal(surrenderedActorAction(f,a.id,"hold").ok,true);const spot={x:a.x,y:a.y};Object.assign(f.player,{x:a.x-4,y:a.y});a.cooldown=0;stepCaptives(f,scene,[]);assert.deepEqual({x:a.x,y:a.y},spot);
+ Object.assign(f.player,{x:a.x-8,y:a.y});f.paused=true;stepCaptives(f,scene,[]);assert.equal(a.unattendedTicks,0);f.paused=false;
+ for(let i=0;i<CAPTIVE_RULES.escapeTicks-1;i++)stepCaptives(f,scene,[]);assert.equal(a.captive,true);
+ const half=loadGame(JSON.stringify(serializeGame(f)));assert.ok(half);assert.equal(half.encounter.actors[a.id].unattendedTicks,CAPTIVE_RULES.escapeTicks-1);
+ const events=[];stepCaptives(f,scene,events);assert.equal(captiveActors(f).length,0);assert.equal(a.escaped,true);assert.equal(a.vitals.hp>0,true);assert.equal(events.length,1);assert.equal(nearbySurrendered(f).length,0);
+ const after=loadGame(JSON.stringify(serializeGame(f)));assert.ok(after);assert.equal(after.encounter.actors[a.id].escaped,true);
+}
+console.log("COMBAT-002F R2: custody, local escort, hold, collision, pause, unattended escape and save");
