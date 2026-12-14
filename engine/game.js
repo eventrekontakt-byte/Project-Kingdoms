@@ -5,15 +5,15 @@ import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
 import {initializeStartingBaggage,BAGGAGE_ID} from "../systems/starting-baggage.js?v=1.2.0";
 import {setupInventory} from "../ui/inventory.js?v=1.8.23";
 import {setupCharacterSheet} from "../ui/character-sheet.js?v=1.2.0";
-import {setupJournal} from "../ui/journal.js?v=1.0.0";
-import {normalizeJournal,recordHeard,trackedQuest} from "../systems/journal.js?v=1.0.0";
+import {setupJournal} from "../ui/journal.js?v=1.1.0";
+import {normalizeJournal,recordHeard,trackedQuest} from "../systems/journal.js?v=1.1.0";
 import {JASON,SCOUT,normalizeEncounter,recruitJason,partyOrder,actorMarker,actorBlocks,yieldCompanion,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles,selectNextEnemy,spawnDevGroup,devHostileMarkers,isHostileId} from "../systems/party-combat.js?v=1.8.24";
 import {createCombatFeedback,drawCombatActor} from "./combat-feedback.js?v=1.2.0";
 import {createActorMotion} from "./actor-motion.js?v=1.2.0";
 import {normalizeVitals,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask,conditionEffects,conditionAttributes,conditionSummary,statusSummary,combatActionBlocked} from "../systems/vitals.js?v=1.3.3";
 import {itemName as inventoryItemName,inventorySummary,definition as itemDefinition,heldArtwork,addItems} from "../systems/inventory.js?v=1.2.0";
 import {groundItems,nearbyWorldItems,resourceAt,resourceIndex,dropItem,pickupItem,gatherResource} from "../systems/world-items.js?v=1.2.0";
-import {graphForActor} from "../story/dialogue-catalog.js?v=1.2.0";
+import {graphForActor} from "../story/dialogue-catalog.js?v=1.3.0";
 import {newPrologue,needsPrologue,completePrologue} from "../story/prologue.js?v=1.0.0";
 import {setupInterface} from "../ui/interface.js?v=1.0.0";
 import {drawCityArtwork,cityDepthItems,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.53";
@@ -32,12 +32,12 @@ import {createAmbientPopulation,resetAmbientPopulation,syncAmbientPopulation,mov
 import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
 import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v=0.3.12";
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
-import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker} from "../systems/interactions.js?v=0.3.127";
+import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker,captiveDialogueActor} from "../systems/interactions.js?v=0.3.129";
 import {observationFor} from "../systems/observations.js?v=1.0.0";
 import {updateQuests,questPresentation,validateQuestCatalog} from "../systems/quests.js?v=1.0.0";
 import {QUESTS} from "../story/quest-catalog.js?v=1.0.0";
 if(!validateQuestCatalog(QUESTS))throw Error("Nieprawidłowy katalog zadań.");
-import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.127";
+import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.129";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.4";
 import {setupControls} from "../ui/controls.js?v=1.3.1";
@@ -1064,7 +1064,7 @@ function showObjectPanel(object,message=""){
  panel.append(make("p",object.description||object.name));
  const observation=observationFor(state,object.id);if(observation){const note=make("div",undefined,"object-observation");note.dataset.source=observation.id;note.append(make("h4","Odkryta obserwacja"),make("p",observation.basic));if(observation.detail)note.append(make("p","Szczegół: "+observation.detail));if(observation.firstSeen)note.append(make("small","Pierwsze badanie: dzień "+observation.firstSeen.day+", "+String(observation.firstSeen.hour).padStart(2,"0")+":"+String(observation.firstSeen.minute).padStart(2,"0")));panel.append(note);}
  const actions=make("div",undefined,"object-actions");
- for(const action of objectActions(object,state)){actions.append(button(action.label,()=>{const result=useObject(state,object,action.id);refreshQuests();draw();showObjectPanel(object,result);}));}
+ for(const action of objectActions(object,state)){actions.append(button(action.label,()=>{if(action.id==="talk_captive"){const n=captiveDialogueActor(state,object.actorId);if(!n){notify("Rozmowa jest teraz niedostępna.");return;}closeObjectPanel();showNPCDialogue(n,n.dialogue.start);return;}const result=useObject(state,object,action.id);refreshQuests();draw();showObjectPanel(object,result);}));}
  panel.append(actions);
  if(isContainer(object)&&state.objects[object.id]?.opened){
   const list=make("div",undefined,"object-loot");list.append(make("h4","Zawartość"));
@@ -1094,6 +1094,7 @@ function closeNPCDialogue(immediate=false){
 }
 function showNPCDialogue(n,topic="hello"){
  if(!n)return;
+ if(n.captiveDialogue&&!captiveDialogueActor(state,n.id)){closeNPCDialogue();return;}
  if(activeNpc!==n){if(activeNpc)closeNPCDialogue(true);activeNpc=n;activeDialogueMemory=n.dialogue?beginDialogue(state.dialogueMemory,n.id,state.clock.day):null;dialogueCamera(n);n.talking=true;n.met=Math.min(999,(n.met||0)+1);if(n.simulationClass==="ambient")rememberAmbient(ambient,n,performance.now());}
  const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
  let panel=$("npcDialoguePanel");
@@ -1115,7 +1116,7 @@ function showNPCDialogue(n,topic="hello"){
  const body=make("p","dialogue-line",node?node.text:topic==="hello"?npcGreeting(n,state.clock):npcDialogue(n,topic,state.clock));body.setAttribute("aria-live","polite");content.append(body);if(node)recordHeard(state,n.id,topic,node.text);
  const row=make("div","dialogue-choices");row.setAttribute("aria-label","Odpowiedzi");
  const add=(label,fn)=>{const btn=make("button","dialogue-choice");btn.type="button";btn.setAttribute("aria-label",label);const num=make("span","dialogue-choice-number",String(row.children.length+1)+".");num.setAttribute("aria-hidden","true");btn.append(num,make("span","dialogue-choice-label",label));btn.onclick=fn;row.append(btn);};
- if(node){for(const choice of node.choices)add(choice.label,()=>{if(n.id===JASON&&choice.id==="recruit"&&!recruitJason(state,mfsScene(state.player.map))){notify("Jason nie może teraz dołączyć.");return;}const result=selectDialogueChoice(n.dialogue,topic,choice.id,context);if(!result.ok)return;if(choice.id==="recruit"){notify("Jason dołączył do drużyny.");encounterHud();}refreshQuests();if(result.next===null)closeNPCDialogue();else showNPCDialogue(n,result.next);});}
+ if(node){for(const choice of node.choices)add(choice.label,()=>{if(n.captiveDialogue&&!captiveDialogueActor(state,n.id)){closeNPCDialogue();return;}if(n.id===JASON&&choice.id==="recruit"&&!recruitJason(state,mfsScene(state.player.map))){notify("Jason nie może teraz dołączyć.");return;}const result=selectDialogueChoice(n.dialogue,topic,choice.id,context);if(!result.ok)return;if(choice.id==="recruit"){notify("Jason dołączył do drużyny.");encounterHud();}refreshQuests();if(result.next===null)closeNPCDialogue();else showNPCDialogue(n,result.next);});}
  else{
   add("Czym się zajmujesz?",()=>showNPCDialogue(n,"work"));
   add("Co teraz robisz?",()=>showNPCDialogue(n,"activity"));

@@ -654,3 +654,26 @@ console.log("COMBAT-002F R1: living interaction, real disarm/drop, ownership, gu
  const after=loadGame(JSON.stringify(serializeGame(f)));assert.ok(after);assert.equal(after.encounter.actors[a.id].escaped,true);
 }
 console.log("COMBAT-002F R2: custody, local escort, hold, collision, pause, unattended escape and save");
+
+{
+ const {DEV_HOSTILES,spawnDevGroup,surrenderedActorAction}=await import("../systems/party-combat.js");
+ const {captiveDialogueActor}=await import("../systems/interactions.js");
+ const {authoredDialogues}=await import("../story/dialogue-catalog.js");
+ const {validateDialogue,beginDialogue,dialoguePresentation,selectDialogueChoice}=await import("../systems/dialogue.js");
+ const scene={id:s.id,width:96,height:96,blocked:()=>false};
+ const f=defensiveFixture();f.encounter=normalizeEncounter();Object.assign(f.player,{x:40,y:40});f.player.vitals=combatView(f).player;assert.ok(spawnDevGroup(f,scene,"melee"));
+ const [a,b]=DEV_HOSTILES.map(id=>f.encounter.actors[id]);Object.assign(a,{x:41,y:40,surrendered:true});b.vitals.hp=0;f.encounter.active=false;f.dialogueMemory={};f.journal=normalizeJournal();f.clock={day:1,hour:12,minute:0};
+ assert.ok(authoredDialogues.every(validateDialogue));assert.equal(captiveDialogueActor(f,a.id),null);
+ assert.ok(surrenderedActorAction(f,a.id,"disarm").ok);assert.ok(surrenderedActorAction(f,a.id,"capture").ok);
+ const n=captiveDialogueActor(f,a.id);assert.ok(n?.captiveDialogue);const obj=nearbyObjects(f.player,f).find(o=>o.actorId===a.id);assert.ok(objectActions(obj,f).some(o=>o.id==="talk_captive"));
+ const memory=beginDialogue(f.dialogueMemory,a.id,1),ctx={memory};assert.ok(dialoguePresentation(n.dialogue,"hello",ctx).choices.some(c=>c.id==="ask_ambush"));
+ const result=selectDialogueChoice(n.dialogue,"hello","ask_ambush",ctx);assert.equal(result.next,"captive_ambush");const spoken=dialoguePresentation(n.dialogue,result.next,ctx).text;
+ assert.equal(recordHeard(f,a.id,result.next,spoken),true);assert.equal(recordHeard(f,a.id,result.next,spoken),false);assert.equal(recordHeard(f,a.id,"unknown","fake"),false);
+ assert.equal(dialoguePresentation(n.dialogue,"hello",ctx).choices.some(c=>c.id==="ask_ambush"),false);assert.equal(selectDialogueChoice(n.dialogue,"hello","ask_ambush",ctx).ok,false);
+ const loaded=loadGame(JSON.stringify(serializeGame(f)));assert.ok(loaded);assert.equal(loaded.dialogueMemory[a.id].choices["hello:ask_ambush"],1);assert.equal(loaded.journal.statements[a.id+":captive_ambush"].text,spoken);
+ f.encounter.active=true;assert.equal(captiveDialogueActor(f,a.id),null);f.encounter.active=false;f.paused=true;assert.equal(captiveDialogueActor(f,a.id),null);f.paused=false;
+ Object.assign(f.player,{x:39,y:40});assert.equal(captiveDialogueActor(f,a.id),null);Object.assign(f.player,{x:40,y:40});
+ assert.ok(surrenderedActorAction(f,a.id,"release").ok);assert.equal(captiveDialogueActor(f,a.id),null);assert.equal(recordHeard(f,a.id,"captive_intent","late"),false);
+ assert.equal(normalizeJournal(f.journal).statements[a.id+":captive_ambush"].text,spoken);
+}
+console.log("COMBAT-002F R3: captive dialogue, remembered refusal, journal provenance, save and access guards");

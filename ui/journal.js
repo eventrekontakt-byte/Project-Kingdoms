@@ -1,4 +1,4 @@
-import {journalView,setTrackedQuest} from "../systems/journal.js?v=1.0.0";
+import {journalView,setTrackedQuest} from "../systems/journal.js?v=1.1.0";
 import {QUEST_CATEGORIES} from "../systems/quests.js?v=1.0.0";
 const categories=Object.fromEntries(QUEST_CATEGORIES.map((k,i)=>[k,["Główne","Poboczne","Regionalne","Organizacyjne","Zawodowe","Osobiste","Kontrakty","Dynamiczne","Ukryte","Powtarzalne"][i]]));
 const statuses={discovered:"Odkryte",accepted:"Przyjęte",in_progress:"W toku",success:"Sukces",partial_success:"Częściowy sukces",failure:"Porażka",expired:"Wygasłe",rejected:"Odrzucone",cancelled:"Anulowane",suspended:"Wstrzymane",npc_resolved:"Rozwiązane przez NPC"};

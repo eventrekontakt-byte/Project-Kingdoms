@@ -9,15 +9,18 @@ const prefix="prologue_001.obj.";
 const ACTORS={jason:"Jason Woolf",survivor:"Ranny podróżny",prisoner1:"Uprowadzony podróżny",prisoner2:"Uprowadzony podróżny",prisoner3:"Uprowadzony podróżny"};
 const names={tracks1:"Ślady na ziemi",tracks2:"Ślady na ziemi",tracks3:"Ślady na ziemi",wreck1:"Rozbity wóz karawany",wreck2:"Porzucony wóz karawany",weapon:"Porzucona broń",shelter:"Kryjówka",cage:"Klatka jeńców"};
 for(let i=1;i<=8;i++)names["corpse"+i]=[1,4,6].includes(i)?"Poległy ork":"Poległy podróżny";
-const actorName=id=>id.startsWith(prefix)?ACTORS[id.slice(prefix.length)]||null:null;
+const CAPTIVE_NAMES=Object.freeze({"prologue_001.obj.scout":"Ork zwiadowca","prologue_001.dev.orc_a":"Ork testowy A","prologue_001.dev.orc_b":"Ork testowy B"});
+const actorName=id=>typeof id==="string"?(Object.hasOwn(CAPTIVE_NAMES,id)?CAPTIVE_NAMES[id]:id.startsWith(prefix)&&Object.hasOwn(ACTORS,id.slice(prefix.length))?ACTORS[id.slice(prefix.length)]:null):null;
+const validTopic=(actor,topic)=>Object.hasOwn(CAPTIVE_NAMES,actor)?["captive_role","captive_ambush","captive_intent"].includes(topic):["name","place","wellbeing"].includes(topic);
 const trackable=s=>["discovered","accepted","in_progress","suspended"].includes(s);
 export function normalizeJournal(raw){
  const rows=raw?.statements&&typeof raw.statements==="object"&&!Array.isArray(raw.statements)?Object.entries(raw.statements):[];
- return {tracked:key(raw?.tracked)?raw.tracked:null,statements:Object.fromEntries(rows.filter(([id,r])=>key(id)&&key(r?.actor)&&key(r?.topic)&&id===r.actor+":"+r.topic&&actorName(r.actor)&&text(r.text,600)&&stamp(r.at)).slice(0,256).map(([id,r])=>[id,{actor:r.actor,topic:r.topic,text:text(r.text,600),at:stamp(r.at)}]))};
+ return {tracked:key(raw?.tracked)?raw.tracked:null,statements:Object.fromEntries(rows.filter(([id,r])=>key(id)&&key(r?.actor)&&key(r?.topic)&&id===r.actor+":"+r.topic&&actorName(r.actor)&&validTopic(r.actor,r.topic)&&text(r.text,600)&&stamp(r.at)).slice(0,256).map(([id,r])=>[id,{actor:r.actor,topic:r.topic,text:text(r.text,600),at:stamp(r.at)}]))};
 }
 // Store the actual displayed authored response, never a choice preview or hidden node.
 export function recordHeard(state,actor,topic,spoken){
- if(!actorName(actor)||!["name","place","wellbeing"].includes(topic)||!text(spoken,600)||!stamp(state.clock)||!(state.dialogueMemory?.[actor]?.visits>0))return false;
+ if(!actorName(actor)||!validTopic(actor,topic)||!text(spoken,600)||!stamp(state.clock)||!(state.dialogueMemory?.[actor]?.visits>0))return false;
+ if(Object.hasOwn(CAPTIVE_NAMES,actor)){const a=state.encounter?.actors?.[actor],p=state.player;if(!a?.captive||!a.surrendered||!a.disarmed||a.released||a.escaped||!(a.vitals?.hp>0)||!(p?.vitals?.hp>0)||state.paused||state.encounter.active||a.map!==p.map||a.floor!==p.floor||Math.abs(a.x-p.x)+Math.abs(a.y-p.y)>1)return false;}
  state.journal||=normalizeJournal();const id=actor+":"+topic;
  if(Object.hasOwn(state.journal.statements,id)||Object.keys(state.journal.statements).length>=256)return false;
  state.journal.statements[id]={actor,topic,text:text(spoken,600),at:stamp(state.clock)};return true;

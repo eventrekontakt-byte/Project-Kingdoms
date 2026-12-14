@@ -1,5 +1,6 @@
 import {addItems,itemName,normalizeInventory,normalizeEquipment} from "./inventory.js?v=1.2.0";
 import {SCOUT,MAP,actorMarker,restParty,hostileActors,nearbySurrendered,surrenderedActorAction} from "./party-combat.js?v=1.8.24";
+import {graphForCaptive} from "../story/dialogue-catalog.js?v=1.3.0";
 import {recordObservation} from "./observations.js?v=1.0.0";
 import {OBJECTS,objectAt,doorAt,mapSize} from "../engine/world.js?v=0.3.29";
 export function defaultObjects(){return Object.fromEntries(Object.values(OBJECTS).map(o=>[o.id,{opened:false,inspected:false}]));}
@@ -83,8 +84,14 @@ export function interact(state){
 }
 
 export function isRestObject(object){return !!object&&(object.kind==="rest"||object.type==="bedroll");}
+export function captiveDialogueActor(state,id){
+ if(state.paused||state.encounter?.active||!(state.player?.vitals?.hp>0))return null;
+ const a=nearbySurrendered(state).find(v=>v.id===id),dialogue=graphForCaptive(a);
+ if(!dialogue)return null;
+ return {id:a.id,name:a.id===SCOUT?"Ork zwiadowca":"Ork testowy "+(a.id.endsWith("_a")?"A":"B"),role:"Jeniec",storyRole:"hostile",map:a.map,x:a.x,y:a.y,dialogue,captiveDialogue:true};
+}
 export function objectActions(object,state){
- if(object.kind==="surrendered"){const a=nearbySurrendered(state).find(a=>a.id===object.actorId);if(!a)return [];return [{id:"inspect",label:"Zbadaj"},...(!a.disarmed?[{id:"disarm",label:"Rozbrój (broń na ziemię)"}]:!a.captive?[{id:"capture",label:"Weź do niewoli"}]:[{id:a.captiveOrder==="hold"?"follow":"hold",label:a.captiveOrder==="hold"?"Podążaj za mną":"Pozostań tutaj"}]),{id:"release",label:"Uwolnij"}];}
+ if(object.kind==="surrendered"){const a=nearbySurrendered(state).find(a=>a.id===object.actorId);if(!a)return [];return [{id:"inspect",label:"Zbadaj"},...(!a.disarmed?[{id:"disarm",label:"Rozbrój (broń na ziemię)"}]:!a.captive?[{id:"capture",label:"Weź do niewoli"}]:[{id:a.captiveOrder==="hold"?"follow":"hold",label:a.captiveOrder==="hold"?"Podążaj za mną":"Pozostań tutaj"}]),...(captiveDialogueActor(state,a.id)?[{id:"talk_captive",label:"Rozmawiaj z jeńcem"}]:[]),{id:"release",label:"Uwolnij"}];}
  const rec=state.objects[object.id]||{};
  const actions=[{id:"inspect",label:"Zbadaj"}];
  if(isContainer(object))actions.push({id:"open",label:rec.opened?"Zamknij":object.type==="corpse"?"Przeszukaj":"Otwórz"});
