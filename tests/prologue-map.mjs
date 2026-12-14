@@ -481,3 +481,13 @@ console.log("COMBAT-002B R5: ranged profiles, correct ammo, reach, reload cooldo
  enemy.x=50;stepEncounter(f,scene,{moveCompanion:false});assert.equal(f.encounter.active,false);
 }
 console.log("COMBAT-002B R5 QA: longbow engagement at maximum range, disengagement beyond range");
+
+{
+ const {normalizeCombatSkills}=await import("../systems/combat-skills.js");
+ const f=defensiveFixture();f.player.combatSkills=normalizeCombatSkills({oneHanded:{level:0,xp:16}});assert.ok(playerCombatAction(f,"light").ok);assert.equal(f.player.combatSkills.oneHanded.level,1);assert.equal(f.player.combatSkills.oneHanded.xp,0);assert.equal(playerCombatAction(f,"light").ok,false);assert.equal(f.player.combatSkills.oneHanded.xp,0);
+ const saved=loadGame(JSON.stringify(serializeGame(f)));assert.ok(saved);assert.deepEqual(saved.player.combatSkills,f.player.combatSkills);
+ const legacy=defensiveFixture();assert.equal(legacy.encounter.actors[SCOUT].combatSkills.oneHanded.level,10);
+ const party=structuredClone(partyTest);assert.equal(normalizeEncounter(party.encounter).actors[JASON].combatSkills.oneHanded.level,30);
+ const bow=defensiveFixture(),foe=bow.encounter.actors[SCOUT];bow.player.x=foe.x+3;bow.inventory=combatInventory([{itemId:"crossbow"},{itemId:"bolt",quantity:2}]);bow.equipment={mainHand:bow.inventory[0].uid,offHand:bow.inventory[0].uid};const result=playerCombatAction(bow,"light",{id:s.id,width:96,height:96,blocked:()=>false});assert.ok(result.ok);assert.equal(bow.player.combatSkills.crossbows.xp,result.damage>0?4:1);assert.equal(bow.player.combatSkills.archery.xp,0);
+}
+console.log("COMBAT-002C R1: actual attack practice, rejected action, crossbow specialization, migration and save");

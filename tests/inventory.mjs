@@ -196,3 +196,14 @@ console.log("COMBAT-002A R3: all eight effects, disarm, panic, knockdown and exp
  assert.ok(equipItem(rows,eq,rows[1].uid,"mainHand",{STR:10,DEX:9}).ok);assert.deepEqual(heldArtwork(rows,eq),{main:"crossbow",off:null});
  assert.equal(rows[2].quantity,20);
 }
+
+{
+ const {COMBAT_SKILLS,skillThreshold,weaponSkill,normalizeCombatSkills,grantCombatPractice}=await import("../systems/combat-skills.js");
+ assert.equal(Object.keys(COMBAT_SKILLS).length,8);assert.equal(Array.from({length:100},(_,i)=>skillThreshold(i)).reduce((a,b)=>a+b,0),26750);
+ const p={};assert.equal(grantCombatPractice(p,"oneHanded",19).level,0);assert.equal(grantCombatPractice(p,"oneHanded",1).level,1);assert.equal(p.combatSkills.oneHanded.xp,0);assert.equal(skillThreshold(1),25);assert.equal(p.combatSkills.archery.level,0);
+ assert.equal(weaponSkill("longbow"),"archery");assert.equal(weaponSkill("crossbow"),"crossbows");assert.equal(weaponSkill("halberd"),"polearms");
+ assert.equal(grantCombatPractice(p,"oneHanded",26750).level,100);assert.equal(p.combatSkills.oneHanded.xp,0);assert.equal(grantCombatPractice(p,"oneHanded",5),null);
+ assert.deepEqual(normalizeCombatSkills({shields:{level:2,xp:999}}).shields,{level:2,xp:29});
+ assert.equal(characterSheet({player:p}).combatSkills.length,8);
+}
+console.log("M05 combat practice: eight skills, exact thresholds, caps, safe normalization, sheet");
