@@ -1,5 +1,5 @@
 # Aktywny backlog — CMS 1.0
-2026-12-13 | Alpha 0.3.116 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-13 | Alpha 0.3.117 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
@@ -19,4 +19,4 @@
 | ASSET-010+ | P1 wg zależności | Odbiór NTL/stylistyki, pozostałe FTL/infrastruktura, portrety, ekwipunek, mechanika zbierania. |
 | SAVE | P1 | IndexedDB, historia, Ironman, import/eksport; schema10 kompatybilny, nie nadpisywać legacy. |
 
-Aktualna partia: 0.3.116 COMBAT-002B R4: 0.3.115 CI success, Pages cancelled. Włócznia 19/kłute/reach3, halabarda 27/cięte/reach2, dwuręczne, LOS/ally guard, CTL robocze, DEV kit, M07 58, M08 11/13. Regresje gear/combat/CTL, schema10, CI/Pages pending. Dalej łuk długi/kusza.
+Aktualna partia: 0.3.117 COMBAT-002B R5 WIP: 0.3.116 CI/Pages PASS (49106138791/49106137982). Longbow 23/r9, crossbow 30/r8/bolt, ammo/AI/UI/reload cooldown, DEV kit, 13/13 M08, M07 61. 14 SVG icons offline, CTL poses per weapon family, disarm hide/knockdown visual, fix range>8 & cooldown on break. Regresje dodane; CI/Pages pending, fizyczny Android/visual QA i dokładniejsze animacje otwarte. Dalej odbiór COMBAT-002B, COMBAT-002C.

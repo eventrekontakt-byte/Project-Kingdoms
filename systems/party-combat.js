@@ -302,7 +302,7 @@ export function stepEncounter(state,scene,{moveCompanion=true}={}){
  if(s&&s.vitals.hp>0){p.vitals=normalizeVitals(p.vitals,p);}
  if(s&&s.vitals.hp>0&&p.vitals.hp>0){
   if(!e.active&&(distance(p,s)<=4||isBow(state)&&ammoCount(state)>0&&distance(p,s)<=holderGear(state).range&&shotTrace(state,scene,p,s,"player").clear)){e.active=true;events.push("Ork zwiadowca zaatakował!");changed=true;}
-  if(e.active&&distance(p,s)>8){e.active=false;clearDefense(e);events.push("Wycofano się ze starcia.");changed=true;}
+  if(e.active&&distance(p,s)>Math.max(8,isBow(state)&&ammoCount(state)>0?holderGear(state).range:0)){e.active=false;clearDefense(e);events.push("Wycofano się ze starcia.");changed=true;}
   if(e.active){
    // A control effect interrupts the prepared strike without refunding spent energy.
    const stunned=Boolean(s.vitals.statusEffects?.stun||s.vitals.statusEffects?.knockdown),staggered=Boolean(s.vitals.statusEffects?.stagger),panicked=Boolean(s.vitals.statusEffects?.panic),disarmed=Boolean(s.vitals.statusEffects?.disarm);

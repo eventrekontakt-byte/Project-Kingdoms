@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-13 | Alpha 0.3.116 | main | CMS 1.0.
+2026-12-13 | Alpha 0.3.117 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -35,10 +35,9 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.110–112: 8 efektów M08, bandaż, pause/save/HUD; 0.3.110–111 CI/Pages PASS, 0.3.112 test expiry FAIL.
 
-0.3.113: reach/pacing/HUD, Node PASS, browser FAIL, Pages PASS.
 
-0.3.114: overlap fix, buława/młot, DEV kit, CI/Pages PASS.
 
-0.3.115: sztylet i topory, DEV/CTL, CI success, Pages cancelled.
 
-0.3.116 COMBAT-002B R4: 0.3.115 CI success, Pages cancelled. Włócznia 19/kłute/reach3, halabarda 27/cięte/reach2, dwuręczne, LOS/ally guard, CTL robocze, DEV kit, M07 58, M08 11/13. Regresje gear/combat/CTL, schema10, CI/Pages pending. Dalej łuk długi/kusza.
+0.3.116: włócznia/halabarda, DEV/CTL, CI/Pages PASS.
+
+0.3.117 COMBAT-002B R5 WIP: 0.3.116 CI/Pages PASS (49106138791/49106137982). Longbow 23/r9, crossbow 30/r8/bolt, ammo/AI/UI/reload cooldown, DEV kit, 13/13 M08, M07 61. 14 SVG icons offline, CTL poses per weapon family, disarm hide/knockdown visual, fix range>8 & cooldown on break. Regresje dodane; CI/Pages pending, fizyczny Android/visual QA i dokładniejsze animacje otwarte. Dalej odbiór COMBAT-002B, COMBAT-002C.

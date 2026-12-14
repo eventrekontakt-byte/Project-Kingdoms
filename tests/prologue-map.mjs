@@ -474,3 +474,10 @@ console.log("COMBAT-002B R4: polearm reach, obstacle/ally safety, two-handed gea
  }
 }
 console.log("COMBAT-002B R5: ranged profiles, correct ammo, reach, reload cooldown and persistence");
+
+{
+ const scene={id:s.id,width:96,height:96,blocked:()=>false},f=defensiveFixture(),enemy=f.encounter.actors[SCOUT];Object.assign(f.player,{x:40,y:40});Object.assign(enemy,{x:49,y:40,cooldown:10});f.encounter.pending=null;f.encounter.active=false;
+ f.inventory=combatInventory([{itemId:"longbow"},{itemId:"arrow",quantity:3}]);f.equipment={mainHand:f.inventory[0].uid,offHand:f.inventory[0].uid};stepEncounter(f,scene,{moveCompanion:false});assert.equal(f.encounter.active,true);assert.ok(playerCombatAction(f,"light",scene).ok);
+ enemy.x=50;stepEncounter(f,scene,{moveCompanion:false});assert.equal(f.encounter.active,false);
+}
+console.log("COMBAT-002B R5 QA: longbow engagement at maximum range, disengagement beyond range");
