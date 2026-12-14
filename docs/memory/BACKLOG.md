@@ -1,5 +1,5 @@
 # Aktywny backlog — CMS 1.0
-2026-12-14 | Alpha 0.3.123 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-14 | Alpha 0.3.124 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
@@ -20,4 +20,5 @@
 | SAVE | P1 | IndexedDB, historia, Ironman, import/eksport; schema10 kompatybilny, nie nadpisywać legacy. |
 
 Aktualna partia: 0.3.122: CI testy PASS dla kodu 55c9083 (49278850775); Pages niepotwierdzone.
-0.3.123 COMBAT-002E R3 WIP: osłona strzelca przez wybór bezpośredniego zagrożenia (2 pola, lokalne wsparcie), kara za zajęcie czystej linii strzału w ograniczonym BFS, DEV wojownik + kusznik, bez zmiany schema10/kampanii; progi alpha. Regresje dodane; CI/Pages niepotwierdzone. Dalej odbiór koordynacji, poddanie NPC (R4), style walki i Android.
+Aktualna partia: 0.3.123 R3: osłona strzelca, linie strzału, DEV mixed, CI PASS 49281788375, Pages niepotwierdzone.
+0.3.124 COMBAT-002E R4 WIP: trwałe poddanie żywego NPC, morale kontekstowe (HP/straty/przewaga/energia/panika), presja i brak odwrotu lub przewaga, cleanup ciosów/kontr/celów, brak autoataku/zwłok/ponownego aggro, HUD/marker, schema10, regresje dodane; progi Alpha. CI/Pages pending. Dalej odbiór, jeńcy/interakcje, style AI, Android.

@@ -299,3 +299,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 2026-12-14 | 0.3.122 COMBAT-002E R2: 0.3.121 CI/Pages PASS (49277078935/49277077377). AI łuk/kusza: pozycje z LOS, dystans, windup 4/6, amunicja/odnowienie, przerwanie strzału bez ammo loss, backup sztylet/pięści, tarcza/unik bez parry, DEV 2 strzelców, HUD/save schema10. Balans alpha, regresje dodane; CI/Pages pending. Dalej koordynacja, poddanie, Android.
 
 2026-12-14 | 0.3.123 COMBAT-002E R3 WIP: osłona strzelca przez wybór bezpośredniego zagrożenia (2 pola, lokalne wsparcie), kara za zajęcie czystej linii strzału w ograniczonym BFS, DEV wojownik + kusznik, bez zmiany schema10/kampanii; progi alpha. Regresje dodane; CI/Pages niepotwierdzone. Dalej odbiór koordynacji, poddanie NPC (R4), style walki i Android.
+
+2026-12-14 | 0.3.124 COMBAT-002E R4 WIP: trwałe poddanie żywego NPC, morale kontekstowe (HP/straty/przewaga/energia/panika), presja i brak odwrotu lub przewaga, cleanup ciosów/kontr/celów, brak autoataku/zwłok/ponownego aggro, HUD/marker, schema10, regresje dodane; progi Alpha. CI/Pages pending. Dalej odbiór, jeńcy/interakcje, style AI, Android.

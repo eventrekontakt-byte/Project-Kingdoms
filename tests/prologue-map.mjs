@@ -578,3 +578,22 @@ console.log("COMBAT-002E R2: ranged DEV actors, independent shots, ammo, reload,
  const saved=loadGame(JSON.stringify(serializeGame(f)));assert.ok(saved);assert.equal(saved.encounter.actors[b.id].inventory.find(r=>r.uid===saved.encounter.actors[b.id].equipment.mainHand)?.itemId,"crossbow");
 }
 console.log("COMBAT-002E R3: mixed DEV group, marksman protection, firing lanes and legacy save");
+
+{
+ const {DEV_HOSTILES,spawnDevGroup,hostileActors,hostileSurrenderDecision,pendingThreats,isFightingHostile}=await import("../systems/party-combat.js");
+ const scene={id:s.id,width:96,height:96,blocked:()=>false};
+ const f=defensiveFixture();f.encounter=normalizeEncounter();Object.assign(f.player,{x:40,y:40});assert.ok(spawnDevGroup(f,scene,"mixed"));
+ const [a,b]=DEV_HOSTILES.map(id=>f.encounter.actors[id]);Object.assign(a,{x:41,y:40,cooldown:0});Object.assign(b,{x:40,y:43,cooldown:10});f.encounter.active=true;
+ a.vitals.hp=10;a.vitals.morale=20;const inventory=JSON.stringify(a.inventory);
+ const blockedScene={...scene,blocked:(x,y)=>[[42,40],[41,39],[41,41]].some(q=>q[0]===x&&q[1]===y)};
+ assert.equal(hostileSurrenderDecision(f,scene,a),false);assert.equal(hostileSurrenderDecision(f,blockedScene,a),true);
+ f.encounter.pending={attacker:a.id,target:"player",ticks:1,heavy:false};f.encounter.selectedTarget=a.id;f.encounter.counterTarget=a.id;f.encounter.counterTicks=3;
+ const hp=f.player.vitals.hp;stepEncounter(f,blockedScene,{moveCompanion:false});
+ assert.equal(f.player.vitals.hp,hp);assert.equal(a.surrendered,true);assert.ok(a.vitals.hp>0);assert.equal(JSON.stringify(a.inventory),inventory);assert.equal(isFightingHostile(a),false);assert.equal(hostileActors(f).length,1);assert.equal(hostileActors(f,false).length,2);assert.equal(pendingThreats(f).some(t=>t.id===a.id),false);assert.equal(f.encounter.counterTarget,null);assert.equal(combatView(f,scene).enemy.id,b.id);assert.equal(f.encounter.active,true);
+ assert.equal(nearbyObjects(f.player,f).some(o=>o.id===a.id+".body"),false);
+ const loaded=loadGame(JSON.stringify(serializeGame(f)));assert.ok(loaded);assert.equal(loaded.encounter.actors[a.id].surrendered,true);assert.equal(hostileActors(loaded).length,1);
+ b.vitals.hp=0;stepEncounter(f,scene,{moveCompanion:false});assert.equal(f.encounter.active,false);assert.equal(playerCombatAction(f,"light",scene).ok,false);
+ for(let i=0;i<5;i++)stepEncounter(f,scene,{moveCompanion:false});assert.equal(f.encounter.active,false);assert.equal(a.vitals.hp,10);
+ const legacy=normalizeEncounter({version:1,actors:{[SCOUT]:{x:41,y:40}},active:true});assert.equal(isFightingHostile(legacy.actors[SCOUT]),true);
+}
+console.log("COMBAT-002E R4: surrender, retreat alternative, intent cleanup, live actor, save and no re-aggro");

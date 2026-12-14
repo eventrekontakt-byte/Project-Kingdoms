@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-14 | Alpha 0.3.123 | main | CMS 1.0.
+2026-12-14 | Alpha 0.3.124 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -37,4 +37,5 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 0.3.121: AI wybór celu, pozycje, zasięg wręcz i odwrót; CI/Pages PASS.
 
 0.3.122: CI testy PASS dla kodu 55c9083 (49278850775); Pages niepotwierdzone.
-0.3.123 COMBAT-002E R3 WIP: osłona strzelca przez wybór bezpośredniego zagrożenia (2 pola, lokalne wsparcie), kara za zajęcie czystej linii strzału w ograniczonym BFS, DEV wojownik + kusznik, bez zmiany schema10/kampanii; progi alpha. Regresje dodane; CI/Pages niepotwierdzone. Dalej odbiór koordynacji, poddanie NPC (R4), style walki i Android.
+0.3.123 R3: osłona strzelca, linie strzału, DEV mixed, CI PASS 49281788375, Pages niepotwierdzone.
+0.3.124 COMBAT-002E R4 WIP: trwałe poddanie żywego NPC, morale kontekstowe (HP/straty/przewaga/energia/panika), presja i brak odwrotu lub przewaga, cleanup ciosów/kontr/celów, brak autoataku/zwłok/ponownego aggro, HUD/marker, schema10, regresje dodane; progi Alpha. CI/Pages pending. Dalej odbiór, jeńcy/interakcje, style AI, Android.
