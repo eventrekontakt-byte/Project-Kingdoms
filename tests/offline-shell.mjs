@@ -25,3 +25,13 @@ while(queue.length){
 }
 assert.deepEqual(missing,[],"Uncached boot dependencies (exact versioned URLs)");
 console.log("Offline shell: "+seen.size+" reachable static URLs covered by install cache");
+
+// AUDIO-001: optional recording is not a mandatory offline shell dependency.
+const music=await import("../ui/menu-music.js");
+const active={enabled:true,activated:true,menu:true,narrative:false,loading:false,visible:true};
+assert.equal(music.shouldPlayMenuMusic(active),true);
+for(const [key,value] of Object.entries(active))assert.equal(music.shouldPlayMenuMusic({...active,[key]:!value}),false,key);
+assert.equal(music.normalizeVolume(-1),0);assert.equal(music.normalizeVolume(2),1);assert.equal(music.normalizeVolume("invalid"),.45);
+assert.ok(!cache.has(new URL(music.TRACK_PATH,root).href),"optional MP3 must not block installation");
+assert.ok(html.includes('id="mainMusicToggle"')&&html.includes('id="mainMusicVolume"'));
+console.log("AUDIO-001: menu/visibility/narrative/loading guards, volume and optional shell asset");

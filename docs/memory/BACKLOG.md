@@ -1,5 +1,5 @@
 # Aktywny backlog — CMS 1.0
-2026-12-14 | Alpha 0.3.130 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-14 | Alpha 0.3.131 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
@@ -29,3 +29,4 @@ Aktualna partia: 0.3.126 R1: rozbrojenie/drop, uwolnienie, CI PASS 49295229754; 
 
 0.3.129 COMBAT-002F R3 WIP: M12 dialog jeńca (rola, zasadzka/odmowa, zamiary), pamięć per NPC, brak ponawiania pytania po odmowie, dziennik źródło/data/niezweryfikowane, guard niewola/zasięg/pauza/walka, schema10, regresje. Bez nowych faktów lore i testów M05; CI/Pages PASS 49335403895/49335402197; dalej wiedza/negocjacje/przekazanie.
 0.3.130 CIN-INTRO-001 R2: sześć zatwierdzonych ilustracji intro WebP 1600×900 (946438 B), assets/cinematics/v2, oryginalne kadry v1 zachowane, logo/prolog/teksty/czas/klucz intro bez zmian; cache 03130, test SHA i browser decode. CI/Pages pending; prolog art i Android otwarte.
+0.3.131 AUDIO-001 R1 WIP: zatwierdzony Strings of the Crown v3.0, moduł menu, 45%, wyciszenie/głośność lokalnie, pauza przy narracji/ładowaniu/grze/tle, osobny cache po pobraniu; bez zmian zapisu. Brak MP3 w GitHub (transfer binarny z runtime niedostępny), assets/audio/README.md zawiera SHA i nazwę. Po uploadzie test audio/Android/offline. CI/Pages pending; 0.3.130 CI PASS 49336557823.

@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-14 | Alpha 0.3.130 | CIN-INTRO-001 R2 WIP
+2026-12-14 | Alpha 0.3.131 | AUDIO-001 R1 WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -20,3 +20,4 @@ MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezer
 Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D019: PARTY/COMBAT przed STORY; dalej odbiór i rozszerzenie mechanik, potem TUTORIAL/PROLOGUE-002. Nie przenosić kampanii. Sprawdź HEAD/Actions.
 0.3.128 CIN-INTRO-001 / PROLOGUE-002 R1: 7+6 kart PL, 13 SVG, intro/replay, prolog po kreatorze, offline, CI PASS 49316009368; Pages i Android/ostateczna grafika otwarte.
 0.3.130 CIN-INTRO-001 R2: sześć zatwierdzonych ilustracji intro WebP 1600×900 (946438 B), assets/cinematics/v2, oryginalne kadry v1 zachowane, logo/prolog/teksty/czas/klucz intro bez zmian; cache 03130, test SHA i browser decode. CI/Pages pending; prolog art i Android otwarte.
+0.3.131 AUDIO-001 R1 WIP: zatwierdzony Strings of the Crown v3.0, moduł menu, 45%, wyciszenie/głośność lokalnie, pauza przy narracji/ładowaniu/grze/tle, osobny cache po pobraniu; bez zmian zapisu. Brak MP3 w GitHub (transfer binarny z runtime niedostępny), assets/audio/README.md zawiera SHA i nazwę. Po uploadzie test audio/Android/offline. CI/Pages pending; 0.3.130 CI PASS 49336557823.
