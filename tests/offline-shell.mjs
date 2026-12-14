@@ -35,3 +35,10 @@ assert.equal(music.normalizeVolume(-1),0);assert.equal(music.normalizeVolume(2),
 assert.ok(!cache.has(new URL(music.TRACK_PATH,root).href),"optional MP3 must not block installation");
 assert.ok(html.includes('id="mainMusicToggle"')&&html.includes('id="mainMusicVolume"'));
 console.log("AUDIO-001: menu/visibility/narrative/loading guards, volume and optional shell asset");
+
+// Approved audio bytes must remain unchanged across future revisions.
+const {createHash}=await import("node:crypto");
+const track=await readFile(new URL(music.TRACK_PATH,base));
+assert.equal(track.length,4171275);
+assert.equal(createHash("sha256").update(track).digest("hex"),"d1af8909d1b861802234c0b46e732bf9995175d42ee21c10e179f4783e6e0312");
+console.log("AUDIO-001: approved MP3 SHA-256 verified");

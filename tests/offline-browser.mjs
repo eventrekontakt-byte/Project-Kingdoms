@@ -4,9 +4,24 @@ const browser=await chromium.launch({headless:true});
 try{
  const context=await browser.newContext({viewport:{width:853,height:394},isMobile:true,hasTouch:true,serviceWorkers:"allow"}),page=await context.newPage(),errors=[];
  page.on("pageerror",e=>errors.push(String(e)));const failed=[];page.on("requestfailed",r=>failed.push({url:r.url(),error:r.failure()?.errorText}));let navigations=0;page.on("framenavigated",f=>{if(f===page.mainFrame())navigations++;});
- await page.addInitScript(()=>localStorage.setItem("kingdoms-great-chronicles-v1","1"));await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
+ await page.addInitScript(()=>{
+  localStorage.setItem("kingdoms-great-chronicles-v1","1");
+  const NativeAudio=window.Audio;
+  window.Audio=new Proxy(NativeAudio,{construct(target,args){const audio=new target(...args);window.__menuMusicTestAudio=audio;return audio;}});
+ });
+ async function verifyMusic(){
+  await page.locator("#mainMusicToggle").click();
+  await page.waitForFunction(()=>window.__menuMusicTestAudio?.src,{},{timeout:30000});
+  await page.waitForFunction(()=>{const a=window.__menuMusicTestAudio;return a?.currentTime>0||document.querySelector("#mainMusicToggle").textContent==="Odtwórz muzykę";},{},{timeout:30000});
+  if(await page.locator("#mainMusicToggle").textContent()==="Odtwórz muzykę")await page.locator("#mainMusicToggle").click();
+  await page.waitForFunction(()=>{const a=window.__menuMusicTestAudio;return a?.currentTime>.15&&!a.paused;},{},{timeout:30000});
+  const audio=await page.evaluate(()=>({loop:window.__menuMusicTestAudio.loop,volume:window.__menuMusicTestAudio.volume,duration:window.__menuMusicTestAudio.duration}));
+  assert.equal(audio.loop,true);assert.ok(Math.abs(audio.volume-.45)<.001);assert.ok(audio.duration>129&&audio.duration<132);
+  assert.equal(await page.evaluate(async()=>{const c=await caches.open("project-kingdoms-audio-v3");return (await c.keys()).some(r=>r.url.endsWith("/assets/audio/Kingdoms_Main_Theme_v3_Strings_of_the_Crown.mp3"));}),true);
+ }
+await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
  await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.querySelector("#location").textContent.includes("organiczny")&&!document.querySelector("#offlinePrepare").disabled,{},{timeout:120000});
- await page.waitForTimeout(300);assert.equal(navigations,1,"first service worker claim must not reload the page");await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);
+ await page.waitForTimeout(300);assert.equal(navigations,1,"first service worker claim must not reload the page");await verifyMusic();await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);await page.waitForFunction(()=>window.__menuMusicTestAudio?.paused===true);
  await page.waitForFunction(()=>document.querySelector("#world").dataset.playerSprite==="ctl",{},{timeout:60000});
  // Download full art pack before ever entering the tavern.
  await page.evaluate(()=>document.querySelector("#offlinePrepare").click());
@@ -16,7 +31,7 @@ try{
  await context.setOffline(true);
  await page.reload({waitUntil:"domcontentloaded"});
  try{await page.waitForFunction(()=>!document.querySelector("#mainDev").disabled,{},{timeout:60000});}catch(e){console.error("Offline boot diagnostics",JSON.stringify({failed,errors,boot:await page.locator("#bootDetail").textContent(),toast:await page.locator("#toast").textContent()}));throw e;}
- assert.equal(navigations,2,"offline reload must be the only second navigation");await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);
+ assert.equal(navigations,2,"offline reload must be the only second navigation");await verifyMusic();await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);await page.waitForFunction(()=>window.__menuMusicTestAudio?.paused===true);
  await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny")&&document.querySelector("#world").dataset.natureArt==="ready"&&document.querySelector("#world").dataset.playerSprite==="ctl",{},{timeout:120000});
  await page.waitForFunction(()=>document.querySelector("#offlineStatus").dataset.ready==="true");
  await page.click("#openInventory");await page.locator("#inventoryPanel").waitFor({state:"visible"});await page.click("#inventoryDevKit");assert.match(await page.locator("#inventoryList").textContent(),/Chleb ×3/);await page.click("#inventoryClose");await page.keyboard.press("ArrowRight");await page.waitForFunction(()=>document.querySelector("#coordinates").textContent.includes("7, 75"));

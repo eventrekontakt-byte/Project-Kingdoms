@@ -285,3 +285,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-14 | CIN-INTRO-001 R2 | HEAD, 6 zatwierdzonych obrazów, optymalizacja WebP, transfer ze zgodnością SHA, cache, testy, CMS; wysoki.
 
 2026-12-14 | AUDIO-001 R1: odczyt HEAD, handover/rules, menu/narracja/SW/testy, stan i backlog; monitor umiarkowany, bloker binarny; checkpoint WIP.
+
+2026-12-14 | AUDIO-001 R1 QA: odczyt HEAD, katalog audio, CI/Pages, porównanie Git blob lokalnie; dodano regresje hash/Chromium, monitor umiarkowany, odbiór Android otwarty.
