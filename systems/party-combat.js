@@ -185,7 +185,7 @@ function practice(actor,id,xp,events){const r=grantCombatPractice(actor,id,xp);i
 const meleeReady=holder=>holderGear(holder).name!=="unarmed"&&!isBow(holder);
 function shotTrace(state,scene,attacker,target,id){
  const actors=Object.values(state.encounter.actors).filter(a=>a.id!==attacker.id&&a.id!==target.id);
- if(id!=="player")actors.push({...state.player,vitals:normalizeVitals(state.player.vitals,state.player)});
+ if(id!=="player"&&target!==state.player)actors.push({...state.player,vitals:normalizeVitals(state.player.vitals,state.player)});
  return traceShot(scene,attacker,target,actors);
 }
 // Extended melee reach must have a clear line. Adjacent legacy attacks are unchanged.
@@ -249,6 +249,44 @@ function stepToward(state,scene,a,target,stopDistance=1){
   for(const [dx,dy,dir] of (a.id===JASON?[...steps].sort((a,b)=>Math.hypot(p.x+a[0]-target.x,p.y+a[1]-target.y)-Math.hypot(p.x+b[0]-target.x,p.y+b[1]-target.y)):steps)){const x=p.x+dx,y=p.y+dy,k=x+","+y;if(seen.has(k)||!free(x,y)||!diagonalClear(p.x,p.y,dx,dy,(tx,ty)=>free(tx,ty)&&(!scene.elevation||scene.elevation[ty*scene.width+tx]===scene.elevation[p.y*scene.width+p.x])))continue;seen.add(k);queue.push({x,y,first:p.first||{x,y,dir}});}
  }return false;
 }
+// COMBAT-002E R1: bounded tactical search. Existing single-opponent target choice stays intact.
+export function chooseHostileTarget(state,a){
+ const p=state.player,j=state.encounter?.members.includes(JASON)?actorAt(state,JASON):null;
+ if(!j||j.vitals.hp<=0)return p;
+ const ratio=t=>t.vitals.hp/vitalLimits(t===p?p:asPlayer(t)).hp;
+ const legacy=distance(a,j)<distance(a,p)||distance(a,j)===distance(a,p)&&ratio(j)<ratio(p)?j:p;
+ const peers=eligibleHostiles(state).filter(v=>v.id!==a.id);
+ if(!peers.length)return legacy;
+ const pressure=t=>peers.reduce((n,v)=>n+(pendingFor(state.encounter,v.id)?.target===(t===p?"player":JASON)?1:distance(v,t)<=distance(v,t===p?j:p)&&distance(v,t)<=2?1:0),0);
+ const score=t=>distance(a,t)+1.5*pressure(t)+ratio(t)*.5;
+ return score(j)<score(p)?j:score(j)>score(p)?p:legacy;
+}
+// Search only reachable tiles. Prefer an unoccupied sector and rear angle, but never
+// walk a long detour for a bonus: path length dominates after a few steps.
+export function stepHostileApproach(state,scene,a,target){
+ const reach=holderGear(a).reach||1,peers=eligibleHostiles(state).filter(v=>v.id!==a.id);
+ const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!scene.blocked(x,y)&&!scene.portals?.has(y*scene.width+x)&&!occupied(state,x,y,a.id);
+ const sector=q=>attackDirection(target,q),facing=target===state.player?state.encounter.playerFacing:target.direction;
+ const opposite={north:"south",south:"north",east:"west",west:"east"}[facing];
+ const queue=[{x:a.x,y:a.y,depth:0,first:null}],seen=new Set([a.x+","+a.y]);let best=null;
+ for(let k=0;k<queue.length&&k<600;k++){
+  const q=queue[k];if(best&&q.depth>best.depth+3)break;
+  if(q.first&&meleeReach(state,scene,a,{...a,x:q.x,y:q.y},target,a.id)){
+   const same=peers.filter(v=>distance(v,target)<=4&&sector(v)===sector(q)).length;
+   const score=q.depth+(peers.length?2*same-(sector(q)===opposite?1:0):0)+.1*Math.abs(reach-distance(q,target));
+   if(!best||score<best.score)best={...q,score};
+  }
+  if(q.depth>=16)continue;
+  for(const [dx,dy,dir] of directions){const x=q.x+dx,y=q.y+dy,key=x+","+y;if(seen.has(key)||!free(x,y))continue;seen.add(key);queue.push({x,y,depth:q.depth+1,first:q.first||{x,y,dir}});}
+ }
+ if(!best)return distance(a,target)>reach?stepToward(state,scene,a,target,1):false;
+ Object.assign(a,{x:best.first.x,y:best.first.y,direction:best.first.dir});return true;
+}
+function stepHostileWithdrawal(state,scene,a,threats){
+ const distanceTo=q=>Math.min(...threats.map(t=>distance(q,t))),before=distanceTo(a);
+ const options=directions.map(([dx,dy,dir])=>({x:a.x+dx,y:a.y+dy,dir})).filter(q=>q.x>=0&&q.y>=0&&q.x<scene.width&&q.y<scene.height&&!scene.blocked(q.x,q.y)&&!scene.portals?.has(q.y*scene.width+q.x)&&!occupied(state,q.x,q.y,a.id)&&distanceTo(q)>before).sort((a,b)=>distanceTo(b)-distanceTo(a));
+ if(!options.length)return false;const q=options[0];Object.assign(a,{x:q.x,y:q.y,direction:q.dir});return true;
+}
 // PARTY-002C: temporary defensive response preserves the requested order.
 export function companionTactic(state,a){
  const active=combatActive(state)&&hostileActors(state).length>0;
@@ -283,7 +321,7 @@ function endIfNeeded(state,events){const e=state.encounter;if(!e?.active)return;
  if(!hostileActors(state).length){e.active=false;clearDefense(e);events.push(hostileActors(state,false).length===1?"Ork zwiadowca pokonany.":"Wszyscy przeciwnicy pokonani.");return;}
  for(const [id,v] of pendingEntries(e))if(!actorAt(state,id)?.vitals.hp||v.target===JASON&&!actorAt(state,JASON)?.vitals.hp)removePending(e,id);
  focusPending(e);
- if(e.counterTarget&&actorAt(state,e.counterTarget)?.vitals.hp<=0){e.counterTarget=null;e.counterTicks=0;}
+ if(e.counterTarget&&(!actorAt(state,e.counterTarget)?.vitals.hp||!e.counterTicks)){e.counterTarget=null;e.counterTicks=0;}
  if(!actorAt(state,e.selectedTarget)?.vitals.hp)e.selectedTarget=null;
 }
 export function playerCombatAction(state,action,scene){
@@ -344,7 +382,7 @@ export function stepEncounter(state,scene,{moveCompanion=true}={}){
  const p=state.player;if(p.map!==MAP||p.floor!==0||scene?.id!==MAP||state.paused)return {changed:false,events:[],feedback:[]};
  state.encounter||=blank();const e=state.encounter,events=[],feedback=[];let changed=false;
  if(e.playerCooldown>0){e.playerCooldown--;changed=true;}
- if(e.counterTicks>0){e.counterTicks--;changed=true;}
+ if(e.counterTicks>0){e.counterTicks--;if(!e.counterTicks)e.counterTarget=null;changed=true;}
  for(const a of Object.values(e.actors))if(a.cooldown>0){a.cooldown--;changed=true;}
  const j=e.members.includes(JASON)?e.actors[JASON]:null;ensureScout(state,scene);
  const live=hostileActors(state);if(live.length)p.vitals=normalizeVitals(p.vitals,p);
@@ -369,7 +407,7 @@ export function stepEncounter(state,scene,{moveCompanion=true}={}){
     const pending=pendingFor(e,s.id);pending.ticks--;changed=true;
     if(pending.ticks<=0){
      const target=pending.target==="player"?p:j,guard=pending===e.pending?e.guard:null;removePending(e,s.id);s.cooldown=pending.heavy?holderGear(s).heavyTicks+1:holderGear(s).lightTicks+2;const direction=target?attackDirection(s,target):s.direction;s.direction=direction;feedback.push({kind:"attack",actor:s.id,target:pending.target,action:pending.heavy?"heavy":"light",direction});
-     if(!target||target.vitals?.hp===0||distance(s,target)>1||pending.target==="player"&&guard==="dodge"){events.push("Cios orka chybiony"+(guard==="dodge"?" — skuteczny unik.":"."));if(target)feedback.push({kind:"miss",target:pending.target});if(target===p&&guard==="dodge")practice(p,"dodging",3,events);if(pending.target==="player")e.blocking=false;}
+     if(!target||target.vitals?.hp===0||!meleeReach(state,scene,s,s,target,s.id)||pending.target==="player"&&guard==="dodge"){events.push("Cios orka chybiony"+(guard==="dodge"?" — skuteczny unik.":"."));if(target)feedback.push({kind:"miss",target:pending.target});if(target===p&&guard==="dodge")practice(p,"dodging",3,events);if(pending.target==="player")e.blocking=false;}
      else if(target===p&&guard==="parry"){
       e.counterTicks=8;e.counterTarget=s.id;e.blocking=false;feedback.push({kind:"parry",target:"player"});events.push("Parowanie skuteczne — możliwość kontry.");practice(p,weaponSkill(holderGear(state).name),3,events);wearSlot(state,"mainHand",1,events);if(holderGear(s).name!=="unarmed")wearSlot(s,"mainHand",1,events);
      }else{
@@ -381,11 +419,12 @@ export function stepEncounter(state,scene,{moveCompanion=true}={}){
      }
     }
    }else{
-    const target=j&&j.vitals.hp>0&&(distance(s,j)<distance(s,p)||distance(s,j)===distance(s,p)&&j.vitals.hp/vitalLimits(asPlayer(j)).hp<p.vitals.hp/vitalLimits(p).hp)?j:p;
-    if(distance(s,target)>1){if(!s.cooldown&&s.vitals.energy>=5&&stepToward(state,scene,s,target)){s.cooldown=Math.ceil(2/conditionEffects(asPlayer(s)).movement);changed=true;}}
-    else if(!s.cooldown&&s.vitals.energy<5){
-     const retreat=directions.map(([dx,dy,dir])=>({x:s.x+dx,y:s.y+dy,dir})).filter(q=>q.x>=0&&q.y>=0&&q.x<scene.width&&q.y<scene.height&&!scene.blocked(q.x,q.y)&&!occupied(state,q.x,q.y,s.id)&&distance(q,p)>distance(s,p)&&(!j||j.vitals.hp<=0||distance(q,j)>=distance(s,j))).sort((a,b)=>distance(b,target)-distance(a,target))[0];if(retreat){Object.assign(s,{x:retreat.x,y:retreat.y,direction:retreat.dir,cooldown:2});events.push("Ork wycofuje się, by odzyskać energię.");changed=true;}
-    }else if(!staggered&&!s.cooldown&&s.vitals.energy>=5){
+    const target=chooseHostileTarget(state,s),threats=[p,...(j&&j.vitals.hp>0?[j]:[])],inReach=meleeReach(state,scene,s,s,target,s.id);
+    const lowMorale=s.vitals.morale<=25&&s.vitals.hp/vitalLimits(asPlayer(s)).hp<=.25;
+    if(s.vitals.energy<5||lowMorale){
+     if(!s.cooldown&&stepHostileWithdrawal(state,scene,s,threats)){s.cooldown=Math.ceil(2/conditionEffects(asPlayer(s)).movement);events.push(SPECS[s.id].name+(lowMorale?" wycofuje się z powodu niskiego morale.":" wycofuje się, by odzyskać energię."));changed=true;}
+    }else if(!inReach){if(!s.cooldown&&stepHostileApproach(state,scene,s,target)){s.cooldown=Math.ceil(2/conditionEffects(asPlayer(s)).movement);changed=true;}}
+    else if(!staggered&&!s.cooldown&&s.vitals.energy>=5){
      const heavy=scoutHeavy({strikes:e.strikes,energy:s.vitals.energy,guarded:target===p&&e.blocking,healthRatio:s.vitals.hp/vitalLimits(asPlayer(s)).hp}),cost=heavy?12:5;s.direction=attackDirection(s,target);s.vitals.energy=round(s.vitals.energy-cost);e.strikes=Math.min(1000000,e.strikes+1);addPending(e,s.id,{target:target===p?"player":JASON,ticks:heavy?6:4,heavy,...(s.id===SCOUT?{}:{attacker:s.id})});
      events.push(SPECS[s.id].name+" przygotowuje "+(heavy?"ciężki":"lekki")+" cios: "+(target===p?"bohater":"Jason")+".");changed=true;
     }

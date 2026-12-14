@@ -523,3 +523,18 @@ console.log("COMBAT-002D R1: DEV group, independent actors, target selection, de
  const corrupt=structuredClone(cancel.encounter);corrupt.extraPending[second]={attacker:second,target:"player",ticks:999};corrupt.extraPending.unknown={target:"player",ticks:1};assert.equal(pendingThreats({encounter:normalizeEncounter(corrupt)}).length,1);
 }
 console.log("COMBAT-002D R2: independent windups, focused parry, simultaneous resolution, pause/save, interruption and validation");
+
+{
+ const {DEV_HOSTILES,spawnDevGroup,chooseHostileTarget,stepHostileApproach,pendingThreats}=await import("../systems/party-combat.js");
+ const scene={id:s.id,width:96,height:96,blocked:()=>false};
+ const f=defensiveFixture();f.encounter=normalizeEncounter();Object.assign(f.player,{x:40,y:40});assert.ok(spawnDevGroup(f,scene));const [a,b]=DEV_HOSTILES.map(id=>f.encounter.actors[id]);
+ const j=structuredClone(partyTest.encounter.actors[JASON]);Object.assign(j,{x:42,y:40,order:"hold",cooldown:0});j.vitals.hp=108;f.encounter.actors[JASON]=j;f.encounter.members=[JASON];f.encounter.active=true;
+ Object.assign(a,{x:39,y:40});Object.assign(b,{x:41,y:40});assert.equal(chooseHostileTarget(f,b),j);
+ // Reachable side positions and no wall crossing; a polearm can threaten from three tiles.
+ Object.assign(a,{x:40,y:37,cooldown:0});Object.assign(b,{x:40,y:39,cooldown:10});delete f.encounter.actors[JASON];f.encounter.members=[];
+ const before={x:a.x,y:a.y};assert.ok(stepHostileApproach(f,{...scene,blocked:(x,y)=>x===39&&y===37},a,f.player));assert.equal(Math.abs(a.x-before.x)+Math.abs(a.y-before.y),1);assert.notDeepEqual({x:a.x,y:a.y},{x:b.x,y:b.y});assert.notDeepEqual({x:a.x,y:a.y},{x:39,y:37});
+ const pole=defensiveFixture(),foe=pole.encounter.actors[SCOUT];Object.assign(pole.player,{x:40,y:40});Object.assign(foe,{x:43,y:40,cooldown:0});pole.encounter.pending=null;foe.inventory=combatInventory([{itemId:"spear"}]);foe.equipment={mainHand:foe.inventory[0].uid,offHand:foe.inventory[0].uid};stepEncounter(pole,scene,{moveCompanion:false});assert.equal(foe.x,43);assert.equal(pendingThreats(pole).length,1);pole.encounter.pending.ticks=1;const hp=pole.player.vitals.hp;stepEncounter(pole,scene,{moveCompanion:false});assert.ok(pole.player.vitals.hp<hp);
+ const blocked=defensiveFixture(),enemy=blocked.encounter.actors[SCOUT];Object.assign(blocked.player,{x:40,y:40});Object.assign(enemy,{x:43,y:40,cooldown:0});enemy.inventory=combatInventory([{itemId:"spear"}]);enemy.equipment={mainHand:enemy.inventory[0].uid,offHand:enemy.inventory[0].uid};blocked.encounter.pending.ticks=1;const hp2=blocked.player.vitals.hp;stepEncounter(blocked,{...scene,blocked:(x,y)=>x===42&&y===40},{moveCompanion:false});assert.equal(blocked.player.vitals.hp,hp2);
+ const tired=defensiveFixture(),foe2=tired.encounter.actors[SCOUT];Object.assign(tired.player,{x:40,y:40});Object.assign(foe2,{x:41,y:40,cooldown:0});tired.encounter.pending=null;foe2.vitals.energy=4;stepEncounter(tired,scene,{moveCompanion:false});assert.equal(Math.abs(foe2.x-40)+Math.abs(foe2.y-40),2);assert.equal(pendingThreats(tired).length,0);
+}
+console.log("COMBAT-002E R1: group pressure, bounded approach, polearm reach and obstacle, exhaustion withdrawal");
