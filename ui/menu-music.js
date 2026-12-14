@@ -16,7 +16,7 @@ function setup(){
  const save=()=>{try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch{}};
  const allowed=()=>shouldPlayMenuMusic({enabled:prefs.enabled,activated,menu:document.body.dataset.mainMenu==="true",narrative:document.body.dataset.narrative==="true",loading:!loading.hidden,visible:!document.hidden});
  function render(){
-  button.textContent=!prefs.enabled?"Włącz muzykę":failed?"Ponów muzykę":blocked?"Odtwórz muzykę":"Muzyka: wł.";
+  button.textContent=!prefs.enabled?"Włącz muzykę":failed?"Ponów muzykę":blocked||!activated?"Odtwórz muzykę":"Muzyka: wł.";
   button.setAttribute("aria-pressed",String(prefs.enabled));
   status.textContent=!prefs.enabled?"Muzyka wyciszona.":failed?"Motyw chwilowo niedostępny. Gra działa bez muzyki.":fetching?"Ładowanie motywu…":blocked?"Dotknij przycisku, aby uruchomić muzykę.":ready?"Strings of the Crown · motyw główny":"Muzyka uruchomi się po pierwszej interakcji.";
  }
@@ -47,9 +47,9 @@ function setup(){
   activated=true;blocked=false;sync();render();
  }
  button.addEventListener("click",()=>{
-  activated=true;
+  const first=!activated;activated=true;
   if(failed){failed=false;prefs.enabled=true;blocked=false;}
-  else if(blocked||!prefs.enabled){prefs.enabled=true;blocked=false;}
+  else if(first||blocked||!prefs.enabled){prefs.enabled=true;blocked=false;}
   else prefs.enabled=false;
   save();render();sync();
  });
