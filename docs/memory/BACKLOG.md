@@ -1,5 +1,5 @@
 # Aktywny backlog — CMS 1.0
-2026-12-13 | Alpha 0.3.121 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-13 | Alpha 0.3.122 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
@@ -19,4 +19,4 @@
 | ASSET-010+ | P1 wg zależności | Odbiór NTL/stylistyki, pozostałe FTL/infrastruktura, portrety, ekwipunek, mechanika zbierania. |
 | SAVE | P1 | IndexedDB, historia, Ironman, import/eksport; schema10 kompatybilny, nie nadpisywać legacy. |
 
-Aktualna partia: 0.3.121 COMBAT-002E R1: 0.3.120 CI/Pages PASS (49276231289/49276229375). AI: rozdział celów wg dystansu/presji, ograniczony BFS pozycji/tyłu, zasięg broni wręcz i LOS przy trafieniu, odwrót energia<5 lub HP<=25% i morale<=25, cleanup kontry. Heurystyki alpha, schema10, regresje dodane; CI/Pages pending. Dalej dystansowe AI, koordynacja, poddanie, Android.
+Aktualna partia: 0.3.122 COMBAT-002E R2: 0.3.121 CI/Pages PASS (49277078935/49277077377). AI łuk/kusza: pozycje z LOS, dystans, windup 4/6, amunicja/odnowienie, przerwanie strzału bez ammo loss, backup sztylet/pięści, tarcza/unik bez parry, DEV 2 strzelców, HUD/save schema10. Balans alpha, regresje dodane; CI/Pages pending. Dalej koordynacja, poddanie, Android.
