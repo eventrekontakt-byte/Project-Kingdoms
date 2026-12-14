@@ -307,3 +307,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 2026-12-14 | 0.3.126 COMBAT-002F R1 WIP: panel poddanego NPC przy 1 polu, rozbrojenie broni/tarcz na ziemię z metadanymi, uwolnienie trwałe bez ponownego aggro, HUD/marker, schema10; bez automatycznej zmiany własności/reputacji. Uwolniony pozostaje lokalnie neutralny; transport/jeńcy/dialog/prawo dalej. Regresje dodane; CI/Pages pending.
 
 2026-12-14 | 0.3.127 COMBAT-002F R2 WIP: jeniec po rozbrojeniu, follow/hold, lokalny ruch BFS/kolizje/bez portali, odległość 2, nadzór bohater/Jason 6 pól, 48 ticków bez nadzoru => zerwanie eskorty (neutralny NPC), HUD/marker, schema10, regresje. CI/Pages pending; transfer map, fizyczna ucieczka, rozmowy/prawo dalej.
+
+2026-12-14 | 0.3.128 CIN-INTRO-001 / PROLOGUE-002 R1: zatwierdzone teksty PL, 7+6 kart (165/105 s), 13 lokalnych SVG 1600×900, intro równolegle z bootem przy pierwszym uruchomieniu, replay w menu, prolog po kreatorze, bez lektora; pending/complete bez zmian, cache offline, regresje. CI/Pages pending; odbiór Android i docelowa oprawa malarska otwarte.

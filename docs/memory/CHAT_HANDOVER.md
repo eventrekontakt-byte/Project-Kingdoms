@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-14 | Alpha 0.3.127 | COMBAT-002F R2 WIP
+2026-12-14 | Alpha 0.3.128 | CIN-INTRO-001 / PROLOGUE-002 R1 WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -18,6 +18,7 @@ MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezer
 0.3.124 R4: poddanie, HUD, schema10, CI PASS 49282579845; Pages niepotwierdzone.
 0.3.125 R5: 7 profili AI, DEV wybór A/B, CI PASS 49288438994; Pages niepotwierdzone.
 0.3.126 R1: rozbrojenie/drop, uwolnienie, CI PASS 49295229754; Pages niepotwierdzone.
-0.3.127 COMBAT-002F R2 WIP: jeniec po rozbrojeniu, follow/hold, lokalny ruch BFS/kolizje/bez portali, odległość 2, nadzór bohater/Jason 6 pól, 48 ticków bez nadzoru => zerwanie eskorty (neutralny NPC), HUD/marker, schema10, regresje. CI/Pages pending; transfer map, fizyczna ucieczka, rozmowy/prawo dalej.
+0.3.127 COMBAT-002F R2 WIP: jeniec po rozbrojeniu, follow/hold, lokalny ruch BFS/kolizje/bez portali, odległość 2, nadzór bohater/Jason 6 pól, 48 ticków bez nadzoru => zerwanie eskorty (neutralny NPC), HUD/marker, schema10, regresje. CI/Pages PASS 49296307965/49296306405; transfer map, fizyczna ucieczka, rozmowy/prawo dalej.
 ## Otwarte
 Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D019: PARTY/COMBAT przed STORY; dalej odbiór i rozszerzenie mechanik, potem TUTORIAL/PROLOGUE-002. Nie przenosić kampanii. Sprawdź HEAD/Actions.
+0.3.128 CIN-INTRO-001 / PROLOGUE-002 R1: zatwierdzone teksty PL, 7+6 kart (165/105 s), 13 lokalnych SVG 1600×900, intro równolegle z bootem przy pierwszym uruchomieniu, replay w menu, prolog po kreatorze, bez lektora; pending/complete bez zmian, cache offline, regresje. CI/Pages pending; odbiór Android i docelowa oprawa malarska otwarte.

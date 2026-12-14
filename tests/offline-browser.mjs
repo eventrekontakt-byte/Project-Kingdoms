@@ -4,7 +4,7 @@ const browser=await chromium.launch({headless:true});
 try{
  const context=await browser.newContext({viewport:{width:853,height:394},isMobile:true,hasTouch:true,serviceWorkers:"allow"}),page=await context.newPage(),errors=[];
  page.on("pageerror",e=>errors.push(String(e)));const failed=[];page.on("requestfailed",r=>failed.push({url:r.url(),error:r.failure()?.errorText}));let navigations=0;page.on("framenavigated",f=>{if(f===page.mainFrame())navigations++;});
- await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
+ await page.addInitScript(()=>localStorage.setItem("kingdoms-great-chronicles-v1","1"));await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
  await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.querySelector("#location").textContent.includes("organiczny")&&!document.querySelector("#offlinePrepare").disabled,{},{timeout:120000});
  await page.waitForTimeout(300);assert.equal(navigations,1,"first service worker claim must not reload the page");await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);
  await page.waitForFunction(()=>document.querySelector("#world").dataset.playerSprite==="ctl",{},{timeout:60000});

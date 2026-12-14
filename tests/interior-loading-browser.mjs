@@ -6,7 +6,7 @@ try{
  page.on("pageerror",e=>errors.push(String(e)));
  let unblock;const gate=new Promise(resolve=>{unblock=resolve;});let requests=0;
  await page.route(/\/assets\/sprites\/(?:architecture|furniture|objects)\/.*\.(?:svg|png)$/,async route=>{requests++;await gate;await route.continue();});
- await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
+ await page.addInitScript(()=>localStorage.setItem("kingdoms-great-chronicles-v1","1"));await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
  await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);
  await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny")&&document.querySelector("#world").dataset.playerSprite==="ctl",{},{timeout:60000});
  await page.evaluate(()=>document.querySelector("#fastTravelTavern").click());
@@ -30,7 +30,7 @@ try{
  // Real download failures may use fallback, but never a temporary legacy room.
  const failed=await browser.newPage({viewport:{width:853,height:394},isMobile:true,hasTouch:true,serviceWorkers:"block"});
  await failed.route(/\/assets\/sprites\/(?:architecture|furniture|objects)\/.*\.(?:svg|png)$/,route=>route.abort());
- await failed.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
+ await failed.addInitScript(()=>localStorage.setItem("kingdoms-great-chronicles-v1","1"));await failed.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
  await failed.locator("#mainDev").click({timeout:60000});await failed.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);
  await failed.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"),{},{timeout:60000});
  await failed.evaluate(()=>document.querySelector("#fastTravelTavern").click());

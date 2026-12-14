@@ -277,3 +277,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-14 | COMBAT-002F R1 | HEAD/CI, GMS M07/M08/M16/jeńcy, odczyt lokalny po braku wyników Files, panel, rozbrojenie/drop, uwolnienie, zapis, regresje, CMS; wysoki.
 
 2026-12-14 | COMBAT-002F R2 | HEAD/CI, GMS lokalny (Files bez trafień), custody, follow/hold, nadzór, neutralne zerwanie, HUD/cache/save, regresje, CMS; wysoki.
+
+2026-12-14 | CIN-INTRO-001 / PROLOGUE-002 R1 | HEAD/CI, silnik narracji, teksty zatwierdzone, SVG, cache, testy i CMS; obciążenie wysokie.

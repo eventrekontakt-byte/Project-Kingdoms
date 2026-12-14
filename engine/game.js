@@ -1,4 +1,5 @@
-import {setupNarrative} from "../ui/narrative.js?v=1.0.1";
+import {getNarrative} from "../ui/narrative.js?v=1.1.0";
+import {startupIntro,playWorldIntro} from "../ui/startup-intro.js?v=1.0.0";
 import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.2.0";
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
 import {initializeStartingBaggage,BAGGAGE_ID} from "../systems/starting-baggage.js?v=1.2.0";
@@ -38,7 +39,7 @@ import {QUESTS} from "../story/quest-catalog.js?v=1.0.0";
 if(!validateQuestCatalog(QUESTS))throw Error("Nieprawidłowy katalog zadań.");
 import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.127";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
-import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.3";
+import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.4";
 import {setupControls} from "../ui/controls.js?v=1.3.1";
 import {MOVE_VECTORS,localStepDuration,stepProgress,WALK_STEP_MS,KEY_DIRECTIONS,keyboardMove} from "./movement.js?v=1.1.0";
 import {findRoute,localDiagonalClear} from "./pathfinding.js?v=0.3.31";
@@ -1190,7 +1191,7 @@ async function prepareCampaignFrame(){
  $("campaignLoadingDetail").textContent="Przygotowywanie pierwszej sceny…";
  do{await new Promise(r=>setTimeout(r,60));draw();const p=state.player,needsNature=(p.map==="city_001"&&cityBundle&&!natureArt)||(p.map==="prologue_001"&&prologueBundle&&!prologueArt),needsHero=!strategic.active()&&canvas.dataset.playerSprite!=="ctl"&&canvas.dataset.prologueLod!=="overview"&&characterArt.status()!=="fallback";if(performance.now()-started>=320&&!interiorLoading&&!needsNature&&!needsHero&&heroWarmDone)break;}while(performance.now()<deadline);
 }
-const narrative=setupNarrative();
+const narrative=getNarrative();
 async function runPendingPrologue(){
  if(!activeCampaignId||!needsPrologue(state.player.prologue))return;
  await narrative.play();
@@ -1198,7 +1199,7 @@ async function runPendingPrologue(){
  try{registry.save(activeCampaignId,captureCampaign());}catch(e){state.player.prologue=old;throw Error("Nie zapisano ukończenia prologu. Możesz wznowić kampanię.");}
  notify(state.player.map==="prologue_001"?"Odzyskujesz przytomność przy ognisku.":"Prolog narracyjny ukończony — zachowano miejsce startu wcześniejszej kampanii.");
 }
-const mainMenuUI=setupCampaignMenu({registry,onNarrative:runPendingPrologue,onPrepare:prepareCampaignFrame,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onPreview:startProloguePreview,onResetPreview:resetProloguePreview,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
+const mainMenuUI=setupCampaignMenu({registry,onIntro:playWorldIntro,onNarrative:runPendingPrologue,onPrepare:prepareCampaignFrame,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onPreview:startProloguePreview,onResetPreview:resetProloguePreview,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
 window.addEventListener("keydown",e=>{
  if($("objectPanel")){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeObjectPanel();}return;}
  if(journalUI?.active()){if(e.code==="KeyJ"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();journalUI.close();}return;}
@@ -1246,7 +1247,7 @@ setInterval(()=>{
  if(changedFixed||changedAmbient)draw();
 },220);
 new ResizeObserver(resize).observe(canvas);
-snapVisual();refreshPlotPanel();primePopulation();resize();interiorArt.prime();mainMenuUI.initialize();$("bootLoading").hidden=true;requestAnimationFrame(animateVisual);
+snapVisual();refreshPlotPanel();primePopulation();resize();interiorArt.prime();$("bootLoading").hidden=true;requestAnimationFrame(animateVisual);startupIntro.then(()=>mainMenuUI.initialize(),()=>mainMenuUI.initialize());
 if(cityBundle){$("status").textContent=document.title.split(" — ").at(-1);notify("Miasto 1 r2 — mapa MFS");}else if(cityError){notify("Miasto 1 r2 niedostępne — wczytano wersję awaryjną");$("mfsTestStatus").textContent+=" · City r2: "+cityError.message;}
 
 // Optional NTL graphics load after the first playable frame; legacy artwork remains available.

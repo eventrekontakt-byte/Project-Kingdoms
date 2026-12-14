@@ -24,3 +24,7 @@ Nowa kampania zapisuje pozycję z manifestu prologue_001 (81,85) już przed narr
 
 ## Zmiana kolejności D018
 Najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i powiązanie z fabułą; 001D/001E i drużyna według zależności. DIALOGUE-001A wyłącznie przykładowe rozmowy, bez uruchamiania fabuły, zadań i rekrutacji.
+
+## Alpha 0.3.128 — zatwierdzona narracja rozszerzona
+0.3.128 CIN-INTRO-001 / PROLOGUE-002 R1: zatwierdzone teksty PL, 7+6 kart (165/105 s), 13 lokalnych SVG 1600×900, intro równolegle z bootem przy pierwszym uruchomieniu, replay w menu, prolog po kreatorze, bez lektora; pending/complete bez zmian, cache offline, regresje. CI/Pages pending; odbiór Android i docelowa oprawa malarska otwarte.
+Scenariusz: story/intro.js oraz story/prologue.js. Grafiki: assets/cinematics/v1/. Bez zmian fabularnych po przebudzeniu ani migracji zapisów.

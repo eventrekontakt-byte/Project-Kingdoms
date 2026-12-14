@@ -1,6 +1,26 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03127-v1";
+const CACHE_VERSION="kingdoms-alpha-03128-v1";
 const ASSETS=[
+ "./engine/game.js?v=0.3.128",
+ "./styles/interface.css?v=1.3.6",
+ "./ui/campaign-menu.js?v=1.5.4",
+ "./ui/narrative.js?v=1.1.0",
+ "./ui/startup-intro.js?v=1.0.0",
+ "./story/intro.js?v=1.0.0",
+ "./story/prologue.js?v=1.1.0",
+ "./assets/cinematics/v1/creation.svg",
+ "./assets/cinematics/v1/gods-war.svg",
+ "./assets/cinematics/v1/liberation.svg",
+ "./assets/cinematics/v1/golden-age.svg",
+ "./assets/cinematics/v1/fracture.svg",
+ "./assets/cinematics/v1/isolation.svg",
+ "./assets/cinematics/v1/kingdoms.svg",
+ "./assets/cinematics/v1/road.svg",
+ "./assets/cinematics/v1/pass.svg",
+ "./assets/cinematics/v1/ambush.svg",
+ "./assets/cinematics/v1/wreck.svg",
+ "./assets/cinematics/v1/rider.svg",
+ "./assets/cinematics/v1/dark.svg",
  "./engine/game.js?v=0.3.127",
  "./systems/party-combat.js?v=1.8.24",
  "./systems/interactions.js?v=0.3.127",

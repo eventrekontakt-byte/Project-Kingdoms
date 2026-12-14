@@ -4,7 +4,7 @@ const browser=await chromium.launch({headless:true});
 try{
  const page=await browser.newPage({viewport:{width:853,height:394},isMobile:true,hasTouch:true,serviceWorkers:"block"});
  const errors=[];page.on("pageerror",e=>errors.push(String(e)));
- await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
+ await page.addInitScript(()=>localStorage.setItem("kingdoms-great-chronicles-v1","1"));await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
  await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);
  await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"),{},{timeout:60000});
  await page.waitForFunction(()=>{const c=document.querySelector("#world");return c.dataset.natureArt==="ready"&&c.dataset.natureExisting==="35"&&Number(c.dataset.natureDetails)>100;},{},{timeout:60000});

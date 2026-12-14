@@ -1,12 +1,54 @@
 // Versioned narrative sequence. No race, profession or player appearance assumptions.
 export const PROLOGUE_ID="prl-caravan-v1";
 export const PROLOGUE_SLIDES=Object.freeze([
- {id:"journey",title:"Podróż",scene:"road",duration:14000,text:"Był rok 427 Czwartej Ery. Przemierzałeś drogi Minarolu wraz z kupiecką karawaną. Przed tobą rozciągał się świat rozbitych królestw, dawnych imperiów i niepewnych granic."},
- {id:"silence",title:"Niepokój",scene:"pass",duration:12000,text:"Podróż przez pogranicze miała być jedynie kolejnym etapem twojej wędrówki. Gdy karawana dotarła do skalistego przesmyku, las wokół nagle ucichł."},
- {id:"ambush",title:"Zasadzka",scene:"ambush",duration:14000,text:"Nie zdążyłeś zrozumieć, co się dzieje. Spomiędzy drzew wyłonili się orkowie. Krzyki strażników zagłuszył szczęk stali, a uporządkowana karawana pogrążyła się w chaosie."},
- {id:"fall",title:"Upadek",scene:"wreck",duration:11000,text:"W jednej chwili wszystko, co wydawało się pewne, przestało mieć znaczenie. Poczułeś silne uderzenie. Ziemia usunęła ci się spod nóg."},
- {id:"stranger",title:"Nieznajomy",scene:"rider",duration:11000,text:"Ostatnim, co zdołałeś dostrzec, była niewyraźna sylwetka nadjeżdżającego podróżnika. Potem nastała ciemność."},
- {id:"darkness",title:"Ciemność",scene:"dark",duration:5000,text:""}
+ {
+  "id": "journey",
+  "title": "Podróż",
+  "scene": "road",
+  "duration": 25000,
+  "text": "Był rok 427 Czwartej Ery.\n\nMinarol pozostawał krainą podzielonych królestw, niespokojnych granic i dawnych tajemnic. Pomimo licznych konfliktów kupieckie karawany wciąż przemierzały jego drogi, łącząc odległe miasta i osady.\n\nPodróżowałeś z jedną z nich. Niezależnie od tego, co pozostawiłeś za sobą i czego poszukiwałeś na końcu drogi, przez kilka dni dzieliłeś los pozostałych podróżnych.",
+  "art": "assets/cinematics/v1/road.svg"
+ },
+ {
+  "id": "silence",
+  "title": "Cisza przed burzą",
+  "scene": "pass",
+  "duration": 20000,
+  "text": "Podróż przebiegała spokojnie, aż pewnego dnia karawana dotarła do skalistego przesmyku.\n\nWąska droga wiła się pomiędzy wysokimi skałami i gęstym lasem. Strażnicy stali się niespokojni, a rozmowy podróżnych stopniowo ucichły.\n\nNawet ptaki przestały śpiewać.\n\nCoś było nie tak.",
+  "art": "assets/cinematics/v1/pass.svg"
+ },
+ {
+  "id": "ambush",
+  "title": "Zasadzka",
+  "scene": "ambush",
+  "duration": 20000,
+  "text": "Pierwszy krzyk dobiegł z przodu karawany.\n\nChwilę później spomiędzy drzew wyłonili się orkowie. Strażnicy dobyli broni, konie wpadły w panikę, a podróżni rozpaczliwie szukali schronienia.\n\nW ciągu kilku chwil spokojna podróż zamieniła się w walkę o przetrwanie.\n\nDroga, która miała prowadzić cię ku przyszłości, mogła okazać się twoją ostatnią.",
+  "art": "assets/cinematics/v1/ambush.svg"
+ },
+ {
+  "id": "fall",
+  "title": "Upadek",
+  "scene": "wreck",
+  "duration": 15000,
+  "text": "Pośród wszechobecnego chaosu poczułeś potężne uderzenie.\n\nUpadłeś na ziemię.\n\nOdgłosy walki stawały się coraz bardziej odległe. Próbowałeś zachować przytomność, lecz świat wokół ciebie powoli tracił swoje kształty.",
+  "art": "assets/cinematics/v1/wreck.svg"
+ },
+ {
+  "id": "stranger",
+  "title": "Nieznajomy",
+  "scene": "rider",
+  "duration": 15000,
+  "text": "Ostatnim, co zdołałeś dostrzec, była sylwetka samotnego jeźdźca nadjeżdżającego drogą.\n\nNie wiedziałeś, kim był ani jakie miał zamiary.\n\nNie miałeś już siły, by się tego dowiedzieć.\n\nPotem nastała ciemność.",
+  "art": "assets/cinematics/v1/rider.svg"
+ },
+ {
+  "id": "darkness",
+  "title": "Na rozdrożu",
+  "scene": "dark",
+  "duration": 10000,
+  "text": "Skalisty Przesmyk · 427 rok IV Ery",
+  "art": "assets/cinematics/v1/dark.svg"
+ }
 ]);
 export function newPrologue(){return {id:PROLOGUE_ID,intro:"pending"};}
 export function normalizePrologue(value){return value&&value.id===PROLOGUE_ID&&["pending","complete"].includes(value.intro)?{id:PROLOGUE_ID,intro:value.intro}:null;}
