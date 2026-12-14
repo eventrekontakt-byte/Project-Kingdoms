@@ -19,4 +19,4 @@
 | ASSET-010+ | P1 wg zależności | Odbiór NTL/stylistyki, pozostałe FTL/infrastruktura, portrety, ekwipunek, mechanika zbierania. |
 | SAVE | P1 | IndexedDB, historia, Ironman, import/eksport; schema10 kompatybilny, nie nadpisywać legacy. |
 
-Aktualna partia: 0.3.119 COMBAT-002D R1: 0.3.118 CI/Pages PASS (49260547155/49260545474). DEV 2 orki (axe/mace), roster, wybór celu, niezależne HP/gear/cooldown/status/loot, wspólny windup slot z ID atakującego, kontra do źródła, Jason najbliższy cel, dynamiczne CTL/LOD; save schema10, migracja, testy dodane. CI/Pages pending; R2 równoczesne windupy/AI, Android/visual QA otwarte.
+Aktualna partia: 0.3.119 COMBAT-002D R1: 0.3.118 CI/Pages PASS (49260547155/49260545474). DEV 2 orki (axe/mace), roster, wybór celu, niezależne HP/gear/cooldown/status/loot, wspólny windup slot z ID atakującego, kontra do źródła, Jason najbliższy cel, dynamiczne CTL/LOD; save schema10, migracja, testy dodane. CI: pierwszy run FAIL (rola Jasona), poprawka zapisana, cache v2; R2 równoczesne windupy/AI, Android/visual QA otwarte.

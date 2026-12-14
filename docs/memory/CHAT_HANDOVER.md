@@ -16,6 +16,6 @@ MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezer
 0.3.110–112: 8 efektów M08, bandaż, pause/save/HUD; 0.3.110–111 CI/Pages PASS, 0.3.112 test expiry FAIL.
 0.3.117: 13/13 typów M08, 14 ikon SVG, animacje CTL, statusy, CI/Pages PASS; Android/visual QA otwarte.
 0.3.118: M05 8 umiejętności, XP 20+5U, hero/NPC, UI/save; CI/Pages PASS.
-0.3.119 COMBAT-002D R1: 0.3.118 CI/Pages PASS (49260547155/49260545474). DEV 2 orki (axe/mace), roster, wybór celu, niezależne HP/gear/cooldown/status/loot, wspólny windup slot z ID atakującego, kontra do źródła, Jason najbliższy cel, dynamiczne CTL/LOD; save schema10, migracja, testy dodane. CI/Pages pending; R2 równoczesne windupy/AI, Android/visual QA otwarte.
+0.3.119 COMBAT-002D R1: 0.3.118 CI/Pages PASS (49260547155/49260545474). DEV 2 orki (axe/mace), roster, wybór celu, niezależne HP/gear/cooldown/status/loot, wspólny windup slot z ID atakującego, kontra do źródła, Jason najbliższy cel, dynamiczne CTL/LOD; save schema10, migracja, testy dodane. CI: pierwszy run FAIL (rola Jasona), poprawka zapisana, cache v2; R2 równoczesne windupy/AI, Android/visual QA otwarte.
 ## Otwarte
 Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D019: PARTY/COMBAT przed STORY; dalej odbiór i rozszerzenie mechanik, potem TUTORIAL/PROLOGUE-002. Nie przenosić kampanii. Sprawdź HEAD/Actions.

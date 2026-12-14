@@ -235,7 +235,7 @@ function stepToward(state,scene,a,target,stopDistance=1){
 }
 // PARTY-002C: temporary defensive response preserves the requested order.
 export function companionTactic(state,a){
- const enemy=nearestEnemy(state,a),active=combatActive(state)&&enemy?.vitals.hp>0;
+ const active=combatActive(state)&&hostileActors(state).length>0;
  if(active&&a.vitals.statusEffects?.panic)return {order:"retreat",reason:"Panika — samodzielny odwrót"};
  if(active&&["assist","guard"].includes(a.order)&&conditionEffects(asPlayer(a)).health==="severe")return {order:"retreat",reason:"Ciężki uraz — samodzielny odwrót"};
  // Explicit orders other than support always take precedence.

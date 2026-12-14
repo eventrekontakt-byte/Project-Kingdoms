@@ -289,3 +289,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 2026-12-14 | 0.3.118 COMBAT-002C R1 WIP: 0.3.117 CI/Pages PASS (49258016051/49258013793). M05 8 umiejętności 0–100, próg 20+5U, XP odrębne; trafienie 4, chybiony strzał 1, skuteczna obrona 3 (balans), bez XP za odrzucone akcje. Hero/NPC, Jason 1H30, ork 1H10, reszta0; realne U w obrażeniach/crit/strzale, karta/HUD, save schema10, migracja/cache/regresje. CI/Pages pending; M04/specjalizacje/atuty i pełny M05 otwarte. Dalej odbiór i COMBAT-002D.
 
 2026-12-14 | 0.3.119 COMBAT-002D R1: 0.3.118 CI/Pages PASS (49260547155/49260545474). DEV 2 orki (axe/mace), roster, wybór celu, niezależne HP/gear/cooldown/status/loot, wspólny windup slot z ID atakującego, kontra do źródła, Jason najbliższy cel, dynamiczne CTL/LOD; save schema10, migracja, testy dodane. CI/Pages pending; R2 równoczesne windupy/AI, Android/visual QA otwarte.
+
+2026-12-14 | 0.3.119 R1 QA: CI 49265101668 FAIL w PARTY-002D (rola obrońcy a filtr dystansu); przywrócono taktykę w aktywnym starciu z żywym wrogiem, niezależnie od zasięgu ataku. Cache v2, nowe CI/Pages pending.

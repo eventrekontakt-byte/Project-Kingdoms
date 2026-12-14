@@ -1,5 +1,5 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03119-v1";
+const CACHE_VERSION="kingdoms-alpha-03119-v2";
 const ASSETS=[
  "./",
  "./index.html",
@@ -268,7 +268,7 @@ const ASSETS=[
  "./assets/sprites/characters/body/human/broad/north.svg",
  "./assets/sprites/characters/body/human/broad/east.svg",
  "./assets/sprites/characters/body/human/broad/west.svg",
- "./engine/game.js?v=0.3.119",
+ "./engine/game.js?v=0.3.119-r2",
  "./systems/inventory.js?v=1.2.0",
  "./assets/catalogs/items/item-catalog.js?v=1.3.1",
  "./systems/vitals.js?v=1.3.3",
@@ -276,6 +276,7 @@ const ASSETS=[
  "./systems/vitals.js?v=1.3.1",
  "./systems/vitals.js?v=1.3.0",
  "./systems/combat-skills.js?v=1.0.0",
+ "./systems/party-combat.js?v=1.8.16",
  "./systems/party-combat.js?v=1.8.15",
  "./systems/party-combat.js?v=1.8.14",
  "./systems/party-combat.js?v=1.8.13",
@@ -300,6 +301,7 @@ const ASSETS=[
  "./systems/interactions.js?v=0.3.111",
  "./systems/interactions.js?v=0.3.112",
  "./systems/interactions.js?v=0.3.113",
+ "./systems/interactions.js?v=0.3.119-r2",
  "./systems/interactions.js?v=0.3.119",
  "./systems/interactions.js?v=0.3.118",
  "./systems/interactions.js?v=0.3.117",
@@ -317,6 +319,7 @@ const ASSETS=[
  "./save/storage.js?v=0.3.111",
  "./save/storage.js?v=0.3.112",
  "./save/storage.js?v=0.3.113",
+ "./save/storage.js?v=0.3.119-r2",
  "./save/storage.js?v=0.3.119",
  "./save/storage.js?v=0.3.118",
  "./save/storage.js?v=0.3.117",
@@ -328,6 +331,7 @@ const ASSETS=[
  "./systems/character-sheet.js?v=1.1.0",
  "./ui/character-sheet.js?v=1.2.0",
  "./ui/character-sheet.js?v=1.1.0",
+ "./ui/inventory.js?v=1.8.15",
  "./ui/inventory.js?v=1.8.14",
  "./ui/inventory.js?v=1.8.13",
  "./ui/inventory.js?v=1.8.12",
