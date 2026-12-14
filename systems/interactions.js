@@ -1,5 +1,5 @@
 import {addItems,itemName,normalizeInventory,normalizeEquipment} from "./inventory.js?v=1.2.0";
-import {SCOUT,MAP,actorMarker,restParty} from "./party-combat.js?v=1.8.14";
+import {SCOUT,MAP,actorMarker,restParty,hostileActors} from "./party-combat.js?v=1.8.15";
 import {recordObservation} from "./observations.js?v=1.0.0";
 import {OBJECTS,objectAt,doorAt,mapSize} from "../engine/world.js?v=0.3.29";
 export function defaultObjects(){return Object.fromEntries(Object.values(OBJECTS).map(o=>[o.id,{opened:false,inspected:false}]));}
@@ -8,8 +8,8 @@ export function isContainer(o){return !!o&&(["container","chest"].includes(o.kin
 const hasOwner=o=>Boolean(o.owner&&o.owner!=="publiczny"&&o.owner!=="gracz");
 // Defeated hostile inventory remains the sole source of loot.
 export const SCOUT_CORPSE_ID=SCOUT+".body";
-function defeatedScout(state){
- const a=state?.encounter?.actors?.[SCOUT];
+function defeatedScout(state,id=SCOUT_CORPSE_ID){
+ const a=hostileActors(state||{},false).find(a=>a.id+".body"===id);
  return a&&a.map===MAP&&a.floor===0&&a.vitals?.hp===0&&Array.isArray(a.inventory)?a:null;
 }
 export function interactionActorMarker(state,o,explicit=false){
@@ -18,8 +18,7 @@ export function interactionActorMarker(state,o,explicit=false){
 }
 export function nearbyObjects(player,state=null){
  const {w,h}=mapSize(player.map),seen=new Set(),out=[];
- const a=defeatedScout(state);
- if(a&&player.map===a.map&&player.floor===a.floor&&Math.abs(player.x-a.x)+Math.abs(player.y-a.y)<=1){out.push({id:SCOUT_CORPSE_ID,name:"Ciało orka zwiadowcy",type:"corpse",kind:"container",description:"Pokonany ork. Możesz przeszukać jego rzeczy.",geometry:{x:a.x,y:a.y},blocking:false});seen.add(SCOUT_CORPSE_ID);}
+ for(const a of hostileActors(state||{},false)){const id=a.id+".body";if(defeatedScout(state,id)&&player.map===a.map&&player.floor===a.floor&&Math.abs(player.x-a.x)+Math.abs(player.y-a.y)<=1){out.push({id,name:a.id===SCOUT?"Ciało orka zwiadowcy":"Ciało orka testowego "+(a.id.endsWith("_a")?"A":"B"),type:"corpse",kind:"container",description:"Pokonany ork. Możesz przeszukać jego rzeczy.",geometry:{x:a.x,y:a.y},blocking:false});seen.add(id);}}
  for(const [x,y] of [[player.x,player.y],[player.x+1,player.y],[player.x-1,player.y],[player.x,player.y+1],[player.x,player.y-1]]){
   if(x<0||y<0||x>=w||y>=h)continue;
   const o=objectAt(player.map,player.floor,x,y);
@@ -34,7 +33,7 @@ export function containerItems(state,object){
  if(!isContainer(object))return [];
  const rec=recordFor(state,object);
  if(!rec.opened)return [];
- if(object.id===SCOUT_CORPSE_ID)return defeatedScout(state)?.inventory||[];
+ if(defeatedScout(state,object.id))return defeatedScout(state,object.id).inventory;
  if(!rec.lootCanonical){
   const source=Array.isArray(rec.loot)?rec.loot:rec.taken?[]:Array.isArray(object.loot)?object.loot:[];
   const items=[];addItems(items,source,{owner:hasOwner(object)?object.owner:"gracz",origin:object.id,legal:"legal"});
@@ -56,9 +55,9 @@ export function transferObjectItem(state,object,direction,uid,amount){
  if(direction==="put"&&Object.values(state.equipment||{}).includes(uid))return {ok:false,message:"Najpierw zdejmij wyposażenie."};
  const moved={...row,quantity:amount},theft=direction==="take"&&hasOwner(object)&&row.owner===object.owner&&row.legal!=="stolen";
  if(theft)moved.legal="stolen";
- if(object.id===SCOUT_CORPSE_ID&&direction==="take"){moved.owner="gracz";if(moved.legal!=="stolen")moved.legal="legal";}
+ if(defeatedScout(state,object.id)&&direction==="take"){moved.owner="gracz";if(moved.legal!=="stolen")moved.legal="legal";}
  addItems(to,[moved]);row.quantity-=amount;if(row.quantity===0)from.splice(from.indexOf(row),1);
- if(object.id===SCOUT_CORPSE_ID){const a=defeatedScout(state);a.equipment=normalizeEquipment(a.equipment,a.inventory);}
+ if(defeatedScout(state,object.id)){const a=defeatedScout(state,object.id);a.equipment=normalizeEquipment(a.equipment,a.inventory);}
  if(theft){state.crimes=(state.crimes||0)+1;state.reputation=(state.reputation||0)-2;}
  return {ok:true,message:(direction==="take"?"Zabrano: ":"Odłożono: ")+itemName(moved)+" ×"+amount+(theft?" · Kradzież! Reputacja -2.":"")};
 }

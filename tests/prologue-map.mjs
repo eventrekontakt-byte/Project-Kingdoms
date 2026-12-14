@@ -491,3 +491,15 @@ console.log("COMBAT-002B R5 QA: longbow engagement at maximum range, disengageme
  const bow=defensiveFixture(),foe=bow.encounter.actors[SCOUT];bow.player.x=foe.x+3;bow.inventory=combatInventory([{itemId:"crossbow"},{itemId:"bolt",quantity:2}]);bow.equipment={mainHand:bow.inventory[0].uid,offHand:bow.inventory[0].uid};const result=playerCombatAction(bow,"light",{id:s.id,width:96,height:96,blocked:()=>false});assert.ok(result.ok);assert.equal(bow.player.combatSkills.crossbows.xp,result.damage>0?4:1);assert.equal(bow.player.combatSkills.archery.xp,0);
 }
 console.log("COMBAT-002C R1: actual attack practice, rejected action, crossbow specialization, migration and save");
+
+{
+ const {DEV_HOSTILES,spawnDevGroup,hostileActors,selectNextEnemy,pendingAttacker,devHostileMarkers}=await import("../systems/party-combat.js");
+ const scene={id:s.id,width:96,height:96,blocked:()=>false};
+ const f=defensiveFixture();f.encounter=normalizeEncounter();Object.assign(f.player,{x:40,y:40});assert.ok(spawnDevGroup(f,scene));assert.equal(spawnDevGroup(f,scene),false);assert.equal(devHostileMarkers(f).length,2);
+ const [a,b]=DEV_HOSTILES.map(id=>f.encounter.actors[id]);Object.assign(a,{x:41,y:40,cooldown:0});Object.assign(b,{x:40,y:41,cooldown:0});stepEncounter(f,scene,{moveCompanion:false});
+ assert.equal(hostileActors(f).length,2);assert.equal(combatView(f,scene).enemyCount,2);assert.ok(pendingAttacker(f));const first=combatView(f,scene).enemy.id;assert.ok(selectNextEnemy(f));assert.notEqual(combatView(f,scene).enemy.id,first);
+ const selected=f.encounter.selectedTarget,other=selected===a.id?b:a,target=f.encounter.actors[selected];const before=other.vitals.hp;target.vitals.hp=1;assert.ok(playerCombatAction(f,"light",scene).ok);assert.equal(target.vitals.hp,0);assert.equal(other.vitals.hp,before);assert.equal(f.encounter.active,true);assert.equal(combatView(f,scene).enemy.id,other.id);
+ const restored=loadGame(JSON.stringify(serializeGame(f)));assert.ok(restored);assert.equal(hostileActors(restored).length,1);assert.equal(restored.encounter.actors[selected].vitals.hp,0);assert.equal(combatView(restored,scene).enemy.id,other.id);
+ const {advanceEncounterStatuses}=await import("../systems/party-combat.js");other.vitals.hp=1;other.vitals.statusEffects={bleeding:1};advanceEncounterStatuses(f,1);assert.equal(f.encounter.active,false);
+}
+console.log("COMBAT-002D R1: DEV group, independent actors, target selection, defeat/save");
