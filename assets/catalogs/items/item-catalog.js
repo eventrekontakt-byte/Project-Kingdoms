@@ -309,7 +309,7 @@ export const ITEMS=Object.freeze({
     "heldArt": "shield"
   },
   "sword": {
-    "id": "sword",
+    "sprite":"assets/sprites/items/weapons/sword.svg","id": "sword",
     "name": "Miecz jednoręczny",
     "category": "weapon",
     "material": "żelazo",
@@ -328,7 +328,7 @@ export const ITEMS=Object.freeze({
     "heldArt": "sword"
   },
   "greatsword": {
-    "id": "greatsword",
+    "sprite":"assets/sprites/items/weapons/greatsword.svg","id": "greatsword",
     "name": "Miecz dwuręczny",
     "category": "weapon",
     "material": "stal",
@@ -349,31 +349,34 @@ export const ITEMS=Object.freeze({
     "heldArt": "greatsword"
   },
   "mace": {
-    "id":"mace","name":"Buława","category":"weapon","material":"żelazo i drewno","weightKg":1.6,"baseValue":55,"stackable":false,"slots":["mainHand"],"twoHanded":false,"requirements":{"STR":10},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"mace"
+    "sprite":"assets/sprites/items/weapons/mace.svg","id":"mace","name":"Buława","category":"weapon","material":"żelazo i drewno","weightKg":1.6,"baseValue":55,"stackable":false,"slots":["mainHand"],"twoHanded":false,"requirements":{"STR":10},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"mace"
   },
   "warhammer": {
-    "id":"warhammer","name":"Młot bojowy","category":"weapon","material":"stal i drewno","weightKg":2.5,"baseValue":95,"stackable":false,"slots":["mainHand"],"twoHanded":true,"requirements":{"STR":12},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"warhammer"
+    "sprite":"assets/sprites/items/weapons/warhammer.svg","id":"warhammer","name":"Młot bojowy","category":"weapon","material":"stal i drewno","weightKg":2.5,"baseValue":95,"stackable":false,"slots":["mainHand"],"twoHanded":true,"requirements":{"STR":12},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"warhammer"
   },
   "dagger": {
-    "id":"dagger","name":"Sztylet","category":"weapon","material":"stal","weightKg":0.4,"baseValue":28,"stackable":false,"slots":["mainHand"],"twoHanded":false,"requirements":{"DEX":8},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"dagger"
+    "sprite":"assets/sprites/items/weapons/dagger.svg","id":"dagger","name":"Sztylet","category":"weapon","material":"stal","weightKg":0.4,"baseValue":28,"stackable":false,"slots":["mainHand"],"twoHanded":false,"requirements":{"DEX":8},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"dagger"
   },
   "axe": {
-    "id":"axe","name":"Topór jednoręczny","category":"weapon","material":"żelazo i drewno","weightKg":1.7,"baseValue":60,"stackable":false,"slots":["mainHand"],"twoHanded":false,"requirements":{"STR":10},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"axe"
+    "sprite":"assets/sprites/items/weapons/axe.svg","id":"axe","name":"Topór jednoręczny","category":"weapon","material":"żelazo i drewno","weightKg":1.7,"baseValue":60,"stackable":false,"slots":["mainHand"],"twoHanded":false,"requirements":{"STR":10},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"axe"
   },
   "greataxe": {
-    "id":"greataxe","name":"Topór dwuręczny","category":"weapon","material":"stal i drewno","weightKg":2.7,"baseValue":105,"stackable":false,"slots":["mainHand"],"twoHanded":true,"requirements":{"STR":13},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"greataxe"
+    "sprite":"assets/sprites/items/weapons/greataxe.svg","id":"greataxe","name":"Topór dwuręczny","category":"weapon","material":"stal i drewno","weightKg":2.7,"baseValue":105,"stackable":false,"slots":["mainHand"],"twoHanded":true,"requirements":{"STR":13},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"greataxe"
   },
   "spear": {
-    "id":"spear","name":"Włócznia","category":"weapon","material":"żelazo i drewno","weightKg":1.8,"baseValue":65,"stackable":false,"slots":["mainHand"],"twoHanded":true,"requirements":{"STR":10,"DEX":9},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"spear"
+    "sprite":"assets/sprites/items/weapons/spear.svg","id":"spear","name":"Włócznia","category":"weapon","material":"żelazo i drewno","weightKg":1.8,"baseValue":65,"stackable":false,"slots":["mainHand"],"twoHanded":true,"requirements":{"STR":10,"DEX":9},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"spear"
   },
   "halberd": {
-    "id":"halberd","name":"Halabarda","category":"weapon","material":"stal i drewno","weightKg":2.8,"baseValue":110,"stackable":false,"slots":["mainHand"],"twoHanded":true,"requirements":{"STR":12,"DEX":9},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"halberd"
+    "sprite":"assets/sprites/items/weapons/halberd.svg","id":"halberd","name":"Halabarda","category":"weapon","material":"stal i drewno","weightKg":2.8,"baseValue":110,"stackable":false,"slots":["mainHand"],"twoHanded":true,"requirements":{"STR":12,"DEX":9},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"halberd"
   },
   "shortbow": {
-    "id":"shortbow","name":"Łuk krótki","category":"weapon","material":"drewno","weightKg":0.8,"baseValue":55,"stackable":false,"slots":["mainHand"],"twoHanded":true,"requirements":{"DEX":8},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"shortbow"
+    "sprite":"assets/sprites/items/weapons/shortbow.svg","id":"shortbow","name":"Łuk krótki","category":"weapon","material":"drewno","weightKg":0.8,"baseValue":55,"stackable":false,"slots":["mainHand"],"twoHanded":true,"requirements":{"DEX":8},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"shortbow"
   },
+  "longbow": {"sprite":"assets/sprites/items/weapons/longbow.svg","id":"longbow","name":"Łuk długi","category":"weapon","material":"drewno","weightKg":1.2,"baseValue":90,"stackable":false,"slots":["mainHand"],"twoHanded":true,"requirements":{"DEX":11,"STR":10},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"longbow"},
+  "crossbow": {"sprite":"assets/sprites/items/weapons/crossbow.svg","id":"crossbow","name":"Kusza","category":"weapon","material":"stal i drewno","weightKg":2.4,"baseValue":140,"stackable":false,"slots":["mainHand"],"twoHanded":true,"requirements":{"DEX":9,"STR":10},"rarity":"common","durability":100,"effects":[],"legality":"legal","heldArt":"crossbow"},
+  "bolt": {"sprite":"assets/sprites/items/weapons/bolt.svg","id":"bolt","name":"Bełt","category":"goods","material":"drewno i metal","weightKg":0.06,"baseValue":3,"stackable":true,"slots":[],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"legal"},
   "arrow": {
-    "id":"arrow","name":"Strzała","category":"goods","material":"drewno i metal","weightKg":0.04,"baseValue":2,"stackable":true,"slots":[],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"legal"
+    "sprite":"assets/sprites/items/weapons/arrow.svg","id":"arrow","name":"Strzała","category":"goods","material":"drewno i metal","weightKg":0.04,"baseValue":2,"stackable":true,"slots":[],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"legal"
   },
   "ring": {
     "id": "ring",

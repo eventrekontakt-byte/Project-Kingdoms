@@ -5,7 +5,7 @@ import {conditionMultiplier,normalizeInventory,normalizeEquipment,inventorySumma
 import {QUALITY} from "../assets/catalogs/items/item-catalog.js?v=1.3.1";
 import {WALK_STEP_MS,localStepDuration,diagonalClear} from "../engine/movement.js?v=1.1.0";
 import {WEAPON_PROFILES,validFacing,strikeModifiers,scoutHeavy,nextCombatRoll,criticalChance} from "./combat-rules.js?v=1.0.4";
-import {SHORTBOW,shotRange,shotChance,traceShot,takeArrow,arrowCount} from "./ranged-combat.js?v=1.0.0";
+import {RANGED_PROFILES,shotRange,shotChance,traceShot,takeArrow,arrowCount} from "./ranged-combat.js?v=1.0.1";
 import {placeGroundItem} from "./world-items.js?v=1.2.0";
 export const JASON="prologue_001.obj.jason",SCOUT="prologue_001.obj.scout",MAP="prologue_001";
 export const PARTY_ORDERS=Object.freeze(["assist","follow","hold","guard","retreat"]);
@@ -21,7 +21,7 @@ export function setCompanionRoles(state,id,roles){
  a.roles=normalizePartyRoles(roles);return true;
 }
 export function companionRoleView(a){
- const roles=normalizePartyRoles(a.roles),ranged=isBow(a)&&arrowCount(a.inventory)>0;
+ const roles=normalizePartyRoles(a.roles),ranged=isBow(a)&&ammoCount(a)>0;
  return {assigned:roles,labels:roles.map(role=>PARTY_ROLES[role]),ranged,ready:roles.includes("warrior")||roles.includes("defender")||ranged};
 }
 const SPECS=Object.freeze({
@@ -135,10 +135,11 @@ const round=v=>Math.round(v*100)/100;
 export function meleeDamage({base,quality=1,condition=1,str=10,skill=0,heavy=false,armor=0,block=0,counter=false,rear=false,critical=false}){
  return round(Math.max(0,base*quality*condition*(1+.025*(str-10))*(.75+.005*skill)*(heavy?1.5:1)*(counter?1.25:1)*(rear?1.25:1)*(critical?1.5:1)*100/(100+Math.max(0,armor))*(1-clamp(block,0,.95,0))));
 }
-function gear(inventory,equipment){const row=(inventory||[]).find(r=>r.uid===equipment?.mainHand),profile=row?.itemId==="shortbow"?SHORTBOW:Object.hasOwn(WEAPON_PROFILES,row?.itemId)?WEAPON_PROFILES[row.itemId]:null;return profile&&row.condition>0?{name:row.itemId,...profile,quality:QUALITY[row.quality]||1,condition:conditionMultiplier(row.condition)}:{name:"unarmed",...WEAPON_PROFILES.unarmed,quality:1,condition:1};}
+function gear(inventory,equipment){const row=(inventory||[]).find(r=>r.uid===equipment?.mainHand),profile=Object.hasOwn(RANGED_PROFILES,row?.itemId)?RANGED_PROFILES[row.itemId]:Object.hasOwn(WEAPON_PROFILES,row?.itemId)?WEAPON_PROFILES[row.itemId]:null;return profile&&row.condition>0?{name:row.itemId,...profile,quality:QUALITY[row.quality]||1,condition:conditionMultiplier(row.condition)}:{name:"unarmed",...WEAPON_PROFILES.unarmed,quality:1,condition:1};}
 const holderGear=holder=>gear(holder.inventory,(holder.player||holder).vitals?.statusEffects?.disarm?{}:holder.equipment);
-const isBow=holder=>holderGear(holder).name==="shortbow";
-const meleeReady=holder=>!["unarmed","shortbow"].includes(holderGear(holder).name);
+const isBow=holder=>!!holderGear(holder).ammo;
+const ammoCount=holder=>isBow(holder)?arrowCount(holder.inventory,holderGear(holder).ammo):0;
+const meleeReady=holder=>holderGear(holder).name!=="unarmed"&&!isBow(holder);
 function shotTrace(state,scene,attacker,target,id){
  const ally=id==="player"?state.encounter.actors[JASON]:{...state.player,vitals:normalizeVitals(state.player.vitals,state.player)};
  return traceShot(scene,attacker,target,[ally]);
@@ -146,16 +147,16 @@ function shotTrace(state,scene,attacker,target,id){
 // Extended melee reach must have a clear line. Adjacent legacy attacks are unchanged.
 export function meleeReach(state,scene,holder,attacker,target,id){
  const weapon=holderGear(holder),d=distance(attacker,target);
- if(weapon.name==="shortbow"||d<1||d>(weapon.reach||1))return false;
+ if(weapon.ammo||d<1||d>(weapon.reach||1))return false;
  if(d===1)return true;
  return scene?.id===MAP&&shotTrace(state,scene,attacker,target,id).clear;
 }
 function fireBow(state,scene,holder,attacker,target,id,aimed,attrs,skill,feedback,events){
  const weapon=holderGear(holder),distance=shotRange(attacker,target);
- if(scene?.id!==MAP||weapon.name!=="shortbow"||distance>SHORTBOW.range||distance<1)return {ok:false,message:"Cel poza zasięgiem łuku."};
+ if(scene?.id!==MAP||!weapon.ammo||distance>weapon.range||distance<1)return {ok:false,message:"Cel poza zasięgiem łuku."};
  const ray=shotTrace(state,scene,attacker,target,id);
  if(ray.reason==="ally")return {ok:false,message:"Towarzysz na linii strzału."};
- const arrow=takeArrow(holder.inventory);if(!arrow)return {ok:false,message:"Brak strzał."};
+ const arrow=takeArrow(holder.inventory,weapon.ammo);if(!arrow)return {ok:false,message:weapon.ammo==="bolt"?"Brak bełtów.":"Brak strzał."};
  const direction=attackDirection(attacker,target),e=state.encounter;
  const hit=ray.clear&&nextCombatRoll(e)<shotChance(attrs.DEX,skill,distance,aimed);
  const critical=hit&&nextCombatRoll(e)<criticalChance(attrs.DEX,skill);
@@ -165,7 +166,7 @@ function fireBow(state,scene,holder,attacker,target,id,aimed,attrs,skill,feedbac
  if(nextCombatRoll(e)<.6)placeGroundItem(state,{map:MAP,floor:0,x:ray.x,y:ray.y},arrow);
  wearSlot(holder,"mainHand",1,events);
  const prefix=id===JASON?"Jason: ":"";
- return {ok:true,damage,critical,direction,message:prefix+(hit?"Trafienie strzałą: "+damage+" HP"+(critical?" · KRYTYK":"")+".":ray.clear?"Strzał chybiony.":"Strzała zatrzymana przez przeszkodę.")};
+ return {ok:true,damage,critical,direction,message:prefix+(hit?(weapon.ammo==="bolt"?"Trafienie bełtem: ":"Trafienie strzałą: ")+damage+" HP"+(critical?" · KRYTYK":"")+".":ray.clear?"Strzał chybiony.":"Pocisk zatrzymany przez przeszkodę.")};
 }
 function wearSlot(holder,slot,amount,events){
  const row=(holder.inventory||[]).find(r=>r.uid===holder.equipment?.[slot]);
@@ -223,13 +224,13 @@ function stepRetreat(state,scene,a,enemy){
  options.sort((x,y)=>distance(y,enemy)-distance(x,enemy)||distance(x,state.player)-distance(y,state.player));const q=options[0];if(!q)return false;
  Object.assign(a,{x:q.x,y:q.y,direction:q.dir});return true;
 }
-function ensureScout(state,scene){const e=state.encounter;if(!e.actors[SCOUT]&&scene?.id===MAP&&distance(state.player,SPECS[SCOUT])<=(isBow(state)&&arrowCount(state.inventory)>0?SHORTBOW.range:4)&&!scene.blocked(SPECS[SCOUT].x,SPECS[SCOUT].y))e.actors[SCOUT]=createActor(SCOUT);return e.actors[SCOUT];}
+function ensureScout(state,scene){const e=state.encounter;if(!e.actors[SCOUT]&&scene?.id===MAP&&distance(state.player,SPECS[SCOUT])<=(isBow(state)&&ammoCount(state)>0?holderGear(state).range:4)&&!scene.blocked(SPECS[SCOUT].x,SPECS[SCOUT].y))e.actors[SCOUT]=createActor(SCOUT);return e.actors[SCOUT];}
 export function combatActive(state){return state.player?.map===MAP&&state.player.floor===0&&!!state.encounter?.active;}
 const appendLog=(e,events)=>{e.log=[...(e.log||[]),...events].slice(-8);};
 const clearDefense=e=>{e.pending=null;e.guard=null;e.counterTicks=0;e.blocking=false;};
 function actionCost(state,base){return Math.ceil(base*inventorySummary(state.inventory||[],playerAttributesForCombat(state.player).STR).energy);}
 function dodgeTile(state,scene,s){const p=state.player;if(scene?.id!==MAP)return null;return directions.map(([dx,dy,dir])=>({x:p.x+dx,y:p.y+dy,dir})).filter(q=>q.x>=0&&q.y>=0&&q.x<scene.width&&q.y<scene.height&&!scene.blocked(q.x,q.y)&&!actorBlocks(state,q.x,q.y)).sort((a,b)=>distance(b,s)-distance(a,s))[0]||null;}
-export function combatView(state,scene){const e=state.encounter||blank(),scout=e.actors[SCOUT],p=state.player,j=e.actors[JASON],energyFactor=inventorySummary(state.inventory||[],playerAttributesForCombat(p).STR).energy,cost=base=>Math.ceil(base*energyFactor);return {active:combatActive(state),paused:!!state.paused,player:normalizeVitals(p.vitals,p),playerMax:vitalLimits(p).hp,enemy:scout?{name:SPECS[SCOUT].name,hp:scout.vitals.hp,max:vitalLimits(asPlayer(scout)).hp,range:distance(p,scout),statuses:statusSummary(scout.vitals)}:null,party:e.members.map(id=>({id,name:SPECS[id].name,hp:e.actors[id].vitals.hp,max:vitalLimits(asPlayer(e.actors[id])).hp,energy:e.actors[id].vitals.energy,needs:{satiety:e.actors[id].vitals.satiety,hydration:e.actors[id].vitals.hydration,rest:e.actors[id].vitals.rest},condition:conditionSummary(asPlayer(e.actors[id])),supplies:companionSupplyView(e.actors[id]),tactic:companionTactic(state,e.actors[id]),roles:companionRoleView(e.actors[id]),order:e.actors[id].order,loyalty:e.actors[id].loyalty})),limit:partyLimit(p),blocking:e.blocking,cooldown:e.playerCooldown,pending:e.pending?{...e.pending}:null,guard:e.guard,counterTicks:e.counterTicks,log:[...(e.log||[])],canParry:meleeReady(state),ranged:isBow(state),ammo:arrowCount(state.inventory),range:isBow(state)?SHORTBOW.range:holderGear(state).reach||1,meleeInReach:!!(scout&&meleeReach(state,scene,state,p,scout,"player")),weapon:holderGear(state).name,shotAlly:!!(isBow(state)&&scout&&scene?.id===MAP&&shotTrace(state,scene,p,scout,"player").reason==="ally"),costs:{light:cost(5),heavy:cost(isBow(state)?5:12),block:blockInfo(state).cost,parry:cost(8),dodge:cost(10),counter:cost(8)}};}
+export function combatView(state,scene){const e=state.encounter||blank(),scout=e.actors[SCOUT],p=state.player,j=e.actors[JASON],energyFactor=inventorySummary(state.inventory||[],playerAttributesForCombat(p).STR).energy,cost=base=>Math.ceil(base*energyFactor);return {active:combatActive(state),paused:!!state.paused,player:normalizeVitals(p.vitals,p),playerMax:vitalLimits(p).hp,enemy:scout?{name:SPECS[SCOUT].name,hp:scout.vitals.hp,max:vitalLimits(asPlayer(scout)).hp,range:distance(p,scout),statuses:statusSummary(scout.vitals)}:null,party:e.members.map(id=>({id,name:SPECS[id].name,hp:e.actors[id].vitals.hp,max:vitalLimits(asPlayer(e.actors[id])).hp,energy:e.actors[id].vitals.energy,needs:{satiety:e.actors[id].vitals.satiety,hydration:e.actors[id].vitals.hydration,rest:e.actors[id].vitals.rest},condition:conditionSummary(asPlayer(e.actors[id])),supplies:companionSupplyView(e.actors[id]),tactic:companionTactic(state,e.actors[id]),roles:companionRoleView(e.actors[id]),order:e.actors[id].order,loyalty:e.actors[id].loyalty})),limit:partyLimit(p),blocking:e.blocking,cooldown:e.playerCooldown,pending:e.pending?{...e.pending}:null,guard:e.guard,counterTicks:e.counterTicks,log:[...(e.log||[])],canParry:meleeReady(state),ranged:isBow(state),ammo:ammoCount(state),ammoLabel:holderGear(state).ammo==="bolt"?"Bełty":"Strzały",range:isBow(state)?holderGear(state).range:holderGear(state).reach||1,meleeInReach:!!(scout&&meleeReach(state,scene,state,p,scout,"player")),weapon:holderGear(state).name,shotAlly:!!(isBow(state)&&scout&&scene?.id===MAP&&shotTrace(state,scene,p,scout,"player").reason==="ally"),costs:{light:cost(5),heavy:cost(isBow(state)?5:12),block:blockInfo(state).cost,parry:cost(8),dodge:cost(10),counter:cost(8)}};}
 const attackDirection=(a,b)=>Math.abs(b.x-a.x)>=Math.abs(b.y-a.y)?(b.x<a.x?"west":"east"):(b.y<a.y?"north":"south");
 function hitActor(a,damage,feedback,target,direction,modifiers={},type,heavy=false,counter=false){const before=a.vitals.hp;a.vitals.hp=round(Math.max(0,before-damage));if(a.vitals.hp>0)applyCombatStatus(a.vitals,{type,heavy,counter,critical:modifiers.critical,damage:before-a.vitals.hp,healthRatio:a.vitals.hp/vitalLimits(a.id?asPlayer(a):a).hp});else delete a.vitals.statusEffects;feedback.push({kind:"hit",target,amount:round(before-a.vitals.hp),direction,...modifiers});if(before>0&&a.vitals.hp===0)feedback.push({kind:"defeat",target});}
 function endIfNeeded(state,events){const e=state.encounter,s=e.actors[SCOUT];if(s&&s.vitals.hp<=0&&e.active){e.active=false;clearDefense(e);events.push("Ork zwiadowca pokonany.");}else if(normalizeVitals(state.player.vitals,state.player).hp<=0&&e.active){e.active=false;clearDefense(e);events.push("Bohater w stanie krytycznym.");}}
@@ -276,8 +277,8 @@ export function stepCompanionMovement(state,scene,elapsed=250){
  if(!j||j.vitals.hp<=0||(j.order==="hold"&&!(combatActive(state)&&j.vitals.statusEffects?.panic))||p.map!==MAP||p.floor!==0||scene?.id!==MAP||state.paused)return false;
  const wait=Math.max(0,(followWait.get(j)||0)-Math.max(0,elapsed));followWait.set(j,wait);
  if(wait>0||j.cooldown||!conditionEffects(asPlayer(j)).movable)return false;
- const tactic=companionTactic(state,j),assisting=e.active&&s?.vitals.hp>0&&tactic.order==="assist",bow=isBow(j),arrows=arrowCount(j.inventory),target=assisting&&(!bow||arrows>0)?s:p;
- if(bow&&assisting&&arrows>0&&distance(j,s)>=1&&distance(j,s)<=SHORTBOW.range&&shotTrace(state,scene,j,s,JASON).clear)return false;
+ const tactic=companionTactic(state,j),assisting=e.active&&s?.vitals.hp>0&&tactic.order==="assist",bow=isBow(j),arrows=ammoCount(j),target=assisting&&(!bow||arrows>0)?s:p;
+ if(bow&&assisting&&arrows>0&&distance(j,s)>=1&&distance(j,s)<=holderGear(j).range&&shotTrace(state,scene,j,s,JASON).clear)return false;
  const condition=conditionEffects(asPlayer(j)),speed=partyBurden(j).speed*condition.physical*condition.movement;
  // Keep a two-tile buffer on the grid, within the existing interaction range.
  // Do not retreat when the hero deliberately approaches; combat keeps melee range.
@@ -300,7 +301,7 @@ export function stepEncounter(state,scene,{moveCompanion=true}={}){
  }
  if(s&&s.vitals.hp>0){p.vitals=normalizeVitals(p.vitals,p);}
  if(s&&s.vitals.hp>0&&p.vitals.hp>0){
-  if(!e.active&&(distance(p,s)<=4||isBow(state)&&arrowCount(state.inventory)>0&&distance(p,s)<=SHORTBOW.range&&shotTrace(state,scene,p,s,"player").clear)){e.active=true;events.push("Ork zwiadowca zaatakował!");changed=true;}
+  if(!e.active&&(distance(p,s)<=4||isBow(state)&&ammoCount(state)>0&&distance(p,s)<=holderGear(state).range&&shotTrace(state,scene,p,s,"player").clear)){e.active=true;events.push("Ork zwiadowca zaatakował!");changed=true;}
   if(e.active&&distance(p,s)>8){e.active=false;clearDefense(e);events.push("Wycofano się ze starcia.");changed=true;}
   if(e.active){
    // A control effect interrupts the prepared strike without refunding spent energy.
@@ -337,9 +338,9 @@ export function stepEncounter(state,scene,{moveCompanion=true}={}){
  }
  if(j&&conditionEffects(asPlayer(j)).movable&&distance(j,p)===0){const tile=directions.map(([dx,dy,dir])=>({x:j.x+dx,y:j.y+dy,dir})).find(q=>q.x>=0&&q.y>=0&&q.x<scene.width&&q.y<scene.height&&!scene.blocked(q.x,q.y)&&!occupied(state,q.x,q.y,j.id));if(tile){j.x=tile.x;j.y=tile.y;j.direction=tile.dir;j.cooldown=2;changed=true;}}
  if(j&&j.vitals.hp>0&&!j.cooldown&&!combatActionBlocked(j.vitals,"light")){
-  const tactic=companionTactic(state,j),assisting=e.active&&s?.vitals.hp>0&&(tactic.order==="assist"||tactic.order==="guard"&&distance(j,p)<=2),bow=isBow(j),arrows=arrowCount(j.inventory),burden=partyBurden(j),cost=Math.ceil(5*burden.energy);
-  if(bow&&assisting&&arrows>0&&distance(j,s)>=1&&distance(j,s)<=SHORTBOW.range&&shotTrace(state,scene,j,s,JASON).clear){
-   if(j.vitals.energy>=cost){const r=fireBow(state,scene,j,j,s,JASON,false,partyAttributes(j),SPECS[JASON].skill,feedback,events);if(r.ok){j.vitals.energy-=cost;j.cooldown=SHORTBOW.lightTicks+2;j.direction=r.direction;events.push(r.message);changed=true;}}
+  const tactic=companionTactic(state,j),assisting=e.active&&s?.vitals.hp>0&&(tactic.order==="assist"||tactic.order==="guard"&&distance(j,p)<=2),bow=isBow(j),arrows=ammoCount(j),burden=partyBurden(j),cost=Math.ceil(5*burden.energy);
+  if(bow&&assisting&&arrows>0&&distance(j,s)>=1&&distance(j,s)<=holderGear(j).range&&shotTrace(state,scene,j,s,JASON).clear){
+   if(j.vitals.energy>=cost){const ticks=holderGear(j).lightTicks;const r=fireBow(state,scene,j,j,s,JASON,false,partyAttributes(j),SPECS[JASON].skill,feedback,events);if(r.ok){j.vitals.energy-=cost;j.cooldown=ticks+2;j.direction=r.direction;events.push(r.message);changed=true;}}
   }else if(!bow&&assisting&&meleeReach(state,scene,j,j,s,JASON)&&j.vitals.energy>=cost){
    const weapon=holderGear(j),attrs=partyAttributes(j),modifiers=strikeModifiers(e,j,s,s.direction,attrs,SPECS[JASON].skill);
    j.vitals.energy-=cost;j.cooldown=Math.max(5,weapon.lightTicks+2);const damage=meleeDamage({...weapon,str:attrs.STR,skill:SPECS[JASON].skill,armor:SPECS[SCOUT].armor+playerArmor(s),...modifiers});const direction=attackDirection(j,s);j.direction=direction;feedback.push({kind:"attack",actor:JASON,target:SCOUT,action:"light",direction});hitActor(s,damage,feedback,SCOUT,direction,modifiers,weapon.type);events.push("Jason trafia orka: "+damage+" HP"+damageLabel(modifiers)+".");if(weapon.name!=="unarmed")wearSlot(j,"mainHand",1,events);if(damage>0)armorWear(s,events);changed=true;

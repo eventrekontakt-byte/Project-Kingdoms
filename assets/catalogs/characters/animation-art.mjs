@@ -38,6 +38,7 @@ export function framePose(clip,index,rig){
 export function renderAnimationFrame(lib,body,direction,source,selection,paletteId,clipId,index,parts=null,held=null){
  const clip=lib.animationCatalog.clips.find(x=>x.id===clipId);if(!clip)throw Error("Unknown animation");
  const r=bodyRig(body,direction),{S,c,f,k,hip,shoulder,neck,torsoW,waist,armW,side,flip}=r,p=framePose(clip,index,r),b=parts||splitBody(source);
+ if(clip.id==="combat"&&held){const shape=held.main;if(["shortbow","longbow","crossbow"].includes(shape)){p.rightArm=[-35,-45,-55,-55,-35,-15][index];p.leftArm=[-12,-24,-48,-48,-20,0][index];p.lean=[0,2,4,0,-2,0][index];}else if(["spear","dagger"].includes(shape)){p.rightArm=[0,25,40,-45,-15,0][index];p.leftArm=[0,-5,-10,8,2,0][index];p.lean=[0,4,8,-10,-4,0][index];}else if(["greatsword","greataxe","warhammer","halberd"].includes(shape)){p.rightArm=[0,55,90,-95,-40,0][index];p.leftArm=[0,30,55,-55,-20,0][index];}}
  const leftHip=c-(side?torsoW*.27*.20:waist*.28),rightHip=c+(side?torsoW*.27*.20:waist*.28);
  const leftShoulder=side?c-2.1*k:c-(torsoW/2-armW*.25),rightShoulder=side?c+2.6*k:c+(torsoW/2-armW*.25);
  const upper=trans(0,p.bob)+" "+rotate(p.lean,c,hip),head=upper+" "+rotate(p.head,c,neck);
@@ -54,7 +55,8 @@ export function renderAnimationFrame(lib,body,direction,source,selection,palette
   else{
    const hand=(shape,left)=>{
     if(!shape)return "";
-    if(shape==="shortbow"){const x=r.handX,y=r.handY,a=9*k,b=14*k;return '<g data-ctl-hand="main" data-ctl-item="shortbow">'+group('<path d="M '+(x-a)+' '+(y-b)+' Q '+(x+a)+' '+y+' '+(x-a)+' '+(y+b)+'" stroke="#9a7145" stroke-width="'+(2.2*k)+'" stroke-linecap="round" fill="none"/><path d="M '+(x-a)+' '+(y-b)+' L '+(x-a)+' '+(y+b)+'" stroke="#dbcfaa" stroke-width="'+(.7*k)+'" fill="none"/>',armR)+'</g>';}
+    if(shape==="shortbow"||shape==="longbow"){const x=r.handX,y=r.handY,a=(shape==="longbow"?11:9)*k,b=(shape==="longbow"?23:14)*k;return '<g data-ctl-hand="main" data-ctl-item="'+shape+'">'+group('<path d="M '+(x-a)+' '+(y-b)+' Q '+(x+a)+' '+y+' '+(x-a)+' '+(y+b)+'" stroke="#9a7145" stroke-width="'+(2.2*k)+'" stroke-linecap="round" fill="none"/><path d="M '+(x-a)+' '+(y-b)+' L '+(x-a)+' '+(y+b)+'" stroke="#dbcfaa" stroke-width="'+(.7*k)+'" fill="none"/>',armR)+'</g>';}
+    if(shape==="crossbow"){const x=r.handX,y=r.handY;return '<g data-ctl-hand="main" data-ctl-item="crossbow">'+group('<path d="M '+x+' '+(y+8*k)+' V '+(y-16*k)+'" stroke="#745139" stroke-width="'+(3*k)+'" stroke-linecap="round"/><path d="M '+(x-12*k)+' '+(y-8*k)+' Q '+x+' '+(y-24*k)+' '+(x+12*k)+' '+(y-8*k)+'" fill="none" stroke="#a9b5b6" stroke-width="'+(2*k)+'"/><path d="M '+(x-12*k)+' '+(y-8*k)+' H '+(x+12*k)+'" stroke="#ded0ac" stroke-width="'+(.7*k)+'"/>',armR)+'</g>';}
     if(shape==="spear"||shape==="halberd"){
      const x=r.handX,y=r.handY,halberd=shape==="halberd",top=y-(halberd?27:30)*k;
      const shaft='<path d="M '+x+' '+(y+14*k)+' L '+x+' '+top+'" stroke="#745139" stroke-width="'+(2*k)+'" stroke-linecap="round"/>';

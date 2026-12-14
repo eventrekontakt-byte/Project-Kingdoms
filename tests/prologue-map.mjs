@@ -461,3 +461,16 @@ console.log("COMBAT-002B R3: dagger and axes, pacing, bleeding, two-tile reach")
  }
 }
 console.log("COMBAT-002B R4: polearm reach, obstacle/ally safety, two-handed gear, cooldown and damage type");
+
+{
+ const {RANGED_PROFILES,arrowCount}=await import("../systems/ranged-combat.js");
+ const scene={id:s.id,width:96,height:96,blocked:()=>false};
+ for(const id of ["longbow","crossbow"]){
+  const profile=RANGED_PROFILES[id],f=defensiveFixture(),enemy=f.encounter.actors[SCOUT];Object.assign(f.player,{x:40,y:40});Object.assign(enemy,{x:40+profile.range,y:40});f.encounter.pending=null;f.encounter.rng=2;
+  const wrong=profile.ammo==="arrow"?"bolt":"arrow";f.inventory=combatInventory([{itemId:id},{itemId:wrong,quantity:3}]);f.equipment={mainHand:f.inventory[0].uid,offHand:f.inventory[0].uid};assert.equal(combatView(f,scene).ammo,0);assert.equal(playerCombatAction(f,"light",scene).ok,false);
+  f.inventory=combatInventory([{itemId:id},{itemId:wrong,quantity:3},{itemId:profile.ammo,quantity:3}]);f.equipment={mainHand:f.inventory[0].uid,offHand:f.inventory[0].uid};assert.equal(combatView(f,scene).range,profile.range);assert.equal(combatView(f,scene).ammo,3);
+  assert.ok(playerCombatAction(f,"light",scene).ok);assert.equal(f.encounter.playerCooldown,profile.lightTicks);assert.equal(arrowCount(f.inventory,profile.ammo),2);assert.equal(arrowCount(f.inventory,wrong),3);
+  const loaded=loadGame(JSON.stringify(serializeGame(f)));assert.ok(loaded);assert.equal(arrowCount(loaded.inventory,profile.ammo),2);
+ }
+}
+console.log("COMBAT-002B R5: ranged profiles, correct ammo, reach, reload cooldown and persistence");
