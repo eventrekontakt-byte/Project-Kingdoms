@@ -503,3 +503,23 @@ console.log("COMBAT-002C R1: actual attack practice, rejected action, crossbow s
  const {advanceEncounterStatuses}=await import("../systems/party-combat.js");other.vitals.hp=1;other.vitals.statusEffects={bleeding:1};advanceEncounterStatuses(f,1);assert.equal(f.encounter.active,false);
 }
 console.log("COMBAT-002D R1: DEV group, independent actors, target selection, defeat/save");
+
+{
+ const {DEV_HOSTILES,spawnDevGroup,pendingThreats,pendingAttacker,selectNextEnemy}=await import("../systems/party-combat.js");
+ const scene={id:s.id,width:96,height:96,blocked:()=>false};
+ function group(){
+  const f=defensiveFixture();f.encounter=normalizeEncounter();Object.assign(f.player,{x:40,y:40});assert.ok(spawnDevGroup(f,scene));const [a,b]=DEV_HOSTILES.map(id=>f.encounter.actors[id]);
+  Object.assign(a,{x:41,y:40,cooldown:0});Object.assign(b,{x:40,y:41,cooldown:0});stepEncounter(f,scene,{moveCompanion:false});return f;
+ }
+ const f=group(),threats=pendingThreats(f);assert.equal(threats.length,2);assert.equal(new Set(threats.map(x=>x.id)).size,2);assert.equal(combatView(f,scene).threats.length,2);
+ const focused=pendingAttacker(f).id,other=DEV_HOSTILES.find(id=>id!==focused);assert.ok(playerCombatAction(f,"parry",scene).ok);assert.ok(selectNextEnemy(f));assert.equal(pendingAttacker(f).id,focused);
+ const saved=loadGame(JSON.stringify(serializeGame(f)));assert.ok(saved);assert.equal(pendingThreats(saved).length,2);assert.equal(saved.encounter.guard,"parry");assert.equal(pendingAttacker(saved).id,focused);
+ saved.paused=true;const snapshot=JSON.stringify(pendingThreats(saved));stepEncounter(saved,scene,{moveCompanion:false});assert.equal(JSON.stringify(pendingThreats(saved)),snapshot);saved.paused=false;
+ // Both windups resolve on the same tick; parry applies only to its source.
+ saved.encounter.pending.ticks=1;saved.encounter.extraPending[other].ticks=1;
+ const hp=saved.player.vitals.hp;const result=stepEncounter(saved,scene,{moveCompanion:false});assert.ok(result.feedback.some(v=>v.kind==="parry"));assert.ok(result.feedback.some(v=>v.kind==="hit"&&v.target==="player"));assert.ok(saved.player.vitals.hp<hp);assert.equal(pendingThreats(saved).length,0);
+ const cancel=group(),first=pendingAttacker(cancel).id,second=DEV_HOSTILES.find(id=>id!==first);
+ assert.ok(playerCombatAction(cancel,"parry",scene).ok);cancel.encounter.actors[second].vitals.statusEffects={stun:2};stepEncounter(cancel,scene,{moveCompanion:false});assert.equal(pendingThreats(cancel).length,1);assert.equal(pendingAttacker(cancel).id,first);assert.equal(cancel.encounter.guard,"parry");
+ const corrupt=structuredClone(cancel.encounter);corrupt.extraPending[second]={attacker:second,target:"player",ticks:999};corrupt.extraPending.unknown={target:"player",ticks:1};assert.equal(pendingThreats({encounter:normalizeEncounter(corrupt)}).length,1);
+}
+console.log("COMBAT-002D R2: independent windups, focused parry, simultaneous resolution, pause/save, interruption and validation");
