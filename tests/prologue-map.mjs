@@ -693,3 +693,26 @@ console.log("COMBAT-002F R3: captive dialogue, remembered refusal, journal prove
  assert.equal(faunaActors({...test,player:{...test.player,map:"city_001"}}).length,0);
 }
 console.log("ANIMALS-001 R1A: 10 local fauna, species catalog/loot definitions, habitat, flee, pause and save persistence");
+
+{
+ const {ensureFauna,faunaActors}=await import("../systems/fauna.js?v=1.1.0");
+ const {huntAction,huntingTargets}=await import("../systems/party-combat.js?v=1.8.25");
+ const f=defensiveFixture();f.encounter=normalizeEncounter();f.objects={};f.paused=false;
+ Object.assign(f.player,{x:81,y:85});const a=ensureFauna(f,s).actors.find(a=>a.species==="rabbit");
+ const scene={id:s.id,width:s.width,height:s.height,blocked:()=>false,tile:()=>"meadow"};
+ Object.assign(f.player,{x:a.x-1,y:a.y});f.player.vitals=combatView(f).player;f.encounter.rng=123456789;
+ const energy=f.player.vitals.energy;assert.ok(huntingTargets(f).includes(a));assert.equal(huntAction(f,scene,"not-an-animal").ok,false);
+ f.encounter.active=true;assert.equal(huntAction(f,scene,a.id).ok,false);f.encounter.active=false;
+ a.hp=1;const r=huntAction(f,scene,a.id);assert.ok(r.ok&&r.dead);assert.equal(a.hp,0);assert.ok(f.player.vitals.energy<energy);assert.equal(f.encounter.active,false);assert.equal(huntAction(f,scene,a.id).ok,false);
+ const corpse=nearbyObjects(f.player,f).find(o=>o.id===a.id+".body");assert.ok(corpse);assert.ok(isContainer(corpse));
+ useObject(f,corpse,"open");const row=containerItems(f,corpse)[0];assert.ok(row);assert.ok(transferObjectItem(f,corpse,"take",row.uid,1).ok);assert.equal(transferObjectItem(f,corpse,"take",row.uid,1).ok,false);
+ const loaded=loadGame(JSON.stringify(serializeGame(f)));assert.ok(loaded);const dead=ensureFauna(loaded,s).actors.find(v=>v.id===a.id);assert.equal(dead.hp,0);assert.equal(dead.loot.length,1);
+ const prey=faunaActors(f).find(v=>v.hp>0);Object.assign(f.player,{x:prey.x-3,y:prey.y});f.inventory=normalizeInventory([{itemId:"shortbow",quantity:1},{itemId:"arrow",quantity:2}]);f.equipment={mainHand:f.inventory[0].uid,offHand:f.inventory[0].uid};f.encounter.playerCooldown=0;f.player.vitals.energy=100;
+ const wall={...scene,blocked:(x,y)=>x===prey.x-1&&y===prey.y};assert.equal(huntAction(f,wall,prey.id).ok,false);assert.equal(f.inventory[1].quantity,2);
+ const shot=huntAction(f,scene,prey.id,"heavy");assert.ok(shot.ok);assert.equal(f.inventory.find(r=>r.itemId==="arrow").quantity,1);assert.equal(f.encounter.active,false);assert.equal(huntAction(f,scene,prey.id).ok,false);
+}
+console.log("ANIMALS-001 R1B1: M08 explicit hunt, shared energy/cooldown/ammunition, carcass M07 and persistence");
+
+{
+ const {ensureFauna,hitFauna,stepFauna}=await import("../systems/fauna.js?v=1.1.0");const f=defensiveFixture();f.encounter=normalizeEncounter();f.objects={};f.paused=false;Object.assign(f.player,{x:81,y:85});const scene={id:s.id,width:s.width,height:s.height,blocked:()=>false,tile:()=>"meadow"};const a=ensureFauna(f,scene).actors.find(a=>a.species==="roe");Object.assign(f.player,{x:a.x-8,y:a.y});hitFauna(a,1);assert.ok(stepFauna(f,scene));assert.equal(a.mode,"flee");assert.equal(a.alarmTicks,11);
+}

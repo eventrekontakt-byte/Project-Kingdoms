@@ -319,3 +319,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 2026-12-14 | 0.3.131 AUDIO-001 R1: Strings of the Crown v3.0 zatwierdzony i wgrany (bc32756), 4171275 B, Git blob 70e11a0 identyczny z oryginałem. Menu, 45%, pętla, wyciszenie/głośność lokalnie, pauza narracja/ładowanie/gra/tło, cache po pobraniu, bez zmian zapisu. Kod CI PASS 49338880645; upload Pages PASS 49349244973. Dodano regresje SHA-256 i odtwarzanie Chromium online/offline; wyniki/Android otwarte.
 
 2026-12-14 | 0.3.132 ANIMALS-001 R1A WIP: 3 gatunki, 10 trwałych ID, siedliska, pasywne AI/ucieczka, lokalny save objects/schema10, wektorowe sylwetki/klipy i LOD, 6 definicji surowców + zasoby per zwierzę. Bez polowania i transferu łupu; R1B M08/M07, docelowe CTL/Asset Manager. COMBAT-002F odłożone na życzenie. CI/Pages pending.
+
+2026-12-14 | 0.3.133 ANIMALS-001 R1B1 WIP: naprawa CI 0.3.132 (61→67 ITEM), wybór zwierzęcia i atak M08 light/heavy, rzeczywiste ammo/energia/cooldown/zużycie/XP broni, tusze M07 i trwałe zasoby, legalność unknown, hit flash, UI dotyk. CI/Pages pending; CTL/asset manager, M05 łowiectwo i test Android dalej.

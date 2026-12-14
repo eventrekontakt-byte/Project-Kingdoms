@@ -1,5 +1,7 @@
 import {addItems,itemName,normalizeInventory,normalizeEquipment} from "./inventory.js?v=1.2.0";
-import {SCOUT,MAP,actorMarker,restParty,hostileActors,nearbySurrendered,surrenderedActorAction} from "./party-combat.js?v=1.8.24";
+import {SCOUT,MAP,actorMarker,restParty,hostileActors,nearbySurrendered,surrenderedActorAction,huntingTargets} from "./party-combat.js?v=1.8.25";
+import {faunaActors} from "./fauna.js?v=1.1.0";
+import {FAUNA_SPECIES} from "../assets/catalogs/fauna/fauna-catalog.js?v=1.0.0";
 import {graphForCaptive} from "../story/dialogue-catalog.js?v=1.3.0";
 import {recordObservation} from "./observations.js?v=1.0.0";
 import {OBJECTS,objectAt,doorAt,mapSize} from "../engine/world.js?v=0.3.29";
@@ -17,8 +19,11 @@ export function interactionActorMarker(state,o,explicit=false){
  if(!explicit&&state.encounter?.members?.includes(o.id))return null;
  return actorMarker(state,o);
 }
+function faunaCorpse(state,id){return faunaActors(state).find(a=>a.hp===0&&a.id+".body"===id)||null;}
 export function nearbyObjects(player,state=null){
  const {w,h}=mapSize(player.map),seen=new Set(),out=[];
+ for(const a of faunaActors(state)){if(a.hp!==0||Math.abs(player.x-a.x)+Math.abs(player.y-a.y)>1)continue;const id=a.id+".body";out.push({id,name:"Tusza: "+FAUNA_SPECIES[a.species].name,type:"corpse",kind:"container",description:"Zasoby upolowanego zwierzęcia.",geometry:{x:a.x,y:a.y},blocking:false});seen.add(id);}
+ if(state)for(const a of huntingTargets(state)){const id=a.id+".hunt",def=FAUNA_SPECIES[a.species];out.push({id,actorId:a.id,name:def.name,kind:"hunt",type:"animal",description:"Dzikie zwierzę · "+a.hp+"/"+def.hp+" HP.",geometry:{x:a.x,y:a.y},blocking:false});seen.add(id);}
  for(const a of nearbySurrendered(state)){const id=a.id+".surrender";out.push({id,actorId:a.id,name:(a.captive?"Jeniec — ":"Poddany ")+(a.id===SCOUT?"ork zwiadowca":"ork testowy "+(a.id.endsWith("_a")?"A":"B")),type:"surrendered",kind:"surrendered",description:a.captive?"Jeniec — "+(a.captiveOrder==="hold"?"pozostaje na miejscu.":"podąża za bohaterem."):a.disarmed?"Żywy, rozbrojony przeciwnik.":"Żywy przeciwnik, który zaprzestał walki.",geometry:{x:a.x,y:a.y},blocking:true});seen.add(id);}
  for(const a of hostileActors(state||{},false)){const id=a.id+".body";if(defeatedScout(state,id)&&player.map===a.map&&player.floor===a.floor&&Math.abs(player.x-a.x)+Math.abs(player.y-a.y)<=1){out.push({id,name:a.id===SCOUT?"Ciało orka zwiadowcy":"Ciało orka testowego "+(a.id.endsWith("_a")?"A":"B"),type:"corpse",kind:"container",description:"Pokonany ork. Możesz przeszukać jego rzeczy.",geometry:{x:a.x,y:a.y},blocking:false});seen.add(id);}}
  for(const [x,y] of [[player.x,player.y],[player.x+1,player.y],[player.x-1,player.y],[player.x,player.y+1],[player.x,player.y-1]]){
@@ -36,6 +41,7 @@ export function containerItems(state,object){
  const rec=recordFor(state,object);
  if(!rec.opened)return [];
  if(defeatedScout(state,object.id))return defeatedScout(state,object.id).inventory;
+ const animal=faunaCorpse(state,object.id);if(animal)return animal.loot;
  if(!rec.lootCanonical){
   const source=Array.isArray(rec.loot)?rec.loot:rec.taken?[]:Array.isArray(object.loot)?object.loot:[];
   const items=[];addItems(items,source,{owner:hasOwner(object)?object.owner:"gracz",origin:object.id,legal:"legal"});
@@ -57,6 +63,7 @@ export function transferObjectItem(state,object,direction,uid,amount){
  if(direction==="put"&&Object.values(state.equipment||{}).includes(uid))return {ok:false,message:"Najpierw zdejmij wyposażenie."};
  const moved={...row,quantity:amount},theft=direction==="take"&&hasOwner(object)&&row.owner===object.owner&&row.legal!=="stolen";
  if(theft)moved.legal="stolen";
+ if(faunaCorpse(state,object.id)&&direction==="take")moved.owner="gracz";
  if(defeatedScout(state,object.id)&&direction==="take"){moved.owner="gracz";if(moved.legal!=="stolen")moved.legal="legal";}
  addItems(to,[moved]);row.quantity-=amount;if(row.quantity===0)from.splice(from.indexOf(row),1);
  if(defeatedScout(state,object.id)){const a=defeatedScout(state,object.id);a.equipment=normalizeEquipment(a.equipment,a.inventory);}
@@ -91,6 +98,7 @@ export function captiveDialogueActor(state,id){
  return {id:a.id,name:a.id===SCOUT?"Ork zwiadowca":"Ork testowy "+(a.id.endsWith("_a")?"A":"B"),role:"Jeniec",storyRole:"hostile",map:a.map,x:a.x,y:a.y,dialogue,captiveDialogue:true};
 }
 export function objectActions(object,state){
+ if(object.kind==="hunt")return [{id:"hunt_light",label:"Atak lekki / strzał"},{id:"hunt_heavy",label:"Atak ciężki / celowany strzał"}];
  if(object.kind==="surrendered"){const a=nearbySurrendered(state).find(a=>a.id===object.actorId);if(!a)return [];return [{id:"inspect",label:"Zbadaj"},...(!a.disarmed?[{id:"disarm",label:"Rozbrój (broń na ziemię)"}]:!a.captive?[{id:"capture",label:"Weź do niewoli"}]:[{id:a.captiveOrder==="hold"?"follow":"hold",label:a.captiveOrder==="hold"?"Podążaj za mną":"Pozostań tutaj"}]),...(captiveDialogueActor(state,a.id)?[{id:"talk_captive",label:"Rozmawiaj z jeńcem"}]:[]),{id:"release",label:"Uwolnij"}];}
  const rec=state.objects[object.id]||{};
  const actions=[{id:"inspect",label:"Zbadaj"}];

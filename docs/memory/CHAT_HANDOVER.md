@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-14 | Alpha 0.3.132 | ANIMALS-001 R1A WIP
+2026-12-14 | Alpha 0.3.133 | ANIMALS-001 R1B1 WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -16,7 +16,7 @@ MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezer
 0.3.129 R3: dialog jeńca, CI/Pages PASS 49335403895/49335402197; dalsze prace wstrzymane.
 ## Otwarte
 Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D019: PARTY/COMBAT przed STORY; dalej odbiór i rozszerzenie mechanik, potem TUTORIAL/PROLOGUE-002. Nie przenosić kampanii. Sprawdź HEAD/Actions.
-0.3.128 CIN-INTRO-001 / PROLOGUE-002 R1: 7+6 kart PL, 13 SVG, intro/replay, prolog po kreatorze, offline, CI PASS 49316009368; Pages i Android/ostateczna grafika otwarte.
-0.3.130 intro: 6 WebP, v1 zachowane, prolog art/Android otwarte.
+0.3.128–130 intro/prolog PL, 13 kart, 6 WebP; CI PASS 0.3.128, grafika i Android otwarte.
 0.3.131 AUDIO-001 R1: Strings of the Crown v3.0, menu/offline, CI PASS 49350192507; Pages upload PASS 49349244973; Android otwarte.
-0.3.132 ANIMALS-001 R1A WIP: 3 gatunki, 10 trwałych ID, siedliska, pasywne AI/ucieczka, lokalny save objects/schema10, wektorowe sylwetki/klipy i LOD, 6 definicji surowców + zasoby per zwierzę. Bez polowania i transferu łupu; R1B M08/M07, docelowe CTL/Asset Manager. COMBAT-002F odłożone na życzenie. CI/Pages pending.
+0.3.132 R1A: 3 gatunki, 10 ID, AI, wektorowe klipy, 6 surowców; CI FAIL 49366388015 (licznik ITEM), naprawa 0.3.133. COMBAT-002F odłożone.
+0.3.133 ANIMALS-001 R1B1 WIP: naprawa CI 0.3.132 (61→67 ITEM), wybór zwierzęcia i atak M08 light/heavy, rzeczywiste ammo/energia/cooldown/zużycie/XP broni, tusze M07 i trwałe zasoby, legalność unknown, hit flash, UI dotyk. CI/Pages pending; CTL/asset manager, M05 łowiectwo i test Android dalej.

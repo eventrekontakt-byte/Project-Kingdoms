@@ -1,6 +1,13 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03132-v1";
+const CACHE_VERSION="kingdoms-alpha-03133-v1";
 const ASSETS=[
+ "./engine/game.js?v=0.3.133",
+ "./systems/fauna.js?v=1.1.0",
+ "./engine/fauna-artwork.js?v=1.1.0",
+ "./systems/party-combat.js?v=1.8.25",
+ "./systems/interactions.js?v=0.3.133",
+ "./save/storage.js?v=0.3.133",
+ "./ui/inventory.js?v=1.8.24",
  "./engine/game.js?v=0.3.132",
  "./systems/fauna.js?v=1.0.0",
  "./engine/fauna-artwork.js?v=1.0.0",

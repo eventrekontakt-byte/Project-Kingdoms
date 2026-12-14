@@ -11,7 +11,7 @@ export function drawFaunaActor(c,a,x,y,tile,time){
  c.save();c.translate(x,y);c.scale(scale,scale);
  ellipse(c,0,.26,.42,.13,"#10201965");
  const lift=a.species==="raven"&&a.mode==="flight"?.22: a.species==="rabbit"?Math.abs(wave)*.13:Math.abs(wave)*.04;
- c.translate(0,-lift+idle);c.scale(face,1);if(dead)c.rotate(-Math.PI/2);
+ c.translate(0,-lift+idle);if(a.hurtTicks>0&&!dead)c.globalAlpha=.72+.28*Math.abs(Math.sin(time/40));c.scale(face,1);if(dead)c.rotate(-Math.PI/2);
  // A slight directional rotation gives a distinct north/south silhouette.
  if(a.direction==="north")c.rotate(-.30);else if(a.direction==="south")c.rotate(.30);
  if(a.species==="rabbit"){

@@ -7,6 +7,8 @@ import {QUALITY} from "../assets/catalogs/items/item-catalog.js?v=1.3.1";
 import {WALK_STEP_MS,localStepDuration,diagonalClear} from "../engine/movement.js?v=1.1.0";
 import {WEAPON_PROFILES,validFacing,strikeModifiers,scoutHeavy,nextCombatRoll,criticalChance} from "./combat-rules.js?v=1.0.4";
 import {RANGED_PROFILES,shotRange,shotChance,traceShot,takeArrow,arrowCount} from "./ranged-combat.js?v=1.0.1";
+import {ensureFauna,faunaActors,hitFauna} from "./fauna.js?v=1.1.0";
+import {FAUNA_SPECIES} from "../assets/catalogs/fauna/fauna-catalog.js?v=1.0.0";
 import {placeGroundItem} from "./world-items.js?v=1.2.0";
 export const JASON="prologue_001.obj.jason",SCOUT="prologue_001.obj.scout",MAP="prologue_001";
 export const DEV_HOSTILES=Object.freeze(["prologue_001.dev.orc_a","prologue_001.dev.orc_b"]);
@@ -287,7 +289,7 @@ export function meleeReach(state,scene,holder,attacker,target,id){
  if(d===1)return true;
  return scene?.id===MAP&&shotTrace(state,scene,attacker,target,id).clear;
 }
-function fireBow(state,scene,holder,attacker,target,id,aimed,attrs,skill,feedback,events,evaded=false){
+function fireBow(state,scene,holder,attacker,target,id,aimed,attrs,skill,feedback,events,evaded=false,fauna=false){
  const weapon=holderGear(holder),distance=shotRange(attacker,target);
  if(scene?.id!==MAP||!weapon.ammo||distance>weapon.range||distance<1)return {ok:false,message:"Cel poza zasięgiem łuku."};
  const ray=shotTrace(state,scene,attacker,target,id);
@@ -299,9 +301,9 @@ function fireBow(state,scene,holder,attacker,target,id,aimed,attrs,skill,feedbac
  const hero=target===state.player,targetId=hero?"player":target.id,defender=hero?state:target;
  let block=0;
  if(hero&&e.blocking){const b=blockInfo(state);if(hit&&b.slot==="offHand"&&target.vitals.energy>=b.cost){target.vitals.energy=round(target.vitals.energy-b.cost);block=b.reduction;feedback.push({kind:"block",target:"player"});practice(target,"shields",3,events);wearSlot(state,"offHand",1,events);events.push("Tarcza osłania przed pociskiem.");}e.blocking=false;}
- const damage=hit?meleeDamage({...weapon,quality:weapon.quality*(QUALITY[arrow.quality]||1),condition:weapon.condition*conditionMultiplier(arrow.condition),str:attrs.DEX,skill,armor:(hero?0:SPECS[target.id].armor)+playerArmor(defender),critical,block}):0;
+ const damage=hit?meleeDamage({...weapon,quality:weapon.quality*(QUALITY[arrow.quality]||1),condition:weapon.condition*conditionMultiplier(arrow.condition),str:attrs.DEX,skill,armor:fauna?0:(hero?0:SPECS[target.id].armor)+playerArmor(defender),critical,block}):0;
  feedback.push({kind:"attack",actor:id,target:targetId,action:"light",direction},{kind:"projectile",from:{x:attacker.x+.5,y:attacker.y+.5},to:{x:ray.x+.5,y:ray.y+.5},duration:Math.min(420,Math.max(120,distance*60))});
- if(hit){hitActor(target,damage,feedback,targetId,direction,{critical,rear:false},"pierce");if(damage>0)armorWear(defender,events);}else feedback.push({kind:"miss",target:targetId});
+ if(hit){if(fauna){const actual=hitFauna(target,damage);feedback.push({kind:"hit",target:targetId,amount:actual,direction,critical,rear:false});if(target.hp===0)feedback.push({kind:"defeat",target:targetId});}else{hitActor(target,damage,feedback,targetId,direction,{critical,rear:false},"pierce");if(damage>0)armorWear(defender,events);}}else feedback.push({kind:"miss",target:targetId});
  if(nextCombatRoll(e)<.6)placeGroundItem(state,{map:MAP,floor:0,x:ray.x,y:ray.y},arrow);
  practice(attacker,weaponSkill(weapon.name),hit&&damage>0?4:1,events);
  wearSlot(holder,"mainHand",1,events);
@@ -498,6 +500,39 @@ function endIfNeeded(state,events){const e=state.encounter;if(!e?.active)return;
  focusPending(e);
  if(e.counterTarget&&(!isFightingHostile(actorAt(state,e.counterTarget))||!e.counterTicks)){e.counterTarget=null;e.counterTicks=0;}
  if(!isFightingHostile(actorAt(state,e.selectedTarget)))e.selectedTarget=null;
+}
+// ANIMALS-001 R1B1: explicitly selected passive wildlife uses the same M08 equipment and attack rules.
+export function huntingTargets(state){
+ if(combatActive(state)||state.paused)return [];
+ const p=state.player,w=holderGear(state),range=w.ammo?w.range:w.reach||1;
+ return faunaActors(state).filter(a=>a.hp>0&&distance(p,a)>=1&&distance(p,a)<=range).sort((a,b)=>distance(p,a)-distance(p,b)||a.id.localeCompare(b.id));
+}
+export function huntAction(state,scene,id,action="light"){
+ const p=state.player;
+ if(scene?.id!==MAP||p.map!==MAP||p.floor!==0||state.paused||combatActive(state)||!["light","heavy"].includes(action))return {ok:false,message:"Polowanie jest teraz niedostępne."};
+ state.encounter||=blank();ensureFauna(state,scene);const e=state.encounter,a=huntingTargets(state).find(v=>v.id===id);
+ if(!a)return {ok:false,message:"Zwierzę nie jest w zasięgu."};
+ p.vitals=normalizeVitals(p.vitals,p);if(p.vitals.hp<=0)return {ok:false,message:"Stan krytyczny."};
+ const blocked=combatActionBlocked(p.vitals,action);if(blocked)return {ok:false,message:blocked};
+ if(e.playerCooldown>0||e.guard)return {ok:false,message:"Poczekaj na zakończenie akcji."};
+ const weapon=holderGear(state),heavy=action==="heavy",cost=actionCost(state,weapon.ammo?5:heavy?12:5),attrs=playerAttributesForCombat(p),skill=skillFor(state),feedback=[],events=[];
+ if(p.vitals.energy<cost)return {ok:false,message:"Za mało energii."};
+ // Use the ordinary clear-ray check also for adjacent wildlife; no strikes through obstacles/actors.
+ const ray=shotTrace(state,scene,p,a,"player");if(!ray.clear)return {ok:false,message:"Linia ataku zablokowana."};
+ let damage=0,direction=attackDirection(p,a),message;
+ if(weapon.ammo){
+  const r=fireBow(state,scene,state,p,a,"player",heavy,attrs,skill,feedback,events,false,true);if(!r.ok)return r;damage=r.damage;direction=r.direction;message=r.message;
+ }else{
+  if(!meleeReach(state,scene,state,p,a,"player"))return {ok:false,message:"Zwierzę nie jest w zasięgu broni."};
+  const modifiers=strikeModifiers(e,p,a,a.direction,attrs,skill);damage=meleeDamage({...weapon,str:attrs.STR,skill,heavy,armor:0,...modifiers});
+  const actual=hitFauna(a,damage);feedback.push({kind:"attack",actor:"player",target:a.id,action,direction},{kind:"hit",target:a.id,amount:actual,direction,...modifiers});
+  if(a.hp===0)feedback.push({kind:"defeat",target:a.id});if(actual>0)practice(p,weaponSkill(weapon.name),4,events);
+  if(weapon.name!=="unarmed")wearSlot(state,"mainHand",heavy?2:1,events);
+  message="Trafienie: "+actual+" HP"+damageLabel(modifiers)+".";
+ }
+ p.vitals.energy=round(p.vitals.energy-cost);e.playerCooldown=heavy?weapon.heavyTicks:weapon.lightTicks;e.playerFacing=direction;e.blocking=false;e.counterTicks=0;e.counterTarget=null;
+ message=FAUNA_SPECIES[a.species].name+": "+message+(a.hp===0?" Zwierzę zabite.":"")+(events.length?" "+events.join(" "):"");appendLog(e,[message]);
+ return {ok:true,message,damage,feedback,direction,dead:a.hp===0};
 }
 export function playerCombatAction(state,action,scene){
  const e=state.encounter,s=action==="parry"||action==="dodge"?pendingAttacker(state):action==="counter"?actorAt(state,e?.counterTarget||SCOUT):selectedEnemy(state),p=state.player;if(!combatActive(state)||state.paused||!isFightingHostile(s))return {ok:false,message:"Brak aktywnego starcia."};
