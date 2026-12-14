@@ -1,5 +1,5 @@
 # Aktywny backlog — CMS 1.0
-2026-12-14 | Alpha 0.3.125 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-14 | Alpha 0.3.126 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
@@ -22,4 +22,5 @@
 Aktualna partia: 0.3.122: CI testy PASS dla kodu 55c9083 (49278850775); Pages niepotwierdzone.
 Aktualna partia: 0.3.123 R3: osłona strzelca, linie strzału, DEV mixed, CI PASS 49281788375, Pages niepotwierdzone.
 Aktualna partia: 0.3.124 R4: poddanie, HUD, schema10, CI PASS 49282579845; Pages niepotwierdzone.
-0.3.125 COMBAT-002E R5 WIP: 7 profili (6 + domyślny), parametry ataku, rezerwy, celu, pozycji, dystansu, morale/kapitulacji; DEV wybór A/B, HUD, save schema10, legacy i prolog bez zmiany domyślnych reguł. Robocze preferencje M08/M21, nie klasy ani pełna osobowość. CI/Pages pending; odbiór AI/Android, jeńcy i tutorial otwarte.
+Aktualna partia: 0.3.125 R5: 7 profili AI, DEV wybór A/B, CI PASS 49288438994; Pages niepotwierdzone.
+0.3.126 COMBAT-002F R1 WIP: panel poddanego NPC przy 1 polu, rozbrojenie broni/tarcz na ziemię z metadanymi, uwolnienie trwałe bez ponownego aggro, HUD/marker, schema10; bez automatycznej zmiany własności/reputacji. Uwolniony pozostaje lokalnie neutralny; transport/jeńcy/dialog/prawo dalej. Regresje dodane; CI/Pages pending.

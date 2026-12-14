@@ -616,3 +616,21 @@ console.log("COMBAT-002E R4: surrender, retreat alternative, intent cleanup, liv
  const j=structuredClone(partyTest.encounter.actors[JASON]);Object.assign(j,{x:43,y:40});j.vitals.hp=10;f.encounter.actors[JASON]=j;f.encounter.members=[JASON];f.player.vitals=combatView(f).player;f.player.vitals.hp=combatView(f).playerMax;a.combatStyle="opportunist";assert.equal(chooseHostileTarget(f,a),j);
 }
 console.log("COMBAT-002E R5: 7 combat profiles, energy and heavy choice, target, surrender, save defaults");
+
+{
+ const {DEV_HOSTILES,spawnDevGroup,nearbySurrendered,surrenderedActorAction,hostileActors}=await import("../systems/party-combat.js");
+ const {groundItems,pickupItem}=await import("../systems/world-items.js");
+ const scene={id:s.id,width:96,height:96,blocked:()=>false};
+ const f=defensiveFixture();f.encounter=normalizeEncounter();Object.assign(f.player,{x:40,y:40});assert.ok(spawnDevGroup(f,scene,"mixed"));
+ const [a,b]=DEV_HOSTILES.map(id=>f.encounter.actors[id]);Object.assign(b,{x:41,y:40,surrendered:true});a.vitals.hp=0;f.encounter.active=false;
+ const id=b.id+".surrender",o=nearbyObjects(f.player,f).find(o=>o.id===id);assert.ok(o);assert.equal(isContainer(o),false);assert.equal(nearbySurrendered(f).length,1);
+ assert.ok(objectActions(o,f).some(a=>a.id==="disarm"));const old=b.inventory.map(r=>({...r}));const bow=old.find(r=>r.itemId==="crossbow");
+ f.encounter.active=true;assert.equal(surrenderedActorAction(f,b.id,"disarm").ok,false);f.encounter.active=false;f.paused=true;assert.equal(surrenderedActorAction(f,b.id,"release").ok,false);f.paused=false;
+ assert.equal(surrenderedActorAction(f,b.id,"disarm").ok,true);assert.equal(b.disarmed,true);assert.equal(b.inventory.some(r=>r.itemId==="crossbow"||r.itemId==="dagger"),false);assert.ok(b.inventory.some(r=>r.itemId==="bolt"));assert.deepEqual(b.equipment,{});
+ const ground=groundItems(f,b);assert.equal(ground.length,2);const dropped=ground.find(r=>r.itemId==="crossbow");assert.equal(dropped.owner,bow.owner);assert.equal(dropped.condition,bow.condition);assert.equal(dropped.legal,bow.legal);assert.equal(surrenderedActorAction(f,b.id,"disarm").ok,false);assert.equal(groundItems(f,b).length,2);
+ assert.ok(pickupItem(f,b,dropped.uid,1).ok);assert.equal(groundItems(f,b).length,1);
+ Object.assign(f.player,{x:39,y:40});assert.equal(surrenderedActorAction(f,b.id,"release").ok,false);Object.assign(f.player,{x:40,y:40});
+ assert.equal(surrenderedActorAction(f,b.id,"release").ok,true);assert.equal(nearbySurrendered(f).length,0);assert.equal(nearbyObjects(f.player,f).some(o=>o.id===id),false);assert.equal(hostileActors(f).length,0);
+ const loaded=loadGame(JSON.stringify(serializeGame(f)));assert.ok(loaded);assert.equal(loaded.encounter.actors[b.id].released,true);assert.equal(loaded.encounter.actors[b.id].disarmed,true);assert.equal(groundItems(loaded,b).length,1);stepEncounter(loaded,scene,{moveCompanion:false});assert.equal(loaded.encounter.active,false);
+}
+console.log("COMBAT-002F R1: living interaction, real disarm/drop, ownership, guards, release and persistence");

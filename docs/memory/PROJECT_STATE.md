@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-14 | Alpha 0.3.125 | main | CMS 1.0.
+2026-12-14 | Alpha 0.3.126 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -33,9 +33,9 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 0.3.119: DEV 2 orki, roster/target/loot/CTL, CI/Pages PASS.
 
 
-0.3.121: AI wybór celu, pozycje, zasięg wręcz i odwrót; CI/Pages PASS.
 
 0.3.122: CI testy PASS dla kodu 55c9083 (49278850775); Pages niepotwierdzone.
 0.3.123 R3: osłona strzelca, linie strzału, DEV mixed, CI PASS 49281788375, Pages niepotwierdzone.
 0.3.124 R4: poddanie, HUD, schema10, CI PASS 49282579845; Pages niepotwierdzone.
-0.3.125 COMBAT-002E R5 WIP: 7 profili (6 + domyślny), parametry ataku, rezerwy, celu, pozycji, dystansu, morale/kapitulacji; DEV wybór A/B, HUD, save schema10, legacy i prolog bez zmiany domyślnych reguł. Robocze preferencje M08/M21, nie klasy ani pełna osobowość. CI/Pages pending; odbiór AI/Android, jeńcy i tutorial otwarte.
+0.3.125 R5: 7 profili AI, DEV wybór A/B, CI PASS 49288438994; Pages niepotwierdzone.
+0.3.126 COMBAT-002F R1 WIP: panel poddanego NPC przy 1 polu, rozbrojenie broni/tarcz na ziemię z metadanymi, uwolnienie trwałe bez ponownego aggro, HUD/marker, schema10; bez automatycznej zmiany własności/reputacji. Uwolniony pozostaje lokalnie neutralny; transport/jeńcy/dialog/prawo dalej. Regresje dodane; CI/Pages pending.
