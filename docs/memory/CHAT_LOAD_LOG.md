@@ -261,3 +261,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-14 | COMBAT-002D R1 | HEAD/CI, GMS M08, roster/target/defense/DEV/render/loot/save/cache, regresje; statyczna kontrola ograniczona przez składnię ESM, CI pending, kontekst wysoki.
 
 2026-12-14 | COMBAT-002D R1 QA | log CI, poprawka roli, cache, checkpoint; wysoki.
+
+2026-12-14 | COMBAT-002D R2 | HEAD/CI, party-combat, parallel intents, HUD/save/cache, testy dodane, V8 składnia modułów po usunięciu importów, kontekst wysoki.

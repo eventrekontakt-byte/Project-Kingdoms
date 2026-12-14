@@ -291,3 +291,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 2026-12-14 | 0.3.119 COMBAT-002D R1: 0.3.118 CI/Pages PASS (49260547155/49260545474). DEV 2 orki (axe/mace), roster, wybór celu, niezależne HP/gear/cooldown/status/loot, wspólny windup slot z ID atakującego, kontra do źródła, Jason najbliższy cel, dynamiczne CTL/LOD; save schema10, migracja, testy dodane. CI/Pages pending; R2 równoczesne windupy/AI, Android/visual QA otwarte.
 
 2026-12-14 | 0.3.119 R1 QA: CI 49265101668 FAIL w PARTY-002D (rola obrońcy a filtr dystansu); przywrócono taktykę w aktywnym starciu z żywym wrogiem, niezależnie od zasięgu ataku. Cache v2, nowe CI/Pages pending.
+
+2026-12-14 | 0.3.120 COMBAT-002D R2: 0.3.119 CI/Pages PASS (49265406938/49265405279). Niezależne windupy (legacy pending + extraPending), fokus obrony, parry/dodge do źródła, równoczesne rozstrzygnięcia, przerwanie pojedynczego ciosu, HUD wielu zagrożeń, save schema10/cache, regresje. CI/Pages pending; Android/visual QA i AI R3 otwarte.

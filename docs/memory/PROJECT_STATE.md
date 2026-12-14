@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-13 | Alpha 0.3.119 | main | CMS 1.0.
+2026-12-13 | Alpha 0.3.120 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -42,4 +42,6 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 
 0.3.118: M05 8 umiejętności, XP praktyki, hero/NPC, UI/save; CI/Pages PASS.
 
-0.3.119 COMBAT-002D R1: 0.3.118 CI/Pages PASS (49260547155/49260545474). DEV 2 orki (axe/mace), roster, wybór celu, niezależne HP/gear/cooldown/status/loot, wspólny windup slot z ID atakującego, kontra do źródła, Jason najbliższy cel, dynamiczne CTL/LOD; save schema10, migracja, testy dodane. CI: pierwszy run FAIL (rola Jasona), poprawka zapisana, cache v2; R2 równoczesne windupy/AI, Android/visual QA otwarte.
+0.3.119: DEV 2 orki, roster/target/loot/CTL, CI/Pages PASS.
+
+0.3.120 COMBAT-002D R2: 0.3.119 CI/Pages PASS (49265406938/49265405279). Niezależne windupy (legacy pending + extraPending), fokus obrony, parry/dodge do źródła, równoczesne rozstrzygnięcia, przerwanie pojedynczego ciosu, HUD wielu zagrożeń, save schema10/cache, regresje. CI/Pages pending; Android/visual QA i AI R3 otwarte.
