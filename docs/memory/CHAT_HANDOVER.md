@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-14 | Alpha 0.3.117 | COMBAT-002B R5 WIP
+2026-12-14 | Alpha 0.3.118 | COMBAT-002C R1 WIP
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. Grafiki katalogowe Asset Managera.
 ## Stan
@@ -18,6 +18,7 @@ MAP-START-001: 96×96, 164 obiekty/121 drzew/11 markerów/8 ciał, 7 POI/2 rezer
 0.3.114: overlap fix, buława/młot, DEV kit, CI/Pages PASS.
 0.3.115: sztylet i topory, DEV/CTL, CI success, Pages cancelled.
 0.3.116: włócznia/halabarda, DEV/CTL, CI/Pages PASS.
-0.3.117 COMBAT-002B R5 WIP: 0.3.116 CI/Pages PASS (49106138791/49106137982). Longbow 23/r9, crossbow 30/r8/bolt, ammo/AI/UI/reload cooldown, DEV kit, 13/13 M08, M07 61. 14 SVG icons offline, CTL poses per weapon family, disarm hide/knockdown visual, fix range>8 & cooldown on break. Regresje dodane; CI/Pages pending, fizyczny Android/visual QA i dokładniejsze animacje otwarte. Dalej odbiór COMBAT-002B, COMBAT-002C.
+0.3.117: 13/13 typów M08, 14 ikon SVG, animacje CTL, statusy, CI/Pages PASS; Android/visual QA otwarte.
+0.3.118 COMBAT-002C R1 WIP: 0.3.117 CI/Pages PASS (49258016051/49258013793). M05 8 umiejętności 0–100, próg 20+5U, XP odrębne; trafienie 4, chybiony strzał 1, skuteczna obrona 3 (balans), bez XP za odrzucone akcje. Hero/NPC, Jason 1H30, ork 1H10, reszta0; realne U w obrażeniach/crit/strzale, karta/HUD, save schema10, migracja/cache/regresje. CI/Pages pending; M04/specjalizacje/atuty i pełny M05 otwarte. Dalej odbiór i COMBAT-002D.
 ## Otwarte
 Fizyczny Android, odbiór wizualny; media narracji; IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS. D019: PARTY/COMBAT przed STORY; dalej odbiór i rozszerzenie mechanik, potem TUTORIAL/PROLOGUE-002. Nie przenosić kampanii. Sprawdź HEAD/Actions.

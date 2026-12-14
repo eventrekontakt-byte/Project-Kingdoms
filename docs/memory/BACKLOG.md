@@ -1,5 +1,5 @@
 # Aktywny backlog — CMS 1.0
-2026-12-13 | Alpha 0.3.117 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-13 | Alpha 0.3.118 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
@@ -19,4 +19,4 @@
 | ASSET-010+ | P1 wg zależności | Odbiór NTL/stylistyki, pozostałe FTL/infrastruktura, portrety, ekwipunek, mechanika zbierania. |
 | SAVE | P1 | IndexedDB, historia, Ironman, import/eksport; schema10 kompatybilny, nie nadpisywać legacy. |
 
-Aktualna partia: 0.3.117 COMBAT-002B R5 WIP: 0.3.116 CI/Pages PASS (49106138791/49106137982). Longbow 23/r9, crossbow 30/r8/bolt, ammo/AI/UI/reload cooldown, DEV kit, 13/13 M08, M07 61. 14 SVG icons offline, CTL poses per weapon family, disarm hide/knockdown visual, fix range>8 & cooldown on break. Regresje dodane; CI/Pages pending, fizyczny Android/visual QA i dokładniejsze animacje otwarte. Dalej odbiór COMBAT-002B, COMBAT-002C.
+Aktualna partia: 0.3.118 COMBAT-002C R1 WIP: 0.3.117 CI/Pages PASS (49258016051/49258013793). M05 8 umiejętności 0–100, próg 20+5U, XP odrębne; trafienie 4, chybiony strzał 1, skuteczna obrona 3 (balans), bez XP za odrzucone akcje. Hero/NPC, Jason 1H30, ork 1H10, reszta0; realne U w obrażeniach/crit/strzale, karta/HUD, save schema10, migracja/cache/regresje. CI/Pages pending; M04/specjalizacje/atuty i pełny M05 otwarte. Dalej odbiór i COMBAT-002D.

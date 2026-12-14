@@ -255,3 +255,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-13 | COMBAT-002B R4 | HEAD/CI, GMS M08, M07/CTL/weapon/DEV/cache, regresje, CMS; kontekst wysoki, WIP.
 
 2026-12-14 | COMBAT-002B R5 | HEAD/CI, GMS M08, ranged/gear/CTL/icons/offline, QA range & statuses, regresje, CMS; kontekst wysoki, WIP.
+
+2026-12-14 | COMBAT-002C R1 | HEAD/CI, GMS M04/M05/M08, practice/gear/NPC/UI/save/cache/regresje, CMS; kontekst wysoki, WIP.
