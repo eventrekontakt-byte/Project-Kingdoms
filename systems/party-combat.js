@@ -7,7 +7,7 @@ import {QUALITY} from "../assets/catalogs/items/item-catalog.js?v=1.3.1";
 import {WALK_STEP_MS,localStepDuration,diagonalClear} from "../engine/movement.js?v=1.1.0";
 import {WEAPON_PROFILES,validFacing,strikeModifiers,scoutHeavy,nextCombatRoll,criticalChance} from "./combat-rules.js?v=1.0.4";
 import {RANGED_PROFILES,shotRange,shotChance,traceShot,takeArrow,arrowCount} from "./ranged-combat.js?v=1.0.1";
-import {ensureFauna,faunaActors,hitFauna} from "./fauna.js?v=1.1.0";
+import {ensureFauna,faunaActors,hitFauna} from "./fauna.js?v=1.2.0";
 import {FAUNA_SPECIES} from "../assets/catalogs/fauna/fauna-catalog.js?v=1.0.0";
 import {placeGroundItem} from "./world-items.js?v=1.2.0";
 export const JASON="prologue_001.obj.jason",SCOUT="prologue_001.obj.scout",MAP="prologue_001";

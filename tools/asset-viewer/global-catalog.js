@@ -1,6 +1,7 @@
+import {FAUNA_ART} from "../../assets/catalogs/fauna/fauna-art-v1.js?v=1.0.0";
 import {mergeCtl} from "../../assets/catalogs/characters/ctl-managed.mjs?v=1.0.0";
 import {readOverrides,mergeEntry} from "../../engine/asset-overrides.js?v=0.3.50";
-import {setupAssetManager} from "./asset-manager.js?v=1.1.0";
+import {setupAssetManager} from "./asset-manager.js?v=1.2.0";
 import {renderLayer} from "../../assets/catalogs/characters/layer-art.mjs?v=1.1.0";
 export const normalize=s=>String(s??"").toLocaleLowerCase("pl").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l").replace(/[._-]/g," ");
 const labels={FTL:"Meble",ATL:"Architektura",OTL:"Dekoracje",NTL:"Natura",CTL:"Postacie"};
@@ -19,6 +20,7 @@ export async function setupGlobalCatalog(base){
    for(const o of data.overlayCatalog.options){const variants=data.directions.map(d=>({id:d,svg:renderLayer(body,d,o)}));entries.push({lib,id:"ctl."+o.layer+"."+o.id,name:o.name,category:categories[o.layer]||o.layer,variants,terms:o.id+" "+o.layer,procedural:true});}
   }else for(const definition of data.entries){const e=mergeEntry(lib,definition,manifest);const category=lib==="OTL"?data.themes.find(t=>t.id===e.theme)?.name:lib==="NTL"?data.categories.find(t=>t.id===e.category)?.name:categories[e.category]||e.category;entries.push({lib,definition,id:e.id,name:e.name,category:category||"Inne",footprint:e.footprint,variants:e.variants||[],terms:[e.sourceRef?.id,e.subcategory,e.theme,e.mount,...(e.biomes||[]),e.interactionType].filter(Boolean).join(" ")});}
  }
+ for(const a of Object.values(FAUNA_ART))entries.push({lib:"CTL",id:a.id,name:a.name,category:"Zwierzęta",variants:[...Object.entries(a.directions).map(([id,sprite])=>({id,sprite})),{id:"atlas",sprite:a.atlas}],terms:"fauna zwierzę "+a.name,fauna:true});
  for(const e of entries)e.search=normalize([e.name,e.id,e.lib,labels[e.lib],e.category,e.terms,...e.variants.map(variantLabel)].join(" "));
  const pageSize=36,grid=$("globalGrid"),dialog=$("assetDetail");let page=0,active=null;
  const element=(tag,str)=>{const e=document.createElement(tag);if(str!==undefined)e.textContent=str;return e;};
@@ -47,7 +49,7 @@ export async function setupGlobalCatalog(base){
   img.hidden=!v;link.hidden=!v?.sprite;
   if(v){img.src=imageSrc(v);img.alt=active.name+" · "+variantLabel(v);if(v.sprite)link.href=imageSrc(v);}
   else{img.removeAttribute("src");img.alt="";}
-  $("assetDetailInfo").textContent=!v?"Brak opracowanej grafiki.":active.procedural?"Nakładka generowana dla średniej sylwetki człowieka; inne proporcje w kreatorze postaci.":variantLabel(v)+" · "+v.sprite;
+  $("assetDetailInfo").textContent=!v?"Brak opracowanej grafiki.":active.fauna?"Atlas 4 kierunki × 5 klipów · podgląd animacji w sekcji Postacie. "+variantLabel(v):active.procedural?"Nakładka generowana dla średniej sylwetki człowieka; inne proporcje w kreatorze postaci.":variantLabel(v)+" · "+v.sprite;
  }
  $("assetDetailVariant").onchange=updateVariant;$("assetDetailClose").onclick=()=>{if(manager.canClose())dialog.close();};dialog.addEventListener("cancel",e=>{if(!manager.canClose())e.preventDefault();});
  $("assetDetailCopy").onclick=async()=>{if(!active)return;try{await navigator.clipboard.writeText(active.id);$("assetDetailNotice").textContent="Skopiowano ID";}catch{$("assetDetailNotice").textContent=active.id;}};

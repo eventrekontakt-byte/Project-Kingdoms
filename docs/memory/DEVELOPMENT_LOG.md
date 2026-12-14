@@ -325,3 +325,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 2026-12-14 | 0.3.134 STARTUP-001 R1 QA: splash z koroną/Project Kingdoms/Krzysztof Linde Production i postęp etapów, prefetch OST/intro i oczekiwanie SW (limit awaryjny), czarny ekran dotyku, OST z gestu bez restartu przez 7 kart Wielkich Kronik do menu przy każdym uruchomieniu; prolog kampanii 6 kart bez zmian. Testy startu/reload/offline zaktualizowane; CI/Pages/Android otwarte. 0.3.133 CI/Pages PASS 49376341141/49376338561; ANIMALS R1B1 dalej WIP.
 
 2026-12-14 | STARTUP-001 R1 QA: użytkownik potwierdził działanie nowego startu. Pages PASS 49378920300; CI 49378922332 FAIL: test desktop nie wykonał obowiązkowego dotknięcia (mainDev ukryty). Uzupełniono finishStartup(desktop), bez zmian runtime; ponowne CI pending. Odbiór offline i pełna regresja nadal otwarte.
+
+2026-12-14 | 0.3.135 ANIMALS-001 R1B2 WIP: 3 atlasy SVG, 4 kierunki×5 klipów×4 klatki=240 klatek, 12 idle, wspólny katalog/renderer, interpolacja, trafienie/śmierć, fallback R1A, CTL wyszukiwarka + odtwarzacz w Asset Managerze, cache. Art review; edycja atlasów przez repo. CI/Pages/Android otwarte. Dalej odbiór i M05/dzik.

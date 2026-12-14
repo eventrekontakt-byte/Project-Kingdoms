@@ -3,11 +3,11 @@ import {startStartup,playWorldIntro} from "../ui/startup-intro.js?v=1.1.0";
 import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.2.0";
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
 import {initializeStartingBaggage,BAGGAGE_ID} from "../systems/starting-baggage.js?v=1.2.0";
-import {setupInventory} from "../ui/inventory.js?v=1.8.24";
+import {setupInventory} from "../ui/inventory.js?v=1.8.25";
 import {setupCharacterSheet} from "../ui/character-sheet.js?v=1.2.0";
 import {setupJournal} from "../ui/journal.js?v=1.1.0";
 import {normalizeJournal,recordHeard,trackedQuest} from "../systems/journal.js?v=1.1.0";
-import {JASON,SCOUT,normalizeEncounter,recruitJason,partyOrder,actorMarker,actorBlocks,yieldCompanion,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles,selectNextEnemy,spawnDevGroup,devHostileMarkers,isHostileId,huntAction} from "../systems/party-combat.js?v=1.8.25";
+import {JASON,SCOUT,normalizeEncounter,recruitJason,partyOrder,actorMarker,actorBlocks,yieldCompanion,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles,selectNextEnemy,spawnDevGroup,devHostileMarkers,isHostileId,huntAction} from "../systems/party-combat.js?v=1.8.26";
 import {createCombatFeedback,drawCombatActor} from "./combat-feedback.js?v=1.2.0";
 import {createActorMotion} from "./actor-motion.js?v=1.2.0";
 import {normalizeVitals,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask,conditionEffects,conditionAttributes,conditionSummary,statusSummary,combatActionBlocked} from "../systems/vitals.js?v=1.3.3";
@@ -22,8 +22,8 @@ import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "
 import {createInteriorArtwork,drawInteriorArtwork} from "./mfs/interior-assets.js?v=0.3.55";
 import {validateWorld} from "./mfs/validator.js?v=0.3.35";
 import {PROLOGUE_VIEWS,stagingAppearance} from "./prologue-composition.js?v=1.1.0";
-import {faunaActors,stepFauna} from "../systems/fauna.js?v=1.1.0";
-import {enqueueFauna} from "./fauna-artwork.js?v=1.1.0";
+import {faunaActors,stepFauna} from "../systems/fauna.js?v=1.2.0";
+import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.8.1";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
 import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground} from "./city-runtime.js?v=0.3.45";
@@ -34,12 +34,12 @@ import {createAmbientPopulation,resetAmbientPopulation,syncAmbientPopulation,mov
 import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
 import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v=0.3.12";
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
-import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker,captiveDialogueActor} from "../systems/interactions.js?v=0.3.133";
+import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker,captiveDialogueActor} from "../systems/interactions.js?v=0.3.135";
 import {observationFor} from "../systems/observations.js?v=1.0.0";
 import {updateQuests,questPresentation,validateQuestCatalog} from "../systems/quests.js?v=1.0.0";
 import {QUESTS} from "../story/quest-catalog.js?v=1.0.0";
 if(!validateQuestCatalog(QUESTS))throw Error("Nieprawidłowy katalog zadań.");
-import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.133";
+import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.135";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.4";
 import {setupControls} from "../ui/controls.js?v=1.3.1";
@@ -319,7 +319,7 @@ function draw(animationOnly=false){
  }
  if(p.map==="site-city1"){drawCityElevation(cx,cy,w,h,size);drawRampartDetails(cx,cy,w,h,size);drawCityGates(cx,cy,w,h,size);if(state.plotMode)drawPlotOverlay(cx,cy,w,h,size);drawCityLabels(cx,cy,w,h,size);}
  if(p.map==="city_001"&&cityBundle){if(state.plotMode)drawPlotOverlay(cx,cy,w,h,size);depth.push(...cityDepthItems(ctx,cityBundle,natureArt,cx,cy,w,h,size));}
- if(p.map==="prologue_001"){const fauna=enqueueFauna(ctx,faunaActors(state),{cx,cy,w,h,size,left,right,top,bottom,overview:prologueOverview},depth,prologueFXTime);canvas.dataset.faunaVisible=String(fauna);if(fauna&&!prologueOverview)characterVisible=true;}else delete canvas.dataset.faunaVisible;
+ if(p.map==="prologue_001"){const fauna=enqueueFauna(ctx,faunaActors(state),{cx,cy,w,h,size,left,right,top,bottom,overview:prologueOverview},depth,prologueFXTime);canvas.dataset.faunaVisible=String(fauna);canvas.dataset.faunaArt=String(faunaArtReady());if(fauna&&!prologueOverview)characterVisible=true;}else{delete canvas.dataset.faunaVisible;delete canvas.dataset.faunaArt;}
  if(!prologueOverview)drawWorldItems(cx,cy,w,h,size,left,right,top,bottom,depth);else canvas.dataset.nearbyResources="0";
  if(!prologueOverview){drawNPCs(cx,cy,w,h,size,npcs,depth,()=>drawnNPCs++);
  drawNPCs(cx,cy,w,h,size,ambient.actors,depth,()=>drawnNPCs++);}

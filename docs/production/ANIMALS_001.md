@@ -15,3 +15,6 @@ R1B: pełna integracja celów zwierząt z M08 (w tym rzeczywista amunicja, obra�
 
 ## R1B1 — mechanika polowania
 Wybór żywego zwierzęcia przez dotknięcie w zasięgu albo selektor interakcji. Lekki/ciężki atak lub strzał/celowany strzał: wspólne M08 profile broni, zasięg, linia, obrażenia, amunicja/odzysk, energia, cooldown, zużycie, praktyka broni. Fauna nie uruchamia walki humanoidalnej i nie kontratakuje. Tusza dostępna przy 1 polu, istniejące M07 otwarcie i transfer, jednorazowe zasoby, pochodzenie zachowane, legalność unknown. Bez łowiectwa M05, reakcji na statusy, pełnej animacji i docelowych sprite'ów; te pozostają następne.
+
+## R1B2 — atlasy grafiki
+3 atlasowe SVG 256×1280 (64×64, 4 kolumny, 20 wierszy: 5 klipów × 4 kierunki), 12 statycznych grafik idle, status review. Katalog CTL fauna współdzielony przez runtime i Asset Manager, bez kopiowania grafik do odrębnej biblioteki. Klipy idle/walk/flee/hit/death; flee kruka przedstawia lot wizualny, nie zmianę kolizji. Trafienie i śmierć odtwarzane jednorazowo, zapis martwego zwierzęcia nie powtarza animacji. Interpolacja pozycji 180 ms, pause clock, LOD i awaryjna grafika R1A. Asset Manager: wyszukiwanie CTL→Zwierzęta, zakładka Postacie z odtwarzaczem; import/edycja całego atlasu nie jest dostępna w UI. Odbiór graficzny, ikony lootów i M05 nadal otwarte.

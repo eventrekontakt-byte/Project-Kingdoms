@@ -44,14 +44,14 @@ export function ensureFauna(state,scene){
 export function faunaActors(state){if(state?.player?.map!==FAUNA_MAP||state.player.floor!==0)return [];const row=state.objects?.[FAUNA_KEY];return row&&prepared.has(row)&&Array.isArray(row.actors)?row.actors:[];}
 export function hitFauna(a,damage){
  if(!a||a.hp<=0||!Number.isFinite(damage)||damage<=0)return 0;
- const before=a.hp;a.hp=Math.max(0,Math.round((a.hp-damage)*100)/100);a.mode=a.hp===0?"dead":a.species==="raven"?"flight":"flee";a.cooldown=0;a.hurtTicks=a.hp>0?2:0;a.alarmTicks=a.hp>0?12:0;return before-a.hp;
+ const before=a.hp;a.hp=Math.max(0,Math.round((a.hp-damage)*100)/100);a.mode=a.hp===0?"dead":a.species==="raven"?"flight":"flee";a.cooldown=0;a.hurtTicks=a.hp>0?2:0;if(a.hp===0)a.deathTicks=4;a.alarmTicks=a.hp>0?12:0;return before-a.hp;
 }
 export function stepFauna(state,scene){
  if(!active(state,scene)||state.paused)return false;
  const before=state.objects?.[FAUNA_KEY],record=ensureFauna(state,scene);if(!record)return false;
  const p=state.player,actors=record.actors;let changed=record!==before;
  // Update only animals near the active hero; no hidden simulation during offline/pause.
- for(const a of actors){if(a.hp<=0||distance(a,p)>24)continue;if(a.hurtTicks>0){a.hurtTicks--;changed=true;}
+ for(const a of actors){if(a.hp<=0){if(a.deathTicks>0){a.deathTicks--;changed=true;if(!a.deathTicks)delete a.deathTicks;}continue;}if(distance(a,p)>24)continue;if(a.hurtTicks>0){a.hurtTicks--;changed=true;}
   const def=FAUNA_SPECIES[a.species],threats=[p,...Object.values(state.encounter?.actors||{}).filter(v=>v.vitals?.hp>0&&v.map===FAUNA_MAP&&v.floor===0)],near=threats.reduce((best,t)=>distance(a,t)<distance(a,best)?t:best,p),flee=distance(a,near)<=def.alert||a.alarmTicks>0,mode=flee?(a.species==="raven"?"flight":"flee"):"idle";
   if(a.alarmTicks>0){a.alarmTicks--;if(!a.alarmTicks)delete a.alarmTicks;}
   if(flee&&a.mode!==mode){a.mode=mode;a.cooldown=0;changed=true;}

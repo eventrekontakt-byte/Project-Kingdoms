@@ -1,10 +1,15 @@
-// R1A vector preview art: independent fauna silhouettes and procedural clips.
-// Final directional sprite sheets and asset-manager registration are an R1B+ art task.
+// R1B2 versioned directional atlases, R1A fallback during decode/error.
 import {FAUNA_SPECIES} from "../assets/catalogs/fauna/fauna-catalog.js?v=1.0.0";
+import {FAUNA_ART,faunaFrame} from "../assets/catalogs/fauna/fauna-art-v1.js?v=1.0.0";
+const atlasImages=new Map(),motion=new WeakMap();
+function imageFor(species){const entry=FAUNA_ART[species];if(!entry||typeof Image==="undefined")return null;if(!atlasImages.has(species)){const image=new Image();image.src=new URL("../"+entry.atlas,import.meta.url).href;atlasImages.set(species,image);}const image=atlasImages.get(species);return image.complete&&image.naturalWidth===256&&image.naturalHeight===1280?image:null;}
+export function faunaClip(a){return a.hp<=0?"death":a.hurtTicks>0?"hit":a.mode==="flight"||a.mode==="flee"?"flee":a.mode==="walk"?"walk":"idle";}
+export function faunaArtReady(){return Object.keys(FAUNA_ART).filter(id=>imageFor(id)).length;}
+function animation(a,time){const clip=faunaClip(a);let m=motion.get(a);if(!m){m={clip,at:time,x:a.x,y:a.y,fromX:a.x,fromY:a.y,moved:time};motion.set(a,m);}if(m.clip!==clip){m.clip=clip;m.at=time;}if(m.x!==a.x||m.y!==a.y){m.fromX=m.x;m.fromY=m.y;m.x=a.x;m.y=a.y;m.moved=time;}const t=Math.max(0,Math.min(1,(time-m.moved)/180));return {clip,elapsed:clip==="death"&&!a.deathTicks?1000:Math.max(0,time-m.at),x:m.fromX+(m.x-m.fromX)*t,y:m.fromY+(m.y-m.fromY)*t};}
 const ellipse=(c,x,y,rx,ry,color,rot=0)=>{c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,rot,0,Math.PI*2);c.fill();};
 const line=(c,x,y,x2,y2,color,width)=>{c.strokeStyle=color;c.lineWidth=width;c.lineCap="round";c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke();};
 const poly=(c,pts,color)=>{c.fillStyle=color;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();};
-export function drawFaunaActor(c,a,x,y,tile,time){
+function drawFallback(c,a,x,y,tile,time){
  const def=FAUNA_SPECIES[a.species];if(!def)return false;
  const dead=a.hp<=0,move=["walk","flee","flight"].includes(a.mode),phase=time/(a.mode==="flee"||a.mode==="flight"?65:125)+a.turn;
  const wave=move&&!dead?Math.sin(phase):0,idle=dead||move?0:Math.sin(time/460+a.turn)*.025,scale=tile*def.scale,face=a.direction==="west"?-1:1;
@@ -35,11 +40,16 @@ export function drawFaunaActor(c,a,x,y,tile,time){
  }
  c.restore();return true;
 }
+export function drawFaunaActor(c,a,x,y,tile,time,anim=animation(a,time)){
+ const entry=FAUNA_ART[a.species],def=FAUNA_SPECIES[a.species],image=imageFor(a.species);if(!image||!entry||!def)return drawFallback(c,a,x,y,tile,time);
+ const frame=faunaFrame(anim.clip,a.direction,anim.elapsed),size=tile*def.scale*1.35;
+ c.drawImage(image,frame.x,frame.y,frame.w,frame.h,x-size*entry.anchor.x/64,y-size*entry.anchor.y/64,size,size);return true;
+}
 export function enqueueFauna(c,actors,view,depth,time){
  const {cx,cy,w,h,size,left,right,top,bottom,overview}=view;let count=0;
- for(const a of actors){if(a.x<left-1||a.x>right+1||a.y<top-1||a.y>bottom+1)continue;const x=(a.x+.5-cx)*size+w/2,y=(a.y+.5-cy)*size+h/2;
+ for(const a of actors){if(a.x<left-1||a.x>right+1||a.y<top-1||a.y>bottom+1)continue;const anim=animation(a,time),x=(anim.x+.5-cx)*size+w/2,y=(anim.y+.5-cy)*size+h/2;
   if(overview){if(a.hp<=0)continue;ellipse(c,x,y,1.8,1.8,"#a8b69b");}
-  else depth.push({id:a.id,kind:"fauna",depth:a.y+.7,priority:1,draw:()=>drawFaunaActor(c,a,x,y,size,time)});
+  else depth.push({id:a.id,kind:"fauna",depth:anim.y+.7,priority:1,draw:()=>drawFaunaActor(c,a,x,y,size,time,anim)});
   count++;
  }return count;
 }

@@ -1,5 +1,5 @@
 # Aktywny backlog — CMS 1.0
-2026-12-14 | Alpha 0.3.134 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-14 | Alpha 0.3.135 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
@@ -25,12 +25,12 @@ Aktualna partia: 0.3.124 R4: poddanie, HUD, schema10, CI PASS 49282579845; Pages
 Aktualna partia: 0.3.125 R5: 7 profili AI, DEV wybór A/B, CI PASS 49288438994; Pages niepotwierdzone.
 Aktualna partia: 0.3.126 R1: rozbrojenie/drop, uwolnienie, CI PASS 49295229754; Pages niepotwierdzone.
 0.3.127 R2: niewola, follow/hold, nadzór/zerwanie, CI/Pages PASS 49296307965/49296306405; fizyczna ucieczka i transfer map otwarte.
-0.3.128 CIN-INTRO-001 / PROLOGUE-002 R1: 7+6 kart PL, 13 SVG, intro/replay, prolog po kreatorze, offline, CI PASS 49316009368; Pages i Android/ostateczna grafika otwarte.
+0.3.128–130: intro/prolog, 6 WebP; odbiór art otwarty.
 
 0.3.129 R3: dialog jeńca, CI/Pages PASS 49335403895/49335402197; dalsze prace wstrzymane.
 0.3.130 intro: 6 WebP, v1 zachowane, prolog art/Android otwarte.
-0.3.131 AUDIO-001 R1: Strings of the Crown v3.0, menu/offline, CI PASS 49350192507; Pages upload PASS 49349244973; Android otwarte.
-0.3.132 R1A: 3 gatunki, 10 ID, AI, wektorowe klipy, 6 surowców; CI FAIL 49366388015 (licznik ITEM), naprawa 0.3.133. COMBAT-002F odłożone.
-0.3.133 ANIMALS-001 R1B1 WIP: naprawa CI 0.3.132 (61→67 ITEM), wybór zwierzęcia i atak M08 light/heavy, rzeczywiste ammo/energia/cooldown/zużycie/XP broni, tusze M07 i trwałe zasoby, legalność unknown, hit flash, UI dotyk. CI/Pages PASS; CTL/asset manager, M05 łowiectwo i test Android dalej.
-0.3.134 STARTUP-001 R1 QA: splash z koroną/Project Kingdoms/Krzysztof Linde Production i postęp etapów, prefetch OST/intro i oczekiwanie SW (limit awaryjny), czarny ekran dotyku, OST z gestu bez restartu przez 7 kart Wielkich Kronik do menu przy każdym uruchomieniu; prolog kampanii 6 kart bez zmian. Testy startu/reload/offline zaktualizowane; CI/Pages/Android otwarte. 0.3.133 CI/Pages PASS 49376341141/49376338561; ANIMALS R1B1 dalej WIP.
-STARTUP-001 R1 QA: użytkownik potwierdził działanie nowego startu. Pages PASS 49378920300; CI 49378922332 FAIL: test desktop nie wykonał obowiązkowego dotknięcia (mainDev ukryty). Uzupełniono finishStartup(desktop), bez zmian runtime; ponowne CI pending. Odbiór offline i pełna regresja nadal otwarte.
+0.3.131: OST menu, CI/Pages PASS; Android otwarte.
+0.3.132: fauna R1A, CI licznik ITEM poprawiony w 0.3.133.
+0.3.133 R1B1: polowanie M08, tusze M07, trwały loot, UI; CI/Pages PASS 49376341141/49376338561.
+0.3.134 STARTUP-001: splash/progress, gest, OST i intro przy każdym starcie; prolog bez zmian; CI PASS 49382411442, Pages PASS 49378920300; Android/offline otwarte.
+0.3.135 ANIMALS-001 R1B2 WIP: 3 atlasy SVG, 4 kierunki×5 klipów×4 klatki=240 klatek, 12 idle, wspólny katalog/renderer, interpolacja, trafienie/śmierć, fallback R1A, CTL wyszukiwarka + odtwarzacz w Asset Managerze, cache. Art review; edycja atlasów przez repo. CI/Pages/Android otwarte. Dalej odbiór i M05/dzik.

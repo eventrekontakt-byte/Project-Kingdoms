@@ -58,6 +58,7 @@ export function setupAssetManager(base,initialManifest){
  }
  function open(entry,index){
   if(busy)return;active=entry;original=entry.definition;lib=entry.lib;key=assetKey(lib,entry.id);panel.hidden=false;dirty=false;$("amToken").value="";$("amFile").value="";$("amCommit").hidden=true;
+  if(entry.fauna){$("amEditor").hidden=true;say("Fauna: atlas wersjonowany w repozytorium. Podgląd klipów w Postacie → Zwierzęta; edycja i publikacja atlasu wymagają partii produkcyjnej.");return;}
   if(lib==="CTL"||!original){$("amEditor").hidden=true;say("CTL: przejdź do zakładki Kreator → Asset Manager · edytor wyglądu CTL. Możesz edytować nakładki, kolory, dopasowanie i zestawy; dowolne pliki ciała są zablokowane.");return;}
   $("amEditor").hidden=false;const record=baseline.assets[key];draft=snapshot(record);history=copy(record?.history||[]);pending=new Map();dirty=false;
   $("amGroup").replaceChildren(...groupsFor(lib,original).map(g=>new Option(label(g),g)));

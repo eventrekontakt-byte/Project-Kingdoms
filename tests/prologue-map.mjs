@@ -695,8 +695,8 @@ console.log("COMBAT-002F R3: captive dialogue, remembered refusal, journal prove
 console.log("ANIMALS-001 R1A: 10 local fauna, species catalog/loot definitions, habitat, flee, pause and save persistence");
 
 {
- const {ensureFauna,faunaActors}=await import("../systems/fauna.js?v=1.1.0");
- const {huntAction,huntingTargets}=await import("../systems/party-combat.js?v=1.8.25");
+ const {ensureFauna,faunaActors}=await import("../systems/fauna.js?v=1.2.0");
+ const {huntAction,huntingTargets}=await import("../systems/party-combat.js?v=1.8.26");
  const f=defensiveFixture();f.encounter=normalizeEncounter();f.objects={};f.paused=false;
  Object.assign(f.player,{x:81,y:85});const a=ensureFauna(f,s).actors.find(a=>a.species==="rabbit");
  const scene={id:s.id,width:s.width,height:s.height,blocked:()=>false,tile:()=>"meadow"};
@@ -714,5 +714,14 @@ console.log("ANIMALS-001 R1A: 10 local fauna, species catalog/loot definitions, 
 console.log("ANIMALS-001 R1B1: M08 explicit hunt, shared energy/cooldown/ammunition, carcass M07 and persistence");
 
 {
- const {ensureFauna,hitFauna,stepFauna}=await import("../systems/fauna.js?v=1.1.0");const f=defensiveFixture();f.encounter=normalizeEncounter();f.objects={};f.paused=false;Object.assign(f.player,{x:81,y:85});const scene={id:s.id,width:s.width,height:s.height,blocked:()=>false,tile:()=>"meadow"};const a=ensureFauna(f,scene).actors.find(a=>a.species==="roe");Object.assign(f.player,{x:a.x-8,y:a.y});hitFauna(a,1);assert.ok(stepFauna(f,scene));assert.equal(a.mode,"flee");assert.equal(a.alarmTicks,11);
+ const {ensureFauna,hitFauna,stepFauna}=await import("../systems/fauna.js?v=1.2.0");const f=defensiveFixture();f.encounter=normalizeEncounter();f.objects={};f.paused=false;Object.assign(f.player,{x:81,y:85});const scene={id:s.id,width:s.width,height:s.height,blocked:()=>false,tile:()=>"meadow"};const a=ensureFauna(f,scene).actors.find(a=>a.species==="roe");Object.assign(f.player,{x:a.x-8,y:a.y});hitFauna(a,1);assert.ok(stepFauna(f,scene));assert.equal(a.mode,"flee");assert.equal(a.alarmTicks,11);
 }
+
+{
+ const {FAUNA_ART,FAUNA_DIRECTIONS,FAUNA_CLIPS,faunaFrame}=await import("../assets/catalogs/fauna/fauna-art-v1.js");
+ const {faunaClip}=await import("../engine/fauna-artwork.js");
+ assert.equal(Object.keys(FAUNA_ART).length,3);assert.equal(FAUNA_DIRECTIONS.length,4);assert.equal(Object.keys(FAUNA_CLIPS).length,5);
+ for(const a of Object.values(FAUNA_ART)){const svg=await readFile(new URL("../"+a.atlas,import.meta.url),"utf8");assert.equal((svg.match(/<svg x=/g)||[]).length,80);for(const path of Object.values(a.directions))assert.match(await readFile(new URL("../"+path,import.meta.url),"utf8"),/viewBox="0 0 64 64"/);}
+ assert.deepEqual(faunaFrame("idle","south",0),{x:0,y:0,w:64,h:64,frame:0});assert.equal(faunaFrame("walk","east",125).y,384);assert.equal(faunaFrame("death","north",99999).frame,3);assert.equal(faunaFrame("flee","west",320).frame,0);assert.equal(faunaClip({hp:0}),"death");assert.equal(faunaClip({hp:1,mode:"flight"}),"flee");assert.equal(faunaClip({hp:1,mode:"flight",hurtTicks:2}),"hit");
+}
+console.log("ANIMALS-001 R1B2: 240 atlas cells, direction/clip bounds and one-shot poses");
