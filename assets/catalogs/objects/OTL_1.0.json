@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "catalog": "OTL",
-  "catalogVersion": "1.4.0",
+  "catalogVersion": "1.5.0",
   "status": "review",
   "source": "templates/mtl/catalog-v15.json",
   "sourceVersion": "0.15.0",
@@ -8883,6 +8883,1702 @@
       ],
       "fallback": "neutral-preview",
       "theme": "outdoor"
+    },
+    {
+      "id": "otl.farm_fence.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "farm_fence",
+        "version": 1
+      },
+      "name": "Płot drewniany",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 3,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/farm_fence/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/farm_fence/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/farm_fence/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.farm_gate.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "farm_gate",
+        "version": 1
+      },
+      "name": "Furtka gospodarska",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/farm_gate/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/farm_gate/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/farm_gate/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.farm_well.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "farm_well",
+        "version": 1
+      },
+      "name": "Studnia z żurawiem",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/farm_well/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/farm_well/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/farm_well/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.well.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "well",
+        "version": 1
+      },
+      "name": "Studnia z daszkiem",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/well/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/well/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/well/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "market"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.market_stall.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "market_stall",
+        "version": 1
+      },
+      "name": "Kram wiejski",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/market_stall/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/market_stall/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/market_stall/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "market"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.bench.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "bench",
+        "version": 1
+      },
+      "name": "Ława wiejska",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/bench/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/bench/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/bench/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "market"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.outdoor_hay.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "outdoor_hay",
+        "version": 1
+      },
+      "name": "Stóg siana",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_hay/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_hay/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_hay/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.outdoor_trough.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "outdoor_trough",
+        "version": 1
+      },
+      "name": "Koryto",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_trough/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_trough/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_trough/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.outdoor_timber.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "outdoor_timber",
+        "version": 1
+      },
+      "name": "Stos bali",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_timber/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_timber/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_timber/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "craft"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.outdoor_planks.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "outdoor_planks",
+        "version": 1
+      },
+      "name": "Stos desek",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_planks/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_planks/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_planks/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "craft"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.outdoor_delivery.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "outdoor_delivery",
+        "version": 1
+      },
+      "name": "Wózek gospodarski",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_delivery/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_delivery/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_delivery/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "trade"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.outdoor_compost.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "outdoor_compost",
+        "version": 1
+      },
+      "name": "Kompostownik",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_compost/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_compost/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_compost/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.rural_work_marker.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "rural_work_marker",
+        "version": 1
+      },
+      "name": "Narzędzia przy polu",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/rural_work_marker/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/rural_work_marker/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/rural_work_marker/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.grain_sacks_outdoor.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "grain_sacks_outdoor",
+        "version": 1
+      },
+      "name": "Worki z ziarnem",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/grain_sacks_outdoor/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/grain_sacks_outdoor/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/grain_sacks_outdoor/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.produce_baskets.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "produce_baskets",
+        "version": 1
+      },
+      "name": "Kosze z warzywami",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/produce_baskets/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/produce_baskets/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/produce_baskets/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "market"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.water_barrels.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "water_barrels",
+        "version": 1
+      },
+      "name": "Beczki na wodę",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/water_barrels/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/water_barrels/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/water_barrels/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.wood_crates_outdoor.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "wood_crates_outdoor",
+        "version": 1
+      },
+      "name": "Skrzynie transportowe",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wood_crates_outdoor/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wood_crates_outdoor/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wood_crates_outdoor/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "trade"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.wood_sawhorse.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "wood_sawhorse",
+        "version": 1
+      },
+      "name": "Kozioł stolarski",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wood_sawhorse/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wood_sawhorse/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wood_sawhorse/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "craft"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.wood_chopping_block.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "wood_chopping_block",
+        "version": 1
+      },
+      "name": "Pniak do rąbania",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wood_chopping_block/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wood_chopping_block/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/wood_chopping_block/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "craft"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.outdoor_anvil.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "outdoor_anvil",
+        "version": 1
+      },
+      "name": "Kowadło na pniu",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_anvil/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_anvil/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/outdoor_anvil/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "craft"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.iron_stock.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "iron_stock",
+        "version": 1
+      },
+      "name": "Skład żelaza",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/iron_stock/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/iron_stock/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/iron_stock/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "craft"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.notice_board.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "notice_board",
+        "version": 1
+      },
+      "name": "Tablica ogłoszeń",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/notice_board/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/notice_board/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/notice_board/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "market"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.road_signpost.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "road_signpost",
+        "version": 1
+      },
+      "name": "Drogowskaz",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/road_signpost/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/road_signpost/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/road_signpost/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "road"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.village_lantern.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "village_lantern",
+        "version": 1
+      },
+      "name": "Latarnia na słupie",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/village_lantern/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/village_lantern/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/village_lantern/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "road"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.herb_drying_rack.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "herb_drying_rack",
+        "version": 1
+      },
+      "name": "Suszarnia ziół",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/herb_drying_rack/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/herb_drying_rack/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/herb_drying_rack/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.laundry_line.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "laundry_line",
+        "version": 1
+      },
+      "name": "Sznur z praniem",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 3,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/laundry_line/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/laundry_line/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/laundry_line/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "village"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.field_scarecrow.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "field_scarecrow",
+        "version": 1
+      },
+      "name": "Strach na wróble",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/field_scarecrow/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/field_scarecrow/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/field_scarecrow/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.field_straw_bundles.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "field_straw_bundles",
+        "version": 1
+      },
+      "name": "Snopki zboża",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/field_straw_bundles/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/field_straw_bundles/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/field_straw_bundles/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.market_canopy.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "market_canopy",
+        "version": 1
+      },
+      "name": "Wiata targowa",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 3,
+        "h": 2
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/market_canopy/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/market_canopy/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/market_canopy/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "market"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.chicken_feeder.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "chicken_feeder",
+        "version": 1
+      },
+      "name": "Karmidło drobiu",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/chicken_feeder/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/chicken_feeder/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/chicken_feeder/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.stone_boundary_marker.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "stone_boundary_marker",
+        "version": 1
+      },
+      "name": "Kamień graniczny",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/stone_boundary_marker/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/stone_boundary_marker/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/stone_boundary_marker/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "road"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.shrine_roadside.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "shrine_roadside",
+        "version": 1
+      },
+      "name": "Kapliczka przydrożna",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/shrine_roadside/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/shrine_roadside/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/shrine_roadside/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "village",
+        "rural",
+        "road"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
     }
   ],
   "themes": [
