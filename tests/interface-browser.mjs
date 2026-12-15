@@ -17,6 +17,7 @@ try{
   await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny")&&document.querySelector("#interfaceTabs").children.length===5,{},{timeout:60000});
   assert.equal(await page.locator("body").getAttribute("data-interface"),"dev");
   assert.equal(await page.locator("#playerHud").isVisible(),false);
+  assert.ok(await page.locator("#trackedQuestHud").isVisible(),"quest tracker visible in DEV even with no task");await page.locator("#trackedQuestHud [data-help-topic]").click();await page.locator("#tutorialCard").waitFor({state:"visible"});assert.match(await page.locator("#tutorialHeading").textContent(),/Dziennik/);await page.locator("[data-tutorial-ok]").click();
   assert.equal(await page.locator("#sidePanel").isVisible(),!mobile);
   const height=await page.locator("#world").evaluate(c=>c.clientHeight);assert.ok(height>viewport.height-100&&height<=viewport.height);
   if(mobile)await page.click("#menuBtn");
