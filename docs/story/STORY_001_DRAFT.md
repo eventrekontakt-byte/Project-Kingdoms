@@ -1,5 +1,5 @@
 # STORY-001 — Na rozdrożu
-Status: propozycja do dyskusji, nie zatwierdzony scenariusz ani zmiana kanonu.
+Status: struktura półotwarta B zatwierdzona przez autora (D020, 2026-12-15); szczegółowy scenariusz roboczy.
 Źródła: PROLOGUE_001.md, Lore Bible v0.3 rozdz. 22–25 (bez spoilerów), GMS M12–M15, istniejące 7 POI mapy. Runtime Alpha 0.3.143.
 ## Struktura robocza
 1. Ognisko: przebudzenie, rozmowa z Jasonem, leczenie, ruch, propozycja wspólnej drogi.
@@ -12,5 +12,8 @@ Status: propozycja do dyskusji, nie zatwierdzony scenariusz ani zmiana kanonu.
 ## Proponowane zasady
 Jedno zadanie główne z alternatywnymi i opcjonalnymi celami (GMS M13); poboczne Ślady zasadzki zachować/rozwinąć bez dublowania nagród. Brak globalnej oceny dobra/zła (M14); decyzje zapamiętują zainteresowani NPC, nie wszechwiedzący świat. Jason nie ujawnia tajemnicy własnej misji na starcie. Podpowiedzi kontekstowe, nie blokujące instrukcje. Bez arbitralnego wymuszania walki ani trwałego zablokowania głównej fabuły.
 ## Do decyzji autora
-Czy Jason jest obligatoryjnym towarzyszem w przesmyku, czy można odmówić od razu? Czy opuszczenie lokacji jest możliwe przed uratowaniem jeńców, i jak powrót do głównej osi narracji działa po odmowie? Motyw ataku, personalia ocalałych, konkretne dialogi, nagrody, losy jeńców i dalsza lokacja pozostają robocze/otwarte.
+D020: początkowa sekwencja z Jasonem obowiązkowa, potem gracz sam wybiera zadania, metody i moment opuszczenia lokacji, również przed uratowaniem jeńców. Szczegóły późniejszego rozłączenia drużyny i powrotu do głównej osi otwarte. Motyw ataku, personalia ocalałych, konkretne dialogi, nagrody, losy jeńców i dalsza lokacja pozostają robocze/otwarte.
 Nie zmieniono kodu, geometrii mapy ani zapisów. PERF i ENV pozostają zadaniami otwartymi.
+
+## Scena przebudzenia
+[STORY-001A — projekt](STORY_001A_AWAKENING.md).

@@ -52,3 +52,6 @@ Data 2026-11-25; użytkownik zaakceptował skorygowane podejście po wskazaniu p
 
 ## D019 — drużyna i walka przed integracją fabuły
 2026-12-10; użytkownik polecił najpierw dokończyć mechaniki drużyny i walki, umożliwić przyłączenie Jasona i walkę z orkiem. PARTY/COMBAT przed STORY; M08/M10/M11 i kanon bez zmian. Pierwszy pilot na istniejących markerach Jasona i zwiadowcy, pozostałe markery zachowane. Parametry/wyposażenie robocze, pełny zakres M08/M11 nieuznany za zakończony.
+
+## D020 — półotwarty prolog (wariant B)
+2026-12-15; autor wybrał wariant B: początkowa sekwencja z Jasonem obowiązkowa, potem swobodny wybór zadań, metod działania i momentu opuszczenia lokacji. Nie wymuszać rozwiązania obozu. D019 nie unieważnia otwartych testów mechanik. Szczegóły sceny, konkretne dialogi, możliwość rozłączenia drużyny i połączenie świata pozostają do opracowania; decyzja nie zatwierdza jeszcze implementacji ani zmian kanonu.

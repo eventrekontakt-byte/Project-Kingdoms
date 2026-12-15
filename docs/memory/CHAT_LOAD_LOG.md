@@ -317,3 +317,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-15 | PERF R1 | odczyt renderera, LRU, mgły, animacji i testów; 15 plików kandydat. Monitor wysoki; checkpoint przed pomiarami.
 
 2026-12-15 | STORY-001 preprodukcja | odczyt kanonu, GMS, POI, quest i dialog; monitor wysoki. Checkpoint dokumentacyjny; runtime 0.3.143.
+
+2026-12-15 | STORY-001A | odczyt handover, PROLOGUE-001, Lore Bible 23–25, silnika dialogów i questu; monitor wysoki. Decyzja B i projekt sceny; checkpoint dokumentacyjny, runtime bez zmian.

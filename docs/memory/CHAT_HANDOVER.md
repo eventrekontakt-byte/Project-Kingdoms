@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-15 | Alpha 0.3.143 | STORY-001 preprodukcja WIP: autor chce przejść do fabuły przesmyku. PERF R1 CI/Pages PASS 49529397473/49529394927, fizyczne FPS i dalsza optymalizacja otwarte. R2A mgła działa wg autora; ENV R2B/R3/R4 otwarte. Odczyt PROLOGUE-001, Lore Bible 0.3, GMS M12–14, 7 POI i dialog/quest pilot. Projekt rozdziału w docs/story/STORY_001_DRAFT.md, niezatwierdzony; bez zmian runtime, zapisów i kanonu. Najpierw ustalić decyzje narracyjne i dialog przebudzenia.
+2026-12-15 | Alpha 0.3.143 | STORY-001A WIP: autor zatwierdził wariant B (D020): obowiązkowa początkowa sekwencja z Jasonem, potem swoboda zadań/metod/momentu wyjścia. Projekt przebudzenia i rozgałęzionego dialogu zapisany w docs/story/STORY_001A_AWAKENING.md; teksty, animacja, stan zdrowia i integracja robocze, bez zmian runtime. PERF R1 CI/Pages PASS 49529397473/49529394927; dalsze FPS/ENV otwarte.
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii.
 ## Stan
@@ -11,6 +11,6 @@ AUDIO-002 R1 (0.3.136): 4 zatwierdzone MP3, OST1 start/menu, OST2 eksploracja, O
 ANIMALS-001 R1B2 (0.3.135) WIP: 3 gatunki, 10 ID, polowanie/tusze/loot, 3 atlasy 240 klatek, CTL Asset Manager; CI/Pages PASS, art review i M05/dzik otwarte.
 COMBAT-002F R3 (0.3.129) jeńcy/eskorta/dialog/wiedza, CI/Pages PASS, dalsze negocjacje/przekazanie wstrzymane. 0.3.73–127 podstawy dialogu/inventory/quest/party/combat/AI/needs; historia w Git.
 ## Następna partia
-STORY-001: ustalenie struktury, dialogu Jasona, swobody opuszczenia lokacji i konsekwencji; dopiero potem questy i runtime. PERF R2 pomiary Android/streaming, ENV R2B/R3/R4 pozostają otwarte.
+STORY-001A: odbiór sceny/dialogu przebudzenia, następnie integracja jednorazowa z kampanią i zadaniem głównym. D020 wariant B. PERF R2 i ENV R2B/R3/R4 otwarte.
 ## Otwarte
 Fizyczny Android, odbiór loading i prologu w grze, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS; dalszy odbiór zwierząt i mechanik przed STORY. Sprawdź HEAD/Actions.
