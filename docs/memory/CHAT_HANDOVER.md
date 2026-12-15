@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-15 | BRZEZINA P1 r2 WIP: na żądanie użytkownika odrzucono kurnikowy układ r1, zachowano archiwum. Kręty trakt, 9 połączonych dróg, rzeka/most, plac, strefy pól, naturalne zadrzewienia i podniesienia, 48 nieregularnie rozlokowanych parceli, 24 przypisane funkcje i 3 granty z tymi samymi ID. Wstępne maski i kontrola geometrii; r2 review, bez budynków i runtime. Następnie P2 wyposażone budynki, MFS/odbiór i transfer.
+2026-12-15 | BRZEZINA P2 r3 WIP: organiczny układ r2 zachowany, 33 brył budynków na 24 parcelach, plan 39 kondygnacji MTL i portali w authoring/interior-plan.json. Brak stajni na p001. Profil buildings, wnętrza jeszcze nie skopiowane, runtime/transfer otwarte. Następnie kopiować wnętrza partiami i dopiero podnieść profil.
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii.
 ## Stan
@@ -11,6 +11,6 @@ AUDIO-002 R1 (0.3.136): 4 zatwierdzone MP3, OST1 start/menu, OST2 eksploracja, O
 ANIMALS-001 R1B2 (0.3.135) WIP: 3 gatunki, 10 ID, polowanie/tusze/loot, 3 atlasy 240 klatek, CTL Asset Manager; CI/Pages PASS, art review i M05/dzik otwarte.
 COMBAT-002F R3 (0.3.129) jeńcy/eskorta/dialog/wiedza, CI/Pages PASS, dalsze negocjacje/przekazanie wstrzymane. 0.3.73–127 podstawy dialogu/inventory/quest/party/combat/AI/needs; historia w Git.
 ## Następna partia
-BRZEZINA P1 r2 walidacja MFS/odbiór, P2 budynki i wnętrza; R4A CI, R4B transfer po mapie. Brzezina produkcja/handel etapowo. PERF/ENV nadal otwarte.
+BRZEZINA P2 r3: skopiować wnętrza partiami, portale, stajnia, QA; R4B transfer po mapie. Brzezina produkcja/handel etapowo. PERF/ENV nadal otwarte.
 ## Otwarte
 Fizyczny Android, odbiór loading i prologu w grze, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS; dalszy odbiór zwierząt i mechanik przed STORY. Sprawdź HEAD/Actions.

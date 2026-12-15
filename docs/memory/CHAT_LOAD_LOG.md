@@ -347,3 +347,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-15 | P1 r1: geometria i statyczne sprawdzenie, kontekst wysoki; użytkownik pozostaje w czacie.
 
 2026-12-15 | P1 r2 przebudowa organiczna; kontekst wysoki; pozostajemy w czacie. QA otwarte.
+
+2026-12-15 | BRZEZINA P2 r3 WIP: organiczny układ r2 zachowany, 33 brył budynków na 24 parcelach, plan 39 kondygnacji MTL i portali w authoring/interior-plan.json. Brak stajni na p001. Profil buildings, wnętrza jeszcze nie skopiowane, runtime/transfer otwarte. Następnie kopiować wnętrza partiami i dopiero podnieść profil.
