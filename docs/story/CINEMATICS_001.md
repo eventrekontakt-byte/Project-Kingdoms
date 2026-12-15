@@ -8,3 +8,6 @@ Autor zatwierdził sześć osobnych ilustracji historii świata; wymieniono wył
 ## R3 / Alpha 0.3.137
 2026-12-15 | Alpha 0.3.137 CIN-INTRO-001 R3 / MENU-001 R1 WIP: PC/mobile pełne kadry contain, pływające okno narracji z przewijaniem i ukryciem, 6 kart intro (160 s), logo jako osobny fade 4.1 s, menu z pejzażem isolation i lewym panelem CRPG; wszystkie funkcje, prolog, OST i save zachowane. CI/Pages/odbiór fizyczny otwarte. Poprzedni 0.3.136 CI/Pages PASS 49503295969/49503294544.
 Logo wyłączone z tablicy kart, tylko po naturalnym zakończeniu/kliknięciu Zakończ; skip i reduced motion pomijają animację. Prolog zachowuje 6 kart i wspólny nowy renderer. Menu używa istniejącej zaakceptowanej ilustracji Epoka niepewności (bez nowego assetu).
+
+## STARTUP-001 R2 / Alpha 0.3.138
+2026-12-15 | Alpha 0.3.138 STARTUP-001 R2 QA: wspólny ciemno-złoty styl boot/ready, identyczny emblemat i podpis produkcji, rzeczywisty progress 4 etapów, gotowość z przyciskiem oraz kliknięciem całej planszy, analogiczny panel ładowania kampanii. Bez zmian mechaniki startu/OST/narracji/save; bez nowych assetów. Cache 03138, test layout 3 viewportów; CI/Pages/Android otwarte. 0.3.137 CI/Pages PASS 49506261747/49506259989; użytkownik pozytywnie ocenił wygląd intro/menu.

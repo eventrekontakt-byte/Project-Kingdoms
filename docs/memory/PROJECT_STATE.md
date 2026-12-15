@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-14 | Alpha 0.3.136 | main | CMS 1.0.
+2026-12-15 | Alpha 0.3.138 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -38,3 +38,5 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 0.3.135 ANIMALS-001 R1B2 WIP: 3 atlasy SVG, 4 kierunki×5 klipów×4 klatki=240 klatek, 12 idle, wspólny katalog/renderer, interpolacja, trafienie/śmierć, fallback R1A, CTL wyszukiwarka + odtwarzacz w Asset Managerze, cache. Art review; edycja atlasów przez repo. CI/Pages/Android otwarte. Dalej odbiór i M05/dzik.
 2026-12-15 | Alpha 0.3.136 AUDIO-002 R1 QA: 4 zatwierdzone MP3 (Git blob identyczny z lokalnymi); OST1 start/menu, OST2 domyślna eksploracja, OST3 Skalisty Przesmyk/podziemia/ruiny, OST4 aktywny M08 z 5 s hold; crossfade 1.4/2.6 s, pamięć głośności/wyciszenia, pauza tła i narracji kampanii, cache audio niezależny od shell; OST1 preload, pozostałe po geście. Brak zmian save. Testy policy/hash, Chromium offline i M08 zaktualizowane; CI/Pages/odsłuch Android otwarte. ANIMALS R1B2 nadal WIP; 0.3.135 CI/Pages PASS 49404178052/49404176407.
 2026-12-15 | Alpha 0.3.137 CIN-INTRO-001 R3 / MENU-001 R1 WIP: PC/mobile pełne kadry contain, pływające okno narracji z przewijaniem i ukryciem, 6 kart intro (160 s), logo jako osobny fade 4.1 s, menu z pejzażem isolation i lewym panelem CRPG; wszystkie funkcje, prolog, OST i save zachowane. CI/Pages/odbiór fizyczny otwarte. Poprzedni 0.3.136 CI/Pages PASS 49503295969/49503294544.
+
+2026-12-15 | Alpha 0.3.138 STARTUP-001 R2 QA: wspólny ciemno-złoty styl boot/ready, identyczny emblemat i podpis produkcji, rzeczywisty progress 4 etapów, gotowość z przyciskiem oraz kliknięciem całej planszy, analogiczny panel ładowania kampanii. Bez zmian mechaniki startu/OST/narracji/save; bez nowych assetów. Cache 03138, test layout 3 viewportów; CI/Pages/Android otwarte. 0.3.137 CI/Pages PASS 49506261747/49506259989; użytkownik pozytywnie ocenił wygląd intro/menu.

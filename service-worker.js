@@ -1,6 +1,8 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03137-v1";
+const CACHE_VERSION="kingdoms-alpha-03138-v1";
 const ASSETS=[
+ "./engine/game.js?v=0.3.138",
+ "./styles/interface.css?v=1.3.9",
  "./engine/game.js?v=0.3.137",
  "./styles/interface.css?v=1.3.8",
  "./ui/startup-intro.js?v=1.2.0",
