@@ -1,3 +1,4 @@
+import {heroStep,scanNPCs,resetSteps} from "./sfx.js?v=1.0.0";
 import {createFogRenderer,isObserved} from "./fog-of-war.js?v=1.0.0";
 import {weatherAt,outdoorMap,observationRadius,createExplorer,drawAtmosphere} from "../systems/environment.js?v=1.0.0";
 import {getNarrative} from "../ui/narrative.js?v=1.2.2";
@@ -109,7 +110,7 @@ let lastLocalStep=-Infinity,nextLocalStep=0,nextPathStep=0;
 function inputDelay(dir){const d=MOVE_VECTORS[dir]||[1,0],remaining=nextLocalStep-performance.now();return remaining>0?Math.ceil(remaining):localStepDuration(d[0],d[1],movementBurden().speed,VIS.stepMs);}
 function advancePlayerVisual(now){if(!visual.active)return false;const t=stepProgress(visual.started,visual.duration,now);visual.x=visual.fromX+(visual.toX-visual.fromX)*t;visual.y=visual.fromY+(visual.toY-visual.fromY)*t;visual.z=visual.fromZ+(visual.toZ-visual.fromZ)*t;if(t>=1)visual.active=false;return true;}
 function snapVisual(){
- const p=state.player;actorMotion.reset();nextLocalStep=0;keyboardQueued=null;keyboardDirection=null;pressedMoveKeys.clear();nextKeyboardTry=0;visual.map=p.map;visual.floor=p.floor;
+ const p=state.player;actorMotion.reset();resetSteps();nextLocalStep=0;keyboardQueued=null;keyboardDirection=null;pressedMoveKeys.clear();nextKeyboardTry=0;visual.map=p.map;visual.floor=p.floor;
  visual.x=visual.fromX=visual.toX=p.x+.5;visual.y=visual.fromY=visual.toY=p.y+.5;
  visual.z=visual.fromZ=visual.toZ=Number.isInteger(p.z)?p.z:elevationAt(p.map,p.x,p.y,p.floor);
  visual.active=false;visual.cameraTargetX=visual.x;visual.cameraTargetY=visual.y;
@@ -125,6 +126,7 @@ function startVisualStep(previous,now=performance.now(),duration=VIS.stepMs){
  visual.toZ=Number.isInteger(p.z)?p.z:elevationAt(p.map,p.x,p.y,p.floor);
  visual.toX=p.x+.5;visual.toY=p.y+.5;
  visual.started=now;visual.duration=duration;visual.active=true;
+ if(previous.x!==p.x||previous.y!==p.y)heroStep(tileAt(p.map,p.floor,p.x,p.y));
  visual.manualPan=false;
 }
 function animateVisual(now){
@@ -133,6 +135,7 @@ function animateVisual(now){
  const p=state.player;
  if(visual.map!==p.map||visual.floor!==p.floor){snapVisual();}
  const heroWasMoving=advancePlayerVisual(now);
+ scanNPCs(now,p,[...npcs,...ambient.actors,...cityBackground,...runtimeActors()],tileAt,!menuActive()&&!activeNpc&&!interiorLoading&&!document.hidden&&!state.paused&&!strategic?.active());
  if(menuActive()||activeNpc||interiorLoading||document.hidden||state.paused){keyboardQueued=null;keyboardDirection=null;pressedMoveKeys.clear();}else if((keyboardQueued||keyboardDirection)&&now>=nextKeyboardTry&&now>=nextLocalStep){const dir=keyboardQueued||keyboardDirection;keyboardQueued=null;const ok=move(dir);nextKeyboardTry=performance.now()+(ok?inputDelay(dir):90);}
  const dialogueMoving=!!dialogueMotion;
  if(dialogueMotion){const m=dialogueMotion,t=Math.max(0,Math.min(1,(now-m.started)/DIALOGUE_CAMERA_MS)),e=t*t*(3-2*t);for(const k of ["x","y","zoom"])state.camera[k]=m.from[k]+(m.to[k]-m.from[k])*e;if(t>=1){dialogueMotion=null;if(m.returning)restoreDialogueView();}}

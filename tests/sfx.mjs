@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {normalizePrefs,DEFAULTS,surfaceFor,spatialGain,stepChanged} from "../engine/sfx.js";
+assert.deepEqual(normalizePrefs(null),DEFAULTS);
+assert.equal(normalizePrefs({master:2,hero:-1,npc:NaN}).master,1);
+assert.equal(normalizePrefs({hero:-1}).hero,0);
+for(const [tile,surface] of [["meadow","grass"],["road","gravel"],["marble","stone"],["wood","wood"],["water","water"],["snow","snow"],["unknown","earth"]])assert.equal(surfaceFor(tile),surface);
+const p={map:"a",floor:0,x:0,y:0};
+assert.equal(spatialGain(p,p),.65);assert.equal(spatialGain(p,{...p,x:12}),0);assert.equal(spatialGain(p,{...p,floor:1}),0);assert.ok(spatialGain(p,{...p,x:2})>spatialGain(p,{...p,x:8}));
+assert.equal(stepChanged(p,{...p,x:1}),true);assert.equal(stepChanged(p,p),false);assert.equal(stepChanged(p,{...p,x:5}),false);assert.equal(stepChanged(p,{...p,map:"b",x:1}),false);
+console.log("AUDIO-003 policy PASS");

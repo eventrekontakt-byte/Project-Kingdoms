@@ -10,6 +10,7 @@ PROLOGUE-001: Minarol 427 IV, zasadzka Orków, ratunek Jasona; 6 kart PL (105 s)
 AUDIO-002 R1 (0.3.136): 4 zatwierdzone MP3, OST1 start/menu, OST2 eksploracja, OST3 przesmyk/podziemia/ruiny, OST4 walka z 5 s hold; crossfade 1.4/2.6 s, pamięć głośności/wyciszenia, cache osobny, pierwszy gest. CI/Pages PASS 49503295969/49503294544, odsłuch Android otwarty.
 ANIMALS-001 R1B2 (0.3.135) WIP: 3 gatunki, 10 ID, polowanie/tusze/loot, 3 atlasy 240 klatek, CTL Asset Manager; CI/Pages PASS, art review i M05/dzik otwarte.
 COMBAT-002F R3 (0.3.129) jeńcy/eskorta/dialog/wiedza, CI/Pages PASS, dalsze negocjacje/przekazanie wstrzymane. 0.3.73–127 podstawy dialogu/inventory/quest/party/combat/AI/needs; historia w Git.
+AUDIO-003 R1 (0.3.153) WIP: SFX proceduralne UI/pergamin/kroki 8 podłoży, NPC dystans/pan, suwaki master/UI/hero/NPC, offline shell; CI/Pages/odsłuch otwarte. Nagrania naturalne i ambience później.
 ## Następna partia
 BRZEZINA P2 r3: skopiować wnętrza partiami, portale, stajnia, QA; R4B transfer po mapie. Brzezina produkcja/handel etapowo. PERF/ENV nadal otwarte.
 ## Otwarte

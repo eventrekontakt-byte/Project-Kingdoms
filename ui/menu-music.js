@@ -1,3 +1,4 @@
+import {masterVolume} from "../engine/sfx.js?v=1.0.0";
 // AUDIO-002 R1: original OST, context selection, bounded crossfade, optional offline cache.
 export const TRACK_PATH="assets/audio/Kingdoms_Main_Theme_v3_Strings_of_the_Crown.mp3";
 export const AUDIO_CACHE="project-kingdoms-audio-v3";
@@ -34,7 +35,7 @@ function setup(){
  const slots=Object.fromEntries(Object.keys(TRACKS).map(key=>[key,{key,audio:null,objectURL:"",gain:0,ready:false,promise:null,failed:false,blocked:false,starting:false}]));
  const save=()=>{try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch{}};
  const getSlot=key=>slots[key];
- function volume(s){if(s.audio)s.audio.volume=normalizeVolume(prefs.volume*s.gain);}
+ function volume(s){if(s.audio)s.audio.volume=normalizeVolume(prefs.volume*s.gain*masterVolume());}
  function makeAudio(s){
   if(s.audio)return s.audio;
   const a=s.audio=new Audio();a.loop=true;a.preload="auto";volume(s);
@@ -135,6 +136,7 @@ function setup(){
  });
  slider.addEventListener("input",()=>{prefs.volume=normalizeVolume(Number(slider.value)/100);for(const s of Object.values(slots))volume(s);save();});
  document.addEventListener("click",unlock,true);document.addEventListener("keydown",unlock,true);
+ document.addEventListener("kingdoms-sfx-master",()=>{for(const s of Object.values(slots))volume(s);});
  document.addEventListener("visibilitychange",sync);window.addEventListener("online",()=>{retry();sync();if(activated)prepareRest();});
  const observer=new MutationObserver(sync);
  observer.observe(body,{attributes:true,attributeFilter:["data-main-menu","data-narrative","data-startup","data-combat","data-music-map"]});
