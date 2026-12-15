@@ -3,8 +3,9 @@ on:
   push:
     paths:
       - 'maps/brzezina_001_r6/**'
+      - 'maps/brzezina_001_r7/**'
       - 'engine/mfs/**'
-      - 'tests/brzezina-map.mjs'
+      - 'tests/brzezina*.mjs'
       - '.github/workflows/brzezina-validation.yml'
   workflow_dispatch:
 jobs:
@@ -16,3 +17,4 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/brzezina-map.mjs
+      - run: node tests/brzezina-r7.mjs
