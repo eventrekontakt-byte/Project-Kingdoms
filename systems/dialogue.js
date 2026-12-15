@@ -27,6 +27,7 @@ function validCondition(c){
   case "seen":return validKey(c.key)&&(c.value===undefined||typeof c.value==="boolean");
   case "visits":return Number.isSafeInteger(c.min)&&c.min>=0;
   case "race":return validKey(c.id);
+  case "lifepath":return validKey(c.key)&&validKey(c.id);
   case "attribute":return validKey(c.key)&&Number.isFinite(c.min);
   case "reputation":return Number.isFinite(c.min);
   default:return false;
@@ -40,17 +41,19 @@ export function conditionsMet(conditions,context={}){
    case "seen":return (count(context.memory?.choices?.[c.key])>0)===(c.value??true);
    case "visits":return count(context.memory?.visits)>=c.min;
    case "race":return context.race===c.id;
+   case "lifepath":return context.profile?.version===2&&context.profile.lifepath?.[c.key]===c.id;
    case "attribute":return Number.isFinite(context.attributes?.[c.key])&&context.attributes[c.key]>=c.min;
    case "reputation":return Number.isFinite(context.reputation)&&context.reputation>=c.min;
    default:return false;
   }
  });
 }
+const validPages=p=>p===undefined||Array.isArray(p)&&p.length>=1&&p.length<=12&&p.every(s=>typeof s==="string"&&s.trim().length>0&&s.length<=1200);
 export function validateDialogue(graph){
  if(!graph?.nodes||!Object.hasOwn(graph.nodes,graph.start))return false;
  for(const [id,node] of Object.entries(graph.nodes)){
-  if(!validKey(id)||!node||typeof node.text!=="string"||!Array.isArray(node.choices)||!node.choices.length||!node.choices.some(c=>c&&(!c.when||c.when.length===0)))return false;
-  if(node.variants!==undefined&&(!Array.isArray(node.variants)||!node.variants.every(v=>v&&typeof v.text==="string"&&validConditions(v.when))))return false;
+  if(!validKey(id)||!node||typeof node.text!=="string"||!validPages(node.pages)||!Array.isArray(node.choices)||!node.choices.length||!node.choices.some(c=>c&&(!c.when||c.when.length===0)))return false;
+  if(node.variants!==undefined&&(!Array.isArray(node.variants)||!node.variants.every(v=>v&&typeof v.text==="string"&&validPages(v.pages)&&validConditions(v.when))))return false;
   const ids=new Set();
   for(const c of node.choices){
    if(!c||!validKey(c.id)||ids.has(c.id)||typeof c.label!=="string"||!c.label||!validConditions(c.when)||!(c.next===null||typeof c.next==="string"&&Object.hasOwn(graph.nodes,c.next))||c.remember!==undefined&&typeof c.remember!=="boolean")return false;
@@ -60,12 +63,15 @@ export function validateDialogue(graph){
  return true;
 }
 export function dialogueNode(graph,id=graph.start){return Object.hasOwn(graph.nodes,id)?graph.nodes[id]:null;}
-export function dialoguePresentation(graph,id,context={}){
+export function dialoguePresentation(graph,id,context={},page=0){
  const node=dialogueNode(graph,id);if(!node)return null;
- return {text:node.variants?.find(v=>conditionsMet(v.when,context))?.text??node.text,choices:node.choices.filter(c=>conditionsMet(c.when,context))};
+ const variant=node.variants?.find(v=>conditionsMet(v.when,context)),parts=variant?(variant.pages||[variant.text]):(node.pages||[node.text]);
+ if(!Number.isInteger(page)||page<0||page>=parts.length)return null;
+ const hasNext=page<parts.length-1;
+ return {text:parts[page],page,pageCount:parts.length,hasNext,fullText:parts.join("\n\n"),choices:hasNext?[]:node.choices.filter(c=>conditionsMet(c.when,context))};
 }
-export function selectDialogueChoice(graph,nodeId,choiceId,context={}){
- const choice=dialoguePresentation(graph,nodeId,context)?.choices.find(c=>c.id===choiceId);
+export function selectDialogueChoice(graph,nodeId,choiceId,context={},page=0){
+ const choice=dialoguePresentation(graph,nodeId,context,page)?.choices.find(c=>c.id===choiceId);
  if(!choice)return {ok:false,next:nodeId};
  rememberDialogueChoice(context.memory,nodeId,choice);return {ok:true,next:choice.next};
 }

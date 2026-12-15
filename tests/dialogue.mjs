@@ -37,3 +37,19 @@ assert.deepEqual(normalizeDialogueMemory(JSON.parse('{"__proto__":{"visits":1},"
 assert.equal(Object.keys(normalizeDialogueMemory(Object.fromEntries(Array.from({length:300},(_,i)=>["npc."+i,{visits:1}])))).length,256);
 assert.equal(validateDialogue({start:"a",nodes:{a:{text:"x",choices:[{id:"x",label:"x",next:null,when:[{type:"unknown"}]}]}}}),false);
 console.log("M12 memory, conditional choices, repeat greeting, malformed legacy data and isolated state verified");
+
+import {jasonAwakening} from "../story/jason-awakening.js";
+assert.ok(validateDialogue(jasonAwakening));const opening=jasonAwakening;
+assert.ok(dialoguePresentation(opening,"wake").hasNext);assert.deepEqual(dialoguePresentation(opening,"wake").choices,[]);
+assert.equal(selectDialogueChoice(opening,"wake","pain").ok,false);
+assert.equal(selectDialogueChoice(opening,"wake","pain",{},1).next,"wake_pain");
+assert.equal(dialoguePresentation(opening,"wake",{},-1),null);
+assert.equal(dialoguePresentation(opening,"wake",{},2),null);
+assert.equal(validateDialogue({start:"a",nodes:{a:{text:"x",pages:[],choices:[{id:"x",label:"x",next:null}]}}}),false);
+const visited=new Set(),pending=[opening.start];while(pending.length){const id=pending.pop();if(visited.has(id))continue;visited.add(id);for(const q of opening.nodes[id].choices)if(q.next)pending.push(q.next);}
+assert.equal(visited.size,Object.keys(opening.nodes).length);
+for(const [id,node] of Object.entries(opening.nodes)){assert.ok(node.pages.every(p=>p.length<=420),id);for(let i=0;i<node.pages.length;i++){const p=dialoguePresentation(opening,id,{},i);assert.equal(p.pageCount,node.pages.length);assert.equal(p.text,node.pages[i]);assert.equal(p.hasNext,i<node.pages.length-1);if(p.hasNext)assert.equal(p.choices.length,0);}}
+const endings=Object.entries(opening.nodes).filter(([,n])=>n.choices.some(c=>c.next===null));assert.deepEqual(endings.map(([id])=>id),["wake_depart"]);
+for(const adulthood of ["labor","trade","service","craft","travel","care"]){const context={profile:{version:2,lifepath:{adulthood}}},bio=dialoguePresentation(opening,"wake_bio",context);assert.equal(bio.choices.filter(c=>c.id.startsWith("life_")).length,1);assert.equal(selectDialogueChoice(opening,"wake_bio","life_"+adulthood,context).next,"wake_life_"+adulthood);}
+assert.equal(dialoguePresentation(opening,"wake_bio",{}).choices.filter(c=>c.id.startsWith("life_")).length,0);
+console.log("STORY-001A R2: "+visited.size+" opening nodes; paginated utterances, mandatory finale, six Lifepath branches and legacy dialogue compatibility.");

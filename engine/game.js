@@ -2,7 +2,8 @@ import {createFogRenderer,isObserved} from "./fog-of-war.js?v=1.0.0";
 import {weatherAt,outdoorMap,observationRadius,createExplorer,drawAtmosphere} from "../systems/environment.js?v=1.0.0";
 import {getNarrative} from "../ui/narrative.js?v=1.2.2";
 import {startStartup,playWorldIntro} from "../ui/startup-intro.js?v=1.2.2";
-import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.2.0";
+import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.3.0";
+import {jasonAwakening} from "../story/jason-awakening.js?v=1.0.0";
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
 import {initializeStartingBaggage,BAGGAGE_ID} from "../systems/starting-baggage.js?v=1.2.0";
 import {setupInventory} from "../ui/inventory.js?v=1.8.25";
@@ -1118,14 +1119,15 @@ function dialogueCamera(n){
  const {h}=geometry();dialogueMotion={from:{...state.camera},to:{x:n.x+.5,y:n.y+.5+h*.16/(32*zoom),zoom},started:performance.now(),returning:false};
  document.body.dataset.dialogue="true";interfaceUI.closeOnOverlay();path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.setMode(state.controlMode);controls.stop();$("objectPanel")?.remove();
 }
-function closeNPCDialogue(immediate=false){
+function closeNPCDialogue(immediate=false,completed=false){
+ if(awakeningDialogue&&!immediate&&!completed)return;
  if(awakeningDialogue&&!immediate){const old=state.player.prologue;state.player.prologue=completeAwakening(old);try{registry.save(activeCampaignId,captureCampaign());}catch(e){state.player.prologue=old;notify("Nie zapisano przebudzenia. Spróbuj ponownie zakończyć rozmowę.");return;}resetAwakening();}
  if(activeNpc)activeNpc.talking=false;
  activeNpc=null;activeDialogueMemory=null;document.body.dataset.dialogue="false";
  $("npcDialoguePanel")?.remove();
  if(dialogueView){if(immediate===true)restoreDialogueView();else dialogueMotion={from:{...state.camera},to:{...dialogueView.camera},started:performance.now(),returning:true};}
 }
-function showNPCDialogue(n,topic="hello"){
+function showNPCDialogue(n,topic="hello",page=0){
  if(!n)return;
  if(n.captiveDialogue&&!captiveDialogueActor(state,n.id)){closeNPCDialogue();return;}
  if(activeNpc!==n){if(activeNpc)closeNPCDialogue(true);activeNpc=n;activeDialogueMemory=n.dialogue?beginDialogue(state.dialogueMemory,n.id,state.clock.day):null;dialogueCamera(n);n.talking=true;n.met=Math.min(999,(n.met||0)+1);if(n.simulationClass==="ambient")rememberAmbient(ambient,n,performance.now());}
@@ -1137,19 +1139,21 @@ function showNPCDialogue(n,topic="hello"){
   const fallback=make("span","dialogue-portrait-fallback",n.name.split(/\s+/).slice(0,2).map(s=>s[0]).join(""));portrait.append(fallback);
   rail.append(portrait,make("span","dialogue-ornament","◇"),make("span","dialogue-ornament","◇"));
   const content=make("div","dialogue-content");content.id="dialogueContent";
-  const edge=make("div","dialogue-edge"),close=make("button","dialogue-close","×");close.type="button";close.setAttribute("aria-label","Zamknij rozmowę");close.title="Zamknij rozmowę (Esc)";close.onclick=()=>closeNPCDialogue();edge.append(close,make("span","dialogue-ornament","◇"),make("span","dialogue-ornament","◇"));
+  const edge=make("div","dialogue-edge"),close=make("button","dialogue-close","×");close.type="button";close.setAttribute("aria-label","Zamknij rozmowę");close.title="Zamknij rozmowę (Esc)";close.hidden=awakeningDialogue;close.onclick=()=>closeNPCDialogue();edge.append(close,make("span","dialogue-ornament","◇"),make("span","dialogue-ornament","◇"));
   panel.append(rail,content,edge);$("viewport").appendChild(panel);
   const actor=n.dialogue&&n.map==="prologue_001"?stagingAppearance(n):appearance(n);
   characterArt.drawPortrait(canvas,actor,()=>panel.isConnected&&activeNpc===n).then(ok=>{if(panel.isConnected&&activeNpc===n){canvas.dataset.ready=String(ok);fallback.hidden=ok;}}).catch(()=>{});
  }
  const content=$("dialogueContent");content.replaceChildren();
- const title=make("h3","dialogue-speaker",n.name+" — "+n.role);content.append(title);
- const profile=state.player.heroProfile,context={memory:activeDialogueMemory,race:state.player.hero?.raceId,attributes:profile?playerAttributes():{},reputation:state.reputation};
- const node=n.dialogue?dialoguePresentation(n.dialogue,topic,context):null;
- const body=make("p","dialogue-line",node?node.text:topic==="hello"?npcGreeting(n,state.clock):npcDialogue(n,topic,state.clock));body.setAttribute("aria-live","polite");content.append(body);if(node)recordHeard(state,n.id,topic,node.text);
+ const title=make("h3","dialogue-speaker",awakeningDialogue&&["wake","wake_pain","wake_alert","wake_wary","wake_ambush"].includes(topic)?"Nieznajomy":n.name+" — "+n.role);content.append(title);
+ const profile=state.player.heroProfile,context={memory:activeDialogueMemory,race:state.player.hero?.raceId,attributes:profile?playerAttributes():{},reputation:state.reputation,profile};
+ const node=n.dialogue?dialoguePresentation(n.dialogue,topic,context,page):null;
+ panel.dataset.topic=topic;panel.dataset.page=String(page+1);panel.dataset.pageCount=String(node?.pageCount||1);panel.dataset.opening=String(awakeningDialogue);
+ const body=make("p","dialogue-line",node?node.text:topic==="hello"?npcGreeting(n,state.clock):npcDialogue(n,topic,state.clock));body.setAttribute("aria-live","polite");content.append(body);if(node?.pageCount>1){const progress=make("p","dialogue-page-status","Część "+(node.page+1)+" / "+node.pageCount);progress.setAttribute("aria-label","Część wypowiedzi "+(node.page+1)+" z "+node.pageCount);content.append(progress);}if(node&&!node.hasNext)recordHeard(state,n.id,topic,node.fullText);
  const row=make("div","dialogue-choices");row.setAttribute("aria-label","Odpowiedzi");
- const add=(label,fn)=>{const btn=make("button","dialogue-choice");btn.type="button";btn.setAttribute("aria-label",label);const num=make("span","dialogue-choice-number",String(row.children.length+1)+".");num.setAttribute("aria-hidden","true");btn.append(num,make("span","dialogue-choice-label",label));btn.onclick=fn;row.append(btn);};
- if(node){for(const choice of node.choices)add(choice.label,()=>{if(n.captiveDialogue&&!captiveDialogueActor(state,n.id)){closeNPCDialogue();return;}if(n.id===JASON&&choice.id==="recruit"&&!recruitJason(state,mfsScene(state.player.map))){notify("Jason nie może teraz dołączyć.");return;}const result=selectDialogueChoice(n.dialogue,topic,choice.id,context);if(!result.ok)return;if(choice.id==="recruit"){notify("Jason dołączył do drużyny.");encounterHud();}refreshQuests();if(result.next===null)closeNPCDialogue();else showNPCDialogue(n,result.next);});}
+ const add=(label,fn,id)=>{const btn=make("button","dialogue-choice");btn.type="button";if(id)btn.dataset.dialogueChoice=id;btn.setAttribute("aria-label",label);const num=make("span","dialogue-choice-number",String(row.children.length+1)+".");num.setAttribute("aria-hidden","true");btn.append(num,make("span","dialogue-choice-label",label));btn.onclick=fn;row.append(btn);};
+ if(node?.hasNext){add("Kontynuuj",()=>{showNPCDialogue(n,topic,page+1);$("dialogueContent")?.querySelector(".dialogue-choice")?.focus({preventScroll:true});},"continue");}
+ else if(node){for(const choice of node.choices)add(choice.label,()=>{if(n.captiveDialogue&&!captiveDialogueActor(state,n.id)){closeNPCDialogue();return;}if(n.id===JASON&&choice.id==="recruit"&&!recruitJason(state,mfsScene(state.player.map))){notify("Jason nie może teraz dołączyć.");return;}const result=selectDialogueChoice(n.dialogue,topic,choice.id,context,page);if(!result.ok)return;if(choice.id==="recruit"){notify("Jason dołączył do drużyny.");encounterHud();}refreshQuests();if(result.next===null)closeNPCDialogue(false,true);else{showNPCDialogue(n,result.next);if(awakeningDialogue)$("dialogueContent")?.querySelector(".dialogue-choice")?.focus({preventScroll:true});}},choice.id);}
  else{
   add("Czym się zajmujesz?",()=>showNPCDialogue(n,"work"));
   add("Co teraz robisz?",()=>showNPCDialogue(n,"activity"));
@@ -1227,7 +1231,7 @@ async function prepareCampaignFrame(){
 }
 const narrative=getNarrative();
 function pendingAwakening(){return !!activeCampaignId&&state.player.map==="prologue_001"&&needsAwakening(state.player.prologue);}
-function setAwakeningMode(mode){awakeningLocked=mode!=="off";document.body.dataset.awakening=mode;for(const el of [$("gameHeader"),$("sidePanel"),...($("viewport")?.children||[])]){if(!el||el.id==="world"||el.id==="npcDialoguePanel")continue;if(awakeningLocked){if(!el.hasAttribute("data-awakening-inert")){el.dataset.awakeningInert=String(el.inert);el.inert=true;}}else if(el.hasAttribute("data-awakening-inert")){el.inert=el.dataset.awakeningInert==="true";delete el.dataset.awakeningInert;}}}
+function setAwakeningMode(mode){awakeningLocked=mode!=="off";document.body.dataset.awakening=mode;for(const el of [$("gameHeader"),$("sidePanel"),$("touchControls"),$("interactMobile"),$("worldMapMobile"),$("minimapPanel"),...($("viewport")?.children||[])]){if(!el||el.id==="world"||el.id==="npcDialoguePanel")continue;if(awakeningLocked){if(!el.hasAttribute("data-awakening-inert")){el.dataset.awakeningInert=String(el.inert);el.inert=true;}}else if(el.hasAttribute("data-awakening-inert")){el.inert=el.dataset.awakeningInert==="true";delete el.dataset.awakeningInert;}}}
 function resetAwakening(){awakeningScene=null;awakeningDialogue=false;setAwakeningMode("off");$("awakeningShade")?.remove();}
 function shade(){let el=$("awakeningShade");if(!el){el=document.createElement("div");el.id="awakeningShade";el.setAttribute("aria-hidden","true");document.body.append(el);}return el;}
 function fade(el,from,to,ms){el.style.opacity=String(from);const duration=matchMedia("(prefers-reduced-motion: reduce)").matches?0:ms;if(!duration||typeof el.animate!=="function"){el.style.opacity=String(to);return Promise.resolve();}const a=el.animate([{opacity:from},{opacity:to}],{duration,fill:"forwards",easing:"ease-in-out"});return a.finished.catch(()=>{}).then(()=>{el.style.opacity=String(to);a.cancel();});}
@@ -1257,10 +1261,8 @@ async function runAwakening(){
  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches,duration=reduced?1200:AWAKENING_MS;
  await new Promise(resolve=>{let start=null,last=-Infinity;function tick(now){if(start===null)start=now;const elapsed=Math.min(duration,now-start);if(now-last>=40||elapsed>=duration){prologueFXTime+=Math.max(0,Math.min(100,now-last));awakeningScene=frame(elapsed/duration*AWAKENING_MS);draw(true);last=now;}if(elapsed<duration)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});
  await reveal;el.remove();awakeningScene=null;awakeningDialogue=true;setAwakeningMode("dialogue");draw();
- // Existing introductory dialogue is a placeholder for the authored story.
- // Recruitment requires physical proximity and is not offered from the distant bed.
- const graph=jason.dialogue,hello=graph.nodes.hello;
- jason.dialogue={...graph,nodes:{...graph.nodes,hello:{...hello,choices:hello.choices.filter(c=>c.id!=="recruit")}}};
+ // Separate authored opening; ordinary/recruitment dialogue remains proximity-gated.
+ jason.dialogue=jasonAwakening;
  showNPCDialogue(jason,jason.dialogue.start);$("npcDialoguePanel")?.querySelector(".dialogue-choice")?.focus({preventScroll:true});
 }
 const mainMenuUI=setupCampaignMenu({registry,onIntro:playWorldIntro,onNarrative:runPendingPrologue,onPrepare:prepareCampaignFrame,onEnter:runAwakening,onAbort:resetAwakening,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onPreview:startProloguePreview,onResetPreview:resetProloguePreview,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
