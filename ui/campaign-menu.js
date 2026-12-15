@@ -1,5 +1,5 @@
 import {setupHeroProfile} from "./hero-profile.js?v=1.3.0";
-import {setupHeroCreator} from "./hero-creator.js?v=1.0.0";
+import {setupHeroCreator} from "./hero-creator.js?v=1.1.0";
 export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onPreview,onResetPreview,onResume,onSettings,onPrepare=()=>{},onNarrative=()=>{},onIntro=()=>{},onEnter=()=>{},onAbort=()=>{}}){
  const $=id=>document.getElementById(id);let visible=true,ready=false,hasSession=false,busy=false,heroReady=false;
  const hero=setupHeroCreator(new URL('../',import.meta.url));hero.ready.then(ok=>{heroReady=ok;refresh();});
@@ -7,7 +7,7 @@ export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onPreview,onRe
  let currentPane=null,currentStep=1;const finalStep=profile.stageCount+3;
  function step(n){currentStep=n;$("heroStepAppearance").hidden=n!==1;$("heroStepMode").hidden=n!==2;$("heroStepLife").hidden=n<=2||n>=finalStep;$("heroStepProfile").hidden=n!==finalStep;
   if(n>2&&n<finalStep)profile.renderStage(n-3);else if(n===finalStep)profile.render();
-  const stage=n===1?1:n===2?2:n===finalStep?4:3;for(const el of document.querySelectorAll("[data-creator-stage]")){const k=Number(el.dataset.creatorStage);el.dataset.state=k===stage?"active":k<stage?"complete":"next";if(k===stage)el.setAttribute("aria-current","step");else el.removeAttribute("aria-current");} $("heroDirection").disabled=n!==1;$("heroReset").disabled=n!==1;document.querySelector(".creator-content").scrollTop=0;$("mainMenu").scrollTop=0;
+  const stage=n===1?1:n===2?2:n===finalStep?4:3;for(const el of document.querySelectorAll("[data-creator-stage]")){const k=Number(el.dataset.creatorStage);el.dataset.state=k===stage?"active":k<stage?"complete":"next";if(k===stage)el.setAttribute("aria-current","step");else el.removeAttribute("aria-current");} $("heroDirection").disabled=n!==1;$("heroReset").disabled=n!==1;hero.syncTiles();document.querySelector(".creator-content").scrollTop=0;$("mainMenu").scrollTop=0;
  }
  function resetCreator(){step(1);profile.reset();$("presetPanel").hidden=true;if(heroReady)hero.reset();}
  const say=s=>{$("mainStatus").textContent=s;$("creatorStatus").textContent=s;};

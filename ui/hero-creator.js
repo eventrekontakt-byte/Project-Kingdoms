@@ -7,8 +7,12 @@ export function setupHeroCreator(base){
  let lib=null,revision=0;const sources=new Map();
  const fields={name:$("heroName"),raceId:$("heroRace"),build:$("heroBuild"),hair:$("heroHair"),palette:$("heroPalette")};
  const choice=()=>normalizeHero(Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value])));
- function fill(el,items){el.replaceChildren(...items.map(x=>new Option(x.name,x.id)));}
- function reset(){for(const [k,v] of Object.entries(DEFAULT_HERO))fields[k].value=v;$("heroDirection").value="south";render();}
+ const grids=new Map();
+ function tiles(el,items,kind="text"){let grid=grids.get(el);if(!grid){grid=document.createElement("div");grid.className="hero-tiles "+(kind==="color"?"hero-swatches":"");grid.setAttribute("role","group");grid.setAttribute("aria-label",document.querySelector('label[for="'+el.id+'"]')?.textContent||el.id);el.after(grid);el.hidden=true;grids.set(el,grid);el.addEventListener("change",syncTiles);}
+ grid.replaceChildren(...items.map(item=>{const b=document.createElement("button");b.type="button";b.dataset.heroOption=item.id;b.title=item.name;b.setAttribute("aria-label",item.name);if(kind==="color"){const sw=document.createElement("span");sw.className="hero-swatch";sw.style.background=item.colors?.clothing||"#817660";b.append(sw);}else if(item.icon){const icon=document.createElement("span");icon.className="hero-tile-symbol";icon.textContent=item.icon;b.append(icon);}const label=document.createElement("span");label.textContent=item.name;b.append(label);b.onclick=()=>{el.value=item.id;el.dispatchEvent(new Event("change",{bubbles:true}));};return b;}));syncTiles();}
+ function syncTiles(){for(const [el,grid] of grids)for(const b of grid.children){b.setAttribute("aria-pressed",String(b.dataset.heroOption===el.value));b.disabled=el.disabled;}}
+ function fill(el,items,kind){el.replaceChildren(...items.map(x=>new Option(x.name,x.id)));tiles(el,items,kind);}
+ function reset(){for(const [k,v] of Object.entries(DEFAULT_HERO))fields[k].value=v;$("heroDirection").value="south";syncTiles();render();}
  async function render(){
   const rev=++revision,h=choice(),a=heroArtwork(h);preview.hidden=true;preview.removeAttribute("src");preview.dataset.ready="false";
   if(!lib||!a){status.textContent=lib?"Podaj imię bohatera (1–60 znaków).":"Ładowanie CTL…";return;}
@@ -29,8 +33,9 @@ export function setupHeroCreator(base){
   const r=await fetch(new URL("assets/catalogs/characters/CTL_1.0.json",base));if(!r.ok)throw Error("CTL");
   const raw=await r.json();lib=mergeCtl(raw,await readOverrides(base));
   fill(fields.raceId,raw.races.filter(x=>HERO_RACES.includes(x.id)));fill(fields.build,raw.builds.filter(x=>HERO_BUILDS.includes(x.id)));
-  fill(fields.hair,[{id:"",name:"Brak"},...raw.overlayCatalog.options.filter(x=>x.layer==="hair"&&HERO_HAIR.includes(x.id))]);fill(fields.palette,raw.overlayCatalog.palettes.filter(x=>HERO_PALETTES.includes(x.id)));
+  fill(fields.hair,[{id:"",name:"Brak"},...raw.overlayCatalog.options.filter(x=>x.layer==="hair"&&HERO_HAIR.includes(x.id))]);fill(fields.palette,raw.overlayCatalog.palettes.filter(x=>HERO_PALETTES.includes(x.id)),"color");
+  tiles($("heroDirection"),[{id:"south",name:"Przód",icon:"↓"},{id:"west",name:"Lewo",icon:"←"},{id:"east",name:"Prawo",icon:"→"},{id:"north",name:"Tył",icon:"↑"}]);
   reset();return true;
  }catch{status.textContent="Nie udało się załadować CTL. Wczytywanie istniejących kampanii pozostaje dostępne.";return false;}})();
- return {ready,choice,reset};
+ return {ready,choice,reset,syncTiles};
 }
