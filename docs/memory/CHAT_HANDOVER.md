@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-15 | BRZEZINA P2 r5 WIP: uprawy na p002,p010,p011,p013,p014,p015,p016,p017; sześć zagrodowych parcel wydzielonych obok pól, młyn/piekarnia/dom przeniesione na wolne parcele. 1658 kafli upraw, 14 pól, 33 budynków, 46 parcel standardowych, 3 granty bez zmian. Statyczna geometria PASS; pełny MFS, import wnętrz i runtime otwarte.
+2026-12-15 | BRZEZINA P2C r6 WIP: import wszystkich 39 kondygnacji MTL z obrotami, 383 obiekty, 725 dekoracji, 407 stanowisk, 39 portali. Manifest/review r6 połączone; 33 budynki, 14 pól/1658 m², 3 granty zachowane. Dodany tests/brzezina-map.mjs i niezależny workflow MFS/rural. Pełny test, publikacja i odbiór wizualny niepotwierdzone. R5 Pages PASS, główny CI FAIL. Następnie QA wnętrz, stajnia, pastwiska/ogrodzenia/plac, transfer.
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii.
 ## Stan
@@ -19,7 +19,7 @@ QUEST-HUD/JASON-REACT R1 (0.3.154) WIP: tracker, znaczniki odkrytych celów, rea
 0.3.158 Pages PASS, CI FAIL: overview idle frame threshold; seam test reached later assertion. 0.3.159 CREATOR-002 R2 WIP: kafelki istniejących opcji CTL, próbki palet, kierunki; niezależna skóra/kolor włosów wymagają rozszerzenia CTL/save, nie wdrożono. CI/Pages otwarte.
 0.3.160 CREATOR-002 R3 WIP: osobna warstwa beard (7 stylów), 8 kolorów + domyślny niezależnie dla włosów/zarostu, CTL/animacje/save, zachowany legacy hair:beard. CI/Pages/QA otwarte.
 ## Następna partia
-BRZEZINA P2 r5: import obróconych wnętrz partiami, portale, stajnia, QA; R4B transfer po mapie. Brzezina produkcja/handel etapowo. PERF/ENV nadal otwarte.
+BRZEZINA P2C r6: QA MFS i wnętrz; P2D stajnia, pastwiska, ogrodzenia, plac; R4B transfer po mapie. Brzezina produkcja/handel etapowo. PERF/ENV nadal otwarte.
 ## Otwarte
 Fizyczny Android, odbiór loading i prologu w grze, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS; dalszy odbiór zwierząt i mechanik przed STORY. Sprawdź HEAD/Actions.
 
