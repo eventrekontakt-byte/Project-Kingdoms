@@ -14,7 +14,7 @@ try{
  const context=await browser.newContext({viewport:{width:853,height:394},isMobile:true,hasTouch:true,serviceWorkers:"allow"}),page=await context.newPage(),errors=[];
  page.on("pageerror",e=>errors.push(String(e)));const failed=[];page.on("requestfailed",r=>failed.push({url:r.url(),error:r.failure()?.errorText}));let navigations=0;page.on("framenavigated",f=>{if(f===page.mainFrame())navigations++;});
  await page.addInitScript(()=>{
-  localStorage.setItem("kingdoms-great-chronicles-v1","1");
+  localStorage.setItem("kingdoms-great-chronicles-v1","1");localStorage.setItem("kingdoms-tutorial-v1",JSON.stringify({enabled:false,seen:[]}));
   const NativeAudio=window.Audio;
   window.Audio=new Proxy(NativeAudio,{construct(target,args){const audio=new target(...args);(window.__musicAudios??=[]).push(audio);window.__menuMusicTestAudio??=audio;return audio;}});
  });

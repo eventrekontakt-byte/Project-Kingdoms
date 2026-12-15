@@ -383,3 +383,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 - 2026-12-15 | 0.3.153 AUDIO-003 R1: Web Audio SFX, ustawienia, integracja kroków i UI, cache, test policy; QA otwarte.
 
 - 2026-12-15 | 0.3.154 QUEST-HUD/JASON-REACT R1: cele, reakcje, tracker, znaczniki, poprawka testu master audio; QA otwarte.
+
+- 2026-12-15 | 0.3.155: QUEST-HUD R2 i TUTORIAL-001 R1, test policy, QA otwarte; poprzednie CI/Pages PASS.

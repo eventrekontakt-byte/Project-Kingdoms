@@ -1,5 +1,5 @@
 # Aktywny backlog — CMS 1.0
-2026-12-15 | Alpha 0.3.154 | D019/D020/D021/D022. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-15 | Alpha 0.3.155 | D019/D020/D021/D022. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
@@ -79,3 +79,5 @@ Aktualna partia: 0.3.126 R1: rozbrojenie/drop, uwolnienie, CI PASS 49295229754; 
 | AUDIO-003 | R1 WIP | CI/Pages, odsłuch PC/Android, naturalne nagrania kroków, docelowe mapowanie powierzchni i ambience. |
 
 | QUEST-HUD/JASON-REACT | R1 WIP | QA markerów, reakcji, Android i dalsze scenariusze; pending reakcji tylko w sesji. |
+
+| TUTORIAL-001 / QUEST-HUD R2 | WIP | QA PC/mobile, automatyczne pomoce i dalsze mechaniki. |

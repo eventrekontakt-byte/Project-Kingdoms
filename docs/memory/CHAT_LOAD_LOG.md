@@ -353,3 +353,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 - 2026-12-15 | AUDIO-003 R1 | odczyt handover/reguł, runtime, UI, OST, cache i CI; obciążenie umiarkowane, QA otwarte.
 
 - 2026-12-15 | 0.3.154 | odczyt CMS, CI, quest/dialogue/HUD/minimapa; obciążenie wysokie, QA otwarte.
+
+- 2026-12-15 | 0.3.155 | CMS, HUD, runtime, UI, CI; obciążenie wysokie, QA otwarte.
