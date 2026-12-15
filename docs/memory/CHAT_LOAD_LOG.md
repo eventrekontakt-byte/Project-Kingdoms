@@ -375,3 +375,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-15 | P2C r6: 39 wnętrz w dwóch partiach, manifest, osobny test, obciążenie wysokie; pozostajemy w czacie.
 
 2026-12-15 | P2D r7: stajnia + infrastruktura; kontekst wysoki; kontynuacja w czacie. CI r7 do sprawdzenia.
+
+2026-12-15 | ASSET-EXP-001 R1A/B: 68 definicji/276 SVG, testy i filtry, kontekst wysoki; kontynuacja w czacie. CI R1B otwarty.
