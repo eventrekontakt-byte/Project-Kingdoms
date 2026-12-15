@@ -104,3 +104,5 @@ Alpha 0.3.149 STORY-001B R2 WIP: czterech aktorów obozu na istniejących marker
 2026-12-15 | 0.3.160 CREATOR-002 R3: niezależny zarost i kolory, CTL/renderer/save, legacy kompatybilny, QA otwarte.
 
 0.3.161 CREATOR-002 R4 WIP: włosy/zarost/skóra niezależne, zielony/niebieski, QA otwarte.
+
+2026-12-15 | BRZEZINA P2 r4 WIP: 33 budynków, orientacje {"0":12,"90":8,"180":8,"270":5}, 6 rzeczywistych obszarów upraw 1010 kafli poza parcelami budowlanymi, 6 kompleksów gospodarczych i studni. Zachowane trzy granty. Plan wnętrz/portali przeliczony, fizyczny import jeszcze otwarty. Profil buildings; pełna walidacja MFS/rural, wizualny odbiór, stajnia, runtime otwarte. HEAD 0.3.161 CI FAIL asset-catalogs (odrębna regresja).

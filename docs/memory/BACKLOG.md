@@ -93,3 +93,5 @@ Aktualna partia: 0.3.126 R1: rozbrojenie/drop, uwolnienie, CI PASS 49295229754; 
 | CREATOR-002 R3 | WIP | QA osobnych kolorów, warstw, animacji i starszych zapisów; regresja overview nadal otwarta. |
 
 | CREATOR-002 R4 | WIP | QA skóry i kombinacji zarostu, starsze zapisy, CI/Pages. |
+
+2026-12-15 | BRZEZINA P2 r4 WIP: 33 budynków, orientacje {"0":12,"90":8,"180":8,"270":5}, 6 rzeczywistych obszarów upraw 1010 kafli poza parcelami budowlanymi, 6 kompleksów gospodarczych i studni. Zachowane trzy granty. Plan wnętrz/portali przeliczony, fizyczny import jeszcze otwarty. Profil buildings; pełna walidacja MFS/rural, wizualny odbiór, stajnia, runtime otwarte. HEAD 0.3.161 CI FAIL asset-catalogs (odrębna regresja).
