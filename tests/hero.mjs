@@ -11,3 +11,5 @@ for(const bad of [{raceId:"unknown"},{build:"unknown"},{name:" "},{hair:"sword"}
 assert.equal(heroArtwork(null),null);
 assert.equal(normalizeHero({...DEFAULT_HERO,name:" Test "}).name,"Test");
 console.log("Hero: 21 valid CTL bodies, validation, visual-only selection and legacy fallback");
+
+const combined=normalizeHero({...DEFAULT_HERO,hair:"long",beard:"braided",hairColor:"#a45430",beardColor:"#dedbd2"});assert.deepEqual(heroArtwork(combined).selection,{clothing:"tunic",hair:"long",beard:"braided",hairColor:"#a45430",beardColor:"#dedbd2"});assert.equal(normalizeHero({...DEFAULT_HERO,beard:"invalid"}),null);assert.equal(normalizeHero({...DEFAULT_HERO,hairColor:"red"}),null);assert.equal(heroArtwork({...DEFAULT_HERO,hair:"beard"}).selection.hair,"beard");

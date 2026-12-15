@@ -17,6 +17,7 @@ QUEST-HUD/JASON-REACT R1 (0.3.154) WIP: tracker, znaczniki odkrytych celów, rea
 0.3.156 CI/Pages PASS i użytkownik potwierdził boot. 0.3.157 MENU-002/CREATOR-002 WIP: panele po prawej, DEV razem, muzyka w ustawieniach, pergamin i stały CTL, responsywność; CI/Pages/odbiór otwarte.
 0.3.157 CI/Pages PASS. 0.3.158 RENDER-SEAM R1 WIP: wspólne krawędzie chunków w pikselach fizycznych, test DPR 1.25, cache bump; QA otwarte.
 0.3.158 Pages PASS, CI FAIL: overview idle frame threshold; seam test reached later assertion. 0.3.159 CREATOR-002 R2 WIP: kafelki istniejących opcji CTL, próbki palet, kierunki; niezależna skóra/kolor włosów wymagają rozszerzenia CTL/save, nie wdrożono. CI/Pages otwarte.
+0.3.160 CREATOR-002 R3 WIP: osobna warstwa beard (7 stylów), 8 kolorów + domyślny niezależnie dla włosów/zarostu, CTL/animacje/save, zachowany legacy hair:beard. CI/Pages/QA otwarte.
 ## Następna partia
 BRZEZINA P2 r3: skopiować wnętrza partiami, portale, stajnia, QA; R4B transfer po mapie. Brzezina produkcja/handel etapowo. PERF/ENV nadal otwarte.
 ## Otwarte

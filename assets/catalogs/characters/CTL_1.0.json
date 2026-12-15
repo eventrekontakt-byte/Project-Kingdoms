@@ -739,6 +739,7 @@
       "clothing",
       "armor",
       "hair",
+      "beard",
       "headgear",
       "accessories",
       "heldEquipment"
@@ -974,6 +975,69 @@
         "layer": "heldEquipment",
         "name": "Księga",
         "color": "#8c4c4a",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "stubble",
+        "layer": "beard",
+        "name": "Zarost kilkudniowy",
+        "color": "#674b39",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "goatee",
+        "layer": "beard",
+        "name": "Kozia bródka",
+        "color": "#674b39",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "short",
+        "layer": "beard",
+        "name": "Krótka broda",
+        "color": "#674b39",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "full",
+        "layer": "beard",
+        "name": "Pełna broda",
+        "color": "#674b39",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "long",
+        "layer": "beard",
+        "name": "Długa broda",
+        "color": "#674b39",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "braided",
+        "layer": "beard",
+        "name": "Pleciona broda",
+        "color": "#674b39",
+        "status": "review",
+        "generator": "ctl-layer-v1",
+        "compatible": "all-body-entries"
+      },
+      {
+        "id": "moustache",
+        "layer": "beard",
+        "name": "Wąsy",
+        "color": "#674b39",
         "status": "review",
         "generator": "ctl-layer-v1",
         "compatible": "all-body-entries"

@@ -40,6 +40,13 @@ export function renderLayer(body,direction,option,palette={}){
  if(back)a+=E(headX,H+.3*k,rx*.93,ry*.83,color,dark,.55*k);
  if(shape==="long"||shape==="braided"){const end=Math.min(hip-.5*k,neck+4*k);a+=P([[headX-rx*.96,H-ry*.1],[headX-rx*.48,H],[headX-rx*.55,end],[headX-rx*1.08,end-1*k]],color);if(!side)a+=P([[headX+rx*.96,H-ry*.1],[headX+rx*.48,H],[headX+rx*.55,end],[headX+rx*1.08,end-1*k]],color);if(shape==="braided"){for(let j=0;j<4;j++)a+=E(headX-rx*.73,H+ry*.2+j*k,.7*k,.8*k,color,gold,.4*k);}}
  a+=L([[headX-rx*.55,y+1.4*k],[headX,y+.6*k],[headX+rx*.55,y+1.4*k]],"#e3bd7b55",.65*k);break;}
+ case "beard:stubble":case "beard:goatee":case "beard:short":case "beard:full":case "beard:long":case "beard:braided":case "beard:moustache":{
+ if(back)break;const x=headX,y=H+ry*.55,tip=Math.min(f-4*k,hip-.4*k,H+ry+(shape==="long"||shape==="braided"?7:shape==="full"?3:1)*k);
+ if(shape==="moustache"){a=P([[x-rx*.63,y],[x-rx*.14,y-.7*k],[x,y],[x+rx*.14,y-.7*k],[x+rx*.63,y],[x+rx*.5,y+1*k],[x,y+.45*k],[x-rx*.5,y+1*k]],color,dark,.35*k);}
+ else if(shape==="stubble"){a=P([[x-rx*.77,H+ry*.22],[x-rx*.55,y],[x,y+ry*.32],[x+rx*.55,y],[x+rx*.77,H+ry*.22],[x+rx*.58,H+ry*.9],[x,H+ry*1.03],[x-rx*.58,H+ry*.9]],color,"none");}
+ else if(shape==="goatee"){a=P([[x-rx*.26,y],[x+rx*.26,y],[x+rx*.35,H+ry*.9],[x,tip],[x-rx*.35,H+ry*.9]],color,dark,.45*k);}
+ else {const wide=shape==="short"?.62:.83;a=P([[x-rx*wide,H+ry*.24],[x-rx*.26,y],[x+rx*.26,y],[x+rx*wide,H+ry*.24],[x+rx*wide*.75,H+ry*.96],[x+rx*.33,tip-k*.35],[x,tip],[x-rx*.33,tip-k*.35],[x-rx*wide*.75,H+ry*.96]],color,dark,.55*k);if(shape==="braided"){for(let j=0;j<4;j++){const yy=H+ry*.9+(tip-H-ry*.9)*j/4;a+=E(x,yy,.85*k,.85*k,color,gold,.3*k);}}else if(shape!=="short")a+=L([[x,H+ry*.85],[x,tip-.6*k]],"#ddbd8055",.55*k);}
+ break;}
  case "hair:beard":if(!back){a=P([[headX-rx*.72,H+ry*.25],[headX-rx*.25,H+ry*.48],[headX+rx*.25,H+ry*.48],[headX+rx*.72,H+ry*.25],[headX+rx*.45,Math.min(shoulder+1*k,H+ry+2*k)],[headX,Math.min(hip-1*k,H+ry+3*k)],[headX-rx*.45,Math.min(shoulder+1*k,H+ry+2*k)]],color);a+=L([[headX,H+ry*.8],[headX,Math.min(shoulder+1*k,H+ry+1*k)]],"#ddbd8055",.65*k);}break;
  case "headgear:hood":a=P([[headX-rx*1.12,H+ry*.7],[headX-rx*1.12,H-ry*.3],[headX-rx*.6,Math.max(.5*k,H-ry-1*k)],[headX+rx*.6,Math.max(.5*k,H-ry-1*k)],[headX+rx*1.12,H-ry*.3],[headX+rx*1.12,H+ry*.7],[headX+rx*.72,H+ry*.3],[headX+rx*.72,H-ry*.4],[headX-rx*.72,H-ry*.4],[headX-rx*.72,H+ry*.3]],color);if(back)a+=E(headX,H,rx,ry,color,dark,.7*k);break;
  case "headgear:cap":a=E(headX,Math.max(ry*.65+k,H-ry*.45),rx*1.02,ry*.62,color,dark)+R(headX-rx*1.06,H-ry*.25,rx*2.12,1.5*k,leather,dark,.5*k,.4*k);break;
@@ -67,6 +74,7 @@ export function renderLayer(body,direction,option,palette={}){
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+S+'" height="'+S+'" viewBox="0 0 '+S+' '+S+'"><title>'+escape(option.name+" · "+body.raceId+" · "+direction)+'</title><g'+(flip?' transform="translate('+S+' 0) scale(-1 1)"':'')+'>'+a+'</g></svg>';
 }
 export function selectedLayers(lib,body,direction,selection,paletteId="default"){
- const catalog=lib.overlayCatalog,palette=catalog.palettes.find(p=>p.id===paletteId)?.colors||{};
- return catalog.layers.flatMap(layer=>{const option=catalog.options.find(x=>x.layer===layer&&x.id===selection[layer]);return option?[{layer,id:option.id,svg:renderLayer(body,direction,option,palette)}]:[];});
+ const catalog=lib.overlayCatalog,palette={...(catalog.palettes.find(p=>p.id===paletteId)?.colors||{})};
+ const valid=v=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v);if(valid(selection.hairColor))palette.hair=selection.hairColor;if(valid(selection.beardColor))palette.beard=selection.beardColor;else palette.beard=palette.hair||"#674b39";
+ return catalog.layers.flatMap(layer=>{let option=catalog.options.find(x=>x.layer===layer&&x.id===selection[layer]);if(option&&((layer==="hair"&&valid(selection.hairColor))||(layer==="beard"&&valid(selection.beardColor))))option={...option,managedColor:null};return option?[{layer,id:option.id,svg:renderLayer(body,direction,option,palette)}]:[];});
 }

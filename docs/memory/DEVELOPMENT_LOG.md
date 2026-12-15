@@ -393,3 +393,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 - 2026-12-15 | 0.3.158 RENDER-SEAM R1: snap chunków do fizycznych pikseli, test DPR 1.25, cache bump.
 
 - 2026-12-15 | 0.3.159 CREATOR-002 R2: kafelki katalogowe CTL, próbki, kierunki, testy; QA otwarte.
+
+- 2026-12-15 | 0.3.160 CREATOR-002 R3: osobny zarost, kolory, CTL, save, test policy; QA otwarte.

@@ -1,5 +1,5 @@
 // CTL 1.3 review animation rig; pure, deterministic, no game state or DOM.
-import {bodyRig,selectedLayers} from "./layer-art.mjs?v=1.1.0";
+import {bodyRig,selectedLayers} from "./layer-art.mjs?v=1.2.0";
 const fmt=n=>String(Math.round(n*1000)/1000);
 const trans=(x,y)=>"translate("+fmt(x)+" "+fmt(y)+")";
 const rotate=(a,x,y)=>"rotate("+fmt(a)+" "+fmt(x)+" "+fmt(y)+")";
@@ -50,7 +50,7 @@ export function renderAnimationFrame(lib,body,direction,source,selection,palette
   return trans(0,dy)+" "+rotate(angle,x,hip)+" "+scaleAt(x,hip,1,p.legScale);
  }
  const layers=Object.fromEntries(selectedLayers(lib,body,direction,selection,paletteId).map(l=>[l.layer,overlayInner(l.svg)]));
- let figure=group(b.leftLeg,leg(leftHip,p.leftLeg))+group(b.rightLeg,leg(rightHip,p.rightLeg))+group(b.leftArm,armL)+group(b.torso,upper)+group(layers.clothing,upper)+group(layers.armor,upper)+group(b.rightArm,armR)+group(b.head,head)+group(layers.hair,head)+group(layers.headgear,head)+group(layers.accessories,upper);
+ let figure=group(b.leftLeg,leg(leftHip,p.leftLeg))+group(b.rightLeg,leg(rightHip,p.rightLeg))+group(b.leftArm,armL)+group(b.torso,upper)+group(layers.clothing,upper)+group(layers.armor,upper)+group(b.rightArm,armR)+group(b.head,head)+group(layers.hair,head)+group(layers.beard,head)+group(layers.headgear,head)+group(layers.accessories,upper);
  if(!p.rest){
   if(held===null)figure+=group(layers.heldEquipment,armR);
   else{
