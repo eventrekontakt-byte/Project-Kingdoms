@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-15 | Alpha 0.3.148 | main | CMS 1.0.
+2026-12-15 | Alpha 0.3.149 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -66,3 +66,5 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 2026-12-15 | Alpha 0.3.147 STORY-001A R3 QA: 0.3.146 CI/Pages PASS 49542302364/49542299861, autor przyjął poprawkę. Pamięć UI used per NPC/kampania (osobno od choices/seen), przygaszenie wybranych opcji bez blokady, wspólne tematy i legacy fallback. Jason: powracające pytania przez rozmowę drużynową, zaproszenie w finale przebudzenia, rekrutacja przy zapisie zakończenia (wyjątek tylko scena/spawn/pending, idempotentny). Starsze kampanie bez przymusu rekrutacji, DEV i zwykła bliskość bez zmian. Testy Node/Chromium/offline dodane; CI/Pages/Android otwarte. Quest/zdrowie dalej.
 
 2026-12-15 | Alpha 0.3.148 STORY-001B R1 QA: 0.3.147 CI/Pages PASS 49547109739/49547106409. D022: prolog kończy się ratunkiem rannego, walką z napastnikami, uwolnieniem zakładników i wspólną podróżą do Brzeziny; nie opuszczać przed rozwiązaniem. Main Na rozdrożu auto po przebudzeniu, śledzenie, odkrywanie celów, wraki/bagaż/ślady, osobny dialog rannego, narracyjna pierwsza pomoc i relacja o uprowadzonych, cel zwiadowcy z realnego stanu walki. WIP: quest nie kończy się po zwiadowcy, eskorta/obóz/uwolnienie/wyjście i Brzezina jeszcze nieaktywne. DEV/legacy bez wymuszania. CI/Pages/Android otwarte.
+
+Alpha 0.3.149 STORY-001B R2 WIP: czterech aktorów obozu na istniejących markerach, AI/loot/kapitulacja i cel z realnego stanu, bez dowódcy. CI/Pages/Android i balans niezweryfikowane. R3/R4 otwarte.

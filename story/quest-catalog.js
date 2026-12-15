@@ -9,6 +9,7 @@ const heard=(choice)=>({kind:"dialogue",actor:obj("survivor"),choice});
 const met=any(heard("survivor_start:help"),heard("survivor_start:ask"));
 const aid=heard("survivor_aid:aid"),account=heard("survivor_account:acknowledge");
 const scout={kind:"neutralized",id:obj("scout")};
+const camp={kind:"all",conditions:[1,2,3,4].map(n=>({kind:"neutralized",id:obj("orc"+n)}))};
 export const MAIN_PROLOGUE_ID="prologue.crossroads.v1";
 export const QUESTS=Object.freeze([{
  id:"prologue.explore-ambush.v1",title:"Ślady zasadzki",category:"personal",giver:null,source:"Własne obserwacje",priority:1,difficulty:1,location:"prologue_001",participants:[],deadline:null,reward:null,consequences:null,dependencies:[],
@@ -30,6 +31,7 @@ export const QUESTS=Object.freeze([{
   {id:"survivor",type:"talk",role:"required",label:"Odszukaj i porozmawiaj z ocalałym",condition:met,reveal:any(wreck,tracks)},
   {id:"aid",type:"protect",role:"required",label:"Udziel rannemu pierwszej pomocy",condition:aid,reveal:met},
   {id:"account",type:"discover",role:"required",label:"Dowiedz się, co stało się z pozostałymi",condition:account,reveal:met},
-  {id:"scout",type:"defeat",role:"required",label:"Pokonaj lub zmuś do poddania orkijskiego zwiadowcę",condition:scout,reveal:account}
+  {id:"scout",type:"defeat",role:"required",label:"Pokonaj lub zmuś do poddania orkijskiego zwiadowcę",condition:scout,reveal:account},
+  {id:"camp",type:"defeat",role:"required",label:"Unieszkodliw czterech Orków w obozie",condition:camp,reveal:scout}
  ]
 }]);

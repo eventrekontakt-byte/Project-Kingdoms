@@ -18,6 +18,7 @@ jobs:
       - run: node tests/hero.mjs
       - run: node tests/hero-profile.mjs
       - run: node tests/prologue.mjs
+      - run: node tests/story-camp.mjs
       - run: node tests/environment.mjs
       - run: node tests/dialogue.mjs
       - run: node tests/inventory.mjs

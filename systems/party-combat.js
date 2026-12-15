@@ -12,7 +12,9 @@ import {FAUNA_SPECIES} from "../assets/catalogs/fauna/fauna-catalog.js?v=1.0.0";
 import {placeGroundItem} from "./world-items.js?v=1.2.0";
 export const JASON="prologue_001.obj.jason",SCOUT="prologue_001.obj.scout",MAP="prologue_001";
 export const DEV_HOSTILES=Object.freeze(["prologue_001.dev.orc_a","prologue_001.dev.orc_b"]);
-export const HOSTILE_IDS=Object.freeze([SCOUT,...DEV_HOSTILES]);
+export const CAMP_HOSTILES=Object.freeze([1,2,3,4].map(n=>`prologue_001.obj.orc${n}`));
+export const HOSTILE_IDS=Object.freeze([SCOUT,...CAMP_HOSTILES,...DEV_HOSTILES]);
+export const hostileName=id=>SPECS[id]?.name||"Ork";
 export const isHostileId=id=>HOSTILE_IDS.includes(id);
 // M08/M21: temporary combat preferences, not professions or the full personality axes.
 export const HOSTILE_STYLES=Object.freeze({
@@ -59,6 +61,10 @@ export function companionRoleView(a){
 const SPECS=Object.freeze({
  [JASON]:{name:"Jason Woolf",x:81,y:81,STR:13,DEX:12,END:12,weapon:"sword",armor:5,skill:30,loyalty:65},
  [SCOUT]:{name:"Ork zwiadowca",x:36,y:46,STR:12,DEX:10,END:10,weapon:"sword",armor:10,skill:10},
+ [CAMP_HOSTILES[0]]:{name:"Ork wojownik I",x:14,y:22,STR:11,DEX:9,END:9,weapon:"sword",armor:5,skill:8},
+ [CAMP_HOSTILES[1]]:{name:"Ork wojownik II",x:16,y:24,STR:11,DEX:9,END:9,weapon:"axe",armor:5,skill:8},
+ [CAMP_HOSTILES[2]]:{name:"Ork wojownik III",x:13,y:26,STR:10,DEX:10,END:9,weapon:"mace",armor:5,skill:8},
+ [CAMP_HOSTILES[3]]:{name:"Ork strażnik",x:17,y:18,STR:10,DEX:10,END:9,weapon:"sword",armor:5,skill:8},
  [DEV_HOSTILES[0]]:{name:"Ork testowy A",x:0,y:0,STR:12,DEX:10,END:10,weapon:"axe",armor:10,skill:10},
  [DEV_HOSTILES[1]]:{name:"Ork testowy B",x:0,y:0,STR:13,DEX:9,END:11,weapon:"mace",armor:10,skill:10}
 });
@@ -597,15 +603,26 @@ export function stepCompanionMovement(state,scene,elapsed=250){
  const x=j.x,y=j.y;if(!(retreating?stepRetreat(state,scene,j,s):stepToward(state,scene,j,target,stopDistance))){followWait.set(j,250);return false;}
  j.moveDurationMs=localStepDuration(j.x-x,j.y-y,speed,WALK_STEP_MS);followWait.set(j,j.moveDurationMs);return true;
 }
-export function stepEncounter(state,scene,{moveCompanion=true}={}){
+// Spawn once per campaign, preserving existing actor records (including defeated actors).
+export function ensureCampHostiles(state,scene){
+ if(scene?.id!==MAP||state.player?.map!==MAP||state.player.floor!==0||state.player.prologue?.awakening!=="complete")return false;
+ const e=state.encounter; if(!e)return false;
+ let changed=false;
+ for(const id of CAMP_HOSTILES){
+  const spec=SPECS[id]; if(e.actors[id]||scene.blocked(spec.x,spec.y)||occupied(state,spec.x,spec.y,id))continue;
+  const a=createActor(id); a.combatStyle=id===CAMP_HOSTILES[3]?"cautious":"balanced"; e.actors[id]=a; changed=true;
+ }
+ return changed;
+}
+export function stepEncounter(state,scene,{moveCompanion=true,storyCamp=false}={}){
  const p=state.player;if(p.map!==MAP||p.floor!==0||scene?.id!==MAP||state.paused)return {changed:false,events:[],feedback:[]};
  state.encounter||=blank();const e=state.encounter,events=[],feedback=[];let changed=false;
  if(e.playerCooldown>0){e.playerCooldown--;changed=true;}
  if(e.counterTicks>0){e.counterTicks--;if(!e.counterTicks)e.counterTarget=null;changed=true;}
  for(const a of Object.values(e.actors))if(a.cooldown>0){a.cooldown--;changed=true;}
- const j=e.members.includes(JASON)?e.actors[JASON]:null;ensureScout(state,scene);
+ const j=e.members.includes(JASON)?e.actors[JASON]:null;ensureScout(state,scene);if(storyCamp&&ensureCampHostiles(state,scene))changed=true;
  const live=hostileActors(state);if(live.length)p.vitals=normalizeVitals(p.vitals,p);
- if(!e.active&&p.vitals?.hp>0&&live.some(s=>distance(p,s)<=4||isBow(s)&&ammoCount(s)>0&&distance(p,s)<=holderGear(s).range&&shotTrace(state,scene,s,p,s.id).clear||isBow(state)&&ammoCount(state)>0&&distance(p,s)<=holderGear(state).range&&shotTrace(state,scene,p,s,"player").clear)){e.active=true;events.push(live.length===1?"Ork zwiadowca zaatakował!":"Rozpoczęto starcie grupowe!");changed=true;}
+ if(!e.active&&p.vitals?.hp>0&&live.some(s=>distance(p,s)<=4||isBow(s)&&ammoCount(s)>0&&distance(p,s)<=holderGear(s).range&&shotTrace(state,scene,s,p,s.id).clear||isBow(state)&&ammoCount(state)>0&&distance(p,s)<=holderGear(state).range&&shotTrace(state,scene,p,s,"player").clear)){e.active=true;events.push(live.length===1?SPECS[live[0].id].name+" zaatakował!":"Rozpoczęto starcie grupowe!");changed=true;}
  if(e.active&&!eligibleHostiles(state).length){e.active=false;clearDefense(e);events.push("Wycofano się ze starcia.");changed=true;}
  for(const [id,v] of pendingEntries(e)){const attacker=actorAt(state,id);if(!isFightingHostile(attacker)||distance(p,attacker)>fightRadius(state)||v.target===JASON&&!j?.vitals.hp){removePending(e,id);changed=true;}}
  focusPending(e);

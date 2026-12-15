@@ -329,3 +329,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-15 | STORY R3 | odczyt dialogu, pamięci, save, party i testów; monitor wysoki. 18 plików kandydat; CI/Pages/Android otwarte.
 
 2026-12-15 | STORY-001B R1 | odczyt CMS, CI, GMS M12–14, quest/dialogue/journal/save/map/combat; kandydat 22 pliki, walidacja katalogu w V8, testy Node/Chromium/offline przygotowane; monitor wysoki. CI/Pages/Android otwarte.
+
+2026-12-15 | R2 WIP: odczyt plików walki, questów, integracji i cache; kontekst umiarkowany; QA otwarte.

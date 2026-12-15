@@ -1,10 +1,10 @@
 # Aktywny backlog — CMS 1.0
-2026-12-15 | Alpha 0.3.148 | D019/D020/D021/D022. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-15 | Alpha 0.3.149 | D019/D020/D021/D022. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
 | STORY-001A | R3 CI/Pages PASS | Przygaszenie, pamięć, ponowna rozmowa, rekrutacja; fizyczny Android otwarty. |
-| STORY-001B | R1 QA / P0 | Main quest, ranny, pierwsza pomoc narracyjna, relacja, zwiadowca. R2 obóz 4 aktorów; R3 uwolnienie/eskorta rannego i 3 zakładników; R4 przejście z grupą do Brzeziny. |
+| STORY-001B | R2 WIP / P0 | Main quest, ranny, pierwsza pomoc narracyjna, relacja, zwiadowca. R2 aktorzy i cel w kodzie; QA/ balans; R3 uwolnienie/eskorta rannego i 3 zakładników; R4 przejście z grupą do Brzeziny. |
 | BRZEZINA-001 | Po STORY-001B R4 | Projekt MDS/MFS wsi i kolejno produkcja/handel/gospodarka; jeszcze brak mapy i runtime. |
 | PERF-001 | P0 przed STORY | R1 culling sektorów/sprite/FX i lazy overview; QA Android; R2 profilowanie FPS/frametime, budżet dekodowania/cache, DPR wg pomiarów. |
 | ENVIRONMENT-001 R1–R4 | P0 przed STORY | R1 kalendarz/pogoda/minimapa kampanii; CI/Pages/Android; R2A maska przesmyku QA; R2B pozostałe plansze, mapa świata i wiedza; R3 sezonowe warianty assetów/klimat, R4 mechanika M28/AI/transport. |

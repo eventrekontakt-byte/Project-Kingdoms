@@ -12,3 +12,6 @@ R3: rzeczywiste uwolnienie 3 podróżnych z klatki po rozwiązaniu zagrożenia, 
 R4: dialog wyjścia, przejście do Brzeziny bez utraty drużyny/ekwipunku/zapisów, końcowa weryfikacja wszystkich ratunków, bez fałszywej mapy docelowej.
 ## Brzezina (następny rozdział)
 Oddzielna organiczna osada wg MDS/MFS. Projektować po prologu; wprowadzać zbieranie zasobów, produkcję/rzemiosło, handel i gospodarkę NPC kolejno, nie wszystkie jednocześnie. Konkretny układ, liczebność, nazwy i balans otwarte. Nie tworzyć zastępczej wsi ani obiecywać działających mechanik przed testami.
+
+## R2 WIP — 0.3.149
+Alpha 0.3.149 STORY-001B R2 WIP: czterech aktorów obozu na istniejących markerach, AI/loot/kapitulacja i cel z realnego stanu, bez dowódcy. CI/Pages/Android i balans niezweryfikowane. R3/R4 otwarte. Roboczo 3 zrównoważonych wojowników i ostrożny strażnik; bez zmian geometrii i schematu zapisu. Test regresji tests/story-camp.mjs dodany do CI.
