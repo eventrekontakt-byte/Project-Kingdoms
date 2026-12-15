@@ -47,13 +47,5 @@ export const INTRO_SLIDES=Object.freeze([
   "duration": 30000,
   "text": "Dziś od Wielkiego Wyzwolenia minęły ponad dwa tysiące lat.\n\nZłoty Pakt jest cieniem dawnej potęgi. Królestwa walczą o przetrwanie, a bramy, które niegdyś łączyły światy, zamilkły.\n\nŚmiertelnicy odzyskali prawo do kształtowania własnego przeznaczenia.\n\nLecz wciąż nie nauczyli się żyć z jego konsekwencjami.\n\nRozpoczyna się kolejny rozdział Wielkich Kronik.\n\nJego zakończenie nie zostało jeszcze zapisane.",
   "art": "assets/cinematics/v2/isolation.webp"
- },
- {
-  "id": "kingdoms",
-  "title": "PROJECT KINGDOMS",
-  "scene": "kingdoms",
-  "duration": 5000,
-  "text": "",
-  "art": "assets/cinematics/v1/kingdoms.svg"
  }
 ]);

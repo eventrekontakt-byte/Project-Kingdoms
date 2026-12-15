@@ -299,3 +299,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-14 | ANIMALS-001 R1B2 | HEAD/CI, fauna/CTL/Asset Manager, atlasy, klipy, renderer/cache, regresje, CMS; wysoki.
 
 2026-12-15 | AUDIO-002 R1 QA: HEAD/rules/handover, moduły audio/start, sygnały M08 i mapy, SW, testy, zgodność 4 blobów, checkpoint; monitor wysoki.
+
+2026-12-15 | CIN-INTRO R3 / MENU R1 | HEAD, CSS/HTML/narrative/startup, regresje 4 viewporty, cache, CMS; wysokie.
