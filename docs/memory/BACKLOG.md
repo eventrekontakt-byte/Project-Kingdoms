@@ -1,8 +1,9 @@
 # Aktywny backlog — CMS 1.0
-2026-12-15 | Alpha 0.3.142 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-15 | Alpha 0.3.143 | D019. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
+| PERF-001 | P0 przed STORY | R1 culling sektorów/sprite/FX i lazy overview; QA Android; R2 profilowanie FPS/frametime, budżet dekodowania/cache, DPR wg pomiarów. |
 | ENVIRONMENT-001 R1–R4 | P0 przed STORY | R1 kalendarz/pogoda/minimapa kampanii; CI/Pages/Android; R2A maska przesmyku QA; R2B pozostałe plansze, mapa świata i wiedza; R3 sezonowe warianty assetów/klimat, R4 mechanika M28/AI/transport. |
 | QA-002 | P0 | 0.3.74 CI/Pages/Chromium offline success; 0.3.90 CI/Pages success; 0.3.100 CI/Pages success, Android zgłosił legacy łuk; 0.3.101 CI failure (browser), Pages success; 0.3.102 CI failure; 0.3.103 Node/offline/Pages PASS, browser fail; 0.3.104 Node/offline/Pages/campaign PASS, browser chord fail; 0.3.105 CI/Pages PASS; 0.3.106 CI/Pages PASS; 0.3.107 CI/Pages PASS; 0.3.108 CI/Pages PASS; 0.3.109 CI/Pages PASS; 0.3.110 CI/Pages PASS; 0.3.111 Pages PASS, CI sprawdź; 0.3.112 pending. |
 | DIALOGUE-001B | Fundament zakończony | CI/Pages success 0.3.75; negocjacje, M05, wiedza i decyzje przy QUEST. |
@@ -49,3 +50,5 @@ Aktualna partia: 0.3.126 R1: rozbrojenie/drop, uwolnienie, CI PASS 49295229754; 
 2026-12-15 | Alpha 0.3.141 PROLOGUE-002 HOTFIX: zgłoszenie Android, nieaktywne przyciski prologu. 0.3.140 Pages PASS 49522877599, CI FAIL 49522880255 (campaign-browser: 1/6 zamiast 2/6). Przyczyna: dwa URL modułu narrative (1.2.0/1.2.1), niezależne instancje ESM nadpisywały onclick. Jeden narrative 1.2.1 i startup-intro 1.2.1, cache 03141, zachowano starsze aliasy. Regresja statyczna jednego URL i dotykowe testy pion/poziom wszystkich przycisków; CI/Pages/Android otwarte. Bez zmian ilustracji, fabuły, save i ENVIRONMENT R1.
 
 2026-12-15 | Alpha 0.3.142 ENVIRONMENT-001 R2A WIP: autor potwierdził przyciski Android; 0.3.141 CI/Pages PASS 49523738387/49523736480. Mgła planszy Skalistego Przesmyku w kampanii: maska 384×384, nieodkryte krycie 100%, pamięć alpha180, miękki brzeg wewnątrz widoczności. Wspólny LOS/minimapa, filtrowanie aktorów/fauny/loot/FX i śladu trasy, zapis schema10, DEV bez maski, bez zmian AI/kolizji. CI/Pages/Android otwarte. R2B pozostałe mapy i kontrola wiedzy.
+
+2026-12-15 | Alpha 0.3.143 PERF-001 R1 WIP: Android zgłasza lag; R2A CI/Pages PASS 49527602107/49527600467. Cull przed renderem: indeks sum odkrycia O(1), pomijanie nieodkrytych sektorów, statycznych sprite/cieni z uwzględnieniem anchorów, wody/ognia poza obserwacją; ograniczone animacje aktorów, overview kampanii na żądanie, DEV bez mgły. Shared assety nadal dekodowane z góry; częściowo odkryty chunk budowany w całości. Testy liczników i cache, bez pomiaru FPS Android; CI/Pages otwarte. R2: profilowanie, budżety DPR/assetów wg pomiarów.

@@ -46,17 +46,18 @@ function chunkFor(s,art,x,y){if(!art||!globalThis.document?.createElement)return
  for(let j=0;j<c.height/PIXELS;j++)for(let i=0;i<c.width/PIXELS;i++)drawTile(ctx,s,x+i,y+j,i*PIXELS,j*PIXELS,PIXELS,art);
  cache.set(key,c);while(cache.size>LIMIT)cache.delete(cache.keys().next().value);return c;}
 export function landscapeCacheSize(art){return art?caches.get(art)?.size||0:0;}
-export function drawLandscape(c,s,cx,cy,w,h,size,l,r,t,b,art,time=0){
+export function drawLandscape(c,s,cx,cy,w,h,size,l,r,t,b,art,time=0,cull=null){
  const sx=x=>(x-cx)*size+w/2,sy=y=>(y-cy)*size+h/2;
- c.fillStyle="#17231f";c.fillRect(0,0,w,h);let chunks=0;
+ c.fillStyle="#17231f";c.fillRect(0,0,w,h);let chunks=0,skippedChunks=0;
+ const needed=(x,y)=>!cull||cull.seenRect(Math.max(l,x),Math.max(t,y),Math.min(r+1,x+CHUNK)-Math.max(l,x),Math.min(b+1,y+CHUNK)-Math.max(t,y));
  if(landscapeLOD(size,l,r,t,b)==="overview"){drawFallbackLandscape(c,s,cx,cy,w,h,size,l,r,t,b);return {chunks:0,cacheSize:landscapeCacheSize(art),water:0,overview:true};}
  // Protect overlapping visible chunks before allocating any new ones, independent of pan direction.
- const cache=art&&caches.get(art);if(cache)for(let y=Math.floor(t/CHUNK)*CHUNK;y<=b;y+=CHUNK)for(let x=Math.floor(l/CHUNK)*CHUNK;x<=r;x+=CHUNK){const key=x+":"+y,hit=cache.get(key);if(hit){cache.delete(key);cache.set(key,hit);}}
- for(let y=Math.floor(t/CHUNK)*CHUNK;y<=b;y+=CHUNK)for(let x=Math.floor(l/CHUNK)*CHUNK;x<=r;x+=CHUNK){const chunk=chunkFor(s,art,x,y);if(chunk){const x0=Math.floor(sx(x)),y0=Math.floor(sy(y)),x1=Math.floor(sx(x+chunk.width/PIXELS)),y1=Math.floor(sy(y+chunk.height/PIXELS));c.drawImage(chunk,x0,y0,x1-x0,y1-y0);chunks++;}
- else for(let j=Math.max(t,y);j<=Math.min(b,y+CHUNK-1);j++)for(let i=Math.max(l,x);i<=Math.min(r,x+CHUNK-1);i++)drawTile(c,s,i,j,Math.floor(sx(i)),Math.floor(sy(j)),Math.ceil(size)+1,art);}
+ const cache=art&&caches.get(art);if(cache)for(let y=Math.floor(t/CHUNK)*CHUNK;y<=b;y+=CHUNK)for(let x=Math.floor(l/CHUNK)*CHUNK;x<=r;x+=CHUNK){if(!needed(x,y))continue;const key=x+":"+y,hit=cache.get(key);if(hit){cache.delete(key);cache.set(key,hit);}}
+ for(let y=Math.floor(t/CHUNK)*CHUNK;y<=b;y+=CHUNK)for(let x=Math.floor(l/CHUNK)*CHUNK;x<=r;x+=CHUNK){if(!needed(x,y)){skippedChunks++;continue;}const chunk=chunkFor(s,art,x,y);if(chunk){const x0=Math.floor(sx(x)),y0=Math.floor(sy(y)),x1=Math.floor(sx(x+chunk.width/PIXELS)),y1=Math.floor(sy(y+chunk.height/PIXELS));c.drawImage(chunk,x0,y0,x1-x0,y1-y0);chunks++;}
+ else for(let j=Math.max(t,y);j<=Math.min(b,y+CHUNK-1);j++)for(let i=Math.max(l,x);i<=Math.min(r,x+CHUNK-1);i++)if(!cull||cull.seenRect(i,j,1,1))drawTile(c,s,i,j,Math.floor(sx(i)),Math.floor(sy(j)),Math.ceil(size)+1,art);}
  let water=0;
- if(size>=8)for(let y=t;y<=b;y++)for(let x=l;x<=r;x++)if(s.tile(x,y)==="water"&&!bridge(x,y)&&hash(x,y,8)%3!==0){water++;const a=sx(x),z=sy(y),phase=(time/2400+(hash(x,y,9)%1000)/1000)%1,alpha=.12+.21*Math.sin(Math.PI*phase);c.strokeStyle="rgba(178,212,198,"+alpha+")";c.lineWidth=Math.max(.65,size*.04);c.beginPath();c.moveTo(a+size*.12,z+size*(.15+.65*phase));c.quadraticCurveTo(a+size*.5,z+size*(.06+.65*phase),a+size*.87,z+size*(.15+.65*phase));c.stroke();}
- return {chunks,cacheSize:landscapeCacheSize(art),water};
+ if(size>=8)for(let y=t;y<=b;y++)for(let x=l;x<=r;x++)if((!cull||cull.observed(x,y))&&s.tile(x,y)==="water"&&!bridge(x,y)&&hash(x,y,8)%3!==0){water++;const a=sx(x),z=sy(y),phase=(time/2400+(hash(x,y,9)%1000)/1000)%1,alpha=.12+.21*Math.sin(Math.PI*phase);c.strokeStyle="rgba(178,212,198,"+alpha+")";c.lineWidth=Math.max(.65,size*.04);c.beginPath();c.moveTo(a+size*.12,z+size*(.15+.65*phase));c.quadraticCurveTo(a+size*.5,z+size*(.06+.65*phase),a+size*.87,z+size*(.15+.65*phase));c.stroke();}
+ return {chunks,skippedChunks,cacheSize:landscapeCacheSize(art),water};
 }
 export function castShadow(c,x,y,w,h,tree=false){c.save();c.fillStyle=tree?"#1b2b2052":"#1c2a2049";c.beginPath();c.ellipse(x+w*.72,y+h*.91,w*(tree?1.04:.56),h*(tree?.43:.22),-.30,0,Math.PI*2);c.fill();c.restore();}
 export function drawCampAtmosphere(c,x,y,size,time,id){const phase=time/1000+(id.endsWith(".fire")?0:1.6),pulse=.5+.5*Math.sin(phase*4.2);c.save();if(typeof c.createRadialGradient==="function"){const g=c.createRadialGradient(x,y,0,x,y,size*(1.9+pulse*.22));g.addColorStop(0,"rgba(255,166,64,"+(.13+pulse*.08)+")");g.addColorStop(.4,"rgba(234,137,48,.08)");g.addColorStop(1,"rgba(234,137,48,0)");c.fillStyle=g;c.fillRect(x-size*2.2,y-size*2.2,size*4.4,size*4.4);}

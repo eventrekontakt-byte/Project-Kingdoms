@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-15 | Alpha 0.3.142 | main | CMS 1.0.
+2026-12-15 | Alpha 0.3.143 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -50,3 +50,5 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 2026-12-15 | Alpha 0.3.141 PROLOGUE-002 HOTFIX: zgłoszenie Android, nieaktywne przyciski prologu. 0.3.140 Pages PASS 49522877599, CI FAIL 49522880255 (campaign-browser: 1/6 zamiast 2/6). Przyczyna: dwa URL modułu narrative (1.2.0/1.2.1), niezależne instancje ESM nadpisywały onclick. Jeden narrative 1.2.1 i startup-intro 1.2.1, cache 03141, zachowano starsze aliasy. Regresja statyczna jednego URL i dotykowe testy pion/poziom wszystkich przycisków; CI/Pages/Android otwarte. Bez zmian ilustracji, fabuły, save i ENVIRONMENT R1.
 
 2026-12-15 | Alpha 0.3.142 ENVIRONMENT-001 R2A WIP: autor potwierdził przyciski Android; 0.3.141 CI/Pages PASS 49523738387/49523736480. Mgła planszy Skalistego Przesmyku w kampanii: maska 384×384, nieodkryte krycie 100%, pamięć alpha180, miękki brzeg wewnątrz widoczności. Wspólny LOS/minimapa, filtrowanie aktorów/fauny/loot/FX i śladu trasy, zapis schema10, DEV bez maski, bez zmian AI/kolizji. CI/Pages/Android otwarte. R2B pozostałe mapy i kontrola wiedzy.
+
+2026-12-15 | Alpha 0.3.143 PERF-001 R1 WIP: Android zgłasza lag; R2A CI/Pages PASS 49527602107/49527600467. Cull przed renderem: indeks sum odkrycia O(1), pomijanie nieodkrytych sektorów, statycznych sprite/cieni z uwzględnieniem anchorów, wody/ognia poza obserwacją; ograniczone animacje aktorów, overview kampanii na żądanie, DEV bez mgły. Shared assety nadal dekodowane z góry; częściowo odkryty chunk budowany w całości. Testy liczników i cache, bez pomiaru FPS Android; CI/Pages otwarte. R2: profilowanie, budżety DPR/assetów wg pomiarów.

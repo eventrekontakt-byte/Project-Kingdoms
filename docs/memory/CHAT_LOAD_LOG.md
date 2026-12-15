@@ -313,3 +313,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-15 | PROLOGUE HOTFIX | odczyt 0.3.140 CI, moduły narrative/startup, cache/testy; monitor wysoki, checkpoint. ENVIRONMENT R2 wstrzymany do QA.
 
 2026-12-15 | ENVIRONMENT R2A | odczyt renderera, LOS, aktorów, zapisu; 13 plików kandydat; monitor wysoki. CI/Pages/Android otwarte. Checkpoint przed R2B.
+
+2026-12-15 | PERF R1 | odczyt renderera, LRU, mgły, animacji i testów; 15 plików kandydat. Monitor wysoki; checkpoint przed pomiarami.

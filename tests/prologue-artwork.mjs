@@ -48,3 +48,20 @@ const before=bakedCalls.length;for(let i=0;i<12;i++){const lowDepth=[];const cou
 
 assert.deepEqual(s.tiles,tiles);assert.deepEqual([...s.objects],objects);
 console.log("Prologue managed art: "+art.nature.existing+" replacements, "+art.nature.details+" details, "+art.nature.cliffs+" cliff sprites, "+art.loadedProps+" FTL props, ATL bridge; immutable geometry, custom variant/scale/anchors");
+
+import {observeMap} from "../systems/environment.js";
+import {fogCull} from "../engine/fog-culling.js";
+const exploration=observeMap(null,s.width,s.height,81,85,5);
+const hiddenDepth=[],callsBefore=draws.length;
+const hidden=drawPrologue(ctx,s,24,24,640,480,32,14,34,16,32,hiddenDepth,art,null,800,o=>o,[],exploration);
+assert.equal(hiddenDepth.length,0,"unknown static objects must not enter depth queue");
+assert.equal(hidden.water+hidden.fires,0);assert.equal(draws.length-callsBefore,0);assert.ok(hidden.skippedChunks>0);
+const previousDocument=globalThis.document;let fogSectorBuilds=0;
+try{
+ globalThis.document={createElement(){fogSectorBuilds++;return {width:0,height:0,getContext:()=>bakedCtx};}};
+ const fogArt={...art};
+ const p=drawLandscape(ctx,s,24,24,640,480,32,16,31,16,31,fogArt,0,fogCull(exploration));assert.equal(p.chunks,0);assert.equal(p.skippedChunks,1);assert.equal(fogSectorBuilds,0);
+ const q=drawLandscape(ctx,s,81,85,640,480,32,64,95,64,95,fogArt,0,fogCull(exploration));assert.ok(q.chunks>0&&q.chunks<4);assert.equal(q.chunks+q.skippedChunks,4);assert.equal(fogSectorBuilds,q.chunks);
+ const repeat=drawLandscape(ctx,s,81,85,640,480,32,64,95,64,95,fogArt,0,fogCull(exploration));assert.equal(repeat.chunks,q.chunks);assert.equal(fogSectorBuilds,q.chunks);
+}finally{if(previousDocument===undefined)delete globalThis.document;else globalThis.document=previousDocument;}
+console.log("PERF R1: unknown terrain allocates no chunks, hidden static depth items omitted, revealed chunks reused.");

@@ -36,3 +36,15 @@ assert.equal(renderer.draw(paint,fog,{...view,cx:9}).builds,stats.builds);
 assert.equal(allocated,1);assert.equal(renderer.draw(paint,null,view),null);
 assert.equal(renderer.draw(paint,observeMap(fog.record,16,16,11,10,3),view).builds,stats.builds+1);assert.equal(allocated,1);
 console.log("ENVIRONMENT R2A: opaque unknown, remembered terrain, observed center, hidden actors, camera-independent reusable mask.");
+
+import {fogCull} from "../engine/fog-culling.js";
+const index=fogCull(fog);
+assert.equal(fogCull(fog),index);assert.equal(fogCull(null),null);
+assert.ok(index.seenRect(2,2,2,2));assert.ok(index.seenRect(9.8,9.8,.4,.4));
+assert.ok(!index.seenRect(0,14,2,2));assert.ok(!index.seenRect(-10,-10,2,2));assert.ok(!index.seenRect(3,3,0,1));
+assert.ok(index.observed(10,10));assert.ok(!index.observed(3,3));
+for(let y=-1;y<16;y++)for(let x=-1;x<16;x++)for(const n of [1,3,7]){
+ let expected=false;for(let yy=y;yy<y+n;yy++)for(let xx=x;xx<x+n;xx++)if(fog.status(xx,yy)>0)expected=true;
+ assert.equal(index.seenRect(x,y,n,n),expected);
+}
+console.log("PERF R1: constant-time knowledge rectangle matches tile-level reference.");
