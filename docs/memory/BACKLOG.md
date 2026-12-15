@@ -1,10 +1,10 @@
 # Aktywny backlog — CMS 1.0
-2026-12-15 | Alpha 0.3.151 | D019/D020/D021/D022. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-15 | Alpha 0.3.152 | D019/D020/D021/D022. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
 | STORY-001A | R3 CI/Pages PASS | Przygaszenie, pamięć, ponowna rozmowa, rekrutacja; fizyczny Android otwarty. |
-| STORY-001B | R3 WIP / P0 | Main quest, ranny, pierwsza pomoc narracyjna, relacja, zwiadowca. R2 aktorzy i cel w kodzie; QA/ balans; R3 uwolnienie/eskorta rannego i 3 zakładników; R4 przejście z grupą do Brzeziny. |
+| STORY-001B | R4A WIP / P0 | Main quest, ranny, pierwsza pomoc narracyjna, relacja, zwiadowca. R2 aktorzy i cel w kodzie; QA/ balans; R3 uwolnienie/eskorta rannego i 3 zakładników; R4 przejście z grupą do Brzeziny. |
 | BRZEZINA-001 | Po STORY-001B R4 | Projekt MDS/MFS wsi i kolejno produkcja/handel/gospodarka; jeszcze brak mapy i runtime. |
 | PERF-001 | P0 przed STORY | R1 culling sektorów/sprite/FX i lazy overview; QA Android; R2 profilowanie FPS/frametime, budżet dekodowania/cache, DPR wg pomiarów. |
 | ENVIRONMENT-001 R1–R4 | P0 przed STORY | R1 kalendarz/pogoda/minimapa kampanii; CI/Pages/Android; R2A maska przesmyku QA; R2B pozostałe plansze, mapa świata i wiedza; R3 sezonowe warianty assetów/klimat, R4 mechanika M28/AI/transport. |
@@ -65,3 +65,5 @@ Aktualna partia: 0.3.126 R1: rozbrojenie/drop, uwolnienie, CI PASS 49295229754; 
 2026-12-15 | 0.3.150 R3 QA: R2 CI/Pages PASS 49551553625/49551551888; R3 Pages PASS 49552004673, CI FAIL 49552006461: test used (20,23), outside cage interaction radius. Test now checks walkable adjacent tiles and reports actual rescue rejection. CI rerun pending; R4 remains blocked by missing Brzezina map.
 
 2026-12-15 | Alpha 0.3.151 R3 WIP: cywile ustępują bohaterowi jak Jason, ruch diagonalny z istniejącą kontrolą narożników, pełny budżet wyszukiwania lokalnej mapy dla eskorty, ponawianie z cooldown, test ustępowania/podążania. R3 poprzedni CI przeszedł testy Node, browser w toku przy odczycie. Nowy CI/Pages/Android, pełna trasa i wydajność otwarte; R4 brak mapy Brzeziny.
+
+2026-12-15 | Alpha 0.3.152 R4A WIP: żywy Jason i czterech cywilów w promieniu 6 pól, brak walki, wszystkie wcześniejsze cele, rozmowa końcowa Jasona i trwała decyzja o podróży. Quest celowo pozostaje in_progress do prawdziwego przejścia. R3 0.3.151 Pages PASS 49553296193, Node PASS, browser w toku przy odczycie. R4B wymaga mapy Brzeziny, transferu i QA; Android i pełna trasa otwarte.

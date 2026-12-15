@@ -69,4 +69,9 @@ function followup(joined){
  }};
 }
 const followupJoined=followup(true),followupWaiting=followup(false);
-export const jasonFollowup=joined=>joined?followupJoined:followupWaiting;
+const finaleFollowup={...followupJoined,nodes:{...followupJoined.nodes,
+ wake_hub:{...followupJoined.nodes.wake_hub,choices:[c("rescue_finale","Wszyscy są już z nami. Co dalej?","rescue_finale"),...followupJoined.nodes.wake_hub.choices]},
+ rescue_finale:n(["Udało nam się odnaleźć ocalałych. Nie możemy jednak pozostawać tutaj dłużej, niż to konieczne.","Brzezina będzie naszym następnym celem. Tam poszukamy schronienia dla podróżnych. Trzymajmy się razem, dopóki nie dotrzemy na miejsce."],[c("confirm_departure","Zgoda. Przygotujmy się do drogi.","rescue_departure",true),hub()]),
+ rescue_departure:n(["Dobrze. Upewnijmy się jeszcze przed wyruszeniem, że nikt nie został w tyle."],[hub(),leave])
+}};
+export const jasonFollowup=(joined,finaleReady=false)=>joined?(finaleReady?finaleFollowup:followupJoined):followupWaiting;

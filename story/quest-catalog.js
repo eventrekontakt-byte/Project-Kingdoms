@@ -11,6 +11,9 @@ const aid=heard("survivor_aid:aid"),account=heard("survivor_account:acknowledge"
 const scout={kind:"neutralized",id:obj("scout")};
 const rescued={kind:"all",conditions:[1,2,3].map(n=>({kind:"escort",id:obj("prisoner"+n)}))};
 const camp={kind:"all",conditions:[1,2,3,4].map(n=>({kind:"neutralized",id:obj("orc"+n)}))};
+const escorted={kind:"all",conditions:[rescued,{kind:"escort",id:obj("survivor")}]};
+export const FINALE_READY={kind:"all",conditions:[awake,party,wreck,met,aid,account,scout,camp,escorted,{kind:"safe_group"},...["jason","prisoner1","prisoner2","prisoner3","survivor"].map(id=>({kind:"near_actor",id:obj(id),radius:6}))]};
+const finaleTalk={kind:"dialogue",actor:obj("jason"),choice:"rescue_finale:confirm_departure"};
 export const MAIN_PROLOGUE_ID="prologue.crossroads.v1";
 export const QUESTS=Object.freeze([{
  id:"prologue.explore-ambush.v1",title:"Ślady zasadzki",category:"personal",giver:null,source:"Własne obserwacje",priority:1,difficulty:1,location:"prologue_001",participants:[],deadline:null,reward:null,consequences:null,dependencies:[],
@@ -35,6 +38,8 @@ export const QUESTS=Object.freeze([{
   {id:"scout",type:"defeat",role:"required",label:"Pokonaj lub zmuś do poddania orkijskiego zwiadowcę",condition:scout,reveal:account},
   {id:"camp",type:"defeat",role:"required",label:"Unieszkodliw czterech Orków w obozie",condition:camp,reveal:scout},
   {id:"hostages",type:"protect",role:"required",label:"Uwolnij trzech zakładników z klatki",condition:rescued,reveal:camp,live:true},
-  {id:"escort",type:"protect",role:"required",label:"Wróć po rannego i dołącz go do ocalałych",condition:{kind:"escort",id:obj("survivor")},reveal:rescued,live:true}
+  {id:"escort",type:"protect",role:"required",label:"Wróć po rannego i dołącz go do ocalałych",condition:{kind:"escort",id:obj("survivor")},reveal:rescued,live:true},
+  {id:"regroup",type:"protect",role:"required",label:"Zbierz Jasona i wszystkich czterech ocalałych",condition:FINALE_READY,reveal:escorted,live:true},
+  {id:"finale",type:"talk",role:"required",label:"Ustal z Jasonem dalszą podróż do Brzeziny",condition:finaleTalk,reveal:FINALE_READY}
  ]
 }]);

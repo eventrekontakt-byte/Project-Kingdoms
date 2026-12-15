@@ -339,3 +339,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-15 | R3 QA: CI failure inspected, corrected cage approach fixture; context high, no runtime changes, further escort QA pending.
 
 2026-12-15 | R3 WIP: ustępowanie, ścieżki, testy; kontekst wysoki; pełna trasa i QA otwarte.
+
+2026-12-15 | R4A WIP: predykaty, dialog, integracja i testy, kontekst wysoki; bez transferu.

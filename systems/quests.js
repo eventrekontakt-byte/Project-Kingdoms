@@ -20,6 +20,8 @@ export function validQuestCondition(c,depth=0){
   case "location":return key(c.map)&&(c.floor===undefined||Number.isInteger(c.floor))&&(c.x===undefined&&c.y===undefined||Number.isInteger(c.x)&&Number.isInteger(c.y));
   case "quest":return key(c.id)&&QUEST_STATES.includes(c.status);
   case "awakening":return true;
+  case "near_actor":return key(c.id)&&Number.isInteger(c.radius)&&c.radius>=1&&c.radius<=12;
+  case "safe_group":return true;
   case "escort":case "party":case "neutralized":case "baggage":return key(c.id);
   default:return false;
  }
@@ -35,6 +37,8 @@ export function questConditionMet(c,state){
   case "location":return !state.worldMode&&state.player?.map===c.map&&(c.floor===undefined||state.player.floor===c.floor)&&(c.x===undefined||state.player.x===c.x&&state.player.y===c.y);
   case "quest":return state.quests?.[c.id]?.status===c.status;
   case "awakening":return state.player?.prologue?.id==="prl-caravan-v1"&&state.player.prologue.intro==="complete"&&state.player.prologue.awakening==="complete";
+  case "near_actor":{const a=state.encounter?.actors?.[c.id],p=state.player;return !!a&&a.vitals?.hp>0&&a.map===p?.map&&a.floor===p.floor&&Math.abs(a.x-p.x)+Math.abs(a.y-p.y)<=c.radius;}
+  case "safe_group":return !state.paused&&!state.encounter?.active&&state.player?.vitals?.hp>0;
   case "escort":{const a=state.encounter?.actors?.[c.id];return !!a?.escort&&a.vitals?.hp>0;}
   case "party":return !!state.encounter?.members?.includes(c.id)&&state.encounter.actors?.[c.id]?.vitals?.hp>0;
   case "neutralized":{const a=state.encounter?.actors?.[c.id];return !!a&&(a.vitals?.hp===0||a.surrendered===true||a.released===true||a.escaped===true);}
