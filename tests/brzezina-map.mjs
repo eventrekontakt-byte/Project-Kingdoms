@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {validateMap} from "../engine/mfs/validator.js";
+import {validateRuralAreas} from "../engine/mfs/rural-areas.js";
+const root=new URL("../maps/brzezina_001_r6/",import.meta.url);
+const read=async p=>JSON.parse(await readFile(new URL(p,root),"utf8"));
+const m=await read("manifest.json"),d={};
+for(const [key,path] of Object.entries(m.files))d[key]=await read(path);
+d.interiors=await Promise.all(m.interiors.map(read));
+assert.equal(d.buildings.length,33);assert.equal(d.interiors.length,39);assert.equal(d.portals.length,39);
+assert.equal(d.terrain.regions.filter(r=>r.rural).length,14);
+assert.equal(d.terrain.regions.filter(r=>r.rural).reduce((a,r)=>a+r.geometry.w*r.geometry.h,0),1658);
+const report=validateMap(m,d,"infrastructure").report;
+console.log(JSON.stringify({counts:report.counts,entries:report.entries.filter(e=>e.severity==="ERROR")},null,2));
+const rural=validateRuralAreas(m,d);console.log("Rural issues:",JSON.stringify(rural));
+assert.equal(report.counts.ERROR,0);assert.deepEqual(rural,[]);
+console.log("Brzezina r6 validation passed");
