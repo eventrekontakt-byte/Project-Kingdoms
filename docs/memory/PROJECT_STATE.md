@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-15 | Alpha 0.3.140 | main | CMS 1.0.
+2026-12-15 | Alpha 0.3.141 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -46,3 +46,5 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 2026-12-15 | Alpha 0.3.139 PROLOGUE-002 R2 QA: autor zatwierdził sześć ilustracji; WebP 1600×900, 1 628 542 B, wszystkie 6 Git SHA zgodne z lokalnymi plikami. Ścieżki v2, cache 03139, wersje importów i regresje hash/wymiarów/Chromium offline; v1 i intro zachowane, tekst/czas 105 s, muzyka i save bez zmian. CI/Pages oraz odbiór Android otwarte. Kolejno dedykowane tło menu / odbiór.
 
 2026-12-15 | Alpha 0.3.140 ENVIRONMENT-001 R1 WIP + QA: 0.3.139 Pages PASS 49521462592, CI FAIL 49521464992 (brak legacy narrative 1.2.0 w cache); przywrócono alias. GMS M28 360/4×90, deterministyczna dobowa pogoda, HUD i prototyp atmosfery na zewnątrz; minimapa kampanii 3 stany, LOS, pamięć mapa/piętro w opcjonalnym polu schema10, DEV bez mgły. Nowe testy Node, CI/Pages/Android otwarte. Pełna maska gry/strategiczna, sezonowe assety i efekty mechaniczne następne.
+
+2026-12-15 | Alpha 0.3.141 PROLOGUE-002 HOTFIX: zgłoszenie Android, nieaktywne przyciski prologu. 0.3.140 Pages PASS 49522877599, CI FAIL 49522880255 (campaign-browser: 1/6 zamiast 2/6). Przyczyna: dwa URL modułu narrative (1.2.0/1.2.1), niezależne instancje ESM nadpisywały onclick. Jeden narrative 1.2.1 i startup-intro 1.2.1, cache 03141, zachowano starsze aliasy. Regresja statyczna jednego URL i dotykowe testy pion/poziom wszystkich przycisków; CI/Pages/Android otwarte. Bez zmian ilustracji, fabuły, save i ENVIRONMENT R1.

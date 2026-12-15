@@ -309,3 +309,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-15 | PROLOGUE-002 R2 | 6/6 transfer WebP w porcjach, zgodność SHA; atomowy tree, cache, testy, CMS. Monitor wysoki; bez wymuszenia zmiany czatu. CI/Pages/Android otwarte.
 
 2026-12-15 | ENVIRONMENT-001 R1 + QA | CI log 0.3.139, GMS M15/M28, MDS 10, selektywne odczyty runtime/minimapy/save/cache, 15 plików kandydat; monitor wysoki. CI/Pages/Android otwarte; checkpoint przed R2.
+
+2026-12-15 | PROLOGUE HOTFIX | odczyt 0.3.140 CI, moduły narrative/startup, cache/testy; monitor wysoki, checkpoint. ENVIRONMENT R2 wstrzymany do QA.

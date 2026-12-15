@@ -1,6 +1,6 @@
 import {weatherAt,outdoorMap,observationRadius,createExplorer,drawAtmosphere} from "../systems/environment.js?v=1.0.0";
 import {getNarrative} from "../ui/narrative.js?v=1.2.1";
-import {startStartup,playWorldIntro} from "../ui/startup-intro.js?v=1.2.0";
+import {startStartup,playWorldIntro} from "../ui/startup-intro.js?v=1.2.1";
 import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.2.0";
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
 import {initializeStartingBaggage,BAGGAGE_ID} from "../systems/starting-baggage.js?v=1.2.0";

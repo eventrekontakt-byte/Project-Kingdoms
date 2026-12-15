@@ -24,6 +24,13 @@ while(queue.length){
  for(const m of source.matchAll(/(?:^|\n)\s*(?:import\s+(?:[^;]*?\bfrom\s*)?|export\s+[^;]*?\bfrom\s*)["'](\.[^"']+)["']/g))queue.push(new URL(m[1],u));
 }
 assert.deepEqual(missing,[],"Uncached boot dependencies (exact versioned URLs)");
+// Native ESM identity includes the query string. A second narrative instance
+// overwrites button handlers, leaving the other slideshow's timer running.
+for(const path of ["ui/narrative.js","ui/startup-intro.js"]){
+ const urls=[...seen].filter(href=>new URL(href).pathname===new URL(path,root).pathname);
+ assert.equal(urls.length,1,"Exactly one live ESM identity for "+path+": "+urls.join(", "));
+}
+console.log("Narrative: one live module identity for intro and campaign");
 console.log("Offline shell: "+seen.size+" reachable static URLs covered by install cache");
 
 // AUDIO-001: optional recording is not a mandatory offline shell dependency.
