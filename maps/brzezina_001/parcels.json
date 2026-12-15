@@ -1,0 +1,1298 @@
+[
+  {
+    "id": "brzezina_001.p001",
+    "name": "house",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D01",
+    "plannedUse": "house",
+    "geometry": {
+      "type": "rect",
+      "x": 23,
+      "y": 4,
+      "w": 9,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 27,
+        "y": 13,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane1"
+    ]
+  },
+  {
+    "id": "brzezina_001.p002",
+    "name": "house",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D01",
+    "plannedUse": "house",
+    "geometry": {
+      "type": "rect",
+      "x": 33,
+      "y": 4,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 37,
+        "y": 13,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane1"
+    ]
+  },
+  {
+    "id": "brzezina_001.p003",
+    "name": "house",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D01",
+    "plannedUse": "house",
+    "geometry": {
+      "type": "rect",
+      "x": 42,
+      "y": 4,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 46,
+        "y": 13,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane1"
+    ]
+  },
+  {
+    "id": "brzezina_001.p004",
+    "name": "house",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D01",
+    "plannedUse": "house",
+    "geometry": {
+      "type": "rect",
+      "x": 51,
+      "y": 4,
+      "w": 9,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 55,
+        "y": 13,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane1"
+    ]
+  },
+  {
+    "id": "brzezina_001.p005",
+    "name": "house",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D01",
+    "plannedUse": "house",
+    "geometry": {
+      "type": "rect",
+      "x": 61,
+      "y": 4,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 65,
+        "y": 13,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane1"
+    ]
+  },
+  {
+    "id": "brzezina_001.p006",
+    "name": "house",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D01",
+    "plannedUse": "house",
+    "geometry": {
+      "type": "rect",
+      "x": 70,
+      "y": 4,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 74,
+        "y": 13,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane1"
+    ]
+  },
+  {
+    "id": "brzezina_001.p007",
+    "name": "house",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D01",
+    "plannedUse": "house",
+    "geometry": {
+      "type": "rect",
+      "x": 79,
+      "y": 4,
+      "w": 9,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 83,
+        "y": 13,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane1"
+    ]
+  },
+  {
+    "id": "brzezina_001.p008",
+    "name": "house",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D01",
+    "plannedUse": "house",
+    "geometry": {
+      "type": "rect",
+      "x": 89,
+      "y": 4,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 93,
+        "y": 13,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane1"
+    ]
+  },
+  {
+    "id": "brzezina_001.p009",
+    "name": "Wolna parcela",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D02",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 23,
+      "y": 18,
+      "w": 9,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 27,
+        "y": 27,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane2"
+    ]
+  },
+  {
+    "id": "brzezina_001.p010",
+    "name": "house",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D02",
+    "plannedUse": "house",
+    "geometry": {
+      "type": "rect",
+      "x": 33,
+      "y": 18,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 37,
+        "y": 27,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane2"
+    ]
+  },
+  {
+    "id": "brzezina_001.p011",
+    "name": "Wolna parcela",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D02",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 42,
+      "y": 18,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 46,
+        "y": 27,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane2"
+    ]
+  },
+  {
+    "id": "brzezina_001.p012",
+    "name": "Działka startowa A",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D02",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 51,
+      "y": 18,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 55,
+        "y": 27,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane2"
+    ]
+  },
+  {
+    "id": "brzezina_001.p013",
+    "name": "Wolna parcela",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D02",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 60,
+      "y": 18,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 64,
+        "y": 27,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane2"
+    ]
+  },
+  {
+    "id": "brzezina_001.p014",
+    "name": "farm",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D02",
+    "plannedUse": "farm",
+    "geometry": {
+      "type": "rect",
+      "x": 69,
+      "y": 18,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 73,
+        "y": 27,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane2"
+    ]
+  },
+  {
+    "id": "brzezina_001.p015",
+    "name": "Wolna parcela",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D02",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 78,
+      "y": 18,
+      "w": 9,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 82,
+        "y": 27,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane2"
+    ]
+  },
+  {
+    "id": "brzezina_001.p016",
+    "name": "farm",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D02",
+    "plannedUse": "farm",
+    "geometry": {
+      "type": "rect",
+      "x": 88,
+      "y": 18,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 92,
+        "y": 27,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane2"
+    ]
+  },
+  {
+    "id": "brzezina_001.p017",
+    "name": "farm",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D03",
+    "plannedUse": "farm",
+    "geometry": {
+      "type": "rect",
+      "x": 23,
+      "y": 32,
+      "w": 10,
+      "h": 14
+    },
+    "fronts": [
+      {
+        "x": 28,
+        "y": 45,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane3"
+    ]
+  },
+  {
+    "id": "brzezina_001.p018",
+    "name": "Wolna parcela",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D03",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 34,
+      "y": 32,
+      "w": 10,
+      "h": 14
+    },
+    "fronts": [
+      {
+        "x": 39,
+        "y": 45,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane3"
+    ]
+  },
+  {
+    "id": "brzezina_001.p019",
+    "name": "farm",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D03",
+    "plannedUse": "farm",
+    "geometry": {
+      "type": "rect",
+      "x": 45,
+      "y": 32,
+      "w": 10,
+      "h": 14
+    },
+    "fronts": [
+      {
+        "x": 50,
+        "y": 45,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane3"
+    ]
+  },
+  {
+    "id": "brzezina_001.p020",
+    "name": "Wolna parcela",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D03",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 56,
+      "y": 32,
+      "w": 10,
+      "h": 14
+    },
+    "fronts": [
+      {
+        "x": 61,
+        "y": 45,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane3"
+    ]
+  },
+  {
+    "id": "brzezina_001.p021",
+    "name": "Działka startowa B",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D03",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 67,
+      "y": 32,
+      "w": 12,
+      "h": 14
+    },
+    "fronts": [
+      {
+        "x": 73,
+        "y": 45,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane3"
+    ]
+  },
+  {
+    "id": "brzezina_001.p022",
+    "name": "Wolna parcela",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D03",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 80,
+      "y": 32,
+      "w": 10,
+      "h": 14
+    },
+    "fronts": [
+      {
+        "x": 85,
+        "y": 45,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane3"
+    ]
+  },
+  {
+    "id": "brzezina_001.p023",
+    "name": "farm",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D03",
+    "plannedUse": "farm",
+    "geometry": {
+      "type": "rect",
+      "x": 91,
+      "y": 32,
+      "w": 10,
+      "h": 14
+    },
+    "fronts": [
+      {
+        "x": 96,
+        "y": 45,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane3"
+    ]
+  },
+  {
+    "id": "brzezina_001.p024",
+    "name": "Wolna parcela",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D03",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 102,
+      "y": 32,
+      "w": 10,
+      "h": 14
+    },
+    "fronts": [
+      {
+        "x": 107,
+        "y": 45,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane3"
+    ]
+  },
+  {
+    "id": "brzezina_001.p025",
+    "name": "Wolna parcela",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D04",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 23,
+      "y": 55,
+      "w": 9,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 27,
+        "y": 64,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane4"
+    ]
+  },
+  {
+    "id": "brzezina_001.p026",
+    "name": "farm",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D04",
+    "plannedUse": "farm",
+    "geometry": {
+      "type": "rect",
+      "x": 33,
+      "y": 55,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 37,
+        "y": 64,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane4"
+    ]
+  },
+  {
+    "id": "brzezina_001.p027",
+    "name": "Wolna parcela",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D04",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 42,
+      "y": 55,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 46,
+        "y": 64,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane4"
+    ]
+  },
+  {
+    "id": "brzezina_001.p028",
+    "name": "inn",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D04",
+    "plannedUse": "inn",
+    "geometry": {
+      "type": "rect",
+      "x": 51,
+      "y": 55,
+      "w": 9,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 55,
+        "y": 64,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane4"
+    ]
+  },
+  {
+    "id": "brzezina_001.p029",
+    "name": "Wolna parcela",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D04",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 61,
+      "y": 55,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 65,
+        "y": 64,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane4"
+    ]
+  },
+  {
+    "id": "brzezina_001.p030",
+    "name": "shop",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D04",
+    "plannedUse": "shop",
+    "geometry": {
+      "type": "rect",
+      "x": 70,
+      "y": 55,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 74,
+        "y": 64,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane4"
+    ]
+  },
+  {
+    "id": "brzezina_001.p031",
+    "name": "Wolna parcela",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D04",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 79,
+      "y": 55,
+      "w": 9,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 83,
+        "y": 64,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane4"
+    ]
+  },
+  {
+    "id": "brzezina_001.p032",
+    "name": "smithy",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D04",
+    "plannedUse": "smithy",
+    "geometry": {
+      "type": "rect",
+      "x": 89,
+      "y": 55,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 93,
+        "y": 64,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane4"
+    ]
+  },
+  {
+    "id": "brzezina_001.p033",
+    "name": "carpenter",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D05",
+    "plannedUse": "carpenter",
+    "geometry": {
+      "type": "rect",
+      "x": 23,
+      "y": 69,
+      "w": 9,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 27,
+        "y": 78,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane5"
+    ]
+  },
+  {
+    "id": "brzezina_001.p034",
+    "name": "Wolna parcela",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D05",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 33,
+      "y": 69,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 37,
+        "y": 78,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane5"
+    ]
+  },
+  {
+    "id": "brzezina_001.p035",
+    "name": "mill_bakery",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D05",
+    "plannedUse": "mill_bakery",
+    "geometry": {
+      "type": "rect",
+      "x": 42,
+      "y": 69,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 46,
+        "y": 78,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane5"
+    ]
+  },
+  {
+    "id": "brzezina_001.p036",
+    "name": "Wolna parcela",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D05",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 51,
+      "y": 69,
+      "w": 9,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 55,
+        "y": 78,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane5"
+    ]
+  },
+  {
+    "id": "brzezina_001.p037",
+    "name": "sawmill",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D05",
+    "plannedUse": "sawmill",
+    "geometry": {
+      "type": "rect",
+      "x": 61,
+      "y": 69,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 65,
+        "y": 78,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane5"
+    ]
+  },
+  {
+    "id": "brzezina_001.p038",
+    "name": "Wolna parcela",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D05",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 70,
+      "y": 69,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 74,
+        "y": 78,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane5"
+    ]
+  },
+  {
+    "id": "brzezina_001.p039",
+    "name": "granary",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D05",
+    "plannedUse": "granary",
+    "geometry": {
+      "type": "rect",
+      "x": 79,
+      "y": 69,
+      "w": 9,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 83,
+        "y": 78,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane5"
+    ]
+  },
+  {
+    "id": "brzezina_001.p040",
+    "name": "Wolna parcela",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D05",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 89,
+      "y": 69,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 93,
+        "y": 78,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane5"
+    ]
+  },
+  {
+    "id": "brzezina_001.p041",
+    "name": "Działka startowa C",
+    "class": "P6",
+    "parcelClass": "P6",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D06",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 23,
+      "y": 83,
+      "w": 16,
+      "h": 20
+    },
+    "fronts": [
+      {
+        "x": 31,
+        "y": 102,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane6"
+    ]
+  },
+  {
+    "id": "brzezina_001.p042",
+    "name": "headman_guard",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D06",
+    "plannedUse": "headman_guard",
+    "geometry": {
+      "type": "rect",
+      "x": 40,
+      "y": 93,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 44,
+        "y": 102,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane6"
+    ]
+  },
+  {
+    "id": "brzezina_001.p043",
+    "name": "chapel_healer",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D06",
+    "plannedUse": "chapel_healer",
+    "geometry": {
+      "type": "rect",
+      "x": 49,
+      "y": 93,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 53,
+        "y": 102,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane6"
+    ]
+  },
+  {
+    "id": "brzezina_001.p044",
+    "name": "Wolna parcela",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D06",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 58,
+      "y": 93,
+      "w": 9,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 62,
+        "y": 102,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane6"
+    ]
+  },
+  {
+    "id": "brzezina_001.p045",
+    "name": "Wolna parcela",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D06",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 68,
+      "y": 93,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 72,
+        "y": 102,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane6"
+    ]
+  },
+  {
+    "id": "brzezina_001.p046",
+    "name": "Wolna parcela",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D06",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 77,
+      "y": 93,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 81,
+        "y": 102,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane6"
+    ]
+  },
+  {
+    "id": "brzezina_001.p047",
+    "name": "Wolna parcela",
+    "class": "P3",
+    "parcelClass": "P3",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D06",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 86,
+      "y": 93,
+      "w": 9,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 90,
+        "y": 102,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane6"
+    ]
+  },
+  {
+    "id": "brzezina_001.p048",
+    "name": "Wolna parcela",
+    "class": "P2",
+    "parcelClass": "P2",
+    "ownershipMode": "standard",
+    "ownerId": null,
+    "district": "D06",
+    "plannedUse": "flexible",
+    "geometry": {
+      "type": "rect",
+      "x": 96,
+      "y": 93,
+      "w": 8,
+      "h": 10
+    },
+    "fronts": [
+      {
+        "x": 100,
+        "y": 102,
+        "direction": "south"
+      }
+    ],
+    "accessRoadIds": [
+      "brzezina_001.road.lane6"
+    ]
+  }
+]

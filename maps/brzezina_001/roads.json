@@ -1,0 +1,100 @@
+[
+  {
+    "id": "brzezina_001.road.spine",
+    "name": "Droga nadrzeczna",
+    "class": "R3",
+    "width": 3,
+    "surface": "dirt",
+    "geometry": {
+      "type": "rect",
+      "x": 18,
+      "y": 0,
+      "w": 3,
+      "h": 107
+    }
+  },
+  {
+    "id": "brzezina_001.road.lane1",
+    "name": "Droga wiejska 1",
+    "class": "R3",
+    "width": 3,
+    "surface": "dirt",
+    "geometry": {
+      "type": "rect",
+      "x": 18,
+      "y": 14,
+      "w": 102,
+      "h": 3
+    }
+  },
+  {
+    "id": "brzezina_001.road.lane2",
+    "name": "Droga wiejska 2",
+    "class": "R3",
+    "width": 3,
+    "surface": "dirt",
+    "geometry": {
+      "type": "rect",
+      "x": 18,
+      "y": 28,
+      "w": 102,
+      "h": 3
+    }
+  },
+  {
+    "id": "brzezina_001.road.lane3",
+    "name": "Trakt główny",
+    "class": "R1",
+    "width": 6,
+    "surface": "dirt",
+    "geometry": {
+      "type": "rect",
+      "x": 0,
+      "y": 46,
+      "w": 120,
+      "h": 6
+    }
+  },
+  {
+    "id": "brzezina_001.road.lane4",
+    "name": "Droga wiejska 4",
+    "class": "R3",
+    "width": 3,
+    "surface": "dirt",
+    "geometry": {
+      "type": "rect",
+      "x": 18,
+      "y": 65,
+      "w": 102,
+      "h": 3
+    }
+  },
+  {
+    "id": "brzezina_001.road.lane5",
+    "name": "Droga wiejska 5",
+    "class": "R3",
+    "width": 3,
+    "surface": "dirt",
+    "geometry": {
+      "type": "rect",
+      "x": 18,
+      "y": 79,
+      "w": 102,
+      "h": 3
+    }
+  },
+  {
+    "id": "brzezina_001.road.lane6",
+    "name": "Droga wiejska 6",
+    "class": "R3",
+    "width": 3,
+    "surface": "dirt",
+    "geometry": {
+      "type": "rect",
+      "x": 18,
+      "y": 103,
+      "w": 102,
+      "h": 3
+    }
+  }
+]

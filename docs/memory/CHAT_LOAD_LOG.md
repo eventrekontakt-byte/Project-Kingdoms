@@ -343,3 +343,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-15 | R4A WIP: predykaty, dialog, integracja i testy, kontekst wysoki; bez transferu.
 
 2026-12-15 | BRZEZINA P0 projekt, odczyt standardów MDS/GMS/MFS i CI; kontekst wysoki; bez zmian runtime.
+
+2026-12-15 | P1 r1: geometria i statyczne sprawdzenie, kontekst wysoki; użytkownik pozostaje w czacie.

@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-15 | BRZEZINA-001 P0: program roboczy 120×120, 48 parceli/24 zabudowane, 1 MQ/6 SQ/12 generatorów potrzeb, 3 alternatywne nadania i budowa etapowa. docs/BRZEZINA_001_PROGRAM.md. Bez implementacji mapy i mechanik. R3 CI PASS; R4A CI FAIL w finale (49553726516), Pages PASS; poprawić przed transferem.
+2026-12-15 | BRZEZINA P1 r1 WIP: 120×120, 48 parceli (24 planowane zabudowy), 7 dróg, rzeka, most, las, plac/pastwisko, trzy zarezerwowane parcele; statycznie sprawdzono granice, brak nakładania i fronty. Preview/review, brak budynków, runtime i pełnego MFS. R4A QA: fixture scout uzupełniono x/y, diagnostyka predykatu; CI niezweryfikowane. P2 po odbiorze P1.
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii.
 ## Stan
@@ -11,6 +11,6 @@ AUDIO-002 R1 (0.3.136): 4 zatwierdzone MP3, OST1 start/menu, OST2 eksploracja, O
 ANIMALS-001 R1B2 (0.3.135) WIP: 3 gatunki, 10 ID, polowanie/tusze/loot, 3 atlasy 240 klatek, CTL Asset Manager; CI/Pages PASS, art review i M05/dzik otwarte.
 COMBAT-002F R3 (0.3.129) jeńcy/eskorta/dialog/wiedza, CI/Pages PASS, dalsze negocjacje/przekazanie wstrzymane. 0.3.73–127 podstawy dialogu/inventory/quest/party/combat/AI/needs; historia w Git.
 ## Następna partia
-Najpierw R4A QA, następnie BRZEZINA-001 P1 topografia/parcelacja/drogi wg programu; R4B transfer po mapie. Brzezina produkcja/handel etapowo. PERF/ENV nadal otwarte.
+BRZEZINA P1 walidacja MFS i organiczność; P2 budynki; R4A CI, R4B transfer po mapie. Brzezina produkcja/handel etapowo. PERF/ENV nadal otwarte.
 ## Otwarte
 Fizyczny Android, odbiór loading i prologu w grze, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS; dalszy odbiór zwierząt i mechanik przed STORY. Sprawdź HEAD/Actions.

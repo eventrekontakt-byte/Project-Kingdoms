@@ -756,7 +756,7 @@ console.log("ANIMALS-001 R1B2: 240 atlas cells, direction/clip bounds and one-sh
  const last=dialoguePresentation(survivorDialogue,"survivor_account",ctx,2);assert.ok(recordHeard(hero,survivor,"survivor_account",last.fullText));
  assert.equal(selectDialogueChoice(survivorDialogue,"survivor_account","acknowledge",ctx,2).next,"survivor_wait");updateQuests(hero,QUESTS);
  assert.ok(main().goals.find(g=>g.id==="scout"));assert.ok(!main().goals.find(g=>g.id==="scout").done);
- hero.encounter.actors[SCOUT]={vitals:{hp:20}};updateQuests(hero,QUESTS);assert.ok(!main().goals.find(g=>g.id==="scout").done);
+ hero.encounter.actors[SCOUT]={x:36,y:46,vitals:{hp:20}};updateQuests(hero,QUESTS);assert.ok(!main().goals.find(g=>g.id==="scout").done);
  hero.encounter.actors[SCOUT].surrendered=true;assert.ok(updateQuests(hero,QUESTS).some(e=>e.id===MAIN_PROLOGUE_ID&&e.goal==="scout"));
  assert.equal(main().status,"in_progress");assert.equal(main().continuationPending,undefined);
  assert.ok(main().goals.find(g=>g.id==="camp"));assert.ok(!main().goals.find(g=>g.id==="camp").done);
@@ -797,7 +797,7 @@ console.log("ANIMALS-001 R1B2: 240 atlas cells, direction/clip bounds and one-sh
  assert.equal(finaleCondition(FINALE_READY,hero),false);
  hero.player.vitals={...hero.player.vitals,hp:50};
  for(const [i,id] of ["prologue_001.obj.jason",...RESCUE_HOSTAGES,RESCUE_SURVIVOR].entries())Object.assign(hero.encounter.actors[id],{x:hero.player.x+i%3,y:hero.player.y+1+Math.floor(i/3)});
- assert.equal(finaleCondition(FINALE_READY,hero),true);
+ assert.ok(finaleCondition(FINALE_READY,hero),JSON.stringify(FINALE_READY.conditions.filter(c=>!finaleCondition(c,hero))));
  hero.encounter.active=true;assert.equal(finaleCondition(FINALE_READY,hero),false);hero.encounter.active=false;
  assert.ok(!finaleDialogue(true,false).nodes.wake_hub.choices.some(c=>c.id==="rescue_finale"));
  const graph=finaleDialogue(true,true),memory=beginDialogue(hero.dialogueMemory,"prologue_001.obj.jason",hero.clock.day);

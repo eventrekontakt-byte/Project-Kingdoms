@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0.0",
+  "mdsVersion": "1.0",
+  "mapId": "brzezina_001",
+  "mapRevision": 1,
+  "kind": "large_village",
+  "name": "Brzezina — P1",
+  "sourceType": "manual",
+  "status": "review",
+  "width": 120,
+  "height": 120,
+  "tileMeters": 1,
+  "baseTilePixels": 32,
+  "elevationStepMeters": 0.5,
+  "interiorScale": 2,
+  "sectorSize": 16,
+  "files": {
+    "terrain": "terrain.json",
+    "parcels": "parcels.json",
+    "roads": "roads.json",
+    "fortifications": "fortifications.json",
+    "buildings": "buildings.json",
+    "infrastructure": "infrastructure.json",
+    "npcZones": "npc_zones.json",
+    "portals": "portals.json"
+  },
+  "interiors": [],
+  "spawnPoints": [
+    {
+      "id": "brzezina_001.spawn.default",
+      "sceneId": "brzezina_001",
+      "x": 22,
+      "y": 49,
+      "role": "default"
+    }
+  ],
+  "worldExits": [],
+  "previewOnly": true
+}

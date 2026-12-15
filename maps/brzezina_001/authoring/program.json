@@ -1,0 +1,15 @@
+{
+  "stage": "P1",
+  "plannedOccupied": 24,
+  "plannedVacant": 24,
+  "grants": {
+    "A": "brzezina_001.p012",
+    "B": "brzezina_001.p021",
+    "C": "brzezina_001.p041"
+  },
+  "plannedPopulation": [
+    120,
+    160
+  ],
+  "runtime": false
+}
