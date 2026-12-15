@@ -346,9 +346,9 @@ export function actorBlocks(state,x,y){return state.player.map===MAP&&state.play
 // Player priority: yield to a free side tile; in a one-tile corridor swap with the departing hero.
 // This is an atomic local move, not a teleport across obstacles. Hold remains hold.
 export function yieldCompanion(state,scene,nx,ny){
- const p=state.player,e=state.encounter,j=e?.actors?.[JASON];
- if(!j||!e.members.includes(JASON)||!conditionEffects(asPlayer(j)).movable||p.map!==MAP||p.floor!==0||scene?.id!==MAP||Math.max(Math.abs(nx-p.x),Math.abs(ny-p.y))!==1||scene.blocked(nx,ny)||j.x!==nx||j.y!==ny)return false;
- const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!scene.blocked(x,y)&&!Object.values(e.actors).some(a=>a.id!==JASON&&a.vitals.hp>0&&a.x===x&&a.y===y);
+ const p=state.player,e=state.encounter,j=Object.values(e?.actors||{}).find(a=>a.x===nx&&a.y===ny&&a.vitals.hp>0&&(a.escort||a.id===JASON&&e.members.includes(JASON)));
+ if(!j||!conditionEffects(asPlayer(j)).movable||p.map!==MAP||p.floor!==0||scene?.id!==MAP||Math.max(Math.abs(nx-p.x),Math.abs(ny-p.y))!==1||scene.blocked(nx,ny)||j.x!==nx||j.y!==ny)return false;
+ const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!scene.blocked(x,y)&&!Object.values(e.actors).some(a=>a.id!==j.id&&a.vitals.hp>0&&a.x===x&&a.y===y);
  // Prefer a perpendicular sidestep; never place an ally on the enemy or on an obstacle.
  const dx=nx-p.x,dy=ny-p.y;
  const candidates=directions.filter(([ax,ay])=>dx&&dy?ax*dx+ay*dy>0:ax*dx+ay*dy===0).map(([ax,ay,dir])=>({x:j.x+ax,y:j.y+ay,dir}));
@@ -360,11 +360,11 @@ export function yieldCompanion(state,scene,nx,ny){
 function stepToward(state,scene,a,target,stopDistance=1){
  if(distance(a,target)<=stopDistance)return false;
  const start={x:a.x,y:a.y},queue=[{...start,first:null}],seen=new Set([a.x+","+a.y]);
- const steps=a.id===JASON?[...directions,[1,1,"east"],[1,-1,"east"],[-1,1,"west"],[-1,-1,"west"]]:directions;
+ const steps=a.id===JASON||a.escort?[...directions,[1,1,"east"],[1,-1,"east"],[-1,1,"west"],[-1,-1,"west"]]:directions;
  const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!scene.blocked(x,y)&&!scene.portals?.has(y*scene.width+x)&&!occupied(state,x,y,a.id);
- for(let i=0;i<queue.length&&i<2400;i++){
+ for(let i=0;i<queue.length&&i<(a.escort?scene.width*scene.height:2400);i++){
   const p=queue[i];if(distance(p,target)<=stopDistance&&p.first){a.x=p.first.x;a.y=p.first.y;a.direction=p.first.dir;return true;}
-  for(const [dx,dy,dir] of (a.id===JASON?[...steps].sort((a,b)=>Math.hypot(p.x+a[0]-target.x,p.y+a[1]-target.y)-Math.hypot(p.x+b[0]-target.x,p.y+b[1]-target.y)):steps)){const x=p.x+dx,y=p.y+dy,k=x+","+y;if(seen.has(k)||!free(x,y)||!diagonalClear(p.x,p.y,dx,dy,(tx,ty)=>free(tx,ty)&&(!scene.elevation||scene.elevation[ty*scene.width+tx]===scene.elevation[p.y*scene.width+p.x])))continue;seen.add(k);queue.push({x,y,first:p.first||{x,y,dir}});}
+  for(const [dx,dy,dir] of (a.id===JASON||a.escort?[...steps].sort((a,b)=>Math.hypot(p.x+a[0]-target.x,p.y+a[1]-target.y)-Math.hypot(p.x+b[0]-target.x,p.y+b[1]-target.y)):steps)){const x=p.x+dx,y=p.y+dy,k=x+","+y;if(seen.has(k)||!free(x,y)||!diagonalClear(p.x,p.y,dx,dy,(tx,ty)=>free(tx,ty)&&(!scene.elevation||scene.elevation[ty*scene.width+tx]===scene.elevation[p.y*scene.width+p.x])))continue;seen.add(k);queue.push({x,y,first:p.first||{x,y,dir}});}
  }return false;
 }
 // COMBAT-002E R1: bounded tactical search. Existing single-opponent target choice stays intact.
@@ -649,7 +649,7 @@ export function stepRescueEscort(state,scene){
  if(state.paused||combatActive(state)||state.player.map!==MAP||scene?.id!==MAP||normalizeVitals(state.player.vitals,state.player).hp<=0)return false;
  let changed=false;
  for(const id of RESCUE_IDS){const a=actorAt(state,id);if(!a?.escort||a.vitals.hp<=0||a.cooldown||!conditionEffects(asPlayer(a)).movable||distance(a,state.player)<=3)continue;
-  if(stepToward(state,scene,a,state.player,3)){a.cooldown=2;changed=true;}
+  if(stepToward(state,scene,a,state.player,3)){a.cooldown=1;changed=true;}else{a.cooldown=4;changed=true;}
  }
  return changed;
 }

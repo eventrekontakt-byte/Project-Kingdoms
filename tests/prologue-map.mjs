@@ -780,6 +780,16 @@ console.log("ANIMALS-001 R1B2: 240 atlas cells, direction/clip bounds and one-sh
  updateQuests(hero,QUESTS);assert.ok(main().goals.find(g=>g.id==="escort").done);
  hero.encounter=normalizeEncounter(JSON.parse(JSON.stringify(hero.encounter)));
  assert.ok([...RESCUE_HOSTAGES,RESCUE_SURVIVOR].every(id=>hero.encounter.actors[id]?.escort));
+ const {yieldCompanion:yieldEscort}=await import("../systems/party-combat.js");
+ const escort=hero.encounter.actors[RESCUE_SURVIVOR];
+ const openScene={id:"prologue_001",width:96,height:96,blocked:(x,y)=>x<0||y<0||x>=96||y>=96};
+ const isolated={...hero,player:{...hero.player,x:40,y:40},encounter:normalizeEncounter({version:1,actors:{[RESCUE_SURVIVOR]:{...escort,x:41,y:40,cooldown:0}}})};
+ assert.ok(yieldEscort(isolated,openScene,41,40),"civilian yields to hero");
+ assert.notDeepEqual([isolated.encounter.actors[RESCUE_SURVIVOR].x,isolated.encounter.actors[RESCUE_SURVIVOR].y],[41,40]);
+ const follower=isolated.encounter.actors[RESCUE_SURVIVOR];follower.x=30;follower.y=30;follower.cooldown=0;
+ const before=Math.abs(follower.x-40)+Math.abs(follower.y-40);
+ assert.ok(stepRescueEscort(isolated,openScene));
+ assert.ok(Math.abs(follower.x-40)+Math.abs(follower.y-40)<before);
  assert.equal(main().status,"in_progress");assert.equal(main().continuationPending,true);assert.equal(hero.quests[MAIN_PROLOGUE_ID].resolvedAt,null);
  assert.deepEqual(normalizeQuests(JSON.parse(JSON.stringify(hero.quests))),hero.quests);
  assert.ok(normalizeJournal(JSON.parse(JSON.stringify(hero.journal))).statements[survivor+":survivor_account"]);
