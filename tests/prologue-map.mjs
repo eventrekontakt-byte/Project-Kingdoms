@@ -758,6 +758,13 @@ console.log("ANIMALS-001 R1B2: 240 atlas cells, direction/clip bounds and one-sh
  assert.ok(main().goals.find(g=>g.id==="scout"));assert.ok(!main().goals.find(g=>g.id==="scout").done);
  hero.encounter.actors[SCOUT]={vitals:{hp:20}};updateQuests(hero,QUESTS);assert.ok(!main().goals.find(g=>g.id==="scout").done);
  hero.encounter.actors[SCOUT].surrendered=true;assert.ok(updateQuests(hero,QUESTS).some(e=>e.id===MAIN_PROLOGUE_ID&&e.goal==="scout"));
+ assert.equal(main().status,"in_progress");assert.equal(main().continuationPending,undefined);
+ assert.ok(main().goals.find(g=>g.id==="camp"));assert.ok(!main().goals.find(g=>g.id==="camp").done);
+ const {CAMP_HOSTILES,ensureCampHostiles}=await import("../systems/party-combat.js");
+ assert.equal(ensureCampHostiles(hero,s),true);
+ assert.equal(CAMP_HOSTILES.filter(id=>hero.encounter.actors[id]).length,4,"all authored camp spawn tiles must be walkable");
+ for(const id of CAMP_HOSTILES)hero.encounter.actors[id].surrendered=true;
+ assert.ok(updateQuests(hero,QUESTS).some(e=>e.id===MAIN_PROLOGUE_ID&&e.goal==="camp"));
  assert.equal(main().status,"in_progress");assert.equal(main().continuationPending,true);assert.equal(hero.quests[MAIN_PROLOGUE_ID].resolvedAt,null);
  assert.deepEqual(normalizeQuests(JSON.parse(JSON.stringify(hero.quests))),hero.quests);
  assert.ok(normalizeJournal(JSON.parse(JSON.stringify(hero.journal))).statements[survivor+":survivor_account"]);

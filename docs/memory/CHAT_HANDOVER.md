@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-15 | Alpha 0.3.149 STORY-001B R2 WIP: czterech aktorów obozu na istniejących markerach, AI/loot/kapitulacja i cel z realnego stanu, bez dowódcy. CI/Pages/Android i balans niezweryfikowane. R3/R4 otwarte. Poprzedni 0.3.148 R1: ranny, pierwsza pomoc, relacja, zwiadowca; Pages PASS.
+2026-12-15 | Alpha 0.3.149 STORY-001B R2 WIP: czterech aktorów obozu na istniejących markerach, AI/loot/kapitulacja i cel z realnego stanu, bez dowódcy. Pages PASS; CI FAIL stara asercja R1, poprawiono test, ponowny CI otwarty; Android i balans niezweryfikowane. R3/R4 otwarte. Poprzedni 0.3.148 R1: ranny, pierwsza pomoc, relacja, zwiadowca; Pages PASS.
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii.
 ## Stan
