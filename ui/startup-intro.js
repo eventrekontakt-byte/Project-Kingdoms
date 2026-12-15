@@ -1,4 +1,4 @@
-import {getNarrative} from "./narrative.js?v=1.2.1";
+import {getNarrative} from "./narrative.js?v=1.2.2";
 import {INTRO_SLIDES,INTRO_SEEN_KEY} from "../story/intro.js?v=1.1.0";
 import {prepareStartupMusic,startStartupMusic} from "./menu-music.js?v=1.2.0";
 export async function playWorldIntro(){const menu=document.getElementById("mainMenu");const wasInert=menu.inert;menu.inert=true;try{const result=await getNarrative().play(INTRO_SLIDES,{chapter:"Wielkie Kroniki · The Great Chronicles",skipLabel:"Pomiń intro",finale:true});if(result==="complete"&&document.body.dataset.startup==="menu"){menu.classList.add("startup-arrival");setTimeout(()=>menu.classList.remove("startup-arrival"),1100);}return result;}finally{menu.inert=wasInert;}}

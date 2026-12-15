@@ -31,6 +31,7 @@ export function framePose(clip,index,rig){
  case "combat":p.rightArm=[0,40,65,-80,-30,0][index];p.leftArm=[0,-8,-15,12,5,0][index];p.lean=[0,4,7,-8,-4,0][index];p.bob=[0,-.3,-.6,.4,.3,0][index]*k;break;
  case "sit":p.legScale=.45;p.bob=(rig.f-rig.hip)*(1-p.legScale);p.leftLeg=rig.side?-26:-9;p.rightLeg=rig.side?-36:9;p.leftArm=-8;p.rightArm=8;break;
  case "sleep":p.rest=true;p.bob=.22*k*(1-q);break;
+ case "rise":{const a=index/(clip.frames-1),up=Math.min(1,a*2),stand=Math.max(0,a*2-1),bend=up*(1-stand);p.rest=true;p.restAngle=90*(1-up);p.legScale=1-.55*bend;p.bob=(rig.f-rig.hip)*(1-p.legScale);p.leftLeg=(rig.side?-26:-9)*bend;p.rightLeg=(rig.side?-36:9)*bend;p.leftArm=-8*bend;p.rightArm=8*bend;p.lean=-5*bend;break;}
  default:throw Error("Unknown CTL clip "+clip.id);
  }
  return p;
@@ -45,7 +46,7 @@ export function renderAnimationFrame(lib,body,direction,source,selection,palette
  const armL=upper+" "+rotate(p.leftArm,leftShoulder,shoulder+k),armR=upper+" "+rotate(p.rightArm,rightShoulder,shoulder+k);
  function leg(x,angle){
   // Feet rise with the upper body during gait; sit shortens the leg span before offset.
-  const dy=clip.id==="sit"?p.bob: p.bob*.55;
+  const dy=clip.id==="sit"||clip.id==="rise"?p.bob: p.bob*.55;
   return trans(0,dy)+" "+rotate(angle,x,hip)+" "+scaleAt(x,hip,1,p.legScale);
  }
  const layers=Object.fromEntries(selectedLayers(lib,body,direction,selection,paletteId).map(l=>[l.layer,overlayInner(l.svg)]));
@@ -88,7 +89,8 @@ export function renderAnimationFrame(lib,body,direction,source,selection,palette
   }
  }
  let shadow=b.shadow;
- if(p.rest){const centerY=(r.H-r.ry+f)/2;figure=group(figure,trans(c, S/2)+" rotate(90) "+trans(-c,-centerY));shadow='<ellipse cx="'+c+'" cy="'+fmt(S/2+3*k)+'" rx="'+fmt(S*.43)+'" ry="'+fmt(torsoW*.55)+'" fill="#19191455"/>';}
+ if(clip.id==="rise"){const centerY=(r.H-r.ry+f)/2,weight=p.restAngle/90;figure=group(figure,trans(c,centerY+(S/2-centerY)*weight)+" rotate("+fmt(p.restAngle)+") "+trans(-c,-centerY));if(weight>.5)shadow='<ellipse cx="'+c+'" cy="'+fmt(S/2+3*k)+'" rx="'+fmt(S*.43)+'" ry="'+fmt(torsoW*.55)+'" fill="#19191455"/>';}
+ else if(p.rest){const centerY=(r.H-r.ry+f)/2;figure=group(figure,trans(c, S/2)+" rotate(90) "+trans(-c,-centerY));shadow='<ellipse cx="'+c+'" cy="'+fmt(S/2+3*k)+'" rx="'+fmt(S*.43)+'" ry="'+fmt(torsoW*.55)+'" fill="#19191455"/>';}
  const mirror=flip?trans(S,0)+" scale(-1 1)":"";
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+S+'" height="'+S+'" viewBox="0 0 '+S+' '+S+'">'+b.defs+group(shadow+figure,mirror)+'</svg>';
 }

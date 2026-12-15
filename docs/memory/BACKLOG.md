@@ -1,9 +1,9 @@
 # Aktywny backlog — CMS 1.0
-2026-12-15 | Alpha 0.3.143 | D019/D020. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-15 | Alpha 0.3.144 | D019/D020/D021. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
-| STORY-001A | WIP design | D020 wariant B zatwierdzony; projekt przebudzenia i dialogu do odbioru, potem runtime i testy. |
+| STORY-001A | R1 QA | D020/B i D021; fade/CTL/auto-dialog i blokada sterowania, testy Android/CI/Pages; R2 pełny dialog/rekrutacja/quest/stan zdrowia. |
 | PERF-001 | P0 przed STORY | R1 culling sektorów/sprite/FX i lazy overview; QA Android; R2 profilowanie FPS/frametime, budżet dekodowania/cache, DPR wg pomiarów. |
 | ENVIRONMENT-001 R1–R4 | P0 przed STORY | R1 kalendarz/pogoda/minimapa kampanii; CI/Pages/Android; R2A maska przesmyku QA; R2B pozostałe plansze, mapa świata i wiedza; R3 sezonowe warianty assetów/klimat, R4 mechanika M28/AI/transport. |
 | QA-002 | P0 | 0.3.74 CI/Pages/Chromium offline success; 0.3.90 CI/Pages success; 0.3.100 CI/Pages success, Android zgłosił legacy łuk; 0.3.101 CI failure (browser), Pages success; 0.3.102 CI failure; 0.3.103 Node/offline/Pages PASS, browser fail; 0.3.104 Node/offline/Pages/campaign PASS, browser chord fail; 0.3.105 CI/Pages PASS; 0.3.106 CI/Pages PASS; 0.3.107 CI/Pages PASS; 0.3.108 CI/Pages PASS; 0.3.109 CI/Pages PASS; 0.3.110 CI/Pages PASS; 0.3.111 Pages PASS, CI sprawdź; 0.3.112 pending. |

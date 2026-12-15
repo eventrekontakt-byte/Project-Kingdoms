@@ -1,5 +1,5 @@
 # STORY-001A — Przebudzenie
-2026-12-15 | runtime 0.3.143 | projekt do odbioru, nie implementacja.
+2026-12-15 | runtime 0.3.144 | R1 inscenizacja QA; docelowe teksty nadal projekt do odbioru.
 D020: półotwarty prolog B zatwierdzony. Kanon PROLOGUE-001, Lore Bible 23–25: Jason ratuje bohatera, dołącza do drużyny, nie zdradza celu własnej wyprawy. Bez spoilerów i bez utożsamiania wszystkich Orków z napastnikami.
 
 ## Inscenizacja (propozycja)
@@ -58,3 +58,7 @@ Po potwierdzeniu: Jason dołącza do drużyny; zadanie główne Na rozdrożu, ce
 - Używać obecnych systemów dialogu, pamięci, drużyny, zadań i save; efekty jednorazowe i idempotentne. Nie odkrywać celów przez przesunięcie kamery. Nie nakładać arbitralnego wymogu PER na wiedzę niezbędną do dalszej gry.
 - Testy: pełny/pominięty prolog, wszystkie gałęzie i brakujące informacje, powrót po przerwaniu, pojedyncza rekrutacja/zadanie, ponowny zapis, mobilny dotyk pion/poziom, tryb offline, DEV i wcześniejsze kampanie, brak regresji renderera.
 - Nie rozstrzygnięto parametrów zdrowia, konkretnego sposobu leczenia, odmowy dalszego towarzystwa po scenie, efektów dźwiękowych i dokładnych czasów. Teksty są projektem autora asystenta do oceny, nie zatwierdzonymi kwestiami.
+
+## R1 — wykonanie D021 (Alpha 0.3.144)
+2026-12-15 | Alpha 0.3.144 STORY-001A R1 QA: autor zatwierdził inscenizację D021. Wygaszenie slajdów do #000 (także skip), czarny handoff przez przygotowanie mapy, fade-in, bohater na istniejącym posłaniu (80,86–87), CTL sleep/rise (12 klatek, 8 fps)/idle/walk, powrót wizualny do spawn 81,85, auto-dialog Jasona, blokada input/symulacji aż do zamknięcia rozmowy. Stan awakening pending/complete tylko nowe kampanie; legacy/DEV bez zmian. Dialog tymczasowy bez rekrutacji z dystansu, quest/zdrowie/audio środowiska do R2. CI/Pages/Android otwarte. PERF/ENV nadal otwarte.
+Czas roboczy: 800 ms fade-out, 2100 ms fade-in, 5600 ms scena (częściowo równolegle z fade-in), z krótkim krokiem od posłania do istniejącej pozycji startowej. Preferencja ograniczenia ruchu skraca efekty. CTL rise generowany z tego samego riga dla 21 sylwetek i 4 kierunków; nie zastępuje postaci jedną grafiką. Brak zmian geometrii mapy i pozycji zapisanej. Dialog automatyczny korzysta z istniejącego grafu Jasona bez wyboru rekrutacji na dystansie czterech pól; po zamknięciu można do niego podejść i użyć dotychczasowej mechaniki. To etap inscenizacji, nie finalna fabuła. W razie braku klipu fallback; potrzebny odbiór wyglądu na Androidzie. Nowe kampanie mają stan awakening; przerwanie przed zakończeniem dialogu wznawia scenę bez powtarzania ukończonych slajdów. Stare zapisy bez pola i DEV nie uruchamiają sceny.

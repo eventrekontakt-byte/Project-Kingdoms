@@ -50,7 +50,10 @@ export const PROLOGUE_SLIDES=Object.freeze([
   "art": "assets/cinematics/v2/darkness.webp"
  }
 ]);
-export function newPrologue(){return {id:PROLOGUE_ID,intro:"pending"};}
-export function normalizePrologue(value){return value&&value.id===PROLOGUE_ID&&["pending","complete"].includes(value.intro)?{id:PROLOGUE_ID,intro:value.intro}:null;}
+export function newPrologue(){return {id:PROLOGUE_ID,intro:"pending",awakening:"pending"};}
+export function normalizePrologue(value){return value&&value.id===PROLOGUE_ID&&["pending","complete"].includes(value.intro)&&(value.awakening===undefined||["pending","complete"].includes(value.awakening))?{id:PROLOGUE_ID,intro:value.intro,...(value.awakening===undefined?{}:{awakening:value.awakening})}:null;}
 export function needsPrologue(value){return normalizePrologue(value)?.intro==="pending";}
-export function completePrologue(value){return normalizePrologue(value)?{id:PROLOGUE_ID,intro:"complete"}:null;}
+export function completePrologue(value){const p=normalizePrologue(value);return p?{...p,intro:"complete"}:null;}
+
+export function needsAwakening(value){return normalizePrologue(value)?.awakening==="pending";}
+export function completeAwakening(value){const p=normalizePrologue(value);return p?.intro==="complete"&&p.awakening==="pending"?{...p,awakening:"complete"}:p;}

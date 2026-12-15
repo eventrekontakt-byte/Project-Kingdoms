@@ -1,7 +1,17 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03143-v1";
+const CACHE_VERSION="kingdoms-alpha-03144-v1";
 const ASSETS=[
+ "./engine/game.js?v=0.3.144",
  "./engine/game.js?v=0.3.143",
+ "./story/awakening.js?v=1.0.0",
+ "./story/prologue.js?v=1.3.0",
+ "./ui/narrative.js?v=1.2.2",
+ "./ui/startup-intro.js?v=1.2.2",
+ "./ui/campaign-menu.js?v=1.5.5",
+ "./engine/character-artwork.js?v=0.3.144",
+ "./assets/catalogs/characters/animation-art.mjs?v=1.3.5",
+ "./save/storage.js?v=0.3.144",
+ "./styles/interface.css?v=1.3.10",
  "./engine/game.js?v=0.3.142",
  "./engine/fog-culling.js?v=1.0.0",
  "./engine/prologue-artwork.js?v=1.8.2",

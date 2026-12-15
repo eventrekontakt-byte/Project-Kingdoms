@@ -1,7 +1,7 @@
 import {createFogRenderer,isObserved} from "./fog-of-war.js?v=1.0.0";
 import {weatherAt,outdoorMap,observationRadius,createExplorer,drawAtmosphere} from "../systems/environment.js?v=1.0.0";
-import {getNarrative} from "../ui/narrative.js?v=1.2.1";
-import {startStartup,playWorldIntro} from "../ui/startup-intro.js?v=1.2.1";
+import {getNarrative} from "../ui/narrative.js?v=1.2.2";
+import {startStartup,playWorldIntro} from "../ui/startup-intro.js?v=1.2.2";
 import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.2.0";
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
 import {initializeStartingBaggage,BAGGAGE_ID} from "../systems/starting-baggage.js?v=1.2.0";
@@ -16,11 +16,12 @@ import {normalizeVitals,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask,
 import {itemName as inventoryItemName,inventorySummary,definition as itemDefinition,heldArtwork,addItems} from "../systems/inventory.js?v=1.2.0";
 import {groundItems,nearbyWorldItems,resourceAt,resourceIndex,dropItem,pickupItem,gatherResource} from "../systems/world-items.js?v=1.2.0";
 import {graphForActor} from "../story/dialogue-catalog.js?v=1.3.0";
-import {newPrologue,needsPrologue,completePrologue} from "../story/prologue.js?v=1.2.0";
+import {newPrologue,needsPrologue,completePrologue,needsAwakening,completeAwakening} from "../story/prologue.js?v=1.3.0";
+import {awakeningFrame,AWAKENING_MS,BLACK_OUT_MS,BLACK_IN_MS} from "../story/awakening.js?v=1.0.0";
 import {setupInterface} from "../ui/interface.js?v=1.0.0";
 import {drawCityArtwork,cityDepthItems,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.53";
 import {prepareNature} from "./nature-artwork.js?v=0.3.80";
-import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "./character-artwork.js?v=0.3.117";
+import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "./character-artwork.js?v=0.3.144";
 import {createInteriorArtwork,drawInteriorArtwork} from "./mfs/interior-assets.js?v=0.3.55";
 import {validateWorld} from "./mfs/validator.js?v=0.3.35";
 import {PROLOGUE_VIEWS,stagingAppearance} from "./prologue-composition.js?v=1.1.0";
@@ -41,9 +42,9 @@ import {observationFor} from "../systems/observations.js?v=1.0.0";
 import {updateQuests,questPresentation,validateQuestCatalog} from "../systems/quests.js?v=1.0.0";
 import {QUESTS} from "../story/quest-catalog.js?v=1.0.0";
 if(!validateQuestCatalog(QUESTS))throw Error("Nieprawidłowy katalog zadań.");
-import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.140";
+import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.144";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
-import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.4";
+import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.5";
 import {setupControls} from "../ui/controls.js?v=1.3.1";
 import {MOVE_VECTORS,localStepDuration,stepProgress,WALK_STEP_MS,KEY_DIRECTIONS,keyboardMove} from "./movement.js?v=1.1.0";
 import {findRoute,localDiagonalClear} from "./pathfinding.js?v=0.3.31";
@@ -69,7 +70,8 @@ state.exploration={};
 const explorer=createExplorer(),fogRenderer=createFogRenderer();
 const initialPayload=serializeGame(state),DEV_SAVE_KEY="kingdoms-dev-sandbox-v1",registry=createCampaignRegistry();
 let activeCampaignId=null,activeSeconds=0,inventoryUI=null,characterUI=null,journalUI=null;
-const menuActive=()=>!!$("objectPanel")||inventoryUI?.active()||characterUI?.active()||journalUI?.active()||document.body.dataset.mainMenu==="true"||!$("campaignLoading").hidden||!$("narrativeScreen").hidden;
+let awakeningScene=null,awakeningDialogue=false,awakeningLocked=false,awakeningArtPromise=null;
+const menuActive=()=>awakeningLocked||!!$("objectPanel")||inventoryUI?.active()||characterUI?.active()||journalUI?.active()||document.body.dataset.mainMenu==="true"||!$("campaignLoading").hidden||!$("narrativeScreen").hidden;
 const characterArt=createCharacterArtwork({base:new URL("../",import.meta.url),onReady:()=>{characterRedraw=true;}});
 let characterRedraw=false,characterVisible=false,playerFacing="south",prologueFXTime=0,prologueFXVisible=false,lastPrologueFog=null;
 let playerAppearance={...actorAppearance(null,true),held:{main:null,off:null}};const npcAppearances=new WeakMap();
@@ -148,7 +150,7 @@ function animateVisual(now){
  warmNearbyInterior(now);
  const companionMoving=actorMotion.moving(runtimeActors().filter(a=>!activeCampaignId||isObserved(lastPrologueFog,a)),now),combatVisual=p.map==="prologue_001"&&combatFeedback.active(prologueFXTime),combatChanged=combatVisual||combatWasVisual;combatWasVisual=combatVisual;
  const moving=heroWasMoving||visual.active||cameraMoving||companionMoving||(!state.paused&&combatChanged)||npcMoving(npcs,p,now)||npcMoving(ambient.actors,p,now)||npcMoving(cityBackground,p,now);
- if(!menuActive()&&!document.hidden&&!strategic?.active()&&(interiorLoading||characterRedraw||moving||(!state.paused&&(characterVisible||p.map==="prologue_001"&&prologueFXVisible)&&now-visual.lastPaint>=125))&&(!dialogueMotion&&dialogueMoving||heroWasMoving&&!visual.active||now-visual.lastPaint>=(heroWasMoving||visual.active||combatVisual?24:40))){draw(true);visual.lastPaint=now;characterRedraw=false;}
+ if((!menuActive()||awakeningDialogue)&&!document.hidden&&!strategic?.active()&&(interiorLoading||characterRedraw||moving||(!state.paused&&(characterVisible||p.map==="prologue_001"&&prologueFXVisible)&&now-visual.lastPaint>=125))&&(!dialogueMotion&&dialogueMoving||heroWasMoving&&!visual.active||now-visual.lastPaint>=(heroWasMoving||visual.active||combatVisual?24:40))){draw(true);visual.lastPaint=now;characterRedraw=false;}
  requestAnimationFrame(animateVisual);
 }
 function notify(message){const el=$("toast");el.textContent=message;el.classList.add("visible");clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>el.classList.remove("visible"),2300);}
@@ -341,7 +343,7 @@ function draw(animationOnly=false){
  if(p.map==="city_001")drawNPCs(cx,cy,w,h,size,cityBackground,depth,()=>drawnNPCs++);
  ctx.strokeStyle="#ffe69b";ctx.lineWidth=Math.max(2,size*.075);ctx.beginPath();
  let routeDrawing=false;for(const step of path){if(fog&&!fog.status(step.x,step.y)){routeDrawing=false;continue;}const sx=(step.x-cx)*size+w/2+size/2,sy=(step.y-cy)*size+h/2+size/2;routeDrawing?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);routeDrawing=true;}ctx.stroke();
- const px=(visual.x-cx)*size+w/2,py=(visual.y-cy)*size+h/2;
+ const px=((awakeningScene?.x??visual.x)-cx)*size+w/2,py=((awakeningScene?.y??visual.y)-cy)*size+h/2;
  const visualZ=Number.isFinite(visual.z)?visual.z:(p.z??elevationAt(p.map,p.x,p.y,p.floor));
  const elevated=p.map==="site-city1"&&visualZ>0;
  if(elevated){
@@ -352,8 +354,9 @@ function draw(animationOnly=false){
  const sy=py-(p.map==="site-city1"?visualZ*size*.07:0);
  // Request the hero before NPCs so a busy street cannot starve the player clip.
  let hero=null;const heroVisible=px>=-size&&sy>=-size&&px<=w+size&&sy<=h+size;
- if(heroVisible&&!prologueOverview)characterArt.warm(playerAppearance,playerFacing,visual.active,size);
- if(heroVisible)depth.push({id:"player",depth:visual.y+.38,priority:2,draw:()=>{
+ if(heroVisible&&!prologueOverview&&!awakeningScene)characterArt.warm(playerAppearance,playerFacing,visual.active,size);
+ if(heroVisible)depth.push({id:"player",depth:awakeningScene?.depth??(visual.y+.38),priority:2,draw:()=>{
+  if(awakeningScene){const a=awakeningScene;ctx.save();ctx.translate(px,sy);ctx.rotate(a.rotation);hero=characterArt.draw(ctx,playerAppearance,a.direction,a.clip==="walk",0,0,size,a.elapsed,0,a.clip);ctx.restore();return;}
   ctx.fillStyle="#071c2a80";ctx.beginPath();ctx.ellipse(px,sy+size*.36,Math.max(4,size*.30),Math.max(2,size*.12),0,0,Math.PI*2);ctx.fill();
   const fx=p.map==="prologue_001"?combatFeedback.sample("player",prologueFXTime,p.vitals?.hp<=0):null;if(fx&&p.vitals?.statusEffects?.knockdown){fx.fall=1;fx.pose=null;fx.offsetX=0;fx.offsetY=0;}const rendered=prologueOverview?null:fx?drawCombatActor(ctx,(sx,sy)=>characterArt.draw(ctx,playerAppearance,fx.direction||playerFacing,visual.active,sx,sy,size,fx.pose?fx.elapsed:now,0,fx.pose),px,sy,size,fx):characterArt.draw(ctx,playerAppearance,playerFacing,visual.active,px,sy,size,now);
   if(rendered){hero=rendered;characterVisible=characterVisible||heroVisible;ctx.strokeStyle="#91d9ff";ctx.lineWidth=Math.max(1,size*.035);ctx.beginPath();ctx.ellipse(px,sy+size*.38,size*.32,size*.12,0,0,Math.PI*2);ctx.stroke();}
@@ -926,7 +929,7 @@ function saveCurrent(quiet=false){
 $("saveBtn").addEventListener("click",()=>saveCurrent());
 function applyCampaign(data){
  if(!data||blocked(data.player.map,data.player.floor,data.player.x,data.player.y))throw Error("Brak zgodnego zapisu lub nieprawidłowa pozycja.");
- releaseMouseGuard();combatFeedback.reset();warmedCombatKey="";combatWasVisual=false;inventoryUI?.close();characterUI?.close();journalUI?.close();setPartyExpanded(false);closeNPCDialogue(true);$("objectPanel")?.remove();minimap.resetTarget();resetAmbientPopulation(ambient);
+ resetAwakening();awakeningArtPromise=null;releaseMouseGuard();combatFeedback.reset();warmedCombatKey="";combatWasVisual=false;inventoryUI?.close();characterUI?.close();journalUI?.close();setPartyExpanded(false);closeNPCDialogue(true);$("objectPanel")?.remove();minimap.resetTarget();resetAmbientPopulation(ambient);
  npcs.splice(0,npcs.length,...createNPCs());restoreNPCState(npcs,data.npcState);
  cityBackground.splice(0,cityBackground.length,...createCityBackground(cityBundle));playerFacing="south";
  delete state.player.hero;delete state.player.heroProfile;delete state.player.prologue;delete state.player.vitals;delete state.player.combatSkills;Object.assign(state.player,data.player);state.player.vitals=normalizeVitals(state.player.vitals,state.player);state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);Object.assign(state.clock,data.clock);state.exploration=data.exploration||{};explorer.reset();state.buildingEdits=data.buildingEdits||{};state.objects=data.objects||defaultObjects();state.inventory=data.inventory||[];state.equipment=data.equipment||{};syncPlayerGear(true);state.dialogueMemory=data.dialogueMemory||{};state.quests=data.quests||{};state.journal=normalizeJournal(data.journal);state.encounter=normalizeEncounter(data.encounter);playerFacing=state.encounter.playerFacing;state.plotEdits=data.plotEdits||{};state.gateStates=data.gateStates||{};state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();state.crimes=data.crimes||0;state.reputation=data.reputation||0;state.doors=data.doors||defaultDoors();state.worldRegion="pogranicze";state.worldPosition=data.worldPosition&&Number.isInteger(data.worldPosition.x)&&Number.isInteger(data.worldPosition.y)?{...data.worldPosition}:{...WORLD_START};state.worldTravelMinutes=data.worldTravelMinutes||0;
@@ -1116,6 +1119,7 @@ function dialogueCamera(n){
  document.body.dataset.dialogue="true";interfaceUI.closeOnOverlay();path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.setMode(state.controlMode);controls.stop();$("objectPanel")?.remove();
 }
 function closeNPCDialogue(immediate=false){
+ if(awakeningDialogue&&!immediate){const old=state.player.prologue;state.player.prologue=completeAwakening(old);try{registry.save(activeCampaignId,captureCampaign());}catch(e){state.player.prologue=old;notify("Nie zapisano przebudzenia. Spróbuj ponownie zakończyć rozmowę.");return;}resetAwakening();}
  if(activeNpc)activeNpc.talking=false;
  activeNpc=null;activeDialogueMemory=null;document.body.dataset.dialogue="false";
  $("npcDialoguePanel")?.remove();
@@ -1222,15 +1226,46 @@ async function prepareCampaignFrame(){
  do{await new Promise(r=>setTimeout(r,60));draw();const p=state.player,needsNature=(p.map==="city_001"&&cityBundle&&!natureArt)||(p.map==="prologue_001"&&prologueBundle&&!prologueArt),needsHero=!strategic.active()&&canvas.dataset.playerSprite!=="ctl"&&canvas.dataset.prologueLod!=="overview"&&characterArt.status()!=="fallback";if(performance.now()-started>=320&&!interiorLoading&&!needsNature&&!needsHero&&heroWarmDone)break;}while(performance.now()<deadline);
 }
 const narrative=getNarrative();
+function pendingAwakening(){return !!activeCampaignId&&state.player.map==="prologue_001"&&needsAwakening(state.player.prologue);}
+function setAwakeningMode(mode){awakeningLocked=mode!=="off";document.body.dataset.awakening=mode;for(const el of [$("gameHeader"),$("sidePanel"),...($("viewport")?.children||[])]){if(!el||el.id==="world"||el.id==="npcDialoguePanel")continue;if(awakeningLocked){if(!el.hasAttribute("data-awakening-inert")){el.dataset.awakeningInert=String(el.inert);el.inert=true;}}else if(el.hasAttribute("data-awakening-inert")){el.inert=el.dataset.awakeningInert==="true";delete el.dataset.awakeningInert;}}}
+function resetAwakening(){awakeningScene=null;awakeningDialogue=false;setAwakeningMode("off");$("awakeningShade")?.remove();}
+function shade(){let el=$("awakeningShade");if(!el){el=document.createElement("div");el.id="awakeningShade";el.setAttribute("aria-hidden","true");document.body.append(el);}return el;}
+function fade(el,from,to,ms){el.style.opacity=String(from);const duration=matchMedia("(prefers-reduced-motion: reduce)").matches?0:ms;if(!duration||typeof el.animate!=="function"){el.style.opacity=String(to);return Promise.resolve();}const a=el.animate([{opacity:from},{opacity:to}],{duration,fill:"forwards",easing:"ease-in-out"});return a.finished.catch(()=>{}).then(()=>{el.style.opacity=String(to);a.cancel();});}
+async function blackOut(){const el=shade();el.dataset.phase="out";await fade(el,0,1,BLACK_OUT_MS);el.dataset.phase="black";}
+function prepareAwakeningArt(){return awakeningArtPromise??=Promise.all([["south","sleep"],["south","rise"],["south","sit"],["south","idle"],["north","walk"],["north","idle"]].map(async ([d,c])=>[c,await characterArt.prepareFrame(playerAppearance,d,c)])).then(entries=>Object.fromEntries(entries));}
 async function runPendingPrologue(){
- if(!activeCampaignId||!needsPrologue(state.player.prologue))return;
- await narrative.play();
+ if(!activeCampaignId)return;
+ const waking=pendingAwakening();if(waking)prepareAwakeningArt();
+ if(!needsPrologue(state.player.prologue)){if(waking){const el=shade();el.style.opacity="1";el.dataset.phase="black";}return;}
+ await narrative.play(undefined,waking?{handoff:blackOut}:{});
  const old=state.player.prologue;state.player.prologue=completePrologue(old);
- try{registry.save(activeCampaignId,captureCampaign());}catch(e){state.player.prologue=old;throw Error("Nie zapisano ukończenia prologu. Możesz wznowić kampanię.");}
- notify(state.player.map==="prologue_001"?"Odzyskujesz przytomność przy ognisku.":"Prolog narracyjny ukończony — zachowano miejsce startu wcześniejszej kampanii.");
+ try{registry.save(activeCampaignId,captureCampaign());}catch(e){state.player.prologue=old;resetAwakening();throw Error("Nie zapisano ukończenia prologu. Możesz wznowić kampanię.");}
+ if(!waking)notify(state.player.map==="prologue_001"?"Odzyskujesz przytomność przy ognisku.":"Prolog narracyjny ukończony — zachowano miejsce startu wcześniejszej kampanii.");
 }
-const mainMenuUI=setupCampaignMenu({registry,onIntro:playWorldIntro,onNarrative:runPendingPrologue,onPrepare:prepareCampaignFrame,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onPreview:startProloguePreview,onResetPreview:resetProloguePreview,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
+async function runAwakening(){
+ if(!pendingAwakening())return;
+ setAwakeningMode("animation");path=[];drag=null;controls.stop();keyboardQueued=null;keyboardDirection=null;pressedMoveKeys.clear();
+ const el=shade();el.style.opacity="1";el.dataset.phase="black";
+ const scene=mfsScene(state.player.map),bedroll=scene&&[...scene.objects.values()].find(o=>o.id==="prologue_001.obj.bedroll");
+ const jason=nearbyDialogueActor(scene,state.player,graphForActor,6,o=>o.id===JASON?interactionActorMarker(state,o,true):null);
+ if(!bedroll||!jason)throw Error("Brak posłania lub Jasona w scenie przebudzenia.");
+ const g=bedroll.geometry,bed={x:g.x+(g.w||1)/2,y:g.y+(g.h||1)/2},spawn={x:state.player.x+.5,y:state.player.y+.5};
+ const ready=await prepareAwakeningArt();canvas.dataset.awakeningArt=ready.sleep&&ready.rise?"ready":"fallback";
+ const frame=ms=>{const a=awakeningFrame(ms,bed,spawn);if(!ready[a.clip]){a.clip=ready.sit&&a.clip!=="walk"?"sit":"idle";a.rotation=0;}return a;};
+ awakeningScene=frame(0);draw();
+ el.dataset.phase="in";const reveal=fade(el,1,0,BLACK_IN_MS);
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches,duration=reduced?1200:AWAKENING_MS;
+ await new Promise(resolve=>{let start=null,last=-Infinity;function tick(now){if(start===null)start=now;const elapsed=Math.min(duration,now-start);if(now-last>=40||elapsed>=duration){prologueFXTime+=Math.max(0,Math.min(100,now-last));awakeningScene=frame(elapsed/duration*AWAKENING_MS);draw(true);last=now;}if(elapsed<duration)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});
+ await reveal;el.remove();awakeningScene=null;awakeningDialogue=true;setAwakeningMode("dialogue");draw();
+ // Existing introductory dialogue is a placeholder for the authored story.
+ // Recruitment requires physical proximity and is not offered from the distant bed.
+ const graph=jason.dialogue,hello=graph.nodes.hello;
+ jason.dialogue={...graph,nodes:{...graph.nodes,hello:{...hello,choices:hello.choices.filter(c=>c.id!=="recruit")}}};
+ showNPCDialogue(jason,jason.dialogue.start);$("npcDialoguePanel")?.querySelector(".dialogue-choice")?.focus({preventScroll:true});
+}
+const mainMenuUI=setupCampaignMenu({registry,onIntro:playWorldIntro,onNarrative:runPendingPrologue,onPrepare:prepareCampaignFrame,onEnter:runAwakening,onAbort:resetAwakening,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onPreview:startProloguePreview,onResetPreview:resetProloguePreview,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
 window.addEventListener("keydown",e=>{
+ if(awakeningLocked){if(awakeningDialogue){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeNPCDialogue();return;}if(!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-9]$/.test(e.key)){e.preventDefault();$("npcDialoguePanel")?.querySelectorAll(".dialogue-choice")[Number(e.key)-1]?.click();return;}if(["Tab","Enter","Space"].includes(e.code))return;}e.preventDefault();return;}
  if($("objectPanel")){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeObjectPanel();}return;}
  if(journalUI?.active()){if(e.code==="KeyJ"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();journalUI.close();}return;}
  if(characterUI?.active()){if(e.code==="KeyC"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();characterUI.close();}return;}

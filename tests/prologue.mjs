@@ -25,3 +25,7 @@ for(const s of PROLOGUE_SLIDES){const b=await readFile(new URL("../"+s.art,impor
 assert.equal(INTRO_SLIDES.at(-1).id,"isolation");
 assert.ok(sw.includes('"./assets/cinematics/v1/kingdoms.svg"'));
 console.log("Cinematics: 12 unique local scene assets and offline cache verified");
+
+import {needsAwakening,completeAwakening} from "../story/prologue.js";
+import {awakeningFrame,AWAKENING_MS} from "../story/awakening.js";
+assert.ok(needsAwakening(newPrologue()));assert.ok(needsAwakening(completePrologue(newPrologue())));assert.ok(!needsAwakening(completeAwakening(completePrologue(newPrologue()))));assert.ok(!needsAwakening({id:newPrologue().id,intro:"complete"}));assert.equal(normalizePrologue({...newPrologue(),awakening:"bad"}),null);assert.deepEqual(completeAwakening(newPrologue()),newPrologue());const bed={x:80.5,y:87},spawn={x:81.5,y:85.5};assert.equal(awakeningFrame(0,bed,spawn).clip,"sleep");assert.equal(awakeningFrame(0,bed,spawn).x,bed.x);assert.equal(awakeningFrame(3000,bed,spawn).clip,"rise");assert.equal(awakeningFrame(4400,bed,spawn).clip,"idle");assert.equal(awakeningFrame(5000,bed,spawn).clip,"walk");const endFrame=awakeningFrame(AWAKENING_MS,bed,spawn);assert.equal(endFrame.x,spawn.x);assert.equal(endFrame.y,spawn.y);console.log("STORY-001A: separate saved awakening lifecycle, old saves untouched, sleep/rise/walk timeline.");

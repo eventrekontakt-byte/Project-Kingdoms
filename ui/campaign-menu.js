@@ -1,6 +1,6 @@
 import {setupHeroProfile} from "./hero-profile.js?v=1.3.0";
 import {setupHeroCreator} from "./hero-creator.js?v=1.0.0";
-export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onPreview,onResetPreview,onResume,onSettings,onPrepare=()=>{},onNarrative=()=>{},onIntro=()=>{}}){
+export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onPreview,onResetPreview,onResume,onSettings,onPrepare=()=>{},onNarrative=()=>{},onIntro=()=>{},onEnter=()=>{},onAbort=()=>{}}){
  const $=id=>document.getElementById(id);let visible=true,ready=false,hasSession=false,busy=false,heroReady=false;
  const hero=setupHeroCreator(new URL('../',import.meta.url));hero.ready.then(ok=>{heroReady=ok;refresh();});
  const profile=setupHeroProfile();
@@ -20,8 +20,8 @@ export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onPreview,onRe
  const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  async function run(fn,kind="load"){if(!ready||busy)return;busy=true;refresh();const overlay=$("campaignLoading"),loading=kind!=="resume";try{
   if(loading){$("campaignLoadingTitle").textContent=kind==="new"?"Rozpoczynasz podróż":kind==="dev"?"Środowisko testowe":kind==="preview"?"Skalisty Przesmyk · DEV":"Powrót do świata";$("campaignLoadingDetail").textContent="Przygotowywanie kampanii i bohatera…";overlay.hidden=false;await paint();}
-  await fn();if(loading){await onNarrative();await onPrepare();}hasSession=true;close();
- }catch(e){say(e.message||"Nie udało się uruchomić kampanii.");if(!visible)show();}finally{overlay.hidden=true;busy=false;refresh();}}
+  await fn();if(loading){await onNarrative();await onPrepare();}hasSession=true;close();if(loading)overlay.hidden=true;await onEnter();
+ }catch(e){onAbort();say(e.message||"Nie udało się uruchomić kampanii.");if(!visible)show();}finally{overlay.hidden=true;busy=false;refresh();}}
  function show(which){visible=true;document.body.dataset.mainMenu="true";$("mainMenu").hidden=false;pane(which);if(which==="New")resetCreator();refresh();$("mainResume").focus();}
  function close(){visible=false;document.body.dataset.mainMenu="false";$("mainMenu").hidden=true;}
  $("mainContinue").onclick=()=>run(()=>onLoad(registry.last()));

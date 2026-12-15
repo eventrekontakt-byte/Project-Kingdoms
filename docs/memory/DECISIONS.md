@@ -55,3 +55,6 @@ Data 2026-11-25; użytkownik zaakceptował skorygowane podejście po wskazaniu p
 
 ## D020 — półotwarty prolog (wariant B)
 2026-12-15; autor wybrał wariant B: początkowa sekwencja z Jasonem obowiązkowa, potem swobodny wybór zadań, metod działania i momentu opuszczenia lokacji. Nie wymuszać rozwiązania obozu. D019 nie unieważnia otwartych testów mechanik. Szczegóły sceny, konkretne dialogi, możliwość rozłączenia drużyny i połączenie świata pozostają do opracowania; decyzja nie zatwierdza jeszcze implementacji ani zmian kanonu.
+
+## D021 — inscenizacja przebudzenia
+2026-12-15; autor określił: po slajdach pełne wygaszenie do czerni, stopniowe odsłonięcie mapy z bohaterem leżącym na posłaniu, automatyczna animacja podniesienia, automatyczny dialog Jasona, sterowanie dopiero po zakończeniu rozmowy. Bez ingerencji podczas animacji. D020 pozostaje. Teksty i parametry zdrowia niezatwierdzone; szczegóły czasu i klipów robocze.
