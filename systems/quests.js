@@ -19,6 +19,8 @@ export function validQuestCondition(c,depth=0){
   case "item":return key(c.itemId)&&posInt(c.quantity);
   case "location":return key(c.map)&&(c.floor===undefined||Number.isInteger(c.floor))&&(c.x===undefined&&c.y===undefined||Number.isInteger(c.x)&&Number.isInteger(c.y));
   case "quest":return key(c.id)&&QUEST_STATES.includes(c.status);
+  case "awakening":return true;
+  case "party":case "neutralized":case "baggage":return key(c.id);
   default:return false;
  }
 }
@@ -32,15 +34,19 @@ export function questConditionMet(c,state){
   case "item":return (state.inventory||[]).filter(r=>r.itemId===c.itemId&&posInt(r.quantity)).reduce((n,r)=>n+r.quantity,0)>=c.quantity;
   case "location":return !state.worldMode&&state.player?.map===c.map&&(c.floor===undefined||state.player.floor===c.floor)&&(c.x===undefined||state.player.x===c.x&&state.player.y===c.y);
   case "quest":return state.quests?.[c.id]?.status===c.status;
+  case "awakening":return state.player?.prologue?.id==="prl-caravan-v1"&&state.player.prologue.intro==="complete"&&state.player.prologue.awakening==="complete";
+  case "party":return !!state.encounter?.members?.includes(c.id)&&state.encounter.actors?.[c.id]?.vitals?.hp>0;
+  case "neutralized":{const a=state.encounter?.actors?.[c.id];return !!a&&(a.vitals?.hp===0||a.surrendered===true||a.released===true||a.escaped===true);}
+  case "baggage":{const o=state.objects?.[c.id];return o?.baggageVersion===1&&o.lootCanonical===true&&Array.isArray(o.loot)&&o.loot.length===0;}
   default:return false;
  }
 }
 export function validateQuestCatalog(list){
  if(!Array.isArray(list))return false;const ids=new Set();
  for(const q of list){
-  if(!q||!key(q.id)||ids.has(q.id)||typeof q.title!=="string"||!q.title||!QUEST_CATEGORIES.includes(q.category)||!Number.isInteger(q.difficulty)||q.difficulty<1||q.difficulty>10||!validQuestCondition(q.discover)||!Array.isArray(q.dependencies)||q.dependencies.some(d=>!key(d)||d===q.id)||!Array.isArray(q.goals)||!q.goals.length)return false;
+  if(!q||!key(q.id)||ids.has(q.id)||typeof q.title!=="string"||!q.title||!QUEST_CATEGORIES.includes(q.category)||!Number.isInteger(q.difficulty)||q.difficulty<1||q.difficulty>10||!validQuestCondition(q.discover)||!Array.isArray(q.dependencies)||q.dependencies.some(d=>!key(d)||d===q.id)||!Array.isArray(q.goals)||!q.goals.length||q.deferred!==undefined&&typeof q.deferred!=="boolean")return false;
   const goalIds=new Set();
-  for(const g of q.goals){if(!g||!key(g.id)||goalIds.has(g.id)||!GOAL_TYPES.includes(g.type)||!["required","optional","alternative","hidden"].includes(g.role)||typeof g.label!=="string"||!g.label||!validQuestCondition(g.condition)||g.role==="alternative"&&!key(g.group)||g.live!==undefined&&typeof g.live!=="boolean")return false;goalIds.add(g.id);}
+  for(const g of q.goals){if(!g||!key(g.id)||goalIds.has(g.id)||!GOAL_TYPES.includes(g.type)||!["required","optional","alternative","hidden"].includes(g.role)||typeof g.label!=="string"||!g.label||!validQuestCondition(g.condition)||g.reveal!==undefined&&!validQuestCondition(g.reveal)||g.role==="alternative"&&!key(g.group)||g.live!==undefined&&typeof g.live!=="boolean")return false;goalIds.add(g.id);}
   if(!q.goals.some(g=>g.role==="required"||g.role==="alternative"))return false;
   ids.add(q.id);
  }
@@ -80,11 +86,11 @@ export function updateQuests(state,list,{allowDiscovery=true}={}){
    if(met&&!r.goals[g.id]?.done){r.goals[g.id]={done:true,at:stamp(state.clock)};events.push({id:q.id,type:"goal",goal:g.id,title:q.title});}
    if(g.live&&!met&&r.goals[g.id])delete r.goals[g.id];
   }
-  if(goalsSatisfied(q,r)){r.status="success";r.resolvedAt=stamp(state.clock);events.push({id:q.id,type:"success",title:q.title});}
+  if(!q.deferred&&goalsSatisfied(q,r)){r.status="success";r.resolvedAt=stamp(state.clock);events.push({id:q.id,type:"success",title:q.title});}
   else r.status="in_progress";
  }
  return events;
 }
 export function questPresentation(state,list){
- return list.filter(q=>state.quests?.[q.id]).map(q=>{const r=state.quests[q.id];return {id:q.id,title:q.title,category:q.category,status:r.status,source:q.source,goals:q.goals.filter(g=>g.role!=="hidden"||r.goals[g.id]?.done).map(g=>({id:g.id,label:g.label,role:g.role,done:!!r.goals[g.id]?.done}))};});
+ return list.filter(q=>state.quests?.[q.id]).map(q=>{const r=state.quests[q.id];return {id:q.id,title:q.title,category:q.category,status:r.status,source:q.source,...((q.deferred&&goalsSatisfied(q,r))?{continuationPending:true}:{}),goals:q.goals.filter(g=>(g.role!=="hidden"||r.goals[g.id]?.done)&&(!g.reveal||r.goals[g.id]?.done||questConditionMet(g.reveal,state))).map(g=>({id:g.id,label:g.label,role:g.role,done:!!r.goals[g.id]?.done}))};});
 }

@@ -1,6 +1,6 @@
 // GMS M12/M13/M29: journal projection and campaign-local tracking; no hidden catalog entries.
 import {discoveredObservations} from "./observations.js?v=1.0.0";
-import {questPresentation,QUEST_STATES} from "./quests.js?v=1.0.0";
+import {questPresentation,QUEST_STATES} from "./quests.js?v=1.1.0";
 const key=v=>typeof v==="string"&&/^[a-zA-Z0-9_.:-]{1,160}$/.test(v)&&!["__proto__","prototype","constructor"].includes(v);
 const stamp=c=>Number.isSafeInteger(c?.day)&&c.day>0&&Number.isInteger(c.hour)&&c.hour>=0&&c.hour<24&&Number.isInteger(c.minute)&&c.minute>=0&&c.minute<60?{day:c.day,hour:c.hour,minute:c.minute}:null;
 const text=(v,max)=>typeof v==="string"?v.trim().slice(0,max):"";
@@ -11,7 +11,7 @@ const names={tracks1:"Ślady na ziemi",tracks2:"Ślady na ziemi",tracks3:"Ślady
 for(let i=1;i<=8;i++)names["corpse"+i]=[1,4,6].includes(i)?"Poległy ork":"Poległy podróżny";
 const CAPTIVE_NAMES=Object.freeze({"prologue_001.obj.scout":"Ork zwiadowca","prologue_001.dev.orc_a":"Ork testowy A","prologue_001.dev.orc_b":"Ork testowy B"});
 const actorName=id=>typeof id==="string"?(Object.hasOwn(CAPTIVE_NAMES,id)?CAPTIVE_NAMES[id]:id.startsWith(prefix)&&Object.hasOwn(ACTORS,id.slice(prefix.length))?ACTORS[id.slice(prefix.length)]:null):null;
-const validTopic=(actor,topic)=>Object.hasOwn(CAPTIVE_NAMES,actor)?["captive_role","captive_ambush","captive_intent"].includes(topic):["name","place","wellbeing"].includes(topic);
+const validTopic=(actor,topic)=>Object.hasOwn(CAPTIVE_NAMES,actor)?["captive_role","captive_ambush","captive_intent"].includes(topic):(["name","place","wellbeing"].includes(topic)||actor===prefix+"survivor"&&topic==="survivor_account");
 const trackable=s=>["discovered","accepted","in_progress","suspended"].includes(s);
 export function normalizeJournal(raw){
  const rows=raw?.statements&&typeof raw.statements==="object"&&!Array.isArray(raw.statements)?Object.entries(raw.statements):[];

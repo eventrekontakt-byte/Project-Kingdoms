@@ -11,7 +11,7 @@ Minarol, 427 IV Ery. Każdy bohater niezależnie od Lifepath i scenariusza podr�
 5. Poszukiwania: ślady, ranny ocalały, decyzja o pomocy; podstawowe informacje niezależnie od PER.
 6. Pierwsze starcie; Jason wspomaga gracza.
 7. Obóz napastników: roboczo 5 Orków, 3 jeńców; różne metody rozwiązania w miarę wdrażania mechanik.
-8. Wyjście z przesmyku, dalsza podróż i początek otwartej gry.
+8. Wyjście z przesmyku po uratowaniu rannego, walce i uwolnieniu zakładników; wspólna podróż z Jasonem i uratowanymi do Brzeziny (D022).
 ## Mapa robocza
 96×96 do weryfikacji MDS/MFS. 7 sektorów: ognisko, wraki, kryjówka, potok, pozycja orków, obóz, wyjście. Naturalny skalisto-leśny teren; rozmiar i liczebność robocze.
 ## Kolejność
@@ -28,3 +28,6 @@ Najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i powiązanie z fabułą;
 ## Alpha 0.3.128 — zatwierdzona narracja rozszerzona
 0.3.128 CIN-INTRO-001 / PROLOGUE-002 R1: zatwierdzone teksty PL, 7+6 kart (165/105 s), 13 lokalnych SVG 1600×900, intro równolegle z bootem przy pierwszym uruchomieniu, replay w menu, prolog po kreatorze, bez lektora; pending/complete bez zmian, cache offline, regresje. CI/Pages pending; odbiór Android i docelowa oprawa malarska otwarte.
 Scenariusz: story/intro.js oraz story/prologue.js. Grafiki: assets/cinematics/v1/. Bez zmian fabularnych po przebudzeniu ani migracji zapisów.
+
+## D022 / STORY-001B
+2026-12-15 | Alpha 0.3.148 STORY-001B R1 QA: 0.3.147 CI/Pages PASS 49547109739/49547106409. D022: prolog kończy się ratunkiem rannego, walką z napastnikami, uwolnieniem zakładników i wspólną podróżą do Brzeziny; nie opuszczać przed rozwiązaniem. Main Na rozdrożu auto po przebudzeniu, śledzenie, odkrywanie celów, wraki/bagaż/ślady, osobny dialog rannego, narracyjna pierwsza pomoc i relacja o uprowadzonych, cel zwiadowcy z realnego stanu walki. WIP: quest nie kończy się po zwiadowcy, eskorta/obóz/uwolnienie/wyjście i Brzezina jeszcze nieaktywne. DEV/legacy bez wymuszania. CI/Pages/Android otwarte.

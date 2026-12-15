@@ -1,9 +1,11 @@
 # Aktywny backlog — CMS 1.0
-2026-12-15 | Alpha 0.3.147 | D019/D020/D021. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-15 | Alpha 0.3.148 | D019/D020/D021/D022. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
-| STORY-001A | R3 QA | Przygaszenie, pamięć i powrót tematów, rekrutacja podczas pierwszej rozmowy; CI/Pages/Android; dalej quest i zdrowie. |
+| STORY-001A | R3 CI/Pages PASS | Przygaszenie, pamięć, ponowna rozmowa, rekrutacja; fizyczny Android otwarty. |
+| STORY-001B | R1 QA / P0 | Main quest, ranny, pierwsza pomoc narracyjna, relacja, zwiadowca. R2 obóz 4 aktorów; R3 uwolnienie/eskorta rannego i 3 zakładników; R4 przejście z grupą do Brzeziny. |
+| BRZEZINA-001 | Po STORY-001B R4 | Projekt MDS/MFS wsi i kolejno produkcja/handel/gospodarka; jeszcze brak mapy i runtime. |
 | PERF-001 | P0 przed STORY | R1 culling sektorów/sprite/FX i lazy overview; QA Android; R2 profilowanie FPS/frametime, budżet dekodowania/cache, DPR wg pomiarów. |
 | ENVIRONMENT-001 R1–R4 | P0 przed STORY | R1 kalendarz/pogoda/minimapa kampanii; CI/Pages/Android; R2A maska przesmyku QA; R2B pozostałe plansze, mapa świata i wiedza; R3 sezonowe warianty assetów/klimat, R4 mechanika M28/AI/transport. |
 | QA-002 | P0 | 0.3.74 CI/Pages/Chromium offline success; 0.3.90 CI/Pages success; 0.3.100 CI/Pages success, Android zgłosił legacy łuk; 0.3.101 CI failure (browser), Pages success; 0.3.102 CI failure; 0.3.103 Node/offline/Pages PASS, browser fail; 0.3.104 Node/offline/Pages/campaign PASS, browser chord fail; 0.3.105 CI/Pages PASS; 0.3.106 CI/Pages PASS; 0.3.107 CI/Pages PASS; 0.3.108 CI/Pages PASS; 0.3.109 CI/Pages PASS; 0.3.110 CI/Pages PASS; 0.3.111 Pages PASS, CI sprawdź; 0.3.112 pending. |

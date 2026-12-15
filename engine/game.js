@@ -8,8 +8,8 @@ import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
 import {initializeStartingBaggage,BAGGAGE_ID} from "../systems/starting-baggage.js?v=1.2.0";
 import {setupInventory} from "../ui/inventory.js?v=1.8.25";
 import {setupCharacterSheet} from "../ui/character-sheet.js?v=1.2.0";
-import {setupJournal} from "../ui/journal.js?v=1.1.0";
-import {normalizeJournal,recordHeard,trackedQuest} from "../systems/journal.js?v=1.1.0";
+import {setupJournal} from "../ui/journal.js?v=1.2.0";
+import {normalizeJournal,recordHeard,trackedQuest} from "../systems/journal.js?v=1.2.0";
 import {JASON,SCOUT,normalizeEncounter,recruitJason,recruitJasonAtAwakening,partyOrder,actorMarker,actorBlocks,yieldCompanion,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles,selectNextEnemy,spawnDevGroup,devHostileMarkers,isHostileId,huntAction} from "../systems/party-combat.js?v=1.8.27";
 import {createCombatFeedback,drawCombatActor} from "./combat-feedback.js?v=1.2.0";
 import {createActorMotion} from "./actor-motion.js?v=1.2.0";
@@ -40,10 +40,11 @@ import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
 import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker,captiveDialogueActor} from "../systems/interactions.js?v=0.3.135";
 import {observationFor} from "../systems/observations.js?v=1.0.0";
-import {updateQuests,questPresentation,validateQuestCatalog} from "../systems/quests.js?v=1.0.0";
-import {QUESTS} from "../story/quest-catalog.js?v=1.0.0";
+import {updateQuests,questPresentation,validateQuestCatalog} from "../systems/quests.js?v=1.1.0";
+import {QUESTS,MAIN_PROLOGUE_ID} from "../story/quest-catalog.js?v=1.1.0";
+import {survivorDialogue} from "../story/survivor-dialogue.js?v=1.0.0";
 if(!validateQuestCatalog(QUESTS))throw Error("Nieprawidłowy katalog zadań.");
-import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.147";
+import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.148";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.5";
 import {setupControls} from "../ui/controls.js?v=1.3.1";
@@ -158,8 +159,11 @@ function notify(message){const el=$("toast");el.textContent=message;el.classList
 function refreshQuests(announce=true){
  // Prologue pilot is a local personal goal; never activate in legacy/other maps.
  if(state.player.map!=="prologue_001"||state.player.prologue?.intro==="pending")return [];
- const events=updateQuests(state,QUESTS);
- if(announce){const e=events.find(x=>x.type==="success")||events.find(x=>x.type==="discovered");if(e)notify((e.type==="success"?"Ukończono: ":"Nowy cel osobisty: ")+e.title);}
+ const catalog=activeCampaignId?QUESTS:QUESTS.filter(q=>q.id!==MAIN_PROLOGUE_ID);
+ const events=updateQuests(state,catalog);
+ if(events.some(e=>e.id===MAIN_PROLOGUE_ID&&e.type==="discovered")&&!state.journal?.tracked){state.journal||=normalizeJournal();state.journal.tracked=MAIN_PROLOGUE_ID;}
+ if(announce){const e=events.find(x=>x.type==="success")||events.find(x=>x.type==="discovered");if(e)notify((e.type==="success"?"Ukończono: ":e.id===MAIN_PROLOGUE_ID?"Zadanie główne: ":"Nowy cel osobisty: ")+e.title);}
+ if(events.length)updateJournalHud();
  return events;
 }
 function updateClock(minutes){advanceEncounterClock(state,minutes,"normal",minutes*60);refreshQuests();}
@@ -180,7 +184,7 @@ function minimapRoute(goal){
  const result=planLocalRoute(goal);
  path=result.path;if(result.reason)notify(result.reason);draw();
 }
-function updateJournalHud(){const task=trackedQuest(state,QUESTS),el=$("trackedQuestHud");el.hidden=!task;el.textContent=task?task.title+" · "+task.goals.filter(x=>x.role==="required"&&x.done).length+"/"+task.goals.filter(x=>x.role==="required").length:"";}
+function updateJournalHud(){const task=trackedQuest(state,QUESTS),el=$("trackedQuestHud");el.hidden=!task;el.textContent=task?task.title+" · "+(task.id===MAIN_PROLOGUE_ID?(task.goals.find(x=>x.role==="required"&&!x.done)?.label||(task.continuationPending?"Dalszy ciąg w przygotowaniu":"Nowe cele wkrótce")):task.goals.filter(x=>x.role==="required"&&x.done).length+"/"+task.goals.filter(x=>x.role==="required").length):"";}
 let partyPortraitPending=false,partyPortraitReady=false;
 function setPartyExpanded(open){const dock=$("partyDock");dock.dataset.open=String(open);$("partyIcon").setAttribute("aria-expanded",String(open));$("partyFlyout").inert=!open;$("partyFlyout").setAttribute("aria-hidden",String(!open));}
 function preparePartyPortrait(){if(partyPortraitReady||partyPortraitPending)return;partyPortraitPending=true;const a=stagingAppearance({id:JASON,storyRole:"ally"});characterArt.drawPortrait($("partyPortrait"),a).then(ok=>{partyPortraitReady=Boolean(ok);$("partyPortrait").hidden=!ok;$("partyPortraitFallback").hidden=!!ok;}).catch(()=>{}).finally(()=>{partyPortraitPending=false;});}
@@ -937,7 +941,7 @@ function applyCampaign(data){
  state.camera.zoom=state.player.map==="city_001"?clampCityZoom(data.camera?.zoom):clampZoom(data.camera?.zoom);
  restoreAmbientState(ambient,data.ambientState,performance.now(),state.player,npcs,state.gateStates);
  state.controlMode=data.controlMode==="dpad"?"dpad":"joystick";state.paused=Boolean(data.paused);
- lastLocalStep=-Infinity;nextPathStep=0;snapVisual();controls.setMode(state.controlMode);path=[];drag=null;primePopulation();if(data.worldMode)strategic.open();else strategic.close();draw();activeSeconds=0;
+ lastLocalStep=-Infinity;nextPathStep=0;snapVisual();controls.setMode(state.controlMode);path=[];drag=null;primePopulation();if(data.worldMode)strategic.open();else strategic.close();refreshQuests(false);draw();activeSeconds=0;
 }
 function freshPayload(){const payload=structuredClone(initialPayload);payload.savedAt=new Date().toISOString();payload.state.controlMode=$("mainControlMode").value;return payload;}
 function loadNamed(id){
@@ -1125,7 +1129,7 @@ function closeNPCDialogue(immediate=false,completed=false){
   if(activeNpc?.id!==JASON||!recruitJasonAtAwakening(state,mfsScene(state.player.map))){notify("Jason nie może teraz dołączyć. Spróbuj ponownie zakończyć rozmowę.");return;}
   const old=state.player.prologue;state.player.prologue=completeAwakening(old);
   try{registry.save(activeCampaignId,captureCampaign());}catch(e){state.player.prologue=old;notify("Nie zapisano przebudzenia. Spróbuj ponownie zakończyć rozmowę.");return;}
-  resetAwakening();notify("Jason dołączył do drużyny.");encounterHud();
+  resetAwakening();notify("Jason dołączył do drużyny. Nowe zadanie: Na rozdrożu.");updateJournalHud();encounterHud();
  }
  if(activeNpc)activeNpc.talking=false;
  activeNpc=null;activeDialogueMemory=null;document.body.dataset.dialogue="false";
@@ -1135,7 +1139,7 @@ function closeNPCDialogue(immediate=false,completed=false){
 function showNPCDialogue(n,topic="hello",page=0){
  if(!n)return;
  if(n.captiveDialogue&&!captiveDialogueActor(state,n.id)){closeNPCDialogue();return;}
- if(activeNpc!==n){if(activeNpc)closeNPCDialogue(true);if(!awakeningDialogue&&n.id===JASON&&activeCampaignId&&(state.player.prologue?.awakening==="complete"||state.encounter?.members?.includes(JASON))){n.dialogue=jasonFollowup(!!state.encounter?.members?.includes(JASON));topic=n.dialogue.start;page=0;}activeNpc=n;activeDialogueMemory=beginDialogue(state.dialogueMemory,n.id,state.clock.day);dialogueCamera(n);n.talking=true;n.met=Math.min(999,(n.met||0)+1);if(n.simulationClass==="ambient")rememberAmbient(ambient,n,performance.now());}
+ if(activeNpc!==n){if(activeNpc)closeNPCDialogue(true);if(activeCampaignId&&n.id==="prologue_001.obj.survivor"&&state.player.prologue?.awakening==="complete"){n.dialogue=survivorDialogue;topic=n.dialogue.start;page=0;}if(!awakeningDialogue&&n.id===JASON&&activeCampaignId&&(state.player.prologue?.awakening==="complete"||state.encounter?.members?.includes(JASON))){n.dialogue=jasonFollowup(!!state.encounter?.members?.includes(JASON));topic=n.dialogue.start;page=0;}activeNpc=n;activeDialogueMemory=beginDialogue(state.dialogueMemory,n.id,state.clock.day);dialogueCamera(n);n.talking=true;n.met=Math.min(999,(n.met||0)+1);if(n.simulationClass==="ambient")rememberAmbient(ambient,n,performance.now());}
  const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
  let panel=$("npcDialoguePanel");
  if(!panel){

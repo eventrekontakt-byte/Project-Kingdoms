@@ -79,3 +79,15 @@ assert.ok(!dialogueOptionUsed(returning,"wake_hub",q(returning,"wake_hub","world
 const generic={id:"work",next:"work"};markDialogueOption(saved,"generic",generic);assert.ok(dialogueOptionUsed(null,"generic",generic,saved));
 assert.deepEqual(normalizeDialogueMemory({npc:{used:{ok:true,bad:false,other:7}}}).npc.used,{ok:true});
 console.log("M12 R3: persistent independent UI history, repeatable topics, alias recognition, legacy memory, isolated NPCs and generic questions.");
+
+import {survivorDialogue} from "../story/survivor-dialogue.js";
+assert.ok(validateDialogue(survivorDialogue));
+const aidMemory=beginDialogue({},"prologue_001.obj.survivor",1),aidCtx={memory:aidMemory};
+assert.equal(selectDialogueChoice(survivorDialogue,"survivor_start","help",aidCtx).next,"survivor_aid");
+assert.equal(selectDialogueChoice(survivorDialogue,"survivor_aid","aid",aidCtx).next,"survivor_stable");
+assert.equal(selectDialogueChoice(survivorDialogue,"survivor_aid","aid",aidCtx).ok,false);
+assert.ok(dialoguePresentation(survivorDialogue,"survivor_start",aidCtx).choices.some(c=>c.id==="condition"));
+assert.equal(dialoguePresentation(survivorDialogue,"survivor_account",aidCtx,0).choices.length,0);
+assert.equal(dialoguePresentation(survivorDialogue,"survivor_account",aidCtx,1).choices.length,0);
+assert.ok(dialoguePresentation(survivorDialogue,"survivor_account",aidCtx,2).choices.some(c=>c.id==="acknowledge"));
+console.log("STORY-001B: repeat-safe survivor aid and paginated eyewitness account.");

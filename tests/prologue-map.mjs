@@ -730,3 +730,37 @@ console.log("ANIMALS-001 R1B1: M08 explicit hunt, shared energy/cooldown/ammunit
  assert.deepEqual(faunaFrame("idle","south",0),{x:0,y:0,w:64,h:64,frame:0});assert.equal(faunaFrame("walk","east",125).y,384);assert.equal(faunaFrame("death","north",99999).frame,3);assert.equal(faunaFrame("flee","west",320).frame,0);assert.equal(faunaClip({hp:0}),"death");assert.equal(faunaClip({hp:1,mode:"flight"}),"flee");assert.equal(faunaClip({hp:1,mode:"flight",hurtTicks:2}),"hit");
 }
 console.log("ANIMALS-001 R1B2: 240 atlas cells, direction/clip bounds and one-shot poses");
+
+{
+ const {MAIN_PROLOGUE_ID}=await import("../story/quest-catalog.js");
+ const {survivorDialogue}=await import("../story/survivor-dialogue.js");
+ const {beginDialogue,dialoguePresentation,selectDialogueChoice,nearbyDialogueActor}=await import("../systems/dialogue.js");
+ const {graphForActor}=await import("../story/dialogue-catalog.js");
+ const {recruitJasonAtAwakening}=await import("../systems/party-combat.js");
+ const hero={player:{...v.bundle.spawn,heroProfile:makeProfile("wanderer"),prologue:{id:"prl-caravan-v1",intro:"complete",awakening:"pending"}},clock:{day:1,hour:8,minute:0},inventory:[],equipment:{},objects:{},dialogueMemory:{},quests:{},encounter:normalizeEncounter()};
+ assert.deepEqual(updateQuests(hero,QUESTS),[]);
+ assert.ok(recruitJasonAtAwakening(hero,s));hero.player.prologue.awakening="complete";
+ assert.ok(updateQuests(hero,QUESTS).some(e=>e.id===MAIN_PROLOGUE_ID&&e.type==="discovered"));
+ const main=()=>questPresentation(hero,QUESTS).find(q=>q.id===MAIN_PROLOGUE_ID);
+ assert.deepEqual(main().goals.map(g=>g.id),["awaken","party","wreck","baggage"]);
+ assert.ok(main().goals.find(g=>g.id==="party").done);
+ examine("wreck1",hero);assert.ok(main().goals.find(g=>g.id==="survivor"));
+ assert.ok(!main().goals.some(g=>g.id==="scout"));
+ const survivor="prologue_001.obj.survivor";
+ hero.player={...hero.player,x:81,y:56};assert.equal(nearbyDialogueActor(s,hero.player,graphForActor,2)?.id,survivor);
+ const mem=beginDialogue(hero.dialogueMemory,survivor,hero.clock.day),ctx={memory:mem};
+ assert.equal(selectDialogueChoice(survivorDialogue,"survivor_start","help",ctx).next,"survivor_aid");
+ updateQuests(hero,QUESTS);assert.ok(main().goals.find(g=>g.id==="survivor").done);assert.ok(!main().goals.find(g=>g.id==="aid").done);
+ assert.equal(selectDialogueChoice(survivorDialogue,"survivor_aid","aid",ctx).next,"survivor_stable");updateQuests(hero,QUESTS);assert.ok(main().goals.find(g=>g.id==="aid").done);
+ assert.equal(selectDialogueChoice(survivorDialogue,"survivor_account","acknowledge",ctx,0).ok,false);
+ const last=dialoguePresentation(survivorDialogue,"survivor_account",ctx,2);assert.ok(recordHeard(hero,survivor,"survivor_account",last.fullText));
+ assert.equal(selectDialogueChoice(survivorDialogue,"survivor_account","acknowledge",ctx,2).next,"survivor_wait");updateQuests(hero,QUESTS);
+ assert.ok(main().goals.find(g=>g.id==="scout"));assert.ok(!main().goals.find(g=>g.id==="scout").done);
+ hero.encounter.actors[SCOUT]={vitals:{hp:20}};updateQuests(hero,QUESTS);assert.ok(!main().goals.find(g=>g.id==="scout").done);
+ hero.encounter.actors[SCOUT].surrendered=true;assert.ok(updateQuests(hero,QUESTS).some(e=>e.id===MAIN_PROLOGUE_ID&&e.goal==="scout"));
+ assert.equal(main().status,"in_progress");assert.equal(main().continuationPending,true);assert.equal(hero.quests[MAIN_PROLOGUE_ID].resolvedAt,null);
+ assert.deepEqual(normalizeQuests(JSON.parse(JSON.stringify(hero.quests))),hero.quests);
+ assert.ok(normalizeJournal(JSON.parse(JSON.stringify(hero.journal))).statements[survivor+":survivor_account"]);
+ assert.deepEqual(updateQuests(hero,QUESTS),[]);
+}
+console.log("STORY-001B: main quest discovered on awakening, staged objectives, survivor proximity/aid/testimony, real scout state, persisted progress, no premature finale.");

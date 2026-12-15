@@ -58,3 +58,6 @@ Data 2026-11-25; użytkownik zaakceptował skorygowane podejście po wskazaniu p
 
 ## D021 — inscenizacja przebudzenia
 2026-12-15; autor określił: po slajdach pełne wygaszenie do czerni, stopniowe odsłonięcie mapy z bohaterem leżącym na posłaniu, automatyczna animacja podniesienia, automatyczny dialog Jasona, sterowanie dopiero po zakończeniu rozmowy. Bez ingerencji podczas animacji. D020 pozostaje. Teksty i parametry zdrowia niezatwierdzone; szczegóły czasu i klipów robocze.
+
+## D022 — zakończenie prologu i Brzezina
+2026-12-15; autor określił: prolog kończy uratowanie ocalałego, walka z napastnikami i uwolnienie zakładników, po czym bohater z Jasonem i uratowanymi podróżnymi wyrusza do wsi Brzezina. Zmienia warunek wyjścia D020: swobodna eksploracja/metody pozostają, ale nie przejście fabularne przed rozwiązaniem ratunku. Brzezina ma uczyć gospodarki, produkcji i handlu etapami; geografia, mapa, mieszkańcy i mechaniki do osobnych partii. Kapitulacja może być wynikiem walki, nie narzucać zabijania. Szczegóły ratunku i przejścia, balans oraz ewentualne sytuacje porażki do opracowania; nie wprowadzać miękkiej blokady głównej fabuły.

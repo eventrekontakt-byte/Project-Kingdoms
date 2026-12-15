@@ -1,9 +1,15 @@
-// GMS M13, QUEST-001A. Self-directed exploration pilot, not the main prologue quest.
+// GMS M13, STORY-001B. Keep the existing personal exploration quest first.
 const obj=id=>"prologue_001.obj."+id;
 const clue=(id,detail=false)=>({kind:"observation",id:obj(id),detail});
 const any=(...conditions)=>({kind:"any",conditions});
 const wreck=any(clue("wreck1"),clue("wreck2"));
 const tracks=any(clue("tracks1"),clue("tracks2"),clue("tracks3"));
+const awake={kind:"awakening"},party={kind:"party",id:obj("jason")};
+const heard=(choice)=>({kind:"dialogue",actor:obj("survivor"),choice});
+const met=any(heard("survivor_start:help"),heard("survivor_start:ask"));
+const aid=heard("survivor_aid:aid"),account=heard("survivor_account:acknowledge");
+const scout={kind:"neutralized",id:obj("scout")};
+export const MAIN_PROLOGUE_ID="prologue.crossroads.v1";
 export const QUESTS=Object.freeze([{
  id:"prologue.explore-ambush.v1",title:"Ślady zasadzki",category:"personal",giver:null,source:"Własne obserwacje",priority:1,difficulty:1,location:"prologue_001",participants:[],deadline:null,reward:null,consequences:null,dependencies:[],
  discover:any(wreck,tracks),autoAccept:true,
@@ -11,5 +17,19 @@ export const QUESTS=Object.freeze([{
   {id:"wreck",type:"investigate",role:"required",label:"Zbadaj jeden z wraków karawany",condition:wreck},
   {id:"tracks",type:"investigate",role:"required",label:"Zbadaj dowolne ślady na ziemi",condition:tracks},
   {id:"detail",type:"discover",role:"optional",label:"Rozpoznaj dodatkowy szczegół śladów",condition:any(clue("tracks1",true),clue("tracks2",true),clue("tracks3",true))}
+ ]
+},{
+ id:MAIN_PROLOGUE_ID,title:"Na rozdrożu",category:"main",giver:obj("jason"),source:"Rozmowa z Jasonem",priority:10,difficulty:2,location:"prologue_001",participants:[obj("jason")],deadline:null,reward:null,consequences:null,dependencies:[],
+ discover:{kind:"all",conditions:[awake,{kind:"location",map:"prologue_001",floor:0}]},autoAccept:true,deferred:true,
+ goals:[
+  {id:"awaken",type:"talk",role:"required",label:"Porozmawiaj z Jasonem po przebudzeniu",condition:awake},
+  {id:"party",type:"recruit",role:"required",label:"Wyrusz razem z Jasonem",condition:party},
+  {id:"wreck",type:"investigate",role:"required",label:"Zbadaj wraki karawany",condition:wreck},
+  {id:"baggage",type:"find",role:"optional",label:"Odzyskaj osobisty dobytek",condition:{kind:"baggage",id:obj("baggage")}},
+  {id:"tracks",type:"investigate",role:"optional",label:"Zbadaj ślady podróżnych",condition:tracks,reveal:wreck},
+  {id:"survivor",type:"talk",role:"required",label:"Odszukaj i porozmawiaj z ocalałym",condition:met,reveal:any(wreck,tracks)},
+  {id:"aid",type:"protect",role:"required",label:"Udziel rannemu pierwszej pomocy",condition:aid,reveal:met},
+  {id:"account",type:"discover",role:"required",label:"Dowiedz się, co stało się z pozostałymi",condition:account,reveal:met},
+  {id:"scout",type:"defeat",role:"required",label:"Pokonaj lub zmuś do poddania orkijskiego zwiadowcę",condition:scout,reveal:account}
  ]
 }]);
