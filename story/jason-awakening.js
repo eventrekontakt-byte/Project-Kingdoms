@@ -1,4 +1,4 @@
-// STORY-001A R2: the first conversation only. No private lore, hidden quest
+// STORY-001A R2/R3: opening and repeatable follow-up topics. No private lore, hidden quest
 // intelligence, invented origin, location or motives disclosed. Dialogue is authored.
 const c=(id,label,next,remember=false,when)=>({id,label,next,...(remember?{remember:true}:{}),...(when?{when}:{})});
 const n=(pages,choices,variants)=>({text:pages[0],pages,choices,...(variants?{variants}:{})});
@@ -45,8 +45,28 @@ export const jasonAwakening={start:"wake",nodes:{
  wake_threat:n(["Nie wiem, czy napastnicy nadal są w pobliżu. Nie widziałem, dokąd odeszli, a las nie pozwala zobaczyć zbyt wiele z jednego miejsca.","Przy wrakach zachowaj ostrożność. Jeśli znajdziemy ślady, będziemy mieli podstawę do dalszych decyzji. Nie ma sensu ruszać w pościg w ciemno."],[hub()]),
  wake_baggage:n(["Sprawdzimy wraki. Jeśli rozpoznasz swój bagaż, zabierz go. Wolałbym jednak, żebyśmy patrzyli nie tylko na ładunek. Ktoś może wciąż potrzebować pomocy."],[hub()]),
  wake_plan:n(["Chcę wrócić na miejsce zasadzki. Sprawdzić, czy ktoś przeżył i czy możemy dowiedzieć się, co stało się z karawaną. Tobie przyda się odzyskanie własnych rzeczy.","Proponuję, żebyśmy przez jakiś czas trzymali się razem. Nie musisz podejmować dziś decyzji o całej swojej przyszłości. Wystarczy, że ustalimy, co zrobić z najbliższą drogą."],[
- c("agree","Dobrze. Najpierw sprawdźmy wraki.","wake_depart",true),
- c("cautious","Najpierw się rozejrzę. Potem zdecyduję, co dalej.","wake_depart",true),
+ c("agree","Dołącz do mojej drużyny. Razem sprawdzimy wraki.","wake_depart",true),
+ c("cautious","Trzymajmy się razem. Najpierw chcę się rozejrzeć.","wake_depart",true),
  hub()]),
- wake_depart:n(["W porządku. Ogień jeszcze się pali, a droga nie ucieknie. Kiedy poczujesz się na siłach, podejdź do mnie. Ruszymy, gdy będziesz gotów."],[c("finish","Zakończ rozmowę",null)])
+ wake_depart:n(["Dobrze. Dołączę do ciebie. Ogień jeszcze się pali, a droga nie ucieknie. Kiedy poczujesz się na siłach, ruszymy. Będę trzymał się blisko."],[c("finish","Zakończ rozmowę",null)])
 }};
+
+const leave=c("leave","Zakończ rozmowę",null);
+const original=jasonAwakening.nodes;
+function followup(joined){
+ // Shared node/choice IDs preserve topic history across the two conversations.
+ const questions=original.wake_hub.choices.filter(q=>q.id!=="next");
+ return {start:"wake_hub",nodes:{...original,
+  wake_hub:n([joined?"O czym chciałbyś porozmawiać?":"Dobrze, że wróciłeś. Co chciałbyś ustalić?"],[
+   ...questions,c("name","Przypomnij, kim jesteś.","wake_identity",true),c("ask_ambush","Wróćmy do wydarzeń przy karawanie.","wake_ambush",true),c("place","Przypomnij, gdzie się znajdujemy.","wake_place",true),
+   ...(!joined?[c("recruit","Ruszmy razem. Dołącz do mojej drużyny.","recruit",true)]:[]),leave]),
+  wake_identity:{...original.wake_identity,choices:[hub(),leave]},
+  wake_ambush:{...original.wake_ambush,choices:[hub(),leave]},
+  wake_place:n(["Kiedy się poznaliśmy, byliśmy przy ognisku w Skalistym Przesmyku. Wąska droga między skałami i lasem sprzyja zasadzkom. Z dala od traktu było trochę bezpieczniej."],[hub(),leave]),
+  wake_threat:n(["Przy ognisku nie wiedzieliśmy, dokąd odeszli napastnicy. Nie warto zakładać, że wszyscy zniknęli, tylko dlatego, że nie widać ich z drogi. To, co sami znajdziemy, jest ważniejsze od przypuszczeń."],[hub(),leave]),
+  wake_baggage:n(["Kiedy cię znalazłem, część ładunku została przy rozbitych wozach. Nie wiedziałem, które rzeczy należały do ciebie. Warto było sprawdzić wraki, także ze względu na ocalałych."],[hub(),leave]),
+  recruit:n(["Dobrze. Razem będzie bezpieczniej. Trzymam się blisko ciebie."],[hub(),leave])
+ }};
+}
+const followupJoined=followup(true),followupWaiting=followup(false);
+export const jasonFollowup=joined=>joined?followupJoined:followupWaiting;

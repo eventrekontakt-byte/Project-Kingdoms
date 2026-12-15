@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-15 | Alpha 0.3.146 | main | CMS 1.0.
+2026-12-15 | Alpha 0.3.147 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -62,3 +62,5 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 2026-12-15 | Alpha 0.3.145 STORY-001A R2 QA: 0.3.144 Pages PASS 49537463632; CI FAIL 49537465243 (touchControls widoczny w przebudzeniu); jawne ukrycie/inert. Wieloczęściowe węzły dialogu, Kontynuuj i licznik, odpowiedzi dopiero po ostatniej stronie, bez zmian pamięci przy przewijaniu; osobny dialog otwarcia Jasona z ratunkiem, Minarolem/Złotym Paktem, dawną służbą i 6 gałęziami Lifepath, bez spoilerów. Zakończenie po obowiązkowym rdzeniu i opcjonalnych pytaniach; normalne dialogi/rekrutacja w zasięgu bez zmian. Quest, zdrowie, rekrutacja w scenie otwarte. CI/Pages/Android do odbioru.
 
 2026-12-15 | Alpha 0.3.146 STORY-001A R2 HOTFIX: autor zgłosił przycięcie długiej wypowiedzi/odpowiedzi na Androidzie. 0.3.145 CI/Pages PASS 49539815935/49539814580. Panel ma jawną wysokość i grid minmax(0,1fr); tekst oraz lista odpowiedzi niezależnie przewijane, pojedynczy Kontynuuj stale dostępny, fokus i klawisze przewijania. Test Chromium: Złoty Pakt, 320×568/853×394, długi tekst 24px, gest dotykowy CDP, zasięg przycisku i lista odpowiedzi. Bez zmian dialogu/quest/save. CI/Pages/Android otwarte.
+
+2026-12-15 | Alpha 0.3.147 STORY-001A R3 QA: 0.3.146 CI/Pages PASS 49542302364/49542299861, autor przyjął poprawkę. Pamięć UI used per NPC/kampania (osobno od choices/seen), przygaszenie wybranych opcji bez blokady, wspólne tematy i legacy fallback. Jason: powracające pytania przez rozmowę drużynową, zaproszenie w finale przebudzenia, rekrutacja przy zapisie zakończenia (wyjątek tylko scena/spawn/pending, idempotentny). Starsze kampanie bez przymusu rekrutacji, DEV i zwykła bliskość bez zmian. Testy Node/Chromium/offline dodane; CI/Pages/Android otwarte. Quest/zdrowie dalej.

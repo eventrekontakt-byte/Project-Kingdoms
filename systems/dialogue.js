@@ -4,10 +4,12 @@ const validKey=k=>typeof k==="string"&&/^[a-zA-Z0-9_.:-]{1,160}$/.test(k)&&!["__
 const count=v=>Number.isSafeInteger(v)&&v>=0?Math.min(MAX_COUNT,v):0;
 const day=v=>Number.isSafeInteger(v)&&v>=0?v:0;
 const blank=()=>({visits:0,lastDay:0,choices:{}});
+const usedRows=v=>Object.entries(v&&typeof v==="object"&&!Array.isArray(v)?v:{}).filter(([k,flag])=>validKey(k)&&flag===true).slice(-LIMIT_CHOICES);
+const usedFields=v=>{const rows=usedRows(v);return rows.length?{used:Object.fromEntries(rows)}:{};};
 export function normalizeDialogueMemory(raw){
  if(!raw||typeof raw!=="object"||Array.isArray(raw))return {};
  const rows=Object.entries(raw).filter(([id,v])=>validKey(id)&&v&&typeof v==="object"&&!Array.isArray(v)).slice(-LIMIT_ACTORS);
- return Object.fromEntries(rows.map(([id,v])=>[id,{visits:count(v.visits),lastDay:day(v.lastDay),choices:Object.fromEntries(Object.entries(v.choices&&typeof v.choices==="object"&&!Array.isArray(v.choices)?v.choices:{}).filter(([k,n])=>validKey(k)&&count(n)>0).slice(-LIMIT_CHOICES).map(([k,n])=>[k,count(n)]))}]));
+ return Object.fromEntries(rows.map(([id,v])=>[id,{visits:count(v.visits),lastDay:day(v.lastDay),choices:Object.fromEntries(Object.entries(v.choices&&typeof v.choices==="object"&&!Array.isArray(v.choices)?v.choices:{}).filter(([k,n])=>validKey(k)&&count(n)>0).slice(-LIMIT_CHOICES).map(([k,n])=>[k,count(n)])),...usedFields(v.used)}]));
 }
 export function beginDialogue(memory,id,gameDay){
  if(!validKey(id))return blank();
@@ -20,6 +22,26 @@ export function rememberDialogueChoice(entry,nodeId,choice){
  const key=nodeId+":"+choice.id;if(!validKey(key))return;
  if(!Object.hasOwn(entry.choices,key)&&Object.keys(entry.choices).length>=LIMIT_CHOICES)return;
  entry.choices[key]=Math.min(MAX_COUNT,count(entry.choices[key])+1);
+}
+// UI history is separate from authored remember/seen conditions and counters.
+const navigation=new Set(["back","leave","finish","continue","more"]);
+function optionKey(node,id){const k=node+":"+id;return validKey(k)?k:null;}
+export function markDialogueOption(entry,node,choice){
+ if(!entry||!choice||navigation.has(choice.id))return;
+ const k=optionKey(node,choice.id);if(!k)return;
+ entry.used||={};
+ if(!Object.hasOwn(entry.used,k)&&Object.keys(entry.used).length>=LIMIT_CHOICES)return;
+ entry.used[k]=true;
+}
+export function dialogueOptionUsed(graph,node,choice,memory){
+ if(!memory||!choice||navigation.has(choice.id)||choice.next===null)return false;
+ const seen=k=>k&&(memory.used?.[k]===true||count(memory.choices?.[k])>0);
+ if(seen(optionKey(node,choice.id)))return true;
+ // Reworded questions leading to the same conversation topic share history.
+ if(typeof choice.next==="string"&&graph?.nodes)for(const [id,n] of Object.entries(graph.nodes)){
+  for(const other of n.choices)if(other.next===choice.next&&!navigation.has(other.id)&&seen(optionKey(id,other.id)))return true;
+ }
+ return false;
 }
 function validCondition(c){
  if(!c||typeof c!=="object")return false;
@@ -73,7 +95,7 @@ export function dialoguePresentation(graph,id,context={},page=0){
 export function selectDialogueChoice(graph,nodeId,choiceId,context={},page=0){
  const choice=dialoguePresentation(graph,nodeId,context,page)?.choices.find(c=>c.id===choiceId);
  if(!choice)return {ok:false,next:nodeId};
- rememberDialogueChoice(context.memory,nodeId,choice);return {ok:true,next:choice.next};
+ rememberDialogueChoice(context.memory,nodeId,choice);markDialogueOption(context.memory,nodeId,choice);return {ok:true,next:choice.next};
 }
 const markerCache=new WeakMap();
 export function nearbyDialogueActor(scene,player,resolveGraph,range=2,resolveActor=o=>o){

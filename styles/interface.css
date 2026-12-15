@@ -284,3 +284,7 @@ body[data-awakening=animation] :is(#touchControls,#interactMobile,#worldMapMobil
 #npcDialoguePanel :is(.dialogue-speech,.dialogue-choices):focus-visible{outline:1px solid #c5ac76;outline-offset:-1px}
 @media(max-width:580px){#npcDialoguePanel{height:min(58%,440px);max-height:calc(100% - 8px);grid-template-columns:48px minmax(0,1fr) 24px}#npcDialoguePanel .dialogue-content{padding:5px 6px}}
 @media(max-height:500px){#npcDialoguePanel{height:64%;max-height:calc(100% - 8px)}#npcDialoguePanel .dialogue-content{padding:4px 6px;gap:2px}#npcDialoguePanel .dialogue-page-status{font-size:11px}}
+
+/* Previously selected topics remain enabled and readable; hover/focus restores contrast. */
+#npcDialoguePanel .dialogue-choice[data-discussed=true]:not(:hover):not(:focus-visible):not(:active){color:#b0a38b}
+#npcDialoguePanel .dialogue-choice[data-discussed=true]:not(:hover):not(:focus-visible):not(:active) .dialogue-choice-number{color:#9e9078}

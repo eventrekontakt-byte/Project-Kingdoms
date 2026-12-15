@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-15 | Alpha 0.3.146 STORY-001A R2 HOTFIX: autor zgłosił przycięcie długiej wypowiedzi/odpowiedzi na Androidzie. 0.3.145 CI/Pages PASS 49539815935/49539814580. Panel ma jawną wysokość i grid minmax(0,1fr); tekst oraz lista odpowiedzi niezależnie przewijane, pojedynczy Kontynuuj stale dostępny, fokus i klawisze przewijania. Test Chromium: Złoty Pakt, 320×568/853×394, długi tekst 24px, gest dotykowy CDP, zasięg przycisku i lista odpowiedzi. Bez zmian dialogu/quest/save. CI/Pages/Android otwarte.
+2026-12-15 | Alpha 0.3.147 STORY-001A R3 QA: 0.3.146 CI/Pages PASS 49542302364/49542299861, autor przyjął poprawkę. Pamięć UI used per NPC/kampania (osobno od choices/seen), przygaszenie wybranych opcji bez blokady, wspólne tematy i legacy fallback. Jason: powracające pytania przez rozmowę drużynową, zaproszenie w finale przebudzenia, rekrutacja przy zapisie zakończenia (wyjątek tylko scena/spawn/pending, idempotentny). Starsze kampanie bez przymusu rekrutacji, DEV i zwykła bliskość bez zmian. Testy Node/Chromium/offline dodane; CI/Pages/Android otwarte. Quest/zdrowie dalej.
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii.
 ## Stan
@@ -11,6 +11,6 @@ AUDIO-002 R1 (0.3.136): 4 zatwierdzone MP3, OST1 start/menu, OST2 eksploracja, O
 ANIMALS-001 R1B2 (0.3.135) WIP: 3 gatunki, 10 ID, polowanie/tusze/loot, 3 atlasy 240 klatek, CTL Asset Manager; CI/Pages PASS, art review i M05/dzik otwarte.
 COMBAT-002F R3 (0.3.129) jeńcy/eskorta/dialog/wiedza, CI/Pages PASS, dalsze negocjacje/przekazanie wstrzymane. 0.3.73–127 podstawy dialogu/inventory/quest/party/combat/AI/needs; historia w Git.
 ## Następna partia
-STORY-001A R2: CI/Pages i odbiór przewijania na Androidzie; dialog z Lifepath i Kontynuuj. Następnie quest Na rozdrożu, rekrutacja fizyczna, stan zdrowia wg uzgodnień. D020/D021; PERF/ENV otwarte.
+STORY-001A R3: CI/Pages i odbiór Android pamięci/ponownych rozmów/rekrutacji. Następnie quest Na rozdrożu, stan zdrowia wg uzgodnień. D020/D021; PERF/ENV otwarte.
 ## Otwarte
 Fizyczny Android, odbiór loading i prologu w grze, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS; dalszy odbiór zwierząt i mechanik przed STORY. Sprawdź HEAD/Actions.

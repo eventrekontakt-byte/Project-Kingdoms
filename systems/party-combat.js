@@ -183,10 +183,18 @@ export function spawnDevGroup(state,scene,style="melee",profiles=[]){
  }
  state.encounter.selectedTarget=null;return true;
 }
-export function recruitJason(state,scene){
+function recruitJasonInternal(state,scene,range){
  state.encounter||=blank();const e=state.encounter,p=state.player,existing=actorAt(state,JASON),point=existing||SPECS[JASON];
- if(p.map!==MAP||p.floor!==0||scene?.id!==MAP||distance(p,point)>2||!conditionEffects(p).movable||e.members.includes(JASON)||e.members.length>=partyLimit(p)||existing?.vitals.hp===0)return false;
+ if(p.map!==MAP||p.floor!==0||scene?.id!==MAP||distance(p,point)>range||!conditionEffects(p).movable||e.members.includes(JASON)||e.members.length>=partyLimit(p)||existing?.vitals.hp===0)return false;
  const a=existing||createActor(JASON);if(scene.blocked(a.x,a.y))return false;e.actors[JASON]=a;e.members.push(JASON);a.order="assist";return true;
+}
+export function recruitJason(state,scene){return recruitJasonInternal(state,scene,2);}
+// Only the locked first conversation may recruit across the campfire.
+export function recruitJasonAtAwakening(state,scene){
+ const p=state.player;
+ if(p?.map!==MAP||p.floor!==0||scene?.id!==MAP||p.x!==81||p.y!==85||p.prologue?.id!=="prl-caravan-v1"||p.prologue.intro!=="complete"||p.prologue.awakening!=="pending")return false;
+ if(state.encounter?.members?.includes(JASON))return state.encounter.actors?.[JASON]?.vitals.hp>0;
+ return recruitJasonInternal(state,scene,6);
 }
 export function partyOrder(state,id,order){const e=state.encounter,a=actorAt(state,id);if(!a||!e.members.includes(id)||a.vitals.hp<=0||!PARTY_ORDERS.includes(order))return false;a.order=order;return true;}
 export function actorMarker(state,o){

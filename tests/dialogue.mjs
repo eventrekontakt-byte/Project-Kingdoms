@@ -53,3 +53,29 @@ const endings=Object.entries(opening.nodes).filter(([,n])=>n.choices.some(c=>c.n
 for(const adulthood of ["labor","trade","service","craft","travel","care"]){const context={profile:{version:2,lifepath:{adulthood}}},bio=dialoguePresentation(opening,"wake_bio",context);assert.equal(bio.choices.filter(c=>c.id.startsWith("life_")).length,1);assert.equal(selectDialogueChoice(opening,"wake_bio","life_"+adulthood,context).next,"wake_life_"+adulthood);}
 assert.equal(dialoguePresentation(opening,"wake_bio",{}).choices.filter(c=>c.id.startsWith("life_")).length,0);
 console.log("STORY-001A R2: "+visited.size+" opening nodes; paginated utterances, mandatory finale, six Lifepath branches and legacy dialogue compatibility.");
+
+import {dialogueOptionUsed,markDialogueOption} from "../systems/dialogue.js";
+import {jasonFollowup} from "../story/jason-awakening.js";
+const usedMemory={},usedRecord=beginDialogue(usedMemory,actor.id,1),usedContext={memory:usedRecord};
+const q=(graph,id,choice)=>graph.nodes[id].choices.find(c=>c.id===choice);
+assert.equal(dialogueOptionUsed(opening,"wake_hub",q(opening,"wake_hub","baggage"),usedRecord),false);
+assert.ok(selectDialogueChoice(opening,"wake_hub","baggage",usedContext).ok);
+assert.equal(usedRecord.choices["wake_hub:baggage"],undefined,"UI memory must not change authored conditions");
+assert.equal(usedRecord.used["wake_hub:baggage"],true);
+assert.ok(selectDialogueChoice(opening,"wake_world","pact",usedContext,2).ok);
+assert.ok(dialogueOptionUsed(opening,"wake_hub",q(opening,"wake_hub","pact"),usedRecord));
+assert.ok(selectDialogueChoice(opening,"wake_hub","pact",usedContext).ok,"used topic stays selectable");
+assert.ok(!dialogueOptionUsed(opening,"wake_pact",q(opening,"wake_pact","back"),usedRecord));
+const returning=jasonFollowup(true),waiting=jasonFollowup(false);
+assert.ok(validateDialogue(returning));assert.ok(validateDialogue(waiting));
+assert.equal(returning.start,"wake_hub");
+assert.ok(!returning.nodes.wake_hub.choices.some(c=>c.id==="recruit"));
+assert.ok(waiting.nodes.wake_hub.choices.some(c=>c.id==="recruit"));
+assert.ok(returning.nodes.wake_hub.choices.some(c=>c.id==="leave"));
+const saved=normalizeDialogueMemory(JSON.parse(JSON.stringify(usedMemory)))[actor.id];
+assert.ok(dialogueOptionUsed(returning,"wake_hub",q(returning,"wake_hub","baggage"),saved));
+assert.ok(dialogueOptionUsed(returning,"wake_hub",q(returning,"wake_hub","pact"),{choices:{"wake_world:pact":1}}),"legacy history");
+assert.ok(!dialogueOptionUsed(returning,"wake_hub",q(returning,"wake_hub","world"),beginDialogue(usedMemory,"other",1)));
+const generic={id:"work",next:"work"};markDialogueOption(saved,"generic",generic);assert.ok(dialogueOptionUsed(null,"generic",generic,saved));
+assert.deepEqual(normalizeDialogueMemory({npc:{used:{ok:true,bad:false,other:7}}}).npc.used,{ok:true});
+console.log("M12 R3: persistent independent UI history, repeatable topics, alias recognition, legacy memory, isolated NPCs and generic questions.");

@@ -133,6 +133,11 @@ assert.deepEqual(normalizeJournal(null),{tracked:null,statements:{}});console.lo
  // PARTY/COMBAT pilot on actual MFS terrain and save schema.
 const {JASON,SCOUT,normalizeEncounter,recruitJason,partyLimit,partyOrder,actorMarker,combatView,playerCombatAction,stepEncounter,encounterSecond,meleeDamage}=await import("../systems/party-combat.js");
 const partyTest={player:{...v.bundle.spawn,heroProfile:makeProfile("soldier")},clock:{day:1,hour:8,minute:0},inventory:[],equipment:{},objects:{},encounter:normalizeEncounter()};
+const {recruitJasonAtAwakening}=await import("../systems/party-combat.js");
+const firstParty=structuredClone(partyTest);assert.equal(recruitJasonAtAwakening(firstParty,s),false);
+firstParty.player.prologue={id:"prl-caravan-v1",intro:"complete",awakening:"pending"};
+assert.equal(recruitJason(firstParty,s),false);assert.ok(recruitJasonAtAwakening(firstParty,s));assert.ok(recruitJasonAtAwakening(firstParty,s));assert.deepEqual(firstParty.encounter.members,[JASON]);
+firstParty.player.prologue.awakening="complete";assert.equal(recruitJasonAtAwakening(firstParty,s),false);
 assert.equal(recruitJason(partyTest,s),false);partyTest.player.y=83;assert.ok(recruitJason(partyTest,s));assert.equal(recruitJason(partyTest,s),false);assert.equal(partyTest.encounter.members.length,1);assert.equal(partyLimit({heroProfile:{attributes:{LDR:14}}}),4);
 partyTest.player.y=85;for(let i=0;i<16;i++)stepEncounter(partyTest,s);const j=partyTest.encounter.actors[JASON];assert.equal(Math.abs(j.x-partyTest.player.x)+Math.abs(j.y-partyTest.player.y),2);assert.equal(s.blocked(j.x,j.y),false);assert.ok(partyOrder(partyTest,JASON,"hold"));const held={x:j.x,y:j.y};partyTest.player.y=86;for(let i=0;i<8;i++)stepEncounter(partyTest,s);assert.deepEqual({x:j.x,y:j.y},held);
 assert.equal(actorMarker(partyTest,objects.find(o=>o.id===JASON)).geometry.x,j.x);assert.equal(meleeDamage({base:16,str:10,skill:0,armor:0}),12);

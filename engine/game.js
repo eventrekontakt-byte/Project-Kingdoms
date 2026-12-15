@@ -2,15 +2,15 @@ import {createFogRenderer,isObserved} from "./fog-of-war.js?v=1.0.0";
 import {weatherAt,outdoorMap,observationRadius,createExplorer,drawAtmosphere} from "../systems/environment.js?v=1.0.0";
 import {getNarrative} from "../ui/narrative.js?v=1.2.2";
 import {startStartup,playWorldIntro} from "../ui/startup-intro.js?v=1.2.2";
-import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.3.0";
-import {jasonAwakening} from "../story/jason-awakening.js?v=1.0.0";
+import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue,markDialogueOption,dialogueOptionUsed} from "../systems/dialogue.js?v=1.4.0";
+import {jasonAwakening,jasonFollowup} from "../story/jason-awakening.js?v=1.1.0";
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
 import {initializeStartingBaggage,BAGGAGE_ID} from "../systems/starting-baggage.js?v=1.2.0";
 import {setupInventory} from "../ui/inventory.js?v=1.8.25";
 import {setupCharacterSheet} from "../ui/character-sheet.js?v=1.2.0";
 import {setupJournal} from "../ui/journal.js?v=1.1.0";
 import {normalizeJournal,recordHeard,trackedQuest} from "../systems/journal.js?v=1.1.0";
-import {JASON,SCOUT,normalizeEncounter,recruitJason,partyOrder,actorMarker,actorBlocks,yieldCompanion,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles,selectNextEnemy,spawnDevGroup,devHostileMarkers,isHostileId,huntAction} from "../systems/party-combat.js?v=1.8.26";
+import {JASON,SCOUT,normalizeEncounter,recruitJason,recruitJasonAtAwakening,partyOrder,actorMarker,actorBlocks,yieldCompanion,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles,selectNextEnemy,spawnDevGroup,devHostileMarkers,isHostileId,huntAction} from "../systems/party-combat.js?v=1.8.27";
 import {createCombatFeedback,drawCombatActor} from "./combat-feedback.js?v=1.2.0";
 import {createActorMotion} from "./actor-motion.js?v=1.2.0";
 import {normalizeVitals,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask,conditionEffects,conditionAttributes,conditionSummary,statusSummary,combatActionBlocked} from "../systems/vitals.js?v=1.3.3";
@@ -43,7 +43,7 @@ import {observationFor} from "../systems/observations.js?v=1.0.0";
 import {updateQuests,questPresentation,validateQuestCatalog} from "../systems/quests.js?v=1.0.0";
 import {QUESTS} from "../story/quest-catalog.js?v=1.0.0";
 if(!validateQuestCatalog(QUESTS))throw Error("Nieprawidłowy katalog zadań.");
-import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.144";
+import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.147";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.5";
 import {setupControls} from "../ui/controls.js?v=1.3.1";
@@ -1121,7 +1121,12 @@ function dialogueCamera(n){
 }
 function closeNPCDialogue(immediate=false,completed=false){
  if(awakeningDialogue&&!immediate&&!completed)return;
- if(awakeningDialogue&&!immediate){const old=state.player.prologue;state.player.prologue=completeAwakening(old);try{registry.save(activeCampaignId,captureCampaign());}catch(e){state.player.prologue=old;notify("Nie zapisano przebudzenia. Spróbuj ponownie zakończyć rozmowę.");return;}resetAwakening();}
+ if(awakeningDialogue&&!immediate){
+  if(activeNpc?.id!==JASON||!recruitJasonAtAwakening(state,mfsScene(state.player.map))){notify("Jason nie może teraz dołączyć. Spróbuj ponownie zakończyć rozmowę.");return;}
+  const old=state.player.prologue;state.player.prologue=completeAwakening(old);
+  try{registry.save(activeCampaignId,captureCampaign());}catch(e){state.player.prologue=old;notify("Nie zapisano przebudzenia. Spróbuj ponownie zakończyć rozmowę.");return;}
+  resetAwakening();notify("Jason dołączył do drużyny.");encounterHud();
+ }
  if(activeNpc)activeNpc.talking=false;
  activeNpc=null;activeDialogueMemory=null;document.body.dataset.dialogue="false";
  $("npcDialoguePanel")?.remove();
@@ -1130,7 +1135,7 @@ function closeNPCDialogue(immediate=false,completed=false){
 function showNPCDialogue(n,topic="hello",page=0){
  if(!n)return;
  if(n.captiveDialogue&&!captiveDialogueActor(state,n.id)){closeNPCDialogue();return;}
- if(activeNpc!==n){if(activeNpc)closeNPCDialogue(true);activeNpc=n;activeDialogueMemory=n.dialogue?beginDialogue(state.dialogueMemory,n.id,state.clock.day):null;dialogueCamera(n);n.talking=true;n.met=Math.min(999,(n.met||0)+1);if(n.simulationClass==="ambient")rememberAmbient(ambient,n,performance.now());}
+ if(activeNpc!==n){if(activeNpc)closeNPCDialogue(true);if(!awakeningDialogue&&n.id===JASON&&activeCampaignId&&(state.player.prologue?.awakening==="complete"||state.encounter?.members?.includes(JASON))){n.dialogue=jasonFollowup(!!state.encounter?.members?.includes(JASON));topic=n.dialogue.start;page=0;}activeNpc=n;activeDialogueMemory=beginDialogue(state.dialogueMemory,n.id,state.clock.day);dialogueCamera(n);n.talking=true;n.met=Math.min(999,(n.met||0)+1);if(n.simulationClass==="ambient")rememberAmbient(ambient,n,performance.now());}
  const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
  let panel=$("npcDialoguePanel");
  if(!panel){
@@ -1150,16 +1155,15 @@ function showNPCDialogue(n,topic="hello",page=0){
  const node=n.dialogue?dialoguePresentation(n.dialogue,topic,context,page):null;
  panel.dataset.topic=topic;panel.dataset.page=String(page+1);panel.dataset.pageCount=String(node?.pageCount||1);panel.dataset.opening=String(awakeningDialogue);
  const speech=make("div","dialogue-speech");speech.id="dialogueSpeech";speech.tabIndex=0;speech.setAttribute("role","region");speech.setAttribute("aria-label","Wypowiedź rozmówcy");
- const body=make("p","dialogue-line",node?node.text:topic==="hello"?npcGreeting(n,state.clock):npcDialogue(n,topic,state.clock));body.setAttribute("aria-live","polite");speech.append(body);content.append(speech);if(node?.pageCount>1){const progress=make("p","dialogue-page-status","Część "+(node.page+1)+" / "+node.pageCount);progress.setAttribute("aria-label","Część wypowiedzi "+(node.page+1)+" z "+node.pageCount);content.append(progress);}if(node&&!node.hasNext)recordHeard(state,n.id,topic,node.fullText);
+ const body=make("p","dialogue-line",node?node.text:topic==="hello"?npcGreeting(n,state.clock):npcDialogue(n,topic,state.clock));body.setAttribute("aria-live","polite");speech.append(body);content.append(speech);if(node?.pageCount>1){const progress=make("p","dialogue-page-status","Część "+(node.page+1)+" / "+node.pageCount);progress.setAttribute("aria-label","Część wypowiedzi "+(node.page+1)+" z "+node.pageCount);content.append(progress);}if(node&&!node.hasNext)recordHeard(state,n.id,!awakeningDialogue&&topic==="wake_identity"?"name":!awakeningDialogue&&topic==="wake_place"?"place":topic,node.fullText);
  const row=make("div","dialogue-choices");row.setAttribute("aria-label","Odpowiedzi");row.setAttribute("role","group");row.tabIndex=0;
- const add=(label,fn,id)=>{const btn=make("button","dialogue-choice");btn.type="button";if(id)btn.dataset.dialogueChoice=id;btn.setAttribute("aria-label",label);const num=make("span","dialogue-choice-number",String(row.children.length+1)+".");num.setAttribute("aria-hidden","true");btn.append(num,make("span","dialogue-choice-label",label));btn.onclick=fn;row.append(btn);};
+ const add=(label,fn,id,discussed=false)=>{const btn=make("button","dialogue-choice");btn.type="button";if(id)btn.dataset.dialogueChoice=id;btn.dataset.discussed=String(discussed);btn.setAttribute("aria-label",label);if(discussed){btn.title="Już wybrano tę odpowiedź";btn.setAttribute("aria-description","Już wybrano tę odpowiedź");}const num=make("span","dialogue-choice-number",String(row.children.length+1)+".");num.setAttribute("aria-hidden","true");btn.append(num,make("span","dialogue-choice-label",label));btn.onclick=fn;row.append(btn);};
  if(node?.hasNext){add("Kontynuuj",()=>{showNPCDialogue(n,topic,page+1);$("dialogueContent")?.querySelector(".dialogue-choice")?.focus({preventScroll:true});},"continue");}
- else if(node){for(const choice of node.choices)add(choice.label,()=>{if(n.captiveDialogue&&!captiveDialogueActor(state,n.id)){closeNPCDialogue();return;}if(n.id===JASON&&choice.id==="recruit"&&!recruitJason(state,mfsScene(state.player.map))){notify("Jason nie może teraz dołączyć.");return;}const result=selectDialogueChoice(n.dialogue,topic,choice.id,context,page);if(!result.ok)return;if(choice.id==="recruit"){notify("Jason dołączył do drużyny.");encounterHud();}refreshQuests();if(result.next===null)closeNPCDialogue(false,true);else{showNPCDialogue(n,result.next);if(awakeningDialogue)$("dialogueContent")?.querySelector(".dialogue-choice")?.focus({preventScroll:true});}},choice.id);}
+ else if(node){for(const choice of node.choices)add(choice.label,()=>{if(n.captiveDialogue&&!captiveDialogueActor(state,n.id)){closeNPCDialogue();return;}if(n.id===JASON&&choice.id==="recruit"&&!recruitJason(state,mfsScene(state.player.map))){notify("Jason nie może teraz dołączyć.");return;}const result=selectDialogueChoice(n.dialogue,topic,choice.id,context,page);if(!result.ok)return;if(choice.id==="recruit"){if(n.id===JASON&&activeCampaignId&&n.dialogue===jasonFollowup(false))n.dialogue=jasonFollowup(true);notify("Jason dołączył do drużyny.");encounterHud();}refreshQuests();if(result.next===null)closeNPCDialogue(false,true);else{showNPCDialogue(n,result.next);if(awakeningDialogue)$("dialogueContent")?.querySelector(".dialogue-choice")?.focus({preventScroll:true});}},choice.id,dialogueOptionUsed(n.dialogue,topic,choice,activeDialogueMemory));}
  else{
-  add("Czym się zajmujesz?",()=>showNPCDialogue(n,"work"));
-  add("Co teraz robisz?",()=>showNPCDialogue(n,"activity"));
-  add("Co słychać w mieście?",()=>showNPCDialogue(n,"city"));
-  add("Słyszałeś jakieś wieści?",()=>showNPCDialogue(n,"rumour"));
+  for(const [id,label] of [["work","Czym się zajmujesz?"],["activity","Co teraz robisz?"],["city","Co słychać w mieście?"],["rumour","Słyszałeś jakieś wieści?"]]){
+   const choice={id,next:id};add(label,()=>{markDialogueOption(activeDialogueMemory,"generic",choice);showNPCDialogue(n,id);},id,dialogueOptionUsed(null,"generic",choice,activeDialogueMemory));
+  }
   add("Do widzenia",()=>closeNPCDialogue());
  }
  content.append(row);speech.scrollTop=0;row.scrollTop=0;
