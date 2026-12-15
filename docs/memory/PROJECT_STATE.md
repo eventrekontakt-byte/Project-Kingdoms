@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-15 | Alpha 0.3.138 | main | CMS 1.0.
+2026-12-15 | Alpha 0.3.139 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -42,3 +42,5 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 2026-12-15 | Alpha 0.3.138 STARTUP-001 R2 QA: wspólny ciemno-złoty styl boot/ready, identyczny emblemat i podpis produkcji, rzeczywisty progress 4 etapów, gotowość z przyciskiem oraz kliknięciem całej planszy, analogiczny panel ładowania kampanii. Bez zmian mechaniki startu/OST/narracji/save; bez nowych assetów. Cache 03138, test layout 3 viewportów; CI/Pages PASS 49507079781/49507076469; Android/odbiór otwarte. 0.3.137 CI/Pages PASS 49506261747/49506259989; użytkownik pozytywnie ocenił wygląd intro/menu.
 
 2026-12-15 | Alpha 0.3.138 STARTUP-001 R2 QA: HEAD 5237292, CI PASS 49507079781 (Node/Chromium/offline), Pages build/deploy PASS 49507076469. Fizyczny Android i wizualny odbiór loading otwarte. PROLOGUE-002 R2 WIP: kontrakt 6 kadrów, 105 s, WebP 1600×900, cache/hash/testy; bez nowych assetów i zmian runtime. Następnie produkcja i odbiór ilustracji.
+
+2026-12-15 | Alpha 0.3.139 PROLOGUE-002 R2 QA: autor zatwierdził sześć ilustracji; WebP 1600×900, 1 628 542 B, wszystkie 6 Git SHA zgodne z lokalnymi plikami. Ścieżki v2, cache 03139, wersje importów i regresje hash/wymiarów/Chromium offline; v1 i intro zachowane, tekst/czas 105 s, muzyka i save bez zmian. CI/Pages oraz odbiór Android otwarte. Kolejno dedykowane tło menu / odbiór.

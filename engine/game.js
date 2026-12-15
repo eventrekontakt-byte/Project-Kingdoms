@@ -1,4 +1,4 @@
-import {getNarrative} from "../ui/narrative.js?v=1.2.0";
+import {getNarrative} from "../ui/narrative.js?v=1.2.1";
 import {startStartup,playWorldIntro} from "../ui/startup-intro.js?v=1.2.0";
 import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.2.0";
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
@@ -14,7 +14,7 @@ import {normalizeVitals,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask,
 import {itemName as inventoryItemName,inventorySummary,definition as itemDefinition,heldArtwork,addItems} from "../systems/inventory.js?v=1.2.0";
 import {groundItems,nearbyWorldItems,resourceAt,resourceIndex,dropItem,pickupItem,gatherResource} from "../systems/world-items.js?v=1.2.0";
 import {graphForActor} from "../story/dialogue-catalog.js?v=1.3.0";
-import {newPrologue,needsPrologue,completePrologue} from "../story/prologue.js?v=1.0.0";
+import {newPrologue,needsPrologue,completePrologue} from "../story/prologue.js?v=1.2.0";
 import {setupInterface} from "../ui/interface.js?v=1.0.0";
 import {drawCityArtwork,cityDepthItems,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.53";
 import {prepareNature} from "./nature-artwork.js?v=0.3.80";

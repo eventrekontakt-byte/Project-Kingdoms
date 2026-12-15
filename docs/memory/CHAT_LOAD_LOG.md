@@ -305,3 +305,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-15 | STARTUP-001 R2 | HEAD/CI/Pages, loading CSS/HTML, cache, test 3 viewportów, CMS; wysokie.
 
 2026-12-15 | STARTUP-001 R2 QA / PROLOGUE-002 R2 preprodukcja | HEAD/rules/handover, Actions job/log, Pages, narracja/kontrakt/testy/cache, CMS; monitor umiarkowany, odbiór Android i transfer nowych grafik otwarte. Bez zmiany runtime.
+
+2026-12-15 | PROLOGUE-002 R2 | 6/6 transfer WebP w porcjach, zgodność SHA; atomowy tree, cache, testy, CMS. Monitor wysoki; bez wymuszenia zmiany czatu. CI/Pages/Android otwarte.

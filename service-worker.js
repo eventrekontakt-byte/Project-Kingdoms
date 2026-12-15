@@ -1,12 +1,13 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03138-v1";
+const CACHE_VERSION="kingdoms-alpha-03139-v1";
 const ASSETS=[
- "./engine/game.js?v=0.3.138",
+ "./engine/game.js?v=0.3.139",
  "./styles/interface.css?v=1.3.9",
  "./engine/game.js?v=0.3.137",
  "./styles/interface.css?v=1.3.8",
  "./ui/startup-intro.js?v=1.2.0",
- "./ui/narrative.js?v=1.2.0",
+ "./ui/narrative.js?v=1.2.1",
+ "./story/prologue.js?v=1.2.0",
  "./story/intro.js?v=1.1.0",
  "./engine/game.js?v=0.3.136",
  "./ui/startup-intro.js?v=1.1.1",
@@ -59,6 +60,12 @@ const ASSETS=[
  "./assets/cinematics/v2/golden-age.webp",
  "./assets/cinematics/v2/fracture.webp",
  "./assets/cinematics/v2/isolation.webp",
+ "./assets/cinematics/v2/journey.webp",
+ "./assets/cinematics/v2/silence.webp",
+ "./assets/cinematics/v2/ambush.webp",
+ "./assets/cinematics/v2/fall.webp",
+ "./assets/cinematics/v2/stranger.webp",
+ "./assets/cinematics/v2/darkness.webp",
  "./engine/game.js?v=0.3.129",
  "./story/dialogue-catalog.js?v=1.3.0",
  "./systems/journal.js?v=1.1.0",

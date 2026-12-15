@@ -1,5 +1,5 @@
 # PROLOGUE-002 R2 — kontrakt ilustracji „Na rozdrożu”
-2026-12-15 | Alpha 0.3.138 | WIP (preprodukcja, bez nowych plików graficznych).
+2026-12-15 | Alpha 0.3.139 | QA — sześć grafik zaakceptowanych przez autora i zintegrowanych.
 Źródła: zatwierdzone story/prologue.js, PROLOGUE_001.md i CINEMATICS_001.md. Zmiana wyłącznie warstwy wizualnej; nie rozszerza kanonu.
 
 ## Kierunek artystyczny (propozycja robocza)
@@ -18,4 +18,4 @@ Sześć samodzielnych, poziomych kadrów 16:9, malarskie realistyczne fantasy, s
 - Docelowo assets/cinematics/v2/{journey,silence,ambush,fall,stranger,darkness}.webp, 1600×900. Zachować wszystkie v1. Weryfikować rzeczywiste pliki, wymiary, rozmiar i Git blob SHA; nie traktować promptów jako gotowych assetów.
 - Zmienić wyłącznie pola art w story/prologue.js, dodać ścieżki do service-worker.js, zaktualizować wersje importów/cache zgodnie z runtime; bez zmiany INTRO_SLIDES i zatwierdzonych sześciu hashy intro.
 - tests/prologue.mjs: rozszerzyć zatwierdzone hashe o sześć prologowych WebP, sprawdzić 6+6 unikalnych lokalnych ścieżek, 105/160 s, zachowanie v1 oraz pending/complete. CI Chromium: pełny kadr, tekst, pauza, skip, powrót, nowa kampania i offline. Odbiór fizyczny Android osobno.
-- Status na teraz: brief gotowy; ilustracje nie wygenerowane, nie dodane i nie zaakceptowane. Wersja runtime i istniejące SVG pozostają bez zmian.
+- Status: sześć zaakceptowanych ilustracji WebP zintegrowanych; SVG v1 zachowane. CI/Pages/Android do potwierdzenia. Rozbieżności wizualne: napastnicy wyglądają bardziej ludzko niż orkowie, a piąty kadr zawiera dłoń i fragment odzienia. Nie zmieniono kanonu ani modelu postaci; ewentualna korekta graficzna przy późniejszym odbiorze.

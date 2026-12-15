@@ -1,4 +1,4 @@
-import {PROLOGUE_SLIDES} from "../story/prologue.js?v=1.1.0";
+import {PROLOGUE_SLIDES} from "../story/prologue.js?v=1.2.0";
 // Generic single-instance slideshow; authored text is always available without speech support.
 export function setupNarrative(){
  const $=id=>document.getElementById(id),overlay=$("narrativeScreen");
