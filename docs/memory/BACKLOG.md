@@ -5,7 +5,7 @@
 |---|---|---|
 | STORY-001A | R3 CI/Pages PASS | Przygaszenie, pamięć, ponowna rozmowa, rekrutacja; fizyczny Android otwarty. |
 | STORY-001B | R4A WIP / P0 | Main quest, ranny, pierwsza pomoc narracyjna, relacja, zwiadowca. R2 aktorzy i cel w kodzie; QA/ balans; R3 uwolnienie/eskorta rannego i 3 zakładników; R4 przejście z grupą do Brzeziny. |
-| BRZEZINA-001 | Po STORY-001B R4 | Projekt MDS/MFS wsi i kolejno produkcja/handel/gospodarka; jeszcze brak mapy i runtime. |
+| BRZEZINA-001 | P0 program zapisany | P1 topografia/48 działek/drogi; P2 zabudowa; P3 transfer; P4 gospodarka; P5 1 MQ/6 SQ; P6 12 generatorów; P7 nadanie i budowa. |
 | PERF-001 | P0 przed STORY | R1 culling sektorów/sprite/FX i lazy overview; QA Android; R2 profilowanie FPS/frametime, budżet dekodowania/cache, DPR wg pomiarów. |
 | ENVIRONMENT-001 R1–R4 | P0 przed STORY | R1 kalendarz/pogoda/minimapa kampanii; CI/Pages/Android; R2A maska przesmyku QA; R2B pozostałe plansze, mapa świata i wiedza; R3 sezonowe warianty assetów/klimat, R4 mechanika M28/AI/transport. |
 | QA-002 | P0 | 0.3.74 CI/Pages/Chromium offline success; 0.3.90 CI/Pages success; 0.3.100 CI/Pages success, Android zgłosił legacy łuk; 0.3.101 CI failure (browser), Pages success; 0.3.102 CI failure; 0.3.103 Node/offline/Pages PASS, browser fail; 0.3.104 Node/offline/Pages/campaign PASS, browser chord fail; 0.3.105 CI/Pages PASS; 0.3.106 CI/Pages PASS; 0.3.107 CI/Pages PASS; 0.3.108 CI/Pages PASS; 0.3.109 CI/Pages PASS; 0.3.110 CI/Pages PASS; 0.3.111 Pages PASS, CI sprawdź; 0.3.112 pending. |
@@ -67,3 +67,5 @@ Aktualna partia: 0.3.126 R1: rozbrojenie/drop, uwolnienie, CI PASS 49295229754; 
 2026-12-15 | Alpha 0.3.151 R3 WIP: cywile ustępują bohaterowi jak Jason, ruch diagonalny z istniejącą kontrolą narożników, pełny budżet wyszukiwania lokalnej mapy dla eskorty, ponawianie z cooldown, test ustępowania/podążania. R3 poprzedni CI przeszedł testy Node, browser w toku przy odczycie. Nowy CI/Pages/Android, pełna trasa i wydajność otwarte; R4 brak mapy Brzeziny.
 
 2026-12-15 | Alpha 0.3.152 R4A WIP: żywy Jason i czterech cywilów w promieniu 6 pól, brak walki, wszystkie wcześniejsze cele, rozmowa końcowa Jasona i trwała decyzja o podróży. Quest celowo pozostaje in_progress do prawdziwego przejścia. R3 0.3.151 Pages PASS 49553296193, Node PASS, browser w toku przy odczycie. R4B wymaga mapy Brzeziny, transferu i QA; Android i pełna trasa otwarte.
+
+2026-12-15 | BRZEZINA-001 P0: program roboczy 120×120, 48 parceli/24 zabudowane, 1 MQ/6 SQ/12 generatorów potrzeb, 3 alternatywne nadania i budowa etapowa. docs/BRZEZINA_001_PROGRAM.md. Bez implementacji mapy i mechanik. R3 CI PASS; R4A CI FAIL w finale (49553726516), Pages PASS; poprawić przed transferem.

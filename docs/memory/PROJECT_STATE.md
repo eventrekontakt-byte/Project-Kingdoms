@@ -78,3 +78,5 @@ Alpha 0.3.149 STORY-001B R2 WIP: czterech aktorów obozu na istniejących marker
 2026-12-15 | Alpha 0.3.151 R3 WIP: cywile ustępują bohaterowi jak Jason, ruch diagonalny z istniejącą kontrolą narożników, pełny budżet wyszukiwania lokalnej mapy dla eskorty, ponawianie z cooldown, test ustępowania/podążania. R3 poprzedni CI przeszedł testy Node, browser w toku przy odczycie. Nowy CI/Pages/Android, pełna trasa i wydajność otwarte; R4 brak mapy Brzeziny.
 
 2026-12-15 | Alpha 0.3.152 R4A WIP: żywy Jason i czterech cywilów w promieniu 6 pól, brak walki, wszystkie wcześniejsze cele, rozmowa końcowa Jasona i trwała decyzja o podróży. Quest celowo pozostaje in_progress do prawdziwego przejścia. R3 0.3.151 Pages PASS 49553296193, Node PASS, browser w toku przy odczycie. R4B wymaga mapy Brzeziny, transferu i QA; Android i pełna trasa otwarte.
+
+2026-12-15 | BRZEZINA-001 P0: program roboczy 120×120, 48 parceli/24 zabudowane, 1 MQ/6 SQ/12 generatorów potrzeb, 3 alternatywne nadania i budowa etapowa. docs/BRZEZINA_001_PROGRAM.md. Bez implementacji mapy i mechanik. R3 CI PASS; R4A CI FAIL w finale (49553726516), Pages PASS; poprawić przed transferem.
