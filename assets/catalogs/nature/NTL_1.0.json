@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "catalog": "NTL",
-  "catalogVersion": "1.0.0",
+  "catalogVersion": "1.1.0",
   "status": "review",
   "tilePixels": 32,
   "categories": [
@@ -24,6 +24,10 @@
     {
       "id": "ground_details",
       "name": "Detale terenu"
+    },
+    {
+      "id": "agriculture",
+      "name": "Uprawy rolne"
     }
   ],
   "rules": {
@@ -4359,6 +4363,2148 @@
           }
         }
       ]
+    },
+    {
+      "id": "tree_birch_young",
+      "name": "Młoda brzoza",
+      "category": "trees",
+      "subcategory": "sapling",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "blockingHint": true,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "village",
+        "plains",
+        "forest_edge"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_birch_young/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_birch_young/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_birch_young/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 64
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "tree_oak_young",
+      "name": "Młody dąb",
+      "category": "trees",
+      "subcategory": "sapling",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blockingHint": true,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "village",
+        "plains",
+        "forest_edge"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_oak_young/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_oak_young/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_oak_young/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "tree_pine_young",
+      "name": "Młoda sosna",
+      "category": "trees",
+      "subcategory": "conifer",
+      "footprint": {
+        "w": 1,
+        "h": 2
+      },
+      "blockingHint": true,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "village",
+        "plains",
+        "forest_edge"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_pine_young/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_pine_young/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/trees/tree_pine_young/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 64
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "hedge_hawthorn",
+      "name": "Żywopłot głogowy",
+      "category": "shrubs",
+      "subcategory": "hedge",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blockingHint": true,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "village",
+        "plains",
+        "forest_edge"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/hedge_hawthorn/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/hedge_hawthorn/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/hedge_hawthorn/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "hedge_blackthorn",
+      "name": "Zarośla tarniny",
+      "category": "shrubs",
+      "subcategory": "hedge",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blockingHint": true,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "village",
+        "plains",
+        "forest_edge"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/hedge_blackthorn/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/hedge_blackthorn/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/hedge_blackthorn/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "bramble_patch",
+      "name": "Jeżynowisko",
+      "category": "shrubs",
+      "subcategory": "bramble",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blockingHint": true,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "village",
+        "plains",
+        "forest_edge"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/bramble_patch/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/bramble_patch/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/shrubs/bramble_patch/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "rock_fieldstone",
+      "name": "Kamienie polne",
+      "category": "rocks",
+      "subcategory": "stones",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": true,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "village",
+        "plains",
+        "forest_edge"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_fieldstone/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_fieldstone/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_fieldstone/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "rock_river_pebbles",
+      "name": "Otoczaki rzeczne",
+      "category": "rocks",
+      "subcategory": "pebbles",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": true,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "village",
+        "plains",
+        "forest_edge"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_river_pebbles/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_river_pebbles/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/rocks/rock_river_pebbles/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "ground_mud",
+      "name": "Plama błota",
+      "category": "ground_details",
+      "subcategory": "mud",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "village",
+        "plains",
+        "forest_edge"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_mud/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_mud/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_mud/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "ground_cart_ruts",
+      "name": "Koleiny wozu",
+      "category": "ground_details",
+      "subcategory": "ruts",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "village",
+        "plains",
+        "forest_edge"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_cart_ruts/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_cart_ruts/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_cart_ruts/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "ground_straw",
+      "name": "Rozsypana słoma",
+      "category": "ground_details",
+      "subcategory": "straw",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "village",
+        "plains",
+        "forest_edge"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_straw/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_straw/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_straw/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "ground_stubble",
+      "name": "Ściernisko",
+      "category": "ground_details",
+      "subcategory": "stubble",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "village",
+        "plains",
+        "forest_edge"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_stubble/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_stubble/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_stubble/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 64
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "ground_field_edge",
+      "name": "Miedza",
+      "category": "ground_details",
+      "subcategory": "edge",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "village",
+        "plains",
+        "forest_edge"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_field_edge/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_field_edge/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_field_edge/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "ground_dry_leaves",
+      "name": "Suche liście",
+      "category": "ground_details",
+      "subcategory": "leaves",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "village",
+        "plains",
+        "forest_edge"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_dry_leaves/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_dry_leaves/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_dry_leaves/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "ground_puddles",
+      "name": "Kałuże przydrożne",
+      "category": "ground_details",
+      "subcategory": "puddle",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "village",
+        "plains",
+        "forest_edge"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_puddles/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_puddles/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_puddles/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "ground_manure",
+      "name": "Nawóz na ziemi",
+      "category": "ground_details",
+      "subcategory": "manure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "village",
+        "plains",
+        "forest_edge"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_manure/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_manure/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_manure/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "ground_flower_mix",
+      "name": "Kwiaty łąkowe mieszane",
+      "category": "ground_details",
+      "subcategory": "flowers",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "village",
+        "plains",
+        "forest_edge"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_flower_mix/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_flower_mix/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_flower_mix/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "ground_trampled_grass",
+      "name": "Wydeptana trawa",
+      "category": "ground_details",
+      "subcategory": "trampled",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "village",
+        "plains",
+        "forest_edge"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_trampled_grass/default.a.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_trampled_grass/default.b.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ground_trampled_grass/default.c.svg",
+          "canvas": {
+            "w": 64,
+            "h": 32
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "crop_wheat",
+      "name": "Pszenica",
+      "category": "agriculture",
+      "subcategory": "wheat",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "fallow",
+        "sown",
+        "growing",
+        "ripe",
+        "harvested"
+      ],
+      "biomes": [
+        "village",
+        "plains"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "fallow",
+          "sprite": "assets/sprites/nature/agriculture/crop_wheat/fallow.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "fallow",
+          "sprite": "assets/sprites/nature/agriculture/crop_wheat/fallow.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "fallow",
+          "sprite": "assets/sprites/nature/agriculture/crop_wheat/fallow.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "sown",
+          "sprite": "assets/sprites/nature/agriculture/crop_wheat/sown.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "sown",
+          "sprite": "assets/sprites/nature/agriculture/crop_wheat/sown.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "sown",
+          "sprite": "assets/sprites/nature/agriculture/crop_wheat/sown.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "growing",
+          "sprite": "assets/sprites/nature/agriculture/crop_wheat/growing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "growing",
+          "sprite": "assets/sprites/nature/agriculture/crop_wheat/growing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "growing",
+          "sprite": "assets/sprites/nature/agriculture/crop_wheat/growing.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "ripe",
+          "sprite": "assets/sprites/nature/agriculture/crop_wheat/ripe.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ripe",
+          "sprite": "assets/sprites/nature/agriculture/crop_wheat/ripe.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "ripe",
+          "sprite": "assets/sprites/nature/agriculture/crop_wheat/ripe.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/agriculture/crop_wheat/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/agriculture/crop_wheat/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/agriculture/crop_wheat/harvested.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "farm",
+        "crop",
+        "uprawy"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "crop": "wheat"
+    },
+    {
+      "id": "crop_barley",
+      "name": "Jęczmień",
+      "category": "agriculture",
+      "subcategory": "barley",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "fallow",
+        "sown",
+        "growing",
+        "ripe",
+        "harvested"
+      ],
+      "biomes": [
+        "village",
+        "plains"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "fallow",
+          "sprite": "assets/sprites/nature/agriculture/crop_barley/fallow.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "fallow",
+          "sprite": "assets/sprites/nature/agriculture/crop_barley/fallow.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "fallow",
+          "sprite": "assets/sprites/nature/agriculture/crop_barley/fallow.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "sown",
+          "sprite": "assets/sprites/nature/agriculture/crop_barley/sown.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "sown",
+          "sprite": "assets/sprites/nature/agriculture/crop_barley/sown.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "sown",
+          "sprite": "assets/sprites/nature/agriculture/crop_barley/sown.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "growing",
+          "sprite": "assets/sprites/nature/agriculture/crop_barley/growing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "growing",
+          "sprite": "assets/sprites/nature/agriculture/crop_barley/growing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "growing",
+          "sprite": "assets/sprites/nature/agriculture/crop_barley/growing.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "ripe",
+          "sprite": "assets/sprites/nature/agriculture/crop_barley/ripe.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ripe",
+          "sprite": "assets/sprites/nature/agriculture/crop_barley/ripe.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "ripe",
+          "sprite": "assets/sprites/nature/agriculture/crop_barley/ripe.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/agriculture/crop_barley/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/agriculture/crop_barley/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/agriculture/crop_barley/harvested.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "farm",
+        "crop",
+        "uprawy"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "crop": "barley"
+    },
+    {
+      "id": "crop_oats",
+      "name": "Owies",
+      "category": "agriculture",
+      "subcategory": "oats",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "fallow",
+        "sown",
+        "growing",
+        "ripe",
+        "harvested"
+      ],
+      "biomes": [
+        "village",
+        "plains"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "fallow",
+          "sprite": "assets/sprites/nature/agriculture/crop_oats/fallow.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "fallow",
+          "sprite": "assets/sprites/nature/agriculture/crop_oats/fallow.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "fallow",
+          "sprite": "assets/sprites/nature/agriculture/crop_oats/fallow.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "sown",
+          "sprite": "assets/sprites/nature/agriculture/crop_oats/sown.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "sown",
+          "sprite": "assets/sprites/nature/agriculture/crop_oats/sown.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "sown",
+          "sprite": "assets/sprites/nature/agriculture/crop_oats/sown.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "growing",
+          "sprite": "assets/sprites/nature/agriculture/crop_oats/growing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "growing",
+          "sprite": "assets/sprites/nature/agriculture/crop_oats/growing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "growing",
+          "sprite": "assets/sprites/nature/agriculture/crop_oats/growing.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "ripe",
+          "sprite": "assets/sprites/nature/agriculture/crop_oats/ripe.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ripe",
+          "sprite": "assets/sprites/nature/agriculture/crop_oats/ripe.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "ripe",
+          "sprite": "assets/sprites/nature/agriculture/crop_oats/ripe.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/agriculture/crop_oats/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/agriculture/crop_oats/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/agriculture/crop_oats/harvested.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "farm",
+        "crop",
+        "uprawy"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "crop": "oats"
+    },
+    {
+      "id": "crop_flax",
+      "name": "Len",
+      "category": "agriculture",
+      "subcategory": "flax",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "fallow",
+        "sown",
+        "growing",
+        "ripe",
+        "harvested"
+      ],
+      "biomes": [
+        "village",
+        "plains"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "fallow",
+          "sprite": "assets/sprites/nature/agriculture/crop_flax/fallow.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "fallow",
+          "sprite": "assets/sprites/nature/agriculture/crop_flax/fallow.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "fallow",
+          "sprite": "assets/sprites/nature/agriculture/crop_flax/fallow.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "sown",
+          "sprite": "assets/sprites/nature/agriculture/crop_flax/sown.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "sown",
+          "sprite": "assets/sprites/nature/agriculture/crop_flax/sown.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "sown",
+          "sprite": "assets/sprites/nature/agriculture/crop_flax/sown.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "growing",
+          "sprite": "assets/sprites/nature/agriculture/crop_flax/growing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "growing",
+          "sprite": "assets/sprites/nature/agriculture/crop_flax/growing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "growing",
+          "sprite": "assets/sprites/nature/agriculture/crop_flax/growing.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "ripe",
+          "sprite": "assets/sprites/nature/agriculture/crop_flax/ripe.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ripe",
+          "sprite": "assets/sprites/nature/agriculture/crop_flax/ripe.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "ripe",
+          "sprite": "assets/sprites/nature/agriculture/crop_flax/ripe.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/agriculture/crop_flax/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/agriculture/crop_flax/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/agriculture/crop_flax/harvested.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "farm",
+        "crop",
+        "uprawy"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "crop": "flax"
+    },
+    {
+      "id": "crop_vegetables",
+      "name": "Warzywa",
+      "category": "agriculture",
+      "subcategory": "vegetables",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "fallow",
+        "sown",
+        "growing",
+        "ripe",
+        "harvested"
+      ],
+      "biomes": [
+        "village",
+        "plains"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "fallow",
+          "sprite": "assets/sprites/nature/agriculture/crop_vegetables/fallow.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "fallow",
+          "sprite": "assets/sprites/nature/agriculture/crop_vegetables/fallow.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "fallow",
+          "sprite": "assets/sprites/nature/agriculture/crop_vegetables/fallow.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "sown",
+          "sprite": "assets/sprites/nature/agriculture/crop_vegetables/sown.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "sown",
+          "sprite": "assets/sprites/nature/agriculture/crop_vegetables/sown.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "sown",
+          "sprite": "assets/sprites/nature/agriculture/crop_vegetables/sown.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "growing",
+          "sprite": "assets/sprites/nature/agriculture/crop_vegetables/growing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "growing",
+          "sprite": "assets/sprites/nature/agriculture/crop_vegetables/growing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "growing",
+          "sprite": "assets/sprites/nature/agriculture/crop_vegetables/growing.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "ripe",
+          "sprite": "assets/sprites/nature/agriculture/crop_vegetables/ripe.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ripe",
+          "sprite": "assets/sprites/nature/agriculture/crop_vegetables/ripe.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "ripe",
+          "sprite": "assets/sprites/nature/agriculture/crop_vegetables/ripe.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/agriculture/crop_vegetables/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/agriculture/crop_vegetables/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/agriculture/crop_vegetables/harvested.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "farm",
+        "crop",
+        "uprawy"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "crop": "vegetables"
+    },
+    {
+      "id": "crop_herbs",
+      "name": "Zioła",
+      "category": "agriculture",
+      "subcategory": "herbs",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "fallow",
+        "sown",
+        "growing",
+        "ripe",
+        "harvested"
+      ],
+      "biomes": [
+        "village",
+        "plains"
+      ],
+      "status": "review",
+      "variants": [
+        {
+          "id": "a",
+          "state": "fallow",
+          "sprite": "assets/sprites/nature/agriculture/crop_herbs/fallow.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "fallow",
+          "sprite": "assets/sprites/nature/agriculture/crop_herbs/fallow.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "fallow",
+          "sprite": "assets/sprites/nature/agriculture/crop_herbs/fallow.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "sown",
+          "sprite": "assets/sprites/nature/agriculture/crop_herbs/sown.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "sown",
+          "sprite": "assets/sprites/nature/agriculture/crop_herbs/sown.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "sown",
+          "sprite": "assets/sprites/nature/agriculture/crop_herbs/sown.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "growing",
+          "sprite": "assets/sprites/nature/agriculture/crop_herbs/growing.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "growing",
+          "sprite": "assets/sprites/nature/agriculture/crop_herbs/growing.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "growing",
+          "sprite": "assets/sprites/nature/agriculture/crop_herbs/growing.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "ripe",
+          "sprite": "assets/sprites/nature/agriculture/crop_herbs/ripe.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "ripe",
+          "sprite": "assets/sprites/nature/agriculture/crop_herbs/ripe.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "ripe",
+          "sprite": "assets/sprites/nature/agriculture/crop_herbs/ripe.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "a",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/agriculture/crop_herbs/harvested.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/agriculture/crop_herbs/harvested.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "harvested",
+          "sprite": "assets/sprites/nature/agriculture/crop_herbs/harvested.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "farm",
+        "crop",
+        "uprawy"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "crop": "herbs"
     }
   ]
 }

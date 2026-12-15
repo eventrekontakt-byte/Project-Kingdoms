@@ -5,7 +5,7 @@ import {setupCharacters} from "./characters.js?v=1.1.0";
 import {setupCharacterCreator} from "./character-creator.js?v=1.4.0";
 import {setupNature} from "./nature.js?v=1.1.0";
 import {setupNavigation} from "./navigation.js?v=2.0.0";
-import {setupGlobalCatalog} from "./global-catalog.js?v=3.2.0";
+import {setupGlobalCatalog} from "./global-catalog.js?v=1.3.0";
 const $=id=>document.getElementById(id);
 try{
  const base=new URL("../../",location.href),read=async p=>{const r=await fetch(new URL(p,base));if(!r.ok)throw Error(p);return r.json();};

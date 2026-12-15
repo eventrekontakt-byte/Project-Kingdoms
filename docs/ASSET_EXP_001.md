@@ -34,3 +34,7 @@ R1A: 32 OTL outdoor-map definitions, 96 SVGs, existing 17 definitions preserved.
 - `otl.chicken_feeder.v1` — Karmidło drobiu (1×1)
 - `otl.stone_boundary_marker.v1` — Kamień graniczny (1×1)
 - `otl.shrine_roadside.v1` — Kapliczka przydrożna (1×1)
+
+## R1B — nature, agriculture and exterior materials
+
+18 nature definitions / 54 SVGs, six crop species × five states × three variants / 90 SVGs, 12 ATL materials / 36 SVGs. No change to logical tiles, crop simulation, building template geometry or map registry. Catalog tags and state filters. Art review and runtime binding still required.

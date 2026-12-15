@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "catalog": "ATL",
-  "catalogVersion": "1.2.0",
+  "catalogVersion": "1.3.0",
   "status": "review",
   "purpose": "Architectural and outdoor Texture Library; visual variants only",
   "tilePixels": 32,
@@ -829,6 +829,462 @@
         }
       ],
       "status": "review"
+    },
+    {
+      "id": "atl.roof.thatch",
+      "name": "Strzecha",
+      "category": "roof",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/roof/thatch/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/roof/thatch/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/roof/thatch/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "atl.roof.shingle",
+      "name": "Gont drewniany",
+      "category": "roof",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/roof/shingle/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/roof/shingle/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/roof/shingle/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "atl.roof.clay",
+      "name": "Dachówka gliniana",
+      "category": "roof",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/roof/clay/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/roof/clay/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/roof/clay/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "atl.roof.slate",
+      "name": "Łupek dachowy",
+      "category": "roof",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/roof/slate/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/roof/slate/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/roof/slate/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "atl.exterior.wattle",
+      "name": "Plecionka z gliną",
+      "category": "exterior",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/exterior/wattle/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/exterior/wattle/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/exterior/wattle/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "atl.exterior.log",
+      "name": "Ściana z bali",
+      "category": "exterior",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/exterior/log/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/exterior/log/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/exterior/log/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "atl.exterior.half_timber",
+      "name": "Mur pruski",
+      "category": "exterior",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/exterior/half_timber/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/exterior/half_timber/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/exterior/half_timber/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "atl.exterior.barn_planks",
+      "name": "Deski stodoły",
+      "category": "exterior",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/exterior/barn_planks/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/exterior/barn_planks/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/exterior/barn_planks/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "atl.exterior.rubble",
+      "name": "Mur z kamieni polnych",
+      "category": "exterior",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/exterior/rubble/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/exterior/rubble/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/exterior/rubble/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "atl.terrain.field_path",
+      "name": "Ścieżka między polami",
+      "category": "terrain",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/field_path/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/field_path/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/field_path/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "atl.terrain.cobble_rural",
+      "name": "Wiejski bruk",
+      "category": "terrain",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/cobble_rural/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/cobble_rural/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/cobble_rural/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "atl.terrain.yard",
+      "name": "Ubite podwórze",
+      "category": "terrain",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/yard/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/yard/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/yard/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
     }
   ]
 }
