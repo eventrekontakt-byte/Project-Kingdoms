@@ -373,3 +373,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-15 | BRZEZINA P2 r5 WIP: uprawy na p002,p010,p011,p013,p014,p015,p016,p017; sześć zagrodowych parcel wydzielonych obok pól, młyn/piekarnia/dom przeniesione na wolne parcele. 1658 kafli upraw, 14 pól, 33 budynków, 46 parcel standardowych, 3 granty bez zmian. Statyczna geometria PASS; pełny MFS, import wnętrz i runtime otwarte.
 
 2026-12-15 | P2C r6: 39 wnętrz w dwóch partiach, manifest, osobny test, obciążenie wysokie; pozostajemy w czacie.
+
+2026-12-15 | P2D r7: stajnia + infrastruktura; kontekst wysoki; kontynuacja w czacie. CI r7 do sprawdzenia.

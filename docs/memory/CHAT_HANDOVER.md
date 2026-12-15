@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-15 | BRZEZINA P2C r6 WIP: import wszystkich 39 kondygnacji MTL z obrotami, 383 obiekty, 725 dekoracji, 407 stanowisk, 39 portali. Manifest/review r6 połączone; 33 budynki, 14 pól/1658 m², 3 granty zachowane. Dodany tests/brzezina-map.mjs i niezależny workflow MFS/rural. Pełny test, publikacja i odbiór wizualny niepotwierdzone. R5 Pages PASS, główny CI FAIL. Następnie QA wnętrz, stajnia, pastwiska/ogrodzenia/plac, transfer.
+2026-12-15 | BRZEZINA P2D r7 WIP: stajnia p055/b034 na południowo-zachodniej drodze (ok. 41 m w linii prostej od karczmy), zastępuje wolną p042, 34 budynki, 40 kondygnacji, 392 obiekty wnętrz, 743 dekoracje, 416 stanowisk wnętrz, 40 portali. Plac: studnia, 3 kramy, 2 ławy; 1 pastwisko 30 m², koryto, 7 stogów, 30 odcinków płotów, 14 stanowisk upraw. 119 obiektów infrastruktury, pola 14/1658 m², 3 granty bez zmian. Statyczny test dostępu PASS; dedykowany CI r6 PASS (0 ERROR/10 WARNING, rural 0), Pages r6 PASS, r7 QA i publikacja do potwierdzenia. Drugie pastwisko nie zmieściło się bez kolizji; zwierzęta runtime, odbiór art i transfer P3 otwarte.
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii.
 ## Stan
@@ -19,7 +19,7 @@ QUEST-HUD/JASON-REACT R1 (0.3.154) WIP: tracker, znaczniki odkrytych celów, rea
 0.3.158 Pages PASS, CI FAIL: overview idle frame threshold; seam test reached later assertion. 0.3.159 CREATOR-002 R2 WIP: kafelki istniejących opcji CTL, próbki palet, kierunki; niezależna skóra/kolor włosów wymagają rozszerzenia CTL/save, nie wdrożono. CI/Pages otwarte.
 0.3.160 CREATOR-002 R3 WIP: osobna warstwa beard (7 stylów), 8 kolorów + domyślny niezależnie dla włosów/zarostu, CTL/animacje/save, zachowany legacy hair:beard. CI/Pages/QA otwarte.
 ## Następna partia
-BRZEZINA P2C r6: QA MFS i wnętrz; P2D stajnia, pastwiska, ogrodzenia, plac; R4B transfer po mapie. Brzezina produkcja/handel etapowo. PERF/ENV nadal otwarte.
+BRZEZINA P2D r7: QA MFS, odbiór art, uzupełnienie pastwisk i zaplecza; R4B transfer po mapie. Brzezina produkcja/handel etapowo. PERF/ENV nadal otwarte.
 ## Otwarte
 Fizyczny Android, odbiór loading i prologu w grze, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS; dalszy odbiór zwierząt i mechanik przed STORY. Sprawdź HEAD/Actions.
 
