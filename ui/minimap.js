@@ -50,7 +50,7 @@ export function createMinimap(canvas,{makeCanvas=()=>document.createElement("can
   while(cache.size>maxCache)cache.delete(cache.keys().next().value);
   return c;
  }
- function draw({player,camera,view,fixed=[],ambient=[],focusId=null,gateStates={},now=performance.now(),force=false,hidden=false,miniZoom=1,center=null,showNPCs=true,showCamera=true,showPlaces=false,places=[],waypoint=null,route=[],fog=null}){
+ function draw({player,camera,view,fixed=[],ambient=[],focusId=null,gateStates={},now=performance.now(),force=false,hidden=false,miniZoom=1,center=null,showNPCs=true,showCamera=true,showPlaces=false,places=[],waypoint=null,route=[],fog=null,questMarkers=[]}){
   if(hidden)return false;
   const {w:mw,h:mh}=mapSize(player.map);if(!mw||!mh||!view.size)return false;
   const w=canvas.width,h=canvas.height,key=player.map+":"+player.floor+":"+w+":"+h;
@@ -78,6 +78,7 @@ export function createMinimap(canvas,{makeCanvas=()=>document.createElement("can
   if(showPlaces)for(const p of places)dot(p,"#d6aa6a",2,1);
   if(route.length){ctx.strokeStyle="#f8ce65";ctx.lineWidth=1.5;ctx.beginPath();let drawing=false;for(const p of [player,...route]){if(fog&&!fog.status(p.x,p.y)){drawing=false;continue;}const x=ox+(p.x+.5)*scale,y=oy+(p.y+.5)*scale;if(drawing)ctx.lineTo(x,y);else ctx.moveTo(x,y);drawing=true;}ctx.stroke();}
   if(waypoint&&waypoint.map===player.map&&waypoint.floor===player.floor&&(!fog||fog.status(waypoint.x,waypoint.y))){const x=ox+(waypoint.x+.5)*scale,y=oy+(waypoint.y+.5)*scale;ctx.strokeStyle="#ffb64e";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#ffcf76";ctx.fillRect(x-1,y-1,3,3);}
+  for(const m of questMarkers){if(m.map!==player.map||m.floor!==player.floor)continue;const x=ox+(m.x+.5)*scale,y=oy+(m.y+.5)*scale;ctx.fillStyle=m.color;ctx.strokeStyle="#262017";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x+4,y);ctx.lineTo(x,y+4);ctx.lineTo(x-4,y);ctx.closePath();ctx.fill();ctx.stroke();}
   // Camera rectangle uses the actual visible area, not a fixed radius.
   const halfW=view.w/(2*view.size),halfH=view.h/(2*view.size);
   if(showCamera){ctx.strokeStyle="#dce9f5";ctx.lineWidth=1;ctx.strokeRect(ox+(camera.x-halfW)*scale,oy+(camera.y-halfH)*scale,2*halfW*scale,2*halfH*scale);}

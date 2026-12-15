@@ -28,7 +28,7 @@ try{
   if(await page.locator("#mainMusicToggle").textContent()==="Odtwórz muzykę")await page.locator("#mainMusicToggle").click();
   await page.waitForFunction(()=>{const a=window.__menuMusicTestAudio;return a?.currentTime>.15&&!a.paused;},{},{timeout:30000});
   const audio=await page.evaluate(()=>({loop:window.__menuMusicTestAudio.loop,volume:window.__menuMusicTestAudio.volume,duration:window.__menuMusicTestAudio.duration}));
-  assert.equal(audio.loop,true);assert.ok(Math.abs(audio.volume-.45)<.001);assert.ok(audio.duration>129&&audio.duration<132);
+  assert.equal(audio.loop,true);assert.ok(Math.abs(audio.volume-.45*.8)<.001);assert.ok(audio.duration>129&&audio.duration<132);
   assert.equal(await page.evaluate(async()=>{const c=await caches.open("project-kingdoms-audio-v3");return (await c.keys()).some(r=>r.url.endsWith("/assets/audio/Kingdoms_Main_Theme_v3_Strings_of_the_Crown.mp3"));}),true);
  }
 await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await finishStartup(page);

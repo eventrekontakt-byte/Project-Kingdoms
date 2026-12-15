@@ -11,6 +11,7 @@ AUDIO-002 R1 (0.3.136): 4 zatwierdzone MP3, OST1 start/menu, OST2 eksploracja, O
 ANIMALS-001 R1B2 (0.3.135) WIP: 3 gatunki, 10 ID, polowanie/tusze/loot, 3 atlasy 240 klatek, CTL Asset Manager; CI/Pages PASS, art review i M05/dzik otwarte.
 COMBAT-002F R3 (0.3.129) jeńcy/eskorta/dialog/wiedza, CI/Pages PASS, dalsze negocjacje/przekazanie wstrzymane. 0.3.73–127 podstawy dialogu/inventory/quest/party/combat/AI/needs; historia w Git.
 AUDIO-003 R1 (0.3.153) WIP: SFX proceduralne UI/pergamin/kroki 8 podłoży, NPC dystans/pan, suwaki master/UI/hero/NPC, offline shell; CI/Pages/odsłuch otwarte. Nagrania naturalne i ambience później.
+QUEST-HUD/JASON-REACT R1 (0.3.154) WIP: tracker, znaczniki odkrytych celów, reakcje zdarzeniowe Jasona w bezpiecznych warunkach; audio test master poprawiony. CI/Pages/QA otwarte.
 ## Następna partia
 BRZEZINA P2 r3: skopiować wnętrza partiami, portale, stajnia, QA; R4B transfer po mapie. Brzezina produkcja/handel etapowo. PERF/ENV nadal otwarte.
 ## Otwarte

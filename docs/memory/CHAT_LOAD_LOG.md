@@ -351,3 +351,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-15 | BRZEZINA P2 r3 WIP: organiczny układ r2 zachowany, 33 brył budynków na 24 parcelach, plan 39 kondygnacji MTL i portali w authoring/interior-plan.json. Brak stajni na p001. Profil buildings, wnętrza jeszcze nie skopiowane, runtime/transfer otwarte. Następnie kopiować wnętrza partiami i dopiero podnieść profil.
 
 - 2026-12-15 | AUDIO-003 R1 | odczyt handover/reguł, runtime, UI, OST, cache i CI; obciążenie umiarkowane, QA otwarte.
+
+- 2026-12-15 | 0.3.154 | odczyt CMS, CI, quest/dialogue/HUD/minimapa; obciążenie wysokie, QA otwarte.

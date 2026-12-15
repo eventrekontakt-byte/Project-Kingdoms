@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-15 | Alpha 0.3.153 | main | CMS 1.0.
+2026-12-15 | Alpha 0.3.154 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -88,3 +88,5 @@ Alpha 0.3.149 STORY-001B R2 WIP: czterech aktorów obozu na istniejących marker
 2026-12-15 | BRZEZINA P2 r3 WIP: organiczny układ r2 zachowany, 33 brył budynków na 24 parcelach, plan 39 kondygnacji MTL i portali w authoring/interior-plan.json. Brak stajni na p001. Profil buildings, wnętrza jeszcze nie skopiowane, runtime/transfer otwarte. Następnie kopiować wnętrza partiami i dopiero podnieść profil.
 
 2026-12-15 | AUDIO-003 R1 WIP: SFX proceduralne, UI, kroki, miks przestrzenny, ustawienia lokalne, offline. OST/save bez zmian danych. CI/Pages/odsłuch otwarte; nagrania naturalne później.
+
+2026-12-15 | 0.3.154 QUEST-HUD/JASON-REACT R1 WIP: tracker, znaczniki mapy/minimapy, kolejka reakcji na cele, pamięć odpowiedzi, test policy i korekta oczekiwania audio. CI/Pages/Android otwarte.

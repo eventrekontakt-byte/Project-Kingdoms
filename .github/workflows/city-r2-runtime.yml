@@ -22,6 +22,7 @@ jobs:
       - run: node tests/environment.mjs
       - run: node tests/dialogue.mjs
       - run: node tests/inventory.mjs
+      - run: node tests/quest-feedback.mjs
       - run: node tests/sfx.mjs
       - run: node tests/offline-shell.mjs
       - run: node tests/prologue-map.mjs

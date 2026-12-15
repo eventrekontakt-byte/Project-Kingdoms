@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {reactionIds,reactionGraph,alreadyReacted,currentGoal,questMarkers,JASON_ID} from "../systems/quest-feedback.js";
+const q={id:"prologue.crossroads.v1",category:"main",goals:[{id:"party",role:"required",done:true},{id:"wreck",role:"required",done:false}]};
+assert.equal(currentGoal(q).id,"wreck");
+assert.deepEqual(reactionIds([{id:q.id,type:"goal",goal:"wreck"},{id:q.id,type:"goal",goal:"wreck"},{id:q.id,type:"goal",goal:"party"}]),["wreck"]);
+assert.equal(reactionGraph("wreck").nodes.reaction_wreck.choices[0].remember,true);
+assert.equal(alreadyReacted({dialogueMemory:{[JASON_ID]:{choices:{"reaction_wreck:ack":1}}}},"wreck"),true);
+const state={player:{map:"prologue_001",floor:0}},scene={records:new Map([["prologue_001.obj.wreck1",{geometry:{x:4,y:5}}]]),objects:new Map()};
+assert.equal(questMarkers(q,state,scene,{status:()=>0}).length,0);
+assert.equal(questMarkers(q,state,scene,{status:()=>1}).length,1);
+console.log("QUEST feedback policy PASS");
