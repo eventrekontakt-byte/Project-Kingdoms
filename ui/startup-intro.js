@@ -1,6 +1,6 @@
 import {getNarrative} from "./narrative.js?v=1.1.0";
 import {INTRO_SLIDES,INTRO_SEEN_KEY} from "../story/intro.js?v=1.0.1";
-import {prepareStartupMusic,startStartupMusic} from "./menu-music.js?v=1.1.0";
+import {prepareStartupMusic,startStartupMusic} from "./menu-music.js?v=1.2.0";
 export async function playWorldIntro(){const menu=document.getElementById("mainMenu");const wasInert=menu.inert;menu.inert=true;try{return await getNarrative().play(INTRO_SLIDES,{chapter:"Wielkie Kroniki · The Great Chronicles",skipLabel:"Pomiń intro"});}finally{menu.inert=wasInert;}}
 const bounded=(promise,ms)=>new Promise(resolve=>{const t=setTimeout(()=>resolve(false),ms);Promise.resolve(promise).then(v=>{clearTimeout(t);resolve(v);},()=>{clearTimeout(t);resolve(false);});});
 async function prepareOffline(){

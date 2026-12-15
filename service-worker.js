@@ -1,6 +1,9 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03135-v1";
+const CACHE_VERSION="kingdoms-alpha-03136-v1";
 const ASSETS=[
+ "./engine/game.js?v=0.3.136",
+ "./ui/startup-intro.js?v=1.1.1",
+ "./ui/menu-music.js?v=1.2.0",
  "./engine/game.js?v=0.3.135",
  "./engine/fauna-artwork.js?v=1.2.0",
  "./systems/fauna.js?v=1.2.0",
@@ -672,6 +675,8 @@ self.addEventListener("activate",event=>{
 self.addEventListener("fetch",event=>{
  const req=event.request,u=new URL(req.url);
  if(req.method!=="GET"||u.origin!==self.location.origin||!u.href.startsWith(root))return;
+ // Soundtrack is cached once by AUDIO-002, not duplicated in the shell.
+ if(u.pathname.includes("/assets/audio/")&&u.pathname.endsWith(".mp3"))return;
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE_VERSION);
   const immutable=u.pathname.includes("/assets/sprites/custom/")||(u.searchParams.has("v")&&/\.(?:m?js|css)$/.test(u.pathname));

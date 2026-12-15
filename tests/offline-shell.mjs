@@ -49,3 +49,26 @@ assert.equal(music.shouldPlayMenuMusic({...active,startup:"intro",narrative:true
 assert.equal(music.shouldPlayMenuMusic({...active,startup:"menu",narrative:true}),false);
 assert.ok(html.includes('id="bootContinueButton"')&&html.includes('id="bootProgress"'));
 console.log("STARTUP-001: silent loading/touch gate; continuous world-intro/menu music; campaign narrative silent");
+
+// AUDIO-002 policy and immutable soundtrack catalog.
+const baseMusic={enabled:true,activated:true,visible:true,startup:"menu",menu:false,narrative:false,loading:false,map:"city_001",combat:false,now:100};
+const choose=patch=>music.selectMusic({...baseMusic,...patch});
+assert.equal(choose({}),"peaceful");
+for(const map of ["prologue_001","underground_catacomb_001","underground_cave_001","underground_hideout_001","underground_mine_001","ruins_001"])assert.equal(choose({map}),"mystery",map);
+for(const map of ["world","city_001","interior-tavern"])assert.equal(choose({map}),"peaceful",map);
+assert.equal(choose({map:""}),null);
+assert.equal(choose({map:"prologue_001",combat:true}),"battle");
+assert.equal(choose({combat:false,battleUntil:101}),"battle");
+assert.equal(choose({combat:false,battleUntil:100}),"peaceful");
+assert.equal(choose({menu:true,combat:true}),"main");
+assert.equal(choose({startup:"intro",narrative:true}),"main");
+for(const patch of [{enabled:false},{activated:false},{visible:false},{loading:true},{narrative:true},{startup:"gate"},{startup:"loading"}])assert.equal(choose({...patch,combat:true}),null);
+assert.equal(music.BATTLE_HOLD_MS,5000);
+assert.equal(Object.keys(music.TRACKS).length,4);
+for(const t of Object.values(music.TRACKS)){
+ const bytes=await readFile(new URL(t.path,base));
+ assert.equal(bytes.length,t.bytes);
+ assert.equal(createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex"),t.blob);
+ assert.ok(!cache.has(new URL(t.path,root).href),"OST remains optional for shell installation");
+}
+console.log("AUDIO-002: context priority, five-second hold, visibility and four original recordings verified");

@@ -16,8 +16,11 @@ try{
  await page.addInitScript(()=>{
   localStorage.setItem("kingdoms-great-chronicles-v1","1");
   const NativeAudio=window.Audio;
-  window.Audio=new Proxy(NativeAudio,{construct(target,args){const audio=new target(...args);window.__menuMusicTestAudio=audio;return audio;}});
+  window.Audio=new Proxy(NativeAudio,{construct(target,args){const audio=new target(...args);(window.__musicAudios??=[]).push(audio);window.__menuMusicTestAudio??=audio;return audio;}});
  });
+ async function verifyContextMusic(key){
+  await page.waitForFunction(k=>document.body.dataset.musicTrack===k&&window.__musicAudios.some(a=>a!==window.__menuMusicTestAudio&&!a.paused&&a.currentTime>.1&&a.volume>.1),key,{timeout:40000});
+ }
  async function verifyMusic(){
   // Startup touch already initiated the same audio element.
   await page.waitForFunction(()=>window.__menuMusicTestAudio?.src,{},{timeout:30000});
@@ -30,8 +33,10 @@ try{
  }
 await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await finishStartup(page);
  await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.querySelector("#location").textContent.includes("organiczny")&&!document.querySelector("#offlinePrepare").disabled,{},{timeout:120000});
- await page.waitForTimeout(300);assert.equal(navigations,1,"first service worker claim must not reload the page");await verifyMusic();await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);await page.waitForFunction(()=>window.__menuMusicTestAudio?.paused===true);
+ await page.waitForTimeout(300);assert.equal(navigations,1,"first service worker claim must not reload the page");await verifyMusic();await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);await page.waitForFunction(()=>window.__menuMusicTestAudio?.paused===true);await verifyContextMusic("peaceful");
  await page.waitForFunction(()=>document.querySelector("#world").dataset.playerSprite==="ctl",{},{timeout:60000});
+ // All four optional recordings are downloaded independently of the art pack.
+ await page.waitForFunction(async()=>{const c=await caches.open("project-kingdoms-audio-v3");return (await c.keys()).filter(r=>r.url.endsWith(".mp3")).length===4;},{},{timeout:120000});
  // Download full art pack before ever entering the tavern.
  await page.evaluate(()=>document.querySelector("#offlinePrepare").click());
  await page.waitForFunction(()=>document.querySelector("#offlineStatus").dataset.ready==="true",{},{timeout:180000});
@@ -40,7 +45,7 @@ await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await f
  await context.setOffline(true);
  await page.reload({waitUntil:"domcontentloaded"});await finishStartup(page);
  try{await page.waitForFunction(()=>!document.querySelector("#mainDev").disabled,{},{timeout:60000});}catch(e){console.error("Offline boot diagnostics",JSON.stringify({failed,errors,boot:await page.locator("#bootDetail").textContent(),toast:await page.locator("#toast").textContent()}));throw e;}
- assert.equal(navigations,2,"offline reload must be the only second navigation");await verifyMusic();await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);await page.waitForFunction(()=>window.__menuMusicTestAudio?.paused===true);
+ assert.equal(navigations,2,"offline reload must be the only second navigation");await verifyMusic();await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);await page.waitForFunction(()=>window.__menuMusicTestAudio?.paused===true);await verifyContextMusic("peaceful");
  await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny")&&document.querySelector("#world").dataset.natureArt==="ready"&&document.querySelector("#world").dataset.playerSprite==="ctl",{},{timeout:120000});
  await page.waitForFunction(()=>document.querySelector("#offlineStatus").dataset.ready==="true");
  await page.click("#openInventory");await page.locator("#inventoryPanel").waitFor({state:"visible"});await page.click("#inventoryDevKit");assert.match(await page.locator("#inventoryList").textContent(),/Chleb ×3/);await page.click("#inventoryClose");await page.keyboard.press("ArrowRight");await page.waitForFunction(()=>document.querySelector("#coordinates").textContent.includes("7, 75"));
@@ -48,7 +53,7 @@ await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await f
  await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("Karczma")&&document.querySelector("#world").dataset.interiorArt==="ready"&&Number(document.querySelector("#world").dataset.assetFurniture)>=10&&Number(document.querySelector("#world").dataset.assetDecorations)>=10,{},{timeout:60000});
  await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());
  await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));
- await page.evaluate(()=>document.querySelector("#prologuePreviewBtn").click());await page.waitForFunction(()=>document.querySelector("#world").dataset.prologueArt==="ready"&&document.querySelector("#location").textContent.includes("Skalisty Przesmyk"),{},{timeout:60000});assert.equal(await page.locator("#world").getAttribute("data-nature-existing"),"123");await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));
+ await page.evaluate(()=>document.querySelector("#prologuePreviewBtn").click());await page.waitForFunction(()=>document.querySelector("#world").dataset.prologueArt==="ready"&&document.querySelector("#location").textContent.includes("Skalisty Przesmyk"),{},{timeout:60000});assert.equal(await page.locator("#world").getAttribute("data-nature-existing"),"123");await verifyContextMusic("mystery");await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));await verifyContextMusic("peaceful");
  await page.evaluate(()=>document.querySelector("#saveBtn").click());const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")));assert.equal(saved.schema,10);assert.equal(saved.state.player.map,"city_001");
  await page.evaluate(()=>document.querySelector("#mainMenuBtn").click());await page.click("#mainNew");await page.fill("#campaignName","Offline R4");await page.waitForFunction(()=>!document.querySelector("#heroNext").disabled);await page.click("#heroNext");await page.click("#choosePreset");await page.click("#presetNext");await page.click("#mainCreate");await page.locator("#narrativeScreen").waitFor({state:"visible"});await page.click("#narrativeSkip");await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&document.querySelector("#world").dataset.prologueArt==="ready",{},{timeout:60000});assert.match(await page.locator("#coordinates").textContent(),/81, 85/);await page.evaluate(()=>document.querySelector("#saveBtn").click());const named=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-campaigns-v1")));assert.equal(named.slots.find(s=>s.name==="Offline R4").payload.state.player.map,"prologue_001");
  assert.deepEqual(errors,[]);console.log("Offline Chromium: "+result+"; reload, movement, unvisited tavern with assets, return and local save verified");

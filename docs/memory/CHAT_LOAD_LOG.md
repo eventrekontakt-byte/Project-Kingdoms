@@ -297,3 +297,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-14 | STARTUP-001 QA: potwierdzenie użytkownika, HEAD/Actions/job log, poprawka testu desktop; monitor wysoki, CI pending.
 
 2026-12-14 | ANIMALS-001 R1B2 | HEAD/CI, fauna/CTL/Asset Manager, atlasy, klipy, renderer/cache, regresje, CMS; wysoki.
+
+2026-12-15 | AUDIO-002 R1 QA: HEAD/rules/handover, moduły audio/start, sygnały M08 i mapy, SW, testy, zgodność 4 blobów, checkpoint; monitor wysoki.

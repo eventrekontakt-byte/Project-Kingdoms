@@ -1,5 +1,5 @@
 import {getNarrative} from "../ui/narrative.js?v=1.1.0";
-import {startStartup,playWorldIntro} from "../ui/startup-intro.js?v=1.1.0";
+import {startStartup,playWorldIntro} from "../ui/startup-intro.js?v=1.1.1";
 import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.2.0";
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
 import {initializeStartingBaggage,BAGGAGE_ID} from "../systems/starting-baggage.js?v=1.2.0";
@@ -175,6 +175,7 @@ function releaseMouseGuard(){if(!mouseGuardHeld)return;mouseGuardHeld=false;if(s
 function encounterHud(){
  const v=combatView(state,mfsScene(state.player.map)),host=$("encounterHud"),local=state.player.map==="prologue_001"&&!strategic?.active();
  const fighting=local&&v.active,wasFighting=document.body.dataset.combat==="true";document.body.dataset.combat=String(fighting);
+ const musicMap=strategic?.active()?"world":state.player.map;if(document.body.dataset.musicMap!==musicMap)document.body.dataset.musicMap=musicMap;
  if(fighting&&!wasFighting){path=[];drag=null;setPartyExpanded(false);warmCombatClips();}if(!fighting||v.paused||menuActive())releaseMouseGuard();
  host.hidden=!local||(!v.active&&!(v.enemy&&(v.enemy.hp===0||v.enemy.surrendered)&&v.enemy.range<=5));
  const ally=v.party[0],dock=$("partyDock");dock.hidden=!local||!ally;
