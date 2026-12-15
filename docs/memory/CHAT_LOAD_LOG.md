@@ -303,3 +303,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-15 | CIN-INTRO R3 / MENU R1 | HEAD, CSS/HTML/narrative/startup, regresje 4 viewporty, cache, CMS; wysokie.
 
 2026-12-15 | STARTUP-001 R2 | HEAD/CI/Pages, loading CSS/HTML, cache, test 3 viewportów, CMS; wysokie.
+
+2026-12-15 | STARTUP-001 R2 QA / PROLOGUE-002 R2 preprodukcja | HEAD/rules/handover, Actions job/log, Pages, narracja/kontrakt/testy/cache, CMS; monitor umiarkowany, odbiór Android i transfer nowych grafik otwarte. Bez zmiany runtime.
