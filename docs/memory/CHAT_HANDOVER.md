@@ -1,5 +1,5 @@
 # CHAT_HANDOVER — CMS 1.0
-2026-12-15 | Alpha 0.3.141 PROLOGUE-002 HOTFIX: zgłoszenie Android, nieaktywne przyciski prologu. 0.3.140 Pages PASS 49522877599, CI FAIL 49522880255 (campaign-browser: 1/6 zamiast 2/6). Przyczyna: dwa URL modułu narrative (1.2.0/1.2.1), niezależne instancje ESM nadpisywały onclick. Jeden narrative 1.2.1 i startup-intro 1.2.1, cache 03141, zachowano starsze aliasy. Regresja statyczna jednego URL i dotykowe testy pion/poziom wszystkich przycisków; CI/Pages/Android otwarte. Bez zmian ilustracji, fabuły, save i ENVIRONMENT R1.
+2026-12-15 | Alpha 0.3.142 ENVIRONMENT-001 R2A WIP: autor potwierdził przyciski Android; 0.3.141 CI/Pages PASS 49523738387/49523736480. Mgła planszy Skalistego Przesmyku w kampanii: maska 384×384, nieodkryte krycie 100%, pamięć alpha180, miękki brzeg wewnątrz widoczności. Wspólny LOS/minimapa, filtrowanie aktorów/fauny/loot/FX i śladu trasy, zapis schema10, DEV bez maski, bez zmian AI/kolizji. CI/Pages/Android otwarte. R2B pozostałe mapy i kontrola wiedzy.
 ## Kierunek
 D016/D017, Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii.
 ## Stan
@@ -11,6 +11,6 @@ AUDIO-002 R1 (0.3.136): 4 zatwierdzone MP3, OST1 start/menu, OST2 eksploracja, O
 ANIMALS-001 R1B2 (0.3.135) WIP: 3 gatunki, 10 ID, polowanie/tusze/loot, 3 atlasy 240 klatek, CTL Asset Manager; CI/Pages PASS, art review i M05/dzik otwarte.
 COMBAT-002F R3 (0.3.129) jeńcy/eskorta/dialog/wiedza, CI/Pages PASS, dalsze negocjacje/przekazanie wstrzymane. 0.3.73–127 podstawy dialogu/inventory/quest/party/combat/AI/needs; historia w Git.
 ## Następna partia
-Potwierdź CI/Pages 0.3.141 i fizyczny Android prologu. ENVIRONMENT R1: kalendarz 360/4×90, pogoda, HUD, 3 stany minimapy/LOS, pamięć schema10, DEV bez mgły; R2 maska planszy i świata, R3 sezonowe assety, R4 mechanika. Przed STORY.
+ENVIRONMENT R2A: CI/Pages i odbiór Android mgły; R2B pozostałe mapy, świat i wiedza; R3 sezonowe assety, R4 mechanika. R1: kalendarz 360/4×90, pogoda, HUD, 3 stany minimapy/LOS, pamięć schema10. Przed STORY.
 ## Otwarte
 Fizyczny Android, odbiór loading i prologu w grze, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS; dalszy odbiór zwierząt i mechanik przed STORY. Sprawdź HEAD/Actions.

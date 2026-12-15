@@ -1,3 +1,4 @@
+import {createFogRenderer,isObserved} from "./fog-of-war.js?v=1.0.0";
 import {weatherAt,outdoorMap,observationRadius,createExplorer,drawAtmosphere} from "../systems/environment.js?v=1.0.0";
 import {getNarrative} from "../ui/narrative.js?v=1.2.1";
 import {startStartup,playWorldIntro} from "../ui/startup-intro.js?v=1.2.1";
@@ -65,7 +66,7 @@ const cityBackground=createCityBackground(cityBundle);
 const state={player:{...START,z:elevationAt(START.map,START.x,START.y,START.floor)},camera:{x:START.x,y:START.y,zoom:1},clock:{day:1,hour:8,minute:0},controlMode:"joystick",paused:false,objects:defaultObjects(),doors:defaultDoors(),worldRegion:"pogranicze",worldPosition:{...WORLD_START},worldTravelMinutes:0,inventory:[],equipment:{},dialogueMemory:{},quests:{},journal:normalizeJournal(),encounter:normalizeEncounter(),buildingEdits:{},plotEdits:{},plotMode:false,selectedPlot:null,gateStates:{},crimes:0,reputation:0};
 const npcs=createNPCs();state.npcs=npcs;
 state.exploration={};
-const explorer=createExplorer();
+const explorer=createExplorer(),fogRenderer=createFogRenderer();
 const initialPayload=serializeGame(state),DEV_SAVE_KEY="kingdoms-dev-sandbox-v1",registry=createCampaignRegistry();
 let activeCampaignId=null,activeSeconds=0,inventoryUI=null,characterUI=null,journalUI=null;
 const menuActive=()=>!!$("objectPanel")||inventoryUI?.active()||characterUI?.active()||journalUI?.active()||document.body.dataset.mainMenu==="true"||!$("campaignLoading").hidden||!$("narrativeScreen").hidden;
@@ -164,7 +165,7 @@ function localExploration(){
  if(!activeCampaignId||strategic?.active())return null;
  const p=state.player,{w,h}=mapSize(p.map),weather=environmentWeather(),outside=outdoorMap(p.map);
  const opaque=(x,y)=>{const t=tileAt(p.map,p.floor,x,y);if(["wall","rock","rampart","void"].includes(t))return true;if(t==="door"){const d=doorAt(p.map,p.floor,x,y);return !!d&&(state.doors[d.id]||d.initial)!=="open";}return false;};
- return explorer.observe({memory:state.exploration,map:p.map,floor:p.floor,w,h,x:p.x,y:p.y,radius:observationRadius(state.clock,weather,outside),revision:state.clock.day+":"+state.clock.hour+":"+state.clock.minute,opaque});
+ return explorer.observe({memory:state.exploration,map:p.map,floor:p.floor,w,h,x:p.x,y:p.y,radius:observationRadius(state.clock,weather,outside),revision:p.map==="prologue_001"?[...mfsScene(p.map)?.doors?.values()||[]].map(d=>d.id+":"+(state.doors[d.id]||d.initial)).join("|"):state.clock.day+":"+state.clock.hour+":"+state.clock.minute,opaque});
 }
 function refreshMinimap(force=false){minimap.refresh(force);}
 function routeHostileAt(x,y){const p=state.player;return Object.values(state.encounter?.actors||{}).some(a=>a.map===p.map&&a.floor===p.floor&&a.id!==JASON&&a.vitals.hp>0&&a.x===x&&a.y===y);}
@@ -263,11 +264,12 @@ function warmNearbyInterior(now){
 function activeNature(){return state.player.map==="prologue_001"?prologueArt?.nature:state.player.map==="city_001"?natureArt:null;}
 const groundImages=new Map();
 function groundImage(row){const src=itemDefinition(row.itemId)?.sprite;if(!src)return null;if(!groundImages.has(src)){if(groundImages.size>=48)groundImages.delete(groundImages.keys().next().value);const im=new Image();im.onload=()=>{characterRedraw=true;};im.src=new URL("../"+src,import.meta.url).href;groundImages.set(src,im);}const im=groundImages.get(src);return im.complete&&im.naturalWidth?im:null;}
-function drawWorldItems(cx,cy,w,h,size,left,right,top,bottom,depth){
+function drawWorldItems(cx,cy,w,h,size,left,right,top,bottom,depth,fog=null){
  canvas.dataset.nearbyResources="0";if(size<12||(right-left+1)*(bottom-top+1)>2400)return;
  let highlights=0;
  const p=state.player,art=activeNature(),index=resourceIndex(art);
  for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
+  if(fog&&fog.status(x,y)!==2)continue;
   const pos={map:p.map,floor:p.floor,x,y};const e=index&&resourceAt(state,pos,art);
   const sx=(x+.5-cx)*size+w/2,sy=(y+1-cy)*size+h/2;
   const distance=Math.abs(x-p.x)+Math.abs(y-p.y);
@@ -288,6 +290,7 @@ function draw(animationOnly=false){
  const {x:cx,y:cy}=state.camera,{w:mw,h:mh}=mapSize(p.map);
  const left=Math.max(0,Math.floor(cx-w/(2*size))-1),right=Math.min(mw-1,Math.ceil(cx+w/(2*size))+1);
  const top=Math.max(0,Math.floor(cy-h/(2*size))-1),bottom=Math.min(mh-1,Math.ceil(cy+h/(2*size))+1);
+ const fog=p.map==="prologue_001"?localExploration():null;
  const depth=[],now=performance.now();characterVisible=false;let drawnNPCs=0,prologueOverview=false;
  const mfsInterior=mfsScene(p.map),isInterior=!!mfsInterior?.floorTile;
  if(lastDrawMap!==p.map){lastDrawMap=p.map;clearTimeout(interiorTimer);interiorTransitionUntil=0;if(isInterior||p.map.startsWith("interior-")){interiorTransitionUntil=performance.now()+300;interiorTimer=setTimeout(()=>draw(),320);}}
@@ -305,7 +308,7 @@ function draw(animationOnly=false){
   canvas.dataset.interiorArt=art.status;canvas.dataset.assetFurniture=String(art.loadedFurniture);canvas.dataset.assetDecorations=String(art.loadedDecorations);canvas.dataset.assetTiles=String(counts.tiles);canvas.dataset.assetVisibleFurniture=String(counts.furniture);canvas.dataset.assetVisibleDecorations=String(counts.decorations);
  }
  else if(p.map==="city_001"&&cityBundle){setInteriorLoading(false);drawCityArtwork(ctx,cityBundle,cx,cy,w,h,size,state.doors,left,right,top,bottom,natureArt);canvas.dataset.natureArt=natureArt?.status||"loading";canvas.dataset.natureExisting=String(natureArt?.existing||0);canvas.dataset.natureDetails=String(natureArt?.details||0);}
- else if(p.map==="prologue_001"&&prologueBundle){setInteriorLoading(false);if(!prologueArtPromise)loadPrologueArt();const landscape=drawPrologue(ctx,mfsInterior,cx,cy,w,h,size,left,right,top,bottom,depth,prologueArt,(o,x,y,tile)=>{const appearance=stagingAppearance(o),a=o.runtimeActor,walking=!!o.visualMoving&&a?.vitals.hp>0;if(a){appearance.direction=a.direction;appearance.pose=a.vitals.hp<=0?"sit":null;appearance.held=a.surrendered?{main:null,off:null}:visibleHeld(a.vitals,a.inventory,a.equipment);}const fx=a?combatFeedback.sample(a.id,prologueFXTime,a.vitals.hp<=0):null;if(fx&&a.vitals.statusEffects?.knockdown){fx.fall=1;fx.pose=null;fx.offsetX=0;fx.offsetY=0;}const rendered=fx?drawCombatActor(ctx,(sx,sy)=>characterArt.draw(ctx,appearance,fx.direction||appearance.direction,walking,sx,sy,tile,fx.pose?fx.elapsed:now,0,fx.pose||(a.vitals.hp<=0?null:appearance.pose)),x,y,tile,fx):characterArt.draw(ctx,appearance,appearance.direction,walking,x,y,tile,now,0,appearance.pose);if(o.id.endsWith(".jason")&&rendered)canvas.dataset.prologueJason=rendered.clip;if(rendered){characterVisible=true;drawnNPCs++;}if(a&&a.vitals.hp<=0){ctx.fillStyle="#a9a197";ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.fillText("×",x,y-tile*.9);}else if(a?.surrendered){ctx.fillStyle="#ffffff";ctx.strokeStyle="#222222";ctx.lineWidth=2;ctx.font="bold 10px system-ui";ctx.textAlign="center";const label=a.released?"UWOLNIONY":a.escaped?"UCIEKINIER":a.captive?(a.captiveOrder==="hold"?"JENIEC · STÓJ":"JENIEC · IDŹ"):a.disarmed?"ROZBROJONY":"PODDANIE";ctx.strokeText(label,x,y-tile*.9);ctx.fillText(label,x,y-tile*.9);}return !!rendered;},prologueFXTime,o=>visualActorMarker(o,now),devHostileMarkers(state));prologueOverview=!!landscape.overview;prologueFXVisible=landscape.fires+landscape.water>0;canvas.dataset.prologueLod=landscape.lod;canvas.dataset.prologueOverviewBlits=String(landscape.overviewBlits);canvas.dataset.prologueOverviewReady=String(!!prologueArt?.overview);canvas.dataset.prologueTerrain=prologueArt?.terrainReady?"ready":"loading";canvas.dataset.prologueChunks=String(landscape.cacheSize);canvas.dataset.prologueFX=String(Math.floor(prologueFXTime));canvas.dataset.prologueFire=String(landscape.fires);canvas.dataset.prologueWater=String(landscape.water);canvas.dataset.prologueView=cx.toFixed(1)+","+cy.toFixed(1);canvas.dataset.prologueOverview=String(!!landscape.overview);canvas.dataset.prologueArt=prologueArt?.status||"loading";canvas.dataset.natureArt=prologueArt?.nature.status||"loading";canvas.dataset.natureExisting=String(prologueArt?.nature.existing||0);canvas.dataset.natureDetails=String(prologueArt?.nature.details||0);canvas.dataset.prologueProps=String(prologueArt?.loadedProps||0);canvas.dataset.prologueDressing=String(prologueArt?.loadedDecorations||0);canvas.dataset.prologueCliffs=String(prologueArt?.nature.cliffs||0);}
+ else if(p.map==="prologue_001"&&prologueBundle){setInteriorLoading(false);if(!prologueArtPromise)loadPrologueArt();const landscape=drawPrologue(ctx,mfsInterior,cx,cy,w,h,size,left,right,top,bottom,depth,prologueArt,(o,x,y,tile)=>{const appearance=stagingAppearance(o),a=o.runtimeActor,walking=!!o.visualMoving&&a?.vitals.hp>0;if(a){appearance.direction=a.direction;appearance.pose=a.vitals.hp<=0?"sit":null;appearance.held=a.surrendered?{main:null,off:null}:visibleHeld(a.vitals,a.inventory,a.equipment);}const fx=a?combatFeedback.sample(a.id,prologueFXTime,a.vitals.hp<=0):null;if(fx&&a.vitals.statusEffects?.knockdown){fx.fall=1;fx.pose=null;fx.offsetX=0;fx.offsetY=0;}const rendered=fx?drawCombatActor(ctx,(sx,sy)=>characterArt.draw(ctx,appearance,fx.direction||appearance.direction,walking,sx,sy,tile,fx.pose?fx.elapsed:now,0,fx.pose||(a.vitals.hp<=0?null:appearance.pose)),x,y,tile,fx):characterArt.draw(ctx,appearance,appearance.direction,walking,x,y,tile,now,0,appearance.pose);if(o.id.endsWith(".jason")&&rendered)canvas.dataset.prologueJason=rendered.clip;if(rendered){characterVisible=true;drawnNPCs++;}if(a&&a.vitals.hp<=0){ctx.fillStyle="#a9a197";ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.fillText("×",x,y-tile*.9);}else if(a?.surrendered){ctx.fillStyle="#ffffff";ctx.strokeStyle="#222222";ctx.lineWidth=2;ctx.font="bold 10px system-ui";ctx.textAlign="center";const label=a.released?"UWOLNIONY":a.escaped?"UCIEKINIER":a.captive?(a.captiveOrder==="hold"?"JENIEC · STÓJ":"JENIEC · IDŹ"):a.disarmed?"ROZBROJONY":"PODDANIE";ctx.strokeText(label,x,y-tile*.9);ctx.fillText(label,x,y-tile*.9);}return !!rendered;},prologueFXTime,o=>{const marker=visualActorMarker(o,now);return isObserved(fog,marker.runtimeActor||marker.geometry)?marker:null;},devHostileMarkers(state));prologueOverview=!!landscape.overview;prologueFXVisible=landscape.fires+landscape.water>0;canvas.dataset.prologueLod=landscape.lod;canvas.dataset.prologueOverviewBlits=String(landscape.overviewBlits);canvas.dataset.prologueOverviewReady=String(!!prologueArt?.overview);canvas.dataset.prologueTerrain=prologueArt?.terrainReady?"ready":"loading";canvas.dataset.prologueChunks=String(landscape.cacheSize);canvas.dataset.prologueFX=String(Math.floor(prologueFXTime));canvas.dataset.prologueFire=String(landscape.fires);canvas.dataset.prologueWater=String(landscape.water);canvas.dataset.prologueView=cx.toFixed(1)+","+cy.toFixed(1);canvas.dataset.prologueOverview=String(!!landscape.overview);canvas.dataset.prologueArt=prologueArt?.status||"loading";canvas.dataset.natureArt=prologueArt?.nature.status||"loading";canvas.dataset.natureExisting=String(prologueArt?.nature.existing||0);canvas.dataset.natureDetails=String(prologueArt?.nature.details||0);canvas.dataset.prologueProps=String(prologueArt?.loadedProps||0);canvas.dataset.prologueDressing=String(prologueArt?.loadedDecorations||0);canvas.dataset.prologueCliffs=String(prologueArt?.nature.cliffs||0);}
  else {setInteriorLoading(false);for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
   const t=tileAt(p.map,p.floor,x,y),sx=Math.floor((x-cx)*size+w/2),sy=Math.floor((y-cy)*size+h/2);
   ctx.fillStyle=COLORS[t]||"#333";ctx.fillRect(sx,sy,Math.ceil(size)+1,Math.ceil(size)+1);
@@ -331,13 +334,13 @@ function draw(animationOnly=false){
  }
  if(p.map==="site-city1"){drawCityElevation(cx,cy,w,h,size);drawRampartDetails(cx,cy,w,h,size);drawCityGates(cx,cy,w,h,size);if(state.plotMode)drawPlotOverlay(cx,cy,w,h,size);drawCityLabels(cx,cy,w,h,size);}
  if(p.map==="city_001"&&cityBundle){if(state.plotMode)drawPlotOverlay(cx,cy,w,h,size);depth.push(...cityDepthItems(ctx,cityBundle,natureArt,cx,cy,w,h,size));}
- if(p.map==="prologue_001"){const fauna=enqueueFauna(ctx,faunaActors(state),{cx,cy,w,h,size,left,right,top,bottom,overview:prologueOverview},depth,prologueFXTime);canvas.dataset.faunaVisible=String(fauna);canvas.dataset.faunaArt=String(faunaArtReady());if(fauna&&!prologueOverview)characterVisible=true;}else{delete canvas.dataset.faunaVisible;delete canvas.dataset.faunaArt;}
- if(!prologueOverview)drawWorldItems(cx,cy,w,h,size,left,right,top,bottom,depth);else canvas.dataset.nearbyResources="0";
- if(!prologueOverview){drawNPCs(cx,cy,w,h,size,npcs,depth,()=>drawnNPCs++);
- drawNPCs(cx,cy,w,h,size,ambient.actors,depth,()=>drawnNPCs++);}
+ if(p.map==="prologue_001"){const fauna=enqueueFauna(ctx,faunaActors(state).filter(a=>isObserved(fog,a)),{cx,cy,w,h,size,left,right,top,bottom,overview:prologueOverview},depth,prologueFXTime);canvas.dataset.faunaVisible=String(fauna);canvas.dataset.faunaArt=String(faunaArtReady());if(fauna&&!prologueOverview)characterVisible=true;}else{delete canvas.dataset.faunaVisible;delete canvas.dataset.faunaArt;}
+ if(!prologueOverview)drawWorldItems(cx,cy,w,h,size,left,right,top,bottom,depth,fog);else canvas.dataset.nearbyResources="0";
+ if(!prologueOverview){drawNPCs(cx,cy,w,h,size,npcs,depth,()=>drawnNPCs++,fog);
+ drawNPCs(cx,cy,w,h,size,ambient.actors,depth,()=>drawnNPCs++,fog);}
  if(p.map==="city_001")drawNPCs(cx,cy,w,h,size,cityBackground,depth,()=>drawnNPCs++);
  ctx.strokeStyle="#ffe69b";ctx.lineWidth=Math.max(2,size*.075);ctx.beginPath();
- for(const [i,step] of path.entries()){const sx=(step.x-cx)*size+w/2+size/2,sy=(step.y-cy)*size+h/2+size/2;i?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);}ctx.stroke();
+ let routeDrawing=false;for(const step of path){if(fog&&!fog.status(step.x,step.y)){routeDrawing=false;continue;}const sx=(step.x-cx)*size+w/2+size/2,sy=(step.y-cy)*size+h/2+size/2;routeDrawing?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);routeDrawing=true;}ctx.stroke();
  const px=(visual.x-cx)*size+w/2,py=(visual.y-cy)*size+h/2;
  const visualZ=Number.isFinite(visual.z)?visual.z:(p.z??elevationAt(p.map,p.x,p.y,p.floor));
  const elevated=p.map==="site-city1"&&visualZ>0;
@@ -357,12 +360,13 @@ function draw(animationOnly=false){
   else{ctx.fillStyle=elevated?"#9be7ff":"#6dd4fc";ctx.beginPath();ctx.arc(px,sy,prologueOverview?Math.max(2.5,size*.24):Math.max(5,size*.32),0,Math.PI*2);ctx.fill();ctx.strokeStyle="#e9fbff";ctx.lineWidth=prologueOverview?1:2;ctx.stroke();}
  }});
  for(const item of depthOrder(depth))item.draw();
- const fxShots=p.map==="prologue_001"?combatFeedback.projectiles(prologueFXTime):[];
+ const fxShots=p.map==="prologue_001"?combatFeedback.projectiles(prologueFXTime).filter(s=>isObserved(fog,s.from)&&isObserved(fog,s.to)):[];
  if(!prologueOverview){ctx.save();ctx.strokeStyle="#eadcc0";ctx.lineWidth=Math.max(1,Math.min(2,size*.055));ctx.lineCap="round";for(const s of fxShots){const dx=s.to.x-s.from.x,dy=s.to.y-s.from.y,x=(s.from.x+dx*s.t-cx)*size+w/2,y=(s.from.y+dy*s.t-cy)*size+h/2-size*.3,tail=Math.max(0,s.t-.18);ctx.beginPath();ctx.moveTo((s.from.x+dx*tail-cx)*size+w/2,(s.from.y+dy*tail-cy)*size+h/2-size*.3);ctx.lineTo(x,y);ctx.stroke();}ctx.restore();}canvas.dataset.combatProjectiles=String(fxShots.length);
- const fxLabels=p.map==="prologue_001"?combatFeedback.floating(prologueFXTime):[];
+ const fxLabels=p.map==="prologue_001"?combatFeedback.floating(prologueFXTime).filter(l=>l.target==="player"||isObserved(fog,state.encounter?.actors?.[l.target])):[];
  if(!prologueOverview&&size>=10){ctx.save();ctx.textAlign="center";ctx.font="bold "+Math.max(10,Math.min(16,size*.42))+"px system-ui";ctx.lineWidth=3;ctx.strokeStyle="#151812";for(const [i,l] of fxLabels.entries()){const a=l.target==="player"?{x:visual.x,y:visual.y}:state.encounter?.actors?.[l.target];if(!a)continue;const pos=l.target==="player"?a:actorMotion.update(a,now),x=(pos.x+(l.target==="player"?0:.5)-cx)*size+w/2,y=(pos.y+(l.target==="player"?0:.5)-cy)*size+h/2-size*(.8+.65*l.t)-i%3*9;ctx.globalAlpha=1-l.t*.85;ctx.fillStyle=l.kind==="critical"?"#ffd35c":l.kind==="hit"?"#ffd2a3":"#d4e5e3";ctx.strokeText(l.text,x,y);ctx.fillText(l.text,x,y);}ctx.restore();}
  const weather=environmentWeather();canvas.dataset.season=weather.season;canvas.dataset.weather=weather.kind;
  if(activeCampaignId&&outdoorMap(p.map)&&!prologueOverview)drawAtmosphere(ctx,w,h,weather,state.clock.hour*60+state.clock.minute);
+ const fogStats=fogRenderer.draw(ctx,fog,{cx,cy,w,h,size});canvas.dataset.fog=fogStats?"active":"off";if(fogStats){canvas.dataset.fogVisible=String(fogStats.visible);canvas.dataset.fogExplored=String(fogStats.explored);canvas.dataset.fogBuilds=String(fogStats.builds);}else{delete canvas.dataset.fogVisible;delete canvas.dataset.fogExplored;delete canvas.dataset.fogBuilds;}
  canvas.dataset.combatFeedback=String(fxLabels.length);canvas.dataset.combatPlayerPose=combatFeedback.sample("player",prologueFXTime).pose||"idle";
  const companion=state.encounter?.actors?.[JASON];if(p.map==="prologue_001"&&companion){const m=actorMotion.update(companion,now);canvas.dataset.jasonPosition=companion.x+","+companion.y;canvas.dataset.jasonVisual=m.x.toFixed(3)+","+m.y.toFixed(3);canvas.dataset.jasonMoving=String(m.moving);}else{delete canvas.dataset.jasonPosition;delete canvas.dataset.jasonVisual;delete canvas.dataset.jasonMoving;}
  canvas.dataset.cameraRecenter=String(visual.recenter);canvas.dataset.walkStepMs=String(VIS.stepMs);canvas.dataset.routeLength=String(path.length);canvas.dataset.routeDiagonals=String(path.reduce((n,q,i)=>{const prev=i?path[i-1]:state.player;return n+(q.x!==prev.x&&q.y!==prev.y?1:0);},0));canvas.dataset.playerVisual=visual.x.toFixed(3)+","+visual.y.toFixed(3);canvas.dataset.playerMoving=String(visual.active);canvas.dataset.characterArt=characterArt.status();canvas.dataset.playerSprite=hero?"ctl":"fallback";canvas.dataset.playerDirection=playerFacing;canvas.dataset.playerClip=hero?.clip||"fallback";canvas.dataset.playerFrame=String(hero?.frame??-1);canvas.dataset.heldMain=hero?.held?.main||"";canvas.dataset.heldOff=hero?.held?.off||"";canvas.dataset.npcSprites=String(drawnNPCs);canvas.dataset.characterCache=String(characterArt.stats().cache);canvas.dataset.depthTrees=String(depth.filter(e=>e.kind==="tree").length);canvas.dataset.depthObjects=String(depth.filter(e=>e.priority===1).length);
@@ -371,9 +375,10 @@ function draw(animationOnly=false){
 }
 // Decorations are rendered behind furniture; rugs and stairs do not block movement.
 // Directional, mobile-friendly miniature character sprites (no external image files).
-function drawNPCs(cx,cy,w,h,size,actors=npcs,depth=[],onSprite=()=>{}){
+function drawNPCs(cx,cy,w,h,size,actors=npcs,depth=[],onSprite=()=>{},fog=null){
  const now=performance.now();
  for(const n of visibleNPCs(actors,state.player)){
+  if(!isObserved(fog,n))continue;
   const walking=n.started>=0&&now<n.started+n.duration;
   const t=walking?Math.min(1,(now-n.started)/n.duration):1;
   const smooth=t*t*(3-2*t);
@@ -910,7 +915,7 @@ $("plotReserveBtn").addEventListener("click",()=>{
  refreshPlotPanel();draw();notify(current==="reserved"?"Zwolniono działkę":"Zarezerwowano działkę");
 });
 $("zoomIn").addEventListener("click",()=>zoom(1));$("zoomOut").addEventListener("click",()=>zoom(-1));$("centerCamera").addEventListener("click",()=>{if(state.player.map==="prologue_001"){state.camera.zoom=1;state.camera.x=state.player.x+.5;state.camera.y=state.player.y+.5;}visual.manualPan=false;visual.recenter=false;visual.cameraTargetX=state.player.x+.5;visual.cameraTargetY=state.player.y+.5;draw();refreshMinimap(true);});
-function captureCampaign(){state.worldMode=strategic.active();refreshQuests(false);state.ambientState=exportAmbientState(ambient,performance.now());return serializeGame({...state,camera:dialogueView?.camera||state.camera});}
+function captureCampaign(){localExploration();state.worldMode=strategic.active();refreshQuests(false);state.ambientState=exportAmbientState(ambient,performance.now());return serializeGame({...state,camera:dialogueView?.camera||state.camera});}
 function saveCurrent(quiet=false){
  try{
   if(activeCampaignId){const payload=captureCampaign();const prior=registry.get(activeCampaignId);if(!cityBundle&&prior?.payload?.state?.player?.map?.startsWith("city_001"))throw Error("Brak zgodnej mapy — istniejący zapis jest chroniony.");registry.save(activeCampaignId,payload);}

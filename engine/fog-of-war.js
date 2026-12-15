@@ -1,0 +1,31 @@
+// ENVIRONMENT-001 R2A: a small world-space mask, independent of the camera.
+export const FOG_COLOR=[14,20,24],FOG_MEMORY_ALPHA=180,FOG_SCALE=4;
+export function isObserved(fog,p){return !fog||Boolean(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&fog.status(Math.round(p.x),Math.round(p.y))===2);}
+export function createFogRenderer(makeCanvas=()=>document.createElement("canvas")){
+ let source=null,mask=null,builds=0,counts={visible:0,explored:0};
+ function rebuild(fog){
+  const n=FOG_SCALE,w=fog.w*n,h=fog.h*n;
+  if(!mask)mask=makeCanvas();if(mask.width!==w)mask.width=w;if(mask.height!==h)mask.height=h;
+  const g=mask.getContext("2d"),im=g.createImageData(w,h),a=im.data;
+  let visible=0,explored=0;
+  // All unknown pixels are opaque. Feathering only darkens the interior of
+  // visible tiles, never exposing the unknown side of an edge.
+  for(let y=0;y<fog.h;y++)for(let x=0;x<fog.w;x++){
+   const i=y*fog.w+x,s=fog.visible[i]?2:fog.seen[i]?1:0;
+   if(s)explored++;if(s===2)visible++;
+   const left=s===2&&x>0&&fog.status(x-1,y)<2,right=s===2&&x<fog.w-1&&fog.status(x+1,y)<2;
+   const top=s===2&&y>0&&fog.status(x,y-1)<2,bottom=s===2&&y<fog.h-1&&fog.status(x,y+1)<2;
+   for(let v=0;v<n;v++)for(let u=0;u<n;u++){
+    const at=((y*n+v)*w+x*n+u)*4;
+    a[at]=FOG_COLOR[0];a[at+1]=FOG_COLOR[1];a[at+2]=FOG_COLOR[2];
+    a[at+3]=s===0?255:s===1?FOG_MEMORY_ALPHA:Math.max(left?Math.max(0,84-u*42):0,right?Math.max(0,84-(n-1-u)*42):0,top?Math.max(0,84-v*42):0,bottom?Math.max(0,84-(n-1-v)*42):0);
+   }
+  }
+  g.putImageData(im,0,0);source=fog;builds++;counts={visible,explored};
+ }
+ return {draw(ctx,fog,{cx,cy,w,h,size}){
+  if(!fog)return null;if(source!==fog)rebuild(fog);
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(mask,w/2-cx*size,h/2-cy*size,fog.w*size,fog.h*size);ctx.restore();
+  return {...counts,builds};
+ }};
+}
