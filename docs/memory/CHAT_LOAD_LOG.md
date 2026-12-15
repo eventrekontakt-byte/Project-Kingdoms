@@ -335,3 +335,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-15 | R2 QA: odczyt jednego błędu CI i kontraktu testu mapy; kontekst umiarkowany, R3 wstrzymane do weryfikacji.
 
 2026-12-15 | R3 WIP, odczyt kodu eskorty, interakcji, zapisu i testu mapy; kontekst wysoki; QA otwarte.
+
+2026-12-15 | R3 QA: CI failure inspected, corrected cage approach fixture; context high, no runtime changes, further escort QA pending.

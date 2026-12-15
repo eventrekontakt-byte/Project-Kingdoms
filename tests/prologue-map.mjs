@@ -768,7 +768,11 @@ console.log("ANIMALS-001 R1B2: 240 atlas cells, direction/clip bounds and one-sh
  assert.equal(main().status,"in_progress");assert.equal(main().continuationPending,undefined);
  const {RESCUE_HOSTAGES,RESCUE_SURVIVOR,rescueAction,stepRescueEscort}=await import("../systems/party-combat.js");
  assert.equal(rescueAction(hero,s,"hostages").ok,false);
- hero.player={...hero.player,x:20,y:23};assert.equal(rescueAction(hero,s,"hostages").ok,true);
+ const cageApproaches=[[17,20],[17,21],[17,22],[18,19],[19,19],[20,20],[20,21],[20,22],[18,23],[19,23]].filter(([x,y])=>!s.blocked(x,y)&&!Object.values(hero.encounter.actors).some(a=>a.x===x&&a.y===y&&a.vitals.hp>0));
+ assert.ok(cageApproaches.length,"reachable cage interaction tile");
+ let freed=false,lastRescue;
+ for(const [x,y] of cageApproaches){hero.player={...hero.player,x,y};lastRescue=rescueAction(hero,s,"hostages");if(lastRescue.ok){freed=true;break;}}
+ assert.ok(freed,lastRescue?.message);
  assert.equal(RESCUE_HOSTAGES.filter(id=>hero.encounter.actors[id]?.escort).length,3);
  assert.equal(rescueAction(hero,s,"hostages").ok,false);
  updateQuests(hero,QUESTS);assert.ok(main().goals.find(g=>g.id==="hostages").done);
