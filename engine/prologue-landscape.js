@@ -45,6 +45,8 @@ export function drawFallbackLandscape(c,s,cx,cy,w,h,size,l,r,t,b){const sx=x=>(x
 function chunkFor(s,art,x,y){if(!art||!globalThis.document?.createElement)return null;let cache=caches.get(art);if(!cache){cache=new Map();caches.set(art,cache);}const key=x+":"+y;let c=cache.get(key);if(c){cache.delete(key);cache.set(key,c);return c;}c=document.createElement("canvas");c.width=Math.min(CHUNK,s.width-x)*PIXELS;c.height=Math.min(CHUNK,s.height-y)*PIXELS;const ctx=c.getContext("2d");if(!ctx)return null;
  for(let j=0;j<c.height/PIXELS;j++)for(let i=0;i<c.width/PIXELS;i++)drawTile(ctx,s,x+i,y+j,i*PIXELS,j*PIXELS,PIXELS,art);
  cache.set(key,c);while(cache.size>LIMIT)cache.delete(cache.keys().next().value);return c;}
+// Snap shared chunk edges in backing-store pixels, not CSS pixels. Fractional DPR otherwise leaves antialiased seams.
+export function deviceEdge(value,scale=1,offset=0){return (Math.round(value*scale+offset)-offset)/scale;}
 export function landscapeCacheSize(art){return art?caches.get(art)?.size||0:0;}
 export function drawLandscape(c,s,cx,cy,w,h,size,l,r,t,b,art,time=0,cull=null){
  const sx=x=>(x-cx)*size+w/2,sy=y=>(y-cy)*size+h/2;
@@ -53,7 +55,7 @@ export function drawLandscape(c,s,cx,cy,w,h,size,l,r,t,b,art,time=0,cull=null){
  if(landscapeLOD(size,l,r,t,b)==="overview"){drawFallbackLandscape(c,s,cx,cy,w,h,size,l,r,t,b);return {chunks:0,cacheSize:landscapeCacheSize(art),water:0,overview:true};}
  // Protect overlapping visible chunks before allocating any new ones, independent of pan direction.
  const cache=art&&caches.get(art);if(cache)for(let y=Math.floor(t/CHUNK)*CHUNK;y<=b;y+=CHUNK)for(let x=Math.floor(l/CHUNK)*CHUNK;x<=r;x+=CHUNK){if(!needed(x,y))continue;const key=x+":"+y,hit=cache.get(key);if(hit){cache.delete(key);cache.set(key,hit);}}
- for(let y=Math.floor(t/CHUNK)*CHUNK;y<=b;y+=CHUNK)for(let x=Math.floor(l/CHUNK)*CHUNK;x<=r;x+=CHUNK){if(!needed(x,y)){skippedChunks++;continue;}const chunk=chunkFor(s,art,x,y);if(chunk){const x0=Math.floor(sx(x)),y0=Math.floor(sy(y)),x1=Math.floor(sx(x+chunk.width/PIXELS)),y1=Math.floor(sy(y+chunk.height/PIXELS));c.drawImage(chunk,x0,y0,x1-x0,y1-y0);chunks++;}
+ for(let y=Math.floor(t/CHUNK)*CHUNK;y<=b;y+=CHUNK)for(let x=Math.floor(l/CHUNK)*CHUNK;x<=r;x+=CHUNK){if(!needed(x,y)){skippedChunks++;continue;}const chunk=chunkFor(s,art,x,y);if(chunk){const m=c.getTransform?.(),ax=m?.a||1,ay=m?.d||1,tx=m?.e||0,ty=m?.f||0;const x0=deviceEdge(sx(x),ax,tx),y0=deviceEdge(sy(y),ay,ty),x1=deviceEdge(sx(x+chunk.width/PIXELS),ax,tx),y1=deviceEdge(sy(y+chunk.height/PIXELS),ay,ty);c.drawImage(chunk,x0,y0,x1-x0,y1-y0);chunks++;}
  else for(let j=Math.max(t,y);j<=Math.min(b,y+CHUNK-1);j++)for(let i=Math.max(l,x);i<=Math.min(r,x+CHUNK-1);i++)if(!cull||cull.seenRect(i,j,1,1))drawTile(c,s,i,j,Math.floor(sx(i)),Math.floor(sy(j)),Math.ceil(size)+1,art);}
  let water=0;
  if(size>=8)for(let y=t;y<=b;y++)for(let x=l;x<=r;x++)if((!cull||cull.observed(x,y))&&s.tile(x,y)==="water"&&!bridge(x,y)&&hash(x,y,8)%3!==0){water++;const a=sx(x),z=sy(y),phase=(time/2400+(hash(x,y,9)%1000)/1000)%1,alpha=.12+.21*Math.sin(Math.PI*phase);c.strokeStyle="rgba(178,212,198,"+alpha+")";c.lineWidth=Math.max(.65,size*.04);c.beginPath();c.moveTo(a+size*.12,z+size*(.15+.65*phase));c.quadraticCurveTo(a+size*.5,z+size*(.06+.65*phase),a+size*.87,z+size*(.15+.65*phase));c.stroke();}

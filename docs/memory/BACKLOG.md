@@ -1,5 +1,5 @@
 # Aktywny backlog — CMS 1.0
-2026-12-15 | Alpha 0.3.157 | D019/D020/D021/D022. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-15 | Alpha 0.3.158 | D019/D020/D021/D022. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
@@ -85,3 +85,5 @@ Aktualna partia: 0.3.126 R1: rozbrojenie/drop, uwolnienie, CI PASS 49295229754; 
 | BOOT-RECOVERY R1 | WIP | Zweryfikować aktualizację starszego cache i boot PC/Android. |
 
 | MENU-002 / CREATOR-002 | WIP | Odbiór graficzny, desktop/mobile, CI/Pages; CTL bez 3D. |
+
+| RENDER-SEAM R1 | WIP | Odbiór linii w ruchu, DPR i zoom PC/Android. |

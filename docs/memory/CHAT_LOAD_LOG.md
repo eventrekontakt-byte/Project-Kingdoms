@@ -359,3 +359,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 - 2026-12-15 | 0.3.156 | odczyt CMS, Actions, importów i cache/boot; obciążenie umiarkowane; upgrade QA otwarte.
 
 - 2026-12-15 | 0.3.157 | CMS, menu, kreator, style i testy browser; obciążenie umiarkowane, QA otwarte.
+
+- 2026-12-15 | 0.3.158 | CMS, renderer, fog, test browser; umiarkowane, QA otwarte.

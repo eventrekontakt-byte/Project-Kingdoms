@@ -389,3 +389,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 - 2026-12-15 | 0.3.156 BOOT-RECOVERY R1: bump import quest-feedback, shell, diagnostyka i retry bez kasowania zapisów; QA otwarte.
 
 - 2026-12-15 | 0.3.157 MENU-002/CREATOR-002: panele, DEV, audio, pergamin, CTL, etapy i testy UI; QA otwarte.
+
+- 2026-12-15 | 0.3.158 RENDER-SEAM R1: snap chunków do fizycznych pikseli, test DPR 1.25, cache bump.

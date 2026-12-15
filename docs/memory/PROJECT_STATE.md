@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-15 | Alpha 0.3.157 | main | CMS 1.0.
+2026-12-15 | Alpha 0.3.158 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -96,3 +96,5 @@ Alpha 0.3.149 STORY-001B R2 WIP: czterech aktorów obozu na istniejących marker
 2026-12-15 | 0.3.156 BOOT-RECOVERY R1: zgłoszenie boot 0%; prawdopodobny konflikt starego cache quest-feedback 1.0.0 i nowego eksportu chooseActiveTask. Import 1.1.0, nowy shell, diagnostyka i retry bez kasowania zapisów; CI/Pages/upgrade QA otwarte. 0.3.155 CI/Pages PASS.
 
 2026-12-15 | 0.3.157 MENU-002/CREATOR-002 WIP: przeciwległe panele, DEV i muzyka uporządkowane, pergamin, stały podgląd CTL i wskaźnik etapów. Bez zmian mechaniki/save. CI/Pages/odbiór otwarte. 0.3.156 CI/Pages PASS, boot potwierdzony przez użytkownika.
+
+2026-12-15 | 0.3.158 RENDER-SEAM R1: zgłoszone ciemne linie przy ruchu, prawdopodobne szczeliny chunków przy ułamkowym DPR; snap krawędzi w backing-store, test pikselowy, wersje importów/cache. CI/Pages otwarte.
