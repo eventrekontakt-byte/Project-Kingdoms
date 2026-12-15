@@ -1,3 +1,4 @@
+import {weatherAt,outdoorMap,observationRadius,createExplorer,drawAtmosphere} from "../systems/environment.js?v=1.0.0";
 import {getNarrative} from "../ui/narrative.js?v=1.2.1";
 import {startStartup,playWorldIntro} from "../ui/startup-intro.js?v=1.2.0";
 import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue} from "../systems/dialogue.js?v=1.2.0";
@@ -28,7 +29,7 @@ import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./pro
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
 import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground} from "./city-runtime.js?v=0.3.45";
 import {clampZoom} from "../ui/minimap.js?v=0.3.29";
-import {setupMinimap} from "../ui/minimap-controls.js?v=0.3.29";
+import {setupMinimap} from "../ui/minimap-controls.js?v=0.3.140";
 import {createNPCs,stepNPCs,visibleNPCs,nearestNPC,npcGreeting,npcDialogue,npcMoving,exportNPCState,restoreNPCState} from "./npcs.js?v=0.3.29";
 import {createAmbientPopulation,resetAmbientPopulation,syncAmbientPopulation,moveAmbientPopulation,observeAmbientPopulation,focusAmbient,currentAmbientFocus,rememberAmbient,exportAmbientState,restoreAmbientState,primeAmbientPopulation} from "./dns-population.js?v=0.3.29";
 import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
@@ -39,7 +40,7 @@ import {observationFor} from "../systems/observations.js?v=1.0.0";
 import {updateQuests,questPresentation,validateQuestCatalog} from "../systems/quests.js?v=1.0.0";
 import {QUESTS} from "../story/quest-catalog.js?v=1.0.0";
 if(!validateQuestCatalog(QUESTS))throw Error("Nieprawidłowy katalog zadań.");
-import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.135";
+import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.140";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.4";
 import {setupControls} from "../ui/controls.js?v=1.3.1";
@@ -63,6 +64,8 @@ const activePlotSummary=edits=>activePlots().reduce((a,p)=>{const s=plotStatus(p
 const cityBackground=createCityBackground(cityBundle);
 const state={player:{...START,z:elevationAt(START.map,START.x,START.y,START.floor)},camera:{x:START.x,y:START.y,zoom:1},clock:{day:1,hour:8,minute:0},controlMode:"joystick",paused:false,objects:defaultObjects(),doors:defaultDoors(),worldRegion:"pogranicze",worldPosition:{...WORLD_START},worldTravelMinutes:0,inventory:[],equipment:{},dialogueMemory:{},quests:{},journal:normalizeJournal(),encounter:normalizeEncounter(),buildingEdits:{},plotEdits:{},plotMode:false,selectedPlot:null,gateStates:{},crimes:0,reputation:0};
 const npcs=createNPCs();state.npcs=npcs;
+state.exploration={};
+const explorer=createExplorer();
 const initialPayload=serializeGame(state),DEV_SAVE_KEY="kingdoms-dev-sandbox-v1",registry=createCampaignRegistry();
 let activeCampaignId=null,activeSeconds=0,inventoryUI=null,characterUI=null,journalUI=null;
 const menuActive=()=>!!$("objectPanel")||inventoryUI?.active()||characterUI?.active()||journalUI?.active()||document.body.dataset.mainMenu==="true"||!$("campaignLoading").hidden||!$("narrativeScreen").hidden;
@@ -156,6 +159,13 @@ function refreshQuests(announce=true){
  return events;
 }
 function updateClock(minutes){advanceEncounterClock(state,minutes,"normal",minutes*60);refreshQuests();}
+function environmentWeather(){return weatherAt(state.clock,state.worldRegion);}
+function localExploration(){
+ if(!activeCampaignId||strategic?.active())return null;
+ const p=state.player,{w,h}=mapSize(p.map),weather=environmentWeather(),outside=outdoorMap(p.map);
+ const opaque=(x,y)=>{const t=tileAt(p.map,p.floor,x,y);if(["wall","rock","rampart","void"].includes(t))return true;if(t==="door"){const d=doorAt(p.map,p.floor,x,y);return !!d&&(state.doors[d.id]||d.initial)!=="open";}return false;};
+ return explorer.observe({memory:state.exploration,map:p.map,floor:p.floor,w,h,x:p.x,y:p.y,radius:observationRadius(state.clock,weather,outside),revision:state.clock.day+":"+state.clock.hour+":"+state.clock.minute,opaque});
+}
 function refreshMinimap(force=false){minimap.refresh(force);}
 function routeHostileAt(x,y){const p=state.player;return Object.values(state.encounter?.actors||{}).some(a=>a.map===p.map&&a.floor===p.floor&&a.id!==JASON&&a.vitals.hp>0&&a.x===x&&a.y===y);}
 function planLocalRoute(goal){return findRoute(state.player,goal,state.doors,state.gateStates,{localOnly:true,extraBlocked:routeHostileAt});}
@@ -201,12 +211,13 @@ $("combatNextTarget").onclick=()=>{if(selectNextEnemy(state)){encounterHud();dra
 function combatInput(action){if(menuActive()||activeNpc||interiorLoading||strategic?.active())return;const r=playerCombatAction(state,action,mfsScene(state.player.map));acceptCombatFeedback(r.feedback);if(r.ok){playerFacing=state.encounter.playerFacing;syncPlayerGear();}if(r.moved){path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);playerFacing=r.direction;snapVisual();}notify(r.message);draw();encounterHud();}
 function hud(){
  updateJournalHud();encounterHud();
- const p=state.player;$("location").textContent=mapName(p.map,p.floor);
+ const p=state.player,weather=environmentWeather();$("location").textContent=mapName(p.map,p.floor);
  $("coordinates").textContent=strategic?.active()?`Świat: ${state.worldPosition.x}, ${state.worldPosition.y}`:`Pozycja: ${p.x}, ${p.y} • ${(siteForMap(p.map)||p.map==="prologue_001")?"Lokacja":"Wnętrze"}`;
  if(p.map==="prologue_001")$("coordinates").textContent+=` • wysokość ${(p.z*.5).toFixed(1)} m`;
  if(p.map==="city_001")$("coordinates").textContent+=` • wysokość ${(p.z*.5).toFixed(1)} m`;
  if(p.map==="site-city1")$("coordinates").textContent+=` • poziom Z=${(p.z??elevationAt(p.map,p.x,p.y,p.floor))} (${((p.z??elevationAt(p.map,p.x,p.y,p.floor))*ELEVATION_UNIT_METERS).toFixed(1)} m)`;
  $("clock").textContent=`Dzień ${state.clock.day} • ${String(state.clock.hour).padStart(2,"0")}:${String(state.clock.minute).padStart(2,"0")}${state.paused?" • PAUZA":""}`;
+ $("clock").title=weather.seasonLabel+" · "+weather.label+" · "+weather.temperature+"°C";if(activeCampaignId)$("clock").textContent+=" • "+weather.seasonLabel+" · "+weather.label;
  $("zoomLabel").textContent=Math.round(state.camera.zoom*100)+"%";$("fitCity").disabled=!["city_001","prologue_001"].includes(p.map);$("fitCity").textContent=p.map==="prologue_001"?"Cały przesmyk":"Całe miasto";$("fitCity").title=p.map==="prologue_001"?"Dopasuj całą lokację do okna":"Roboczy widok całego Miasta 1";$("prologueReviewFocus").disabled=p.map!=="prologue_001";$("prologueReviewAll").disabled=p.map!=="prologue_001";$("prologuePerf").textContent=p.map==="prologue_001"?"Renderer: "+(canvas.dataset.prologueLod||"—")+" · ostatnia klatka CPU "+(canvas.dataset.prologueFrameMs||"—")+" ms · cache "+(canvas.dataset.prologueChunks||"0")+"/12 · podgląd "+(canvas.dataset.prologueOverviewReady==="true"?"gotowy":"przygotowanie"):"Statystyki dostępne na mapie prologu.";
  const npcStats=$("npcStats");
  if(npcStats&&p.map==="prologue_001"){npcStats.textContent="Prolog R2: 11 statycznych znaczników postaci; symulacja jeszcze wyłączona.";}else if(npcStats&&cityBundle){npcStats.textContent="Miasto 1 r2: "+cityBackground.length+" uproszczonych NPC tła; pełna symulacja mieszkańców w przygotowaniu.";}else if(npcStats){
@@ -350,6 +361,8 @@ function draw(animationOnly=false){
  if(!prologueOverview){ctx.save();ctx.strokeStyle="#eadcc0";ctx.lineWidth=Math.max(1,Math.min(2,size*.055));ctx.lineCap="round";for(const s of fxShots){const dx=s.to.x-s.from.x,dy=s.to.y-s.from.y,x=(s.from.x+dx*s.t-cx)*size+w/2,y=(s.from.y+dy*s.t-cy)*size+h/2-size*.3,tail=Math.max(0,s.t-.18);ctx.beginPath();ctx.moveTo((s.from.x+dx*tail-cx)*size+w/2,(s.from.y+dy*tail-cy)*size+h/2-size*.3);ctx.lineTo(x,y);ctx.stroke();}ctx.restore();}canvas.dataset.combatProjectiles=String(fxShots.length);
  const fxLabels=p.map==="prologue_001"?combatFeedback.floating(prologueFXTime):[];
  if(!prologueOverview&&size>=10){ctx.save();ctx.textAlign="center";ctx.font="bold "+Math.max(10,Math.min(16,size*.42))+"px system-ui";ctx.lineWidth=3;ctx.strokeStyle="#151812";for(const [i,l] of fxLabels.entries()){const a=l.target==="player"?{x:visual.x,y:visual.y}:state.encounter?.actors?.[l.target];if(!a)continue;const pos=l.target==="player"?a:actorMotion.update(a,now),x=(pos.x+(l.target==="player"?0:.5)-cx)*size+w/2,y=(pos.y+(l.target==="player"?0:.5)-cy)*size+h/2-size*(.8+.65*l.t)-i%3*9;ctx.globalAlpha=1-l.t*.85;ctx.fillStyle=l.kind==="critical"?"#ffd35c":l.kind==="hit"?"#ffd2a3":"#d4e5e3";ctx.strokeText(l.text,x,y);ctx.fillText(l.text,x,y);}ctx.restore();}
+ const weather=environmentWeather();canvas.dataset.season=weather.season;canvas.dataset.weather=weather.kind;
+ if(activeCampaignId&&outdoorMap(p.map)&&!prologueOverview)drawAtmosphere(ctx,w,h,weather,state.clock.hour*60+state.clock.minute);
  canvas.dataset.combatFeedback=String(fxLabels.length);canvas.dataset.combatPlayerPose=combatFeedback.sample("player",prologueFXTime).pose||"idle";
  const companion=state.encounter?.actors?.[JASON];if(p.map==="prologue_001"&&companion){const m=actorMotion.update(companion,now);canvas.dataset.jasonPosition=companion.x+","+companion.y;canvas.dataset.jasonVisual=m.x.toFixed(3)+","+m.y.toFixed(3);canvas.dataset.jasonMoving=String(m.moving);}else{delete canvas.dataset.jasonPosition;delete canvas.dataset.jasonVisual;delete canvas.dataset.jasonMoving;}
  canvas.dataset.cameraRecenter=String(visual.recenter);canvas.dataset.walkStepMs=String(VIS.stepMs);canvas.dataset.routeLength=String(path.length);canvas.dataset.routeDiagonals=String(path.reduce((n,q,i)=>{const prev=i?path[i-1]:state.player;return n+(q.x!==prev.x&&q.y!==prev.y?1:0);},0));canvas.dataset.playerVisual=visual.x.toFixed(3)+","+visual.y.toFixed(3);canvas.dataset.playerMoving=String(visual.active);canvas.dataset.characterArt=characterArt.status();canvas.dataset.playerSprite=hero?"ctl":"fallback";canvas.dataset.playerDirection=playerFacing;canvas.dataset.playerClip=hero?.clip||"fallback";canvas.dataset.playerFrame=String(hero?.frame??-1);canvas.dataset.heldMain=hero?.held?.main||"";canvas.dataset.heldOff=hero?.held?.off||"";canvas.dataset.npcSprites=String(drawnNPCs);canvas.dataset.characterCache=String(characterArt.stats().cache);canvas.dataset.depthTrees=String(depth.filter(e=>e.kind==="tree").length);canvas.dataset.depthObjects=String(depth.filter(e=>e.priority===1).length);
@@ -911,7 +924,7 @@ function applyCampaign(data){
  releaseMouseGuard();combatFeedback.reset();warmedCombatKey="";combatWasVisual=false;inventoryUI?.close();characterUI?.close();journalUI?.close();setPartyExpanded(false);closeNPCDialogue(true);$("objectPanel")?.remove();minimap.resetTarget();resetAmbientPopulation(ambient);
  npcs.splice(0,npcs.length,...createNPCs());restoreNPCState(npcs,data.npcState);
  cityBackground.splice(0,cityBackground.length,...createCityBackground(cityBundle));playerFacing="south";
- delete state.player.hero;delete state.player.heroProfile;delete state.player.prologue;delete state.player.vitals;delete state.player.combatSkills;Object.assign(state.player,data.player);state.player.vitals=normalizeVitals(state.player.vitals,state.player);state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);Object.assign(state.clock,data.clock);state.buildingEdits=data.buildingEdits||{};state.objects=data.objects||defaultObjects();state.inventory=data.inventory||[];state.equipment=data.equipment||{};syncPlayerGear(true);state.dialogueMemory=data.dialogueMemory||{};state.quests=data.quests||{};state.journal=normalizeJournal(data.journal);state.encounter=normalizeEncounter(data.encounter);playerFacing=state.encounter.playerFacing;state.plotEdits=data.plotEdits||{};state.gateStates=data.gateStates||{};state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();state.crimes=data.crimes||0;state.reputation=data.reputation||0;state.doors=data.doors||defaultDoors();state.worldRegion="pogranicze";state.worldPosition=data.worldPosition&&Number.isInteger(data.worldPosition.x)&&Number.isInteger(data.worldPosition.y)?{...data.worldPosition}:{...WORLD_START};state.worldTravelMinutes=data.worldTravelMinutes||0;
+ delete state.player.hero;delete state.player.heroProfile;delete state.player.prologue;delete state.player.vitals;delete state.player.combatSkills;Object.assign(state.player,data.player);state.player.vitals=normalizeVitals(state.player.vitals,state.player);state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);Object.assign(state.clock,data.clock);state.exploration=data.exploration||{};explorer.reset();state.buildingEdits=data.buildingEdits||{};state.objects=data.objects||defaultObjects();state.inventory=data.inventory||[];state.equipment=data.equipment||{};syncPlayerGear(true);state.dialogueMemory=data.dialogueMemory||{};state.quests=data.quests||{};state.journal=normalizeJournal(data.journal);state.encounter=normalizeEncounter(data.encounter);playerFacing=state.encounter.playerFacing;state.plotEdits=data.plotEdits||{};state.gateStates=data.gateStates||{};state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();state.crimes=data.crimes||0;state.reputation=data.reputation||0;state.doors=data.doors||defaultDoors();state.worldRegion="pogranicze";state.worldPosition=data.worldPosition&&Number.isInteger(data.worldPosition.x)&&Number.isInteger(data.worldPosition.y)?{...data.worldPosition}:{...WORLD_START};state.worldTravelMinutes=data.worldTravelMinutes||0;
  state.camera.zoom=state.player.map==="city_001"?clampCityZoom(data.camera?.zoom):clampZoom(data.camera?.zoom);
  restoreAmbientState(ambient,data.ambientState,performance.now(),state.player,npcs,state.gateStates);
  state.controlMode=data.controlMode==="dpad"?"dpad":"joystick";state.paused=Boolean(data.paused);
@@ -920,7 +933,7 @@ function applyCampaign(data){
 function freshPayload(){const payload=structuredClone(initialPayload);payload.savedAt=new Date().toISOString();payload.state.controlMode=$("mainControlMode").value;return payload;}
 function loadNamed(id){
  const slot=registry.get(id);if(!slot)throw Error("Nie znaleziono kampanii.");const data=loadGame(JSON.stringify(slot.payload));if(!data)throw Error("Zapis kampanii nie jest zgodny z bieżącą mapą. Oryginał zachowany.");
- registry.select(id);applyCampaign(data);activeCampaignId=id;$("activeCampaign").textContent=slot.name;$("saveStatus").textContent="Wczytano kampanię";notify("Kampania: "+slot.name);
+ registry.select(id);activeCampaignId=id;applyCampaign(data);$("activeCampaign").textContent=slot.name;$("saveStatus").textContent="Wczytano kampanię";notify("Kampania: "+slot.name);
 }
 function createNamed(name,hero,profile){
  if(!prologueBundle?.spawn)throw Error(prologueError());
@@ -931,7 +944,7 @@ function createNamed(name,hero,profile){
 function startDev(){
  const raw=localStorage.getItem(DEV_SAVE_KEY),data=raw?loadGame(raw):loadGame(JSON.stringify(freshPayload()));
  if(!data)throw Error("Zapis DEV jest niezgodny. Nie został nadpisany.");
- applyCampaign(data);activeCampaignId=null;$("activeCampaign").textContent="Środowisko testowe DEV";$("saveStatus").textContent="Oddzielny zapis testowy";notify("Środowisko testowe DEV");
+ activeCampaignId=null;applyCampaign(data);$("activeCampaign").textContent="Środowisko testowe DEV";$("saveStatus").textContent="Oddzielny zapis testowy";notify("Środowisko testowe DEV");
 }
 function returnToMenu(pane){
  if(!saveCurrent(true)){notify("Nie otwarto menu: zapis nie powiódł się");return false;}
@@ -975,7 +988,7 @@ function resetProloguePreview(){
  Object.assign(payload.state.player,spawn,{z:elevationAt(spawn.map,spawn.x,spawn.y,spawn.floor)});payload.state.camera={x:spawn.x+.5,y:spawn.y+.5,zoom:1};payload.state.worldMode=false;payload.state.paused=false;
  const data=loadGame(JSON.stringify(payload));if(!data)throw Error("Nie można przygotować czystego zapisu DEV.");
  // Replace only the dedicated sandbox, even if its old JSON is corrupt.
- localStorage.setItem(DEV_SAVE_KEY,JSON.stringify(payload));applyCampaign(data);activeCampaignId=null;
+ localStorage.setItem(DEV_SAVE_KEY,JSON.stringify(payload));activeCampaignId=null;applyCampaign(data);
  $("activeCampaign").textContent="Środowisko testowe DEV";$("saveStatus").textContent="Zresetowano zapis DEV";$("prologuePreviewStatus").textContent="Nowy test · dzień 1, 08:00";notify("Rozpoczęto czysty test Skalistego Przesmyku");
 }
 function startProloguePreview(){if(!prologueBundle)throw Error(prologueError());startDev();enterProloguePreview();}
@@ -1181,7 +1194,7 @@ const strategic=setupWorldMap({
 });
 $("openWorldMap").addEventListener("click",()=>interfaceUI.closeOnOverlay());
 $("worldMapMobile").addEventListener("click",()=>$("openWorldMap").click());
-const minimap=setupMinimap({getFrame:()=>({player:state.player,camera:state.camera,view:geometry(),fixed:npcs,ambient:cityBundle?cityBackground:ambient.actors,focusId:ambient.focusId,gateStates:state.gateStates,route:path,hidden:!$("worldMapOverlay").hidden}),onRoute:minimapRoute,onCancel:()=>{path=[];draw();},onCenterMain:()=>{visual.manualPan=false;visual.cameraTargetX=visual.x;visual.cameraTargetY=visual.y;draw();}});
+const minimap=setupMinimap({getFrame:()=>({player:state.player,camera:state.camera,view:geometry(),fog:localExploration(),fixed:npcs,ambient:cityBundle?cityBackground:ambient.actors,focusId:ambient.focusId,gateStates:state.gateStates,route:path,hidden:!$("worldMapOverlay").hidden}),onRoute:minimapRoute,onCancel:()=>{path=[];draw();},onCenterMain:()=>{visual.manualPan=false;visual.cameraTargetX=visual.x;visual.cameraTargetY=visual.y;draw();}});
 const controls=setupControls((dir,initial)=>{keyboardDirection=null;pressedMoveKeys.clear();
  if(menuActive()||activeNpc||interiorLoading||document.hidden||state.paused){keyboardQueued=null;return false;}
  if(!strategic.active()&&performance.now()<nextLocalStep){if(initial){path=[];keyboardQueued=dir;nextKeyboardTry=nextLocalStep;}return false;}

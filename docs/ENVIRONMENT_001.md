@@ -1,0 +1,11 @@
+# ENVIRONMENT-001 — eksploracja, pogoda i pory roku
+2026-12-15 | Alpha 0.3.140 | R1 WIP. Zamówienie autora przed projektowaniem docelowej pierwszej rozgrywki.
+Źródła: GMS 1.0 M15, M24, M28; MDS 1.0 §10. Jeden zegar kampanii, 360 dni, 12×30, cztery pory roku po 90 dni. Dzień 1 = wiosna (roboczy offset kalendarza; nie jest nowym kanonem daty zasadzki). Pogoda niezależna od realnego czasu, kamera nie odkrywa mapy.
+## R1
+- Pogoda dobowa deterministyczna wg regionu/dnia/sezonu, jeden roboczy profil umiarkowany, dzień 1 pogodny; bez odrębnego zegara i bez zapisywania losowań. Temperatura i rodzaj pogody to parametry prototypowe, nie balans.
+- Lokalna minimapa nazwanej kampanii: 0 nieodkryte, 1 odkryte lecz niewidoczne, 2 obserwowane; zasięg bazowy 12 pól, noc 8, wnętrza 7, mnożniki pogody; LOS po kaflach (skała/ściana/mur/zamknięte drzwi). Odkrycie oddzielne per mapa/piętro/kampania, pole opcjonalne exploration schema10, zapis heksadecymalny czterech pól na znak; starszy zapis bez pola startuje bez wiedzy, bez zmiany położenia. DEV pełna minimapa. Nazwy i wybór miejsc ograniczone do odkrytych, NPC do obserwowanych; trasa nie pokazuje nieodkrytych odcinków. Nie jest to jeszcze globalna kontrola wiedzy ani pełna okluzja świata.
+- HUD: pora roku/pogoda; prototyp przyciemnienia, barwy i opadu na zewnątrz. Bez zmiany assetów, kolizji, ekonomii, tempa marszu, potrzeb czy walki. Odbiór fizyczny Android osobno.
+## Następne partie (przed STORY)
+R2 — wspólna mgła planszy i mapy strategicznej, krawędzie, ograniczenia interakcji/podglądów/tras; osobne zapamiętane informacje statyczne i bieżące jednostki, LOS z wysokością i drzwiami, drużyna; kontrola wydajności i kompatybilności. Nie ukrywać na siłę istotnej akcji bez UI informacji.
+R3 — regionalne profile klimatu i przejścia, faktyczna sezonowa zmiana trawy/liści/drzew, śnieg na gruncie/dachach, mokra nawierzchnia; osobne warstwy lub warianty atlasów, cache per sezon, wyjątki dla wnętrz i podziemi. Zachować geometrię, ID i kolizje; nie generować nowej mapy przy zmianie pory roku. DEV podgląd pogody/sezonu bez wpływu na kampanię.
+R4 — wpływy mechaniczne wg M28: widoczność, transport, pragnienie, mróz/ogrzewanie, NPC/rolnictwo; bez arbitralnych trwałych obrażeń przed uzgodnieniem balansu, testy czasu, save, offline i Android. Zdarzenia ekstremalne osobny etap.

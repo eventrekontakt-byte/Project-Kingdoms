@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-15 | Alpha 0.3.139 | main | CMS 1.0.
+2026-12-15 | Alpha 0.3.140 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -44,3 +44,5 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 2026-12-15 | Alpha 0.3.138 STARTUP-001 R2 QA: HEAD 5237292, CI PASS 49507079781 (Node/Chromium/offline), Pages build/deploy PASS 49507076469. Fizyczny Android i wizualny odbiór loading otwarte. PROLOGUE-002 R2 WIP: kontrakt 6 kadrów, 105 s, WebP 1600×900, cache/hash/testy; bez nowych assetów i zmian runtime. Następnie produkcja i odbiór ilustracji.
 
 2026-12-15 | Alpha 0.3.139 PROLOGUE-002 R2 QA: autor zatwierdził sześć ilustracji; WebP 1600×900, 1 628 542 B, wszystkie 6 Git SHA zgodne z lokalnymi plikami. Ścieżki v2, cache 03139, wersje importów i regresje hash/wymiarów/Chromium offline; v1 i intro zachowane, tekst/czas 105 s, muzyka i save bez zmian. CI/Pages oraz odbiór Android otwarte. Kolejno dedykowane tło menu / odbiór.
+
+2026-12-15 | Alpha 0.3.140 ENVIRONMENT-001 R1 WIP + QA: 0.3.139 Pages PASS 49521462592, CI FAIL 49521464992 (brak legacy narrative 1.2.0 w cache); przywrócono alias. GMS M28 360/4×90, deterministyczna dobowa pogoda, HUD i prototyp atmosfery na zewnątrz; minimapa kampanii 3 stany, LOS, pamięć mapa/piętro w opcjonalnym polu schema10, DEV bez mgły. Nowe testy Node, CI/Pages/Android otwarte. Pełna maska gry/strategiczna, sezonowe assety i efekty mechaniczne następne.

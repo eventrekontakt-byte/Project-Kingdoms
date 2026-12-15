@@ -36,7 +36,7 @@ const PALETTE={void:"#101923",wall:"#535764",rampart:"#b0afb0",road:"#bba083",gr
 const rgb=Object.fromEntries(Object.entries(PALETTE).map(([k,v])=>[k,[parseInt(v.slice(1,3),16),parseInt(v.slice(3,5),16),parseInt(v.slice(5,7),16)]]));
 export function createMinimap(canvas,{makeCanvas=()=>document.createElement("canvas"),maxCache=5,interval=250}={}){
  const ctx=canvas.getContext("2d"),cache=new Map();
- let last=-Infinity,lastKey="",builds=0,paints=0,transform=null;
+ let last=-Infinity,lastKey="",builds=0,paints=0,transform=null,lastFog=null,fogCanvas=null;
  function raster(map,floor,mw,mh){
   const key=map+":"+floor;
   if(cache.has(key)){const v=cache.get(key);cache.delete(key);cache.set(key,v);return v;}
@@ -50,7 +50,7 @@ export function createMinimap(canvas,{makeCanvas=()=>document.createElement("can
   while(cache.size>maxCache)cache.delete(cache.keys().next().value);
   return c;
  }
- function draw({player,camera,view,fixed=[],ambient=[],focusId=null,gateStates={},now=performance.now(),force=false,hidden=false,miniZoom=1,center=null,showNPCs=true,showCamera=true,showPlaces=false,places=[],waypoint=null,route=[]}){
+ function draw({player,camera,view,fixed=[],ambient=[],focusId=null,gateStates={},now=performance.now(),force=false,hidden=false,miniZoom=1,center=null,showNPCs=true,showCamera=true,showPlaces=false,places=[],waypoint=null,route=[],fog=null}){
   if(hidden)return false;
   const {w:mw,h:mh}=mapSize(player.map);if(!mw||!mh||!view.size)return false;
   const w=canvas.width,h=canvas.height,key=player.map+":"+player.floor+":"+w+":"+h;
@@ -60,21 +60,28 @@ export function createMinimap(canvas,{makeCanvas=()=>document.createElement("can
   ctx.fillStyle="#101923";ctx.fillRect(0,0,w,h);ctx.imageSmoothingEnabled=false;
   ctx.drawImage(raster(player.map,player.floor,mw,mh),ox,oy,mw*scale,mh*scale);
   ctx.save();ctx.beginPath();ctx.rect(ox,oy,mw*scale,mh*scale);ctx.clip();
-  const dot=(n,color,r)=>{
+  if(fog){
+   if(lastFog!==fog){fogCanvas=makeCanvas();fogCanvas.width=mw;fogCanvas.height=mh;const g=fogCanvas.getContext("2d"),im=g.createImageData(mw,mh);
+    for(let i=0;i<mw*mh;i++){const a=i*4,s=fog.visible[i]?2:fog.seen[i]?1:0;im.data[a]=16;im.data[a+1]=25;im.data[a+2]=35;im.data[a+3]=s===2?0:s===1?150:255;}g.putImageData(im,0,0);lastFog=fog;
+   }
+   ctx.drawImage(fogCanvas,ox,oy,mw*scale,mh*scale);
+  }else lastFog=null;
+  const dot=(n,color,r,knowledge=2)=>{
    if(n.map!==player.map||(n.floor||0)!==player.floor)return;
+   if(fog&&knowledge>0&&fog.status(n.x,n.y)<knowledge)return;
    const x=ox+(n.x+.5)*scale,y=oy+(n.y+.5)*scale;
    ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
   };
   if(player.map==="site-city1")for(const gate of CITY_GATES)if(gateStates[gate.id]==="closed")dot({map:player.map,x:gate.x,y:gate.y},"#e47566",2.5);
   if(showNPCs){for(const n of fixed)dot(n,n.important?"#ffe0a0":"#e8e9dd",n.important?1.9:1.2);
   for(const n of ambient)dot(n,n.id===focusId?"#ffe277":"#8ac6b6",n.id===focusId?2.8:1);}
-  if(showPlaces)for(const p of places)dot(p,"#d6aa6a",2);
-  if(route.length){ctx.strokeStyle="#f8ce65";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(ox+(player.x+.5)*scale,oy+(player.y+.5)*scale);for(const p of route)ctx.lineTo(ox+(p.x+.5)*scale,oy+(p.y+.5)*scale);ctx.stroke();}
-  if(waypoint&&waypoint.map===player.map&&waypoint.floor===player.floor){const x=ox+(waypoint.x+.5)*scale,y=oy+(waypoint.y+.5)*scale;ctx.strokeStyle="#ffb64e";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#ffcf76";ctx.fillRect(x-1,y-1,3,3);}
+  if(showPlaces)for(const p of places)dot(p,"#d6aa6a",2,1);
+  if(route.length){ctx.strokeStyle="#f8ce65";ctx.lineWidth=1.5;ctx.beginPath();let drawing=false;for(const p of [player,...route]){if(fog&&!fog.status(p.x,p.y)){drawing=false;continue;}const x=ox+(p.x+.5)*scale,y=oy+(p.y+.5)*scale;if(drawing)ctx.lineTo(x,y);else ctx.moveTo(x,y);drawing=true;}ctx.stroke();}
+  if(waypoint&&waypoint.map===player.map&&waypoint.floor===player.floor&&(!fog||fog.status(waypoint.x,waypoint.y))){const x=ox+(waypoint.x+.5)*scale,y=oy+(waypoint.y+.5)*scale;ctx.strokeStyle="#ffb64e";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#ffcf76";ctx.fillRect(x-1,y-1,3,3);}
   // Camera rectangle uses the actual visible area, not a fixed radius.
   const halfW=view.w/(2*view.size),halfH=view.h/(2*view.size);
   if(showCamera){ctx.strokeStyle="#dce9f5";ctx.lineWidth=1;ctx.strokeRect(ox+(camera.x-halfW)*scale,oy+(camera.y-halfH)*scale,2*halfW*scale,2*halfH*scale);}
-  dot(player,"#68d9ff",3.3);
+  dot(player,"#68d9ff",3.3,0);
   ctx.strokeStyle="#172b3a";ctx.lineWidth=1;ctx.beginPath();ctx.arc(ox+(player.x+.5)*scale,oy+(player.y+.5)*scale,3.3,0,Math.PI*2);ctx.stroke();ctx.restore();
   return true;
  }
