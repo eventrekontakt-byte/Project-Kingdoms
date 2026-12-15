@@ -132,6 +132,13 @@
       "manifest": "brzezina_001/manifest.json",
       "profile": "infrastructure",
       "name": "Brzezina — P1 (projekt)"
+    },
+    {
+      "mapId": "brzezina_001",
+      "mapRevision": 2,
+      "manifest": "brzezina_001_r2/manifest.json",
+      "profile": "fortifications",
+      "name": "Brzezina — organiczna r2"
     }
   ]
 }

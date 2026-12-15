@@ -1,0 +1,629 @@
+[
+  {
+    "id": "brzezina_001.obj.tree001",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 71,
+      "y": 2
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree002",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 115,
+      "y": 3
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree003",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 5,
+      "y": 4
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree004",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 111,
+      "y": 5
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree005",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 108,
+      "y": 6
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree006",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 3,
+      "y": 8
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree007",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 11,
+      "y": 10
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree008",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 5,
+      "y": 13
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree009",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 2,
+      "y": 15
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree010",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 9,
+      "y": 15
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree011",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 115,
+      "y": 15
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree012",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 6,
+      "y": 18
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree013",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 10,
+      "y": 18
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree014",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 6,
+      "y": 21
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree015",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 10,
+      "y": 22
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree016",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 2,
+      "y": 23
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree017",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 35,
+      "y": 23
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree018",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 5,
+      "y": 24
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree019",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 116,
+      "y": 26
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree020",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 7,
+      "y": 28
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree021",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 2,
+      "y": 29
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree022",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 7,
+      "y": 32
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree023",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 21,
+      "y": 32
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree024",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 3,
+      "y": 34
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree025",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 2,
+      "y": 38
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree026",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 7,
+      "y": 40
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree027",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 4,
+      "y": 44
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree028",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 93,
+      "y": 53
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree029",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 103,
+      "y": 53
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree030",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 74,
+      "y": 56
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree031",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 74,
+      "y": 64
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree032",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 99,
+      "y": 73
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree033",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 98,
+      "y": 76
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree034",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 116,
+      "y": 81
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree035",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 16,
+      "y": 82
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree036",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 42,
+      "y": 83
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree037",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 2,
+      "y": 85
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree038",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 16,
+      "y": 86
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree039",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 3,
+      "y": 88
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree040",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 6,
+      "y": 92
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree041",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 104,
+      "y": 96
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree042",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 5,
+      "y": 98
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree043",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 98,
+      "y": 98
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree044",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 8,
+      "y": 99
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree045",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 4,
+      "y": 101
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree046",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 7,
+      "y": 104
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree047",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 4,
+      "y": 105
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree048",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 9,
+      "y": 107
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree049",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 3,
+      "y": 109
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree050",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 112,
+      "y": 109
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree051",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 6,
+      "y": 110
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree052",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 10,
+      "y": 110
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree053",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 117,
+      "y": 110
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree054",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 22,
+      "y": 112
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree055",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 114,
+      "y": 112
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree056",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 115,
+      "y": 116
+    },
+    "blocking": true
+  },
+  {
+    "id": "brzezina_001.obj.tree057",
+    "name": "Brzoza",
+    "type": "tree",
+    "geometry": {
+      "type": "point",
+      "x": 47,
+      "y": 117
+    },
+    "blocking": true
+  }
+]
