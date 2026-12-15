@@ -355,3 +355,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 - 2026-12-15 | 0.3.154 | odczyt CMS, CI, quest/dialogue/HUD/minimapa; obciążenie wysokie, QA otwarte.
 
 - 2026-12-15 | 0.3.155 | CMS, HUD, runtime, UI, CI; obciążenie wysokie, QA otwarte.
+
+- 2026-12-15 | 0.3.156 | odczyt CMS, Actions, importów i cache/boot; obciążenie umiarkowane; upgrade QA otwarte.

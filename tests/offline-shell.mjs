@@ -79,3 +79,11 @@ for(const t of Object.values(music.TRACKS)){
  assert.ok(!cache.has(new URL(t.path,root).href),"OST remains optional for shell installation");
 }
 console.log("AUDIO-002: context priority, five-second hold, visibility and four original recordings verified");
+
+// BOOT-RECOVERY R1: changing module exports requires a new cache identity.
+const game=await read(new URL("engine/game.js",root));
+assert.ok(game.includes('quest-feedback.js?v=1.1.0'));
+assert.ok(!game.includes('quest-feedback.js?v=1.0.0'));
+assert.ok(cache.has(new URL("systems/quest-feedback.js?v=1.1.0",root).href));
+assert.ok(html.includes("kingdomsRetryBoot")&&html.includes("registration.unregister()")&&html.includes("kingdomsBootError"));
+console.log("BOOT-RECOVERY: versioned dependency and non-destructive retry wiring");

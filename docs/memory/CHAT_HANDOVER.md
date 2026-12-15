@@ -13,6 +13,7 @@ COMBAT-002F R3 (0.3.129) jeńcy/eskorta/dialog/wiedza, CI/Pages PASS, dalsze neg
 AUDIO-003 R1 (0.3.153) WIP: SFX proceduralne UI/pergamin/kroki 8 podłoży, NPC dystans/pan, suwaki master/UI/hero/NPC, offline shell; CI/Pages/odsłuch otwarte. Nagrania naturalne i ambience później.
 QUEST-HUD/JASON-REACT R1 (0.3.154) WIP: tracker, znaczniki odkrytych celów, reakcje zdarzeniowe Jasona w bezpiecznych warunkach; audio test master poprawiony. CI/Pages/QA otwarte.
 0.3.154 CI/Pages PASS. 0.3.155 QUEST-HUD R2 / TUTORIAL-001 R1 WIP: tracker fallback/empty state, 10 pomocy, pamięć lokalna, QA otwarte.
+0.3.155 CI/Pages PASS, użytkownik zgłosił boot 0%. 0.3.156 BOOT-RECOVERY R1: nowa tożsamość quest-feedback 1.1.0, cache shell, diagnostyka splash i retry online bez usuwania save. CI/Pages/realny upgrade otwarte.
 ## Następna partia
 BRZEZINA P2 r3: skopiować wnętrza partiami, portale, stajnia, QA; R4B transfer po mapie. Brzezina produkcja/handel etapowo. PERF/ENV nadal otwarte.
 ## Otwarte

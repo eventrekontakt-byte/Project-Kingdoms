@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-15 | Alpha 0.3.155 | main | CMS 1.0.
+2026-12-15 | Alpha 0.3.156 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -92,3 +92,5 @@ Alpha 0.3.149 STORY-001B R2 WIP: czterech aktorów obozu na istniejących marker
 2026-12-15 | 0.3.154 QUEST-HUD/JASON-REACT R1 WIP: tracker, znaczniki mapy/minimapy, kolejka reakcji na cele, pamięć odpowiedzi, test policy i korekta oczekiwania audio. CI/Pages/Android otwarte.
 
 2026-12-15 | 0.3.155: tracker fallback, stale okno, TUTORIAL-001 R1 10 tematów, pomoc ?, pamięć urządzenia, offline; QA otwarte. 0.3.154 CI/Pages PASS.
+
+2026-12-15 | 0.3.156 BOOT-RECOVERY R1: zgłoszenie boot 0%; prawdopodobny konflikt starego cache quest-feedback 1.0.0 i nowego eksportu chooseActiveTask. Import 1.1.0, nowy shell, diagnostyka i retry bez kasowania zapisów; CI/Pages/upgrade QA otwarte. 0.3.155 CI/Pages PASS.

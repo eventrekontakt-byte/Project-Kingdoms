@@ -385,3 +385,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 - 2026-12-15 | 0.3.154 QUEST-HUD/JASON-REACT R1: cele, reakcje, tracker, znaczniki, poprawka testu master audio; QA otwarte.
 
 - 2026-12-15 | 0.3.155: QUEST-HUD R2 i TUTORIAL-001 R1, test policy, QA otwarte; poprzednie CI/Pages PASS.
+
+- 2026-12-15 | 0.3.156 BOOT-RECOVERY R1: bump import quest-feedback, shell, diagnostyka i retry bez kasowania zapisów; QA otwarte.
