@@ -323,3 +323,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-15 | STORY-001A R1 | odczyt CTL/narrative/menu/runtime/save/testów, 24 pliki kandydat; monitor wysoki. CI/Pages i odbiór fizyczny Android otwarte. Checkpoint przed R2.
 
 2026-12-15 | STORY-001A R2 | odczyt CI, Lore Bible 23–25, silnika dialogów, Lifepath, testów; monitor wysoki, checkpoint. CI/Pages/Android otwarte.
+
+2026-12-15 | STORY R2 HOTFIX | odczyt CSS, renderera dialogu, CI i testów; monitor wysoki. 10 plików kandydat; CI/Pages/Android otwarte.

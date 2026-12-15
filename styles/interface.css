@@ -270,3 +270,17 @@ body[data-awakening=animation] :is(#touchControls,#interactMobile,#worldMapMobil
 .dialogue-page-status{font:12px/1.3 Georgia,serif;color:#b8a47c;text-align:right;margin:3px 0 6px}
 .dialogue-choices .dialogue-choice[data-dialogue-choice=continue]{min-height:44px;background:#403827;border-color:#85704e;color:#f2deb0;touch-action:manipulation}
 .dialogue-choice[data-dialogue-choice=continue] .dialogue-choice-label::after{content:"  ›";color:#c8ab6e}
+
+/* Dialogue HOTFIX: explicit grid height/row, independent native scroll areas.
+   The action area is never positioned below the speech's intrinsic height. */
+#npcDialoguePanel{height:min(56%,440px);max-height:calc(100% - 16px);min-height:0;grid-template-rows:minmax(0,1fr);touch-action:pan-y}
+#npcDialoguePanel .dialogue-content{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;gap:4px;padding:7px 9px}
+#npcDialoguePanel .dialogue-speaker{flex:0 0 auto;margin:0;overflow-wrap:anywhere}
+#npcDialoguePanel .dialogue-speech{flex:1 1 0;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-color:#ad956b #252621;scrollbar-width:thin;padding:0 3px 4px 0}
+#npcDialoguePanel .dialogue-line{margin:0;user-select:text}
+#npcDialoguePanel .dialogue-page-status{flex:0 0 auto;margin:0}
+#npcDialoguePanel .dialogue-choices{flex:0 1 auto;min-height:0;max-height:48%;overflow-y:auto;overflow-x:hidden;grid-auto-rows:max-content;align-content:start;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-color:#ad956b #252621;scrollbar-width:thin}
+#npcDialoguePanel .dialogue-choices:has(> :only-child){flex:0 0 auto;max-height:none;overflow:visible}
+#npcDialoguePanel :is(.dialogue-speech,.dialogue-choices):focus-visible{outline:1px solid #c5ac76;outline-offset:-1px}
+@media(max-width:580px){#npcDialoguePanel{height:min(58%,440px);max-height:calc(100% - 8px);grid-template-columns:48px minmax(0,1fr) 24px}#npcDialoguePanel .dialogue-content{padding:5px 6px}}
+@media(max-height:500px){#npcDialoguePanel{height:64%;max-height:calc(100% - 8px)}#npcDialoguePanel .dialogue-content{padding:4px 6px;gap:2px}#npcDialoguePanel .dialogue-page-status{font-size:11px}}

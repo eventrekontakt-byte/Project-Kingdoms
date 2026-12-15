@@ -1149,8 +1149,9 @@ function showNPCDialogue(n,topic="hello",page=0){
  const profile=state.player.heroProfile,context={memory:activeDialogueMemory,race:state.player.hero?.raceId,attributes:profile?playerAttributes():{},reputation:state.reputation,profile};
  const node=n.dialogue?dialoguePresentation(n.dialogue,topic,context,page):null;
  panel.dataset.topic=topic;panel.dataset.page=String(page+1);panel.dataset.pageCount=String(node?.pageCount||1);panel.dataset.opening=String(awakeningDialogue);
- const body=make("p","dialogue-line",node?node.text:topic==="hello"?npcGreeting(n,state.clock):npcDialogue(n,topic,state.clock));body.setAttribute("aria-live","polite");content.append(body);if(node?.pageCount>1){const progress=make("p","dialogue-page-status","Część "+(node.page+1)+" / "+node.pageCount);progress.setAttribute("aria-label","Część wypowiedzi "+(node.page+1)+" z "+node.pageCount);content.append(progress);}if(node&&!node.hasNext)recordHeard(state,n.id,topic,node.fullText);
- const row=make("div","dialogue-choices");row.setAttribute("aria-label","Odpowiedzi");
+ const speech=make("div","dialogue-speech");speech.id="dialogueSpeech";speech.tabIndex=0;speech.setAttribute("role","region");speech.setAttribute("aria-label","Wypowiedź rozmówcy");
+ const body=make("p","dialogue-line",node?node.text:topic==="hello"?npcGreeting(n,state.clock):npcDialogue(n,topic,state.clock));body.setAttribute("aria-live","polite");speech.append(body);content.append(speech);if(node?.pageCount>1){const progress=make("p","dialogue-page-status","Część "+(node.page+1)+" / "+node.pageCount);progress.setAttribute("aria-label","Część wypowiedzi "+(node.page+1)+" z "+node.pageCount);content.append(progress);}if(node&&!node.hasNext)recordHeard(state,n.id,topic,node.fullText);
+ const row=make("div","dialogue-choices");row.setAttribute("aria-label","Odpowiedzi");row.setAttribute("role","group");row.tabIndex=0;
  const add=(label,fn,id)=>{const btn=make("button","dialogue-choice");btn.type="button";if(id)btn.dataset.dialogueChoice=id;btn.setAttribute("aria-label",label);const num=make("span","dialogue-choice-number",String(row.children.length+1)+".");num.setAttribute("aria-hidden","true");btn.append(num,make("span","dialogue-choice-label",label));btn.onclick=fn;row.append(btn);};
  if(node?.hasNext){add("Kontynuuj",()=>{showNPCDialogue(n,topic,page+1);$("dialogueContent")?.querySelector(".dialogue-choice")?.focus({preventScroll:true});},"continue");}
  else if(node){for(const choice of node.choices)add(choice.label,()=>{if(n.captiveDialogue&&!captiveDialogueActor(state,n.id)){closeNPCDialogue();return;}if(n.id===JASON&&choice.id==="recruit"&&!recruitJason(state,mfsScene(state.player.map))){notify("Jason nie może teraz dołączyć.");return;}const result=selectDialogueChoice(n.dialogue,topic,choice.id,context,page);if(!result.ok)return;if(choice.id==="recruit"){notify("Jason dołączył do drużyny.");encounterHud();}refreshQuests();if(result.next===null)closeNPCDialogue(false,true);else{showNPCDialogue(n,result.next);if(awakeningDialogue)$("dialogueContent")?.querySelector(".dialogue-choice")?.focus({preventScroll:true});}},choice.id);}
@@ -1161,7 +1162,7 @@ function showNPCDialogue(n,topic="hello",page=0){
   add("Słyszałeś jakieś wieści?",()=>showNPCDialogue(n,"rumour"));
   add("Do widzenia",()=>closeNPCDialogue());
  }
- content.append(row);content.scrollTop=0;
+ content.append(row);speech.scrollTop=0;row.scrollTop=0;
 }
 function performInteraction(){if(menuActive()||activeNpc)return;if(combatActive(state)){notify("Najpierw zakończ starcie lub wycofaj się.");return;}if(interiorLoading&&!strategic.active())return;if(strategic.active()){if(!strategic.interact())notify("Podejdź do oznaczonej lokacji, aby wejść.");return;}
  if(state.player.map==="site-city1"){
@@ -1267,7 +1268,7 @@ async function runAwakening(){
 }
 const mainMenuUI=setupCampaignMenu({registry,onIntro:playWorldIntro,onNarrative:runPendingPrologue,onPrepare:prepareCampaignFrame,onEnter:runAwakening,onAbort:resetAwakening,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onPreview:startProloguePreview,onResetPreview:resetProloguePreview,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
 window.addEventListener("keydown",e=>{
- if(awakeningLocked){if(awakeningDialogue){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeNPCDialogue();return;}if(!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-9]$/.test(e.key)){e.preventDefault();$("npcDialoguePanel")?.querySelectorAll(".dialogue-choice")[Number(e.key)-1]?.click();return;}if(["Tab","Enter","Space"].includes(e.code))return;}e.preventDefault();return;}
+ if(awakeningLocked){if(awakeningDialogue){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeNPCDialogue();return;}if(!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-9]$/.test(e.key)){e.preventDefault();$("npcDialoguePanel")?.querySelectorAll(".dialogue-choice")[Number(e.key)-1]?.click();return;}if(["Tab","Enter","Space"].includes(e.code))return;if(e.target?.closest?.(".dialogue-speech,.dialogue-choices")&&["ArrowUp","ArrowDown","PageUp","PageDown","Home","End"].includes(e.code))return;}e.preventDefault();return;}
  if($("objectPanel")){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeObjectPanel();}return;}
  if(journalUI?.active()){if(e.code==="KeyJ"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();journalUI.close();}return;}
  if(characterUI?.active()){if(e.code==="KeyC"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();characterUI.close();}return;}
@@ -1277,7 +1278,7 @@ window.addEventListener("keydown",e=>{
  if(e.code==="KeyI"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();inventoryUI?.open();return;}
  if(e.code==="KeyC"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();characterUI?.open();return;}
  if(e.code==="KeyJ"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();journalUI?.open();return;}
- if(activeNpc){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeNPCDialogue();}else if(!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-9]$/.test(e.key)){const option=$("npcDialoguePanel")?.querySelectorAll(".dialogue-choice")[Number(e.key)-1];if(option){e.preventDefault();option.click();}}else if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS","KeyD","KeyM","KeyE"].includes(e.code))e.preventDefault();return;}
+ if(activeNpc){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeNPCDialogue();}else if(!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-9]$/.test(e.key)){const option=$("npcDialoguePanel")?.querySelectorAll(".dialogue-choice")[Number(e.key)-1];if(option){e.preventDefault();option.click();}}else if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS","KeyD","KeyM","KeyE"].includes(e.code)&&!(e.target?.closest?.(".dialogue-speech,.dialogue-choices")&&["ArrowUp","ArrowDown"].includes(e.code)))e.preventDefault();return;}
  if(e.code==="Escape"&&!e.repeat&&strategic.active()){e.preventDefault();strategic.close();return;}
  if(combatActive(state)&&["KeyF","KeyG","KeyB","KeyP","KeyQ","KeyR","Space"].includes(e.code)&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();if(e.code==="Space"){releaseMouseGuard();state.paused=!state.paused;draw();}else combatInput({KeyF:"light",KeyG:"heavy",KeyB:"block",KeyP:"parry",KeyQ:"dodge",KeyR:"counter"}[e.code]);return;}
  if(e.code==="KeyM"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();if(strategic.active())strategic.close();else strategic.open();return;}

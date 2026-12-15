@@ -37,7 +37,32 @@ try{
  await page.keyboard.press("ArrowRight");assert.equal(await page.locator("#narrativeCount").textContent(),"2 / 6");
  for(let i=0;i<5;i++)await page.locator("#narrativeNext").tap();
  }else{await page.reload({waitUntil:"domcontentloaded"});await finishStartup(page);await page.locator("#mainContinue").click({timeout:60000});await page.locator("#narrativeScreen").waitFor({state:"visible"});assert.equal(await page.locator("#narrativeCount").textContent(),"1 / 6");await page.setViewportSize({width:394,height:760});await page.locator("#narrativeSkip").tap();await page.setViewportSize({width:853,height:394});}await page.waitForFunction(()=>{const e=document.querySelector("#awakeningShade");return e?.dataset.phase==="black"&&getComputedStyle(e).opacity==="1";});await page.waitForFunction(()=>document.body.dataset.awakening==="animation");await page.waitForFunction(()=>document.querySelector("#world").dataset.playerClip==="sleep");assert.ok(await page.locator("#touchControls").isHidden()||!(await page.locator("#touchControls").isVisible()));await page.keyboard.press("ArrowUp");assert.match(await page.locator("#coordinates").textContent(),/81, 85/);await page.waitForFunction(()=>document.querySelector("#world").dataset.playerClip==="rise");await page.locator("#npcDialoguePanel").waitFor({state:"visible",timeout:20000});assert.equal(await page.locator("body").getAttribute("data-awakening"),"dialogue");await page.keyboard.press("ArrowUp");assert.match(await page.locator("#coordinates").textContent(),/81, 85/);const opening=page.locator("#npcDialoguePanel");const choose=async(id)=>{for(let i=0;i<12&&await opening.locator('[data-dialogue-choice="continue"]').count();i++)await opening.locator('[data-dialogue-choice="continue"]').click();await opening.locator('[data-dialogue-choice="'+id+'"]').click();};
- assert.equal(await opening.evaluate(el=>el.dataset.pageCount),"2");assert.equal(await opening.locator(".dialogue-choice").count(),1);await page.keyboard.press("Escape");assert.ok(await opening.isVisible());await page.keyboard.press("Digit1");assert.equal(await opening.evaluate(el=>el.dataset.page),"2");await choose("pain");await choose("ask_ambush");await choose("next");await choose("next");await choose("more");await choose("world");await choose("back");await choose("hero");await choose(name==="Alpha"?"life_trade":"life_labor");await choose("back");await choose("next");await choose("agree");await choose("finish");await page.waitForFunction(()=>document.body.dataset.awakening==="off"&&document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);};
+ assert.equal(await opening.evaluate(el=>el.dataset.pageCount),"2");assert.equal(await opening.locator(".dialogue-choice").count(),1);await page.keyboard.press("Escape");assert.ok(await opening.isVisible());await page.keyboard.press("Digit1");assert.equal(await opening.evaluate(el=>el.dataset.page),"2");await choose("pain");await choose("ask_ambush");await choose("next");await choose("next");await choose("more");await choose("world");await choose("back");
+ if(name==="Alpha"){
+  // Real long monologue and separate, touch-scrollable answer list.
+  await choose("pact");
+  await opening.locator('[data-dialogue-choice="continue"]').tap();
+  assert.equal(await opening.evaluate(el=>el.dataset.topic),"wake_pact");
+  assert.equal(await opening.evaluate(el=>el.dataset.page),"2");
+  const speech=opening.locator("#dialogueSpeech");
+  const checkAction=async()=>{const r=await opening.evaluate(el=>{const box=el.getBoundingClientRect(),b=el.querySelector(".dialogue-choice").getBoundingClientRect(),s=el.querySelector(".dialogue-speech").getBoundingClientRect();return {inside:b.top>=box.top&&b.bottom<=box.bottom&&b.left>=box.left&&b.right<=box.right,separate:s.bottom<=b.top,visible:document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.closest(".dialogue-choice")!==null};});assert.ok(r.inside&&r.separate&&r.visible,JSON.stringify(r));};
+  await page.setViewportSize({width:320,height:568});await checkAction();
+  // Force a large-text accessibility case as well as the actual authored length.
+  await speech.locator(".dialogue-line").evaluate(el=>el.style.fontSize="24px");
+  assert.ok(await speech.evaluate(el=>el.scrollHeight>el.clientHeight&&el.clientHeight>0));
+  const rect=await speech.boundingBox();assert.ok(rect.height>30);
+  const cdp=await page.context().newCDPSession(page),x=Math.round(rect.x+rect.width/2),y=Math.round(rect.y+rect.height*.8);
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+  for(let i=1;i<=6;i++){await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x,y:Math.round(y-rect.height*.65*i/6)}]});await page.waitForTimeout(35);}
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+  await page.waitForFunction(()=>document.querySelector("#dialogueSpeech").scrollTop>0);await checkAction();await cdp.detach();
+  await page.setViewportSize({width:853,height:394});await checkAction();await opening.locator('[data-dialogue-choice="back"]').tap();
+  await page.setViewportSize({width:320,height:568});const answers=opening.locator(".dialogue-choices");
+  assert.ok(await answers.evaluate(el=>el.scrollHeight>el.clientHeight));await answers.evaluate(el=>el.scrollTop=el.scrollHeight);
+  const last=await answers.locator(".dialogue-choice").last().boundingBox(),a=await answers.boundingBox();assert.ok(last.y>=a.y-1&&last.y+last.height<=a.y+a.height+1);
+  await page.setViewportSize({width:853,height:394});
+ }
+ await choose("hero");await choose(name==="Alpha"?"life_trade":"life_labor");await choose("back");await choose("next");await choose("agree");await choose("finish");await page.waitForFunction(()=>document.body.dataset.awakening==="off"&&document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);};
  const registry=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-campaigns-v1")));
  const openMenu=()=>page.evaluate(()=>document.querySelector("#mainMenuBtn").click());
  await create("Alpha","elf","slender","long","forest");

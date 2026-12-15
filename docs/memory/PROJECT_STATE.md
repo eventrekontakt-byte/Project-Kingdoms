@@ -1,5 +1,5 @@
 # Stan produkcji — Project Kingdoms
-2026-12-15 | Alpha 0.3.145 | main | CMS 1.0.
+2026-12-15 | Alpha 0.3.146 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
 
 ## MTL / Miasto 1 / świat
@@ -60,3 +60,5 @@ D018: najpierw DIALOGUE, INVENTORY, INTERACTION, potem QUEST i STORY; PARTY/COMB
 2026-12-15 | Alpha 0.3.144 STORY-001A R1 QA: autor zatwierdził inscenizację D021. Wygaszenie slajdów do #000 (także skip), czarny handoff przez przygotowanie mapy, fade-in, bohater na istniejącym posłaniu (80,86–87), CTL sleep/rise (12 klatek, 8 fps)/idle/walk, powrót wizualny do spawn 81,85, auto-dialog Jasona, blokada input/symulacji aż do zamknięcia rozmowy. Stan awakening pending/complete tylko nowe kampanie; legacy/DEV bez zmian. Dialog tymczasowy bez rekrutacji z dystansu, quest/zdrowie/audio środowiska do R2. CI/Pages/Android otwarte. PERF/ENV nadal otwarte.
 
 2026-12-15 | Alpha 0.3.145 STORY-001A R2 QA: 0.3.144 Pages PASS 49537463632; CI FAIL 49537465243 (touchControls widoczny w przebudzeniu); jawne ukrycie/inert. Wieloczęściowe węzły dialogu, Kontynuuj i licznik, odpowiedzi dopiero po ostatniej stronie, bez zmian pamięci przy przewijaniu; osobny dialog otwarcia Jasona z ratunkiem, Minarolem/Złotym Paktem, dawną służbą i 6 gałęziami Lifepath, bez spoilerów. Zakończenie po obowiązkowym rdzeniu i opcjonalnych pytaniach; normalne dialogi/rekrutacja w zasięgu bez zmian. Quest, zdrowie, rekrutacja w scenie otwarte. CI/Pages/Android do odbioru.
+
+2026-12-15 | Alpha 0.3.146 STORY-001A R2 HOTFIX: autor zgłosił przycięcie długiej wypowiedzi/odpowiedzi na Androidzie. 0.3.145 CI/Pages PASS 49539815935/49539814580. Panel ma jawną wysokość i grid minmax(0,1fr); tekst oraz lista odpowiedzi niezależnie przewijane, pojedynczy Kontynuuj stale dostępny, fokus i klawisze przewijania. Test Chromium: Złoty Pakt, 320×568/853×394, długi tekst 24px, gest dotykowy CDP, zasięg przycisku i lista odpowiedzi. Bez zmian dialogu/quest/save. CI/Pages/Android otwarte.
