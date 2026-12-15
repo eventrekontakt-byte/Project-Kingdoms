@@ -4,16 +4,16 @@ export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onPreview,onRe
  const $=id=>document.getElementById(id);let visible=true,ready=false,hasSession=false,busy=false,heroReady=false;
  const hero=setupHeroCreator(new URL('../',import.meta.url));hero.ready.then(ok=>{heroReady=ok;refresh();});
  const profile=setupHeroProfile();
- let currentStep=1;const finalStep=profile.stageCount+3;
+ let currentPane=null,currentStep=1;const finalStep=profile.stageCount+3;
  function step(n){currentStep=n;$("heroStepAppearance").hidden=n!==1;$("heroStepMode").hidden=n!==2;$("heroStepLife").hidden=n<=2||n>=finalStep;$("heroStepProfile").hidden=n!==finalStep;
   if(n>2&&n<finalStep)profile.renderStage(n-3);else if(n===finalStep)profile.render();
-  $("mainMenu").scrollTop=0;
+  const stage=n===1?1:n===2?2:n===finalStep?4:3;for(const el of document.querySelectorAll("[data-creator-stage]")){const k=Number(el.dataset.creatorStage);el.dataset.state=k===stage?"active":k<stage?"complete":"next";if(k===stage)el.setAttribute("aria-current","step");else el.removeAttribute("aria-current");} $("heroDirection").disabled=n!==1;$("heroReset").disabled=n!==1;document.querySelector(".creator-content").scrollTop=0;$("mainMenu").scrollTop=0;
  }
  function resetCreator(){step(1);profile.reset();$("presetPanel").hidden=true;if(heroReady)hero.reset();}
  const say=s=>{$("mainStatus").textContent=s;$("creatorStatus").textContent=s;};
- function pane(name){for(const id of ["New","Load","Settings"])$("mainPane"+id).hidden=id!==name;$("mainMenu").dataset.creator=String(name==="New");$("mainMenu").setAttribute("aria-label",name==="New"?"Kreator bohatera":"Menu główne");$("mainMenu").scrollTop=0;}
+ function pane(name){currentPane=name||null;for(const id of ["New","Load","Settings","Dev"])$("mainPane"+id).hidden=id!==name;for(const [id,p] of [["mainLoad","Load"],["mainSettings","Settings"],["mainDevMenu","Dev"]])$(id).setAttribute("aria-expanded",String(name===p));$("mainMenu").dataset.creator=String(name==="New");$("mainMenu").setAttribute("aria-label",name==="New"?"Kreator bohatera":"Menu główne");$("mainMenu").scrollTop=0;}
  function refresh(){let slots=[],last=null;try{slots=registry.list();last=registry.last();}catch(e){say(e.message);}
-  $("heroNext").disabled=$("mainCreate").disabled=!ready||busy||!heroReady;$("mainContinue").disabled=!ready||busy||!slots.some(s=>s.id===last);$("mainNew").disabled=!ready||busy;$("mainLoad").disabled=!ready||busy||!slots.length;$("mainSettings").disabled=!ready||busy;$("mainIntro").disabled=!ready||busy;$("mainDev").disabled=!ready||busy;$("mainPrologue").disabled=$("mainPrologueReset").disabled=!ready||busy;$("mainResume").hidden=!hasSession;$("mainResume").disabled=busy;
+  $("heroNext").disabled=$("mainCreate").disabled=!ready||busy||!heroReady;$("mainContinue").disabled=!ready||busy||!slots.some(s=>s.id===last);$("mainNew").disabled=!ready||busy;$("mainLoad").disabled=!ready||busy||!slots.length;$("mainSettings").disabled=!ready||busy;$("mainIntro").disabled=!ready||busy;$("mainDevMenu").disabled=$("mainDev").disabled=!ready||busy;$("mainPrologue").disabled=$("mainPrologueReset").disabled=!ready||busy;$("mainResume").hidden=!hasSession;$("mainResume").disabled=busy;
   $("mainContinue").textContent=slots.find(s=>s.id===last)?"Kontynuuj · "+slots.find(s=>s.id===last).name:"Kontynuuj kampanię";
   $("campaignList").replaceChildren(...slots.map(s=>{const row=document.createElement("div");row.className="main-slot";const info=document.createElement("div"),title=document.createElement("strong"),sub=document.createElement("small"),b=document.createElement("button");title.textContent=s.name;sub.textContent="Dzień "+s.clock.day+" · "+(s.player.hero?.name?s.player.hero.name+" · ":"")+s.player.map+" · "+s.updatedAt.slice(0,10)+" · standardowy";info.append(title,sub);b.textContent="Wczytaj";b.type="button";b.dataset.campaignId=s.id;b.onclick=()=>run(()=>onLoad(s.id));row.append(info,b);return row;}));
  }
@@ -27,8 +27,10 @@ export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onPreview,onRe
  $("mainContinue").onclick=()=>run(()=>onLoad(registry.last()));
  $("mainNew").onclick=()=>{pane("New");resetCreator();$("campaignName").focus();};
  $("creatorCancel").onclick=()=>{pane();say("Anulowano tworzenie kampanii.");$("mainNew").focus();};
- $("mainLoad").onclick=()=>{pane("Load");refresh();};
- $("mainSettings").onclick=()=>pane("Settings");
+ $("mainLoad").onclick=()=>{pane(currentPane==="Load"?null:"Load");refresh();};
+ $("mainSettings").onclick=()=>pane(currentPane==="Settings"?null:"Settings");
+ $("mainDevMenu").onclick=()=>pane(currentPane==="Dev"?null:"Dev");
+ for(const b of document.querySelectorAll("[data-main-pane-close]"))b.onclick=()=>{const id={Load:"mainLoad",Settings:"mainSettings",Dev:"mainDevMenu"}[currentPane];pane();if(id)$(id).focus();};
  $("mainIntro").onclick=async()=>{if(!ready||busy)return;busy=true;refresh();try{await onIntro();}catch(e){say(e.message);}finally{busy=false;refresh();$("mainIntro").focus();}};
  $("mainDev").onclick=()=>run(onDev,"dev");
  $("mainPrologue").onclick=()=>run(onPreview,"preview");
