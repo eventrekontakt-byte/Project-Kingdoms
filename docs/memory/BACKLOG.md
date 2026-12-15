@@ -1,5 +1,5 @@
 # Aktywny backlog — CMS 1.0
-2026-12-15 | Alpha 0.3.160 | D019/D020/D021/D022. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-15 | Alpha 0.3.161 | D019/D020/D021/D022. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
@@ -91,3 +91,5 @@ Aktualna partia: 0.3.126 R1: rozbrojenie/drop, uwolnienie, CI PASS 49295229754; 
 | CREATOR-002 R2 | WIP | QA kafelków; niezależne kolory CTL/save i regresja overview idle. |
 
 | CREATOR-002 R3 | WIP | QA osobnych kolorów, warstw, animacji i starszych zapisów; regresja overview nadal otwarta. |
+
+| CREATOR-002 R4 | WIP | QA skóry i kombinacji zarostu, starsze zapisy, CI/Pages. |

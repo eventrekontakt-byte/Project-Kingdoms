@@ -13,3 +13,7 @@ assert.equal(normalizeHero({...DEFAULT_HERO,name:" Test "}).name,"Test");
 console.log("Hero: 21 valid CTL bodies, validation, visual-only selection and legacy fallback");
 
 const combined=normalizeHero({...DEFAULT_HERO,hair:"long",beard:"braided",hairColor:"#a45430",beardColor:"#dedbd2"});assert.deepEqual(heroArtwork(combined).selection,{clothing:"tunic",hair:"long",beard:"braided",hairColor:"#a45430",beardColor:"#dedbd2"});assert.equal(normalizeHero({...DEFAULT_HERO,beard:"invalid"}),null);assert.equal(normalizeHero({...DEFAULT_HERO,hairColor:"red"}),null);assert.equal(heroArtwork({...DEFAULT_HERO,hair:"beard"}).selection.hair,"beard");
+
+import {skinGradient} from "../assets/catalogs/characters/animation-art.mjs";
+for(const skinColor of ["#749452","#557fa9"]){const h=normalizeHero({...DEFAULT_HERO,skinColor,beard:"full",hairColor:"#211b18",beardColor:"#dedbd2"});assert.equal(heroArtwork(h).selection.skinColor,skinColor);const defs='<defs><linearGradient id="skin"><stop stop-color="#eeeeee"/><stop stop-color="#bbbbbb"/><stop stop-color="#444444"/></linearGradient><linearGradient id="shirt"><stop stop-color="#abcdef"/></linearGradient></defs>';const next=skinGradient(defs,skinColor);assert.ok(next.includes(skinColor));assert.ok(next.includes('stop-color="#abcdef"'));assert.equal(skinGradient(defs,""),defs);}
+assert.equal(normalizeHero({...DEFAULT_HERO,skinColor:"blue"}),null);

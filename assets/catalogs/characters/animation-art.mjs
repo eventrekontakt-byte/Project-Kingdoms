@@ -36,6 +36,13 @@ export function framePose(clip,index,rig){
  }
  return p;
 }
+// Replace only the skin gradient, preserving race geometry and original shading for legacy saves.
+export function skinGradient(defs,color){
+ if(typeof color!=="string"||!/^#[0-9a-f]{6}$/i.test(color))return defs;
+ const rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)),shade=(target,t)=>"#"+rgb.map(v=>Math.round(v+(target-v)*t).toString(16).padStart(2,"0")).join("");
+ const colors=[shade(255,.24),color,shade(0,.35)];
+ return defs.replace(/<linearGradient\b[^>]*\bid="skin"[^>]*>[\s\S]*?<\/linearGradient>/,g=>{let i=0;return g.replace(/stop-color="#[0-9a-f]{6}"/gi,m=>i<3?'stop-color="'+colors[i++]+'"':m);});
+}
 export function renderAnimationFrame(lib,body,direction,source,selection,paletteId,clipId,index,parts=null,held=null){
  const clip=lib.animationCatalog.clips.find(x=>x.id===clipId);if(!clip)throw Error("Unknown animation");
  const r=bodyRig(body,direction),{S,c,f,k,hip,shoulder,neck,torsoW,waist,armW,side,flip}=r,p=framePose(clip,index,r),b=parts||splitBody(source);
@@ -92,5 +99,5 @@ export function renderAnimationFrame(lib,body,direction,source,selection,palette
  if(clip.id==="rise"){const centerY=(r.H-r.ry+f)/2,weight=p.restAngle/90;figure=group(figure,trans(c,centerY+(S/2-centerY)*weight)+" rotate("+fmt(p.restAngle)+") "+trans(-c,-centerY));if(weight>.5)shadow='<ellipse cx="'+c+'" cy="'+fmt(S/2+3*k)+'" rx="'+fmt(S*.43)+'" ry="'+fmt(torsoW*.55)+'" fill="#19191455"/>';}
  else if(p.rest){const centerY=(r.H-r.ry+f)/2;figure=group(figure,trans(c, S/2)+" rotate(90) "+trans(-c,-centerY));shadow='<ellipse cx="'+c+'" cy="'+fmt(S/2+3*k)+'" rx="'+fmt(S*.43)+'" ry="'+fmt(torsoW*.55)+'" fill="#19191455"/>';}
  const mirror=flip?trans(S,0)+" scale(-1 1)":"";
- return '<svg xmlns="http://www.w3.org/2000/svg" width="'+S+'" height="'+S+'" viewBox="0 0 '+S+' '+S+'">'+b.defs+group(shadow+figure,mirror)+'</svg>';
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="'+S+'" height="'+S+'" viewBox="0 0 '+S+' '+S+'">'+skinGradient(b.defs,selection?.skinColor)+group(shadow+figure,mirror)+'</svg>';
 }

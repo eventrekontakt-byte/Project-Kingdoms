@@ -22,3 +22,5 @@ QUEST-HUD/JASON-REACT R1 (0.3.154) WIP: tracker, znaczniki odkrytych celów, rea
 BRZEZINA P2 r3: skopiować wnętrza partiami, portale, stajnia, QA; R4B transfer po mapie. Brzezina produkcja/handel etapowo. PERF/ENV nadal otwarte.
 ## Otwarte
 Fizyczny Android, odbiór loading i prologu w grze, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety, różnice rasowe, pełne modyfikatory GMS; dalszy odbiór zwierząt i mechanik przed STORY. Sprawdź HEAD/Actions.
+
+0.3.161 CREATOR-002 R4 WIP: odzyskany commit R3, niezależna skóra (6 naturalnych, zielony, niebieski, domyślny dla rasy), gradient CTL, save, offline; QA otwarte.

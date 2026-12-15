@@ -1,5 +1,5 @@
 import {setupHeroProfile} from "./hero-profile.js?v=1.3.0";
-import {setupHeroCreator} from "./hero-creator.js?v=1.2.0";
+import {setupHeroCreator} from "./hero-creator.js?v=1.3.0";
 export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onPreview,onResetPreview,onResume,onSettings,onPrepare=()=>{},onNarrative=()=>{},onIntro=()=>{},onEnter=()=>{},onAbort=()=>{}}){
  const $=id=>document.getElementById(id);let visible=true,ready=false,hasSession=false,busy=false,heroReady=false;
  const hero=setupHeroCreator(new URL('../',import.meta.url));hero.ready.then(ok=>{heroReady=ok;refresh();});

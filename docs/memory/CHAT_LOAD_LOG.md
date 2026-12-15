@@ -365,3 +365,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 - 2026-12-15 | 0.3.159 | CMS, CTL, kreator, CI; obciążenie wysokie, QA otwarte.
 
 - 2026-12-15 | 0.3.160 | CMS, CTL rig, animacje, save, kreator; obciążenie wysokie, QA otwarte.
+
+- 2026-12-15 | R4 | odzysk commitu, gradient CTL, save, cache; wysokie obciążenie.

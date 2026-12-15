@@ -395,3 +395,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 - 2026-12-15 | 0.3.159 CREATOR-002 R2: kafelki katalogowe CTL, próbki, kierunki, testy; QA otwarte.
 
 - 2026-12-15 | 0.3.160 CREATOR-002 R3: osobny zarost, kolory, CTL, save, test policy; QA otwarte.
+
+- 2026-12-15 | 0.3.161 R4: odzysk R3, skóra i kolory humorystyczne, test policy.
