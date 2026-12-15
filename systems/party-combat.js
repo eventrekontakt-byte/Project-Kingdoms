@@ -13,6 +13,9 @@ import {placeGroundItem} from "./world-items.js?v=1.2.0";
 export const JASON="prologue_001.obj.jason",SCOUT="prologue_001.obj.scout",MAP="prologue_001";
 export const DEV_HOSTILES=Object.freeze(["prologue_001.dev.orc_a","prologue_001.dev.orc_b"]);
 export const CAMP_HOSTILES=Object.freeze([1,2,3,4].map(n=>`prologue_001.obj.orc${n}`));
+export const RESCUE_HOSTAGES=Object.freeze([1,2,3].map(n=>"prologue_001.obj.prisoner"+n));
+export const RESCUE_SURVIVOR="prologue_001.obj.survivor";
+export const RESCUE_IDS=Object.freeze([...RESCUE_HOSTAGES,RESCUE_SURVIVOR]);
 export const HOSTILE_IDS=Object.freeze([SCOUT,...CAMP_HOSTILES,...DEV_HOSTILES]);
 export const hostileName=id=>SPECS[id]?.name||"Ork";
 export const isHostileId=id=>HOSTILE_IDS.includes(id);
@@ -65,6 +68,10 @@ const SPECS=Object.freeze({
  [CAMP_HOSTILES[1]]:{name:"Ork wojownik II",x:16,y:24,STR:11,DEX:9,END:9,weapon:"axe",armor:5,skill:8},
  [CAMP_HOSTILES[2]]:{name:"Ork wojownik III",x:13,y:26,STR:10,DEX:10,END:9,weapon:"mace",armor:5,skill:8},
  [CAMP_HOSTILES[3]]:{name:"Ork strażnik",x:17,y:18,STR:10,DEX:10,END:9,weapon:"sword",armor:5,skill:8},
+ [RESCUE_HOSTAGES[0]]:{name:"Uratowany podróżny I",x:20,y:20,STR:10,DEX:10,END:10,skill:0},
+ [RESCUE_HOSTAGES[1]]:{name:"Uratowany podróżny II",x:20,y:21,STR:10,DEX:10,END:10,skill:0},
+ [RESCUE_HOSTAGES[2]]:{name:"Uratowany podróżny III",x:20,y:22,STR:10,DEX:10,END:10,skill:0},
+ [RESCUE_SURVIVOR]:{name:"Ranny podróżny",x:81,y:55,STR:10,DEX:10,END:10,skill:0},
  [DEV_HOSTILES[0]]:{name:"Ork testowy A",x:0,y:0,STR:12,DEX:10,END:10,weapon:"axe",armor:10,skill:10},
  [DEV_HOSTILES[1]]:{name:"Ork testowy B",x:0,y:0,STR:13,DEX:9,END:11,weapon:"mace",armor:10,skill:10}
 });
@@ -73,13 +80,13 @@ const distance=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const clamp=(v,min,max,d)=>Number.isFinite(v)?Math.min(max,Math.max(min,v)):d;
 const actorProfile=id=>({attributes:{STR:SPECS[id].STR,DEX:SPECS[id].DEX,END:SPECS[id].END},modifiers:{}});
 const blank=()=>({version:1,members:[],actors:{},active:false,selectedTarget:null,counterTarget:null,playerCooldown:0,blocking:false,clockSeconds:0,pending:null,extraPending:{},guard:null,counterTicks:0,strikes:0,rng:0,playerFacing:"south",log:[]});
-const createActor=id=>{const spec=SPECS[id],inventory=normalizeInventory([{itemId:spec.weapon,quantity:1,owner:id,origin:id}]);return {id,map:MAP,floor:0,x:spec.x,y:spec.y,direction:"south",order:"assist",roles:["warrior"],autoSupply:true,combatSkills:normalizeCombatSkills(undefined,{oneHanded:spec.skill}),loyalty:spec.loyalty||0,vitals:normalizeVitals(undefined,{heroProfile:actorProfile(id)}),inventory,equipment:{mainHand:inventory[0].uid},cooldown:0};};
+const createActor=id=>{const spec=SPECS[id],inventory=normalizeInventory(spec.weapon?[{itemId:spec.weapon,quantity:1,owner:id,origin:id}]:[]);return {id,map:MAP,floor:0,x:spec.x,y:spec.y,direction:"south",order:"assist",roles:["warrior"],autoSupply:true,combatSkills:normalizeCombatSkills(undefined,{oneHanded:spec.skill}),loyalty:spec.loyalty||0,vitals:normalizeVitals(undefined,{heroProfile:actorProfile(id)}),inventory,equipment:inventory.length?{mainHand:inventory[0].uid}:{},cooldown:0};};
 export function normalizeEncounter(raw){
  const out=blank();if(raw?.version!==1)return out;
  for(const id of Object.keys(SPECS)){const r=raw.actors?.[id];if(!r||!Number.isInteger(r.x)||!Number.isInteger(r.y)||r.x<0||r.y<0||r.x>=96||r.y>=96)continue;
   const a=createActor(id);a.x=r.x;a.y=r.y;a.direction=directions.some(d=>d[2]===r.direction)?r.direction:"south";a.order=PARTY_ORDERS.includes(r.order)?r.order:"assist";a.roles=normalizePartyRoles(r.roles);a.autoSupply=r.autoSupply!==false;a.combatSkills=normalizeCombatSkills(r.combatSkills,{oneHanded:SPECS[id].skill});a.loyalty=clamp(r.loyalty,0,100,a.loyalty);a.vitals=normalizeVitals(r.vitals,{heroProfile:actorProfile(id)});a.inventory=normalizeInventory(r.inventory??a.inventory);a.equipment=normalizeEquipment(r.equipment??a.equipment,a.inventory);a.cooldown=Math.trunc(clamp(r.cooldown,0,20,0));if(isHostileId(id)){a.combatStyle=normalizeHostileStyle(r.combatStyle);if(r.surrendered===true&&a.vitals.hp>0)a.surrendered=true;if(r.surrendered===true||r.released===true){if(r.disarmed===true)a.disarmed=true;if(r.released===true){a.released=true;if(a.vitals.hp>0)a.surrendered=true;}
  if(r.escaped===true&&!a.released){a.escaped=true;if(a.vitals.hp>0)a.surrendered=true;}
- if(a.surrendered&&a.disarmed&&!a.released&&!a.escaped&&r.captive===true){a.captive=true;a.captiveOrder=r.captiveOrder==="hold"?"hold":"follow";a.unattendedTicks=Math.trunc(clamp(r.unattendedTicks,0,47,0));}}}out.actors[id]=a;
+ if(a.surrendered&&a.disarmed&&!a.released&&!a.escaped&&r.captive===true){a.captive=true;a.captiveOrder=r.captiveOrder==="hold"?"hold":"follow";a.unattendedTicks=Math.trunc(clamp(r.unattendedTicks,0,47,0));}}}if(RESCUE_IDS.includes(id)){a.escort=true;a.inventory=[];a.equipment={};a.roles=[];a.autoSupply=false;}out.actors[id]=a;
  }
  out.members=Array.isArray(raw.members)&&raw.members.includes(JASON)&&out.actors[JASON]?[JASON]:[];
  out.active=raw.active===true&&HOSTILE_IDS.some(id=>isFightingHostile(out.actors[id]));out.selectedTarget=isHostileId(raw.selectedTarget)&&isFightingHostile(out.actors[raw.selectedTarget])?raw.selectedTarget:null;out.playerCooldown=Math.trunc(clamp(raw.playerCooldown,0,20,0));out.blocking=raw.blocking===true&&out.active;out.clockSeconds=Math.trunc(clamp(raw.clockSeconds,0,59,0));
@@ -614,6 +621,38 @@ export function ensureCampHostiles(state,scene){
  }
  return changed;
 }
+// Civilian escort is distinct from combat party and hostile custody.
+export function rescueCampSafe(state){
+ return CAMP_HOSTILES.every(id=>{const a=actorAt(state,id);return !!a&&!isFightingHostile(a);});
+}
+export function rescueAction(state,scene,kind){
+ const p=state.player,e=state.encounter;
+ const fail=message=>({ok:false,message});
+ if(p?.map!==MAP||p.floor!==0||p.prologue?.awakening!=="complete"||p.prologue?.intro!=="complete"||!e||scene?.id!==MAP||state.paused||combatActive(state)||normalizeVitals(p.vitals,p).hp<=0)return fail("Ratunek jest teraz niedostępny.");
+ if(!rescueCampSafe(state))return fail("Najpierw unieszkodliw wszystkich Orków obozu.");
+ const ids=kind==="hostages"?RESCUE_HOSTAGES:kind==="survivor"?[RESCUE_SURVIVOR]:[];
+ if(!ids.length)return fail("Nieznana czynność.");
+ if(kind==="hostages"&&Math.min(...[18,19].flatMap(x=>[20,21,22].map(y=>distance(p,{x,y}))))>1)return fail("Podejdź do klatki.");
+ if(kind==="survivor"&&(distance(p,SPECS[RESCUE_SURVIVOR])>1||!RESCUE_HOSTAGES.every(id=>actorAt(state,id)?.vitals.hp>0)||!(state.dialogueMemory?.[RESCUE_SURVIVOR]?.choices?.["survivor_aid:aid"]>0)))return fail("Najpierw uwolnij zakładników i opatrz rannego.");
+ const missing=ids.filter(id=>!e.actors[id]),reserved=new Set(),placements=[];
+ if(!missing.length)return fail("Ci podróżni już zostali uwolnieni.");
+ for(const id of missing){
+  const spec=SPECS[id];const candidates=[{x:spec.x,y:spec.y},...directions.map(([dx,dy])=>({x:spec.x+dx,y:spec.y+dy}))];
+  const q=candidates.find(v=>v.x>=0&&v.y>=0&&v.x<scene.width&&v.y<scene.height&&!scene.blocked(v.x,v.y)&&!occupied(state,v.x,v.y,id)&&!reserved.has(v.x+","+v.y));
+  if(!q)return fail("Zwolnij miejsce przy podróżnych i spróbuj ponownie.");
+  reserved.add(q.x+","+q.y);placements.push([id,q]);
+ }
+ for(const [id,q] of placements){const a=createActor(id);Object.assign(a,q,{escort:true,roles:[],autoSupply:false});e.actors[id]=a;}
+ return {ok:true,message:kind==="hostages"?"Uwolniono trzech podróżnych. Będą podążać za tobą.":"Ranny podróżny dołączył do eskorty."};
+}
+export function stepRescueEscort(state,scene){
+ if(state.paused||combatActive(state)||state.player.map!==MAP||scene?.id!==MAP||normalizeVitals(state.player.vitals,state.player).hp<=0)return false;
+ let changed=false;
+ for(const id of RESCUE_IDS){const a=actorAt(state,id);if(!a?.escort||a.vitals.hp<=0||a.cooldown||!conditionEffects(asPlayer(a)).movable||distance(a,state.player)<=3)continue;
+  if(stepToward(state,scene,a,state.player,3)){a.cooldown=2;changed=true;}
+ }
+ return changed;
+}
 export function stepEncounter(state,scene,{moveCompanion=true,storyCamp=false}={}){
  const p=state.player;if(p.map!==MAP||p.floor!==0||scene?.id!==MAP||state.paused)return {changed:false,events:[],feedback:[]};
  state.encounter||=blank();const e=state.encounter,events=[],feedback=[];let changed=false;
@@ -698,7 +737,7 @@ export function stepEncounter(state,scene,{moveCompanion=true,storyCamp=false}={
   }
  }
  if(moveCompanion&&stepCompanionMovement(state,scene))changed=true;
- endIfNeeded(state,events);if(stepCaptives(state,scene,events))changed=true;if(events.length)appendLog(e,events);return {changed:changed||events.length>0,events,feedback};
+ endIfNeeded(state,events);if(stepCaptives(state,scene,events))changed=true;if(storyCamp&&stepRescueEscort(state,scene))changed=true;if(events.length)appendLog(e,events);return {changed:changed||events.length>0,events,feedback};
 }
 // PARTY-002A: all elapsed campaign minutes use one needs path (real-time, travel, rest).
 function advanceEncounterNeeds(state,minutes,activity){

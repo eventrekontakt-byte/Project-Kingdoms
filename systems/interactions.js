@@ -1,9 +1,10 @@
 import {addItems,itemName,normalizeInventory,normalizeEquipment} from "./inventory.js?v=1.2.0";
-import {SCOUT,MAP,hostileName,actorMarker,restParty,hostileActors,nearbySurrendered,surrenderedActorAction,huntingTargets} from "./party-combat.js?v=1.8.28";
+import {SCOUT,MAP,RESCUE_SURVIVOR,RESCUE_HOSTAGES,rescueAction,rescueCampSafe,hostileName,actorMarker,restParty,hostileActors,nearbySurrendered,surrenderedActorAction,huntingTargets} from "./party-combat.js?v=1.8.29";
 import {faunaActors} from "./fauna.js?v=1.2.0";
 import {FAUNA_SPECIES} from "../assets/catalogs/fauna/fauna-catalog.js?v=1.0.0";
 import {graphForCaptive} from "../story/dialogue-catalog.js?v=1.3.0";
 import {recordObservation} from "./observations.js?v=1.0.0";
+import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
 import {OBJECTS,objectAt,doorAt,mapSize} from "../engine/world.js?v=0.3.29";
 export function defaultObjects(){return Object.fromEntries(Object.values(OBJECTS).map(o=>[o.id,{opened:false,inspected:false}]));}
 // M07: physical storage. Runtime MFS records remain immutable; contents live in campaign state.
@@ -22,6 +23,7 @@ export function interactionActorMarker(state,o,explicit=false){
 function faunaCorpse(state,id){return faunaActors(state).find(a=>a.hp===0&&a.id+".body"===id)||null;}
 export function nearbyObjects(player,state=null){
  const {w,h}=mapSize(player.map),seen=new Set(),out=[];
+ if(state&&player.map===MAP&&player.floor===0&&player.prologue?.awakening==="complete"&&Math.abs(player.x-81)+Math.abs(player.y-55)<=1&&!state.encounter?.actors?.[RESCUE_SURVIVOR]&&RESCUE_HOSTAGES.every(id=>state.encounter?.actors?.[id]?.vitals.hp>0)){out.push({id:RESCUE_SURVIVOR+".escort",kind:"rescue_survivor",type:"actor_marker",name:"Ranny podróżny — eskorta",geometry:{x:81,y:55},description:"Zabierz rannego do grupy ocalałych."});}
  for(const a of faunaActors(state)){if(a.hp!==0||Math.abs(player.x-a.x)+Math.abs(player.y-a.y)>1)continue;const id=a.id+".body";out.push({id,name:"Tusza: "+FAUNA_SPECIES[a.species].name,type:"corpse",kind:"container",description:"Zasoby upolowanego zwierzęcia.",geometry:{x:a.x,y:a.y},blocking:false});seen.add(id);}
  if(state)for(const a of huntingTargets(state)){const id=a.id+".hunt",def=FAUNA_SPECIES[a.species];out.push({id,actorId:a.id,name:def.name,kind:"hunt",type:"animal",description:"Dzikie zwierzę · "+a.hp+"/"+def.hp+" HP.",geometry:{x:a.x,y:a.y},blocking:false});seen.add(id);}
  for(const a of nearbySurrendered(state)){const id=a.id+".surrender";out.push({id,actorId:a.id,name:(a.captive?"Jeniec — ":"Poddany ")+hostileName(a.id),type:"surrendered",kind:"surrendered",description:a.captive?"Jeniec — "+(a.captiveOrder==="hold"?"pozostaje na miejscu.":"podąża za bohaterem."):a.disarmed?"Żywy, rozbrojony przeciwnik.":"Żywy przeciwnik, który zaprzestał walki.",geometry:{x:a.x,y:a.y},blocking:true});seen.add(id);}
@@ -98,6 +100,8 @@ export function captiveDialogueActor(state,id){
  return {id:a.id,name:hostileName(a.id),role:"Jeniec",storyRole:"hostile",map:a.map,x:a.x,y:a.y,dialogue,captiveDialogue:true};
 }
 export function objectActions(object,state){
+ if(object.kind==="rescue_survivor")return [{id:"escort_survivor",label:"Zabierz rannego"}];
+ if(object.id==="prologue_001.obj.cage"&&state.player?.prologue?.awakening==="complete"&&!RESCUE_HOSTAGES.every(id=>state.encounter?.actors?.[id]))return [{id:"inspect",label:"Zbadaj"},{id:"free_hostages",label:"Uwolnij zakładników"}];
  if(object.kind==="hunt")return [{id:"hunt_light",label:"Atak lekki / strzał"},{id:"hunt_heavy",label:"Atak ciężki / celowany strzał"}];
  if(object.kind==="surrendered"){const a=nearbySurrendered(state).find(a=>a.id===object.actorId);if(!a)return [];return [{id:"inspect",label:"Zbadaj"},...(!a.disarmed?[{id:"disarm",label:"Rozbrój (broń na ziemię)"}]:!a.captive?[{id:"capture",label:"Weź do niewoli"}]:[{id:a.captiveOrder==="hold"?"follow":"hold",label:a.captiveOrder==="hold"?"Podążaj za mną":"Pozostań tutaj"}]),...(captiveDialogueActor(state,a.id)?[{id:"talk_captive",label:"Rozmawiaj z jeńcem"}]:[]),{id:"release",label:"Uwolnij"}];}
  const rec=state.objects[object.id]||{};
@@ -114,6 +118,8 @@ export function useObject(state,object,action){
  const actual=nearbyObjects(state.player,state).find(o=>o.id===object?.id);
  if(!actual)return "Podejdź do obiektu.";
  object=actual;
+ if(action==="free_hostages"&&object.id==="prologue_001.obj.cage")return rescueAction(state,mfsScene(MAP),"hostages").message;
+ if(action==="escort_survivor"&&object.kind==="rescue_survivor")return rescueAction(state,mfsScene(MAP),"survivor").message;
  if(object.kind==="surrendered"){if(action==="inspect")return object.description;return surrenderedActorAction(state,object.actorId,action).message;}
  if(!["inspect","open","take","read","rest","sit","light"].includes(action))return "Nieznana czynność.";
  if(["open","take"].includes(action)&&!isContainer(object))return "To nie jest pojemnik.";

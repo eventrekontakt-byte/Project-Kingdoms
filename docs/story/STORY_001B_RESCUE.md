@@ -15,3 +15,6 @@ Oddzielna organiczna osada wg MDS/MFS. Projektować po prologu; wprowadzać zbie
 
 ## R2 WIP — 0.3.149
 Alpha 0.3.149 STORY-001B R2 WIP: czterech aktorów obozu na istniejących markerach, AI/loot/kapitulacja i cel z realnego stanu, bez dowódcy. CI/Pages/Android i balans niezweryfikowane. R3/R4 otwarte. Roboczo 3 zrównoważonych wojowników i ostrożny strażnik; bez zmian geometrii i schematu zapisu. Test regresji tests/story-camp.mjs dodany do CI.
+
+## R3 WIP — 0.3.150
+2026-12-15 | Alpha 0.3.150 R3 WIP: akcja klatki, 3 cywile oraz powrót po rannego, lokalne podążanie poza walką, trwałe rekordy aktorów, cele M13. Bez członkostwa party i bez mechaniki jeńców. R2 poprawka Pages PASS 49551551888, CI w toku przy rozpoczęciu. R3 CI/Pages/Android, trasa, wydajność i odzyskanie grupy otwarte; R4 brak mapy Brzeziny.

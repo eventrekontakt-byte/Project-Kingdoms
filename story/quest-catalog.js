@@ -9,6 +9,7 @@ const heard=(choice)=>({kind:"dialogue",actor:obj("survivor"),choice});
 const met=any(heard("survivor_start:help"),heard("survivor_start:ask"));
 const aid=heard("survivor_aid:aid"),account=heard("survivor_account:acknowledge");
 const scout={kind:"neutralized",id:obj("scout")};
+const rescued={kind:"all",conditions:[1,2,3].map(n=>({kind:"escort",id:obj("prisoner"+n)}))};
 const camp={kind:"all",conditions:[1,2,3,4].map(n=>({kind:"neutralized",id:obj("orc"+n)}))};
 export const MAIN_PROLOGUE_ID="prologue.crossroads.v1";
 export const QUESTS=Object.freeze([{
@@ -32,6 +33,8 @@ export const QUESTS=Object.freeze([{
   {id:"aid",type:"protect",role:"required",label:"Udziel rannemu pierwszej pomocy",condition:aid,reveal:met},
   {id:"account",type:"discover",role:"required",label:"Dowiedz się, co stało się z pozostałymi",condition:account,reveal:met},
   {id:"scout",type:"defeat",role:"required",label:"Pokonaj lub zmuś do poddania orkijskiego zwiadowcę",condition:scout,reveal:account},
-  {id:"camp",type:"defeat",role:"required",label:"Unieszkodliw czterech Orków w obozie",condition:camp,reveal:scout}
+  {id:"camp",type:"defeat",role:"required",label:"Unieszkodliw czterech Orków w obozie",condition:camp,reveal:scout},
+  {id:"hostages",type:"protect",role:"required",label:"Uwolnij trzech zakładników z klatki",condition:rescued,reveal:camp,live:true},
+  {id:"escort",type:"protect",role:"required",label:"Wróć po rannego i dołącz go do ocalałych",condition:{kind:"escort",id:obj("survivor")},reveal:rescued,live:true}
  ]
 }]);

@@ -1,10 +1,10 @@
 # Aktywny backlog — CMS 1.0
-2026-12-15 | Alpha 0.3.149 | D019/D020/D021/D022. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
+2026-12-15 | Alpha 0.3.150 | D019/D020/D021/D022. Historia wcześniejszych pozycji w Git (5475a1bba83334fcae78a9776083d9edbe697a62), DEVELOPMENT_LOG i raportach.
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
 | STORY-001A | R3 CI/Pages PASS | Przygaszenie, pamięć, ponowna rozmowa, rekrutacja; fizyczny Android otwarty. |
-| STORY-001B | R2 WIP / P0 | Main quest, ranny, pierwsza pomoc narracyjna, relacja, zwiadowca. R2 aktorzy i cel w kodzie; QA/ balans; R3 uwolnienie/eskorta rannego i 3 zakładników; R4 przejście z grupą do Brzeziny. |
+| STORY-001B | R3 WIP / P0 | Main quest, ranny, pierwsza pomoc narracyjna, relacja, zwiadowca. R2 aktorzy i cel w kodzie; QA/ balans; R3 uwolnienie/eskorta rannego i 3 zakładników; R4 przejście z grupą do Brzeziny. |
 | BRZEZINA-001 | Po STORY-001B R4 | Projekt MDS/MFS wsi i kolejno produkcja/handel/gospodarka; jeszcze brak mapy i runtime. |
 | PERF-001 | P0 przed STORY | R1 culling sektorów/sprite/FX i lazy overview; QA Android; R2 profilowanie FPS/frametime, budżet dekodowania/cache, DPR wg pomiarów. |
 | ENVIRONMENT-001 R1–R4 | P0 przed STORY | R1 kalendarz/pogoda/minimapa kampanii; CI/Pages/Android; R2A maska przesmyku QA; R2B pozostałe plansze, mapa świata i wiedza; R3 sezonowe warianty assetów/klimat, R4 mechanika M28/AI/transport. |
@@ -59,3 +59,5 @@ Aktualna partia: 0.3.126 R1: rozbrojenie/drop, uwolnienie, CI PASS 49295229754; 
 2026-12-15 | Alpha 0.3.143 | STORY-001 preprodukcja WIP: autor chce przejść do fabuły przesmyku. PERF R1 CI/Pages PASS 49529397473/49529394927, fizyczne FPS i dalsza optymalizacja otwarte. R2A mgła działa wg autora; ENV R2B/R3/R4 otwarte. Odczyt PROLOGUE-001, Lore Bible 0.3, GMS M12–14, 7 POI i dialog/quest pilot. Projekt rozdziału w docs/story/STORY_001_DRAFT.md, niezatwierdzony; bez zmian runtime, zapisów i kanonu. Najpierw ustalić decyzje narracyjne i dialog przebudzenia.
 
 2026-12-15 | 0.3.149 R2 QA: Pages PASS 49551281872; CI 49551282607 FAIL stary kontrakt continuationPending po zwiadowcy. Zaktualizowano regresję: wymagane cztery realne aktory na rzeczywistej mapie, kapitulacja i brak przedwczesnego finału. Ponowny CI otwarty; R3/R4 nadal otwarte.
+
+2026-12-15 | Alpha 0.3.150 R3 WIP: akcja klatki, 3 cywile oraz powrót po rannego, lokalne podążanie poza walką, trwałe rekordy aktorów, cele M13. Bez członkostwa party i bez mechaniki jeńców. R2 poprawka Pages PASS 49551551888, CI w toku przy rozpoczęciu. R3 CI/Pages/Android, trasa, wydajność i odzyskanie grupy otwarte; R4 brak mapy Brzeziny.

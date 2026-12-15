@@ -765,6 +765,17 @@ console.log("ANIMALS-001 R1B2: 240 atlas cells, direction/clip bounds and one-sh
  assert.equal(CAMP_HOSTILES.filter(id=>hero.encounter.actors[id]).length,4,"all authored camp spawn tiles must be walkable");
  for(const id of CAMP_HOSTILES)hero.encounter.actors[id].surrendered=true;
  assert.ok(updateQuests(hero,QUESTS).some(e=>e.id===MAIN_PROLOGUE_ID&&e.goal==="camp"));
+ assert.equal(main().status,"in_progress");assert.equal(main().continuationPending,undefined);
+ const {RESCUE_HOSTAGES,RESCUE_SURVIVOR,rescueAction,stepRescueEscort}=await import("../systems/party-combat.js");
+ assert.equal(rescueAction(hero,s,"hostages").ok,false);
+ hero.player={...hero.player,x:20,y:23};assert.equal(rescueAction(hero,s,"hostages").ok,true);
+ assert.equal(RESCUE_HOSTAGES.filter(id=>hero.encounter.actors[id]?.escort).length,3);
+ assert.equal(rescueAction(hero,s,"hostages").ok,false);
+ updateQuests(hero,QUESTS);assert.ok(main().goals.find(g=>g.id==="hostages").done);
+ hero.player={...hero.player,x:81,y:56};assert.equal(rescueAction(hero,s,"survivor").ok,true);
+ updateQuests(hero,QUESTS);assert.ok(main().goals.find(g=>g.id==="escort").done);
+ hero.encounter=normalizeEncounter(JSON.parse(JSON.stringify(hero.encounter)));
+ assert.ok([...RESCUE_HOSTAGES,RESCUE_SURVIVOR].every(id=>hero.encounter.actors[id]?.escort));
  assert.equal(main().status,"in_progress");assert.equal(main().continuationPending,true);assert.equal(hero.quests[MAIN_PROLOGUE_ID].resolvedAt,null);
  assert.deepEqual(normalizeQuests(JSON.parse(JSON.stringify(hero.quests))),hero.quests);
  assert.ok(normalizeJournal(JSON.parse(JSON.stringify(hero.journal))).statements[survivor+":survivor_account"]);
