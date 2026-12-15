@@ -38,3 +38,6 @@ R1A: 32 OTL outdoor-map definitions, 96 SVGs, existing 17 definitions preserved.
 ## R1B — nature, agriculture and exterior materials
 
 18 nature definitions / 54 SVGs, six crop species × five states × three variants / 90 SVGs, 12 ATL materials / 36 SVGs. No change to logical tiles, crop simulation, building template geometry or map registry. Catalog tags and state filters. Art review and runtime binding still required.
+
+## R1C — building exteriors
+36 exact MTL building references, 108 SVGs, original dimensions and entry, four rotations supported by future renderer. Roof graphics are schematic top-down review art. No alteration to map geometry. Covers all Brzezina r7 building templates and additional farm templates.

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "catalog": "ATL",
-  "catalogVersion": "1.3.0",
+  "catalogVersion": "1.4.0",
   "status": "review",
   "purpose": "Architectural and outdoor Texture Library; visual variants only",
   "tilePixels": 32,
@@ -1285,6 +1285,2202 @@
         "farm",
         "hamlet"
       ]
+    },
+    {
+      "id": "atl.building.house_s01",
+      "name": "Dom S – otwarty — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "HOUSE_S01",
+        "version": 7
+      },
+      "buildingType": "house",
+      "footprint": {
+        "w": 5,
+        "h": 6
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 2,
+        "y": 5
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/house_s01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/house_s01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/house_s01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "house"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.house_s02",
+      "name": "Dom S – sypialnia boczna — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "HOUSE_S02",
+        "version": 8
+      },
+      "buildingType": "house",
+      "footprint": {
+        "w": 5,
+        "h": 6
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 2,
+        "y": 5
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/house_s02/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/house_s02/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/house_s02/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "house"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.house_s03",
+      "name": "Dom S – sypialnia tylna — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "HOUSE_S03",
+        "version": 8
+      },
+      "buildingType": "house",
+      "footprint": {
+        "w": 5,
+        "h": 6
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 2,
+        "y": 5
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/house_s03/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/house_s03/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/house_s03/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "house"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.house_m01",
+      "name": "Dom M – wspólna izba — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "HOUSE_M01",
+        "version": 6
+      },
+      "buildingType": "house",
+      "footprint": {
+        "w": 6,
+        "h": 7
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 3,
+        "y": 6
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/house_m01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/house_m01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/house_m01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "house"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.house_m02",
+      "name": "Dom M – boczne pokoje — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "HOUSE_M02",
+        "version": 7
+      },
+      "buildingType": "house",
+      "footprint": {
+        "w": 6,
+        "h": 7
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 3,
+        "y": 6
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/house_m02/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/house_m02/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/house_m02/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "house"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.house_m03",
+      "name": "Dom M – izba tylna — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "HOUSE_M03",
+        "version": 7
+      },
+      "buildingType": "house",
+      "footprint": {
+        "w": 6,
+        "h": 7
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 3,
+        "y": 6
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/house_m03/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/house_m03/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/house_m03/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "house"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.house_l01",
+      "name": "Dom L – rodzinna sala — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "HOUSE_L01",
+        "version": 6
+      },
+      "buildingType": "house",
+      "footprint": {
+        "w": 7,
+        "h": 8
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 3,
+        "y": 7
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/house_l01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/house_l01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/house_l01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "house"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.shop_m01",
+      "name": "Sklep standardowy — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "SHOP_M01",
+        "version": 7
+      },
+      "buildingType": "shop",
+      "footprint": {
+        "w": 6,
+        "h": 7
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 3,
+        "y": 6
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/shop_m01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/shop_m01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/shop_m01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "shop"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.smithy_m01",
+      "name": "Kuźnia standardowa — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "SMITHY_M01",
+        "version": 6
+      },
+      "buildingType": "smithy",
+      "footprint": {
+        "w": 6,
+        "h": 8
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 3,
+        "y": 7
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/smithy_m01/v1.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/smithy_m01/v2.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/smithy_m01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "smithy"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.bakery_m01",
+      "name": "Piekarnia — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "BAKERY_M01",
+        "version": 7
+      },
+      "buildingType": "bakery",
+      "footprint": {
+        "w": 6,
+        "h": 7
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 3,
+        "y": 6
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/bakery_m01/v1.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/bakery_m01/v2.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/bakery_m01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "bakery"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.apothecary_m01",
+      "name": "Apteka — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "APOTHECARY_M01",
+        "version": 8
+      },
+      "buildingType": "apothecary",
+      "footprint": {
+        "w": 6,
+        "h": 7
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 3,
+        "y": 6
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/apothecary_m01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/apothecary_m01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/apothecary_m01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "apothecary"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.inn_l01",
+      "name": "Karczma z noclegami — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "INN_L01",
+        "version": 5
+      },
+      "buildingType": "inn",
+      "footprint": {
+        "w": 10,
+        "h": 12
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 5,
+        "y": 11
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/inn_l01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/inn_l01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/inn_l01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "inn"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.workshop_m01",
+      "name": "Warsztat stolarski — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "WORKSHOP_M01",
+        "version": 4
+      },
+      "buildingType": "workshop",
+      "footprint": {
+        "w": 6,
+        "h": 8
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 3,
+        "y": 7
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/workshop_m01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/workshop_m01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/workshop_m01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "workshop"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.chapel_m01",
+      "name": "Kaplica — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "CHAPEL_M01",
+        "version": 3
+      },
+      "buildingType": "chapel",
+      "footprint": {
+        "w": 6,
+        "h": 8
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 3,
+        "y": 7
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/chapel_m01/v1.svg",
+          "status": "review",
+          "roofStyle": "slate"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/chapel_m01/v2.svg",
+          "status": "review",
+          "roofStyle": "slate"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/chapel_m01/v3.svg",
+          "status": "review",
+          "roofStyle": "slate"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "chapel"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.guardhouse_m01",
+      "name": "Strażnica — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "GUARDHOUSE_M01",
+        "version": 3
+      },
+      "buildingType": "guardhouse",
+      "footprint": {
+        "w": 6,
+        "h": 7
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 3,
+        "y": 6
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/guardhouse_m01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/guardhouse_m01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/guardhouse_m01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "guardhouse"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.granary_m01",
+      "name": "Spichlerz — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "GRANARY_M01",
+        "version": 5
+      },
+      "buildingType": "granary",
+      "footprint": {
+        "w": 6,
+        "h": 8
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 2,
+        "y": 7
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/granary_m01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/granary_m01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/granary_m01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "granary"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.house_s05",
+      "name": "Dom młodej rodziny — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "HOUSE_S05",
+        "version": 4
+      },
+      "buildingType": "house",
+      "footprint": {
+        "w": 5,
+        "h": 6
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 2,
+        "y": 5
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/house_s05/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/house_s05/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/house_s05/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "house"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.house_m06",
+      "name": "Dom ogrodnika — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "HOUSE_M06",
+        "version": 3
+      },
+      "buildingType": "house",
+      "footprint": {
+        "w": 6,
+        "h": 7
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 3,
+        "y": 6
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/house_m06/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/house_m06/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/house_m06/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "house"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.civic_hall_m02",
+      "name": "Ratusz dzielnicowy — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "CIVIC_HALL_M02",
+        "version": 4
+      },
+      "buildingType": "hall",
+      "footprint": {
+        "w": 8,
+        "h": 10
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 4,
+        "y": 9
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/civic_hall_m02/v1.svg",
+          "status": "review",
+          "roofStyle": "slate"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/civic_hall_m02/v2.svg",
+          "status": "review",
+          "roofStyle": "slate"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/civic_hall_m02/v3.svg",
+          "status": "review",
+          "roofStyle": "slate"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "hall"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.rur_house_s01",
+      "name": "Chałupa zagrodnika — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "RUR_HOUSE_S01",
+        "version": 2
+      },
+      "buildingType": "hut",
+      "footprint": {
+        "w": 5,
+        "h": 6
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 2,
+        "y": 5
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/rur_house_s01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/rur_house_s01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/rur_house_s01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "hut"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.rur_house_m01",
+      "name": "Dom gospodarza — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "RUR_HOUSE_M01",
+        "version": 3
+      },
+      "buildingType": "house",
+      "footprint": {
+        "w": 6,
+        "h": 8
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 3,
+        "y": 7
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/rur_house_m01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/rur_house_m01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/rur_house_m01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "house"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.rur_house_l01",
+      "name": "Dom zamożnego gospodarza — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "RUR_HOUSE_L01",
+        "version": 6
+      },
+      "buildingType": "large_house",
+      "footprint": {
+        "w": 9,
+        "h": 10
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 4,
+        "y": 9
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/rur_house_l01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/rur_house_l01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/rur_house_l01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "large_house"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.rur_granary_s01",
+      "name": "Mały spichlerz — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "RUR_GRANARY_S01",
+        "version": 5
+      },
+      "buildingType": "granary",
+      "footprint": {
+        "w": 5,
+        "h": 6
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 2,
+        "y": 5
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/rur_granary_s01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/rur_granary_s01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/rur_granary_s01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "granary"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.rur_barn_m01",
+      "name": "Stodoła średnia — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "RUR_BARN_M01",
+        "version": 5
+      },
+      "buildingType": "barn",
+      "footprint": {
+        "w": 7,
+        "h": 9
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 2,
+        "y": 8
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/rur_barn_m01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/rur_barn_m01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/rur_barn_m01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "barn"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.rur_barn_l01",
+      "name": "Stodoła z poddaszem — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "RUR_BARN_L01",
+        "version": 5
+      },
+      "buildingType": "barn",
+      "footprint": {
+        "w": 9,
+        "h": 12
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 3,
+        "y": 11
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/rur_barn_l01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/rur_barn_l01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/rur_barn_l01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "barn"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.rur_hayshed_s01",
+      "name": "Szopa na siano — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "RUR_HAYSHED_S01",
+        "version": 2
+      },
+      "buildingType": "shed",
+      "footprint": {
+        "w": 5,
+        "h": 7
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 2,
+        "y": 6
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/rur_hayshed_s01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/rur_hayshed_s01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/rur_hayshed_s01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "shed"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.rur_stable_m01",
+      "name": "Stajnia średnia — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "RUR_STABLE_M01",
+        "version": 3
+      },
+      "buildingType": "stable",
+      "footprint": {
+        "w": 7,
+        "h": 9
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 2,
+        "y": 8
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/rur_stable_m01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/rur_stable_m01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/rur_stable_m01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "stable"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.rur_stable_l01",
+      "name": "Stajnia z zapleczem — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "RUR_STABLE_L01",
+        "version": 4
+      },
+      "buildingType": "stable",
+      "footprint": {
+        "w": 9,
+        "h": 12
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 3,
+        "y": 11
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/rur_stable_l01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/rur_stable_l01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/rur_stable_l01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "stable"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.rur_byre_m01",
+      "name": "Obora — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "RUR_BYRE_M01",
+        "version": 4
+      },
+      "buildingType": "byre",
+      "footprint": {
+        "w": 8,
+        "h": 10
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 3,
+        "y": 9
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/rur_byre_m01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/rur_byre_m01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/rur_byre_m01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "byre"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.rur_coop_s01",
+      "name": "Kurnik mały — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "RUR_COOP_S01",
+        "version": 3
+      },
+      "buildingType": "coop",
+      "footprint": {
+        "w": 4,
+        "h": 5
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 2,
+        "y": 4
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/rur_coop_s01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/rur_coop_s01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/rur_coop_s01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "coop"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.rur_mill_s01",
+      "name": "Młyn mały — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "RUR_MILL_S01",
+        "version": 3
+      },
+      "buildingType": "mill",
+      "footprint": {
+        "w": 6,
+        "h": 8
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 3,
+        "y": 7
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/rur_mill_s01/v1.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/rur_mill_s01/v2.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/rur_mill_s01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "mill"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.rur_sawmill_m01",
+      "name": "Tartak — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "RUR_SAWMILL_M01",
+        "version": 6
+      },
+      "buildingType": "sawmill",
+      "footprint": {
+        "w": 9,
+        "h": 12
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 3,
+        "y": 11
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/rur_sawmill_m01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/rur_sawmill_m01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/rur_sawmill_m01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "sawmill"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.rur_brewery_m01",
+      "name": "Browar wiejski — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "RUR_BREWERY_M01",
+        "version": 3
+      },
+      "buildingType": "brewery",
+      "footprint": {
+        "w": 9,
+        "h": 12
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 4,
+        "y": 11
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/rur_brewery_m01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/rur_brewery_m01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/rur_brewery_m01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "brewery"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.rur_tannery_m01",
+      "name": "Garbarnia wiejska — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "RUR_TANNERY_M01",
+        "version": 3
+      },
+      "buildingType": "tannery",
+      "footprint": {
+        "w": 8,
+        "h": 10
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 4,
+        "y": 9
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/rur_tannery_m01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/rur_tannery_m01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/rur_tannery_m01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "tannery"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.rur_shed_s01",
+      "name": "Szopa narzędziowa — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "RUR_SHED_S01",
+        "version": 3
+      },
+      "buildingType": "shed",
+      "footprint": {
+        "w": 4,
+        "h": 5
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 2,
+        "y": 4
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/rur_shed_s01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/rur_shed_s01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/rur_shed_s01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "shed"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
+    },
+    {
+      "id": "atl.building.rur_annex_s01",
+      "name": "Oficyna gospodarcza — bryła zewnętrzna",
+      "category": "building",
+      "sourceRef": {
+        "id": "RUR_ANNEX_S01",
+        "version": 4
+      },
+      "buildingType": "annex",
+      "footprint": {
+        "w": 6,
+        "h": 8
+      },
+      "orientations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "entry": {
+        "x": 3,
+        "y": 7
+      },
+      "status": "review",
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/buildings/rur_annex_s01/v1.svg",
+          "status": "review",
+          "roofStyle": "thatch"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/buildings/rur_annex_s01/v2.svg",
+          "status": "review",
+          "roofStyle": "shingle"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/buildings/rur_annex_s01/v3.svg",
+          "status": "review",
+          "roofStyle": "clay"
+        }
+      ],
+      "pack": "rural-expansion-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm",
+        "annex"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ],
+      "placementRules": {
+        "collision": "map-authoritative",
+        "orientation": "match-template"
+      }
     }
   ]
 }
