@@ -37,7 +37,7 @@ assert.equal(gatherResource({...state,player:{...pos,map:"other"}},pos,art).ok,f
 console.log("Brzezina harvest PASS",JSON.stringify({resources:rp.instances.length,types:[...new Set(rp.instances.map(e=>e.assetId))],paths:rp.needed.size}));
 
 import {seatOptions,takeSeat,activeSeat,standUp} from "../systems/seating.js";
-import {registerMfs} from "../engine/mfs/core.js";
+import {registerMfs} from "../engine/mfs/core.js?v=0.3.29";
 import {objectActions,useObject} from "../systems/interactions.js";
 import {serializeGame} from "../save/storage.js";
 registerMfs(bundle);

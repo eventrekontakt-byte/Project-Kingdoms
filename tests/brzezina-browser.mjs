@@ -102,10 +102,49 @@ try{
  await page.keyboard.press("ArrowLeft");await at(12,5);
  await page.waitForFunction(()=>["ready","partial","fallback"].includes(document.querySelector("#world").dataset.interiorArt));
  const inside=await save();assert.equal(inside.state.player.map,"brzezina_001.b010.f0");
+ // Follow authored MFS approaches, not a teleport or a blocked furniture tile.
+ async function seatRoute(map,x,y,type){
+  return page.evaluate(async({map,x,y,type})=>{
+   const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),{seatOptions}=await import("/systems/seating.js?v=1.0.0"),s=mfsScene(map);
+   const targets=new Map();for(const o of s.records.values())if(o.type===type)for(const seat of seatOptions(s,o))targets.set(seat.approach.y*s.width+seat.approach.x,seat);
+   const start=y*s.width+x,seen=new Map([[start,null]]),q=[start],dirs=[[1,0,"ArrowRight","ArrowLeft"],[-1,0,"ArrowLeft","ArrowRight"],[0,1,"ArrowDown","ArrowUp"],[0,-1,"ArrowUp","ArrowDown"]];
+   let goal=null;
+   for(let i=0;i<q.length;i++){const k=q[i],x=k%s.width,y=Math.floor(k/s.width);if(targets.has(k)){goal=k;break;}for(const [dx,dy,key,back] of dirs){const nx=x+dx,ny=y+dy,n=ny*s.width+nx;if(nx<0||ny<0||nx>=s.width||ny>=s.height||s.blocked(nx,ny)||s.portals.has(n)||s.doors.has(n)||seen.has(n))continue;seen.set(n,{prev:k,x:nx,y:ny,key,back,px:x,py:y});q.push(n);}}
+   if(goal===null)throw Error("No reachable seat: "+map+" "+type);
+   const steps=[];for(let k=goal;k!==start;){const v=seen.get(k);steps.push(v);k=v.prev;}steps.reverse();
+   return {seat:targets.get(goal),steps};
+  },{map,x,y,type});
+ }
+ async function sitAt(target){
+  const {seat,steps}=target;
+  for(const s of steps){await page.keyboard.press(s.key);await at(s.x,s.y);}
+  await at(seat.approach.x,seat.approach.y);
+  await page.evaluate(()=>document.querySelector("#interactBtn").click());
+  await page.locator("#objectPanel").waitFor({state:"visible"});
+  const select=page.locator("#nearbyInteractionTarget");if(await select.count())await select.selectOption(seat.objectId);
+  await page.locator("#objectPanel").getByRole("button",{name:"Usiądź",exact:true}).click();
+  await page.waitForFunction(id=>{const d=document.querySelector("#world").dataset;return d.playerSeated==="true"&&d.seatStation===id&&d.playerClip==="sit";},seat.stationId,{timeout:30000});
+  assert.equal(await page.locator("#world").getAttribute("data-seat-visual"),seat.x+","+seat.y);
+  const seatedSave=await save();assert.equal(seatedSave.state.seating,undefined);assert.deepEqual([seatedSave.state.player.map,seatedSave.state.player.x,seatedSave.state.player.y],[seat.map,seat.approach.x,seat.approach.y]);
+  await page.screenshot({path:"qa-artifacts/brzezina/seated-"+seat.objectId.split(".").at(-1)+".png"});
+ }
+ async function standAndReturn(target,byMove=false){
+  const steps=[...target.steps].reverse();
+  if(!byMove||!steps.length){await page.evaluate(()=>document.querySelector("#interactBtn").click());await page.waitForFunction(()=>document.querySelector("#world").dataset.playerSeated==="false");}
+  for(const s of steps){await page.keyboard.press(s.back);await at(s.px,s.py);}
+  assert.equal(await page.locator("#world").getAttribute("data-player-seated"),"false");
+ }
+ const stool=await seatRoute("brzezina_001.b010.f0",12,5,"stool");await sitAt(stool);await standAndReturn(stool,true);
+ await at(12,5);
+ console.log("Brzezina interior stool: authored approach, CTL sit, movement stand and safe save PASS");
+
  await page.screenshot({path:"qa-artifacts/brzezina/interior.png"});
  await page.keyboard.press("ArrowRight");await at(44,64);
  await page.waitForFunction(()=>document.querySelector("#world").dataset.brzezinaArt==="ready");
  const returned=await save();assert.deepEqual([returned.state.player.map,returned.state.player.x,returned.state.player.y],["brzezina_001",44,64]);
+ const bench=await seatRoute("brzezina_001",44,64,"bench");await sitAt(bench);await standAndReturn(bench,false);await at(44,64);
+ console.log("Brzezina outdoor bench: authored approach, CTL sit, explicit stand and safe save PASS");
+
  await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev");await at(44,64);
  assert.equal(await page.locator("#world").getAttribute("data-brzezina-renderer"),mode);
  await page.setViewportSize({width:394,height:853});
