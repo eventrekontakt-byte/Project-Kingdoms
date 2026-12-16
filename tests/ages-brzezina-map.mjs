@@ -3,6 +3,7 @@ import {readFile} from "node:fs/promises";
 import {loadBrzezinaDev} from "../engine/mfs/brzezina-dev.js";
 import {BRZEZINA_AGES_PROFILE,planBrzezinaAges} from "../engine/ages-brzezina.js";
 import {planBrzezina} from "../engine/brzezina-artwork.js";
+import {rasterize} from "../engine/mfs/core.js";
 const read=async p=>JSON.parse(await readFile(new URL(p,import.meta.url),"utf8"));
 const input=await loadBrzezinaDev(new URL("../maps/",import.meta.url).href,async url=>({ok:true,json:async()=>JSON.parse(await readFile(new URL(url),"utf8"))}));
 const {bundle,data,report}=input,m=bundle.manifest;
@@ -17,7 +18,12 @@ assert.equal(JSON.stringify(data),source,"authored map must remain unchanged");
 assert.deepEqual(p,same,"fixed profile and seed must be deterministic");
 assert.equal(p.profileId,BRZEZINA_AGES_PROFILE.profileId);assert.equal(p.profileVersion,8);
 assert.equal(p.terrain.complete,true);assert.deepEqual(p.ground,legacy.ground);
-assert.deepEqual(p.terrain.surface,legacy.terrain.surface);assert.deepEqual(p.terrain.elevation,legacy.terrain.elevation);
+assert.deepEqual(p.terrain.surface,legacy.terrain.surface);
+// Legacy visual relief is disabled (null); compare AGES relief with authored MFS instead.
+assert.equal(legacy.terrain.elevation,null);
+const expectedElevation=new Int16Array(m.width*m.height);
+for(const e of data.terrain.elevations||[])for(const k of rasterize(e.geometry,m.width,m.height))expectedElevation[k]=e.elevation;
+for(let k=0;k<expectedElevation.length;k++)assert.equal(p.terrain.elevation[k],expectedElevation[k],"authored elevation cell "+k);
 for(const k of ["buildings","trees","props","rural"]){
  assert.deepEqual(p[k].map(x=>x.o),legacy[k].map(x=>x.o),k+" authored objects");
 }
