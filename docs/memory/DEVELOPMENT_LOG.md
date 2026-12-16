@@ -421,3 +421,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 2026-12-16 | P2E2 Node QA PASS: workflow 49751629971, NTL 55/55 drzew, 14/14 pól, 6 gatunków, 589 kafli, 21 obrazów; MFS r6/r7 0 ERROR/10 WARNING/1 INFO, rural 0. Pełny CI 49751656957/Pages/Android otwarte.
 
 2026-12-16 | BRZEZINA P2E3 WIP: OTL 1.5, 64/64 obiekty (8 modeli), 7 studni, 3 kramy, 2 ławy, koryto, 7 stogów, 30 płotów/231 m/86 segmentów (15 poziomych i 15 pionowych), 14 narzędzi/stanowisk pola. Wariant plain, ścisły typ/footprint/blocking, segmenty w obrysie, wspólne obrazy, fallback, inspekcja i tryby Viewer; 50 blokujących i 26 stanowisk bez zmian. P2E2 pełny CI 49751656957 PASS. Commit c2a2e0b, Brzezina CI 49753605379 i pełny CI P2E3 otwarte. Pages/Android/art otwarte. Następnie P2E4 runtime, P2F odbiór, P3 transfer.
+
+2026-12-16 | P2E3 Node QA PASS: workflow 49753605379, MFS r6/r7 0 ERROR/10 WARNING/1 INFO, rural 0, OTL 64/64, 8 modeli, płoty 30/231 m/86 segmentów, 26 stanowisk. Pełny CI P2E2 49751656957 PASS; P2E3 49753625161, Pages/Android/art otwarte.
