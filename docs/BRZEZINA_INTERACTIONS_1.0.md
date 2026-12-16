@@ -13,7 +13,7 @@
 ## Partie
 | ID | Zakres | Kryterium |
 |---|---|---|
-| R1A | Zioła, grzyby, owoce leśne | Publiczne, dostępne punkty, rozpoznanie, zbieranie, przedmiot M07, wyczerpanie, zapis/reload, ten sam stan w AGES i legacy. Wdrożenie 0.3.179: 221/13/27, Node PASS; browser otwarty. |
+| R1A | Zioła, grzyby, owoce leśne | Publiczne, dostępne punkty, rozpoznanie, zbieranie, przedmiot M07, wyczerpanie, zapis/reload, ten sam stan w AGES i legacy. Wdrożenie 0.3.179: 221/13/27, Node i Chromium AGES/legacy PASS; Pages/Android otwarte. |
 | R1B | Krzesła, ławy, stołki | Stanowisko sit, podejście, zajętość, realna pozycja/klip CTL, wstawanie i przerwanie ruchem, test wnętrza i zewnętrza. Bez magicznej regeneracji. |
 | R1C | Odnawianie i rozwój zbieractwa | Czas gry M28, stan harvested/regrowing, M05 zielarstwo/zbieractwo, balans i warunki środowiska; bez resetu przy reload. |
 | R2 | Wyposażenie i codzienność | Łóżka, pojemniki, półki, ogień, studnie, napoje, stoły, drzwi/bramy; dostęp, przedmioty, realne efekty i animacje. |

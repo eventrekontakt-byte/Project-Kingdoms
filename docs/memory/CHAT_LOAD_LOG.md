@@ -451,3 +451,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-16 | Przesmyk B QA: odzyskano handover i reguły, zweryfikowano pięć workflow HEAD i logi Node/Chromium/full, rozszerzono test mostu; WIP do CI/odbioru, obciążenie umiarkowane.
 
 2026-12-16 | BRZEZINA R1A: audyt GMS M05/M07/MFS stanowisk i istniejącego kodu; 9 plików w 2 commitach, pierwsza próba atomowa przekroczyła limit wywołań narzędzia bez zmiany main; Node 221/13/27 PASS, Chromium w toku. WIP; obciążenie wysokie.
+
+2026-12-16 | R1A Chromium matrix 49806620990 PASS po kontroli logów obu rendererów (tymianek 28,59, save/reload i switch); końcowy checkpoint WIP do full/Pages/Android. Obciążenie wysokie.
