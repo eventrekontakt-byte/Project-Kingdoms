@@ -252,6 +252,34 @@ try{
  await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
  console.log("Brzezina R2B: public well drink/refill via UI, full flask refusal, reload PASS");
+ // DEV fixture at the inn's authored stove approach, retaining the actual paid lodging.
+ const fireFixture=structuredClone(waterReload),fireId="brzezina_001.b001.f0.o2";
+ Object.assign(fireFixture.state.player,{map:"brzezina_001.b001.f0",floor:0,x:5,y:20,z:0});
+ Object.assign(fireFixture.state.camera,{x:5.5,y:20.5,zoom:1});
+ fireFixture.state.player.vitals.comfort=30;
+ fireFixture.state.inventory=fireFixture.state.inventory.filter(r=>r.itemId!=="wood");
+ await page.evaluate(payload=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(payload)),fireFixture);
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",alternate,true);await at(5,20);
+ await objectPanel(fireId);
+ await page.locator("#objectPanel").getByRole("button",{name:"Rozpal — 1 drewno",exact:true}).click();
+ assert.match(await page.locator("#objectPanel").textContent(),/Potrzebujesz 1 szt. drewna/);
+ await page.locator("#objectPanel").getByRole("button",{name:"Kup drewno — 2 monety",exact:true}).click();
+ assert.match(await page.locator("#objectPanel").textContent(),/Kupiono 1 drewno/);
+ await page.locator("#objectPanel").getByRole("button",{name:"Rozpal — 1 drewno",exact:true}).click();
+ await page.locator("#objectPanel").getByRole("button",{name:"Ogrzej się (10 min)",exact:true}).click();
+ assert.match(await page.locator("#objectPanel").textContent(),/Ogrzewanie: 10 minut/);
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ const burning=await save();assert.equal(money(burning),1);assert.equal(burning.state.objects[fireId].fireStock,11);
+ assert.equal(burning.state.inventory.some(r=>r.itemId==="wood"),false);assert.equal(burning.state.player.vitals.comfort,35);
+ await page.waitForFunction(()=>document.querySelector("#world").dataset.brzezinaFires==="1");
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",alternate,true);await at(5,20);
+ await page.waitForFunction(()=>document.querySelector("#world").dataset.brzezinaFires==="1");
+ const fireReload=await save();assert.equal(fireReload.state.objects[fireId].fireUntil,burning.state.objects[fireId].fireUntil);
+ await objectPanel(fireId);await page.locator("#objectPanel").getByRole("button",{name:"Zgaś palenisko",exact:true}).click();
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector("#world").dataset.brzezinaFires==="0");
+ assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
+ console.log("Brzezina R2C: actual fuel purchase, ignition, comfort, glow, reload and extinguishing PASS");
  assert.deepEqual(errors,[]);
  console.log("Brzezina "+mode+" mobile Chromium: "+route.length+" actual walking steps, enter/exit b010, save/reload and campaign isolation PASS");
 }finally{await browser.close();}
