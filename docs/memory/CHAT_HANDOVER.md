@@ -1,6 +1,6 @@
 # CHAT_HANDOVER — CMS 1.0
 
-2026-12-16 | Alpha 0.3.190 — R3D QA: runtime e876041, browser QA a3cf8f9. R3C Chromium 49852573653/full 49852573932/Node 49852703307 PASS. R3D: 3 receptury pilotażowe M17: b004.f0.o1 saw 2 wood→plank/30 min/1 moneta, b002.f0.o3 quern grain→flour/20 min/1 moneta, piec karczmy river-fish→cooked-fish/15 min z aktywnym ogniem i prawem dostępu. Fizyczne surowce, opłaty, energia, jakość, XP carpentry/milling/cooking, zapis schema10. Parametry robocze, bez animacji i pełnego katalogu receptur. Runtime wszystkie 7 CI PASS: Node 49856893459, Chromium 49856893355 (dotychczasowe scenariusze), full 49856893677. Dedykowane przyciski trzech receptur i reload dodane a3cf8f9, CI oczekuje. Pages/Android/offline/odbiór otwarte. R4B odłożone; po QA R3E górnictwo.
+2026-12-16 | Alpha 0.3.190 — R3D QA: runtime e876041, dedykowane Chromium 49864656879, Node 49864656778 i full 49864656867 PASS. R3E audyt e850a71: sprawdzono 23 regiony, 46 parcel, 34 budynki, 119 obiektów zewn., 40 wnętrz/392 obiekty i portale. Brak autorskich złóż i stanowisk wydobycia; typ stone to plac, kuźnia ore_crate = storage, kilof/ruda dekoracyjne, grafiki NTL nie są zasobami. Katalog M07 bez kilofa/rudy; górnictwo odłożone do mapy z autorskim złożem, prawa i skończona ilość. Test regresyjny Node 49870944634 PASS, full 49870944655 w toku; bez zmian runtime/map/save/cache. R4A następny (NPC/zajętość), R4B STORY po odbiorze. Pages/Android/offline/odbiór otwarte.
 
 ## Kierunek
 D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii. D020/D022: obowiązkowy Jason i ocaleni; transfer do Brzeziny dopiero po zakończeniu warunków prologu.
@@ -13,4 +13,4 @@ D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS 
 - Otwarte: Android/odsłuch/loading, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety/rasy/GMS, fauna M05/dzik, negocjacje, PERF/ENV.
 
 ## Następna partia
-Potwierdź dedykowane Chromium R3D; R3E górnictwo (audyt złóż, narzędzi, praw i wyczerpania). R4B po odbiorze Brzeziny.
+Sprawdź full R3E, następnie R4A: pilot autorskich NPC i współdzielonej rezerwacji stanowisk (prawa, zajętość, zwalnianie), później handel, produkcja, odroczone czynności i audyt. R4B STORY po R5/odbiorze Brzeziny.
