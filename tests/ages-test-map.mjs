@@ -3,6 +3,7 @@ import {readFile} from "node:fs/promises";
 import {loadAgesDev,isAgesDevMap} from "../engine/mfs/ages-dev.js";
 import {planAges} from "../engine/ages-visual.js";
 import {organicSample} from "../engine/ages-organic.js";
+import {planHydrology,hydroDepthAt} from "../engine/ages-hydrology.js";
 import {TALL_VEGETATION,FLOWERS,planVegetationFields} from "../engine/ages-vegetation.js";
 const base=new URL("../maps/",import.meta.url).href;
 const read=async path=>JSON.parse(await readFile(new URL(path,import.meta.url),"utf8"));
@@ -28,12 +29,12 @@ assert.ok(p.terrain.surface.includes("water")&&p.terrain.surface.includes("wood"
 assert.ok(new Set(p.terrain.elevation).size>=6);
 for(const [k,d] of p.dressing.byCell){assert.ok(!p.dressing.reserved.has(k));assert.ok(!["water","wood","soil","stone"].includes(p.terrain.surface[k]));assert.ok(d.path);}
 const paths=new Set([...p.paths,...p.terrain.paths,...p.dressing.paths]);for(const path of paths)assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).includes("<svg"));
-assert.throws(()=>planAges(m,data,catalogs,{...config,profileVersion:4},123456),/profile/);
+assert.throws(()=>planAges(m,data,catalogs,{...config,profileVersion:5},123456),/profile/);
 console.log("AGES TEST MFS",JSON.stringify({counts:report.counts,stats:report.stats,scenes:bundle.scenes.size,trees:p.trees.length,elevationBands:new Set(p.terrain.elevation).size,terrain:Object.fromEntries([...new Set(p.terrain.surface)].map(k=>[k,p.terrain.surface.filter(x=>x===k).length])),decorations:p.dressing.details.length,paths:paths.size,entries:p.settlement.entries.size,finishes:p.settlement.finishes.size}));
 console.log("AGES: fixed-seed reproducibility, new-seed variation and immutable MFS geometry PASS");
 
 const organic=p.terrain.organic;
-assert.equal(config.profileVersion,3);assert.ok(organic);
+assert.equal(config.profileVersion,4);assert.ok(organic);
 assert.deepEqual(organic.visualSurface,same.terrain.organic.visualSurface);
 assert.deepEqual(organic.light,same.terrain.organic.light);assert.deepEqual(organic.tracks,same.terrain.organic.tracks);
 assert.ok(organic.tracks.length>=4);assert.ok(organic.tracks.every(t=>!t.roadId.endsWith(".field")&&t.points.length>=3));
@@ -86,3 +87,30 @@ for(const d of p.dressing.details){
 }
 assert.equal(tall,stats.tall);assert.equal(flowers,stats.flowers);assert.ok(types.fern_common>0&&types.reed_clump>0&&types.undergrowth_low>0);
 console.log("AGES-003 ecology PASS",JSON.stringify({stats,types,wetNear:wetNear/nNear,wetFar:wetFar/nFar,forestDensity:forest/nForest,meadowDensity:meadow/nMeadow,highPatch:highPatch/nHigh,lowPatch:lowPatch/nLow}));
+
+const hydro=p.terrain.hydrology,old=planAges(m,data,catalogs,{...config,profileVersion:3},123456);
+assert.ok(hydro);assert.deepEqual(hydro,same.terrain.hydrology);
+assert.equal(old.terrain.hydrology,undefined);assert.deepEqual(old.dressing.details,p.dressing.details);assert.equal(p.dressing.details.length,1378);
+assert.deepEqual(old.terrain.organic,p.terrain.organic);assert.deepEqual(old.terrain.surface,p.terrain.surface);
+assert.equal(hydro.water.reduce((a,b)=>a+b,0),726);assert.equal(hydro.wet.reduce((a,b)=>a+b,0),768);
+assert.equal(hydro.bridges.length,1);assert.equal(hydro.bridges[0].cells.length,42);assert.equal(hydro.bridges[0].horizontal,true);
+assert.equal(hydro.bodies.length,1);assert.ok(hydro.bodies[0].flowing&&hydro.bodies[0].vertical);
+let shallow=0,deep=0,near=0,far=0;
+for(let k=0;k<hydro.water.length;k++){
+ if(!hydro.wet[k]){assert.equal(hydro.depth[k],0);continue;}
+ assert.ok(hydro.depth[k]>=.119&&hydro.depth[k]<=1);
+ assert.ok(Math.abs(Math.hypot(hydro.flowX[k],hydro.flowY[k])-1)<1e-6);
+ if(hydro.water[k]&&hydro.shoreDistance[k]===1){near++;shallow+=hydro.depth[k];}
+ if(hydro.water[k]&&hydro.shoreDistance[k]>=3){far++;deep+=hydro.depth[k];}
+ if(hydro.bridgeByCell[k]>=0)assert.equal(p.terrain.surface[k],"wood");
+}
+assert.ok(near>0&&far>0&&deep/far>shallow/near+.3);
+assert.ok(hydro.stones.length>0);
+for(const s of hydro.stones){const k=Math.floor(s.y)*m.width+Math.floor(s.x);assert.equal(hydro.water[k],1);assert.equal(hydro.shoreDistance[k],1);}
+const bridge=hydro.bridges[0];assert.ok(bridge.rails.length>=14&&bridge.posts.length>0);
+for(const k of bridge.cells)assert.equal(bundle.scenes.get(m.mapId).blocked(k%m.width,Math.floor(k/m.width)),false);
+const lake=planHydrology({width:12,height:10,seed:42,surface:Array.from({length:120},(_,k)=>k%12>=3&&k%12<=8&&Math.floor(k/12)>=2&&Math.floor(k/12)<=7?"water":"meadow")});
+assert.equal(lake.bodies.length,1);assert.equal(lake.bodies[0].flowing,false);assert.ok(lake.flowX.every(v=>v===0)&&lake.flowY.every(v=>v===0));
+assert.ok(hydroDepthAt(lake,5.5,4.5)>hydroDepthAt(lake,3.5,4.5));
+const dry=planHydrology({width:4,height:4,seed:1,surface:Array(16).fill("wood")});assert.equal(dry.bridges.length,0);assert.equal(dry.bodies.length,0);
+console.log("AGES-004 hydrology PASS",JSON.stringify({water:726,underDeck:42,bodies:hydro.bodies,bridges:hydro.bridges.map(b=>({cells:b.cells.length,rails:b.rails.length,posts:b.posts.length,horizontal:b.horizontal})),stones:hydro.stones.length,shallow:shallow/near,deep:deep/far,stillLake:lake.bodies[0]}));
