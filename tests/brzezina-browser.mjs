@@ -230,6 +230,28 @@ try{
  const recovered=await save();assert.equal(quantity(recovered),quantity(rested));assert.equal(recovered.state.objects[chestId].loot.length,0);assert.equal(money(recovered),3);
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
  console.log("Brzezina R2A: actual paid sleep, safe failed payment, physical guest deposit, reload and retrieval PASS");
+ // DEV fixture at the authored public well approach. Exercise the real interaction UI.
+ const waterFixture=structuredClone(recovered);
+ Object.assign(waterFixture.state.player,{map:"brzezina_001",floor:0,x:52,y:51,z:0});
+ Object.assign(waterFixture.state.camera,{x:52.5,y:51.5,zoom:1});
+ waterFixture.state.player.vitals.hydration=20;
+ waterFixture.state.inventory=waterFixture.state.inventory.filter(r=>r.itemId!=="water-flask");
+ waterFixture.state.inventory.push({itemId:"water-flask",waterPortions:0,owner:"gracz",legal:"legal"});
+ await page.evaluate(payload=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(payload)),waterFixture);
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",alternate);await at(52,51);
+ await objectPanel("brzezina_001.out062");
+ await page.locator("#objectPanel").getByRole("button",{name:"Napij się ze studni",exact:true}).click();
+ await page.locator("#objectPanel").getByRole("button",{name:"Napełnij bukłak (0/3)",exact:true}).click();
+ assert.match(await page.locator("#objectPanel").textContent(),/Napełniono bukłak: 3 porcje/);
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ const watered=await save();assert.ok(watered.state.player.vitals.hydration>40);assert.equal(watered.state.inventory.find(r=>r.itemId==="water-flask").waterPortions,3);
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",alternate);await at(52,51);
+ const waterReload=await save();assert.equal(waterReload.state.inventory.find(r=>r.itemId==="water-flask").waterPortions,3);
+ await objectPanel("brzezina_001.out062");await page.locator("#objectPanel").getByRole("button",{name:"Napełnij bukłak (3/3)",exact:true}).click();
+ assert.match(await page.locator("#objectPanel").textContent(),/Bukłak jest pełny/);
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
+ console.log("Brzezina R2B: public well drink/refill via UI, full flask refusal, reload PASS");
  assert.deepEqual(errors,[]);
  console.log("Brzezina "+mode+" mobile Chromium: "+route.length+" actual walking steps, enter/exit b010, save/reload and campaign isolation PASS");
 }finally{await browser.close();}
