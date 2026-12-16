@@ -214,3 +214,27 @@ for(const portal of doorPortals){
 }
 assert.equal(d.fortifications.elements.filter(o=>o.kind==="gate").length,0);
 console.log("Brzezina R2E doors PASS",JSON.stringify({portals:doorPortals.length,exteriorLanes:laneCount,fortificationGates:0}));
+
+import {registerForestry,isBrzezinaTree,forestryActions,treeFelled,FORESTRY} from "../systems/brzezina-forestry.js?v=1.0.1";
+const permittedTrees=registerForestry(bundle,d),allTrees=[...scene.records.values()].filter(isBrzezinaTree);
+assert.ok(permittedTrees.size>0);assert.ok(permittedTrees.size<=allTrees.length);
+const tree=allTrees.find(o=>permittedTrees.has(o.id));
+const fpos=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({map:scene.id,floor:0,x:tree.geometry.x+dx,y:tree.geometry.y+dy})).find(p=>forestryActions({player:p,objects:{}},tree).length);
+assert.ok(fpos);
+const logger={player:{...fpos,vitals:{hp:100,energy:100,satiety:100,hydration:100,rest:100}},clock:{day:1,hour:8,minute:0},objects:{},inventory:[],equipment:{}};
+assert.match(useObject(logger,tree,"forestry_fell"),/topór/);
+addItems(logger.inventory,[{itemId:"axe",condition:100,owner:"gracz",legal:"legal"}]);
+const axe=logger.inventory[0];logger.equipment.mainHand=axe.uid;
+logger.paused=true;assert.equal(forestryActions(logger,tree).length,0);logger.paused=false;
+const minute0=campaignMinute(logger.clock);
+assert.match(useObject(logger,tree,"forestry_fell"),/Ścięto drzewo/);
+assert.equal(campaignMinute(logger.clock),minute0+FORESTRY.minutes);
+assert.equal(axe.condition,95);assert.equal(logger.inventory.find(r=>r.itemId==="wood").quantity,3);
+assert.equal(logger.player.gatheringSkills.forestry.xp,1);assert.equal(treeFelled(logger,tree.id),true);
+assert.equal(forestryActions(logger,tree).length,0);
+assert.match(useObject(logger,tree,"forestry_fell"),/już ścięte/);
+assert.equal(logger.inventory.find(r=>r.itemId==="wood").quantity,3);
+const savedTree=serializeGame(logger);assert.equal(savedTree.state.objects[tree.id].felled,true);
+assert.equal(savedTree.state.player.gatheringSkills.forestry.xp,1);
+assert.ok(scene.blocked(tree.geometry.x,tree.geometry.y));
+console.log("Brzezina R3A forestry PASS",JSON.stringify({authored:allTrees.length,permitted:permittedTrees.size,wood:3,minutes:30}));

@@ -19,7 +19,7 @@ export function registerForestry(bundle,data){
   if((owner&&owner!=="publiczny")||reserved.has(k(x,y)))continue;
   if(dirs.some(([dx,dy])=>inside(x+dx,y+dy)&&seen.has(k(x+dx,y+dy))&&!reserved.has(k(x+dx,y+dy))))ids.add(o.id);
  }
- allowed.set(s,ids);return new Set(ids);
+ allowed.set(s,{ids,reserved});return new Set(ids);
 }
 export const treeFelled=(state,id)=>state.objects?.[id]?.felled===true;
 const fail=message=>({ok:false,message});
@@ -27,7 +27,7 @@ function access(state,object){
  const p=state?.player;if(!p||p.map!=="brzezina_001"||p.floor!==0||state.paused||state.worldMode||state.encounter?.active||p.vitals?.hp===0||p.vitals?.statusEffects?.stun||p.vitals?.statusEffects?.knockdown)return fail("Nie można teraz ścinać drzew.");
  const s=mfsScene(p.map),o=s?.records.get(object?.id);
  if(!isBrzezinaTree(o)||s.blocked(p.x,p.y)||Math.abs(o.geometry.x-p.x)+Math.abs(o.geometry.y-p.y)!==1)return fail("Podejdź do drzewa.");
- if(!allowed.get(s)?.has(o.id))return fail("Drzewo nie jest przeznaczone do publicznej wycinki.");
+ if(!allowed.get(s)?.ids.has(o.id)||allowed.get(s).reserved.has(p.y*s.width+p.x))return fail("Drzewo nie jest przeznaczone do publicznej wycinki.");
  if(treeFelled(state,o.id))return fail("Pozostał pień. Drzewo zostało już ścięte.");
  return {ok:true,o};
 }
@@ -51,6 +51,6 @@ export function fellTree(state,object){
  if(!axe.condition)delete state.equipment.mainHand;
  addItems(state.inventory,[{itemId:"wood",quantity:FORESTRY.wood}],{owner:"gracz",origin:"brzezina.forestry",legal:"legal"});
  state.objects||={};const rec=state.objects[a.o.id]||={};rec.felled=true;rec.felledAt=campaignMinute(state.clock);
- grantGathering(state.player,"forestry");
- return "Ścięto drzewo: drewno ×3 · Drwalstwo +1 XP (do limitu) · trwałość topora -5.";
+ const practice=grantGathering(state.player,"forestry");
+ return "Ścięto drzewo: drewno ×3 · "+(practice?.earned?"Drwalstwo +1 XP":"Drwalstwo MAX")+" · trwałość topora -5.";
 }

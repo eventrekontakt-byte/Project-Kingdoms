@@ -329,6 +329,32 @@ try{
  const diningReload=await save();assert.deepEqual(diningReload.state.objects[barId].foodStock,dined.state.objects[barId].foodStock);assert.equal(diningReload.state.inventory.some(r=>r.itemId==="bread"),false);
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
  console.log("Brzezina R2D: actual bar purchase, walking to table, meal and water, finite stock, save/reload PASS");
+ // DEV fixture at a real public tree approach; use real interaction button.
+ const forest=await page.evaluate(async()=>{
+  const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),{forestryActions}=await import("/systems/brzezina-forestry.js?v=1.0.1"),sc=mfsScene("brzezina_001");
+  for(const o of sc.records.values())if(o.type==="tree")for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const p={map:sc.id,floor:0,x:o.geometry.x+dx,y:o.geometry.y+dy};if(forestryActions({player:p,objects:{}},o).length)return {id:o.id,...p};}
+  throw Error("No public forestry station");
+ });
+ const forestFixture=structuredClone(diningReload);
+ Object.assign(forestFixture.state.player,{map:forest.map,floor:0,x:forest.x,y:forest.y,z:0});
+ Object.assign(forestFixture.state.camera,{x:forest.x+.5,y:forest.y+.5,zoom:1});
+ Object.assign(forestFixture.state.player.vitals,{hp:100,energy:100,satiety:100,hydration:100,rest:100});
+ forestFixture.state.inventory=forestFixture.state.inventory.filter(r=>!["axe","wood"].includes(r.itemId));
+ forestFixture.state.inventory.push({uid:"item.999",itemId:"axe",quantity:1,condition:100,owner:"gracz",legal:"legal"});
+ forestFixture.state.equipment={mainHand:"item.999"};
+ await page.evaluate(payload=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(payload)),forestFixture);
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",alternate);await at(forest.x,forest.y);
+ await objectPanel(forest.id);
+ await page.locator("#objectPanel").getByRole("button",{name:"Ścinaj drzewo (30 min)",exact:true}).click();
+ assert.match(await page.locator("#objectPanel").textContent(),/Ścięto drzewo/);
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ const felled=await save();assert.equal(felled.state.objects[forest.id].felled,true);assert.equal(felled.state.inventory.find(r=>r.itemId==="wood").quantity,3);assert.equal(felled.state.inventory.find(r=>r.itemId==="axe").condition,95);assert.equal(felled.state.player.gatheringSkills.forestry.xp,1);
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",mode);await at(forest.x,forest.y);
+ await objectPanel(forest.id);assert.match(await page.locator("#objectPanel").textContent(),/Pień po wycince/);
+ assert.equal(await page.locator("#objectPanel").getByRole("button",{name:"Ścinaj drzewo (30 min)",exact:true}).count(),0);
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
+ console.log("Brzezina R3A actual felling, wear, XP, stump and renderer reload PASS");
  assert.deepEqual(errors,[]);
  console.log("Brzezina "+mode+" mobile Chromium: "+route.length+" actual walking steps, enter/exit b010, save/reload and campaign isolation PASS");
 }finally{await browser.close();}

@@ -1,4 +1,4 @@
-import {registerForestry,forestryNotice} from "../systems/brzezina-forestry.js?v=1.0.0";
+import {registerForestry,forestryNotice} from "../systems/brzezina-forestry.js?v=1.0.1";
 import {loadBrzezinaDev,isBrzezinaDevMap} from "./mfs/brzezina-dev.js?v=1.0.0";
 import {prepareBrzezinaArtwork,drawBrzezina} from "./brzezina-artwork.js?v=2.4.0";
 import {prepareBrzezinaResources} from "./brzezina-resources.js?v=1.0.0";
@@ -50,7 +50,7 @@ import {createAmbientPopulation,resetAmbientPopulation,syncAmbientPopulation,mov
 import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
 import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v=0.3.12";
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
-import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker,captiveDialogueActor} from "../systems/interactions.js?v=0.3.187";
+import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker,captiveDialogueActor} from "../systems/interactions.js?v=0.3.187.1";
 import {nearbyBrzezinaDoors,brzezinaDoorActions,useBrzezinaDoor} from "../systems/brzezina-doors.js?v=1.0.0";
 import {mealNotice,mealAccess,isDiningTable,isInnCounter} from "../systems/brzezina-meals.js?v=1.0.0";
 import {activeFires,fireNotice} from "../systems/brzezina-fire.js?v=1.0.0";
