@@ -30,6 +30,10 @@ try{
  assert.equal(requests.length,0,"review map must not be loaded during standard startup");
  const campaigns=await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1"));
  await start("#mainBrzezina");await at(29,55);
+ await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.brzezinaTerrain==="ready"&&d.brzezinaTerrainLod==="detail"&&Number(d.brzezinaTerrainChunks)>0&&Number(d.brzezinaTerrainCache)<=12;});
+ await mkdir("qa-artifacts/brzezina",{recursive:true});
+ await page.screenshot({path:"qa-artifacts/brzezina/terrain-start.png"});
+
  assert.match(await page.locator("#coordinates").textContent(),/Lokacja/);
  const route=await page.evaluate(async()=>{
   const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),s=mfsScene("brzezina_001");
@@ -54,6 +58,14 @@ try{
  await page.waitForFunction(()=>document.querySelector("#world").dataset.brzezinaArt==="ready");
  const returned=await save();assert.deepEqual([returned.state.player.map,returned.state.player.x,returned.state.player.y],["brzezina_001",44,64]);
  await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev");await at(44,64);
+ await page.setViewportSize({width:394,height:853});
+ await page.waitForFunction(()=>document.querySelector("#world").dataset.brzezinaTerrainLod==="detail");
+ await page.screenshot({path:"qa-artifacts/brzezina/terrain-portrait.png"});
+ await page.evaluate(()=>document.querySelector("#fitCity").click());
+ await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.brzezinaTerrain==="ready"&&d.brzezinaTerrainLod==="overview"&&d.brzezinaTerrainChunks==="0"&&Number(d.brzezinaTerrainCache)<=12;});
+ await page.screenshot({path:"qa-artifacts/brzezina/terrain-overview.png"});
+ console.log("Brzezina P2F1 mobile terrain: textured detail, portrait, bounded cache and baked overview PASS");
+
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
  assert.deepEqual(errors,[]);
  console.log("Brzezina mobile Chromium: "+route.length+" actual walking steps, enter/exit b010, save/reload and campaign isolation PASS");
