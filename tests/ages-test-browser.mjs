@@ -16,7 +16,7 @@ try{
  const before=await saved();await launch("#mainAges");await at(39,44);const first=await snapshot();
  assert.equal(first.profile,"rural-temperate");assert.ok(Number(first.details)>300);assert.ok(Number(first.seed)>0);
  assert.equal(await page.locator("#world").getAttribute("data-ages-organic"),"true");
- assert.equal(await page.locator("#world").getAttribute("data-ages-profile-version"),"6");
+ assert.equal(await page.locator("#world").getAttribute("data-ages-profile-version"),"7");
  assert.ok(Number(await page.locator("#world").getAttribute("data-ages-tracks"))>=4);
  assert.equal(await page.locator("#world").getAttribute("data-ages-vegetation"),"true");
  assert.equal(await page.locator("#world").getAttribute("data-ages-hydrology"),"true");
@@ -119,6 +119,21 @@ try{
  assert.ok(Number(await page.locator("#world").getAttribute("data-ages-cache"))<=12);
  console.log("AGES-002 walking/portals and organic river PASS",route.length+riverRoute.length);
 
+ 
+ // Compare distinct biomes on the very same MFS map and seed. Resume must restore saved biome.
+ await page.evaluate(()=>document.querySelector("#mainMenuBtn").click());await page.waitForFunction(()=>!document.querySelector("#mainMenu").hidden);
+ await page.locator("#mainDevMenu").click();assert.equal(await page.locator("#agesBiome option").count(),9);
+ await page.selectOption("#agesBiome","snowland");await page.locator("#mainAgesSame").click();
+ await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&document.querySelector("#world").dataset.agesArt==="ready");
+ await at(39,44);const snow=await snapshot();assert.equal(snow.profile,"snowland");assert.equal(snow.seed,second.seed);assert.notEqual(snow.details,second.details);
+ await page.screenshot({path:"qa-artifacts/ages/10-biome-snow.png"});await save();
+ await page.evaluate(()=>document.querySelector("#mainMenuBtn").click());await page.waitForFunction(()=>!document.querySelector("#mainMenu").hidden);
+ await page.locator("#mainDevMenu").click();await page.selectOption("#agesBiome","wetland");await page.locator("#mainAgesSame").click();
+ await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&document.querySelector("#world").dataset.agesArt==="ready");
+ await at(39,44);const wet=await snapshot();assert.equal(wet.profile,"wetland");assert.equal(wet.seed,snow.seed);
+ await page.screenshot({path:"qa-artifacts/ages/11-biome-wetland.png"});
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await launch("#mainAgesResume");await at(39,44);assert.deepEqual(await snapshot(),snow);
+ console.log("AGES-007 same seed biome switching and saved profile PASS",JSON.stringify({snow,wet}));
  assert.deepEqual(await saved(),before);assert.deepEqual(errors,[]);
  console.log("AGES browser PASS: lazy DEV load, same seed, new seed, walking, dedicated save/reload, overview and campaign isolation",JSON.stringify({first,second}));
 }finally{await browser.close();}

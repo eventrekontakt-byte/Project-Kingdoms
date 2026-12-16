@@ -4,6 +4,7 @@ import {loadAgesDev,isAgesDevMap} from "../engine/mfs/ages-dev.js";
 import {planAges} from "../engine/ages-visual.js";
 import {organicSample} from "../engine/ages-organic.js";
 import {planHydrology,hydroDepthAt} from "../engine/ages-hydrology.js";
+import {BIOMES,BIOME_IDS,validAgesProfile} from "../engine/ages-biomes.js";
 import {SETTLEMENT_DECALS,planSettlementDressing} from "../engine/ages-settlement.js";
 import {mergeCatalog} from "../engine/asset-overrides.js";
 import {planTopography,topographySample} from "../engine/ages-topography.js";
@@ -14,7 +15,7 @@ let input;
 try{input=await loadAgesDev(base,async url=>({ok:true,json:async()=>JSON.parse(await readFile(new URL(url),"utf8"))}));}
 catch(e){console.error("AGES MFS",e.report?.entries?.filter(x=>x.severity==="ERROR"),e.rural);throw e;}
 const {bundle,report,data,config:activeConfig}=input,m=bundle.manifest,config={...activeConfig,profileVersion:5};
-assert.equal(activeConfig.profileVersion,6);
+assert.equal(activeConfig.profileVersion,7);
 assert.equal(report.counts.ERROR,0);assert.equal(bundle.devOnly,true);assert.equal(m.status,"review");assert.equal(m.previewOnly,true);
 assert.equal(bundle.scenes.size,5);assert.equal(bundle.buildings.size,4);assert.equal(bundle.parcels.size,3);
 assert.deepEqual(bundle.spawn,{map:"ages_test_001",floor:0,x:39,y:44});
@@ -33,7 +34,7 @@ assert.ok(p.terrain.surface.includes("water")&&p.terrain.surface.includes("wood"
 assert.ok(new Set(p.terrain.elevation).size>=6);
 for(const [k,d] of p.dressing.byCell){assert.ok(!p.dressing.reserved.has(k));assert.ok(!["water","wood","soil","stone"].includes(p.terrain.surface[k]));assert.ok(d.path);}
 const paths=new Set([...p.paths,...p.terrain.paths,...p.dressing.paths]);for(const path of paths)assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).includes("<svg"));
-assert.throws(()=>planAges(m,data,catalogs,{...config,profileVersion:7},123456),/profile/);
+assert.throws(()=>planAges(m,data,catalogs,{...config,profileVersion:8},123456),/profile/);
 console.log("AGES TEST MFS",JSON.stringify({counts:report.counts,stats:report.stats,scenes:bundle.scenes.size,trees:p.trees.length,elevationBands:new Set(p.terrain.elevation).size,terrain:Object.fromEntries([...new Set(p.terrain.surface)].map(k=>[k,p.terrain.surface.filter(x=>x===k).length])),decorations:p.dressing.details.length,paths:paths.size,entries:p.settlement.entries.size,finishes:p.settlement.finishes.size}));
 console.log("AGES: fixed-seed reproducibility, new-seed variation and immutable MFS geometry PASS");
 
@@ -166,3 +167,24 @@ const managedAtl=mergeCatalog("ATL",atl,{assets:{["ATL:"+roofId]:{variants:[{id:
 assert.equal(planAges(m,data,{...catalogs,atl:managedAtl},activeConfig,123456).buildings[0].b.sprite,customRoof);
 assert.equal(planSettlementDressing(data,active.terrain,active.settlement,null,123456).details.length,0);
 console.log("AGES-006 settlement / Asset Manager audit PASS",JSON.stringify({decorations:occ.details.map(d=>({role:d.role,id:d.id,x:d.x,y:d.y})),yards:occ.finishes.size,roles:occ.roles.size,managedPaths:audit.size,libraries:Object.fromEntries(["ATL","NTL","OTL"].map(lib=>[lib,[...audit].filter(path=>all.get(path).lib===lib).length])),registeredDecals:6,registeredVariants:18,roofVariants:active.buildings.map(b=>b.b.variantId)}));
+
+const rural6=planAges(m,data,catalogs,{...activeConfig,profileVersion:6},123456);
+assert.deepEqual(active.dressing,rural6.dressing);assert.deepEqual(active.terrain,rural6.terrain);assert.deepEqual(active.settlement,rural6.settlement);
+assert.equal(BIOME_IDS.length,9);assert.equal(Object.keys(BIOMES).length,8);
+const biomeStats=[],biomePaths=new Set();
+for(const [id,biome] of Object.entries(BIOMES)){
+ const conf={...activeConfig,profileId:id},q=planAges(m,data,catalogs,conf,123456),sameQ=planAges(m,data,catalogs,conf,123456);
+ assert.ok(validAgesProfile(id,7));assert.ok(!validAgesProfile(id,6));
+ assert.deepEqual(q.terrain.surface,active.terrain.surface);assert.deepEqual(q.terrain.elevation,active.terrain.elevation);
+ assert.deepEqual(q.settlement,active.settlement);assert.deepEqual(q.terrain.organic,active.terrain.organic);
+ assert.deepEqual(q.dressing.details,sameQ.dressing.details);assert.notDeepEqual(q.dressing.details,active.dressing.details);
+ assert.equal(JSON.stringify(data),original);assert.equal(q.terrain.complete,true);
+ for(const tile of ["meadow","forest-floor"]){const e=atl.entries.find(e=>e.id==="atl.terrain."+biome.materials[tile]);assert.ok(e&&e.pack==="ages-biomes-001");assert.deepEqual(q.terrain.materials.get(tile),e.variants.map(v=>v.sprite));}
+ assert.ok(q.dressing.details.some(d=>d.id===biome.detail),id+" biome signature missing");
+ for(const [k,d] of q.dressing.byCell){assert.ok(!q.dressing.reserved.has(k));assert.ok(!["water","wood","soil","stone"].includes(q.terrain.surface[k]));}
+ for(const path of new Set([...q.paths,...q.terrain.paths,...q.dressing.paths])){assert.ok(all.has(path),"Unmanaged biome sprite "+path);biomePaths.add(path);assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).includes("<svg"));}
+ biomeStats.push({id,detail:biome.detail,decorations:q.dressing.details.length,signature:q.dressing.details.filter(d=>d.id===biome.detail).length,meadow:q.terrain.materials.get("meadow")[0]});
+}
+assert.equal(atl.entries.filter(e=>e.pack==="ages-biomes-001").length,16);assert.equal(ntl.entries.filter(e=>e.pack==="ages-biomes-001").length,8);
+assert.ok(!validAgesProfile("toString",7));assert.throws(()=>planAges(m,data,catalogs,{...activeConfig,profileId:"unknown"},123456),/profile/);
+console.log("AGES-007 biome catalogue and deterministic plan PASS",JSON.stringify({profiles:biomeStats,managedPaths:biomePaths.size,rural6Unchanged:true}));
