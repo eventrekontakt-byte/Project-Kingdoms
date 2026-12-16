@@ -49,7 +49,8 @@ import {createAmbientPopulation,resetAmbientPopulation,syncAmbientPopulation,mov
 import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
 import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v=0.3.12";
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
-import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker,captiveDialogueActor} from "../systems/interactions.js?v=0.3.184";
+import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker,captiveDialogueActor} from "../systems/interactions.js?v=0.3.185";
+import {mealNotice,mealAccess,isDiningTable,isInnCounter} from "../systems/brzezina-meals.js?v=1.0.0";
 import {activeFires,fireNotice} from "../systems/brzezina-fire.js?v=1.0.0";
 import {isBrzezinaStorage,equipmentAccess,equipmentNotice} from "../systems/brzezina-equipment.js?v=1.0.1";
 import {activeSeat,standUp} from "../systems/seating.js?v=1.0.1";
@@ -1234,7 +1235,7 @@ function showObjectPanel(object,message=""){
  panel.replaceChildren();panel.setAttribute("aria-label",object.name);
  const heading=make("div",undefined,"object-heading");heading.append(make("h3",object.name),button("Zamknij ×",closeObjectPanel));panel.append(heading);
  nearbyInteractionSelector(panel,object.id);
- panel.append(make("p",object.description||object.name));const equipment=equipmentNotice(state,object);if(equipment)panel.append(make("p",equipment,"object-status"));const fire=fireNotice(state,object);if(fire)panel.append(make("p",fire,"object-status"));
+ panel.append(make("p",object.description||object.name));const equipment=equipmentNotice(state,object);if(equipment)panel.append(make("p",equipment,"object-status"));const fire=fireNotice(state,object);if(fire)panel.append(make("p",fire,"object-status"));const meal=mealNotice(state,object);if(meal)panel.append(make("p",meal,"object-status"));
  const observation=observationFor(state,object.id);if(observation){const note=make("div",undefined,"object-observation");note.dataset.source=observation.id;note.append(make("h4","Odkryta obserwacja"),make("p",observation.basic));if(observation.detail)note.append(make("p","Szczegół: "+observation.detail));if(observation.firstSeen)note.append(make("small","Pierwsze badanie: dzień "+observation.firstSeen.day+", "+String(observation.firstSeen.hour).padStart(2,"0")+":"+String(observation.firstSeen.minute).padStart(2,"0")));panel.append(note);}
  const actions=make("div",undefined,"object-actions");
  for(const action of objectActions(object,state)){actions.append(button(action.label,()=>{if(action.id==="hunt_light"||action.id==="hunt_heavy"){const r=huntAction(state,mfsScene(state.player.map),object.actorId,action.id==="hunt_heavy"?"heavy":"light");if(r.ok){acceptCombatFeedback(r.feedback);playerFacing=r.direction;syncPlayerGear();closeObjectPanel();draw();encounterHud();notify(r.message);}else showObjectPanel(object,r.message);return;}if(action.id==="talk_captive"){const n=captiveDialogueActor(state,object.actorId);if(!n){notify("Rozmowa jest teraz niedostępna.");return;}closeObjectPanel();showNPCDialogue(n,n.dialogue.start);return;}const result=useObject(state,object,action.id);if(action.id==="sit"&&activeSeat(state)){const seat=activeSeat(state);playerFacing=seat.direction;characterArt.prepareFrame(playerAppearance,seat.direction,"sit").then(()=>{characterRedraw=true;});closeObjectPanel();notify(result);draw();return;}if(action.id==="stand"){closeObjectPanel();notify(result);draw();return;}refreshQuests();draw();showObjectPanel(object,result);}));}
@@ -1332,6 +1333,7 @@ function performInteraction(){if(menuActive()||activeNpc)return;if(activeSeat(st
  const surrendered=nearbyObjects(state.player,state).find(o=>o.kind==="surrendered");if(surrendered){showObjectPanel(surrendered);return;}
  const worldNearby=nearbyWorldItems(state,activeNature(),mapSize(state.player.map));if(worldNearby.some(e=>e.items.length)||isBrzezinaDevMap(state.player.map)&&worldNearby.some(e=>e.resource)){showWorldItems();return;}
  const well=nearbyObjects(state.player,state).find(o=>isBrzezinaWell(o)&&wellAccess(state,o.id).ok);if(well){showWaterPanel("",well.id);return;}
+ const dining=nearbyObjects(state.player,state).find(o=>(isDiningTable(o)||isInnCounter(o))&&mealAccess(state,o).ok);if(dining){showObjectPanel(dining);return;}
  const container=nearbyObjects(state.player,state).find(isContainer);if(container){showObjectPanel(container);return;}
  const authored=nearbyDialogueActor(mfsScene(state.player.map),state.player,graphForActor,2,o=>interactionActorMarker(state,o));if(authored){path=[];showNPCDialogue(authored,authored.dialogue.start);return;}
  const npc=nearestNPC(npcs.concat(ambient.actors),state.player);if(npc){showNPCDialogue(npc);return;}

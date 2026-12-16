@@ -164,3 +164,29 @@ assert.match(useObject(fs,stove,"fire_out"),/Wygaszono/);assert.equal(fireMinute
 assert.equal(fs.inventory.some(r=>r.itemId==="wood"),false);
 for(const {sc,o} of fireObjects.filter(v=>v.o.id!==INN_FIRE.id)){Object.assign(fs.player,approach(sc,o));assert.equal(fireAccess(fs,o).ok,false);}
 console.log("Brzezina R2C fire PASS",JSON.stringify({fireObjects:fireObjects.length,pilot:1,burnMinutes:120,finiteStock:12}));
+
+import {INN_BAR,INN_TABLES,INN_MENU,isDiningTable,mealAccess,menuStock} from "../systems/brzezina-meals.js";
+const diningTables=equipmentScenes.flatMap(sc=>[...sc.records.values()].filter(isDiningTable).map(o=>({sc,o})));
+const bar=innScene.records.get(INN_BAR),table=innScene.records.get(INN_TABLES[0]);
+const diner={player:{map:innScene.id,floor:0,...bar.stations.find(s=>s.action==="order").approach,vitals:{hp:30,satiety:30,hydration:30}},clock:{day:1,hour:8,minute:0},inventory:[],objects:{},equipment:{}};
+assert.ok(mealAccess(diner,bar).ok);assert.match(useObject(diner,bar,"meal_buy:bread"),/Brakuje/);
+addItems(diner.inventory,[{itemId:"coins",quantity:7,owner:"gracz",legal:"legal"},{itemId:"water-flask",waterPortions:2,owner:"gracz",legal:"legal"}]);
+assert.match(useObject(diner,bar,"meal_buy:bread"),/Kupiono/);assert.match(useObject(diner,bar,"meal_buy:cheese"),/Kupiono/);
+assert.equal(menuStock(diner,"bread"),11);assert.equal(menuStock(diner,"cheese"),7);assert.equal(diner.inventory.some(r=>r.itemId==="coins"),false);
+assert.equal(diner.objects[INN_BAR].foodReceipts.reduce((n,r)=>n+r.quantity,0),7);
+const mealBread=diner.inventory.find(r=>r.itemId==="bread"),mealCheese=diner.inventory.find(r=>r.itemId==="cheese"),mealFlask=diner.inventory.find(r=>r.itemId==="water-flask");
+assert.match(useObject(diner,bar,"meal_eat:"+mealBread.uid),/niedostępna/);
+Object.assign(diner.player,approach(innScene,table));
+const mealStart=campaignMinute(diner.clock);
+assert.match(useObject(diner,table,"meal_eat:"+mealBread.uid),/Zjedzono/);assert.equal(diner.inventory.some(r=>r.itemId==="bread"),false);assert.ok(diner.player.vitals.satiety>44);
+assert.equal(campaignMinute(diner.clock),mealStart+5);
+assert.match(useObject(diner,table,"meal_drink:"+mealFlask.uid),/Wypito/);assert.equal(mealFlask.waterPortions,1);assert.ok(diner.player.vitals.hydration>54);
+diner.player.vitals.satiety=100;assert.match(useObject(diner,table,"meal_eat:"+mealCheese.uid),/Nie potrzebujesz/);assert.ok(diner.inventory.includes(mealCheese));
+assert.equal(campaignMinute(diner.clock),mealStart+10);
+diner.paused=true;assert.equal(mealAccess(diner,table).ok,false);diner.paused=false;
+const dinerSave=serializeGame(diner);assert.equal(dinerSave.state.objects[INN_BAR].foodStock.bread,11);assert.equal(dinerSave.state.inventory.find(r=>r.itemId==="water-flask").waterPortions,1);
+diner.player.x+=10;assert.equal(mealAccess(diner,table).ok,false);
+for(const {sc,o} of diningTables){Object.assign(diner.player,approach(sc,o));assert.equal(mealAccess(diner,o).ok,INN_TABLES.includes(o.id));}
+Object.assign(diner.player,{map:innScene.id,floor:0,...bar.stations.find(s=>s.action==="order").approach});
+diner.objects[INN_BAR].foodStock.bread=0;assert.match(useObject(diner,bar,"meal_buy:bread"),/Brak produktu/);
+console.log("Brzezina R2D meals PASS",JSON.stringify({diningTables:diningTables.length,publicTables:INN_TABLES.length,menu:Object.keys(INN_MENU),mealMinutes:5}));
