@@ -35,8 +35,20 @@ try{
  console.log("Runtime artwork tavern:",await page.locator("#world").evaluate(c=>({...c.dataset})));
  await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));
  assert.equal(await page.locator("#world").getAttribute("data-interior-art"),"none");
- await page.evaluate(()=>document.querySelector("#saveBtn").click());const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")));assert.equal(saved.state.player.map,"city_001");assert.equal(saved.schema,10);
+ await page.evaluate(()=>document.querySelector("#saveBtn").click());const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")));assert.equal(saved.state.player.map,"city_001");assert.equal(saved.schema,10);assert.equal(saved.state.cityBackgroundState.actors.length,24);assert.equal(new Set(saved.state.cityBackgroundState.actors.map(a=>a.id)).size,24);assert.match(await page.locator("#npcStats").textContent(),/DNS · Miasto 1: 24/);
  await page.evaluate(()=>document.querySelector("#mfsTestBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("Poligon"));
  await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));
+ // Freeze simulation before a real reload; saved identity/position is identical.
+ await page.evaluate(()=>document.querySelector("#pauseBtn").click());
+ await page.evaluate(()=>document.querySelector("#saveBtn").click());
+ const npcBefore=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state.cityBackgroundState);
+ await page.reload({waitUntil:"domcontentloaded"});await finishStartup(page);
+ if(!await page.locator("#mainPaneDev").isVisible())await page.locator("#mainDevMenu").click({timeout:60000});
+ await page.locator("#mainDev").click({timeout:60000});
+ await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden);
+ await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny")&&document.querySelector("#pauseBtn").textContent==="Wznów");
+ await page.evaluate(()=>document.querySelector("#saveBtn").click());
+ const npcAfter=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state.cityBackgroundState);
+ assert.deepEqual(npcAfter,npcBefore);
  assert.deepEqual(errors,[]);console.log("Mobile viewport browser smoke: startup, movement, tavern, return, save, MFS test");
 }finally{await browser.close();}

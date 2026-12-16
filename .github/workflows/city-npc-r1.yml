@@ -1,0 +1,34 @@
+name: City NPC R1 validation
+on:
+  push:
+    paths:
+      - 'engine/city-npc.js'
+      - 'engine/city-runtime.js'
+      - 'engine/game.js'
+      - 'tests/city-r2-browser.mjs'
+      - 'maps/city_001_r2/**'
+      - 'save/storage.js'
+      - 'tests/city-npc-r1.mjs'
+      - '.github/workflows/city-npc-r1.yml'
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/city-npc-r1.mjs
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8000 > /tmp/kingdoms-http.log 2>&1 &
+          node tests/city-r2-browser.mjs

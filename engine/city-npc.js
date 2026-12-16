@@ -1,0 +1,127 @@
+// DNS-CITY R1 — shared MFS public-navigation foundation (ordinary pedestrians).
+// Logical geometry and explicit zones decide access; artwork never does.
+import {rasterize} from "./mfs/core.js?v=0.3.29";
+export const CITY_NPC_RULES=Object.freeze({version:1,maxActors:24,sector:16,sectorRadius:2,plansPerTick:2,stepsPerTick:8,searchLimit:240,walkRadius:10});
+const cache=new WeakMap(),cursors=new WeakMap(),dirs=[[1,0,"right"],[0,1,"down"],[-1,0,"left"],[0,-1,"up"]];
+const directions=new Set(dirs.map(v=>v[2]));
+const names=["Aldan","Mira","Edric","Nela","Oren","Livia","Rovan","Tessa","Bran","Ilva","Soren","Alina","Kilian","Freda","Radan","Edda","Milo","Sela","Arven","Nina","Toran","Vela","Borin","Jora"];
+const COLORS=["#8f7659","#677e83","#986761","#7b8861"];
+const isPoint=(s,x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<s.width&&y<s.height;
+const key=(s,x,y)=>y*s.width+x;
+const roll=n=>(Math.imul(n,1664525)+1013904223)>>>0;
+const allowedZone=o=>/^N[34]$/.test(o.type)&&o.ambientSpawn===true&&(!o.access||o.access==="Z0");
+const zoneRecord=o=>/^N[0-9]$/.test(o.type);
+const restricted=o=>zoneRecord(o)&&(!allowedZone(o));
+const coords=(s,k)=>({x:k%s.width,y:Math.floor(k/s.width)});
+const nearSector=(a,p)=>Math.abs(Math.floor(a.x/16)-Math.floor(p.x/16))<=CITY_NPC_RULES.sectorRadius&&Math.abs(Math.floor(a.y/16)-Math.floor(p.y/16))<=CITY_NPC_RULES.sectorRadius;
+
+export function cityPublicNavigation(bundle){
+ if(!bundle)return null;if(cache.has(bundle))return cache.get(bundle);
+ const s=bundle.scenes.get(bundle.manifest.mapId),area=s.width*s.height,legal=new Uint8Array(area),denied=new Uint8Array(area),zoneByCell=new Map();
+ const zones=[...s.records.values()].filter(zoneRecord);
+ for(const z of zones.filter(allowedZone).sort((a,b)=>a.type.localeCompare(b.type))){
+  for(const k of rasterize(z.geometry,s.width,s.height)){legal[k]=1;zoneByCell.set(k,z);}
+ }
+ // N0, assigned/private/restricted zones and parcels override public density.
+ for(const z of zones.filter(restricted))for(const k of rasterize(z.geometry,s.width,s.height))denied[k]=1;
+ for(const p of bundle.parcels.values())for(const k of p.cells)denied[k]=1;
+ for(const sc of bundle.scenes.values())if(sc!==s)for(const p of sc.portals.values())if(p.map===s.id&&isPoint(s,p.x,p.y))denied[key(s,p.x,p.y)]=1;
+ for(const p of [bundle.spawn,...(s.worldExits||[])])if(p&&isPoint(s,p.x,p.y)){
+  // Keep the immediate arrival area free for entry/recovery.
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(isPoint(s,p.x+dx,p.y+dy))denied[key(s,p.x+dx,p.y+dy)]=1;
+ }
+ for(let k=0;k<area;k++)if(legal[k]){
+  const {x,y}=coords(s,k);
+  if(denied[k]||s.blocked(x,y)||s.objects.has(k)||s.portals.has(k)||s.doors.has(k)||!["road","stone","wood","grass","meadow"].includes(s.tile(x,y))){legal[k]=0;zoneByCell.delete(k);}
+ }
+ function neighbors(k){
+  if(!legal[k])return [];
+  const {x,y}=coords(s,k),out=[];
+  for(const [dx,dy] of dirs){const nx=x+dx,ny=y+dy,n=key(s,nx,ny);if(isPoint(s,nx,ny)&&legal[n]&&Math.abs(s.elevation[n]-s.elevation[k])<=1)out.push(n);}
+  return out;
+ }
+ const pool=[];for(let k=0;k<area;k++)if(legal[k]&&neighbors(k).length>=1)pool.push(k);
+ const graph={scene:s,legal,pool,zoneByCell,neighbors,allowed(x,y){return isPoint(s,x,y)&&legal[key(s,x,y)]===1;}};
+ cache.set(bundle,graph);return graph;
+}
+function makeActor(s,i,k,saved){
+ const seed=Number.isInteger(saved?.seed)&&saved.seed>=0&&saved.seed<=0xffffffff?saved.seed:roll(i+1);
+ return {id:"city-bg-"+i,map:s.id,...coords(s,k),direction:directions.has(saved?.direction)?saved.direction:"down",name:names[i],role:"Przechodzień",simulationClass:"ambient",simulationLevel:0,color:COLORS[i%COLORS.length],started:-1,duration:380,seed,nextMove:0,path:[],goal:null,goalName:null,blockedAttempts:0};
+}
+export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved=null,player=null){
+ const graph=cityPublicNavigation(bundle);if(!graph)return [];
+ const {scene:s,pool}=graph,limit=Math.min(CITY_NPC_RULES.maxActors,pool.length,Math.max(0,Number.isInteger(count)?count:0));
+ const valid=saved?.version===CITY_NPC_RULES.version&&saved?.map===s.id&&saved?.mapRevision===bundle.manifest.mapRevision&&Array.isArray(saved.actors);
+ const byId=new Map(),used=new Set();
+ if(player?.map===s.id&&isPoint(s,player.x,player.y))used.add(key(s,player.x,player.y));
+ if(valid)for(const a of saved.actors.slice(0,CITY_NPC_RULES.maxActors))if(a&&typeof a.id==="string"&&!byId.has(a.id))byId.set(a.id,a);
+ const accepted=new Map();
+ // Reserve valid saved positions first, so repairing an invalid row cannot displace another identity.
+ for(let i=0;i<limit;i++){const a=byId.get("city-bg-"+i);if(!a||!graph.allowed(a.x,a.y))continue;const k=key(s,a.x,a.y);if(used.has(k)||!graph.neighbors(k).length)continue;accepted.set(i,k);used.add(k);}
+ const actors=[];
+ for(let i=0;i<limit;i++){
+  const a=byId.get("city-bg-"+i);let k=accepted.get(i);
+  if(k===undefined){const base=Math.floor((i+.5)*pool.length/limit);for(let n=0;n<pool.length;n++){const q=pool[(base+n)%pool.length];if(!used.has(q)){k=q;used.add(k);break;}}}
+  if(k===undefined)continue;const actor=makeActor(s,i,k,a);
+  if(Number.isInteger(a?.goal)&&graph.legal[a.goal]&&a.goal!==k&&accepted.has(i)){actor.goal=a.goal;actor.goalName=graph.zoneByCell.get(a.goal)?.name||null;}
+  actors.push(actor);
+ }
+ return actors;
+}
+export function exportCityBackground(bundle,actors){
+ if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,x:a.x,y:a.y,direction:a.direction,seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
+}
+export function cityBackgroundAt(actors,player,x,y){
+ if(!player||player.floor)return null;
+ return actors.find(a=>a.map===player.map&&a.x===x&&a.y===y)||null;
+}
+export function cityBackgroundSummary(bundle,actors,player){
+ const local=bundle&&player?.map===bundle.manifest.mapId?actors.filter(a=>nearSector(a,player)):[];
+ return {total:actors.length,local:local.length,routing:local.filter(a=>a.path.length>0).length};
+}
+function plan(graph,a,occupied){
+ const s=graph.scene,start=key(s,a.x,a.y),queue=[start],parent=new Map([[start,-1]]),distance=new Map([[start,0]]),targets=[];
+ let target=null;a.seed=roll(a.seed);
+ for(let i=0;i<queue.length&&target===null;i++){
+  const k=queue[i],d=distance.get(k);
+  if(k===a.goal&&k!==start){target=k;break;}
+  if(d>=3)targets.push(k);
+  if(d>=CITY_NPC_RULES.walkRadius)continue;
+  const next=graph.neighbors(k);
+  for(let j=0;j<next.length&&queue.length<CITY_NPC_RULES.searchLimit;j++){
+   const n=next[(j+a.seed%next.length)%next.length];
+   if(parent.has(n)||occupied.has(n))continue;
+   parent.set(n,k);distance.set(n,d+1);queue.push(n);
+  }
+ }
+ if(target===null){const choices=targets.length?targets:queue.slice(1);if(choices.length)target=choices[(a.seed>>>8)%choices.length];}
+ if(target===null){a.path=[];a.goal=null;a.goalName=null;return false;}
+ const path=[];for(let k=target;k!==start;k=parent.get(k))path.push(k);
+ a.path=path.reverse();a.goal=target;a.goalName=graph.zoneByCell.get(target)?.name||null;return true;
+}
+export function stepCityBackground(bundle,actors,player,doors,now){
+ if(!bundle||!player||player.map!==bundle.manifest.mapId||player.floor||!Number.isFinite(now)||!actors.length)return false;
+ const graph=cityPublicNavigation(bundle),s=graph.scene,used=new Set(actors.map(a=>key(s,a.x,a.y)));
+ if(isPoint(s,player.x,player.y))used.add(key(s,player.x,player.y));
+ const start=cursors.get(actors)||0;let changed=false,plans=0,steps=0;
+ for(let i=0;i<actors.length;i++){
+  const a=actors[(start+i)%actors.length];if(now<a.nextMove||!nearSector(a,player))continue;
+  if(!a.path.length){
+   if(plans>=CITY_NPC_RULES.plansPerTick)continue;plans++;
+   if(!plan(graph,a,used)){a.nextMove=now+800;continue;}
+  }
+  if(steps>=CITY_NPC_RULES.stepsPerTick)continue;
+  const old=key(s,a.x,a.y),next=a.path[0];
+  if(used.has(next)||!graph.neighbors(old).includes(next)){
+   a.nextMove=now+450;
+   if(++a.blockedAttempts>=2){a.path=[];a.goal=null;a.goalName=null;a.blockedAttempts=0;}
+   continue;
+  }
+  const p=coords(s,next);if(old!==key(s,player.x,player.y))used.delete(old);used.add(next);
+  a.fromX=a.x;a.fromY=a.y;a.x=p.x;a.y=p.y;a.direction=dirs.find(([dx,dy])=>dx===a.x-a.fromX&&dy===a.y-a.fromY)[2];
+  a.started=now;a.path.shift();a.blockedAttempts=0;a.seed=roll(a.seed);
+  if(!a.path.length){a.goal=null;a.goalName=null;a.nextMove=now+700+a.seed%1100;}else a.nextMove=now+430+a.seed%160;
+  steps++;changed=true;
+ }
+ cursors.set(actors,(start+1)%actors.length);return changed;
+}
