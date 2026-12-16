@@ -4,7 +4,7 @@ import {chooseVariant,validSprite} from "./asset-overrides.js?v=0.3.50";
 const hash=(x,y,n=0)=>((Math.imul(x+17,73856093)^Math.imul(y+31,19349663)^Math.imul(n+1,83492791))>>>0);
 const green=new Set(["meadow","grass","forest-floor","pasture"]),dirt=new Set(["road","yard","field_path"]),dirs=[[1,0],[-1,0],[0,1],[0,-1]];
 const pools={meadow:["grass_tuft_small","grass_tuft_large","wildflowers_white","wildflowers_yellow","ground_flower_mix"],forest:["moss_patch","fallen_leaves","twigs_scattered","rock_mossy"],bank:["reed_clump","grass_tuft_large","rock_mossy"],edge:["dry_grass","weed_patch","grass_tuft_small"],yard:["ground_straw","ground_mud"],pasture:["grass_tuft_small","dry_grass"]};
-export function planBrzezinaDressing(data,terrain,ntl,settlement=null,{mapId="brzezina_001",seed=0}={}){
+export function planBrzezinaDressing(data,terrain,ntl,settlement=null,{mapId="brzezina_001",seed=0,organic=false}={}){
  const hash=(x,y,n=0)=>((Math.imul(x+17,73856093)^Math.imul(y+31,19349663)^Math.imul(n+1,83492791)^(seed?Math.imul(seed,n+19):0))>>>0);
  const {width:w,height:h,surface}=terrain,occupied=new Set(),details=[],byCell=new Map(),paths=new Set(),reserved=new Set();
  const at=(x,y)=>x>=0&&y>=0&&x<w&&y<h?surface[y*w+x]:null;
@@ -40,7 +40,7 @@ export function planBrzezinaDressing(data,terrain,ntl,settlement=null,{mapId="br
  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){
   const t=at(x,y);if(!dirt.has(t))continue;
   if(t==="yard"&&hash(x,y,31)%100<18){add(pools.yard[hash(x,y,32)%2],x,y,v=>v==="yard");continue;}
-  if(hash(x,y,29)%100>=24)continue;
+  if(organic||hash(x,y,29)%100>=24)continue;
   const horizontal=Number(dirt.has(at(x-1,y)))+Number(dirt.has(at(x+2,y)));
   const vertical=Number(dirt.has(at(x,y-1)))+Number(dirt.has(at(x,y+2)));
   add("ground_cart_ruts",x,y,v=>v===t,horizontal>=vertical?90:0);
@@ -57,6 +57,7 @@ export function drawBrzezinaWater(ctx,terrain,{cx,cy,w,h,size,left,right,top,bot
  let count=0;ctx.save();try{
   for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
    if(terrain.surface[y*terrain.width+x]!=="water"||hash(x,y,41)%3===0)continue;
+   if(terrain.organic&&dirs.some(([dx,dy])=>x+dx<0||x+dx>=terrain.width||y+dy<0||y+dy>=terrain.height||terrain.surface[(y+dy)*terrain.width+x+dx]!=="water"))continue;
    const a=(x-cx)*size+w/2,b=(y-cy)*size+h/2;
    if(a+size<0||b+size<0||a>w||b>h)continue;
    const phase=(time/2600+(hash(x,y,42)%1000)/1000)%1,alpha=.09+.19*Math.sin(Math.PI*phase);
