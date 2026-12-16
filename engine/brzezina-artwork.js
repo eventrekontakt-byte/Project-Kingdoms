@@ -1,7 +1,7 @@
 // P2E4B: game renderer for the isolated Brzezina review map.
-import {planBrzezinaTerrain,prepareBrzezinaTerrain,drawBrzezinaTerrain} from "./brzezina-terrain.js?v=1.2.0";
-import {planBrzezinaSettlement,drawSettlementThreshold} from "./brzezina-settlement.js?v=1.0.0";
-import {planBrzezinaDressing,drawBrzezinaWater} from "./brzezina-dressing.js?v=1.1.0";
+import {planBrzezinaTerrain,prepareBrzezinaTerrain,drawBrzezinaTerrain} from "./brzezina-terrain.js?v=1.3.0";
+import {planBrzezinaSettlement,drawSettlementThreshold} from "./brzezina-settlement.js?v=1.1.0";
+import {planBrzezinaDressing,drawBrzezinaWater} from "./brzezina-dressing.js?v=1.2.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {drawRuralRegion,drawRuralObject} from "./mfs/rural-areas.js?v=0.3.42";
 import {readManagedCatalog} from "./asset-overrides.js?v=0.3.50";
@@ -9,7 +9,7 @@ import {resolveBuildingExterior,drawBuildingExterior} from "./mfs/building-exter
 import {resolveNatureObject,resolveCropRegion,drawNatureObject,drawCropRegion} from "./mfs/nature-exteriors.js?v=1.0.0";
 import {resolveOutdoorObject,drawOutdoorObject} from "./mfs/object-exteriors.js?v=1.0.0";
 const palette={grass:"#57794b",meadow:"#7a9658",water:"#326e9c",road:"#baa17d",stone:"#94938c",wood:"#b39972",wall:"#4a5058",tree:"#285d38",object:"#ad8050",void:"#161e26",hill:"#69774d","forest-floor":"#3e5e3b",rock:"#76766b",marble:"#d2d1c5",rampart:"#a4a6a3"};
-export function planBrzezina(data,width,height,{atl,ntl,otl}){
+export function planBrzezina(data,width,height,{atl,ntl,otl},options={}){
  const ground=Array(width*height).fill(data.terrain.defaultTile);
  const paint=(o,t)=>{for(const k of rasterize(o.geometry,width,height))ground[k]=t;};
  for(const r of data.terrain.regions)paint(r,r.tile);
@@ -20,12 +20,12 @@ export function planBrzezina(data,width,height,{atl,ntl,otl}){
  const rural=data.terrain.regions.filter(r=>r.rural).map(o=>({o,b:resolveCropRegion(o,ntl)}));
  const paths=new Set([...buildings,...trees,...props].map(x=>x.b?.sprite).filter(Boolean));
  for(const {b} of rural)for(const v of b?.variants||[])paths.add(v.sprite);
- const terrain=planBrzezinaTerrain(data,width,height,atl),settlement=planBrzezinaSettlement(data,terrain),dressing=planBrzezinaDressing(data,terrain,ntl,settlement);
+ const terrain=planBrzezinaTerrain(data,width,height,atl,options),settlement=planBrzezinaSettlement(data,terrain,options.mapId),dressing=planBrzezinaDressing(data,terrain,ntl,settlement,options);
  return {width,height,ground,buildings,trees,props,rural,paths:[...paths],terrain,dressing,settlement};
 }
-export async function prepareBrzezinaArtwork(data,width,height,base){
+export async function prepareBrzezinaArtwork(data,width,height,base,options={}){
  const [atl,ntl,otl]=await Promise.all(["ATL","NTL","OTL"].map(lib=>readManagedCatalog(base,lib).catch(()=>null)));
- const plan=planBrzezina(data,width,height,{atl,ntl,otl}),images=new Map();
+ const plan=planBrzezina(data,width,height,{atl,ntl,otl},options),images=new Map();
  const allPaths=[...new Set([...plan.paths,...plan.terrain.paths,...plan.dressing.paths])];
  await Promise.all(allPaths.map(path=>new Promise(resolve=>{const img=new Image();img.onload=()=>{images.set(path,img);resolve();};img.onerror=()=>resolve();img.src=new URL(path,base);})));
  const complete=plan.buildings.every(x=>x.b)&&plan.trees.every(x=>x.b)&&plan.props.every(x=>x.b)&&plan.rural.filter(x=>x.o.rural.kind==="crop").every(x=>x.b);
