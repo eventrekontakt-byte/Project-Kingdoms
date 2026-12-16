@@ -33,6 +33,22 @@ try{
  await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.brzezinaTerrain==="ready"&&d.brzezinaTerrainLod==="detail"&&Number(d.brzezinaTerrainChunks)>0&&Number(d.brzezinaTerrainCache)<=12;});
  await mkdir("qa-artifacts/brzezina",{recursive:true});
  await page.screenshot({path:"qa-artifacts/brzezina/terrain-start.png"});
+ assert.ok(Number(await page.locator("#world").getAttribute("data-brzezina-dressing"))>400);
+ // Pan only the camera toward the river; no teleportation or gameplay state injection.
+ const worldBox=await page.locator("#world").boundingBox(),px=worldBox.x+worldBox.width*.16,py=worldBox.y+worldBox.height*.48;
+ await page.mouse.move(px,py);await page.mouse.down();await page.mouse.move(px+worldBox.width*.68,py,{steps:10});await page.mouse.up();
+ await page.waitForFunction(()=>Number(document.querySelector("#world").dataset.brzezinaWater)>0,{},{timeout:10000});
+ const phase=await page.locator("#world").getAttribute("data-brzezina-fx");
+ await page.waitForFunction(old=>document.querySelector("#world").dataset.brzezinaFX!==old,phase);
+ await page.evaluate(()=>document.querySelector("#pauseBtn").click());
+ const paused=await page.locator("#world").getAttribute("data-brzezina-fx");
+ await page.waitForTimeout(350);assert.equal(await page.locator("#world").getAttribute("data-brzezina-fx"),paused);
+ await page.screenshot({path:"qa-artifacts/brzezina/river-dressing.png"});
+ await page.evaluate(()=>document.querySelector("#pauseBtn").click());
+ await page.mouse.move(px+worldBox.width*.68,py);await page.mouse.down();await page.mouse.move(px,py,{steps:10});await page.mouse.up();
+ await at(29,55);
+ console.log("Brzezina P2F2: river ripples, pause, NTL dressing and camera pan PASS");
+
 
  assert.match(await page.locator("#coordinates").textContent(),/Lokacja/);
  const route=await page.evaluate(async()=>{
@@ -64,6 +80,7 @@ try{
  await page.evaluate(()=>document.querySelector("#fitCity").click());
  await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.brzezinaTerrain==="ready"&&d.brzezinaTerrainLod==="overview"&&d.brzezinaTerrainChunks==="0"&&Number(d.brzezinaTerrainCache)<=12;});
  await page.screenshot({path:"qa-artifacts/brzezina/terrain-overview.png"});
+ assert.equal(await page.locator("#world").getAttribute("data-brzezina-water"),"0");
  console.log("Brzezina P2F1 mobile terrain: textured detail, portrait, bounded cache and baked overview PASS");
 
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
