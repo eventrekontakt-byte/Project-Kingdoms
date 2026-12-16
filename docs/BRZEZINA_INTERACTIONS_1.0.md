@@ -15,7 +15,7 @@
 |---|---|---|
 | R1A | Zioła, grzyby, owoce leśne | Publiczne, dostępne punkty, rozpoznanie, zbieranie, przedmiot M07, wyczerpanie, zapis/reload, ten sam stan w AGES i legacy. Wdrożenie 0.3.179: 221/13/27, Node, Chromium AGES/legacy i full CI PASS; Pages/Android otwarte. |
 | R1B | Krzesła, ławy, stołki | Stanowisko sit, podejście, zajętość, realna pozycja/klip CTL, wstawanie i przerwanie ruchem, test wnętrza i zewnętrza. Bez magicznej regeneracji. 0.3.180: Node 40/28 PASS, Chromium AGES/legacy i full PASS; stan sesyjny, po reload stojący na approach. NPC occupancy i płynny rise otwarte. |
-| R1C | Odnawianie i rozwój zbieractwa | Czas gry M28, stan harvested/regrowing, M05 zielarstwo/zbieractwo, balans i warunki środowiska; bez resetu przy reload. 0.3.181: odrost wg zegara, XP, Node PASS; Chromium w toku; sezonowość odłożona. |
+| R1C | Odnawianie i rozwój zbieractwa | Czas gry M28, stan harvested/regrowing, M05 zielarstwo/zbieractwo, balans i warunki środowiska; bez resetu przy reload. 0.3.181: odrost wg zegara, XP, Node, Chromium i full CI PASS; sezonowość odłożona. |
 | R2 | Wyposażenie i codzienność | Łóżka, pojemniki, półki, ogień, studnie, napoje, stoły, drzwi/bramy; dostęp, przedmioty, realne efekty i animacje. |
 | R3 | Zawody i natura | Rolnictwo, ścinanie drzew/drewno, połów, górnictwo gdy dostępne, rzemiosło przy istniejących stanowiskach. Narzędzia, czas, materiały i wyniki, bez zasobów na cudzych działkach bez zasad własności. |
 | R4 | Współdzielony świat | NPC i zajętość, uprawnienia, handel i produkcja, odroczone czynności, przerwania i trwałe skutki; audyt pokrycia interakcji Brzeziny. |
@@ -26,3 +26,8 @@ Nie wszystkie 442 stanowiska mają dziś działający runtime. Siadanie w starym
 ## R1C — parametry robocze 0.3.181
 - M28: readyAt w minutach kampanii, grzyby 1440, zioła 2880, owoce 4320. Nie liczyć czasu offline. Stare taken bez readyAt inicjalizować raz podczas load na podstawie zegara zapisu. Brzezina r7; inne mapy bez zmian.
 - M05: +1 XP zielarstwo dla ziół, zbieractwo dla grzybów/owoców, próg 20+5U, max 100; bez XP ogólnego. Rutyna deterministyczna, brak dodatkowej wydajności do czasu balansu. Poziomy i XP w player.gatheringSkills, schema10. Brak sezonowości/pogody do wdrożenia środowiska; wartości są propozycją wykonawczą, nie kanonem.
+
+## R2A — pilot nocleg/depozyt 0.3.182
+- MFS: storage/sleep + typ, poprawna scena, właściwe pole approach. Brak ownerId nie daje prawa dostępu. 97 pojemników/regalów i 31 łóżek wykrytych; tylko jawnie publiczne/własne lub autoryzowany pilot. Nie zmieniano danych mapy ani pełnego systemu własności.
+- Karczma, pokój gościnny r1: b001.f1.o1 łóżko i o14 skrzynia. Cena robocza 2 legalne monety za 8h snu, przekazanie do receipts usługi, prawo depozytu 1440 minut od początku snu; po upływie prawa można odebrać istniejący depozyt, bez nowych wpłat. Brak losowej zawartości. M07/M11/M20/M28. RestParty ze wspólnym zegarem, bez snu pobliskich towarzyszy; animacja i NPC occupancy później. Inne łóżka/pojemniki bez przyznanego prawa pozostają niedostępne.
+- Node PASS 49821817666. Chromium rozszerzony o odpłatny nocleg, odmowę bez środków, przejście do skrzyni, zapis/reload/odbiór; oczekuje. Pages/Android/offline otwarte.
