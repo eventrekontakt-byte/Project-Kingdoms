@@ -5,6 +5,8 @@ import {validateRuralAreas} from "../engine/mfs/rural-areas.js";
 import {resolveBuildingExterior,drawBuildingExterior} from "../engine/mfs/building-exteriors.js";
 import {resolveNatureObject,resolveCropRegion,cropTiles,drawNatureObject,drawCropRegion} from "../engine/mfs/nature-exteriors.js";
 import {resolveOutdoorObject,outdoorSegments,drawOutdoorObject} from "../engine/mfs/object-exteriors.js";
+import {admitBrzezinaDev,isBrzezinaDevMap,loadBrzezinaDev} from "../engine/mfs/brzezina-dev.js";
+import {planBrzezina} from "../engine/brzezina-artwork.js";
 const otl=JSON.parse(await readFile(new URL("../assets/catalogs/objects/OTL_1.0.json",import.meta.url),"utf8"));
 const ntl=JSON.parse(await readFile(new URL("../assets/catalogs/nature/NTL_1.0.json",import.meta.url),"utf8"));
 const atl=JSON.parse(await readFile(new URL("../assets/catalogs/architecture/ATL_1.0.json",import.meta.url),"utf8"));
@@ -115,6 +117,19 @@ if(revision===7){
  assert.deepEqual(runtime.bundle.spawn,{map:"brzezina_001",floor:0,x:29,y:55});
  assert.equal(runtime.bundle.buildings.size,34);
  assert.equal(m.status,"review");assert.equal(m.previewOnly,true);
+ const admitted=admitBrzezinaDev(m,d);
+ assert.equal(admitted.bundle.devOnly,true);assert.equal(admitted.bundle.manifest.status,"review");
+ assert.equal(admitted.bundle.scenes.size,41);assert.ok(isBrzezinaDevMap("brzezina_001.b001.f0"));assert.ok(!isBrzezinaDevMap("city_001"));
+ assert.throws(()=>admitBrzezinaDev({...m,mapRevision:6},d),/rewizja/);
+ assert.throws(()=>admitBrzezinaDev(m,d,[{file:"terrain.json"}]),/brak warstw/);
+ const localBase=new URL("../maps/",import.meta.url).href;
+ const loaded=await loadBrzezinaDev(localBase,async url=>({ok:true,json:async()=>JSON.parse(await readFile(new URL(url),"utf8"))}));
+ assert.equal(loaded.bundle.scenes.size,41);assert.equal(loaded.bundle.devOnly,true);
+ const plan=planBrzezina(d,m.width,m.height,{atl,ntl,otl});
+ assert.equal(plan.ground.length,14400);assert.equal(plan.buildings.filter(x=>x.b).length,34);assert.equal(plan.trees.filter(x=>x.b).length,55);assert.equal(plan.props.filter(x=>x.b).length,64);assert.equal(plan.rural.filter(x=>x.b).length,14);
+ assert.equal(plan.paths.length,54);for(const path of plan.paths)assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).includes("<svg"));
+ console.log("Brzezina DEV: isolated loader and game render plan PASS, 54 unique images");
+
 
 }
 console.log("Brzezina r"+revision+" validation passed");
