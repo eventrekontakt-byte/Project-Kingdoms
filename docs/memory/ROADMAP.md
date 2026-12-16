@@ -26,3 +26,11 @@ Ogólny plan z README: 0.1 fundamenty → 0.2 świat i eksploracja → 0.3 posta
 - [ ] C — wspólny runtime/Viewer, LOD/cache/offline/QA.
 - [ ] D — drugi typ lokacji i odbiór przed domyślnym użyciem w nowych mapach.
 Szczegóły: [AGES_1.0.md](AGES_1.0.md). Nie blokuje niezależnego odbioru Brzeziny i transferu R4B.
+
+## D025 — Brzezina funkcjonalna przed R4B (2026-12-16)
+- [ ] R1A: zbieractwo, persystencja i QA (0.3.179, Node PASS).
+- [ ] R1B: rzeczywiste siadanie i stanowiska MFS.
+- [ ] R1C: odrastanie zasobów, M05/M28.
+- [ ] R2–R4: wyposażenie, czynności zawodowe i natura, współdzielone stanowiska/NPC, uprawnienia.
+- [ ] R5: odbiór funkcjonalny Brzeziny, Android/offline/QA; dopiero potem STORY-001B R4B.
+Szczegóły: [program interakcji](../BRZEZINA_INTERACTIONS_1.0.md). D025 zmienia kolejność, nie zatwierdzony warunek fabularny D022.

@@ -67,3 +67,6 @@ Data 2026-11-25; użytkownik zaakceptował skorygowane podejście po wskazaniu p
 
 ## D024 — zasoby AGES w Asset Managerze
 2026-12-16: autor wymaga dostępności grafik wykorzystywanych przez AGES w Asset Managerze. Wniosek techniczny: rejestrować każdy samodzielny asset w bibliotekach ATL/NTL/OTL/FTL/CTL, używać zarządzanych katalogów i audytować ścieżki; nie utożsamiać proceduralnych efektów z plikami. Szczegóły [AGES_1.0.md](AGES_1.0.md).
+
+## D025 — funkcjonalna Brzezina przed R4B
+2026-12-16: autor chce najpierw zakończyć Brzezinę i rozbudować możliwie powszechne interakcje gracza z otoczeniem (m.in. siadanie, zbieranie ziół i grzybów). R4B odłożone do odbioru funkcjonalnej Brzeziny. Wniosek wykonawczy: wspólne akcje kontekstowe oparte o MFS i stabilne ID, niezależne od AGES; rzeczywiste skutki i stan M07/M05/M28, zachować zapisy. Etapowanie, nazwa programu oraz balans robocze: [BRZEZINA_INTERACTIONS_1.0.md](../BRZEZINA_INTERACTIONS_1.0.md).
