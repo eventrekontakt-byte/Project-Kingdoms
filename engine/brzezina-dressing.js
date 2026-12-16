@@ -1,4 +1,5 @@
 // P2F2: non-interactive landscape dressing, never a new MFS object/resource.
+import {drawHydroWater} from "./ages-hydrology.js?v=1.0.0";
 import {planVegetationFields,populateVegetation} from "./ages-vegetation.js?v=1.0.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {chooseVariant,validSprite} from "./asset-overrides.js?v=0.3.50";
@@ -56,6 +57,7 @@ export function paintBrzezinaDressingTile(ctx,dressing,images,width,x,y,a,b,size
  ctx.save();try{ctx.beginPath();ctx.rect(a,b,size,size);ctx.clip();ctx.translate(dx+dw/2,dy+dh/2);ctx.rotate(d.rotation*Math.PI/180);ctx.drawImage(im,-dw/2,-dh/2,dw,dh);}finally{ctx.restore();}return true;
 }
 export function drawBrzezinaWater(ctx,terrain,{cx,cy,w,h,size,left,right,top,bottom},time=0){
+ if(terrain.hydrology)return drawHydroWater(ctx,terrain.hydrology,{cx,cy,w,h,size,left,right,top,bottom},time);
  if(size<16||left>right||top>bottom)return 0;
  let count=0;ctx.save();try{
   for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
