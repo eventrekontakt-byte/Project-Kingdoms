@@ -18,6 +18,14 @@ export function planBrzezina(data,width,height,{atl,ntl,otl},options={}){
  const trees=data.infrastructure.filter(o=>o.type==="tree").map(o=>({o,b:resolveNatureObject(o,ntl)}));
  const props=data.infrastructure.filter(o=>o.type!=="tree").map(o=>({o,b:resolveOutdoorObject(o,otl)}));
  const rural=data.terrain.regions.filter(r=>r.rural).map(o=>({o,b:resolveCropRegion(o,ntl)}));
+ // Explicit seed varies only compatible visual variants; legacy zero keeps original bindings.
+ if(options.seed){
+  const pick=(id,n)=>{let h=options.seed>>>0;for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h%n;};
+  for(const [records,catalog,state] of [[buildings,atl,null],[trees,ntl,"default"]])for(const x of records){
+   if(!x.b)continue;const e=catalog?.entries?.find(e=>e.id===x.b.assetId),vs=e?.variants?.filter(v=>v.sprite&&(state?v.state===state:/^v[123]$/.test(v.id)))||[];
+   if(vs.length){const v=vs[pick(x.o.id,vs.length)];x.b={...x.b,variantId:v.id,sprite:v.sprite};}
+  }
+ }
  const paths=new Set([...buildings,...trees,...props].map(x=>x.b?.sprite).filter(Boolean));
  for(const {b} of rural)for(const v of b?.variants||[])paths.add(v.sprite);
  const terrain=planBrzezinaTerrain(data,width,height,atl,options),settlement=planBrzezinaSettlement(data,terrain,options.mapId),dressing=planBrzezinaDressing(data,terrain,ntl,settlement,options);
