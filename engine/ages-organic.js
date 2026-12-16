@@ -1,5 +1,6 @@
 // AGES-002: continuous, visual-only materials in world coordinates.
 // The MFS raster is read-only. Logical shorelines, portals and movement are unchanged.
+import {regionalWeight} from "./ages-regional.js?v=1.0.0";
 import {topographyLight,topographyExposure} from "./ages-topography.js?v=1.0.0";
 import {paintManagedHydro} from "./ages-hydro-assets.js?v=1.0.0";
 import {hydroDepthAt,paintHydroDetails} from "./ages-hydrology.js?v=1.0.0";
@@ -120,16 +121,18 @@ function textureAtlas(art,p){
  return out;
 }
 export function prepareOrganicTerrain(art){
- return {plan:art.plan.organic,atlas:textureAtlas(art,art.plan.organic)};
+ const p=art.plan.organic,regional=art.plan.regionalMaterials?.map(materials=>textureAtlas({...art,plan:{...art.plan,materials}},{...p,names:["meadow","forest-floor"]}));
+ return {plan:p,atlas:textureAtlas(art,p),regional};
 }
 function texIndex(x,y){const xx=((Math.floor(x*32)%TEX)+TEX)%TEX,yy=((Math.floor(y*32)%TEX)+TEX)%TEX;return (yy*TEX+xx)*3;}
 export function paintOrganicRegion(ctx,art,x,y,w,h,px){
  const p=art.organic.plan,atlas=art.organic.atlas,W=w*px,H=h*px,image=ctx.createImageData(W,H),dst=image.data;
  const textures=p.names.map(n=>atlas.get(n)),natural=p.names.map(n=>n==="meadow"||n==="forest-floor"||n==="rock"?1:0),wood=p.ids.get("wood"),water=p.ids.get("water"),phase=(p.seed%997)*.017,grid=p.grid;
+ const region=art.plan.regional,regionAtlases=art.organic.regional,meadow=p.ids.get("meadow"),forest=p.ids.get("forest-floor"),baseMeadow=atlas.get("meadow"),baseForest=atlas.get("forest-floor"),layers=regionAtlases?.map(a=>[a.get("meadow"),a.get("forest-floor")]);
  const coordX=Array.from({length:W},(_,i)=>x+(i+.5)/px),coordY=Array.from({length:H},(_,j)=>y+(j+.5)/px);
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
   const X=coordX[i],Y=coordY[j],k=(j*W+i)*4,t=texIndex(X,Y),current=grid[at(p,Math.floor(X),Math.floor(Y))];
-  let r=0,g=0,b=0,raw=0,naturalWeight=natural[current];
+  let r=0,g=0,b=0,raw=0,naturalWeight=natural[current],mw=0,fw=0;
   if(current===wood){const a=textures[current];r=a[t];g=a[t+1];b=a[t+2];}
   else{
    const xx=X+.085*Math.sin(Y*2.7+X*.73+phase)+.045*Math.sin(X*5.2-Y*3.1+phase),yy=Y+.085*Math.sin(X*2.3-Y*.81+phase)+.045*Math.sin(Y*4.9+X*3.7-phase);
@@ -137,15 +140,17 @@ export function paintOrganicRegion(ctx,art,x,y,w,h,px){
    let a=grid[at(p,ix,iy)],d=grid[at(p,ix+1,iy)],e=grid[at(p,ix,iy+1)],f=grid[at(p,ix+1,iy+1)];
    if(a===wood)a=current;if(d===wood)d=current;if(e===wood)e=current;if(f===wood)f=current;
    let A=(1-u)*(1-v),D=u*(1-v),E=(1-u)*v,F=u*v;
-   if(a===d&&a===e&&a===f){const q=textures[a];r=q[t];g=q[t+1];b=q[t+2];raw=a===water?1:0;naturalWeight=natural[a];}
+   if(a===d&&a===e&&a===f){const q=textures[a];r=q[t];g=q[t+1];b=q[t+2];raw=a===water?1:0;naturalWeight=natural[a];if(region){mw=Number(a===meadow);fw=Number(a===forest);}}
    else{
     raw=(a===water?A:0)+(d===water?D:0)+(e===water?E:0)+(f===water?F:0);
     if(raw>0&&raw<1){const wet=smooth((raw-.35)/.30),wa=wet/raw,la=(1-wet)/(1-raw);A*=a===water?wa:la;D*=d===water?wa:la;E*=e===water?wa:la;F*=f===water?wa:la;}
     naturalWeight=natural[a]*A+natural[d]*D+natural[e]*E+natural[f]*F;
+    if(region){mw=(a===meadow?A:0)+(d===meadow?D:0)+(e===meadow?E:0)+(f===meadow?F:0);fw=(a===forest?A:0)+(d===forest?D:0)+(e===forest?E:0)+(f===forest?F:0);}
     const aa=textures[a],dd=textures[d],ee=textures[e],ff=textures[f];
     r=aa[t]*A+dd[t]*D+ee[t]*E+ff[t]*F;g=aa[t+1]*A+dd[t+1]*D+ee[t+1]*E+ff[t+1]*F;b=aa[t+2]*A+dd[t+2]*D+ee[t+2]*E+ff[t+2]*F;
    }
   }
+  if(region&&mw+fw>0)for(let l=0;l<layers.length;l++){const weight=regionalWeight(region,l+1,X,Y);if(weight<=0)continue;const [m,f]=layers[l],M=weight*mw,F=weight*fw;if(M>0){r+=M*(m[t]-baseMeadow[t]);g+=M*(m[t+1]-baseMeadow[t+1]);b+=M*(m[t+2]-baseMeadow[t+2]);}if(F>0){r+=F*(f[t]-baseForest[t]);g+=F*(f[t+1]-baseForest[t+1]);b+=F*(f[t+2]-baseForest[t+2]);}}
   if(art.plan.hydrology&&raw>0){const depth=hydroDepthAt(art.plan.hydrology,X,Y),wet=smooth((raw-.35)/.30),shallow=1-depth,variation=.5+.5*Math.sin(X*.73+Y*.29+phase);const blend=wet*.56;r=mix(r,mix(32,112,shallow)+variation*5,blend);g=mix(g,mix(74,135,shallow)+variation*4,blend);b=mix(b,mix(94,117,shallow),blend);}
   const shore=raw>0&&raw<1?Math.max(0,1-Math.abs(raw-.43)/.23)*.32:0;
   r=mix(r,137,shore);g=mix(g,135,shore);b=mix(b,104,shore);

@@ -1,6 +1,6 @@
 // P2F2: non-interactive landscape dressing, never a new MFS object/resource.
 import {drawHydroWater} from "./ages-hydrology.js?v=1.0.0";
-import {planVegetationFields,populateVegetation} from "./ages-vegetation.js?v=1.1.0";
+import {planVegetationFields,populateVegetation} from "./ages-vegetation.js?v=1.2.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {chooseVariant,validSprite} from "./asset-overrides.js?v=0.3.50";
 const hash=(x,y,n=0)=>((Math.imul(x+17,73856093)^Math.imul(y+31,19349663)^Math.imul(n+1,83492791))>>>0);

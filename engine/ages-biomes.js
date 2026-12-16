@@ -15,4 +15,4 @@ export const BIOMES=Object.freeze({
 });
 export const BIOME_IDS=Object.freeze(["rural-temperate",...Object.keys(BIOMES)]);
 export function isBiomeId(id){return BIOME_IDS.includes(id);}
-export function validAgesProfile(id,version){return id==="rural-temperate"?Number.isInteger(version)&&version>=1&&version<=8:Object.hasOwn(BIOMES,id)&&[7,8].includes(version);}
+export function validAgesProfile(id,version){return id==="rural-temperate"?Number.isInteger(version)&&version>=1&&version<=9:id==="regional"?version===9:Object.hasOwn(BIOMES,id)&&[7,8,9].includes(version);}

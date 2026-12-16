@@ -1,1 +1,38 @@
-{"profileId":"forest-coniferous","profileVersion":8,"seed":314159,"randomizeOnEnter":true}
+{
+  "profileId": "regional",
+  "profileVersion": 9,
+  "seed": 314159,
+  "randomizeOnEnter": true,
+  "regional": {
+    "base": "forest-deciduous",
+    "zones": [
+      {
+        "id": "north-east-pines",
+        "profileId": "forest-coniferous",
+        "cx": 106,
+        "cy": 27,
+        "rx": 41,
+        "ry": 44,
+        "feather": 9
+      },
+      {
+        "id": "lake-marsh",
+        "profileId": "wetland",
+        "cx": 34,
+        "cy": 36,
+        "rx": 27,
+        "ry": 23,
+        "feather": 7
+      },
+      {
+        "id": "southern-upland",
+        "profileId": "alpine",
+        "cx": 110,
+        "cy": 94,
+        "rx": 32,
+        "ry": 28,
+        "feather": 8
+      }
+    ]
+  }
+}
