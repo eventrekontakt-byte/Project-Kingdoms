@@ -161,6 +161,31 @@ if(revision===7){
  for(const path of dressing.paths)assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).includes("<svg"));
  assert.equal(planBrzezina(d,m.width,m.height,{atl,ntl:null,otl}).dressing.details.length,0);
  console.log("Brzezina P2F2 dressing: "+dressing.details.length+" decorations, "+dressing.paths.length+" sprites, "+JSON.stringify(types));
+ const settlement=plan.settlement,ext=runtime.bundle.scenes.get("brzezina_001");
+ assert.equal(settlement.entries.size,34);assert.equal(settlement.shadows.length,89);
+ assert.equal(settlement.shadows.filter(s=>s.kind==="building").length,34);assert.equal(settlement.shadows.filter(s=>s.kind==="tree").length,55);
+ assert.ok(settlement.finishes.size>0);assert.ok(settlement.routes.length>0);
+ for(const [k,v] of settlement.finishes){
+  const b=d.buildings.find(o=>o.id===v.buildingId);assert.ok(b);
+  assert.ok(["meadow","grass"].includes(terrain.surface[k]));
+  assert.ok(!settlement.solid.has(k)&&!settlement.stations.has(k)&&!settlement.roadCells.has(k));
+  assert.ok(!settlement.owner.has(k)||settlement.owner.get(k)===b.parcelId);
+  assert.ok(!ext.blocked(k%m.width,Math.floor(k/m.width)));
+  assert.ok(!dressing.byCell.has(k));
+ }
+ for(const route of settlement.routes){
+  assert.ok(route.cells.length<=9);assert.ok(settlement.roadCells.has(route.cells.at(-1)));
+  for(const [i,k] of route.cells.entries()){
+   assert.ok(!ext.blocked(k%m.width,Math.floor(k/m.width)));
+   if(i){const prev=route.cells[i-1];assert.equal(Math.abs(k%m.width-prev%m.width)+Math.abs(Math.floor(k/m.width)-Math.floor(prev/m.width)),1);}
+  }
+ }
+ for(const entries of settlement.entries.values())for(const e of entries){
+  assert.equal(Math.abs(e.dx)+Math.abs(e.dy),1);assert.ok(ext.portals.has(e.trigger.y*m.width+e.trigger.x));
+ }
+ assert.deepEqual([...settlement.finishes], [...planBrzezina(d,m.width,m.height,{atl,ntl,otl}).settlement.finishes]);
+ console.log("Brzezina P2F3 settlement: "+settlement.entries.size+" buildings / "+[...settlement.entries.values()].flat().length+" thresholds, "+settlement.finishes.size+" finish cells, "+settlement.routes.length+" routes, "+settlement.shadows.length+" shadows; collision unchanged");
+
 
 
 
