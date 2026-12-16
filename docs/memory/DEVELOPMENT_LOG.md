@@ -459,3 +459,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 2026-12-16 | AGES-004 Chromium 49770364382 PASS: nurt widoczny, przejście mostu, portal, seed/save/reload i izolacja kampanii. Artefakt 16985261187. Pełny CI w toku.
 
 2026-12-16 | AGES-005 WIP, Alpha 0.3.171: rural-temperate v5; v1–v4 zachowane. engine/ages-topography.js: wieloskalowy hillshade z MFS, normalne, lokalna wypukłość/wklęsłość, interpolacja ekspozycji skał; rezerwacje/ciągłe maski, bez zmiany MFS/kolizji/save, Brzezina bez opt-in. Node 49771387090 PASS: 6972 płaskie/2991 łagodne/21 strome, 77 ekspozycji, 0 skarp w dolinie, syntetyczna skarpa 48 kandydatów, max skok światła .0008; MFS 0 ERROR/3 WARNING, v4 zachowany, 1378 dekoracji. Commit 8a76667; browser 49771504021 w toku, full CI 49771344351 do potwierdzenia. AGES-004 full CI 49770364744 PASS. Pages/art/Android/offline otwarte; następnie AGES-006 zabudowa, 007 biomy/Test AGES 2.
+
+2026-12-16 | AGES-005 Chromium 49771504021 PASS: dodatkowe 90 kroków na wzgórze, syntetyczny seam 0/27648 px, most/portal/seed/save/reload i izolacja kampanii. Artefakt 16986336731. Pełny CI 49771503996 w toku.
