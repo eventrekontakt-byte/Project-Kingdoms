@@ -1,6 +1,6 @@
 # CHAT_HANDOVER — CMS 1.0
 
-2026-12-16 | BRZEZINA P2F2 WIP, Alpha 0.3.165: NTL 1306 dekoracji z 14 typów/42 SVG (103 koleiny, 24 trzciny, 46 omszałych kamieni, trawy/kwiaty/mech/liście/błoto); stały hash, wykluczenia budynków/infrastruktury/stacji/portali, bez zasobów/kolizji/map/save. Dekoracje w cache 12 chunków i overview; fale tylko widoczna woda detail >=16px, osobny zegar stop pauza/menu/offscreen. Node 49760285613 PASS (1306/42, final MFS 0 ERROR/10 WARNING/1 INFO). P2F1 pełny CI 49757983344 FAIL powracający idle overview Przesmyku, Brzezina 49757983162 PASS. Commit 94cbc73, browser 49760309080 PASS (rzeka/pauza/pan, overview, 24 kroki/portal/reload; screenshoty 16979279601), pełny CI 49760319035 w toku. Pages/Android/art/offline oraz teren Viewer otwarte. Następnie QA P2F2, odbiór i korekty, P3/R4B po odbiorze.
+2026-12-16 | BRZEZINA P2F3 WIP, Alpha 0.3.166: 34 budynki/37 progów wg portali, 37 tras do dróg <=8 kroków (w tym wejścia przy drodze), 144 kafle wykończeń (approach/threshold/apron) tylko na darni, bez obcych działek/obiektów/stacji, 89 statycznych cieni (34 budynki/55 drzew). Warstwa wizualna w cache; NTL 1297 dekoracji po odsunięciu od wejść, 42 SVG; mapa/kolizje/save bez zmian. Node 49761053353 PASS (final MFS 0 ERROR/10 WARNING/1 INFO; rzeczywista przechodniość tras). P2F2 pełny CI 49760319035 PASS. Commit 40b4361; browser 49761098385 i pełny CI 0.3.166 jeszcze do potwierdzenia. Pages/Android/art/offline/teren Viewer otwarte. Następnie QA P2F3, odbiór art i korekty, P3/R4B po odbiorze.
 
 ## Kierunek
 D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii. D020/D022: obowiązkowy Jason i ocaleni; transfer do Brzeziny dopiero po zakończeniu warunków prologu.
@@ -13,4 +13,4 @@ D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS 
 - Otwarte: Android/odsłuch/loading, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety/rasy/GMS, fauna M05/dzik, negocjacje, PERF/ENV.
 
 ## Następna partia
-Sprawdź HEAD/Actions, P2F2 QA renderu i Pages, odbiór art i korekty; P3/R4B transfer po odbiorze. Brzezina produkcja/handel etapowo. Historia w PROJECT_STATE, BACKLOG, DEVELOPMENT_LOG i Git.
+Sprawdź HEAD/Actions, P2F3 QA i Pages, odbiór art i korekty; P3/R4B transfer po odbiorze. Brzezina produkcja/handel etapowo. Historia w PROJECT_STATE, BACKLOG, DEVELOPMENT_LOG i Git.
