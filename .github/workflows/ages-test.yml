@@ -5,7 +5,7 @@ on:
       - '.github/workflows/ages-test.yml'
       - 'maps/ages_test_001_r1/**'
       - 'tests/ages-test-*.mjs'
-      - 'engine/ages-visual.js'
+      - 'engine/ages-*.js'
       - 'engine/brzezina-*.js'
       - 'engine/mfs/**'
       - 'engine/game.js'
