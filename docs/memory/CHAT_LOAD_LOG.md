@@ -395,3 +395,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-16 | P2E4C QA domknięcie: odczyt logu 49755833255, Chromium PASS (24 kroki, portal, zapis/reload); 2 screenshoty, pełny CI/Pages nadal do kontroli; checkpoint zweryfikować. Obciążenie wysokie.
 
 2026-12-16 | P2F1: selektywnie ATL, terrain/roads, prologue landscape i Brzezina renderer; 16 commitów kodu/assetów/testów, Node PASS, browser/pełny CI w toku; obciążenie wysokie, pozostajemy wg autora.
+
+2026-12-16 | P2F2: selektywnie NTL, game loop, terrain/renderer i CI; 8 commitów kodu/testów/shell, Node PASS 1306/42, browser/pełny CI w toku; obciążenie wysokie, pozostajemy wg autora.
