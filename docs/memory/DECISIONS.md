@@ -70,3 +70,6 @@ Data 2026-11-25; użytkownik zaakceptował skorygowane podejście po wskazaniu p
 
 ## D025 — funkcjonalna Brzezina przed R4B
 2026-12-16: autor chce najpierw zakończyć Brzezinę i rozbudować możliwie powszechne interakcje gracza z otoczeniem (m.in. siadanie, zbieranie ziół i grzybów). R4B odłożone do odbioru funkcjonalnej Brzeziny. Wniosek wykonawczy: wspólne akcje kontekstowe oparte o MFS i stabilne ID, niezależne od AGES; rzeczywiste skutki i stan M07/M05/M28, zachować zapisy. Etapowanie, nazwa programu oraz balans robocze: [BRZEZINA_INTERACTIONS_1.0.md](../BRZEZINA_INTERACTIONS_1.0.md).
+
+## D026 — modernizacja NPC Miasta 1 przed Brzeziną R4A
+2026-12-16: autor polecił najpierw modernizować już istniejący system NPC dla Miasta 1. Wniosek wykonawczy: wznowienie DNS na MFS r2, etapowanie wg zatwierdzonego DNS 2.0, wspólny fundament dla kolejnych lokacji. Brzezina R4A czeka; D025 i D022 (transfer po odbiorze) bez zmian. Nie oznacza akceptacji końcowej mapy r2 ani rezygnacji z MDS/MFS. [DNS](../DNS-ARCHITECTURE.md).

@@ -11,7 +11,7 @@
 - [x] CITY-001b — podstawowa integracja r2, wyjścia i migracja zapisów, zachowany fallback legacy; Node i Chromium mobile smoke pozytywne.
 - [ ] Pełne F3, odbiór r2, Android/offline/Pages, DNS i pozostałe bramki MDS/MFS.
 - [ ] Integracja i stabilizacja mapy referencyjnej.
-- [ ] Wznowienie DNS.
+- [ ] Wznowienie DNS — D026 aktywne dla Miasta 1 r2, przed Brzeziną R4A. Odbiór mapy nadal otwarty.
 Ogólny plan z README: 0.1 fundamenty → 0.2 świat i eksploracja → 0.3 postać i walka → 0.4 gospodarka → 0.5 budownictwo → 0.6 żyjący świat → 0.7 wojsko i polityka → 0.8 magia i religia → 0.9 integracja → 1.0 wydanie. Numeracja 0.3.x odbiega od planu przez rozbudowę MFS/MTL; nie dowodzi ukończenia funkcji.
 
 ## Priorytet D018 (2026-12-09)
@@ -34,3 +34,8 @@ Szczegóły: [AGES_1.0.md](AGES_1.0.md). Nie blokuje niezależnego odbioru Brzez
 - [ ] R2–R4: wyposażenie, czynności zawodowe i natura, współdzielone stanowiska/NPC, uprawnienia.
 - [ ] R5: odbiór funkcjonalny Brzeziny, Android/offline/QA; dopiero potem STORY-001B R4B.
 Szczegóły: [program interakcji](../BRZEZINA_INTERACTIONS_1.0.md). D025 zmienia kolejność, nie zatwierdzony warunek fabularny D022.
+
+## D026 — DNS-CITY (2026-12-16)
+- [ ] R1 — publiczny ruch, wydajność, trwałe ID/snapshot i QA (0.3.191 lokalny Node i dedykowane Node/Chromium PASS).
+- [ ] R2 — wygląd i stabilne profile CTL; następnie potrzeby, plan dnia, praca/stanowiska, NPC–NPC, osobowość, dialog i pamięć, reakcje, integracja.
+- [ ] Wspólny fundament zastosować w Brzezinie R4A; D025/R5 i warunek D022 bez zmian.
