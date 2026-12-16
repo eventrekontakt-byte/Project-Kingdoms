@@ -4,6 +4,7 @@ import {loadAgesDev,isAgesDevMap} from "../engine/mfs/ages-dev.js";
 import {planAges} from "../engine/ages-visual.js";
 import {organicSample} from "../engine/ages-organic.js";
 import {planHydrology,hydroDepthAt} from "../engine/ages-hydrology.js";
+import {planTopography,topographySample} from "../engine/ages-topography.js";
 import {TALL_VEGETATION,FLOWERS,planVegetationFields} from "../engine/ages-vegetation.js";
 const base=new URL("../maps/",import.meta.url).href;
 const read=async path=>JSON.parse(await readFile(new URL(path,import.meta.url),"utf8"));
@@ -29,12 +30,12 @@ assert.ok(p.terrain.surface.includes("water")&&p.terrain.surface.includes("wood"
 assert.ok(new Set(p.terrain.elevation).size>=6);
 for(const [k,d] of p.dressing.byCell){assert.ok(!p.dressing.reserved.has(k));assert.ok(!["water","wood","soil","stone"].includes(p.terrain.surface[k]));assert.ok(d.path);}
 const paths=new Set([...p.paths,...p.terrain.paths,...p.dressing.paths]);for(const path of paths)assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).includes("<svg"));
-assert.throws(()=>planAges(m,data,catalogs,{...config,profileVersion:5},123456),/profile/);
+assert.throws(()=>planAges(m,data,catalogs,{...config,profileVersion:6},123456),/profile/);
 console.log("AGES TEST MFS",JSON.stringify({counts:report.counts,stats:report.stats,scenes:bundle.scenes.size,trees:p.trees.length,elevationBands:new Set(p.terrain.elevation).size,terrain:Object.fromEntries([...new Set(p.terrain.surface)].map(k=>[k,p.terrain.surface.filter(x=>x===k).length])),decorations:p.dressing.details.length,paths:paths.size,entries:p.settlement.entries.size,finishes:p.settlement.finishes.size}));
 console.log("AGES: fixed-seed reproducibility, new-seed variation and immutable MFS geometry PASS");
 
 const organic=p.terrain.organic;
-assert.equal(config.profileVersion,4);assert.ok(organic);
+assert.equal(config.profileVersion,5);assert.ok(organic);
 assert.deepEqual(organic.visualSurface,same.terrain.organic.visualSurface);
 assert.deepEqual(organic.light,same.terrain.organic.light);assert.deepEqual(organic.tracks,same.terrain.organic.tracks);
 assert.ok(organic.tracks.length>=4);assert.ok(organic.tracks.every(t=>!t.roadId.endsWith(".field")&&t.points.length>=3));
@@ -114,3 +115,27 @@ assert.equal(lake.bodies.length,1);assert.equal(lake.bodies[0].flowing,false);as
 assert.ok(hydroDepthAt(lake,5.5,4.5)>hydroDepthAt(lake,3.5,4.5));
 const dry=planHydrology({width:4,height:4,seed:1,surface:Array(16).fill("wood")});assert.equal(dry.bridges.length,0);assert.equal(dry.bodies.length,0);
 console.log("AGES-004 hydrology PASS",JSON.stringify({water:726,underDeck:42,bodies:hydro.bodies,bridges:hydro.bridges.map(b=>({cells:b.cells.length,rails:b.rails.length,posts:b.posts.length,horizontal:b.horizontal})),stones:hydro.stones.length,shallow:shallow/near,deep:deep/far,stillLake:lake.bodies[0]}));
+
+const topo=p.terrain.topography,v4=planAges(m,data,catalogs,{...config,profileVersion:4},123456);
+assert.ok(topo);assert.deepEqual(topo,same.terrain.topography);assert.deepEqual(topo,other.terrain.topography);
+assert.equal(v4.terrain.topography,undefined);assert.deepEqual(v4.terrain.hydrology,hydro);assert.deepEqual(v4.dressing.details,p.dressing.details);
+assert.deepEqual(v4.terrain.elevation,p.terrain.elevation);assert.deepEqual(v4.terrain.surface,p.terrain.surface);
+assert.equal(topo.stats.flat+topo.stats.slopes+topo.stats.steep,m.width*m.height-726-42);
+assert.ok(topo.stats.slopes>0&&topo.stats.exposed>0&&topo.stats.ridges>0&&topo.stats.hollows>0);
+let lo=1,hi=-1,maxJump=0;
+for(let k=0;k<topo.light.length;k++){
+ const t=p.terrain.surface[k],a=topo.light[k];assert.ok(Number.isFinite(a)&&a>=-.40001&&a<=.30001);
+ assert.ok(topo.exposure[k]>=0&&topo.exposure[k]<=1);
+ lo=Math.min(lo,a);hi=Math.max(hi,a);
+ if(!["meadow","grass","hill","forest-floor","rock"].includes(t)||p.settlement.solid.has(k)||p.settlement.stations.has(k)||p.settlement.finishes.has(k))assert.equal(topo.exposure[k],0);
+ if(t==="wood"||t==="water")assert.equal(a,0);
+ const x=k%m.width,y=Math.floor(k/m.width);
+ if(x>0)maxJump=Math.max(maxJump,Math.abs(topographySample(topo,x-.001,y+.5).light-topographySample(topo,x+.001,y+.5).light));
+}
+assert.ok(lo<-.03&&hi>.03&&maxJump<.003);
+const synthetic=(fn)=>{const width=24,height=24;return planTopography({width,height,surface:Array(width*height).fill("meadow"),elevation:Int16Array.from({length:width*height},(_,k)=>fn(k%width,Math.floor(k/width)))});};
+const flat=synthetic(()=>3);assert.ok(flat.light.every(x=>Math.abs(x)<1e-6));assert.ok(flat.exposure.every(x=>x===0));assert.equal(flat.stats.flat,576);
+const cliff=synthetic(x=>x<12?0:6);assert.ok(cliff.stats.scarps>0&&cliff.stats.steep>0&&cliff.stats.exposed>0);
+const hill=synthetic((x,y)=>Math.max(0,8-Math.floor(Math.hypot(x-12,y-12))));assert.ok(hill.stats.ridges>0&&hill.stats.hollows>0);
+assert.ok(topographySample(hill,8.5,12.5).light>topographySample(hill,16.5,12.5).light);
+console.log("AGES-005 topography PASS",JSON.stringify({stats:topo.stats,lightMin:lo,lightMax:hi,maxJump,syntheticCliff:cliff.stats,syntheticHill:hill.stats,flat:flat.stats}));
