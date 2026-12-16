@@ -15,6 +15,26 @@ try{
  await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await menu();assert.equal(requests.length,0);
  const before=await saved();await launch("#mainAges");await at(39,44);const first=await snapshot();
  assert.equal(first.profile,"rural-temperate");assert.ok(Number(first.details)>300);assert.ok(Number(first.seed)>0);
+ assert.equal(await page.locator("#world").getAttribute("data-ages-organic"),"true");
+ assert.equal(await page.locator("#world").getAttribute("data-ages-profile-version"),"2");
+ assert.ok(Number(await page.locator("#world").getAttribute("data-ages-tracks"))>=4);
+ // Verify globally sampled pixels do not change when a region is split into chunks.
+ const seam=await page.evaluate(async()=>{
+  const {planOrganicTerrain,prepareOrganicTerrain,paintOrganicRegion}=await import("/engine/ages-organic.js?v=1.0.0");
+  const width=8,height=6,surface=Array.from({length:width*height},(_,k)=>k%width<Math.floor(k/width)+1?"water":"meadow");
+  const plan={width,height,surface,seed:123,elevation:Int16Array.from(surface,(v,i)=>Math.floor(i/width)%3),materials:new Map()};
+  plan.organic=planOrganicTerrain({roads:[]},plan,{finishes:new Map()});
+  const art={plan,images:new Map()};art.organic=prepareOrganicTerrain(art);
+  const c=(w,h)=>{const a=document.createElement("canvas");a.width=w;a.height=h;return a;};
+  const px=24,whole=c(width*px,height*px),left=c(4*px,height*px),right=c(4*px,height*px),combined=c(width*px,height*px);
+  paintOrganicRegion(whole.getContext("2d"),art,0,0,width,height,px);
+  paintOrganicRegion(left.getContext("2d"),art,0,0,4,height,px);
+  paintOrganicRegion(right.getContext("2d"),art,4,0,4,height,px);
+  const ctx=combined.getContext("2d");ctx.drawImage(left,0,0);ctx.drawImage(right,4*px,0);
+  const A=whole.getContext("2d").getImageData(0,0,width*px,height*px).data,B=ctx.getImageData(0,0,width*px,height*px).data;
+  let dif=0;for(let i=0;i<A.length;i++)if(A[i]!==B[i])dif++;return {dif,pixels:A.length/4};
+ });assert.equal(seam.dif,0);console.log("AGES-002 pixel seam PASS",JSON.stringify(seam));
+
  await mkdir("qa-artifacts/ages",{recursive:true});await page.screenshot({path:"qa-artifacts/ages/01-first-seed.png"});
  await page.keyboard.press("ArrowRight");await at(40,44);const slot=await save();assert.equal(slot.state.player.map,"ages_test_001");assert.equal(slot.state.player.x,40);
  assert.deepEqual(await saved(),before);
@@ -25,6 +45,28 @@ try{
  await page.evaluate(()=>document.querySelector("#mainMenuBtn").click());await page.waitForFunction(()=>!document.querySelector("#mainMenu").hidden);
  await launch("#mainAges");await at(39,44);const second=await snapshot();assert.notEqual(first.seed,second.seed);assert.equal(first.finishes,second.finishes);
  await page.screenshot({path:"qa-artifacts/ages/03-second-seed.png"});
+ // A real walking route takes the player to the approach of b001, then through its door.
+ const route=await page.evaluate(async()=>{
+  const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),s=mfsScene("ages_test_001"),start=44*s.width+39,target=41*s.width+51,queue=[start],seen=new Map([[start,null]]),dirs=[[1,0,"ArrowRight"],[-1,0,"ArrowLeft"],[0,1,"ArrowDown"],[0,-1,"ArrowUp"]];
+  for(let i=0;i<queue.length&&!seen.has(target);i++){const k=queue[i],x=k%s.width,y=Math.floor(k/s.width);for(const [dx,dy,key] of dirs){const nx=x+dx,ny=y+dy,n=ny*s.width+nx;if(s.blocked(nx,ny)||s.portals.has(n)||seen.has(n))continue;seen.set(n,{prev:k,x:nx,y:ny,key});queue.push(n);}}
+  if(!seen.has(target))throw Error("No route to b001");const out=[];for(let k=target;k!==start;){const p=seen.get(k);out.push(p);k=p.prev;}return out.reverse();
+ });
+ for(const q of route){await page.keyboard.press(q.key);await at(q.x,q.y);}
+ await page.screenshot({path:"qa-artifacts/ages/04-organic-approach.png"});
+ await page.keyboard.press("ArrowUp");await at(4,10);assert.equal((await save()).state.player.map,"ages_test_001.b001.f0");
+ await page.keyboard.press("ArrowDown");await at(51,41);assert.equal((await save()).state.player.map,"ages_test_001");
+ // Walk back to the river and inspect shore detail in portrait.
+ const riverRoute=await page.evaluate(async()=>{
+  const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),s=mfsScene("ages_test_001"),start=41*s.width+51,target=44*s.width+24,queue=[start],seen=new Map([[start,null]]),dirs=[[1,0,"ArrowRight"],[-1,0,"ArrowLeft"],[0,1,"ArrowDown"],[0,-1,"ArrowUp"]];
+  for(let i=0;i<queue.length&&!seen.has(target);i++){const k=queue[i],x=k%s.width,y=Math.floor(k/s.width);for(const [dx,dy,key] of dirs){const nx=x+dx,ny=y+dy,n=ny*s.width+nx;if(s.blocked(nx,ny)||s.portals.has(n)||seen.has(n))continue;seen.set(n,{prev:k,x:nx,y:ny,key});queue.push(n);}}
+  if(!seen.has(target))throw Error("No route to bridge");const out=[];for(let k=target;k!==start;){const p=seen.get(k);out.push(p);k=p.prev;}return out.reverse();
+ });
+ for(const q of riverRoute){await page.keyboard.press(q.key);await at(q.x,q.y);}
+ await page.setViewportSize({width:394,height:853});await page.waitForFunction(()=>document.querySelector("#world").dataset.agesLod==="detail");
+ await page.screenshot({path:"qa-artifacts/ages/05-organic-river-portrait.png"});
+ assert.ok(Number(await page.locator("#world").getAttribute("data-ages-cache"))<=12);
+ console.log("AGES-002 walking/portals and organic river PASS",route.length+riverRoute.length);
+
  assert.deepEqual(await saved(),before);assert.deepEqual(errors,[]);
  console.log("AGES browser PASS: lazy DEV load, same seed, new seed, walking, dedicated save/reload, overview and campaign isolation",JSON.stringify({first,second}));
 }finally{await browser.close();}
