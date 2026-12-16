@@ -34,4 +34,9 @@ Nie wszystkie 442 stanowiska mają dziś działający runtime. Siadanie w starym
 
 ## R2B — woda 0.3.183
 - 7 studni z draw_water. Publiczna out062 na placu, 6 farm_well wymagających jawnego prawa; koryto wyłączone. Tylko autorskie pole podejścia, poprawna scena i stan aktywnej postaci. Wspólny panel wody, +25 nawodnienia i napełnianie istniejącego bukłaka do 3 porcji; trwały stan ekwipunku, brak nowego przedmiotu lub schema. Potok prologu bez zmian.
-- Publiczna studnia w Alpha niewyczerpywalna, animacja, jakość i ilość wody w źródle odłożone; jawna decyzja wykonawcza. Node PASS; Chromium 49823253823 w toku. Pages/Android/offline otwarte.
+- Publiczna studnia w Alpha niewyczerpywalna, animacja, jakość i ilość wody w źródle odłożone; jawna decyzja wykonawcza. Node, Chromium 49823253823 i pełny CI 49823253924 PASS. Pages/Android/offline otwarte.
+
+## R2C — paleniska 0.3.184
+- 17 obiektów z obsługiwanym typem i stanowiskiem MFS. Pilot pieca karczmy b001.f0.o2 dostępny wyłącznie w ramach opłaconego noclegu; jawna zgoda usługowa, nie prawo do całej kuchni. Pozostałe wymagają prawa do konkretnego obiektu. Kuźnia oddzielna.
+- Robocze parametry: drewno M07 zużyte z ekwipunku, 120 min/szt., max 480 min pozostałego spalania, stan fireUntil wg zegara kampanii; wygaszenie bez zwrotu. Początkowa partia sprzedawcy 12 szt., 2 monety/szt., rzeczywisty transfer, bez automatycznego uzupełnienia. 10 min przy ogniu +5 komfortu, bez leczenia HP. Bez pogody/animacji/NPC, później produkcja opału R3. Proceduralny efekt żaru bez dodatkowego assetu; zapis schema10.
+- Node PASS 49824360508/49824438992. Chromium 49824439144 w toku; test realnej obsługi w DEV z przygotowaną pozycją. Pages/Android/offline otwarte.
