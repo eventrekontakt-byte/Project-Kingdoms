@@ -65,6 +65,7 @@ try{
  for(const step of route){await page.keyboard.press(step.key);await at(step.x,step.y);}
  const before=await save();assert.deepEqual([before.state.player.map,before.state.player.x,before.state.player.y],["brzezina_001",44,64]);
  await mkdir("qa-artifacts/brzezina",{recursive:true});
+ assert.equal(await page.locator("#world").getAttribute("data-brzezina-shadows"),"89");assert.ok(Number(await page.locator("#world").getAttribute("data-brzezina-approaches"))>0);assert.ok(Number(await page.locator("#world").getAttribute("data-brzezina-thresholds"))>0);
  await page.screenshot({path:"qa-artifacts/brzezina/exterior.png"});
  await page.keyboard.press("ArrowLeft");await at(12,5);
  await page.waitForFunction(()=>["ready","partial","fallback"].includes(document.querySelector("#world").dataset.interiorArt));
@@ -82,6 +83,7 @@ try{
  await page.screenshot({path:"qa-artifacts/brzezina/terrain-overview.png"});
  assert.equal(await page.locator("#world").getAttribute("data-brzezina-water"),"0");
  console.log("Brzezina P2F1 mobile terrain: textured detail, portrait, bounded cache and baked overview PASS");
+ assert.equal(await page.locator("#world").getAttribute("data-brzezina-shadows"),"89");assert.equal(await page.locator("#world").getAttribute("data-brzezina-thresholds"),"0");console.log("Brzezina P2F3: baked shadows, entrance aprons, directional thresholds and overview PASS");
 
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
  assert.deepEqual(errors,[]);
