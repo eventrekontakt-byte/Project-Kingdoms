@@ -1,6 +1,6 @@
 # CHAT_HANDOVER — CMS 1.0
 
-2026-12-16 | AGES-006 WIP, Alpha 0.3.172: rural-temperate v6, v1–v5 zachowane. 13 ról, dobór ATL wg typu i default Managera, OTL visualOnly, podwórza/dekory z wykluczeniami; bez zmian MFS/save. OTL 1.6 251 definicji/753 SVG (+6 typów, 18 SVG: mąka/plewy/wióry/sadza/zioła/słoma), pack ages-settlement-001. Node 49773260064 PASS: 4 role, 8 detali, 9 kafli podwórzy, 115/115 ścieżek grafik w katalogach (ATL43/NTL63/OTL9), test override ATL/OTL PASS, MFS 0 ERROR/3 WARNING. Commit 3c50e6b. Chromium 49773260064 PASS (Manager 6/3/edycja, 8 detali/9 podwórzy, ruch/save/seed; artefakt 16986766182); Brzezina 49773259949 PASS. Full CI 49773260129 FAIL instalacja apt 403, Node/asset-catalogs PASS; pin Ubuntu24.04 w 4f0b40e; retry 49773716420 w toku. AGES-005 full CI 49771503996 PASS. D024: grafiki w Managerze, proceduralne motywy do osobnego audytu. Następnie 007 biomy/Test AGES 2.
+2026-12-16 | AGES-007A WIP, Alpha 0.3.173: 9 jawnych profili v7 (rural v6 identyczny, 8 nowych: liściasty/iglasty/mokradła/góry/wybrzeże/step/pustkowia/śnieg), engine/ages-biomes.js, ATL 1.6 97/288 (+16/48), NTL 1.2 103/465 (+8/24), pack ages-biomes-001; wybór w DEV, porównanie seed, metadane profilu/seed zapisywane z własnym save. Node 49775263977 PASS: 8 profili, 178/178 ścieżek z katalogów, 534–1645 dekoracji, MFS 0 ERROR/3 WARNING, rural v7==v6. Commit 79b7055, browser 49775445652 i full CI 49775445654 w toku. AGES-006 retry 49773716420 FAIL overview Przesmyku; ograniczono zbędne renderowanie tła przy statycznym DEV overview (bez zmiany symulacji), nie poluzowano testu. D024 obowiązuje. Pages/art/Android/offline otwarte. Następnie QA, Test AGES 2 — Dzika Dolina; mieszane regionalne biomy i proceduralne motywy hydrografii otwarte.
 
 ## Kierunek
 D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii. D020/D022: obowiązkowy Jason i ocaleni; transfer do Brzeziny dopiero po zakończeniu warunków prologu.
@@ -13,4 +13,4 @@ D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS 
 - Otwarte: Android/odsłuch/loading, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety/rasy/GMS, fauna M05/dzik, negocjacje, PERF/ENV.
 
 ## Następna partia
-Sprawdź HEAD/Actions, AGES-006 QA/Pages; następnie 007 biomy i Test AGES 2, odbiór Brzeziny/R4B, 008 później. D024 Asset Manager obowiązuje. Historia w PROJECT_STATE, BACKLOG, DEVELOPMENT_LOG i Git.
+Sprawdź HEAD/Actions, AGES-007A QA/Pages; następnie Test AGES 2 — Dzika Dolina, odbiór i integracja Brzeziny/R4B, 008 później. D024 obowiązuje. Historia w PROJECT_STATE, BACKLOG, DEVELOPMENT_LOG i Git.
