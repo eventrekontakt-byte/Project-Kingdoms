@@ -403,3 +403,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-16 | D023/AGES: uzgodniony kierunek, dokumentacja koncepcji i aktualizacja CMS; odczyt checkpointu, reguł/decyzji/roadmap i statusu CI P2F3 PASS. Bez zmian runtime. Obciążenie wysokie; pozostajemy wg autora.
 
 2026-12-16 | AGES-TEST-001: selektywnie MFS/game/menu i trzy renderery, mapa r1, 4 wnętrza z MTL, loader, seed, osobny save, CI. Node PASS, browser/pełny CI otwarte. Obciążenie wysokie; checkpoint.
+
+2026-12-16 | AGES-TEST-001D potwierdzenie Chromium PASS, weryfikacja checkpointu. Pełny CI w toku.
