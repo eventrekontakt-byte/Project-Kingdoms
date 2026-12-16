@@ -61,3 +61,6 @@ Data 2026-11-25; użytkownik zaakceptował skorygowane podejście po wskazaniu p
 
 ## D022 — zakończenie prologu i Brzezina
 2026-12-15; autor określił: prolog kończy uratowanie ocalałego, walka z napastnikami i uwolnienie zakładników, po czym bohater z Jasonem i uratowanymi podróżnymi wyrusza do wsi Brzezina. Zmienia warunek wyjścia D020: swobodna eksploracja/metody pozostają, ale nie przejście fabularne przed rozwiązaniem ratunku. Brzezina ma uczyć gospodarki, produkcji i handlu etapami; geografia, mapa, mieszkańcy i mechaniki do osobnych partii. Kapitulacja może być wynikiem walki, nie narzucać zabijania. Szczegóły ratunku i przejścia, balans oraz ewentualne sytuacje porażki do opracowania; nie wprowadzać miękkiej blokady głównej fabuły.
+
+## D023 — automatyczna warstwa wizualna map (AGES)
+2026-12-16; autor określił kierunek: mapy, teren, działki i budynki nadal projektowane ręcznie, gra automatycznie dobiera grafiki podłoża oraz mniej istotne elementy tła. Wniosek techniczny: deterministyczna kompozycja z bibliotek, bez zmian logiki MFS. Nazwa AGES, profilowanie, etapy i zasady techniczne są propozycją w [AGES_1.0.md](AGES_1.0.md). Brak migracji istniejących map bez odbioru.
