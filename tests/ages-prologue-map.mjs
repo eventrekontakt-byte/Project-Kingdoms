@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {validateWorld} from "../engine/mfs/validator.js";
+import {planPrologueAges} from "../engine/ages-prologue.js";
+const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
+const results=await validateWorld("maps/",async p=>({ok:true,json:async()=>read(p)}));
+const {bundle,report}=results.find(v=>v.report.mapId==="prologue_001"),s=bundle.scenes.get("prologue_001");
+assert.equal(report.counts.ERROR,0);
+const before=JSON.stringify({tiles:s.tiles,elevation:s.elevation,objects:[...s.objects],spawn:bundle.spawn});
+const catalogs={atl:await read("assets/catalogs/architecture/ATL_1.0.json"),ntl:await read("assets/catalogs/nature/NTL_1.0.json"),otl:await read("assets/catalogs/objects/OTL_1.0.json")};
+const roads=await read("maps/prologue_001/roads.json"),p=planPrologueAges(bundle,catalogs,roads);
+assert.deepEqual(p,planPrologueAges(bundle,catalogs,roads));
+assert.equal(JSON.stringify({tiles:s.tiles,elevation:s.elevation,objects:[...s.objects],spawn:bundle.spawn}),before);
+assert.equal(p.terrain.complete,true);assert.ok(p.terrain.hydroAssets.complete);assert.ok(p.terrain.organic.tracks.length>0);
+for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++){const k=y*s.width+x,t=s.tile(x,y);assert.equal(p.terrain.surface[k],t==="wall"?"rock":t);assert.equal(p.terrain.elevation[k],s.elevation[k]);}
+assert.ok(p.dressing.details.length>100);
+for(const [k,d] of p.dressing.byCell){const x=k%s.width,y=Math.floor(k/s.width);assert.ok(!s.blocked(x,y));assert.ok(!s.objects.has(k));assert.ok(!p.dressing.reserved.has(k));assert.ok(!["water","wood","road","wall"].includes(s.tile(x,y)));assert.ok(d.path);}
+const registered=new Set(Object.values(catalogs).flatMap(c=>c.entries.flatMap(e=>e.variants.map(v=>v.sprite))));
+for(const path of p.paths){assert.ok(registered.has(path),path);assert.ok((await readFile(new URL("../"+path,import.meta.url))).length>0);}
+console.log("AGES PRZESMYK plan PASS",JSON.stringify({profile:p.profile,decorations:p.dressing.details.length,paths:p.paths.length,bridges:p.terrain.hydrology.bridges.length,tracks:p.terrain.organic.tracks.length,counts:report.counts}));
