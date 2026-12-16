@@ -215,7 +215,7 @@ for(const portal of doorPortals){
 assert.equal(d.fortifications.elements.filter(o=>o.kind==="gate").length,0);
 console.log("Brzezina R2E doors PASS",JSON.stringify({portals:doorPortals.length,exteriorLanes:laneCount,fortificationGates:0}));
 
-import {registerForestry,isBrzezinaTree,forestryActions,treeFelled,FORESTRY} from "../systems/brzezina-forestry.js?v=1.0.1";
+import {registerForestry,isBrzezinaTree,forestryActions,treeFelled,FORESTRY} from "../systems/brzezina-forestry.js?v=1.0.2";
 const permittedTrees=registerForestry(bundle,d),allTrees=[...scene.records.values()].filter(isBrzezinaTree);
 assert.ok(permittedTrees.size>0);assert.ok(permittedTrees.size<=allTrees.length);
 const tree=allTrees.find(o=>permittedTrees.has(o.id));
@@ -238,3 +238,24 @@ const savedTree=serializeGame(logger);assert.equal(savedTree.state.objects[tree.
 assert.equal(savedTree.state.player.gatheringSkills.forestry.xp,1);
 assert.ok(scene.blocked(tree.geometry.x,tree.geometry.y));
 console.log("Brzezina R3A forestry PASS",JSON.stringify({authored:allTrees.length,permitted:permittedTrees.size,wood:3,minutes:30}));
+
+import {FARM,registerFarming,farmActions,farmStage} from "../systems/brzezina-farming.js?v=1.0.0";
+assert.equal(registerFarming(bundle,d),14);
+const farmMarker=scene.records.get(FARM.marker),farmKey="farm-cycle:"+FARM.field;
+const farmer={player:{map:scene.id,floor:0,...farmMarker.stations[0].approach,vitals:{hp:100,energy:100,satiety:100,hydration:100,rest:100}},clock:{day:2,hour:8,minute:0},inventory:[],equipment:{},objects:{}};
+assert.match(useObject(farmer,farmMarker,"farm_contract"),/Brakuje/);
+addItems(farmer.inventory,[{itemId:"coins",quantity:24,owner:"gracz",legal:"legal"}]);
+assert.match(useObject(farmer,farmMarker,"farm_contract"),/Zawarto/);assert.equal(farmer.inventory.find(r=>r.itemId==="coins").quantity,12);
+const crop=farmer.objects[farmKey],firstReady=crop.readyAt;
+assert.equal(farmStage(farmer.objects,firstReady),"growing");assert.match(useObject(farmer,farmMarker,"farm_harvest"),/nie jest dostępna/);
+assert.match(useObject(farmer,farmMarker,"farm_tend"),/pielęgnację/);
+assert.equal(farmStage(farmer.objects,firstReady-1),"growing");assert.equal(farmStage(farmer.objects,firstReady),"ripe");
+farmer.clock=clockFrom(firstReady);assert.match(useObject(farmer,farmMarker,"farm_harvest"),/Zebrano/);
+assert.equal(farmer.inventory.find(r=>r.itemId==="grain").quantity,12);assert.equal(crop.agreement,false);assert.equal(farmStage(farmer.objects,firstReady),"harvested");
+assert.match(useObject(farmer,farmMarker,"farm_harvest"),/nie jest dostępna/);
+assert.match(useObject(farmer,farmMarker,"farm_contract"),/Zawarto/);assert.equal(crop.phase,"fallow");
+assert.match(useObject(farmer,farmMarker,"farm_sow"),/Zasiano/);assert.equal(farmer.inventory.find(r=>r.itemId==="grain").quantity,8);
+assert.equal(farmStage(farmer.objects,crop.sownAt),"sown");assert.equal(farmer.player.gatheringSkills.farming.xp,3);
+assert.equal(serializeGame(farmer).state.objects[farmKey].phase,"planted");
+for(const o of scene.records.values())if(o.type==="rural_work_marker"&&o.id!==FARM.marker){Object.assign(farmer.player,o.stations[0].approach);assert.equal(farmActions(farmer,o).length,0);}
+console.log("Brzezina R3B farming PASS: 14 fields, one paid contract, care, harvest, sow, clock, persistence");

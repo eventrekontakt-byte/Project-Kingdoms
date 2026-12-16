@@ -331,7 +331,7 @@ try{
  console.log("Brzezina R2D: actual bar purchase, walking to table, meal and water, finite stock, save/reload PASS");
  // DEV fixture at a real public tree approach; use real interaction button.
  const forest=await page.evaluate(async()=>{
-  const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),{forestryActions}=await import("/systems/brzezina-forestry.js?v=1.0.1"),sc=mfsScene("brzezina_001");
+  const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),{forestryActions}=await import("/systems/brzezina-forestry.js?v=1.0.2"),sc=mfsScene("brzezina_001");
   for(const o of sc.records.values())if(o.type==="tree")for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const p={map:sc.id,floor:0,x:o.geometry.x+dx,y:o.geometry.y+dy};if(forestryActions({player:p,objects:{}},o).length)return {id:o.id,...p};}
   throw Error("No public forestry station");
  });
@@ -355,6 +355,31 @@ try{
  await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
  console.log("Brzezina R3A actual felling, wear, XP, stump and renderer reload PASS");
+ // R3B: real paid agreement and care; advance only the test fixture clock to the growth boundary.
+ const farmFixture=structuredClone(await save()),farmMarker="brzezina_001.out114",farmKey="farm-cycle:brzezina_001.p011";
+ Object.assign(farmFixture.state.player,{map:"brzezina_001",floor:0,x:39,y:97,z:0});
+ Object.assign(farmFixture.state.camera,{x:39.5,y:97.5,zoom:1});
+ Object.assign(farmFixture.state.player.vitals,{hp:100,energy:100,satiety:100,hydration:100,rest:100});
+ farmFixture.state.inventory=farmFixture.state.inventory.filter(r=>!["coins","grain"].includes(r.itemId));
+ farmFixture.state.inventory.push({itemId:"coins",quantity:24,owner:"gracz",legal:"legal"});
+ await page.evaluate(payload=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(payload)),farmFixture);
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",alternate);await at(39,97);
+ await objectPanel(farmMarker);
+ await page.locator("#objectPanel").getByRole("button",{name:"Zawrzyj umowę uprawową — 12 monet",exact:true}).click();
+ await page.locator("#objectPanel").getByRole("button",{name:"Pielęgnuj uprawę (30 min)",exact:true}).click();
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ const cultivated=await save();assert.equal(money(cultivated),12);assert.equal(cultivated.state.objects[farmKey].tended,true);
+ const cropReady=cultivated.state.objects[farmKey].readyAt;cultivated.state.clock={day:Math.floor(cropReady/1440)+1,hour:Math.floor(cropReady%1440/60),minute:cropReady%60};
+ await page.evaluate(payload=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(payload)),cultivated);
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",mode);await at(39,97);
+ await objectPanel(farmMarker);
+ await page.locator("#objectPanel").getByRole("button",{name:"Zbierz plon (30 min)",exact:true}).click();
+ await page.locator("#objectPanel").getByRole("button",{name:"Zawrzyj umowę uprawową — 12 monet",exact:true}).click();
+ await page.locator("#objectPanel").getByRole("button",{name:"Zasiej pszenicę — 4 ziarna (30 min)",exact:true}).click();
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ const planted=await save();assert.equal(money(planted),0);assert.equal(planted.state.inventory.find(r=>r.itemId==="grain").quantity,8);assert.equal(planted.state.objects[farmKey].phase,"planted");assert.equal(planted.state.player.gatheringSkills.farming.xp,3);
+ assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
+ console.log("Brzezina R3B: contract, care, clock fixture, harvest and sow PASS");
  assert.deepEqual(errors,[]);
  console.log("Brzezina "+mode+" mobile Chromium: "+route.length+" actual walking steps, enter/exit b010, save/reload and campaign isolation PASS");
 }finally{await browser.close();}
