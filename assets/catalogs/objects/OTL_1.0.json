@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "catalog": "OTL",
-  "catalogVersion": "1.5.0",
+  "catalogVersion": "1.6.0",
   "status": "review",
   "source": "templates/mtl/catalog-v15.json",
   "sourceVersion": "0.15.0",
@@ -10578,6 +10578,318 @@
       "placementRules": {
         "preserveAccess": true,
         "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.ages_yard_flour.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "ages_yard_flour",
+        "version": 1
+      },
+      "name": "Ślady mąki przy piekarni",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "interactionType": "decorative",
+      "visualOnly": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_yard_flour/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_yard_flour/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_yard_flour/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "ages-settlement-001",
+      "tags": [
+        "AGES",
+        "settlement",
+        "ground-decal",
+        "flour"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative",
+        "visualOnly": true
+      }
+    },
+    {
+      "id": "otl.ages_yard_chaff.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "ages_yard_chaff",
+        "version": 1
+      },
+      "name": "Plewy i rozsypane ziarno",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "interactionType": "decorative",
+      "visualOnly": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_yard_chaff/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_yard_chaff/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_yard_chaff/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "ages-settlement-001",
+      "tags": [
+        "AGES",
+        "settlement",
+        "ground-decal",
+        "chaff"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative",
+        "visualOnly": true
+      }
+    },
+    {
+      "id": "otl.ages_yard_woodchips.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "ages_yard_woodchips",
+        "version": 1
+      },
+      "name": "Wióry i trociny",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "interactionType": "decorative",
+      "visualOnly": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_yard_woodchips/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_yard_woodchips/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_yard_woodchips/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "ages-settlement-001",
+      "tags": [
+        "AGES",
+        "settlement",
+        "ground-decal",
+        "wood"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative",
+        "visualOnly": true
+      }
+    },
+    {
+      "id": "otl.ages_yard_soot.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "ages_yard_soot",
+        "version": 1
+      },
+      "name": "Ślady sadzy i popiołu",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "interactionType": "decorative",
+      "visualOnly": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_yard_soot/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_yard_soot/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_yard_soot/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "ages-settlement-001",
+      "tags": [
+        "AGES",
+        "settlement",
+        "ground-decal",
+        "soot"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative",
+        "visualOnly": true
+      }
+    },
+    {
+      "id": "otl.ages_yard_herbs.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "ages_yard_herbs",
+        "version": 1
+      },
+      "name": "Niskie zioła przydomowe",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "interactionType": "decorative",
+      "visualOnly": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_yard_herbs/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_yard_herbs/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_yard_herbs/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "ages-settlement-001",
+      "tags": [
+        "AGES",
+        "settlement",
+        "ground-decal",
+        "herbs"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative",
+        "visualOnly": true
+      }
+    },
+    {
+      "id": "otl.ages_yard_straw.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "ages_yard_straw",
+        "version": 1
+      },
+      "name": "Rozrzucona słoma",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "interactionType": "decorative",
+      "visualOnly": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_yard_straw/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_yard_straw/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_yard_straw/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "ages-settlement-001",
+      "tags": [
+        "AGES",
+        "settlement",
+        "ground-decal",
+        "straw"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative",
+        "visualOnly": true
       }
     }
   ],
