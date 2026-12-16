@@ -9,17 +9,21 @@ try{
  async function menu(){await page.locator("#bootContinueButton").click({timeout:120000});await page.locator("#narrativeScreen").waitFor({state:"visible"});await page.locator("#narrativeSkip").click();await page.waitForFunction(()=>document.body.dataset.startup==="menu"&&!document.querySelector("#mainNew").disabled,{},{timeout:60000});}
  async function launch(button){await page.locator("#mainDevMenu").click();await page.locator(button).click();await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&document.querySelector("#world").dataset.agesArt==="ready",{},{timeout:120000});}
  async function at(x,y){await page.waitForFunction(([x,y])=>document.querySelector("#coordinates").textContent.startsWith("Pozycja: "+x+", "+y+" •"),[x,y]);await page.waitForFunction(()=>document.querySelector("#world").dataset.playerMoving==="false"&&document.querySelector("#interiorLoading").hidden); }
- const snapshot=()=>page.evaluate(()=>{const d=document.querySelector("#world").dataset;return {seed:d.agesSeed,profile:d.agesProfile,details:d.agesDetails,finishes:d.agesFinishes,tall:d.agesTall,flowers:d.agesFlowers,bridges:d.agesBridges,bodies:d.agesWaterBodies,stones:d.agesRiverStones};});
+ const snapshot=()=>page.evaluate(()=>{const d=document.querySelector("#world").dataset;return {seed:d.agesSeed,profile:d.agesProfile,details:d.agesDetails,finishes:d.agesFinishes,tall:d.agesTall,flowers:d.agesFlowers,bridges:d.agesBridges,bodies:d.agesWaterBodies,stones:d.agesRiverStones,slopes:d.agesSlopes,steep:d.agesSteep,scarps:d.agesScarps,exposed:d.agesExposed};});
  const saved=()=>page.evaluate(()=>({dev:localStorage.getItem("kingdoms-dev-sandbox-v1"),campaign:localStorage.getItem("kingdoms-campaigns-v1")}));
  async function save(){await page.evaluate(()=>document.querySelector("#saveBtn").click());return JSON.parse(await page.evaluate(()=>localStorage.getItem("kingdoms-ages-test-001-v1")));}
  await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await menu();assert.equal(requests.length,0);
  const before=await saved();await launch("#mainAges");await at(39,44);const first=await snapshot();
  assert.equal(first.profile,"rural-temperate");assert.ok(Number(first.details)>300);assert.ok(Number(first.seed)>0);
  assert.equal(await page.locator("#world").getAttribute("data-ages-organic"),"true");
- assert.equal(await page.locator("#world").getAttribute("data-ages-profile-version"),"4");
+ assert.equal(await page.locator("#world").getAttribute("data-ages-profile-version"),"5");
  assert.ok(Number(await page.locator("#world").getAttribute("data-ages-tracks"))>=4);
  assert.equal(await page.locator("#world").getAttribute("data-ages-vegetation"),"true");
  assert.equal(await page.locator("#world").getAttribute("data-ages-hydrology"),"true");
+ assert.equal(await page.locator("#world").getAttribute("data-ages-topography"),"true");
+ assert.ok(Number(first.slopes)>0&&Number(first.exposed)>0);
+ console.log("AGES-005 topography runtime",JSON.stringify(first));
+
  assert.equal(first.bridges,"1");assert.equal(first.bodies,"1");assert.ok(Number(first.stones)>0);
 
  assert.ok(Number(first.tall)>30);assert.ok(Number(first.flowers)>10);
@@ -82,6 +86,18 @@ try{
  const forestBox=await page.locator("#world").boundingBox(),fx=forestBox.x+forestBox.width*.25,fy=forestBox.y+forestBox.height*.28;
  for(let i=0;i<2;i++){await page.mouse.move(fx,fy);await page.mouse.down();await page.mouse.move(fx+forestBox.width*.50,fy+forestBox.height*.50,{steps:10});await page.mouse.up();}
  await page.screenshot({path:"qa-artifacts/ages/06-vegetation-woodland.png"});
+ // Exercise a different part of the authored elevation map with actual keyboard movement.
+ const hillRoute=await page.evaluate(async()=>{
+  const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),s=mfsScene("ages_test_001"),start=44*s.width+19,queue=[start],seen=new Map([[start,null]]),dirs=[[1,0,"ArrowRight"],[-1,0,"ArrowLeft"],[0,1,"ArrowDown"],[0,-1,"ArrowUp"]];
+  let target=-1;for(let i=0;i<queue.length;i++){const k=queue[i],x=k%s.width,y=Math.floor(k/s.width);if(x>=88&&x<=100&&y>=65&&y<=80){target=k;break;}for(const [dx,dy,key] of dirs){const nx=x+dx,ny=y+dy,n=ny*s.width+nx;if(nx<0||ny<0||nx>=s.width||ny>=s.height||s.blocked(nx,ny)||s.portals.has(n)||seen.has(n))continue;seen.set(n,{prev:k,x:nx,y:ny,key});queue.push(n);}}
+  if(target<0)throw Error("No route to hill");const out=[];for(let k=target;k!==start;){const p=seen.get(k);out.push(p);k=p.prev;}return out.reverse();
+ });
+ for(const q of hillRoute){await page.keyboard.press(q.key);await at(q.x,q.y);}
+ await page.setViewportSize({width:394,height:853});await page.waitForFunction(()=>document.querySelector("#world").dataset.agesLod==="detail");
+ await page.screenshot({path:"qa-artifacts/ages/08-topography-hillside.png"});
+ assert.equal((await save()).state.player.map,"ages_test_001");
+ console.log("AGES-005 hillside traversal PASS",hillRoute.length);
+
 
  assert.ok(Number(await page.locator("#world").getAttribute("data-ages-cache"))<=12);
  console.log("AGES-002 walking/portals and organic river PASS",route.length+riverRoute.length);
