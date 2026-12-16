@@ -56,7 +56,7 @@
 <section class="character-overview"><div class="character-portrait"><canvas id="characterPortrait" width="192" height="224" aria-label="Sylwetka bohatera"></canvas><small id="characterPortraitStatus"></small></div><div><h3 id="characterName">Bohater</h3><p id="characterIdentity"></p><p class="character-note">Wiek i płeć: jeszcze nieustalone.</p><p id="characterCondition"></p></div></section>
 <section class="character-wide"><h3>Atrybuty</h3><p id="characterProfileNote" class="character-note"></p><table class="character-attributes"><thead><tr><th>Atrybut</th><th>Baza</th><th>Historia</th><th>Kondycja</th><th>Efekt.</th></tr></thead><tbody id="characterAttributes"></tbody></table></section>
 <section><h3>Stan bohatera</h3><div id="characterVitals"></div></section>
-<section><h3>Umiejętności bojowe</h3><dl id="characterCombatSkills"></dl><p class="character-note">XP praktyki, niezależne od poziomu ogólnego. Postęp automatyczny.</p></section><section><h3>Pozyskiwanie surowców</h3><dl id="characterGatheringSkills"></dl><p class="character-note">Praktyka zbierania ziół, grzybów i owoców.</p></section><section><h3>Statystyki pochodne</h3><dl id="characterDerived"></dl><p class="character-note">Wzory GMS nauki, DEX i obrażeń: podgląd, nie pełne mechaniki.</p></section>
+<section><h3>Umiejętności bojowe</h3><dl id="characterCombatSkills"></dl><p class="character-note">XP praktyki, niezależne od poziomu ogólnego. Postęp automatyczny.</p></section><section><h3>Pozyskiwanie surowców</h3><dl id="characterGatheringSkills"></dl><p class="character-note">Praktyka zbierania ziół, grzybów i owoców.</p></section><section><h3>Rzemiosło</h3><dl id="characterCraftingSkills"></dl><p class="character-note">Praktyka przy stanowiskach pracy.</p></section><section><h3>Statystyki pochodne</h3><dl id="characterDerived"></dl><p class="character-note">Wzory GMS nauki, DEX i obrażeń: podgląd, nie pełne mechaniki.</p></section>
 <section><h3>Historia życia</h3><ul id="characterHistory"></ul></section>
 <section><h3>Majątek i reputacja</h3><dl id="characterAssets"></dl><p id="characterBaggage" class="character-note"></p><h4>Założone wyposażenie</h4><ul id="characterEquipment"></ul><p class="character-note">Nieruchomości i kontakty nie są jeszcze wdrożone.</p></section>
 </div></dialog>
@@ -106,5 +106,5 @@ if("serviceWorker" in navigator){
 <script>setTimeout(()=>{if(!document.getElementById("bootLoading").hidden){if(!document.getElementById("bootDetail").dataset.bootError)document.getElementById("bootDetail").textContent="Uruchamianie trwa dłużej niż zwykle. Możesz ponowić próbę.";document.getElementById("bootRetry").hidden=false;}},30000);</script>
 <script type="module" src="./ui/menu-music.js?v=1.2.0"></script>
 <script type="module" src="./ui/startup-intro.js?v=1.2.2"></script>
-<script type="module" src="./engine/game.js?v=0.3.189" onerror="window.kingdomsBootError('Nie udało się załadować silnika lub jego zależności.')"></script>
+<script type="module" src="./engine/game.js?v=0.3.190" onerror="window.kingdomsBootError('Nie udało się załadować silnika lub jego zależności.')"></script>
 </body></html>
