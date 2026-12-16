@@ -1,6 +1,6 @@
 # CHAT_HANDOVER — CMS 1.0
 
-2026-12-16 | AGES-004 WIP, Alpha 0.3.170: rural-temperate v4, v1–v3 zachowane. engine/ages-hydrology.js: ciągłość koryta pod przeprawą, odległość od brzegu i względna głębokość, płycizny/kolory, kamienie, heurystyka nurtu vs woda stojąca, deskowanie i krawędzie mostu z autorskiej maski, refleksy w kierunku nurtu tylko detail. Bez zmiany MFS/kolizji/save, Brzezina bez opt-in. Node 49770364382 PASS: 726 wody+42 pod mostem, 1 ciek/1 most poziomy, 16 odcinków krawędzi/8 słupków, 32 kamienie seed123456, względna głębokość .12 przy brzegu/.696 w głębi, syntetyczne jezioro bez nurtu. MFS 0 ERROR/3 WARNING, v3 1378 dekoracji bez zmian. Commit f2cfe28; browser 49770364382 PASS (przejście mostu, nurt, portal/save/seed, artefakt 16985261187); pełny CI 49770364744 w toku. AGES-003 49769442759 browser/49769442344 full CI PASS. Pages/art/Android/offline otwarte; następnie AGES-005 topografia.
+2026-12-16 | AGES-005 WIP, Alpha 0.3.171: rural-temperate v5; v1–v4 zachowane. engine/ages-topography.js: wieloskalowy hillshade z MFS, normalne, lokalna wypukłość/wklęsłość, interpolacja ekspozycji skał; rezerwacje/ciągłe maski, bez zmiany MFS/kolizji/save, Brzezina bez opt-in. Node 49771387090 PASS: 6972 płaskie/2991 łagodne/21 strome, 77 ekspozycji, 0 skarp w dolinie, syntetyczna skarpa 48 kandydatów, max skok światła .0008; MFS 0 ERROR/3 WARNING, v4 zachowany, 1378 dekoracji. Commit 8a76667; browser 49771504021 w toku, full CI 49771344351 do potwierdzenia. AGES-004 full CI 49770364744 PASS. Pages/art/Android/offline otwarte; następnie AGES-006 zabudowa, 007 biomy/Test AGES 2.
 
 ## Kierunek
 D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii. D020/D022: obowiązkowy Jason i ocaleni; transfer do Brzeziny dopiero po zakończeniu warunków prologu.
@@ -13,4 +13,4 @@ D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS 
 - Otwarte: Android/odsłuch/loading, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety/rasy/GMS, fauna M05/dzik, negocjacje, PERF/ENV.
 
 ## Następna partia
-Sprawdź HEAD/Actions, AGES-004 QA/Pages; następnie AGES-005 topografia, 006–007, Test AGES 2, odbiór Brzeziny/R4B, 008 później. Odbiór/Android/offline osobno. Historia w PROJECT_STATE, BACKLOG, DEVELOPMENT_LOG i Git.
+Sprawdź HEAD/Actions, AGES-005 QA/Pages; następnie AGES-006 zabudowa, 007 biomy i Test AGES 2, odbiór Brzeziny/R4B, 008 później. Odbiór/Android/offline osobno. Historia w PROJECT_STATE, BACKLOG, DEVELOPMENT_LOG i Git.
