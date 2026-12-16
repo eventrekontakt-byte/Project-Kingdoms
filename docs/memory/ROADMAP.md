@@ -19,3 +19,10 @@ Ogólny plan z README: 0.1 fundamenty → 0.2 świat i eksploracja → 0.3 posta
 - [ ] INVENTORY-001 — przedmioty, ekwipunek i wyposażenie (M07); potem warunki startowe 001D.
 - [ ] INTERACTION-001 — kontekstowa obsługa świata, obiektów i pojemników.
 - [ ] QUEST-001 i integracja fabuły po podstawach powyżej; PARTY/COMBAT/TUTORIAL według zależności.
+
+## D023 — AGES-001 (plan techniczny)
+- [ ] A — kontrakt i ekstrakcja wspólnego rdzenia, Brzezina jako pilot.
+- [ ] B — profile, materiały, dekoracje i wyjątki.
+- [ ] C — wspólny runtime/Viewer, LOD/cache/offline/QA.
+- [ ] D — drugi typ lokacji i odbiór przed domyślnym użyciem w nowych mapach.
+Szczegóły: [AGES_1.0.md](AGES_1.0.md). Nie blokuje niezależnego odbioru Brzeziny i transferu R4B.
