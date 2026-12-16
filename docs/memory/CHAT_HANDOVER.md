@@ -1,6 +1,6 @@
 # CHAT_HANDOVER — CMS 1.0
 
-2026-12-16 | Alpha 0.3.189 — R3C QA WIP: runtime 54b4734, QA 1aab4a3/042de29. Rzeka: 220 dostępnych publicznych pól brzegu, 6 odcinków po 3 ryby, indywidualna odnowa po 1440 min M28, 30 min/połów, 1 grain, wędka wear 2, koszt energii 5, +1 XP fishing M05. Wędka 8 monet/2 szt., ziarno 3/12 w karczmie; surowa river-fish (istniejąca grafika OTL, bez konsumpcji przed obróbką). Trwałe renewAt, schema10; bez zmian map i nowych grafik. Parametry robocze, bez animacji/gatunków/pogody. Katalog 67→69, poprawka testu oraz zgodność wersji writerów umiejętności rolnictwa/drwalstwa/rybołówstwa. Node 49852703307 PASS (220/6, odnowa, brak przynęty/narzędzia, wspólny zasób, zapis, XP). Chromium 49852573653 (rzeczywisty zakup/połów/reload) i full 49852698591 w toku. Wcześniejszy 54b4734 5 CI PASS, full FAIL tylko licznik katalogu. Cache 03189-v2. Pages/Android/offline/odbiór otwarte. R4B odłożone; po QA R3D rzemiosło.
+2026-12-16 | Alpha 0.3.190 — R3D QA: runtime e876041, browser QA a3cf8f9. R3C Chromium 49852573653/full 49852573932/Node 49852703307 PASS. R3D: 3 receptury pilotażowe M17: b004.f0.o1 saw 2 wood→plank/30 min/1 moneta, b002.f0.o3 quern grain→flour/20 min/1 moneta, piec karczmy river-fish→cooked-fish/15 min z aktywnym ogniem i prawem dostępu. Fizyczne surowce, opłaty, energia, jakość, XP carpentry/milling/cooking, zapis schema10. Parametry robocze, bez animacji i pełnego katalogu receptur. Runtime wszystkie 7 CI PASS: Node 49856893459, Chromium 49856893355 (dotychczasowe scenariusze), full 49856893677. Dedykowane przyciski trzech receptur i reload dodane a3cf8f9, CI oczekuje. Pages/Android/offline/odbiór otwarte. R4B odłożone; po QA R3E górnictwo.
 
 ## Kierunek
 D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii. D020/D022: obowiązkowy Jason i ocaleni; transfer do Brzeziny dopiero po zakończeniu warunków prologu.
@@ -13,4 +13,4 @@ D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS 
 - Otwarte: Android/odsłuch/loading, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety/rasy/GMS, fauna M05/dzik, negocjacje, PERF/ENV.
 
 ## Następna partia
-Potwierdź CI R3C; R3D rzemiosło (audyt stanowisk MFS, przepisy, fizyczne surowce, narzędzia, czas i prawa). R4B po odbiorze Brzeziny.
+Potwierdź dedykowane Chromium R3D; R3E górnictwo (audyt złóż, narzędzi, praw i wyczerpania). R4B po odbiorze Brzeziny.
