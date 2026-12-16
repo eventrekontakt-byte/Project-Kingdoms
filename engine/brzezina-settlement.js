@@ -2,7 +2,7 @@
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 const green=new Set(["meadow","grass"]),road=new Set(["road","yard","field_path","stone"]),service=new Set(["inn","mill","bakery","sawmill","smithy","workshop","hall","guardhouse","shop","granary","stable","shed"]);
 const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
-export function planBrzezinaSettlement(data,terrain){
+export function planBrzezinaSettlement(data,terrain,mapId="brzezina_001"){
  const {width:w,height:h,surface}=terrain,finishes=new Map(),entries=new Map(),shadowCells=new Map(),shadows=[],solid=new Set(),stations=new Set(),owner=new Map(),roadCells=new Set();
  const key=(x,y)=>x>=0&&y>=0&&x<w&&y<h?y*w+x:-1;
  for(const p of data.parcels||[])for(const k of rasterize(p.geometry,w,h))owner.set(k,p.id);
@@ -18,7 +18,7 @@ export function planBrzezinaSettlement(data,terrain){
  };
  const routes=[];
  for(const p of data.portals||[]){
-  const exterior=[p.a,p.b].find(e=>e.sceneId==="brzezina_001");if(!exterior)continue;
+  const exterior=[p.a,p.b].find(e=>e.sceneId===mapId);if(!exterior)continue;
   const interior=exterior===p.a?p.b:p.a;
   const b=data.buildings.find(b=>b.floorIds.includes(interior.sceneId));if(!b)continue;
   for(const lane of exterior.lanes||[exterior]){
