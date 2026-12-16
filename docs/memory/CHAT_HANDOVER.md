@@ -1,6 +1,6 @@
 # CHAT_HANDOVER — CMS 1.0
 
-2026-12-16 | AGES Przesmyk B WIP, Alpha 0.3.178: użytkownik potwierdził Brzezinę; 49794657118 ages/legacy i full 49794657287 PASS. Przesmyk r2: adapter engine/ages-prologue.js forest-deciduous v8 seed 0x50524f32, projekcja zwalidowanej sceny (wall→rock wyłącznie wizualnie), organiczny terrain, roślinność, zarządzana hydrografia/topografia, wykluczenia obiektów/dressingu/spawn, stare skały i warstwy story/fog/FX pozostają. DEV domyślnie AGES, klasyczny wybór i osobna preferencja, kampanie celowo legacy do QA. Cache 03178. Commity aaf7b2b–6b6a639. QA map/legacy art/offline + browser movement/save/switch/overview: 49796670732 w toku; full 49796670633 w toku. R4B odłożone na żądanie użytkownika do odbioru Przesmyku; bez zmiany MFS/story/save. Pages/Android/offline fizyczny otwarte.
+2026-12-16 | Alpha 0.3.178 — AGES Przesmyk B QA/WIP: HEAD kodu 825aa73 (cache 03178-v3); most 90 kafli przywrócony w projekcji pod logiczną drogą. CI 49797165954 PASS: Node plan 766 dekoracji, 82 ścieżki katalogowe, 1 most, 10 kolein, MFS 0 ERROR/6 WARNING/1 INFO; legacy art/offline shell 127 URL; Chromium movement/save/reload/legacy switch/overview/campaign isolation PASS, artefakt 16997499785. Pozostałe 4 workflow HEAD PASS. Pełny runtime 49796670633 PASS dla wcześniejszego commitu, offline Chromium 1740/1740; nie utożsamiać z pełnym CI końcowej korekty. Rozszerzono Node QA o dokładną maskę, oś i ciągłość logicznej przeprawy oraz brak generowanych dekoracji na moście (41c1662, CI jeszcze niepotwierdzone). Bez zmian runtime, MFS, story, save. DEV AGES, kampania legacy. Pages, fizyczny Android/offline i odbiór art otwarte; R4B dopiero po odbiorze Przesmyku.
 
 ## Kierunek
 D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii. D020/D022: obowiązkowy Jason i ocaleni; transfer do Brzeziny dopiero po zakończeniu warunków prologu.
@@ -13,4 +13,4 @@ D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS 
 - Otwarte: Android/odsłuch/loading, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety/rasy/GMS, fauna M05/dzik, negocjacje, PERF/ENV.
 
 ## Następna partia
-Sprawdź HEAD/Actions Przesmyk B, popraw QA i odbiór, później R4B. D024 obowiązuje. Historia w PROJECT_STATE, BACKLOG, DEVELOPMENT_LOG i Git.
+Potwierdź rozszerzony CI 41c1662, Pages i odbiór wizualny/Android Przesmyku; następnie R4B. D024 obowiązuje.
