@@ -1,6 +1,6 @@
 # CHAT_HANDOVER — CMS 1.0
 
-2026-12-16 | BRZEZINA P2F3 WIP, Alpha 0.3.166: 34 budynki/37 progów wg portali, 37 tras do dróg <=8 kroków (w tym wejścia przy drodze), 144 kafle wykończeń (approach/threshold/apron) tylko na darni, bez obcych działek/obiektów/stacji, 89 statycznych cieni (34 budynki/55 drzew). Warstwa wizualna w cache; NTL 1297 dekoracji po odsunięciu od wejść, 42 SVG; mapa/kolizje/save bez zmian. Node 49761053353 PASS (final MFS 0 ERROR/10 WARNING/1 INFO; rzeczywista przechodniość tras). P2F2 pełny CI 49760319035 PASS. Commit 40b4361; browser 49761098385 i pełny CI 0.3.166 jeszcze do potwierdzenia. Pages/Android/art/offline/teren Viewer otwarte. Następnie QA P2F3, odbiór art i korekty, P3/R4B po odbiorze.
+2026-12-16 | D023 / AGES-001: autor chce ręcznie projektowanych map logicznych z automatycznym doborem podłoży i drugorzędnego tła. Kontrakt proponowany w AGES_1.0.md (profile/seed/wykluczenia/override/cache); Brzezina pilot, bez zmian MFS i migracji zapisów. P2F3 0.3.166 Node 49761053353, Chromium 49761098385 i pełny CI 49761107885 PASS. AGES jeszcze nie wdrożony; następny AGES-001A audyt i ekstrakcja wspólnego rdzenia, odbiór art/Pages/Android otwarte.
 
 ## Kierunek
 D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii. D020/D022: obowiązkowy Jason i ocaleni; transfer do Brzeziny dopiero po zakończeniu warunków prologu.
@@ -13,4 +13,4 @@ D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS 
 - Otwarte: Android/odsłuch/loading, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety/rasy/GMS, fauna M05/dzik, negocjacje, PERF/ENV.
 
 ## Następna partia
-Sprawdź HEAD/Actions, P2F3 QA i Pages, odbiór art i korekty; P3/R4B transfer po odbiorze. Brzezina produkcja/handel etapowo. Historia w PROJECT_STATE, BACKLOG, DEVELOPMENT_LOG i Git.
+Sprawdź HEAD/Actions. AGES-001A: audyt i wspólny rdzeń bez regresji Brzeziny, wg AGES_1.0.md. Odbiór art/Pages/Android i P3/R4B pozostają osobne. Historia w PROJECT_STATE, BACKLOG, DEVELOPMENT_LOG i Git.
