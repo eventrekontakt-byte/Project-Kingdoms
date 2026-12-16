@@ -35,3 +35,30 @@ assert.equal(gatherResource(state,pos,art).ok,false);
 const resumed=JSON.parse(JSON.stringify(state));assert.equal(resourceAt(resumed,pos,art),null);assert.equal(gatherResource(resumed,pos,art).ok,false);
 assert.equal(gatherResource({...state,player:{...pos,map:"other"}},pos,art).ok,false);
 console.log("Brzezina harvest PASS",JSON.stringify({resources:rp.instances.length,types:[...new Set(rp.instances.map(e=>e.assetId))],paths:rp.needed.size}));
+
+import {seatOptions,takeSeat,activeSeat,standUp} from "../systems/seating.js";
+import {registerMfs} from "../engine/mfs/core.js";
+import {objectActions,useObject} from "../systems/interactions.js";
+import {serializeGame} from "../save/storage.js";
+registerMfs(bundle);
+const seats=[];
+for(const sc of bundle.scenes.values())for(const o of sc.records.values())for(const station of seatOptions(sc,o))seats.push({sc,o,station});
+assert.ok(seats.length>10);
+assert.ok(seats.some(v=>v.sc.id===m.mapId&&v.o.type==="bench"));
+assert.ok(seats.some(v=>v.o.type==="chair"));assert.ok(seats.some(v=>v.o.type==="stool"));
+for(const {sc,o,station:s} of seats){
+ const player={map:sc.id,floor:0,x:s.approach.x,y:s.approach.y,vitals:{hp:10}},st={player,objects:{},inventory:[],clock:{day:1,hour:8,minute:0}};
+ const before={...player};
+ assert.ok(objectActions(o,st).some(a=>a.id==="sit"),s.stationId);
+ assert.match(useObject(st,o,"sit"),/Siadasz/);
+ assert.equal(activeSeat(st)?.stationId,s.stationId);
+ assert.deepEqual(st.player,before);assert.ok(!sc.blocked(player.x,player.y));
+ assert.ok(sc.objects.get(Math.floor(s.y)*sc.width+Math.floor(s.x))?.id===o.id);
+ assert.equal(takeSeat(st,o,sc).ok,false);
+ assert.equal(serializeGame(st).state.seating,undefined);
+ assert.ok(objectActions(o,st).some(a=>a.id==="stand"));
+ assert.match(useObject(st,o,"stand"),/Wstajesz/);assert.equal(activeSeat(st),null);
+ assert.ok(takeSeat(st,o,sc).ok);st.player.x+=10;assert.equal(activeSeat(st,sc),null);standUp(st);
+ assert.equal(takeSeat(st,o,sc).ok,false);
+}
+console.log("Brzezina seating PASS",JSON.stringify({stations:seats.length,objects:new Set(seats.map(v=>v.o.id)).size,types:[...new Set(seats.map(v=>v.o.type))],outdoor:seats.filter(v=>v.sc.id===m.mapId).length}));

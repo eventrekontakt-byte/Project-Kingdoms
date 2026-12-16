@@ -1,3 +1,4 @@
+import {seatOptions,takeSeat,activeSeat,standUp} from "./seating.js?v=1.0.0";
 import {addItems,itemName,normalizeInventory,normalizeEquipment} from "./inventory.js?v=1.2.0";
 import {SCOUT,MAP,RESCUE_SURVIVOR,RESCUE_HOSTAGES,rescueAction,rescueCampSafe,hostileName,actorMarker,restParty,hostileActors,nearbySurrendered,surrenderedActorAction,huntingTargets} from "./party-combat.js?v=1.8.30";
 import {faunaActors} from "./fauna.js?v=1.2.0";
@@ -110,7 +111,9 @@ export function objectActions(object,state){
  if(isContainer(object)&&rec.opened&&containerItems(state,object).length)actions.push({id:"take",label:"Zabierz zawartość"});
  if(object.kind==="read")actions.push({id:"read",label:"Przeczytaj"});
  if(isRestObject(object))actions.push({id:"rest",label:object.type==="bedroll"?"Odpocznij (1 godz.)":"Śpij (8 godz.)"});
- if(object.kind==="sit")actions.push({id:"sit",label:"Usiądź"});
+ const seats=seatOptions(mfsScene(state.player.map),object);
+ if(activeSeat(state)?.objectId===object.id)actions.push({id:"stand",label:"Wstań"});
+ else if(object.kind==="sit"||seats.some(s=>s.approach.x===state.player.x&&s.approach.y===state.player.y))actions.push({id:"sit",label:"Usiądź"});
  if(object.kind==="fireplace")actions.push({id:"light",label:rec.lit?"Zgaś":"Rozpal"});
  return actions;
 }
@@ -121,6 +124,7 @@ export function useObject(state,object,action){
  if(action==="free_hostages"&&object.id==="prologue_001.obj.cage")return rescueAction(state,mfsScene(MAP),"hostages").message;
  if(action==="escort_survivor"&&object.kind==="rescue_survivor")return rescueAction(state,mfsScene(MAP),"survivor").message;
  if(object.kind==="surrendered"){if(action==="inspect")return object.description;return surrenderedActorAction(state,object.actorId,action).message;}
+ if(action==="stand"&&activeSeat(state)?.objectId===object.id){standUp(state);return "Wstajesz.";}if(action==="sit"&&seatOptions(mfsScene(state.player.map),object).length)return takeSeat(state,object).message;
  if(!["inspect","open","take","read","rest","sit","light"].includes(action))return "Nieznana czynność.";
  if(["open","take"].includes(action)&&!isContainer(object))return "To nie jest pojemnik.";
  if(action==="read"&&object.kind!=="read"||action==="sit"&&object.kind!=="sit"||action==="light"&&object.kind!=="fireplace"||action==="rest"&&!isRestObject(object))return "Ta czynność nie jest dostępna.";
