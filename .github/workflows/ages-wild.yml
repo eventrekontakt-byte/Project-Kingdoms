@@ -1,0 +1,46 @@
+name: AGES Wild Valley
+on:
+  push:
+    paths:
+      - '.github/workflows/ages-wild.yml'
+      - 'maps/ages_test_002_r1/**'
+      - 'tests/ages-wild-*.mjs'
+      - 'engine/ages-*.js'
+      - 'engine/brzezina-*.js'
+      - 'engine/mfs/**'
+      - 'engine/game.js'
+      - 'ui/campaign-menu.js'
+      - 'index.html'
+      - 'service-worker.js'
+  workflow_dispatch:
+jobs:
+  map:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/ages-wild-map.mjs
+  browser:
+    needs: map
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8000 > /tmp/kingdoms-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/ > /dev/null && break; sleep 1; done
+          node tests/ages-wild-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ages-wild-valley-review
+          path: qa-artifacts/ages-wild/
+          if-no-files-found: warn
+          retention-days: 14
