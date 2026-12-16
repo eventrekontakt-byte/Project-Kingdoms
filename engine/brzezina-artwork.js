@@ -1,7 +1,8 @@
 // P2E4B: game renderer for the isolated Brzezina review map.
-import {planBrzezinaTerrain,prepareBrzezinaTerrain,drawBrzezinaTerrain} from "./brzezina-terrain.js?v=1.6.0";
+import {planBrzezinaTerrain,prepareBrzezinaTerrain,drawBrzezinaTerrain} from "./brzezina-terrain.js?v=1.7.0";
+import {planTopography} from "./ages-topography.js?v=1.0.0";
 import {planHydrology} from "./ages-hydrology.js?v=1.0.0";
-import {planOrganicTerrain} from "./ages-organic.js?v=1.1.0";
+import {planOrganicTerrain} from "./ages-organic.js?v=1.2.0";
 import {planBrzezinaSettlement,drawSettlementThreshold} from "./brzezina-settlement.js?v=1.1.0";
 import {planBrzezinaDressing,drawBrzezinaWater} from "./brzezina-dressing.js?v=1.5.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
@@ -33,6 +34,7 @@ export function planBrzezina(data,width,height,{atl,ntl,otl},options={}){
  const terrain=planBrzezinaTerrain(data,width,height,atl,options),settlement=planBrzezinaSettlement(data,terrain,options.mapId),dressing=planBrzezinaDressing(data,terrain,ntl,settlement,options);
  if(options.organic)terrain.organic=planOrganicTerrain(data,terrain,settlement);
  if(options.hydrology)terrain.hydrology=planHydrology(terrain);
+ if(options.topography)terrain.topography=planTopography(terrain,settlement);
  return {width,height,ground,buildings,trees,props,rural,paths:[...paths],terrain,dressing,settlement};
 }
 export async function prepareBrzezinaArtwork(data,width,height,base,options={}){
