@@ -1,0 +1,20 @@
+// AGES 0.1: versioned profile adapter. Shared visual primitives, authored MFS unchanged.
+import {planBrzezina,prepareBrzezinaArtwork,drawBrzezina} from "./brzezina-artwork.js?v=1.4.0";
+export const AGES_PROFILES=Object.freeze({"rural-temperate":Object.freeze({version:1,relief:true})});
+export function agesOptions(manifest,config,seed){
+ const p=AGES_PROFILES[config?.profileId];
+ if(!p||config.profileVersion!==p.version||!Number.isInteger(seed)||seed<0||seed>0xffffffff||!manifest?.mapId)throw Error("AGES: invalid visual profile or seed");
+ return {mapId:manifest.mapId,seed:seed>>>0,relief:p.relief};
+}
+export function planAges(manifest,data,catalogs,config,seed=config.seed){
+ const plan=planBrzezina(data,manifest.width,manifest.height,catalogs,agesOptions(manifest,config,seed));
+ return {...plan,seed:seed>>>0,profileId:config.profileId,profileVersion:config.profileVersion};
+}
+export async function prepareAgesArtwork(manifest,data,base,config,seed=config.seed){
+ const art=await prepareBrzezinaArtwork(data,manifest.width,manifest.height,base,agesOptions(manifest,config,seed));
+ return {...art,seed:seed>>>0,profileId:config.profileId,profileVersion:config.profileVersion};
+}
+export const drawAges=drawBrzezina;
+export function newAgesSeed(previous){
+ const a=new Uint32Array(1);do{crypto.getRandomValues(a);}while(!a[0]||a[0]===previous);return a[0];
+}
