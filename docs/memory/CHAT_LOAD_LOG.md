@@ -397,3 +397,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-16 | P2F1: selektywnie ATL, terrain/roads, prologue landscape i Brzezina renderer; 16 commitów kodu/assetów/testów, Node PASS, browser/pełny CI w toku; obciążenie wysokie, pozostajemy wg autora.
 
 2026-12-16 | P2F2: selektywnie NTL, game loop, terrain/renderer i CI; 8 commitów kodu/testów/shell, Node PASS 1306/42, browser/pełny CI w toku; obciążenie wysokie, pozostajemy wg autora.
+
+2026-12-16 | P2F3: selektywnie MFS r7, portale/działki, terrain/dressing/game, CI; 9 commitów kodu/testów/shell, Node PASS 34/37/144/89, pełny CI poprzedniej wersji PASS; obciążenie wysokie, pozostajemy wg autora.
