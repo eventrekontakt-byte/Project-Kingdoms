@@ -164,6 +164,29 @@ try{
  assert.equal(await page.locator("#world").getAttribute("data-brzezina-resource-art"),"ready");assert.ok(Number(await page.locator("#world").getAttribute("data-brzezina-resources"))>20);
  const switched=await save();assert.equal(switched.state.objects[harvestKey]?.taken,true);assert.equal(quantity(switched),quantity(harvested));assert.deepEqual([switched.state.player.map,switched.state.player.x,switched.state.player.y],["brzezina_001",44,64]);
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
+ // Isolated DEV fixture: advance the saved campaign clock, never wall time.
+ const skill=harvest.assetId.startsWith("herb_")?"herbalism":"foraging";
+ assert.equal(harvested.state.player.gatheringSkills[skill].xp,1);
+ assert.equal(switched.state.player.gatheringSkills[skill].xp,1);
+ assert.equal(switched.state.objects[harvestKey].readyAt,harvested.state.objects[harvestKey].readyAt);
+ const future=structuredClone(switched),minute=future.state.objects[harvestKey].readyAt;
+ future.state.clock={day:Math.floor(minute/1440)+1,hour:Math.floor(minute%1440/60),minute:minute%60};
+ // Use the previously reached harvest tile as an explicit save fixture.
+ Object.assign(future.state.player,{x:harvest.x,y:harvest.y});
+ future.state.camera.x=harvest.x+.5;future.state.camera.y=harvest.y+.5;future.state.camera.zoom=1;
+ await page.evaluate(payload=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(payload)),future);
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",alternate);await at(harvest.x,harvest.y);
+ await page.evaluate(()=>document.querySelector("#interactBtn").click());
+ await harvestButton.click();
+ if(await page.locator("#objectPanel").count())await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ const regrown=await save();assert.equal(quantity(regrown),quantity(harvested)+1);
+ assert.ok(regrown.state.objects[harvestKey].readyAt>minute);assert.equal(regrown.state.player.gatheringSkills[skill].xp,2);
+ await page.evaluate(()=>document.querySelector("#openCharacter").click());
+ await page.locator("#characterGatheringSkills").waitFor({state:"visible"});
+ assert.match(await page.locator("#characterGatheringSkills").textContent(),/2\/20 XP/);
+ await page.locator("#characterClose").click();
+ assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
+ console.log("Brzezina R1C: save clock boundary, actual reharvest, skill XP and sheet PASS");
  assert.deepEqual(errors,[]);
  console.log("Brzezina "+mode+" mobile Chromium: "+route.length+" actual walking steps, enter/exit b010, save/reload and campaign isolation PASS");
 }finally{await browser.close();}

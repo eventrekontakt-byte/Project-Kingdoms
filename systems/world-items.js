@@ -12,9 +12,9 @@ export function gatheringRows(player){
 }
 export function normalizeGatheringSkills(player){return Object.fromEntries(gatheringRows(player).map(({id,level,xp})=>[id,{level,xp}]));}
 function grantGathering(player,id){
- const skills=normalizeGatheringSkills(player),s=skills[id];
- if(s.level<100){s.xp++;if(s.xp>=skillThreshold(s.level)){s.level++;s.xp=0;}}
- player.gatheringSkills=skills;return s;
+ const skills=normalizeGatheringSkills(player),s=skills[id],earned=s.level<100;
+ if(earned){s.xp++;if(s.xp>=skillThreshold(s.level)){s.level++;s.xp=0;}}
+ player.gatheringSkills=skills;return {...s,earned};
 }
 export function campaignMinute(c){
  if(!Number.isSafeInteger(c?.day)||c.day<1||!Number.isInteger(c.hour)||c.hour<0||c.hour>23||!Number.isInteger(c.minute)||c.minute<0||c.minute>59)return null;
@@ -91,5 +91,5 @@ export function gatherResource(state,p,art){
  const record={taken:true};let practice=null;
  if(renewable){record.readyAt=now+regrowthMinutes(e.assetId);const skill=e.assetId.startsWith("herb_")?"herbalism":"foraging";practice=grantGathering(state.player,skill);}
  state.objects[key(p,"gather")+":"+e.assetId]=record;
- return {ok:true,message:"Zebrano: "+definition(id).name+(renewable?" · "+(e.assetId.startsWith("herb_")?"Zielarstwo":"Zbieractwo")+" +1 XP":"")+(practice?.level===100?" (MAX)":"")};
+ return {ok:true,message:"Zebrano: "+definition(id).name+(renewable?" · "+(e.assetId.startsWith("herb_")?"Zielarstwo":"Zbieractwo")+(practice?.earned?" +1 XP":""):"")+(practice?.level===100?" (MAX)":"")};
 }
