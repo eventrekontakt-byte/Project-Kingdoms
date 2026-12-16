@@ -1,0 +1,24 @@
+# BRZEZINA-INTERACTION — program funkcjonalnego otoczenia (1.0, roboczy)
+2026-12-16. Kierunek autora D025: zakończyć Brzezinę przed transferem R4B; prawie każdy sensowny element świata ma być interaktywny. Etapy i parametry poniżej są propozycją wykonawczą, nie nowym kanonem GMS.
+
+## Kontrakt
+- MFS i stabilne ID scen/obiektów/stanowisk określają logikę. AGES/legacy określają wygląd, nie uprawnienia, zawartość ani wynik.
+- Rozpoznawanie kontekstowych akcji z typu, jawnych capabilities i stanowisk MFS. Zawsze rewalidować aktualny cel, scenę, zasięg, dostęp, zasoby, narzędzia, zajętość i stan przy wykonaniu; nie mylić badania z wykonaniem.
+- Zasób ma osobną tożsamość i stan (ready/harvested/regrowing w przyszłości). Zmiana grafiki, seeda wizualnego, reload i powrót z wnętrza nie resetują stanu. M07: rzeczywisty przedmiot i pochodzenie; M05: test tylko przy niepewności, rutyna deterministyczna; M28: zegar świata, nie czas offline.
+- Miejsca siedzenia/pracy/odpoczynku korzystają z autorskiego station ID, approach, capacity. Rozdzielić pozycję logiczną od pozy aktora, zwalniać rezerwację po przerwaniu; bez teleportacji przez kolizje.
+- UI wspólne PC/Android: istniejący panel Zbadaj/interakcja, wybór celu, czynności tylko faktycznie dostępne; później wybór poprzez dotknięcie obiektu. Nie wykonywać nieodwracalnych lub nielegalnych działań automatycznie.
+- Własność, legalność i dostęp nie wynikają z samej możliwości dotknięcia; świat nie może produkować rzeczy z niczego. NPC docelowo stosują wspólną logikę. Dekoracje czysto wizualne pozostają nieblokujące; sensowne dekoracje mogą oferować obserwację bez wymyślonej mechaniki.
+- D024: wszystkie grafiki w bibliotekach; bez ukrytych assetów. Stare zapisy i rewizje zachować. Testy oddzielają Node, Chromium, realny Android/offline i odbiór autora.
+
+## Partie
+| ID | Zakres | Kryterium |
+|---|---|---|
+| R1A | Zioła, grzyby, owoce leśne | Publiczne, dostępne punkty, rozpoznanie, zbieranie, przedmiot M07, wyczerpanie, zapis/reload, ten sam stan w AGES i legacy. Wdrożenie 0.3.179: 221/13/27, Node PASS; browser otwarty. |
+| R1B | Krzesła, ławy, stołki | Stanowisko sit, podejście, zajętość, realna pozycja/klip CTL, wstawanie i przerwanie ruchem, test wnętrza i zewnętrza. Bez magicznej regeneracji. |
+| R1C | Odnawianie i rozwój zbieractwa | Czas gry M28, stan harvested/regrowing, M05 zielarstwo/zbieractwo, balans i warunki środowiska; bez resetu przy reload. |
+| R2 | Wyposażenie i codzienność | Łóżka, pojemniki, półki, ogień, studnie, napoje, stoły, drzwi/bramy; dostęp, przedmioty, realne efekty i animacje. |
+| R3 | Zawody i natura | Rolnictwo, ścinanie drzew/drewno, połów, górnictwo gdy dostępne, rzemiosło przy istniejących stanowiskach. Narzędzia, czas, materiały i wyniki, bez zasobów na cudzych działkach bez zasad własności. |
+| R4 | Współdzielony świat | NPC i zajętość, uprawnienia, handel i produkcja, odroczone czynności, przerwania i trwałe skutki; audyt pokrycia interakcji Brzeziny. |
+| R5 | Odbiór | PC/Android, offline, save i regresje, ergonomia i balans; dopiero potem STORY-001B R4B. |
+
+Nie wszystkie 442 stanowiska mają dziś działający runtime. Siadanie w starym systemie zwraca jedynie tekst; nie uznawać za wdrożoną mechanikę. R1A nie dodaje odrastania, XP, animacji zbioru ani prywatnych plonów. Parametry regeneracji i balansu pozostają do ustalenia w R1C.

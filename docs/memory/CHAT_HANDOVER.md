@@ -1,6 +1,6 @@
 # CHAT_HANDOVER — CMS 1.0
 
-2026-12-16 | Alpha 0.3.178 — AGES Przesmyk B QA/WIP: HEAD kodu 825aa73 (cache 03178-v3); most 90 kafli przywrócony w projekcji pod logiczną drogą. CI 49797165954 PASS: Node plan 766 dekoracji, 82 ścieżki katalogowe, 1 most, 10 kolein, MFS 0 ERROR/6 WARNING/1 INFO; legacy art/offline shell 127 URL; Chromium movement/save/reload/legacy switch/overview/campaign isolation PASS, artefakt 16997499785. Pozostałe 4 workflow HEAD PASS. Pełny runtime 49796670633 PASS dla wcześniejszego commitu, offline Chromium 1740/1740; nie utożsamiać z pełnym CI końcowej korekty. Rozszerzono Node QA o dokładną maskę, oś i ciągłość logicznej przeprawy oraz brak generowanych dekoracji na moście (41c1662, CI jeszcze niepotwierdzone). Bez zmian runtime, MFS, story, save. DEV AGES, kampania legacy. Pages, fizyczny Android/offline i odbiór art otwarte; R4B dopiero po odbiorze Przesmyku.
+2026-12-16 | Alpha 0.3.179 — BRZEZINA-INTERACTION R1A WIP (D025): autor chce zakończyć funkcjonalną Brzezinę przed R4B; niemal każdy sensowny obiekt ma oferować realną interakcję. Audyt: 442 stanowiska MFS, dotąd kind=inspect, sit tylko tekst, zbieractwo niepodłączone do Brzeziny. R1A: stały profil zasobów v1, publiczne łąki/lasy/brzegi, BFS od spawnu, poza działkami/uprawami/obiektami/portalami/stanowiskami; osobna dynamiczna warstwa i rezerwacje AGES/legacy, istniejące NTL/M07, zbiór do ekwipunku i trwałe taken w objects (bez respawnu), panel obiektów Brzeziny. Cache 03179. Commity 2b24e4a/a082c14. Node 49806620983 PASS: 221 zasobów/13 typów/27 grafik, determinism, ponowny zbiór odmowa, r6/r7 MFS/rural PASS. Chromium matrix 49806620990/full 49806621029 w toku; Pages/fizyczny Android/offline otwarte. Przesmyk rozszerzony 49804998790 i 49804998948 PASS. Dalej R1B rzeczywiste siadanie/stacje, odrastanie M05/M28 i reszta interakcji; R4B wstrzymane do odbioru Brzeziny.
 
 ## Kierunek
 D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii. D020/D022: obowiązkowy Jason i ocaleni; transfer do Brzeziny dopiero po zakończeniu warunków prologu.
@@ -13,4 +13,4 @@ D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS 
 - Otwarte: Android/odsłuch/loading, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety/rasy/GMS, fauna M05/dzik, negocjacje, PERF/ENV.
 
 ## Następna partia
-Potwierdź rozszerzony CI 41c1662, Pages i odbiór wizualny/Android Przesmyku; następnie R4B. D024 obowiązuje.
+Potwierdź QA R1A, potem R1B siadanie i stanowiska zgodnie z docs/BRZEZINA_INTERACTIONS_1.0.md. R4B dopiero po odbiorze funkcjonalnej Brzeziny; D024/D025 obowiązują.
