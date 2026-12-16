@@ -6,7 +6,7 @@ import {campaignMinute} from "./world-items.js?v=1.3.1";
 import {advanceEncounterClock} from "./party-combat.js?v=1.8.30";
 export const INN_BAR="brzezina_001.b001.f0.o1";
 export const INN_TABLES=Object.freeze(["brzezina_001.b001.f0.o5","brzezina_001.b001.f0.o7","brzezina_001.b001.f0.o15"]);
-export const INN_MENU=Object.freeze({bread:Object.freeze({price:3,stock:12}),cheese:Object.freeze({price:4,stock:8})});
+export const INN_MENU=Object.freeze({bread:Object.freeze({price:3,stock:12}),cheese:Object.freeze({price:4,stock:8}),"fishing-rod":Object.freeze({price:8,stock:2}),grain:Object.freeze({price:3,stock:12})});
 export const MEAL_MINUTES=5;
 const tableTypes=new Set(["table_large","table_small","table","dining_table","farm_table"]);
 const isBrzezina=o=>typeof o?.id==="string"&&o.id.startsWith("brzezina_001.");
@@ -28,7 +28,7 @@ export function mealAccess(state,object){
  if(!o)return fail("Podejdź do właściwego stanowiska.");
  const owner=o.owner??o.ownerId;
  if(!["gracz","publiczny"].includes(owner)&&!( !owner&&(isInnCounter(o)||INN_TABLES.includes(o.id))))return fail("Brak prawa korzystania z wyposażenia.");
- return {ok:true,bar,message:bar?"Zamów żywność przy barze.":"Możesz zjeść własną żywność lub napić się z bukłaka."};
+ return {ok:true,bar,message:bar?"Zamów żywność lub wyposażenie przy barze.":"Możesz zjeść własną żywność lub napić się z bukłaka."};
 }
 export function menuStock(state,id){
  if(!Object.hasOwn(INN_MENU,id))return 0;

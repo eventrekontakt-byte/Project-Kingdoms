@@ -1,3 +1,4 @@
+import {registerFishing,fishingSpot,fishStock,fishAt} from "../systems/brzezina-fishing.js?v=1.0.0";
 import {registerFarming,farmNotice} from "../systems/brzezina-farming.js?v=1.0.0";
 import {registerForestry,forestryNotice} from "../systems/brzezina-forestry.js?v=1.0.2";
 import {loadBrzezinaDev,isBrzezinaDevMap} from "./mfs/brzezina-dev.js?v=1.0.0";
@@ -20,7 +21,7 @@ import {jasonAwakening,jasonFollowup} from "../story/jason-awakening.js?v=1.2.0"
 import {effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
 import {initializeStartingBaggage,BAGGAGE_ID} from "../systems/starting-baggage.js?v=1.2.0";
 import {setupInventory} from "../ui/inventory.js?v=1.8.25";
-import {setupCharacterSheet} from "../ui/character-sheet.js?v=1.5.0";
+import {setupCharacterSheet} from "../ui/character-sheet.js?v=1.6.0";
 import {setupJournal} from "../ui/journal.js?v=1.2.0";
 import {normalizeJournal,recordHeard,trackedQuest} from "../systems/journal.js?v=1.2.0";
 import {JASON,SCOUT,normalizeEncounter,recruitJason,recruitJasonAtAwakening,partyOrder,actorMarker,actorBlocks,yieldCompanion,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles,selectNextEnemy,spawnDevGroup,devHostileMarkers,isHostileId,huntAction} from "../systems/party-combat.js?v=1.8.30";
@@ -28,7 +29,7 @@ import {createCombatFeedback,drawCombatActor} from "./combat-feedback.js?v=1.2.0
 import {createActorMotion} from "./actor-motion.js?v=1.2.0";
 import {normalizeVitals,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask,conditionEffects,conditionAttributes,conditionSummary,statusSummary,combatActionBlocked,isBrzezinaWell,wellAccess} from "../systems/vitals.js?v=1.3.4";
 import {itemName as inventoryItemName,inventorySummary,definition as itemDefinition,heldArtwork,addItems} from "../systems/inventory.js?v=1.2.0";
-import {groundItems,nearbyWorldItems,resourceAt,resourceIndex,dropItem,pickupItem,gatherResource,initializeBrzezinaRegrowth,normalizeGatheringSkills,campaignMinute} from "../systems/world-items.js?v=1.5.0";
+import {groundItems,nearbyWorldItems,resourceAt,resourceIndex,dropItem,pickupItem,gatherResource,initializeBrzezinaRegrowth,normalizeGatheringSkills,campaignMinute} from "../systems/world-items.js?v=1.6.0";
 import {graphForActor} from "../story/dialogue-catalog.js?v=1.3.0";
 import {newPrologue,needsPrologue,completePrologue,needsAwakening,completeAwakening} from "../story/prologue.js?v=1.3.0";
 import {awakeningFrame,AWAKENING_MS,BLACK_OUT_MS,BLACK_IN_MS} from "../story/awakening.js?v=1.0.0";
@@ -51,9 +52,9 @@ import {createAmbientPopulation,resetAmbientPopulation,syncAmbientPopulation,mov
 import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
 import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v=0.3.12";
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
-import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker,captiveDialogueActor} from "../systems/interactions.js?v=0.3.188";
+import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker,captiveDialogueActor} from "../systems/interactions.js?v=0.3.189";
 import {nearbyBrzezinaDoors,brzezinaDoorActions,useBrzezinaDoor} from "../systems/brzezina-doors.js?v=1.0.0";
-import {mealNotice,mealAccess,isDiningTable,isInnCounter} from "../systems/brzezina-meals.js?v=1.0.0";
+import {mealNotice,mealAccess,isDiningTable,isInnCounter} from "../systems/brzezina-meals.js?v=1.1.0";
 import {activeFires,fireNotice} from "../systems/brzezina-fire.js?v=1.0.0";
 import {isBrzezinaStorage,equipmentAccess,equipmentNotice} from "../systems/brzezina-equipment.js?v=1.0.1";
 import {activeSeat,standUp} from "../systems/seating.js?v=1.0.1";
@@ -1025,7 +1026,7 @@ async function ensureBrzezinaDev(){
   const resources=brzezinaResources||await prepareBrzezinaResources(input,base);
   const resourceCells=resources.plan.cells;
   const art=mode==="ages"?await prepareBrzezinaAges(input,base,resourceCells):await prepareBrzezinaArtwork(data,bundle.manifest.width,bundle.manifest.height,base,{resourceCells});
-  if(!brzezinaBundle){registerMfs(bundle);registerForestry(bundle,data);registerFarming(bundle,data);
+  if(!brzezinaBundle){registerMfs(bundle);registerForestry(bundle,data);registerFarming(bundle,data);registerFishing(bundle,data);
    for(const building of bundle.buildings.values())for(const id of building.floorIds)interiorTypes.set(id,building.type);}
   brzezinaInput=input;brzezinaBundle=bundle;brzezinaArt=art;brzezinaResources=resources;brzezinaRenderer=mode;brzezinaFXTime=0;
   try{localStorage.setItem(BRZEZINA_RENDERER_KEY,mode);}catch{}
@@ -1188,6 +1189,7 @@ function nearbyInteractionSelector(panel,selected){
  const p=state.player,near=nearbyObjects(p,state),targets=near.map(o=>({id:o.id,label:o.name,open:()=>showObjectPanel(o)}));
  for(const d of nearbyBrzezinaDoors(state))targets.push({id:"door:"+d.id,label:d.name,open:()=>showDoorPanel(d.id)});
  if(nearbyWorldItems(state,activeNature(),mapSize(p.map)).length)targets.push({id:"world-items",label:"Przedmioty i zasoby",open:showWorldItems});
+ const fishing=fishingSpot(state);if(fishing)targets.push({id:"fishing:"+fishing.id,label:"Łowisko rzeczne",open:()=>showFishingPanel()});
  if(nearFreshWater(p))targets.push({id:"fresh-water",label:"Potok",open:()=>showWaterPanel()});
  const authored=nearbyDialogueActor(mfsScene(p.map),p,graphForActor,2,o=>interactionActorMarker(state,o));
  if(authored)targets.push({id:"dialogue:"+authored.id,label:"Rozmowa: "+authored.name,open:()=>{closeObjectPanel();showNPCDialogue(authored,authored.dialogue.start);}});
@@ -1209,6 +1211,17 @@ function showWorldItems(){
   if(resource){const name=itemDefinition("nature."+resource.assetId).name;panel.append(button("Zbierz: "+name,()=>{const r=gatherResource(state,pos,activeNature());notify(r.message);draw();showWorldItems();}));}
   for(const row of items){const line=make("div",undefined,"object-transfer");line.append(make("span",inventoryItemName(row)+" ×"+row.quantity));const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.value=String(row.quantity);amount.setAttribute("aria-label","Ilość: "+inventoryItemName(row));line.append(amount,button("Podnieś",()=>{const r=pickupItem(state,pos,row.uid,Number(amount.value));notify(r.message);draw();showWorldItems();}));panel.append(line);}
  }
+}
+function showFishingPanel(message=""){
+ const spot=fishingSpot(state);if(!spot){closeObjectPanel();return;}
+ let panel=$("objectPanel");if(!panel){path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();panel=document.createElement("div");panel.id="objectPanel";panel.setAttribute("role","dialog");$("gameShell").appendChild(panel);}
+ const make=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el;};
+ const button=(label,fn)=>{const el=make("button",label);el.type="button";el.onclick=fn;return el;};
+ panel.replaceChildren();panel.setAttribute("aria-label","Łowisko rzeczne");
+ const heading=make("div",undefined,"object-heading");heading.append(make("h3","Łowisko rzeczne"),button("Zamknij ×",closeObjectPanel));panel.append(heading);nearbyInteractionSelector(panel,"fishing:"+spot.id);
+ panel.append(make("p","Ryby w odcinku rzeki: "+fishStock(state,spot.id)+"/3. Odnowa każdej ryby po 24 godz. gry. Wymagana wędka i 1 ziarno."));
+ panel.append(button("Złów rybę (30 min)",()=>{const result=fishAt(state,spot.id);draw();showFishingPanel(result.message);}));
+ if(message)panel.append(make("p",message));
 }
 function showWaterPanel(message="",wellId=null){
  const well=wellId===null?null:nearbyObjects(state.player,state).find(o=>o.id===wellId&&isBrzezinaWell(o));
@@ -1356,6 +1369,7 @@ function performInteraction(){if(menuActive()||activeNpc)return;if(activeSeat(st
  const authored=nearbyDialogueActor(mfsScene(state.player.map),state.player,graphForActor,2,o=>interactionActorMarker(state,o));if(authored){path=[];showNPCDialogue(authored,authored.dialogue.start);return;}
  const npc=nearestNPC(npcs.concat(ambient.actors),state.player);if(npc){showNPCDialogue(npc);return;}
  if(worldNearby.some(e=>e.resource)){showWorldItems();return;}
+ if(fishingSpot(state)){showFishingPanel();return;}
  if(nearFreshWater(state.player)){showWaterPanel();return;}
  const obj=interactionNear(state.player,state);if(obj&&(state.player.map==="prologue_001"||state.player.map==="interior-city1-karczma"||isNewCity(state.player.map)||isBrzezinaDevMap(state.player.map))){showObjectPanel(obj);path=[];draw();return;}
  notify(interact(state));path=[];draw();}
