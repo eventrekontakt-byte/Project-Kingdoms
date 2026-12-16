@@ -49,7 +49,8 @@ import {createAmbientPopulation,resetAmbientPopulation,syncAmbientPopulation,mov
 import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
 import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v=0.3.12";
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
-import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker,captiveDialogueActor} from "../systems/interactions.js?v=0.3.182.1";
+import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker,captiveDialogueActor} from "../systems/interactions.js?v=0.3.184";
+import {activeFires,fireNotice} from "../systems/brzezina-fire.js?v=1.0.0";
 import {isBrzezinaStorage,equipmentAccess,equipmentNotice} from "../systems/brzezina-equipment.js?v=1.0.1";
 import {activeSeat,standUp} from "../systems/seating.js?v=1.0.1";
 import {observationFor} from "../systems/observations.js?v=1.0.0";
@@ -318,6 +319,20 @@ function drawWorldItems(cx,cy,w,h,size,left,right,top,bottom,depth,fog=null){
  }
  canvas.dataset.nearbyResources=String(highlights);
 }
+// Small procedural ember/glow overlay, registered fire state shared by both renderers.
+function drawBrzezinaFires(scene,cx,cy,w,h,size,left,right,top,bottom,depth){
+ const fires=activeFires(state,scene);let count=0;
+ for(const o of fires){const g=o.geometry;if(g?.type!=="rect"||g.x>right||g.x+g.w<left||g.y>bottom||g.y+g.h<top)continue;
+  const x=g.x+g.w/2,y=g.y+g.h*.67,sx=(x-cx)*size+w/2,sy=(y-cy)*size+h/2;
+  depth.push({id:"fire:"+o.id,kind:"fire-effect",depth:g.y+g.h+.02,priority:3,draw:()=>{
+   ctx.save();const radius=Math.max(3,size*.7),glow=ctx.createRadialGradient(sx,sy,0,sx,sy,radius);
+   glow.addColorStop(0,"rgba(255,168,53,.6)");glow.addColorStop(.4,"rgba(235,95,24,.25)");glow.addColorStop(1,"rgba(235,95,24,0)");
+   ctx.fillStyle=glow;ctx.fillRect(sx-radius,sy-radius,radius*2,radius*2);
+   ctx.fillStyle="#ffb24c";ctx.beginPath();ctx.ellipse(sx,sy,Math.max(1,size*.12),Math.max(1,size*.045),0,0,Math.PI*2);ctx.fill();ctx.restore();
+  }});count++;
+ }
+ canvas.dataset.brzezinaFires=String(count);
+}
 function draw(animationOnly=false){
  ensureValidPosition();
  if(!Number.isInteger(state.player.z))state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);
@@ -379,6 +394,7 @@ function draw(animationOnly=false){
  if(p.map==="city_001"&&cityBundle){if(state.plotMode)drawPlotOverlay(cx,cy,w,h,size);depth.push(...cityDepthItems(ctx,cityBundle,natureArt,cx,cy,w,h,size));}
  if(p.map==="prologue_001"){const fauna=enqueueFauna(ctx,faunaActors(state).filter(a=>isObserved(fog,a)),{cx,cy,w,h,size,left,right,top,bottom,overview:prologueOverview},depth,prologueFXTime);canvas.dataset.faunaVisible=String(fauna);canvas.dataset.faunaArt=String(faunaArtReady());if(fauna&&!prologueOverview)characterVisible=true;}else{delete canvas.dataset.faunaVisible;delete canvas.dataset.faunaArt;}
  if(!prologueOverview)drawWorldItems(cx,cy,w,h,size,left,right,top,bottom,depth,fog);else canvas.dataset.nearbyResources="0";
+ drawBrzezinaFires(mfsInterior,cx,cy,w,h,size,left,right,top,bottom,depth);
  if(!prologueOverview){drawNPCs(cx,cy,w,h,size,npcs,depth,()=>drawnNPCs++,fog);
  drawNPCs(cx,cy,w,h,size,ambient.actors,depth,()=>drawnNPCs++,fog);}
  if(p.map==="city_001")drawNPCs(cx,cy,w,h,size,cityBackground,depth,()=>drawnNPCs++);
@@ -1218,7 +1234,7 @@ function showObjectPanel(object,message=""){
  panel.replaceChildren();panel.setAttribute("aria-label",object.name);
  const heading=make("div",undefined,"object-heading");heading.append(make("h3",object.name),button("Zamknij ×",closeObjectPanel));panel.append(heading);
  nearbyInteractionSelector(panel,object.id);
- panel.append(make("p",object.description||object.name));const equipment=equipmentNotice(state,object);if(equipment)panel.append(make("p",equipment,"object-status"));
+ panel.append(make("p",object.description||object.name));const equipment=equipmentNotice(state,object);if(equipment)panel.append(make("p",equipment,"object-status"));const fire=fireNotice(state,object);if(fire)panel.append(make("p",fire,"object-status"));
  const observation=observationFor(state,object.id);if(observation){const note=make("div",undefined,"object-observation");note.dataset.source=observation.id;note.append(make("h4","Odkryta obserwacja"),make("p",observation.basic));if(observation.detail)note.append(make("p","Szczegół: "+observation.detail));if(observation.firstSeen)note.append(make("small","Pierwsze badanie: dzień "+observation.firstSeen.day+", "+String(observation.firstSeen.hour).padStart(2,"0")+":"+String(observation.firstSeen.minute).padStart(2,"0")));panel.append(note);}
  const actions=make("div",undefined,"object-actions");
  for(const action of objectActions(object,state)){actions.append(button(action.label,()=>{if(action.id==="hunt_light"||action.id==="hunt_heavy"){const r=huntAction(state,mfsScene(state.player.map),object.actorId,action.id==="hunt_heavy"?"heavy":"light");if(r.ok){acceptCombatFeedback(r.feedback);playerFacing=r.direction;syncPlayerGear();closeObjectPanel();draw();encounterHud();notify(r.message);}else showObjectPanel(object,r.message);return;}if(action.id==="talk_captive"){const n=captiveDialogueActor(state,object.actorId);if(!n){notify("Rozmowa jest teraz niedostępna.");return;}closeObjectPanel();showNPCDialogue(n,n.dialogue.start);return;}const result=useObject(state,object,action.id);if(action.id==="sit"&&activeSeat(state)){const seat=activeSeat(state);playerFacing=seat.direction;characterArt.prepareFrame(playerAppearance,seat.direction,"sit").then(()=>{characterRedraw=true;});closeObjectPanel();notify(result);draw();return;}if(action.id==="stand"){closeObjectPanel();notify(result);draw();return;}refreshQuests();draw();showObjectPanel(object,result);}));}

@@ -140,3 +140,27 @@ restored.player.x+=10;assert.equal(wellAccess(restored,well.id).ok,false);assert
 for(const o of wells.filter(o=>o.id!==PUBLIC_WELL_ID)){Object.assign(restored.player,approach(scene,o));assert.equal(wellAccess(restored,o.id).ok,false);assert.equal(drinkAtStream(restored,o.id).ok,false);}
 assert.equal(drinkAtStream(restored,"brzezina_001.out068").ok,false);
 console.log("Brzezina R2B water PASS: public well, 6 restricted farm wells, fill/consume, save and access checks");
+
+import {INN_FIRE,isBrzezinaFire,fireAccess,fireMinutes,activeFires,useFire} from "../systems/brzezina-fire.js";
+const fireObjects=equipmentScenes.flatMap(sc=>[...sc.records.values()].filter(isBrzezinaFire).map(o=>({sc,o})));
+const innScene=bundle.scenes.get("brzezina_001.b001.f0"),stove=innScene.records.get(INN_FIRE.id);
+assert.ok(isBrzezinaFire(stove));assert.ok(fireObjects.length>1);
+const fs={player:{...approach(innScene,stove),vitals:{hp:30,comfort:30,hydration:100}},clock:{day:1,hour:8,minute:0},objects:{},inventory:[],equipment:{}};
+assert.equal(fireAccess(fs,stove).ok,false);
+assert.ok(!objectActions(stove,fs).some(a=>a.id.startsWith("fire_")));
+const startFire=campaignMinute(fs.clock);fs.objects[GUEST_ROOM.bed]={lodgingUntil:startFire+1440};
+assert.ok(fireAccess(fs,stove).ok);assert.match(useObject(fs,stove,"fire_light"),/Potrzebujesz/);
+assert.match(useObject(fs,stove,"fire_buy"),/Brakuje/);
+addItems(fs.inventory,[{itemId:"coins",quantity:6,owner:"gracz",legal:"legal"}]);
+assert.match(useObject(fs,stove,"fire_buy"),/Kupiono/);assert.equal(fs.objects[stove.id].fireStock,11);assert.equal(fs.inventory.find(r=>r.itemId==="coins").quantity,4);
+assert.match(useObject(fs,stove,"fire_light"),/Rozpalono/);assert.equal(fireMinutes(fs,stove.id),120);assert.equal(fs.inventory.some(r=>r.itemId==="wood"),false);
+assert.equal(activeFires(fs,innScene).length,1);assert.match(useObject(fs,stove,"fire_light"),/zmienił/);
+assert.match(useObject(fs,stove,"fire_warm"),/Ogrzewanie/);assert.equal(fs.player.vitals.comfort,35);assert.equal(campaignMinute(fs.clock),startFire+10);assert.equal(fireMinutes(fs,stove.id),110);
+assert.match(useObject(fs,stove,"fire_buy"),/Kupiono/);assert.match(useObject(fs,stove,"fire_add"),/Dołożono/);assert.equal(fireMinutes(fs,stove.id),230);
+const fsave=serializeGame(fs);assert.equal(fsave.state.objects[stove.id].fireUntil,startFire+240);assert.equal(fsave.state.objects[stove.id].fireStock,10);
+const fcopy=JSON.parse(JSON.stringify(fs));fcopy.clock=clockFrom(startFire+240);assert.equal(fireMinutes(fcopy,stove.id),0);assert.equal(activeFires(fcopy,innScene).length,0);
+fs.paused=true;assert.match(useObject(fs,stove,"fire_out"),/Nie można/);fs.paused=false;
+assert.match(useObject(fs,stove,"fire_out"),/Wygaszono/);assert.equal(fireMinutes(fs,stove.id),0);
+assert.equal(fs.inventory.some(r=>r.itemId==="wood"),false);
+for(const {sc,o} of fireObjects.filter(v=>v.o.id!==INN_FIRE.id)){Object.assign(fs.player,approach(sc,o));assert.equal(fireAccess(fs,o).ok,false);}
+console.log("Brzezina R2C fire PASS",JSON.stringify({fireObjects:fireObjects.length,pilot:1,burnMinutes:120,finiteStock:12}));
