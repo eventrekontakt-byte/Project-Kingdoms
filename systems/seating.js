@@ -16,9 +16,9 @@ export function seatOptions(scene,object){
   return [{objectId:object.id,stationId:s.id,map:scene.id,floor:0,approach:{x:a.x,y:a.y},x:x+.5,y:y+.5,direction}];
  });
 }
-export function activeSeat(state,scene=mfsScene(state.player.map)){
+export function activeSeat(state,scene=state.player?mfsScene(state.player.map):null){
  const r=state.seating,p=state.player;
- if(!r)return null;
+ if(!r||!p)return null;
  if(!scene||r.map!==p.map||r.floor!==p.floor||p.x!==r.approach.x||p.y!==r.approach.y||!allowedMap(p.map)||state.worldMode||state.encounter?.active||p.vitals?.hp===0||p.vitals?.statusEffects?.knockdown||p.vitals?.statusEffects?.stun)return null;
  const object=scene.records.get(r.objectId);
  return seatOptions(scene,object).find(s=>s.stationId===r.stationId&&s.approach.x===p.x&&s.approach.y===p.y)||null;

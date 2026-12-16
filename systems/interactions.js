@@ -1,4 +1,4 @@
-import {seatOptions,takeSeat,activeSeat,standUp} from "./seating.js?v=1.0.0";
+import {seatOptions,takeSeat,activeSeat,standUp} from "./seating.js?v=1.0.1";
 import {addItems,itemName,normalizeInventory,normalizeEquipment} from "./inventory.js?v=1.2.0";
 import {SCOUT,MAP,RESCUE_SURVIVOR,RESCUE_HOSTAGES,rescueAction,rescueCampSafe,hostileName,actorMarker,restParty,hostileActors,nearbySurrendered,surrenderedActorAction,huntingTargets} from "./party-combat.js?v=1.8.30";
 import {faunaActors} from "./fauna.js?v=1.2.0";
@@ -111,7 +111,7 @@ export function objectActions(object,state){
  if(isContainer(object)&&rec.opened&&containerItems(state,object).length)actions.push({id:"take",label:"Zabierz zawartość"});
  if(object.kind==="read")actions.push({id:"read",label:"Przeczytaj"});
  if(isRestObject(object))actions.push({id:"rest",label:object.type==="bedroll"?"Odpocznij (1 godz.)":"Śpij (8 godz.)"});
- const seats=seatOptions(mfsScene(state.player.map),object);
+ const seats=state.player?seatOptions(mfsScene(state.player.map),object):[];
  if(activeSeat(state)?.objectId===object.id)actions.push({id:"stand",label:"Wstań"});
  else if(object.kind==="sit"||seats.some(s=>s.approach.x===state.player.x&&s.approach.y===state.player.y))actions.push({id:"sit",label:"Usiądź"});
  if(object.kind==="fireplace")actions.push({id:"light",label:rec.lit?"Zgaś":"Rozpal"});
