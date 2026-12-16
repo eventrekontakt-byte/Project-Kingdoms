@@ -441,3 +441,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-16 | AGES Brzezina A: odczyt CMS/CI, selektywnie loader/adapter/runtime i manifest; 3 pliki + CI, 007D pełny PASS. WIP; obciążenie umiarkowane, bez pełnego wczytywania historii.
 
 2026-12-16 | Brzezina A: pierwszy CI FAIL (legacy relief=null), korekta testu z autorską warstwą wysokości, ponowny CI oczekuje. WIP; obciążenie umiarkowane.
+
+2026-12-16 | Brzezina A: CI 49793726312 PASS, adapter+test zakończone; przełączenie runtime nadal otwarte. Checkpoint; umiarkowane.
