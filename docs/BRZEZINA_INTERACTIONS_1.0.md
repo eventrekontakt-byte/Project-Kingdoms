@@ -13,8 +13,8 @@
 ## Partie
 | ID | Zakres | Kryterium |
 |---|---|---|
-| R1A | Zioła, grzyby, owoce leśne | Publiczne, dostępne punkty, rozpoznanie, zbieranie, przedmiot M07, wyczerpanie, zapis/reload, ten sam stan w AGES i legacy. Wdrożenie 0.3.179: 221/13/27, Node i Chromium AGES/legacy PASS; Pages/Android otwarte. |
-| R1B | Krzesła, ławy, stołki | Stanowisko sit, podejście, zajętość, realna pozycja/klip CTL, wstawanie i przerwanie ruchem, test wnętrza i zewnętrza. Bez magicznej regeneracji. |
+| R1A | Zioła, grzyby, owoce leśne | Publiczne, dostępne punkty, rozpoznanie, zbieranie, przedmiot M07, wyczerpanie, zapis/reload, ten sam stan w AGES i legacy. Wdrożenie 0.3.179: 221/13/27, Node, Chromium AGES/legacy i full CI PASS; Pages/Android otwarte. |
+| R1B | Krzesła, ławy, stołki | Stanowisko sit, podejście, zajętość, realna pozycja/klip CTL, wstawanie i przerwanie ruchem, test wnętrza i zewnętrza. Bez magicznej regeneracji. 0.3.180: Node 40/28 PASS, Chromium w toku; stan sesyjny, po reload stojący na approach. NPC occupancy i płynny rise otwarte. |
 | R1C | Odnawianie i rozwój zbieractwa | Czas gry M28, stan harvested/regrowing, M05 zielarstwo/zbieractwo, balans i warunki środowiska; bez resetu przy reload. |
 | R2 | Wyposażenie i codzienność | Łóżka, pojemniki, półki, ogień, studnie, napoje, stoły, drzwi/bramy; dostęp, przedmioty, realne efekty i animacje. |
 | R3 | Zawody i natura | Rolnictwo, ścinanie drzew/drewno, połów, górnictwo gdy dostępne, rzemiosło przy istniejących stanowiskach. Narzędzia, czas, materiały i wyniki, bez zasobów na cudzych działkach bez zasad własności. |
