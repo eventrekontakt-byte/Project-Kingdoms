@@ -9,19 +9,19 @@ try{
  async function menu(){await page.locator("#bootContinueButton").click({timeout:120000});await page.locator("#narrativeScreen").waitFor({state:"visible"});await page.locator("#narrativeSkip").click();await page.waitForFunction(()=>document.body.dataset.startup==="menu"&&!document.querySelector("#mainNew").disabled,{},{timeout:60000});}
  async function launch(button){await page.locator("#mainDevMenu").click();await page.locator(button).click();await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&document.querySelector("#world").dataset.agesArt==="ready",{},{timeout:120000});}
  async function at(x,y){await page.waitForFunction(([x,y])=>document.querySelector("#coordinates").textContent.startsWith("Pozycja: "+x+", "+y+" •"),[x,y]);await page.waitForFunction(()=>document.querySelector("#world").dataset.playerMoving==="false"&&document.querySelector("#interiorLoading").hidden); }
- const snapshot=()=>page.evaluate(()=>{const d=document.querySelector("#world").dataset;return {seed:d.agesSeed,profile:d.agesProfile,details:d.agesDetails,finishes:d.agesFinishes,tall:d.agesTall,flowers:d.agesFlowers,bridges:d.agesBridges,bodies:d.agesWaterBodies,stones:d.agesRiverStones,slopes:d.agesSlopes,steep:d.agesSteep,scarps:d.agesScarps,exposed:d.agesExposed};});
+ const snapshot=()=>page.evaluate(()=>{const d=document.querySelector("#world").dataset;return {seed:d.agesSeed,profile:d.agesProfile,details:d.agesDetails,finishes:d.agesFinishes,tall:d.agesTall,flowers:d.agesFlowers,bridges:d.agesBridges,bodies:d.agesWaterBodies,stones:d.agesRiverStones,slopes:d.agesSlopes,steep:d.agesSteep,scarps:d.agesScarps,exposed:d.agesExposed,occupational:d.agesOccupational,yards:d.agesYards};});
  const saved=()=>page.evaluate(()=>({dev:localStorage.getItem("kingdoms-dev-sandbox-v1"),campaign:localStorage.getItem("kingdoms-campaigns-v1")}));
  async function save(){await page.evaluate(()=>document.querySelector("#saveBtn").click());return JSON.parse(await page.evaluate(()=>localStorage.getItem("kingdoms-ages-test-001-v1")));}
  await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await menu();assert.equal(requests.length,0);
  const before=await saved();await launch("#mainAges");await at(39,44);const first=await snapshot();
  assert.equal(first.profile,"rural-temperate");assert.ok(Number(first.details)>300);assert.ok(Number(first.seed)>0);
  assert.equal(await page.locator("#world").getAttribute("data-ages-organic"),"true");
- assert.equal(await page.locator("#world").getAttribute("data-ages-profile-version"),"5");
+ assert.equal(await page.locator("#world").getAttribute("data-ages-profile-version"),"6");
  assert.ok(Number(await page.locator("#world").getAttribute("data-ages-tracks"))>=4);
  assert.equal(await page.locator("#world").getAttribute("data-ages-vegetation"),"true");
  assert.equal(await page.locator("#world").getAttribute("data-ages-hydrology"),"true");
  assert.equal(await page.locator("#world").getAttribute("data-ages-topography"),"true");
- assert.ok(Number(first.slopes)>0&&Number(first.exposed)>0);
+ assert.ok(Number(first.slopes)>0&&Number(first.exposed)>0);assert.ok(Number(first.occupational)>=4&&Number(first.yards)>0);
  console.log("AGES-005 topography runtime",JSON.stringify(first));
 
  assert.equal(first.bridges,"1");assert.equal(first.bodies,"1");assert.ok(Number(first.stones)>0);
@@ -99,6 +99,21 @@ try{
  await page.screenshot({path:"qa-artifacts/ages/08-topography-hillside.png"});
  assert.equal((await save()).state.player.map,"ages_test_001");
  console.log("AGES-005 hillside traversal PASS",hillRoute.length);
+ const manager=await browser.newPage({viewport:{width:853,height:394},isMobile:true,hasTouch:true,serviceWorkers:"block"}),managerErrors=[];
+ manager.on("pageerror",e=>managerErrors.push(String(e)));
+ await manager.goto("http://127.0.0.1:8000/tools/asset-viewer/");
+ await manager.waitForFunction(()=>document.querySelectorAll("#globalGrid .av-card").length>0);
+ await manager.selectOption("#globalLibrary","OTL");await manager.fill("#globalSearch","ages-settlement-001");
+ await manager.waitForFunction(()=>document.querySelectorAll("#globalGrid .av-card").length===6);
+ await manager.locator('#globalGrid .av-card[data-asset="otl.ages_yard_flour.v1"]').click();
+ assert.equal(await manager.locator("#assetDetailVariant option").count(),3);
+ await manager.locator("#amPanel summary").click();
+ await manager.waitForFunction(()=>document.querySelector("#amCanvas").dataset.ready==="true");
+ assert.ok(await manager.locator("#amVariant").isVisible());
+ await manager.screenshot({path:"qa-artifacts/ages/09-asset-manager-flour.png"});
+ assert.deepEqual(managerErrors,[]);
+ await manager.close();
+ console.log("AGES-006 Asset Manager PASS: six searchable OTL assets, three variants, editable preview; runtime",JSON.stringify(first));
 
 
  assert.ok(Number(await page.locator("#world").getAttribute("data-ages-cache"))<=12);

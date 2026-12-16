@@ -4,6 +4,8 @@ import {loadAgesDev,isAgesDevMap} from "../engine/mfs/ages-dev.js";
 import {planAges} from "../engine/ages-visual.js";
 import {organicSample} from "../engine/ages-organic.js";
 import {planHydrology,hydroDepthAt} from "../engine/ages-hydrology.js";
+import {SETTLEMENT_DECALS,planSettlementDressing} from "../engine/ages-settlement.js";
+import {mergeCatalog} from "../engine/asset-overrides.js";
 import {planTopography,topographySample} from "../engine/ages-topography.js";
 import {TALL_VEGETATION,FLOWERS,planVegetationFields} from "../engine/ages-vegetation.js";
 const base=new URL("../maps/",import.meta.url).href;
@@ -11,7 +13,8 @@ const read=async path=>JSON.parse(await readFile(new URL(path,import.meta.url),"
 let input;
 try{input=await loadAgesDev(base,async url=>({ok:true,json:async()=>JSON.parse(await readFile(new URL(url),"utf8"))}));}
 catch(e){console.error("AGES MFS",e.report?.entries?.filter(x=>x.severity==="ERROR"),e.rural);throw e;}
-const {bundle,report,data,config}=input,m=bundle.manifest;
+const {bundle,report,data,config:activeConfig}=input,m=bundle.manifest,config={...activeConfig,profileVersion:5};
+assert.equal(activeConfig.profileVersion,6);
 assert.equal(report.counts.ERROR,0);assert.equal(bundle.devOnly,true);assert.equal(m.status,"review");assert.equal(m.previewOnly,true);
 assert.equal(bundle.scenes.size,5);assert.equal(bundle.buildings.size,4);assert.equal(bundle.parcels.size,3);
 assert.deepEqual(bundle.spawn,{map:"ages_test_001",floor:0,x:39,y:44});
@@ -30,7 +33,7 @@ assert.ok(p.terrain.surface.includes("water")&&p.terrain.surface.includes("wood"
 assert.ok(new Set(p.terrain.elevation).size>=6);
 for(const [k,d] of p.dressing.byCell){assert.ok(!p.dressing.reserved.has(k));assert.ok(!["water","wood","soil","stone"].includes(p.terrain.surface[k]));assert.ok(d.path);}
 const paths=new Set([...p.paths,...p.terrain.paths,...p.dressing.paths]);for(const path of paths)assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).includes("<svg"));
-assert.throws(()=>planAges(m,data,catalogs,{...config,profileVersion:6},123456),/profile/);
+assert.throws(()=>planAges(m,data,catalogs,{...config,profileVersion:7},123456),/profile/);
 console.log("AGES TEST MFS",JSON.stringify({counts:report.counts,stats:report.stats,scenes:bundle.scenes.size,trees:p.trees.length,elevationBands:new Set(p.terrain.elevation).size,terrain:Object.fromEntries([...new Set(p.terrain.surface)].map(k=>[k,p.terrain.surface.filter(x=>x===k).length])),decorations:p.dressing.details.length,paths:paths.size,entries:p.settlement.entries.size,finishes:p.settlement.finishes.size}));
 console.log("AGES: fixed-seed reproducibility, new-seed variation and immutable MFS geometry PASS");
 
@@ -139,3 +142,27 @@ const cliff=synthetic(x=>x<12?0:6);assert.ok(cliff.stats.scarps>0&&cliff.stats.s
 const hill=synthetic((x,y)=>Math.max(0,8-Math.floor(Math.hypot(x-12,y-12))));assert.ok(hill.stats.ridges>0&&hill.stats.hollows>0);
 assert.ok(topographySample(hill,8.5,12.5).light>topographySample(hill,16.5,12.5).light);
 console.log("AGES-005 topography PASS",JSON.stringify({stats:topo.stats,lightMin:lo,lightMax:hi,maxJump,syntheticCliff:cliff.stats,syntheticHill:hill.stats,flat:flat.stats}));
+
+const active=planAges(m,data,catalogs,activeConfig,123456),again=planAges(m,data,catalogs,activeConfig,123456),occ=active.settlement.occupational;
+assert.ok(occ);assert.equal(p.settlement.occupational,undefined);
+assert.deepEqual(occ,again.settlement.occupational);assert.deepEqual(active.buildings,again.buildings);assert.equal(JSON.stringify(data),original);
+assert.deepEqual(active.terrain.surface,p.terrain.surface);assert.deepEqual(active.terrain.elevation,p.terrain.elevation);
+assert.deepEqual(active.settlement.finishes,p.settlement.finishes);assert.deepEqual(active.terrain.hydrology,p.terrain.hydrology);
+assert.equal(occ.roles.size,4);assert.ok(occ.details.length>=4&&occ.finishes.size>0);
+const all=new Map();for(const [lib,catalog] of [["ATL",atl],["NTL",ntl],["OTL",otl]])for(const e of catalog.entries)for(const v of e.variants)all.set(v.sprite,{lib,e,v});
+const audit=new Set([...active.paths,...active.terrain.paths,...active.dressing.paths]);
+for(const path of audit){assert.ok(all.has(path),"Unmanaged AGES sprite "+path);assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).includes("<svg"));}
+assert.equal(SETTLEMENT_DECALS.length,6);
+for(const id of SETTLEMENT_DECALS){const e=otl.entries.find(e=>e.id===id);assert.ok(e&&e.visualOnly&&e.blocking===false&&e.interactionType==="decorative"&&e.pack==="ages-settlement-001");assert.equal(e.variants.length,3);for(const v of e.variants)assert.ok((await readFile(new URL("../"+v.sprite,import.meta.url),"utf8")).includes('viewBox="0 0 32 32"'));}
+for(const d of occ.details){const k=d.y*m.width+d.x,b=data.buildings.find(b=>b.id===d.buildingId);assert.ok(b);assert.equal(active.settlement.owner.get(k),b.parcelId);assert.ok(!active.settlement.solid.has(k)&&!active.settlement.stations.has(k)&&!active.settlement.roadCells.has(k)&&!active.settlement.finishes.has(k));assert.ok(!active.dressing.byCell.has(k)&&!occ.finishes.has(k));assert.equal(bundle.scenes.get(m.mapId).blocked(d.x,d.y),false);assert.equal(all.get(d.path).lib,"OTL");}
+for(const [k,f] of occ.finishes){const b=data.buildings.find(b=>b.id===f.buildingId);assert.equal(active.settlement.owner.get(k),b.parcelId);assert.ok(!active.settlement.solid.has(k)&&!active.settlement.stations.has(k)&&!active.settlement.roadCells.has(k));assert.ok(!active.dressing.byCell.has(k)&&!occ.byCell.has(k));assert.equal(active.terrain.organic.visualSurface[k],"yard");}
+assert.ok(occ.details.some(d=>d.role==="bakery"&&d.id.includes("flour")));
+assert.ok(occ.details.some(d=>d.role==="shed"&&d.id.includes("woodchips")));
+const managedId=occ.details[0].id,custom="assets/sprites/custom/OTL/"+managedId+"/custom.png";
+const managed=mergeCatalog("OTL",otl,{assets:{["OTL:"+managedId]:{variants:[{id:"custom",sprite:custom}],defaults:{default:"custom"}}}});
+const managedPlan=planAges(m,data,{...catalogs,otl:managed},activeConfig,123456);assert.ok(managedPlan.settlement.occupational.details.some(d=>d.id===managedId&&d.path===custom));
+const roofId=active.buildings[0].b.assetId,customRoof="assets/sprites/custom/ATL/"+roofId+"/custom.png";
+const managedAtl=mergeCatalog("ATL",atl,{assets:{["ATL:"+roofId]:{variants:[{id:"custom",sprite:customRoof}],defaults:{default:"custom"}}}});
+assert.equal(planAges(m,data,{...catalogs,atl:managedAtl},activeConfig,123456).buildings[0].b.sprite,customRoof);
+assert.equal(planSettlementDressing(data,active.terrain,active.settlement,null,123456).details.length,0);
+console.log("AGES-006 settlement / Asset Manager audit PASS",JSON.stringify({decorations:occ.details.map(d=>({role:d.role,id:d.id,x:d.x,y:d.y})),yards:occ.finishes.size,roles:occ.roles.size,managedPaths:audit.size,libraries:Object.fromEntries(["ATL","NTL","OTL"].map(lib=>[lib,[...audit].filter(path=>all.get(path).lib===lib).length])),registeredDecals:6,registeredVariants:18,roofVariants:active.buildings.map(b=>b.b.variantId)}));

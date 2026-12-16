@@ -8,7 +8,7 @@ import {planBrzezinaSettlement,drawSettlementThreshold} from "./brzezina-settlem
 import {planBrzezinaDressing,drawBrzezinaWater} from "./brzezina-dressing.js?v=1.6.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {drawRuralRegion,drawRuralObject} from "./mfs/rural-areas.js?v=0.3.42";
-import {readManagedCatalog} from "./asset-overrides.js?v=0.3.50";
+import {readManagedCatalog,chooseVariant,validSprite} from "./asset-overrides.js?v=0.3.50";
 import {resolveBuildingExterior,drawBuildingExterior} from "./mfs/building-exteriors.js?v=1.0.0";
 import {resolveNatureObject,resolveCropRegion,drawNatureObject,drawCropRegion} from "./mfs/nature-exteriors.js?v=1.0.0";
 import {resolveOutdoorObject,drawOutdoorObject} from "./mfs/object-exteriors.js?v=1.0.0";
@@ -30,7 +30,14 @@ export function planBrzezina(data,width,height,{atl,ntl,otl},options={}){
    if(vs.length){const v=vs[pick(x.o.id,vs.length)];x.b={...x.b,variantId:v.id,sprite:v.sprite};}
   }
  }
- if(options.settlement)for(const record of buildings)record.b=chooseSettlementExterior(record,atl,options.seed);
+ if(options.settlement){
+  for(const record of buildings)record.b=chooseSettlementExterior(record,atl,options.seed);
+  for(const [records,catalog,lib,group] of [[trees,ntl,"NTL","default"],[props,otl,"OTL","default"]])for(const record of records){
+   if(!record.b)continue;const e=catalog?.entries?.find(e=>e.id===record.b.assetId),v=chooseVariant(lib,e,record.b.variantId,group);
+   if(v&&validSprite(v.sprite))record.b={...record.b,variantId:v.id,sprite:v.sprite};
+  }
+  for(const record of rural){const b=record.b;if(!b)continue;const e=ntl?.entries?.find(e=>e.id===b.assetId),id=e?.visualDefaults?.[b.state];if(id){const v=chooseVariant("NTL",e,id,b.state);if(v&&validSprite(v.sprite))record.b={...b,variants:[{id:v.id,sprite:v.sprite}]};}}
+ }
  const paths=new Set([...buildings,...trees,...props].map(x=>x.b?.sprite).filter(Boolean));
  for(const {b} of rural)for(const v of b?.variants||[])paths.add(v.sprite);
  const terrain=planBrzezinaTerrain(data,width,height,atl,options),settlement=planBrzezinaSettlement(data,terrain,options.mapId);
