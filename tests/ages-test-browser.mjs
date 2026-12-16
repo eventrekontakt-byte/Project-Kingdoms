@@ -31,10 +31,12 @@ try{
 
  // Verify globally sampled pixels do not change when a region is split into chunks.
  const seam=await page.evaluate(async()=>{
-  const {planOrganicTerrain,prepareOrganicTerrain,paintOrganicRegion}=await import("/engine/ages-organic.js?v=1.0.0");
+  const {planOrganicTerrain,prepareOrganicTerrain,paintOrganicRegion}=await import("/engine/ages-organic.js?v=1.2.0");
+  const {planTopography}=await import("/engine/ages-topography.js?v=1.0.0");
   const width=8,height=6,surface=Array.from({length:width*height},(_,k)=>k%width<Math.floor(k/width)+1?"water":"meadow");
   const plan={width,height,surface,seed:123,elevation:Int16Array.from(surface,(v,i)=>Math.floor(i/width)%3),materials:new Map()};
   plan.organic=planOrganicTerrain({roads:[]},plan,{finishes:new Map()});
+  plan.topography=planTopography(plan);
   const art={plan,images:new Map()};art.organic=prepareOrganicTerrain(art);
   const c=(w,h)=>{const a=document.createElement("canvas");a.width=w;a.height=h;return a;};
   const px=24,whole=c(width*px,height*px),left=c(4*px,height*px),right=c(4*px,height*px),combined=c(width*px,height*px);
@@ -44,7 +46,7 @@ try{
   const ctx=combined.getContext("2d");ctx.drawImage(left,0,0);ctx.drawImage(right,4*px,0);
   const A=whole.getContext("2d").getImageData(0,0,width*px,height*px).data,B=ctx.getImageData(0,0,width*px,height*px).data;
   let dif=0;for(let i=0;i<A.length;i++)if(A[i]!==B[i])dif++;return {dif,pixels:A.length/4};
- });assert.equal(seam.dif,0);console.log("AGES-002 pixel seam PASS",JSON.stringify(seam));
+ });assert.equal(seam.dif,0);console.log("AGES-005 relief pixel seam PASS",JSON.stringify(seam));
 
  await mkdir("qa-artifacts/ages",{recursive:true});await page.screenshot({path:"qa-artifacts/ages/01-first-seed.png"});
  await page.keyboard.press("ArrowRight");await at(40,44);const slot=await save();assert.equal(slot.state.player.map,"ages_test_001");assert.equal(slot.state.player.x,40);
