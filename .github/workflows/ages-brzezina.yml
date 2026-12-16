@@ -1,0 +1,22 @@
+name: AGES Brzezina compatibility
+on:
+  push:
+    paths:
+      - '.github/workflows/ages-brzezina.yml'
+      - 'maps/brzezina_001_r7/**'
+      - 'tests/ages-brzezina-*.mjs'
+      - 'engine/ages-*.js'
+      - 'engine/brzezina-*.js'
+      - 'engine/mfs/**'
+      - 'assets/catalogs/**'
+  workflow_dispatch:
+jobs:
+  map:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check engine/ages-brzezina.js
+      - run: node tests/ages-brzezina-map.mjs
