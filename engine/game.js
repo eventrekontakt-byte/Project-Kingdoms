@@ -24,7 +24,7 @@ import {normalizeJournal,recordHeard,trackedQuest} from "../systems/journal.js?v
 import {JASON,SCOUT,normalizeEncounter,recruitJason,recruitJasonAtAwakening,partyOrder,actorMarker,actorBlocks,yieldCompanion,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles,selectNextEnemy,spawnDevGroup,devHostileMarkers,isHostileId,huntAction} from "../systems/party-combat.js?v=1.8.30";
 import {createCombatFeedback,drawCombatActor} from "./combat-feedback.js?v=1.2.0";
 import {createActorMotion} from "./actor-motion.js?v=1.2.0";
-import {normalizeVitals,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask,conditionEffects,conditionAttributes,conditionSummary,statusSummary,combatActionBlocked} from "../systems/vitals.js?v=1.3.3";
+import {normalizeVitals,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask,conditionEffects,conditionAttributes,conditionSummary,statusSummary,combatActionBlocked,isBrzezinaWell,wellAccess} from "../systems/vitals.js?v=1.3.4";
 import {itemName as inventoryItemName,inventorySummary,definition as itemDefinition,heldArtwork,addItems} from "../systems/inventory.js?v=1.2.0";
 import {groundItems,nearbyWorldItems,resourceAt,resourceIndex,dropItem,pickupItem,gatherResource,initializeBrzezinaRegrowth,normalizeGatheringSkills} from "../systems/world-items.js?v=1.3.1";
 import {graphForActor} from "../story/dialogue-catalog.js?v=1.3.0";
@@ -1189,19 +1189,27 @@ function showWorldItems(){
   for(const row of items){const line=make("div",undefined,"object-transfer");line.append(make("span",inventoryItemName(row)+" ×"+row.quantity));const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.value=String(row.quantity);amount.setAttribute("aria-label","Ilość: "+inventoryItemName(row));line.append(amount,button("Podnieś",()=>{const r=pickupItem(state,pos,row.uid,Number(amount.value));notify(r.message);draw();showWorldItems();}));panel.append(line);}
  }
 }
-function showWaterPanel(message=""){
- if(!nearFreshWater(state.player)){closeObjectPanel();return;}
+function showWaterPanel(message="",wellId=null){
+ const well=wellId===null?null:nearbyObjects(state.player,state).find(o=>o.id===wellId&&isBrzezinaWell(o));
+ if(wellId===null?!nearFreshWater(state.player):!well){closeObjectPanel();return;}
+ const access=well?wellAccess(state,wellId):{ok:true,message:"Źródło słodkiej wody · wersja Alpha."},name=well?.name||"Potok";
  let panel=$("objectPanel");if(!panel){path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();panel=document.createElement("div");panel.id="objectPanel";panel.setAttribute("role","dialog");$("gameShell").appendChild(panel);}
  const make=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el;};
  const button=(label,fn)=>{const el=make("button",label);el.type="button";el.onclick=fn;return el;};
- panel.replaceChildren();panel.setAttribute("aria-label","Potok");
- const heading=make("div",undefined,"object-heading");heading.append(make("h3","Potok"),button("Zamknij ×",closeObjectPanel));panel.append(heading);nearbyInteractionSelector(panel,"fresh-water");
- panel.append(make("p","Źródło słodkiej wody · wersja Alpha."),button("Napij się z potoku",()=>{const r=drinkAtStream(state);draw();showWaterPanel(r.message);}));
- for(const row of state.inventory.filter(r=>itemDefinition(r.itemId)?.waterCapacity))panel.append(button("Napełnij bukłak ("+(row.waterPortions||0)+"/"+itemDefinition(row.itemId).waterCapacity+")",()=>{const r=fillFlask(state,row.uid);draw();showWaterPanel(r.message);}));
+ panel.replaceChildren();panel.setAttribute("aria-label",name);
+ const heading=make("div",undefined,"object-heading");heading.append(make("h3",name),button("Zamknij ×",closeObjectPanel));panel.append(heading);nearbyInteractionSelector(panel,wellId||"fresh-water");
+ panel.append(make("p",access.message));
+ if(access.ok){
+  panel.append(button(well?"Napij się ze studni":"Napij się z potoku",()=>{const r=drinkAtStream(state,wellId);draw();showWaterPanel(r.message,wellId);}));
+  const flasks=state.inventory.filter(r=>itemDefinition(r.itemId)?.waterCapacity);
+  for(const row of flasks)panel.append(button("Napełnij bukłak ("+(row.waterPortions||0)+"/"+itemDefinition(row.itemId).waterCapacity+")",()=>{const r=fillFlask(state,row.uid,wellId);draw();showWaterPanel(r.message,wellId);}));
+  if(well&&!flasks.length)panel.append(make("p","Nie masz bukłaka do napełnienia."));
+ }
  if(message)panel.append(make("p",message));
 }
 function showObjectPanel(object,message=""){
  const fresh=nearbyObjects(state.player,state).find(o=>o.id===object.id);if(!fresh){closeObjectPanel();if(message)notify(message);return;}object=fresh;
+ if(isBrzezinaWell(object)){showWaterPanel(message,object.id);return;}
  enqueueTutorial("interaction");
  let panel=$("objectPanel");
  if(!panel){path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();panel=document.createElement("div");panel.id="objectPanel";panel.setAttribute("role","dialog");$("gameShell").appendChild(panel);}
@@ -1307,6 +1315,7 @@ function performInteraction(){if(menuActive()||activeNpc)return;if(activeSeat(st
  const rescue=nearbyObjects(state.player,state).find(o=>o.kind==="rescue_survivor"||o.id==="prologue_001.obj.cage"&&objectActions(o,state).some(a=>a.id==="free_hostages"));if(rescue){showObjectPanel(rescue);return;}
  const surrendered=nearbyObjects(state.player,state).find(o=>o.kind==="surrendered");if(surrendered){showObjectPanel(surrendered);return;}
  const worldNearby=nearbyWorldItems(state,activeNature(),mapSize(state.player.map));if(worldNearby.some(e=>e.items.length)||isBrzezinaDevMap(state.player.map)&&worldNearby.some(e=>e.resource)){showWorldItems();return;}
+ const well=nearbyObjects(state.player,state).find(o=>isBrzezinaWell(o)&&wellAccess(state,o.id).ok);if(well){showWaterPanel("",well.id);return;}
  const container=nearbyObjects(state.player,state).find(isContainer);if(container){showObjectPanel(container);return;}
  const authored=nearbyDialogueActor(mfsScene(state.player.map),state.player,graphForActor,2,o=>interactionActorMarker(state,o));if(authored){path=[];showNPCDialogue(authored,authored.dialogue.start);return;}
  const npc=nearestNPC(npcs.concat(ambient.actors),state.player);if(npc){showNPCDialogue(npc);return;}

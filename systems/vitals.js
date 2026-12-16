@@ -1,6 +1,7 @@
 // GMS 1.0 M03/M08/M10 — needs, basic consumables and temporary wound effects.
 import {definition,itemName,waterPortions} from "./inventory.js?v=1.2.0";
 import {tileAt} from "../engine/world.js?v=0.3.29";
+import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
 export const VITAL_LABELS=Object.freeze({hp:"Zdrowie",energy:"Energia",satiety:"Sytość",hydration:"Nawodnienie",rest:"Wypoczęcie",morale:"Morale",comfort:"Komfort"});
 const bound=(n,max)=>Math.min(max,Math.max(0,n));
 const finite=(n,d)=>Number.isFinite(n)?n:d;
@@ -108,19 +109,35 @@ export function nearFreshWater(player){
  if(["void","wall","tree","water","object"].includes(tileAt(map,floor,x,y)))return false;
  return [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>tileAt(map,floor,x+dx,y+dy)==="water");
 }
-export function fillFlask(state,uid){
- if(!nearFreshWater(state.player))return fail("Podejdź do brzegu potoku.");
+// R2B: only explicitly commissioned potable water sources; private farm wells require permission.
+export const PUBLIC_WELL_ID="brzezina_001.out062";
+export const isBrzezinaWell=o=>typeof o?.id==="string"&&o.id.startsWith("brzezina_001.")&&["well","farm_well"].includes(o.type)&&o.stations?.some(s=>s.action==="draw_water"&&s.capacity>0);
+export function wellAccess(state,id){
+ const p=state?.player;
+ if(!p||p.map!=="brzezina_001"||p.floor!==0||state.worldMode||state.paused||state.encounter?.active||p.vitals?.hp===0||p.vitals?.statusEffects?.stun||p.vitals?.statusEffects?.knockdown)return fail("Nie można teraz pobrać wody.");
+ const scene=mfsScene(p.map),o=scene?.records.get(id);
+ if(!isBrzezinaWell(o)||scene.blocked(p.x,p.y)||!o.stations.some(s=>s.action==="draw_water"&&s.capacity>0&&s.approach?.x===p.x&&s.approach?.y===p.y))return fail("Podejdź do stanowiska czerpania wody.");
+ const adjacent=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{const x=p.x+dx,y=p.y+dy;return x>=0&&y>=0&&x<scene.width&&y<scene.height&&scene.objects.get(y*scene.width+x)?.id===id;});
+ if(!adjacent)return fail("Podejdź do studni.");
+ const owner=o.owner??o.ownerId;
+ if(!["gracz","publiczny"].includes(owner)&&!(id===PUBLIC_WELL_ID&&o.type==="well"&&!owner))return fail("Studnia gospodarska — potrzebujesz prawa dostępu.");
+ return {ok:true,message:"Studnia z wodą pitną."};
+}
+export function fillFlask(state,uid,wellId=null){
+ if(wellId!==null){const access=wellAccess(state,wellId);if(!access.ok)return access;}
+ else if(!nearFreshWater(state.player))return fail("Podejdź do brzegu potoku.");
  const row=state.inventory.find(r=>r.uid===uid),def=definition(row?.itemId);
  if(!def?.waterCapacity||row.quantity!==1||row.condition<=0)return fail("Potrzebujesz sprawnego bukłaka.");
  if(normalizeVitals(state.player.vitals,state.player).hp<=0)return fail("Postać znajduje się w stanie krytycznym.");
  if(waterPortions(row)>=def.waterCapacity)return fail("Bukłak jest pełny.");
  row.waterPortions=def.waterCapacity;return {ok:true,message:"Napełniono bukłak: "+def.waterCapacity+" porcje."};
 }
-export function drinkAtStream(state){
- if(!nearFreshWater(state.player))return fail("Podejdź do brzegu potoku.");
+export function drinkAtStream(state,wellId=null){
+ if(wellId!==null){const access=wellAccess(state,wellId);if(!access.ok)return access;}
+ else if(!nearFreshWater(state.player))return fail("Podejdź do brzegu potoku.");
  const v=normalizeVitals(state.player.vitals,state.player);if(v.hp<=0)return fail("Postać znajduje się w stanie krytycznym.");
  if(v.hydration>=100)return fail("Nie potrzebujesz teraz wody.");
- v.hydration=Math.min(100,v.hydration+WATER_GAIN);state.player.vitals=v;return {ok:true,message:"Napito się z potoku."};
+ v.hydration=Math.min(100,v.hydration+WATER_GAIN);state.player.vitals=v;return {ok:true,message:wellId===null?"Napito się z potoku.":"Napito się ze studni."};
 }
 export function consumableEffects(row){
  const def=definition(row?.itemId);

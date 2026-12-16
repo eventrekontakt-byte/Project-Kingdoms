@@ -120,3 +120,23 @@ for(const {sc,o} of bedObjects.filter(v=>v.o.id!==GUEST_ROOM.bed)){
  const denied={player:approach(sc,o),clock:guest.clock,objects:{},inventory:[]};assert.equal(equipmentAccess(denied,o,"sleep").ok,false);assert.ok(!objectActions(o,denied).some(a=>a.id==="rest"));
 }
 console.log("Brzezina R2A equipment PASS",JSON.stringify({storageObjects:storageObjects.length,beds:bedObjects.length,guestRooms:1,fee:GUEST_ROOM.fee}));
+
+import {PUBLIC_WELL_ID,isBrzezinaWell,wellAccess,fillFlask,drinkAtStream,consumeItem} from "../systems/vitals.js";
+const wells=[...scene.records.values()].filter(isBrzezinaWell);
+assert.equal(wells.length,7);
+const well=scene.records.get(PUBLIC_WELL_ID),waterState={player:{...approach(scene,well),vitals:{hp:30,hydration:20}},inventory:[],clock:{day:1,hour:8,minute:0},objects:{}};
+assert.ok(wellAccess(waterState,well.id).ok);
+assert.ok(drinkAtStream(waterState,well.id).ok);assert.equal(waterState.player.vitals.hydration,45);
+assert.equal(fillFlask(waterState,"missing",well.id).ok,false);
+addItems(waterState.inventory,[{itemId:"water-flask",waterPortions:0,owner:"gracz",legal:"legal"}]);
+const flask=waterState.inventory[0];assert.ok(fillFlask(waterState,flask.uid,well.id).ok);assert.equal(flask.waterPortions,3);
+assert.equal(fillFlask(waterState,flask.uid,well.id).ok,false);
+assert.ok(consumeItem(waterState,flask.uid).ok);assert.equal(flask.waterPortions,2);assert.equal(waterState.player.vitals.hydration,70);
+const restored=JSON.parse(JSON.stringify(waterState));assert.equal(serializeGame(restored).state.inventory[0].waterPortions,2);
+assert.ok(fillFlask(restored,flask.uid,well.id).ok);assert.equal(restored.inventory[0].waterPortions,3);
+restored.player.vitals.hydration=100;assert.equal(drinkAtStream(restored,well.id).ok,false);
+restored.paused=true;assert.equal(drinkAtStream(restored,well.id).ok,false);restored.paused=false;
+restored.player.x+=10;assert.equal(wellAccess(restored,well.id).ok,false);assert.equal(fillFlask(restored,flask.uid,well.id).ok,false);
+for(const o of wells.filter(o=>o.id!==PUBLIC_WELL_ID)){Object.assign(restored.player,approach(scene,o));assert.equal(wellAccess(restored,o.id).ok,false);assert.equal(drinkAtStream(restored,o.id).ok,false);}
+assert.equal(drinkAtStream(restored,"brzezina_001.out068").ok,false);
+console.log("Brzezina R2B water PASS: public well, 6 restricted farm wells, fill/consume, save and access checks");
