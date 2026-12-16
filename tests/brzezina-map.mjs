@@ -129,6 +129,21 @@ if(revision===7){
  assert.equal(plan.ground.length,14400);assert.equal(plan.buildings.filter(x=>x.b).length,34);assert.equal(plan.trees.filter(x=>x.b).length,55);assert.equal(plan.props.filter(x=>x.b).length,64);assert.equal(plan.rural.filter(x=>x.b).length,14);
  assert.equal(plan.paths.length,54);for(const path of plan.paths)assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).includes("<svg"));
  console.log("Brzezina DEV: isolated loader and game render plan PASS, 54 unique images");
+ const terrain=plan.terrain;
+ assert.equal(terrain.surface.length,14400);assert.equal(terrain.complete,true);assert.equal(terrain.paths.length,36);
+ const surfaces=Object.fromEntries([...new Set(terrain.surface)].map(k=>[k,terrain.surface.filter(x=>x===k).length]));
+ assert.deepEqual(surfaces,{meadow:8391,grass:433,water:567,road:1710,soil:1658,"forest-floor":731,field_path:227,yard:482,stone:139,wood:32,pasture:30});
+ for(const path of terrain.paths)assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).includes('viewBox="0 0 32 32"'));
+ assert.equal(terrain.furrow.reduce((a,b)=>a+b,0),589);
+ assert.ok(terrain.materials.get("grass").every(p=>p.includes("/terrain/meadow/")));
+ assert.ok(terrain.materials.get("water").every(p=>p.includes("/terrain/stream/")));
+ assert.ok(terrain.materials.get("wood").every(p=>p.includes("/terrain/bridge_deck/")));
+ assert.ok(terrain.materials.get("soil").every(p=>p.includes("/terrain/tilled_soil/")));
+ assert.ok(terrain.materials.get("pasture").every(p=>p.includes("/terrain/pasture/")));
+ assert.ok(terrain.materials.get("bank").every(p=>p.includes("/terrain/bank/")));
+ const noAtl=planBrzezina(d,m.width,m.height,{atl:null,ntl,otl}).terrain;assert.equal(noAtl.complete,false);assert.equal(noAtl.paths.length,0);assert.deepEqual(noAtl.surface,terrain.surface);
+ console.log("Brzezina P2F1 terrain: "+JSON.stringify(surfaces)+", 36 texture images, 589 furrow cells, bridge preserved");
+
 
 
 }
