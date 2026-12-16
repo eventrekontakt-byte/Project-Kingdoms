@@ -1,7 +1,7 @@
 // AGES-003: deterministic ecological dressing; only decorative, non-blocking sprites.
 // All distances, masks and environmental values are derived from authored map data.
 import {regionalScalar,regionalChoice} from "./ages-regional.js?v=1.0.0";
-import {rasterize from "./mfs/core.js?v=0.3.29";
+import {rasterize} from "./mfs/core.js?v=0.3.29";
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const smooth=t=>t*t*(3-2*t);
