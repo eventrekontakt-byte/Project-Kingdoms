@@ -411,6 +411,26 @@ try{
  await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
  console.log("Brzezina R3C: real shop, three catches, exhaustion and reload PASS");
+ // R3D: actual recipe buttons at authored stations, preserving fishing progress.
+ let craftSave=await save();
+ craftSave.state.inventory=craftSave.state.inventory.filter(r=>!["wood","grain","coins","plank","flour","cooked-fish"].includes(r.itemId));
+ craftSave.state.inventory.push({itemId:"wood",quantity:2,owner:"gracz",legal:"legal"},{itemId:"grain",quantity:1,owner:"gracz",legal:"legal"},{itemId:"coins",quantity:2,owner:"gracz",legal:"legal"});
+ const stations=await page.evaluate(async()=>{const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),{RECIPES}=await import("/systems/brzezina-crafting.js?v=1.0.0");return RECIPES.map(r=>{const map=r.pilot.split(".").slice(0,-1).join("."),o=mfsScene(map).records.get(r.pilot),p=o.stations.find(s=>s.action===r.station).approach;return {map,id:o.id,x:p.x,y:p.y,label:r.label+(r.fee?" — "+r.fee+" moneta":"")};});});
+ for(let i=0;i<stations.length;i++){
+  const st=stations[i];Object.assign(craftSave.state.player,{map:st.map,floor:0,x:st.x,y:st.y,z:0});Object.assign(craftSave.state.camera,{x:st.x+.5,y:st.y+.5,zoom:1});Object.assign(craftSave.state.player.vitals,{hp:100,energy:100,satiety:100,hydration:100,rest:100});
+  if(i===2){const c=craftSave.state.clock,n=(c.day-1)*1440+c.hour*60+c.minute;craftSave.state.objects["brzezina_001.b001.f1.o1"]={lodgingUntil:n+120};craftSave.state.objects[st.id]={fireUntil:n+60};}
+  await page.evaluate(payload=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(payload)),craftSave);
+  await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",i%2?mode:alternate,true);await at(st.x,st.y);await objectPanel(st.id);
+  await page.locator("#objectPanel").getByRole("button",{name:st.label,exact:true}).click();
+  assert.match(await page.locator("#objectPanel").textContent(),/Wytworzono/);
+  await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();craftSave=await save();
+ }
+ for(const id of ["plank","flour","cooked-fish"])assert.equal(craftSave.state.inventory.find(r=>r.itemId===id).quantity,1);
+ assert.equal(craftSave.state.inventory.find(r=>r.itemId==="river-fish").quantity,2);assert.equal(money(craftSave),0);
+ for(const id of ["carpentry","milling","cooking"])assert.equal(craftSave.state.player.craftingSkills[id].xp,1);
+ assert.equal(craftSave.state.player.gatheringSkills.fishing.xp,3);
+ assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
+ console.log("Brzezina R3D actual recipe buttons, payment, heat and reload PASS");
  assert.deepEqual(errors,[]);
  console.log("Brzezina "+mode+" mobile Chromium: "+route.length+" actual walking steps, enter/exit b010, save/reload and campaign isolation PASS");
 }finally{await browser.close();}
