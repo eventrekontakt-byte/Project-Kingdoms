@@ -9,16 +9,19 @@ try{
  async function menu(){await page.locator("#bootContinueButton").click({timeout:120000});await page.locator("#narrativeScreen").waitFor({state:"visible"});await page.locator("#narrativeSkip").click();await page.waitForFunction(()=>document.body.dataset.startup==="menu"&&!document.querySelector("#mainNew").disabled,{},{timeout:60000});}
  async function launch(button){await page.locator("#mainDevMenu").click();await page.locator(button).click();await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&document.querySelector("#world").dataset.agesArt==="ready",{},{timeout:120000});}
  async function at(x,y){await page.waitForFunction(([x,y])=>document.querySelector("#coordinates").textContent.startsWith("Pozycja: "+x+", "+y+" •"),[x,y]);await page.waitForFunction(()=>document.querySelector("#world").dataset.playerMoving==="false"&&document.querySelector("#interiorLoading").hidden); }
- const snapshot=()=>page.evaluate(()=>{const d=document.querySelector("#world").dataset;return {seed:d.agesSeed,profile:d.agesProfile,details:d.agesDetails,finishes:d.agesFinishes,tall:d.agesTall,flowers:d.agesFlowers};});
+ const snapshot=()=>page.evaluate(()=>{const d=document.querySelector("#world").dataset;return {seed:d.agesSeed,profile:d.agesProfile,details:d.agesDetails,finishes:d.agesFinishes,tall:d.agesTall,flowers:d.agesFlowers,bridges:d.agesBridges,bodies:d.agesWaterBodies,stones:d.agesRiverStones};});
  const saved=()=>page.evaluate(()=>({dev:localStorage.getItem("kingdoms-dev-sandbox-v1"),campaign:localStorage.getItem("kingdoms-campaigns-v1")}));
  async function save(){await page.evaluate(()=>document.querySelector("#saveBtn").click());return JSON.parse(await page.evaluate(()=>localStorage.getItem("kingdoms-ages-test-001-v1")));}
  await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await menu();assert.equal(requests.length,0);
  const before=await saved();await launch("#mainAges");await at(39,44);const first=await snapshot();
  assert.equal(first.profile,"rural-temperate");assert.ok(Number(first.details)>300);assert.ok(Number(first.seed)>0);
  assert.equal(await page.locator("#world").getAttribute("data-ages-organic"),"true");
- assert.equal(await page.locator("#world").getAttribute("data-ages-profile-version"),"3");
+ assert.equal(await page.locator("#world").getAttribute("data-ages-profile-version"),"4");
  assert.ok(Number(await page.locator("#world").getAttribute("data-ages-tracks"))>=4);
  assert.equal(await page.locator("#world").getAttribute("data-ages-vegetation"),"true");
+ assert.equal(await page.locator("#world").getAttribute("data-ages-hydrology"),"true");
+ assert.equal(first.bridges,"1");assert.equal(first.bodies,"1");assert.ok(Number(first.stones)>0);
+
  assert.ok(Number(first.tall)>30);assert.ok(Number(first.flowers)>10);
  console.log("AGES-003 ecology runtime",JSON.stringify(first));
 
@@ -68,6 +71,12 @@ try{
  for(const q of riverRoute){await page.keyboard.press(q.key);await at(q.x,q.y);}
  await page.setViewportSize({width:394,height:853});await page.waitForFunction(()=>document.querySelector("#world").dataset.agesLod==="detail");
  await page.screenshot({path:"qa-artifacts/ages/05-organic-river-portrait.png"});
+ await page.waitForFunction(()=>Number(document.querySelector("#world").dataset.agesWater)>0);
+ for(let x=23;x>=19;x--){await page.keyboard.press("ArrowLeft");await at(x,44);}
+ assert.equal((await save()).state.player.map,"ages_test_001");
+ await page.screenshot({path:"qa-artifacts/ages/07-hydrology-bridge.png"});
+ console.log("AGES-004 hydrology: bridge traversal, visible current and isolated save PASS",JSON.stringify(first));
+
  // Pan west across the bridge, then north into the authored woodland.
  await page.setViewportSize({width:853,height:394});
  const forestBox=await page.locator("#world").boundingBox(),fx=forestBox.x+forestBox.width*.25,fy=forestBox.y+forestBox.height*.28;
