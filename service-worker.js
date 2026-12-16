@@ -1,6 +1,9 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03189-v1";
+const CACHE_VERSION="kingdoms-alpha-03189-v2";
 const ASSETS=[
+ "./systems/brzezina-forestry.js?v=1.0.2",
+ "./systems/brzezina-farming.js?v=1.0.1",
+ "./systems/interactions.js?v=0.3.189.1",
  "./engine/game.js?v=0.3.189",
  "./systems/interactions.js?v=0.3.189",
  "./systems/brzezina-fishing.js?v=1.0.0",

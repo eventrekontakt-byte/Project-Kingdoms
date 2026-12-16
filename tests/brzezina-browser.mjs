@@ -380,6 +380,37 @@ try{
  const planted=await save();assert.equal(money(planted),0);assert.equal(planted.state.inventory.find(r=>r.itemId==="grain").quantity,8);assert.equal(planted.state.objects[farmKey].phase,"planted");assert.equal(planted.state.player.gatheringSkills.farming.xp,3);
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
  console.log("Brzezina R3B: contract, care, clock fixture, harvest and sow PASS");
+ // R3C: purchase real equipment and bait at the inn; move a DEV fixture to a valid bank.
+ const fishingFixture=structuredClone(planted);
+ Object.assign(fishingFixture.state.player,{map:"brzezina_001.b001.f0",floor:0,x:14,y:14,z:0});
+ Object.assign(fishingFixture.state.camera,{x:14.5,y:14.5,zoom:1});
+ fishingFixture.state.inventory=fishingFixture.state.inventory.filter(r=>!["coins","grain","fishing-rod","river-fish"].includes(r.itemId));
+ fishingFixture.state.inventory.push({itemId:"coins",quantity:20,owner:"gracz",legal:"legal"});
+ await page.evaluate(payload=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(payload)),fishingFixture);
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",alternate,true);await at(14,14);
+ await objectPanel("brzezina_001.b001.f0.o1");
+ await page.locator("#objectPanel").getByRole("button",{name:"Kup: Wędka — 8 monety",exact:true}).click();
+ for(let i=0;i<4;i++)await page.locator("#objectPanel").getByRole("button",{name:"Kup: Ziarno — 3 monety",exact:true}).click();
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ const fishingGear=await save();assert.equal(money(fishingGear),0);
+ const bank=await page.evaluate(async()=>{const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),{fishingSpot}=await import("/systems/brzezina-fishing.js?v=1.0.0"),s=mfsScene("brzezina_001");for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++){const spot=fishingSpot({player:{map:s.id,floor:0,x,y}});if(spot)return spot;}throw Error("No public bank");});
+ Object.assign(fishingGear.state.player,{map:"brzezina_001",floor:0,x:bank.x,y:bank.y,z:0});Object.assign(fishingGear.state.camera,{x:bank.x+.5,y:bank.y+.5,zoom:1});
+ Object.assign(fishingGear.state.player.vitals,{hp:100,energy:100,satiety:100,hydration:100,rest:100});
+ await page.evaluate(payload=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(payload)),fishingGear);
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",mode);await at(bank.x,bank.y);
+ async function openFishing(){await page.evaluate(()=>document.querySelector("#interactBtn").click());const select=page.locator("#nearbyInteractionTarget");if(await select.count())await select.selectOption("fishing:"+bank.id);await page.locator("#objectPanel").getByRole("heading",{name:"Łowisko rzeczne"}).waitFor();}
+ await openFishing();
+ for(let i=0;i<3;i++)await page.locator("#objectPanel").getByRole("button",{name:"Złów rybę (30 min)",exact:true}).click();
+ assert.match(await page.locator("#objectPanel").textContent(),/0\/3/);
+ await page.locator("#objectPanel").getByRole("button",{name:"Złów rybę (30 min)",exact:true}).click();
+ assert.match(await page.locator("#objectPanel").textContent(),/Łowisko wyczerpane/);
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ const caught=await save();assert.equal(caught.state.inventory.find(r=>r.itemId==="river-fish").quantity,3);assert.equal(caught.state.inventory.find(r=>r.itemId==="fishing-rod").condition,94);assert.equal(caught.state.player.gatheringSkills.fishing.xp,3);assert.equal(caught.state.player.gatheringSkills.farming.xp,3);
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",alternate);await at(bank.x,bank.y);await openFishing();
+ assert.match(await page.locator("#objectPanel").textContent(),/0\/3/);
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
+ console.log("Brzezina R3C: real shop, three catches, exhaustion and reload PASS");
  assert.deepEqual(errors,[]);
  console.log("Brzezina "+mode+" mobile Chromium: "+route.length+" actual walking steps, enter/exit b010, save/reload and campaign isolation PASS");
 }finally{await browser.close();}

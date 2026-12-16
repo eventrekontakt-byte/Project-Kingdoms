@@ -259,3 +259,27 @@ assert.equal(farmStage(farmer.objects,crop.sownAt),"sown");assert.equal(farmer.p
 assert.equal(serializeGame(farmer).state.objects[farmKey].phase,"planted");
 for(const o of scene.records.values())if(o.type==="rural_work_marker"&&o.id!==FARM.marker){Object.assign(farmer.player,o.stations[0].approach);assert.equal(farmActions(farmer,o).length,0);}
 console.log("Brzezina R3B farming PASS: 14 fields, one paid contract, care, harvest, sow, clock, persistence");
+
+import {registerFishing,fishingSpot,fishStock,fishAt,FISHING} from "../systems/brzezina-fishing.js?v=1.0.0";
+const fishSpots=registerFishing(bundle,d),fishReaches=new Set(fishSpots.map(s=>s.id));
+assert.ok(fishSpots.length>0);assert.ok(fishReaches.size>1&&fishReaches.size<=6);
+for(const s of fishSpots){assert.equal(scene.tile(s.waterX,s.waterY),"water");assert.equal(Math.abs(s.x-s.waterX)+Math.abs(s.y-s.waterY),1);assert.ok(!parcelCells.has(s.y*scene.width+s.x));assert.ok(!scene.blocked(s.x,s.y));}
+const spot=fishSpots[0],otherBank=fishSpots.find(s=>s.id===spot.id&&(s.x!==spot.x||s.y!==spot.y));assert.ok(otherBank);
+const angler={player:{map:scene.id,floor:0,x:spot.x,y:spot.y,vitals:{hp:100,energy:100,satiety:100,hydration:100,rest:100},gatheringSkills:{farming:{level:0,xp:3}}},clock:{day:1,hour:8,minute:0},inventory:[],equipment:{},objects:{}};
+assert.equal(fishingSpot(angler).id,spot.id);assert.equal(fishStock(angler,spot.id),3);
+assert.match(fishAt(angler,spot.id).message,/wędki/);
+addItems(angler.inventory,[{itemId:"fishing-rod",condition:100,legal:"legal"}]);
+assert.match(fishAt(angler,spot.id).message,/przynęty/);
+addItems(angler.inventory,[{itemId:"grain",quantity:5,legal:"legal"}]);
+const rod=angler.inventory.find(r=>r.itemId==="fishing-rod"),fishStart=campaignMinute(angler.clock);
+angler.paused=true;assert.equal(fishAt(angler,spot.id).ok,false);angler.paused=false;
+assert.equal(fishAt(angler,"fake").ok,false);
+for(let i=0;i<3;i++){assert.ok(fishAt(angler,spot.id).ok);assert.equal(fishStock(angler,spot.id),2-i);}
+assert.equal(campaignMinute(angler.clock),fishStart+90);assert.equal(rod.condition,94);assert.equal(angler.inventory.find(r=>r.itemId==="grain").quantity,2);assert.equal(angler.inventory.find(r=>r.itemId==="river-fish").quantity,3);
+assert.equal(angler.player.gatheringSkills.fishing.xp,3);assert.equal(angler.player.gatheringSkills.farming.xp,3);
+Object.assign(angler.player,{x:otherBank.x,y:otherBank.y});assert.match(fishAt(angler,spot.id).message,/wyczerpane/);
+const fishSaved=serializeGame(angler);assert.equal(fishSaved.state.objects[spot.id].renewAt.length,3);assert.equal(fishSaved.state.player.gatheringSkills.fishing.xp,3);
+const firstRenew=angler.objects[spot.id].renewAt[0];angler.clock=clockFrom(firstRenew-1);assert.equal(fishStock(angler,spot.id),0);angler.clock=clockFrom(firstRenew);assert.equal(fishStock(angler,spot.id),1);
+assert.ok(fishAt(angler,spot.id).ok);assert.equal(angler.inventory.find(r=>r.itemId==="river-fish").quantity,4);
+angler.player.x=spot.waterX;angler.player.y=spot.waterY;assert.equal(fishingSpot(angler),null);assert.equal(fishAt(angler,spot.id).ok,false);
+console.log("Brzezina R3C fishing PASS",JSON.stringify({spots:fishSpots.length,reaches:fishReaches.size,stock:3,renewMinutes:1440}));

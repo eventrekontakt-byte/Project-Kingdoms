@@ -1,4 +1,4 @@
-import {farmActions,useFarm} from "./brzezina-farming.js?v=1.0.0";
+import {farmActions,useFarm} from "./brzezina-farming.js?v=1.0.1";
 import {forestryActions,fellTree} from "./brzezina-forestry.js?v=1.0.2";
 import {nearbyBrzezinaDoors,useBrzezinaDoor} from "./brzezina-doors.js?v=1.0.0";
 import {mealActions,useMeal} from "./brzezina-meals.js?v=1.1.0";

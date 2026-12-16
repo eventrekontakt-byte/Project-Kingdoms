@@ -3,7 +3,7 @@
 import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
 import {normalizeInventory,addItems} from "./inventory.js?v=1.2.0";
 import {normalizeVitals} from "./vitals.js?v=1.3.4";
-import {campaignMinute,grantGathering} from "./world-items.js?v=1.5.0";
+import {campaignMinute,grantGathering} from "./world-items.js?v=1.6.0";
 import {advanceEncounterClock} from "./party-combat.js?v=1.8.30";
 export const FARM=Object.freeze({field:"brzezina_001.p011",marker:"brzezina_001.out114",farm:"brzezina_001.farm5",fee:12,seed:4,yield:12,growth:10080,workMinutes:30,energy:5,minEnergy:15});
 const registry=new WeakMap();
