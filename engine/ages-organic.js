@@ -1,5 +1,6 @@
 // AGES-002: continuous, visual-only materials in world coordinates.
 // The MFS raster is read-only. Logical shorelines, portals and movement are unchanged.
+import {topographyLight,topographyExposure} from "./ages-topography.js?v=1.0.0";
 import {hydroDepthAt,paintHydroDetails} from "./ages-hydrology.js?v=1.0.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
@@ -146,7 +147,10 @@ export function paintOrganicRegion(ctx,art,x,y,w,h,px){
   const shore=raw>0&&raw<1?Math.max(0,1-Math.abs(raw-.43)/.23)*.32:0;
   r=mix(r,137,shore);g=mix(g,135,shore);b=mix(b,104,shore);
   const row=art.plan.furrow?.[at(p,Math.floor(X),Math.floor(Y))]&&art.plan.surface[at(p,Math.floor(X),Math.floor(Y))]==="soil"?-.08*Math.sin(Math.PI*(Y-Math.floor(Y))):0;
-  const tint=sampleGrid(p,p.light,X,Y)+Math.sin(X*.46+Math.sin(Y*.31))*Math.sin(Y*.41)*.045+row;
+  const topo=art.plan.topography;
+  if(topo&&current!==wood&&current!==water){const exposure=topographyExposure(topo,X,Y)*(1-smooth((raw-.35)/.30)),naturalWeight=(a=>a==="meadow"||a==="forest-floor"||a==="rock")(p.names[current])?1:0;const strength=exposure*naturalWeight*.65;if(strength>0){const rock=atlas.get("rock"),strata=.5+.5*Math.sin(X*3.4+Y*1.1+Math.sin(Y*2.7)*.8);r=mix(r,(rock?rock[t]:100)+strata*13,strength);g=mix(g,(rock?rock[t+1]:100)+strata*10,strength);b=mix(b,(rock?rock[t+2]:86)+strata*7,strength);}}
+  const hillshade=topo?topographyLight(topo,X,Y)*(current===wood?0:1-smooth((raw-.35)/.30)):sampleGrid(p,p.light,X,Y);
+  const tint=hillshade+Math.sin(X*.46+Math.sin(Y*.31))*Math.sin(Y*.41)*.045+row;
   dst[k]=r*(1+tint);dst[k+1]=g*(1+tint);dst[k+2]=b*(1+tint);dst[k+3]=255;
  }
  ctx.putImageData(image,0,0);
