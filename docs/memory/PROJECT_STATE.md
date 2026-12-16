@@ -1,5 +1,7 @@
 # Stan produkcji — Project Kingdoms
 
+2026-12-16 | BRZEZINA P2E1 WIP: ATL 1.4 binding 34/34 brył r7, 25 unikalnych, orientacje 0/90/180/270=12/9/8/5; exact MTL id@version + footprint, v1, fallback techniczny, deduplikacja obrazów i tryby Graficzny/Hybrydowy Map Viewer; r6 i geometria/save bez zmian. Regresje r6/r7 (14 pól, 1 pastwisko r7), transformacje Canvas i test Chromium przełączania scen. QA1 campaign-browser przeszedł, CI 49748064524 FAIL stare liczniki OTL/ATL/NTL; poprawiono 245/79/95 z katalogów. Commit P2E1 378966e, CI runtime 49749991828 oraz Brzezina 49749967017 w toku przy kontroli. Pages, rzeczywisty render/Android i art review otwarte. P2E2 OTL/NTL i runtime dopiero po QA.
+
 2026-12-16 | ASSET-EXP-001 R1C QA1 WIP: CI 49662122258/49662195832 FAIL; log campaign-browser: Beta utworzony z hair=long, stara asercja beard. Poprawiono jedną asercję, zachowano pełne deepEqual, runtime/save bez zmian. Commit 1cee16a, odczyt main potwierdza poprawkę; CI 49748064524 w toku przy kontroli. Pages R1C/QA art/Android/P2E otwarte. Najpierw pełny CI, następnie R2 i P2E, P3 po odbiorze.
 2026-12-15 | Alpha 0.3.161 | main | CMS 1.0.
 Pełna historia i poprzednie wersje dokumentu w Git (0.3.73 5475a1bba83334fcae78a9776083d9edbe697a62) oraz DEVELOPMENT_LOG. GDD/GMS/MDS/MFS na żądanie; Lore Bible pełne niedostępne, zatwierdzony kontrakt prologu docs/story/PROLOGUE_001.md.
