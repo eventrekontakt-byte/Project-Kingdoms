@@ -34,11 +34,38 @@ try{
  const campaigns=await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1"));
  await start("#mainBrzezina",mode);await at(29,55);
  assert.equal(await page.locator("#world").getAttribute("data-brzezina-renderer"),mode);
+ assert.equal(await page.locator("#world").getAttribute("data-brzezina-resource-art"),"ready");assert.ok(Number(await page.locator("#world").getAttribute("data-brzezina-resources"))>20);
  if(mode==="ages"){assert.equal(await page.locator("#world").getAttribute("data-brzezina-profile"),"rural-temperate");assert.equal(await page.locator("#world").getAttribute("data-brzezina-profile-version"),"8");assert.equal(await page.locator("#world").getAttribute("data-brzezina-seed"),"1112693303");assert.equal(await page.locator("#world").getAttribute("data-brzezina-occupational"),"61");assert.equal(await page.locator("#world").getAttribute("data-brzezina-hydro-assets"),"4");}
  await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.brzezinaTerrain==="ready"&&d.brzezinaTerrainLod==="detail"&&Number(d.brzezinaTerrainChunks)>0&&Number(d.brzezinaTerrainCache)<=12;});
  await mkdir("qa-artifacts/brzezina",{recursive:true});
  await page.screenshot({path:"qa-artifacts/brzezina/terrain-start.png"});
  assert.ok(Number(await page.locator("#world").getAttribute("data-brzezina-dressing"))>400);
+ // Collect the nearest reachable resource using real movement and the interaction panel.
+ const harvest=await page.evaluate(async()=>{
+  const base=new URL("./",location.href),maps=new URL("maps/",base).href;
+  const {loadBrzezinaDev}=await import("/engine/mfs/brzezina-dev.js?v=1.0.0");
+  const {planBrzezinaResources}=await import("/engine/brzezina-resources.js?v=1.0.0");
+  const {readManagedCatalog}=await import("/engine/asset-overrides.js?v=0.3.50");
+  const {definition}=await import("/systems/inventory.js?v=1.2.0");
+  const input=await loadBrzezinaDev(maps),s=input.bundle.scenes.get("brzezina_001"),p=planBrzezinaResources(input.bundle,input.data,await readManagedCatalog(base,"NTL"));
+  const nodes=new Map(p.instances.map(e=>[e.y*s.width+e.x,e])),start=55*s.width+29,seen=new Map([[start,null]]),q=[start],dirs=[[1,0,"ArrowRight","ArrowLeft"],[-1,0,"ArrowLeft","ArrowRight"],[0,1,"ArrowDown","ArrowUp"],[0,-1,"ArrowUp","ArrowDown"]];
+  let goal=null;
+  for(let i=0;i<q.length;i++){const k=q[i],x=k%s.width,y=Math.floor(k/s.width);if(nodes.has(k)){goal=k;break;}for(const [dx,dy,key,back] of dirs){const nx=x+dx,ny=y+dy,n=ny*s.width+nx;if(nx<0||ny<0||nx>=s.width||ny>=s.height||s.blocked(nx,ny)||s.portals.has(n)||s.doors.has(n)||seen.has(n))continue;seen.set(n,{prev:k,x:nx,y:ny,key,back,px:x,py:y});q.push(n);}}
+  if(goal===null)throw Error("No reachable harvest node");
+  const steps=[];for(let k=goal;k!==start;){const v=seen.get(k);steps.push(v);k=v.prev;}steps.reverse();
+  const e=nodes.get(goal),itemId="nature."+e.assetId;return {steps,x:e.x,y:e.y,assetId:e.assetId,itemId,name:definition(itemId).name};
+ });
+ for(const s of harvest.steps){await page.keyboard.press(s.key);await at(s.x,s.y);}
+ const beforeHarvest=await save(),quantity=p=>p.state.inventory.filter(r=>r.itemId===harvest.itemId).reduce((a,r)=>a+r.quantity,0);
+ await page.evaluate(()=>document.querySelector("#interactBtn").click());
+ const heading=page.locator("#objectPanel h4").filter({hasText:new RegExp("^Pole "+harvest.x+", "+harvest.y+"$")});
+ const harvestButton=heading.locator("xpath=following-sibling::*[1]");
+ await harvestButton.click();
+ if(await page.locator("#objectPanel").count())await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ const harvested=await save(),harvestKey="worlditem:gather:brzezina_001:0:"+harvest.x+":"+harvest.y+":"+harvest.assetId;
+ assert.equal(quantity(harvested),quantity(beforeHarvest)+1);assert.equal(harvested.state.objects[harvestKey]?.taken,true);
+ for(const s of [...harvest.steps].reverse()){await page.keyboard.press(s.back);await at(s.px,s.py);}
+ console.log("Brzezina gathering via interaction panel PASS",harvest.itemId,harvest.x,harvest.y);
  // Pan only the camera toward the river; no teleportation or gameplay state injection.
  const worldBox=await page.locator("#world").boundingBox(),px=worldBox.x+worldBox.width*.16,py=worldBox.y+worldBox.height*.48;
  await page.mouse.move(px,py);await page.mouse.down();await page.mouse.move(px+worldBox.width*.68,py,{steps:10});await page.mouse.up();
@@ -94,7 +121,8 @@ try{
  // Switch visual renderer without resetting the existing DEV save.
  await page.reload({waitUntil:"domcontentloaded"});await menu();const alternate=mode==="ages"?"legacy":"ages";await start("#mainDev",alternate);await at(44,64);
  assert.equal(await page.locator("#world").getAttribute("data-brzezina-renderer"),alternate);
- const switched=await save();assert.deepEqual([switched.state.player.map,switched.state.player.x,switched.state.player.y],["brzezina_001",44,64]);
+ assert.equal(await page.locator("#world").getAttribute("data-brzezina-resource-art"),"ready");assert.ok(Number(await page.locator("#world").getAttribute("data-brzezina-resources"))>20);
+ const switched=await save();assert.equal(switched.state.objects[harvestKey]?.taken,true);assert.equal(quantity(switched),quantity(harvested));assert.deepEqual([switched.state.player.map,switched.state.player.x,switched.state.player.y],["brzezina_001",44,64]);
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
  assert.deepEqual(errors,[]);
  console.log("Brzezina "+mode+" mobile Chromium: "+route.length+" actual walking steps, enter/exit b010, save/reload and campaign isolation PASS");

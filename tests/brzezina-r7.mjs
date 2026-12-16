@@ -11,3 +11,27 @@ assert.equal(d.terrain.regions.filter(r=>r.rural?.kind==="crop").length,14);
 assert.equal(d.terrain.regions.filter(r=>r.rural?.kind==="crop").reduce((a,r)=>a+r.geometry.w*r.geometry.h,0),1658);
 const report=validateMap(m,d,"infrastructure").report;console.log(JSON.stringify({counts:report.counts,entries:report.entries},null,2));
 const rural=validateRuralAreas(m,d);console.log("Rural issues:",JSON.stringify(rural));assert.equal(report.counts.ERROR,0);assert.deepEqual(rural,[]);console.log("Brzezina r7 validation passed");
+
+import {admitBrzezinaDev} from "../engine/mfs/brzezina-dev.js";
+import {planBrzezinaResources} from "../engine/brzezina-resources.js";
+import {gatherResource,resourceAt,nearbyWorldItems} from "../systems/world-items.js";
+import {definition} from "../systems/inventory.js";
+const input=admitBrzezinaDev(m,d),bundle=input.bundle,scene=bundle.scenes.get(m.mapId);
+const ntl=JSON.parse(await readFile(new URL("../assets/catalogs/nature/NTL_1.0.json",import.meta.url),"utf8"));
+const rp=planBrzezinaResources(bundle,d,ntl);
+assert.deepEqual(rp,planBrzezinaResources(bundle,d,ntl));
+assert.ok(rp.instances.length>20);
+assert.equal(rp.cells.size,rp.instances.length);
+assert.ok(rp.instances.some(e=>e.assetId.startsWith("herb_")));
+assert.ok(rp.instances.some(e=>e.assetId==="gather_mushrooms"));
+const parcelCells=new Set([...bundle.parcels.values()].flatMap(p=>[...p.cells]));
+for(const e of rp.instances){const k=e.y*scene.width+e.x;assert.ok(!scene.blocked(e.x,e.y)&&!scene.objects.has(k)&&!scene.portals.has(k)&&!parcelCells.has(k));assert.ok(definition("nature."+e.assetId));assert.ok((await readFile(new URL("../"+e.path,import.meta.url))).length>0);}
+const art={plan:rp,images:new Map([...rp.needed].map(p=>[p,{}]))};
+const e=rp.instances[0],pos={map:m.mapId,floor:0,x:e.x,y:e.y},state={player:{...pos},inventory:[],objects:{}};
+assert.equal(resourceAt(state,pos,art)?.assetId,e.assetId);
+assert.ok(nearbyWorldItems(state,art,{w:scene.width,h:scene.height}).some(r=>r.resource?.id===e.id));
+assert.ok(gatherResource(state,pos,art).ok);assert.equal(state.inventory[0].itemId,"nature."+e.assetId);assert.equal(state.inventory[0].quantity,1);
+assert.equal(gatherResource(state,pos,art).ok,false);
+const resumed=JSON.parse(JSON.stringify(state));assert.equal(resourceAt(resumed,pos,art),null);assert.equal(gatherResource(resumed,pos,art).ok,false);
+assert.equal(gatherResource({...state,player:{...pos,map:"other"}},pos,art).ok,false);
+console.log("Brzezina harvest PASS",JSON.stringify({resources:rp.instances.length,types:[...new Set(rp.instances.map(e=>e.assetId))],paths:rp.needed.size}));
