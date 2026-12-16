@@ -1,0 +1,40 @@
+# AGES — Automatic Graphics & Environment System
+Projekt techniczny v0.1 (2026-12-16). Kierunek autora: ręcznie projektowana mapa logiczna, automatyczne dobieranie grafiki podłoża i drugorzędnego tła. Nazwa, kontrakt i etapy poniżej są propozycją techniczną, nie zmianą zatwierdzonych MDS/MFS/GMS.
+
+## Granice systemu
+AGES jest deterministycznym kompozytorem warstwy wizualnej, nie generatorem świata ani grafik AI w runtime. Korzysta z zatwierdzonych/review zasobów ATL/NTL/OTL i ich metadanych. MFS jest źródłem prawdy o geometrii, kolizjach, nawigacji, portalach, zasobach, interakcjach i zapisie. Projektant nadal określa topografię, hydrografię, drogi, działki, budynki, funkcjonalną infrastrukturę, wnętrza, istotną roślinność, punkty fabularne i NPC. Dekoracje proceduralne nie stają się obiektami logicznymi, surowcami lub stanowiskami. Nie zmieniamy zatwierdzonych standardów.
+
+## Pipeline
+1. Odczyt i walidacja mapy/revision oraz dostępnych metadanych katalogów.
+2. Wybór wersjonowanego profilu środowiska: np. wieś umiarkowana, las, skalisty przesmyk, miasto. Jeżeli profil nie został zadany, zachowujemy dotychczasowy renderer; nie zgadujemy biomu.
+3. Raster materiałów z logicznych kafli, regionów, klasy i nawierzchni drogi, pól, mostów i wody. Priorytet: jawny override > autorski typ/region > reguła profilu > bezpieczny fallback. Most ma pierwszeństwo przed nakładającym się traktem. Nie nadpisujemy źródła MFS.
+4. Deterministyczne warianty i przejścia tekstur na podstawie sąsiedztwa (brzegi, las/polana, droga/darń, pola), maski narożników i odpowiedni kierunek.
+5. Dekoracje wizualne wg profilu, lokalnych masek, gęstości, skupisk i odległości od drogi/wody/zabudowy. Pełny footprint musi się mieścić; rezerwujemy budynki, portale i dojścia, stacje, obiekty, uprawy, strefy fabularne; tylko dekoracyjne zasoby nieblokujące. Drogi mogą mieć ślady/tekstury nieblokujące, nie przeszkody. Ręczne maski no-dressing, keep-clear, density oraz wyjątkowe kompozycje.
+6. Powiązanie bryły z templateRef/wersją, obrysem, orientacją i wejściem. Dobór wariantu z dozwolonej grupy, bez zmian footprint/portali; wyraźnie oznaczone landmarki zachowują ustalony wygląd.
+7. Dojścia, wykończenia podwórzy, progi i cienie jako warstwa wizualna. Efekty (woda, mgła, ambience) ograniczone do widoczności i poziomu szczegółowości, wyłączane przy pauzie i nieaktywnej mapie.
+8. Wspólny plan renderu i raport DEV dla gry i Map Viewer; bake statyczny/chunki, osobne warstwy dynamiczne. Nie wymuszać pełnej migracji starych map.
+
+## Kontrakt proponowany
+Opcjonalna konfiguracja obok mapy (nie zmiana wymaganych pól MFS): profileId, profileVersion, seed, libraryVersions lub identyfikator snapshotu, overrides, exclusions. Seed jawny lub stabilnie pochodny mapId + revision + wersja profilu; bez Math.random w planowaniu. Kolejność iteracji stabilna, deterministyczna niezależnie od kamery i kolejności ładowania. Aktualizacja katalogu nie zmienia zatwierdzonej mapy bez kontrolowanej rewizji/snapshotu. Brak pliku/assetu oznacza fallback i raport, nie uszkodzenie zapisu. Ręczny override ma pierwszeństwo, ale nie może ominąć granic logicznych. Profile nie zależą od konkretnego mapId ani współrzędnych jednej lokacji.
+
+## Wykorzystanie dotychczasowego kodu
+- Brzezina: engine/brzezina-terrain.js (materiały, sąsiedztwo, 12 chunków i overview), brzezina-dressing.js (NTL, maski i woda), brzezina-settlement.js (dojścia, cienie), brzezina-artwork.js (wiązanie i kompozycja).
+- Przesmyk: engine/prologue-landscape.js, prologue-composition.js, nature-artwork.js. Wydzielamy wyłącznie funkcje ogólne; nie przenosimy współrzędnych mostu, scenografii fabularnej ani lokalnych wyjątków.
+- Istniejące ATL/NTL/OTL i asset-overrides, binding MFS. Unikamy duplikowania bibliotek i nowych zależności sieciowych.
+
+## Etapy (propozycja)
+AGES-001A: audyt i wspólny kontrakt profili, plan renderu i adapter Brzeziny bez zmiany wyglądu; test porównawczy danych/planów i zachowanie legacy.
+AGES-001B: wspólny dobór materiałów, przejść, dekoracji i wykończeń; profil rural-temperate, ręczne wyjątki, raport brakujących assetów; Brzezina pilot.
+AGES-001C: wspólny renderer/preview w grze i Map Viewer, LOD/cache/offline, testy mobilne, regresja ruchu/portali/save.
+AGES-001D: druga odmienna lokacja (np. nowy las lub przesmyk w osobnej rewizji testowej), dowód niezależności od mapy; odbiór artystyczny i fizyczny Android. Dopiero potem domyślne użycie dla nowych map.
+
+## Kryteria odbioru
+- Identyczny plan dla identycznych wejść; stabilność względem ruchu kamery i ponownego wczytania.
+- Brak zmian logicznych MFS/kolizji/nawigacji/stanowisk/save; kompletne wykluczenia.
+- Brak twardych współrzędnych konkretnej mapy w rdzeniu; dwa różne profile/testowe lokacje.
+- Fallback dla brakujących grafik; widoczna diagnostyka; wersjonowanie profili i wyjątki ręczne.
+- Zasoby lokalne, brak runtime AI/API; ograniczony cache i brak niepotrzebnych animacji w overview. Profilowane czasy i pamięć na urządzeniu, bez obietnicy FPS przed pomiarem.
+- Odbiór wizualny autora i Android/offline odrębnie od Node/Chromium. Stare mapy pozostają dostępne.
+
+## Status
+Założenia zapisane, implementacja ogólnego AGES jeszcze nie rozpoczęta. P2F3 pozostaje działającym adapterem referencyjnym. Integrację kampanii Brzeziny rozpatrujemy niezależnie po odbiorze mapy; nie blokujemy jej pełną migracją całego świata do AGES.
