@@ -1,4 +1,5 @@
 // AGES adapter for the approved prologue. Visual projection only; authored scene remains authoritative.
+import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {planBrzezinaTerrain} from "./brzezina-terrain.js?v=2.1.0";
 import {planBrzezinaDressing} from "./brzezina-dressing.js?v=1.8.0";
 import {planOrganicTerrain,prepareOrganicTerrain} from "./ages-organic.js?v=1.5.0";
@@ -9,14 +10,19 @@ import {BIOMES} from "./ages-biomes.js?v=1.2.0";
 import {readManagedCatalog} from "./asset-overrides.js?v=0.3.50";
 import {planSetDressing} from "./prologue-composition.js?v=1.1.0";
 export const PROLOGUE_AGES_PROFILE=Object.freeze({profileId:"forest-deciduous",profileVersion:8,seed:0x50524f32});
-export function planPrologueAges(bundle,catalogs,roads=[]){
+export function planPrologueAges(bundle,catalogs,roads=[],authoredTerrain){
  const m=bundle.manifest,s=bundle.scenes.get(m.mapId);
  if(m.mapId!=="prologue_001"||m.mapRevision!==2||m.kind!=="story"||!s)throw Error("AGES prologue: unsupported map");
  const {width:w,height:h}=s,regions=new Map();
+ if(!authoredTerrain?.defaultTile||!Array.isArray(authoredTerrain.regions))throw Error("AGES prologue: missing authored terrain");
+ const underlay=Array(w*h).fill(authoredTerrain.defaultTile);
+ for(const r of authoredTerrain.regions)for(const k of rasterize(r.geometry,w,h))underlay[k]=r.tile;
+ for(const r of roads)for(const k of rasterize(r.geometry,w,h))underlay[k]="road";
+ const visualAt=(x,y)=>{const logical=s.tile(x,y),tile=logical==="object"?underlay[y*w+x]:logical;return tile==="wall"?"rock":tile;};
  // Preserve the compiled geometry exactly; wall is a visual rock material, not a collision conversion.
  for(let y=0;y<h;y++)for(let x=0;x<w;){
-  const tile=s.tile(x,y),visual=tile==="wall"?"rock":tile;let end=x+1;
-  while(end<w&&s.tile(end,y)===tile)end++;
+  const visual=visualAt(x,y);let end=x+1;
+  while(end<w&&visualAt(end,y)===visual)end++;
   if(!regions.has(visual))regions.set(visual,[]);
   regions.get(visual).push({y,spans:[[x,end]]});x=end;
  }
@@ -37,8 +43,9 @@ export function planPrologueAges(bundle,catalogs,roads=[]){
  return {terrain,dressing,paths,profile:cfg};
 }
 export async function preparePrologueAges(bundle,base){
- const [atl,ntl,otl,roads]=await Promise.all([...["ATL","NTL","OTL"].map(lib=>readManagedCatalog(base,lib)),fetch(new URL("maps/prologue_001/roads.json",base)).then(r=>{if(!r.ok)throw Error("AGES prologue: roads");return r.json();})]);
- const plan=planPrologueAges(bundle,{atl,ntl,otl},roads),images=new Map();
+ const read=path=>fetch(new URL("maps/prologue_001/"+path,base)).then(r=>{if(!r.ok)throw Error("AGES prologue: "+path);return r.json();});
+ const [atl,ntl,otl,roads,authoredTerrain]=await Promise.all([...["ATL","NTL","OTL"].map(lib=>readManagedCatalog(base,lib)),read("roads.json"),read("terrain.json")]);
+ const plan=planPrologueAges(bundle,{atl,ntl,otl},roads,authoredTerrain),images=new Map();
  await Promise.all(plan.paths.map(path=>new Promise(resolve=>{const image=new Image();image.onload=()=>{images.set(path,image);resolve();};image.onerror=resolve;image.src=new URL(path,base);})));
  if(!plan.terrain.complete||!plan.terrain.hydroAssets.complete||images.size!==plan.paths.length)throw Error("AGES prologue: incomplete managed assets");
  const art={plan:plan.terrain,images};art.organic=prepareOrganicTerrain(art);
