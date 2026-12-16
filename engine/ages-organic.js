@@ -1,5 +1,6 @@
 // AGES-002: continuous, visual-only materials in world coordinates.
 // The MFS raster is read-only. Logical shorelines, portals and movement are unchanged.
+import {hydroDepthAt,paintHydroDetails} from "./ages-hydrology.js?v=1.0.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
@@ -141,6 +142,7 @@ export function paintOrganicRegion(ctx,art,x,y,w,h,px){
     r=aa[t]*A+dd[t]*D+ee[t]*E+ff[t]*F;g=aa[t+1]*A+dd[t+1]*D+ee[t+1]*E+ff[t+1]*F;b=aa[t+2]*A+dd[t+2]*D+ee[t+2]*E+ff[t+2]*F;
    }
   }
+  if(art.plan.hydrology&&raw>0){const depth=hydroDepthAt(art.plan.hydrology,X,Y),wet=smooth((raw-.35)/.30),shallow=1-depth,variation=.5+.5*Math.sin(X*.73+Y*.29+phase);const blend=wet*.56;r=mix(r,mix(32,112,shallow)+variation*5,blend);g=mix(g,mix(74,135,shallow)+variation*4,blend);b=mix(b,mix(94,117,shallow),blend);}
   const shore=raw>0&&raw<1?Math.max(0,1-Math.abs(raw-.43)/.23)*.32:0;
   r=mix(r,137,shore);g=mix(g,135,shore);b=mix(b,104,shore);
   const row=art.plan.furrow?.[at(p,Math.floor(X),Math.floor(Y))]&&art.plan.surface[at(p,Math.floor(X),Math.floor(Y))]==="soil"?-.08*Math.sin(Math.PI*(Y-Math.floor(Y))):0;
@@ -148,6 +150,7 @@ export function paintOrganicRegion(ctx,art,x,y,w,h,px){
   dst[k]=r*(1+tint);dst[k+1]=g*(1+tint);dst[k+2]=b*(1+tint);dst[k+3]=255;
  }
  ctx.putImageData(image,0,0);
+ if(art.plan.hydrology)paintHydroDetails(ctx,art.plan.hydrology,x,y,w,h,px);
  // Continuous parallel wheel tracks, clipped strictly to actual road cells; no bridge/field paths.
  ctx.save();try{
   ctx.scale(px,px);ctx.translate(-x,-y);ctx.beginPath();
