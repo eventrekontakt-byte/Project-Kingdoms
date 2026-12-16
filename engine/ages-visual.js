@@ -1,5 +1,5 @@
 // AGES 0.1: versioned profile adapter. Shared visual primitives, authored MFS unchanged.
-import {planBrzezina,prepareBrzezinaArtwork,drawBrzezina} from "./brzezina-artwork.js?v=2.0.0";
+import {planBrzezina,prepareBrzezinaArtwork,drawBrzezina} from "./brzezina-artwork.js?v=2.1.0";
 import {BIOMES,BIOME_IDS,validAgesProfile} from "./ages-biomes.js?v=1.0.0";
 export const AGES_PROFILES=Object.freeze(Object.fromEntries(BIOME_IDS.map(id=>[id,Object.freeze({versions:id==="rural-temperate"?[1,2,3,4,5,6,7]:[7],relief:true})])));
 export function agesOptions(manifest,config,seed){

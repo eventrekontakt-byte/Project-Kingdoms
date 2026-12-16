@@ -3,10 +3,13 @@ import {validAgesProfile} from "../ages-biomes.js?v=1.0.0";
 import {readValidationInputs,validateMap} from "./validator.js?v=0.3.35";
 import {validateRuralAreas} from "./rural-areas.js?v=0.3.42";
 export const AGES_TEST_ID="ages_test_001";
-const ENTRY={mapId:AGES_TEST_ID,mapRevision:1,manifest:"ages_test_001_r1/manifest.json"};
-export const isAgesDevMap=id=>typeof id==="string"&&(id===AGES_TEST_ID||id.startsWith(AGES_TEST_ID+"."));
+export const AGES_WILD_ID="ages_test_002";
+export const AGES_TEST_IDS=Object.freeze([AGES_TEST_ID,AGES_WILD_ID]);
+const entries=new Map(AGES_TEST_IDS.map(mapId=>[mapId,{mapId,mapRevision:1,manifest:mapId+"_r1/manifest.json"}]));
+export const isAgesExterior=id=>entries.has(id);
+export const isAgesDevMap=id=>typeof id==="string"&&AGES_TEST_IDS.some(mapId=>id===mapId||id.startsWith(mapId+"."));
 export function admitAgesDev(manifest,data,failures=[]){
- if(manifest?.mapId!==ENTRY.mapId||manifest.mapRevision!==1||manifest.kind!=="test"||manifest.status!=="review"||manifest.previewOnly!==true)throw Error("AGES: niewłaściwa mapa testowa.");
+ if(!entries.has(manifest?.mapId)||manifest.mapRevision!==1||manifest.kind!=="test"||manifest.status!=="review"||manifest.previewOnly!==true)throw Error("AGES: niewłaściwa mapa testowa.");
  if(failures.length)throw Error("AGES: brak warstw: "+failures.map(f=>f.file).join(", "));
  const rural=validateRuralAreas(manifest,data),{report,bundle}=validateMap({...manifest,status:"approved"},data,"final");
  if(rural.length||report.counts.ERROR||!report.playable||!bundle){
@@ -15,11 +18,12 @@ export function admitAgesDev(manifest,data,failures=[]){
  }
  bundle.manifest={...manifest};bundle.devOnly=true;return {bundle,report,data};
 }
-export async function loadAgesDev(base,fetcher=fetch){
- const proxy=(url,options)=>url===base+"world.json"?Promise.resolve({ok:true,json:async()=>({schemaVersion:"1.0.0",locations:[ENTRY]})}):fetcher(url,options);
+export async function loadAgesDev(base,fetcher=fetch,mapId=AGES_TEST_ID){
+ const entry=entries.get(mapId);if(!entry)throw Error("Nieznana mapa AGES.");
+ const proxy=(url,options)=>url===base+"world.json"?Promise.resolve({ok:true,json:async()=>({schemaVersion:"1.0.0",locations:[entry]})}):fetcher(url,options);
  const [input]=await readValidationInputs(base,proxy,"final");
- if(!input)throw Error("Brak Test AGES 1.");
- const config=await fetcher(base+"ages_test_001_r1/ages.json").then(r=>{if(!r.ok)throw Error("Brak konfiguracji AGES.");return r.json();});
+ if(!input||input.manifest.mapId!==mapId)throw Error("Brak zgodnej mapy AGES.");
+ const config=await fetcher(base+mapId+"_r1/ages.json").then(r=>{if(!r.ok)throw Error("Brak konfiguracji AGES.");return r.json();});
  if(!validAgesProfile(config.profileId,config.profileVersion)||!Number.isInteger(config.seed))throw Error("Niezgodny profil AGES.");
  return {...admitAgesDev(input.manifest,input.data,input.failures),config};
 }

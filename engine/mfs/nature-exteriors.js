@@ -4,8 +4,9 @@ const variants=(entry,state)=>entry?.variants?.filter(v=>v.state===state&&v.spri
 const find=(catalog,id)=>catalog?.entries?.find(e=>e.id===id);
 export function resolveNatureObject(o,catalog){
  const g=o?.geometry;
- if(o?.type!=="tree"||o.name!=="Brzoza"||g?.type!=="point")return null;
- const e=find(catalog,"tree_birch"),vs=variants(e,"default");
+ if(o?.type!=="tree"||g?.type!=="point")return null;
+ const names={"Brzoza":"tree_birch","Dąb":"tree_oak","Klon":"tree_maple","Sosna":"tree_pine","Świerk":"tree_spruce","Jodła":"tree_fir","Wierzba":"tree_willow"};
+ const e=Object.hasOwn(names,o.name)?find(catalog,names[o.name]):null,vs=variants(e,"default");
  if(!vs.length||!e.footprint?.w||!e.footprint?.h)return null;
  const v=vs[hash(o.id)%vs.length],{w,h}=e.footprint;
  return {assetId:e.id,variantId:v.id,sprite:v.sprite,x:g.x+.5-w/2,y:g.y+.9-h,w,h};

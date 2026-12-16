@@ -1,7 +1,7 @@
 import {loadBrzezinaDev,isBrzezinaDevMap} from "./mfs/brzezina-dev.js?v=1.0.0";
-import {prepareBrzezinaArtwork,drawBrzezina} from "./brzezina-artwork.js?v=2.0.0";
-import {loadAgesDev,isAgesDevMap,AGES_TEST_ID} from "./mfs/ages-dev.js?v=1.6.0";
-import {prepareAgesArtwork,drawAges,newAgesSeed} from "./ages-visual.js?v=1.6.0";
+import {prepareBrzezinaArtwork,drawBrzezina} from "./brzezina-artwork.js?v=2.1.0";
+import {loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS} from "./mfs/ages-dev.js?v=1.7.0";
+import {prepareAgesArtwork,drawAges,newAgesSeed} from "./ages-visual.js?v=1.7.0";
 import {isBiomeId} from "./ages-biomes.js?v=1.0.0";
 import {setupTutorial,enqueueTutorial,pumpTutorial,tutorialActive,resetTutorialQueue} from "../ui/tutorial.js?v=1.0.0";
 import {chooseActiveTask} from "../systems/quest-feedback.js?v=1.1.0";
@@ -68,7 +68,9 @@ const $=id=>document.getElementById(id),canvas=$("world"),ctx=canvas.getContext(
 let prologueBundle=null,mfsTest=null,mfsError=null,mfsReports=[],cityBundle=null,cityError=null,natureArt=null,prologueArt=null,prologueArtPromise=null;
 let brzezinaBundle=null,brzezinaArt=null,brzezinaPromise=null;
 let agesInput=null,agesArt=null,agesSeed=null,agesFXTime=0,agesWaterVisible=false,activeAgesSession=false;
-const AGES_SAVE_KEY="kingdoms-ages-test-001-v1",AGES_SEED_KEY="kingdoms-ages-test-seed-v1",AGES_PROFILE_SAVE_KEY="kingdoms-ages-test-profile-v1";
+const agesInputs=new Map();
+const agesKeys=id=>id===AGES_WILD_ID?{save:"kingdoms-ages-test-002-v1",seed:"kingdoms-ages-test-002-seed-v1",profile:"kingdoms-ages-test-002-profile-v1"}:{save:"kingdoms-ages-test-001-v1",seed:"kingdoms-ages-test-seed-v1",profile:"kingdoms-ages-test-profile-v1"};
+const currentAgesId=()=>agesInput?.bundle.manifest.mapId||AGES_TEST_ID;
 const mapsBase=new URL("../maps/",import.meta.url).href;
 try{const results=await validateWorld(mapsBase,await registryFetcher(mapsBase,false));for(const {report,bundle} of results){mfsReports.push(report);if(bundle){registerMfs(bundle);if(bundle.manifest.mapId==="mfs_test_001")mfsTest=bundle;if(bundle.manifest.mapId==="prologue_001")prologueBundle=bundle;}else if(report.mapId==="mfs_test_001")mfsError=new Error("Walidacja: "+report.counts.ERROR+" błędów");}}catch(error){mfsError=error;console.error("MFS Validator",error);}
 $("bootDetail").textContent="Wczytywanie miasta i map świata…";
@@ -163,13 +165,13 @@ function animateVisual(now){
  }
  if(p.map==="prologue_001"&&!state.paused&&!menuActive()&&!document.hidden&&!strategic?.active())prologueFXTime+=dt*1000;
  if(p.map==="brzezina_001"&&brzezinaWaterVisible&&!state.paused&&!menuActive()&&!document.hidden&&!strategic?.active())brzezinaFXTime+=dt*1000;
- if(p.map===AGES_TEST_ID&&agesWaterVisible&&!state.paused&&!menuActive()&&!document.hidden&&!strategic?.active())agesFXTime+=dt*1000;
+ if(isAgesExterior(p.map)&&agesWaterVisible&&!state.paused&&!menuActive()&&!document.hidden&&!strategic?.active())agesFXTime+=dt*1000;
  // Do not redraw an idle map 60 times per second on mobile.
  const cameraMoving=visual.recenter||dialogueMoving||(!dialogueView&&!visual.manualPan&&Math.abs(visual.cameraTargetX-state.camera.x)+Math.abs(visual.cameraTargetY-state.camera.y)>.002);
  warmNearbyInterior(now);
  const companionMoving=actorMotion.moving(runtimeActors().filter(a=>!activeCampaignId||isObserved(lastPrologueFog,a)),now),combatVisual=p.map==="prologue_001"&&combatFeedback.active(prologueFXTime),combatChanged=combatVisual||combatWasVisual;combatWasVisual=combatVisual;
  const moving=heroWasMoving||visual.active||cameraMoving||!quietPrologueOverview()&&(companionMoving||(!state.paused&&combatChanged)||npcMoving(npcs,p,now)||npcMoving(ambient.actors,p,now)||npcMoving(cityBackground,p,now));
- if((!menuActive()||awakeningDialogue)&&!document.hidden&&!strategic?.active()&&(interiorLoading||characterRedraw||moving||(!state.paused&&(!quietPrologueOverview()&&characterVisible||p.map==="prologue_001"&&prologueFXVisible||p.map==="brzezina_001"&&brzezinaWaterVisible||p.map===AGES_TEST_ID&&agesWaterVisible)&&now-visual.lastPaint>=125))&&(!dialogueMotion&&dialogueMoving||heroWasMoving&&!visual.active||now-visual.lastPaint>=(heroWasMoving||visual.active||combatVisual?24:40))){draw(true);visual.lastPaint=now;characterRedraw=false;}
+ if((!menuActive()||awakeningDialogue)&&!document.hidden&&!strategic?.active()&&(interiorLoading||characterRedraw||moving||(!state.paused&&(!quietPrologueOverview()&&characterVisible||p.map==="prologue_001"&&prologueFXVisible||p.map==="brzezina_001"&&brzezinaWaterVisible||isAgesExterior(p.map)&&agesWaterVisible)&&now-visual.lastPaint>=125))&&(!dialogueMotion&&dialogueMoving||heroWasMoving&&!visual.active||now-visual.lastPaint>=(heroWasMoving||visual.active||combatVisual?24:40))){draw(true);visual.lastPaint=now;characterRedraw=false;}
  requestAnimationFrame(animateVisual);
 }
 function notify(message){const el=$("toast");el.textContent=message;el.classList.add("visible");clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>el.classList.remove("visible"),2300);}
@@ -242,13 +244,13 @@ function combatInput(action){if(menuActive()||activeNpc||interiorLoading||strate
 function hud(){
  updateJournalHud();encounterHud();
  const p=state.player,weather=environmentWeather();$("location").textContent=mapName(p.map,p.floor);
- $("coordinates").textContent=strategic?.active()?`Świat: ${state.worldPosition.x}, ${state.worldPosition.y}`:`Pozycja: ${p.x}, ${p.y} • ${(siteForMap(p.map)||p.map==="prologue_001"||p.map==="brzezina_001"||p.map===AGES_TEST_ID)?"Lokacja":"Wnętrze"}`;
+ $("coordinates").textContent=strategic?.active()?`Świat: ${state.worldPosition.x}, ${state.worldPosition.y}`:`Pozycja: ${p.x}, ${p.y} • ${(siteForMap(p.map)||p.map==="prologue_001"||p.map==="brzezina_001"||isAgesExterior(p.map))?"Lokacja":"Wnętrze"}`;
  if(p.map==="prologue_001")$("coordinates").textContent+=` • wysokość ${(p.z*.5).toFixed(1)} m`;
  if(p.map==="city_001")$("coordinates").textContent+=` • wysokość ${(p.z*.5).toFixed(1)} m`;
  if(p.map==="site-city1")$("coordinates").textContent+=` • poziom Z=${(p.z??elevationAt(p.map,p.x,p.y,p.floor))} (${((p.z??elevationAt(p.map,p.x,p.y,p.floor))*ELEVATION_UNIT_METERS).toFixed(1)} m)`;
  $("clock").textContent=`Dzień ${state.clock.day} • ${String(state.clock.hour).padStart(2,"0")}:${String(state.clock.minute).padStart(2,"0")}${state.paused?" • PAUZA":""}`;
  $("clock").title=weather.seasonLabel+" · "+weather.label+" · "+weather.temperature+"°C";if(activeCampaignId)$("clock").textContent+=" • "+weather.seasonLabel+" · "+weather.label;
- $("zoomLabel").textContent=Math.round(state.camera.zoom*100)+"%";$("fitCity").disabled=!["city_001","prologue_001","brzezina_001",AGES_TEST_ID].includes(p.map);$("fitCity").textContent=p.map===AGES_TEST_ID?"Cały Test AGES":p.map==="brzezina_001"?"Cała Brzezina":p.map==="prologue_001"?"Cały przesmyk":"Całe miasto";$("fitCity").title=p.map!=="city_001"?"Dopasuj całą lokację do okna":"Roboczy widok całego Miasta 1";$("prologueReviewFocus").disabled=p.map!=="prologue_001";$("prologueReviewAll").disabled=p.map!=="prologue_001";$("prologuePerf").textContent=p.map==="prologue_001"?"Renderer: "+(canvas.dataset.prologueLod||"—")+" · ostatnia klatka CPU "+(canvas.dataset.prologueFrameMs||"—")+" ms · cache "+(canvas.dataset.prologueChunks||"0")+"/12 · podgląd "+(canvas.dataset.prologueOverviewReady==="true"?"gotowy":"przygotowanie"):"Statystyki dostępne na mapie prologu.";
+ $("zoomLabel").textContent=Math.round(state.camera.zoom*100)+"%";$("fitCity").disabled=!["city_001","prologue_001","brzezina_001",...AGES_TEST_IDS].includes(p.map);$("fitCity").textContent=isAgesExterior(p.map)?"Cały Test AGES":p.map==="brzezina_001"?"Cała Brzezina":p.map==="prologue_001"?"Cały przesmyk":"Całe miasto";$("fitCity").title=p.map!=="city_001"?"Dopasuj całą lokację do okna":"Roboczy widok całego Miasta 1";$("prologueReviewFocus").disabled=p.map!=="prologue_001";$("prologueReviewAll").disabled=p.map!=="prologue_001";$("prologuePerf").textContent=p.map==="prologue_001"?"Renderer: "+(canvas.dataset.prologueLod||"—")+" · ostatnia klatka CPU "+(canvas.dataset.prologueFrameMs||"—")+" ms · cache "+(canvas.dataset.prologueChunks||"0")+"/12 · podgląd "+(canvas.dataset.prologueOverviewReady==="true"?"gotowy":"przygotowanie"):"Statystyki dostępne na mapie prologu.";
  const npcStats=$("npcStats");
  if(npcStats&&p.map==="prologue_001"){npcStats.textContent="Prolog R2: 11 statycznych znaczników postaci; symulacja jeszcze wyłączona.";}else if(npcStats&&cityBundle){npcStats.textContent="Miasto 1 r2: "+cityBackground.length+" uproszczonych NPC tła; pełna symulacja mieszkańców w przygotowaniu.";}else if(npcStats){
   const watched=currentAmbientFocus(ambient),active=ambient.actors.filter(n=>n.simulationLevel>0).length;
@@ -311,10 +313,10 @@ function drawWorldItems(cx,cy,w,h,size,left,right,top,bottom,depth,fog=null){
 function draw(animationOnly=false){
  ensureValidPosition();
  if(!Number.isInteger(state.player.z))state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);
- if(!["city_001","prologue_001","brzezina_001",AGES_TEST_ID].includes(state.player.map)||document.body.dataset.interface==="player")state.camera.zoom=clampZoom(state.camera.zoom);
+ if(!["city_001","prologue_001","brzezina_001",...AGES_TEST_IDS].includes(state.player.map)||document.body.dataset.interface==="player")state.camera.zoom=clampZoom(state.camera.zoom);
  const {w,h,size}=geometry();if(!w||!h)return;ctx.clearRect(0,0,w,h);
  const p=state.player;
- if(p.map!==AGES_TEST_ID){agesWaterVisible=false;for(const k of ["agesArt","agesSeed","agesProfile","agesProfileVersion","agesOrganic","agesTracks","agesVegetation","agesTall","agesFlowers","agesHydrology","agesBridges","agesWaterBodies","agesRiverStones","agesTopography","agesSlopes","agesSteep","agesScarps","agesExposed","agesOccupational","agesYards","agesDetails","agesLod","agesCache","agesWater","agesFinishes"])delete canvas.dataset[k];}
+ if(!isAgesExterior(p.map)){agesWaterVisible=false;for(const k of ["agesArt","agesMap","agesSeed","agesProfile","agesProfileVersion","agesOrganic","agesTracks","agesVegetation","agesTall","agesFlowers","agesHydrology","agesBridges","agesWaterBodies","agesRiverStones","agesTopography","agesSlopes","agesSteep","agesScarps","agesExposed","agesOccupational","agesYards","agesDetails","agesLod","agesCache","agesWater","agesFinishes"])delete canvas.dataset[k];}
  if(p.map!=="brzezina_001"){brzezinaWaterVisible=false;for(const k of ["brzezinaArt","brzezinaBuildings","brzezinaTrees","brzezinaProps","brzezinaCropTiles","brzezinaTerrain","brzezinaTerrainLod","brzezinaTerrainChunks","brzezinaTerrainCache","brzezinaDressing","brzezinaWater","brzezinaFX","brzezinaApproaches","brzezinaShadows","brzezinaThresholds"])delete canvas.dataset[k];}
  if(p.map!=="city_001"&&p.map!=="prologue_001"){for(const k of ["natureArt","natureExisting","natureDetails"])delete canvas.dataset[k];}
  if(p.map!=="prologue_001"){prologueFXVisible=false;for(const k of ["prologueArt","prologueProps","prologueCliffs","prologueTerrain","prologueChunks","prologueFX","prologueFire","prologueWater","prologueView","prologueOverview","prologueJason","prologueLod","prologueDressing","prologueOverviewBlits","prologueOverviewReady","prologueFrameMs","prologueFrameCount","prologueSkippedChunks","prologueCulledStatic","prologueDrawnChunks"])delete canvas.dataset[k];}
@@ -338,7 +340,7 @@ function draw(animationOnly=false){
   const counts=drawInteriorArtwork(ctx,mfsInterior,{l:left,r:right,t:top,b:bottom},art.prepared,state.doors,item=>depth.push({...item,kind:"furniture",draw:()=>{ctx.save();ctx.translate(w/2-cx*size,h/2-cy*size);ctx.scale(size,size);item.draw();ctx.restore();}}));ctx.restore();
   canvas.dataset.interiorArt=art.status;canvas.dataset.assetFurniture=String(art.loadedFurniture);canvas.dataset.assetDecorations=String(art.loadedDecorations);canvas.dataset.assetTiles=String(counts.tiles);canvas.dataset.assetVisibleFurniture=String(counts.furniture);canvas.dataset.assetVisibleDecorations=String(counts.decorations);
  }
- else if(p.map===AGES_TEST_ID&&agesInput&&agesArt){setInteriorLoading(false);const counts=drawAges(ctx,agesArt,mfsInterior,{cx,cy,w,h,size,left,right,top,bottom},depth,state.doors,agesFXTime);agesWaterVisible=counts.water>0;Object.assign(canvas.dataset,{agesArt:agesArt.status,agesSeed:String(agesSeed),agesProfile:agesArt.profileId,agesProfileVersion:String(agesArt.profileVersion),agesOrganic:String(!!agesArt.terrain?.organic),agesTracks:String(agesArt.plan.terrain.organic?.tracks.length||0),agesVegetation:String(!!agesArt.plan.dressing.ecology),agesTall:String(agesArt.plan.dressing.vegetationStats?.tall||0),agesFlowers:String(agesArt.plan.dressing.vegetationStats?.flowers||0),agesHydrology:String(!!agesArt.plan.terrain.hydrology),agesBridges:String(agesArt.plan.terrain.hydrology?.bridges.length||0),agesWaterBodies:String(agesArt.plan.terrain.hydrology?.bodies.length||0),agesRiverStones:String(agesArt.plan.terrain.hydrology?.stones.length||0),agesTopography:String(!!agesArt.plan.terrain.topography),agesSlopes:String(agesArt.plan.terrain.topography?.stats.slopes||0),agesSteep:String(agesArt.plan.terrain.topography?.stats.steep||0),agesScarps:String(agesArt.plan.terrain.topography?.stats.scarps||0),agesExposed:String(agesArt.plan.terrain.topography?.stats.exposed||0),agesOccupational:String(agesArt.plan.settlement.occupational?.details.length||0),agesYards:String(agesArt.plan.settlement.occupational?.finishes.size||0),agesDetails:String(counts.dressing),agesLod:counts.terrain?.lod||"fallback",agesCache:String(counts.terrain?.cache||0),agesWater:String(counts.water),agesFinishes:String(counts.approaches)});$("agesDiagnostics").textContent="Seed "+agesSeed+" · "+agesArt.profileId+" v"+agesArt.profileVersion+" · "+counts.dressing+" dekoracji · "+(agesArt.plan.dressing.vegetationStats?.tall||0)+" krzewów/paproci/trzcin · "+(counts.terrain?.lod||"fallback");}
+ else if(isAgesExterior(p.map)&&agesInput&&agesArt){setInteriorLoading(false);const counts=drawAges(ctx,agesArt,mfsInterior,{cx,cy,w,h,size,left,right,top,bottom},depth,state.doors,agesFXTime);agesWaterVisible=counts.water>0;Object.assign(canvas.dataset,{agesArt:agesArt.status,agesMap:p.map,agesSeed:String(agesSeed),agesProfile:agesArt.profileId,agesProfileVersion:String(agesArt.profileVersion),agesOrganic:String(!!agesArt.terrain?.organic),agesTracks:String(agesArt.plan.terrain.organic?.tracks.length||0),agesVegetation:String(!!agesArt.plan.dressing.ecology),agesTall:String(agesArt.plan.dressing.vegetationStats?.tall||0),agesFlowers:String(agesArt.plan.dressing.vegetationStats?.flowers||0),agesHydrology:String(!!agesArt.plan.terrain.hydrology),agesBridges:String(agesArt.plan.terrain.hydrology?.bridges.length||0),agesWaterBodies:String(agesArt.plan.terrain.hydrology?.bodies.length||0),agesRiverStones:String(agesArt.plan.terrain.hydrology?.stones.length||0),agesTopography:String(!!agesArt.plan.terrain.topography),agesSlopes:String(agesArt.plan.terrain.topography?.stats.slopes||0),agesSteep:String(agesArt.plan.terrain.topography?.stats.steep||0),agesScarps:String(agesArt.plan.terrain.topography?.stats.scarps||0),agesExposed:String(agesArt.plan.terrain.topography?.stats.exposed||0),agesOccupational:String(agesArt.plan.settlement.occupational?.details.length||0),agesYards:String(agesArt.plan.settlement.occupational?.finishes.size||0),agesDetails:String(counts.dressing),agesLod:counts.terrain?.lod||"fallback",agesCache:String(counts.terrain?.cache||0),agesWater:String(counts.water),agesFinishes:String(counts.approaches)});$("agesDiagnostics").textContent="Seed "+agesSeed+" · "+agesArt.profileId+" v"+agesArt.profileVersion+" · "+counts.dressing+" dekoracji · "+(agesArt.plan.dressing.vegetationStats?.tall||0)+" krzewów/paproci/trzcin · "+(counts.terrain?.lod||"fallback");}
  else if(p.map==="brzezina_001"&&brzezinaBundle&&brzezinaArt){setInteriorLoading(false);const counts=drawBrzezina(ctx,brzezinaArt,mfsInterior,{cx,cy,w,h,size,left,right,top,bottom},depth,state.doors,brzezinaFXTime);brzezinaWaterVisible=counts.water>0;canvas.dataset.brzezinaDressing=String(counts.dressing);canvas.dataset.brzezinaApproaches=String(counts.approaches);canvas.dataset.brzezinaShadows=String(counts.shadows);canvas.dataset.brzezinaThresholds=String(counts.thresholds);canvas.dataset.brzezinaWater=String(counts.water);canvas.dataset.brzezinaFX=String(Math.floor(brzezinaFXTime));canvas.dataset.brzezinaArt=brzezinaArt.status;canvas.dataset.brzezinaBuildings=String(counts.buildings);canvas.dataset.brzezinaTrees=String(counts.trees);canvas.dataset.brzezinaProps=String(counts.props);canvas.dataset.brzezinaCropTiles=String(counts.cropTiles);canvas.dataset.brzezinaTerrain=brzezinaArt.terrain?.status||"fallback";canvas.dataset.brzezinaTerrainLod=counts.terrain?.lod||"fallback";canvas.dataset.brzezinaTerrainChunks=String(counts.terrain?.chunks||0);canvas.dataset.brzezinaTerrainCache=String(counts.terrain?.cache||0);}
  else if(p.map==="city_001"&&cityBundle){setInteriorLoading(false);drawCityArtwork(ctx,cityBundle,cx,cy,w,h,size,state.doors,left,right,top,bottom,natureArt);canvas.dataset.natureArt=natureArt?.status||"loading";canvas.dataset.natureExisting=String(natureArt?.existing||0);canvas.dataset.natureDetails=String(natureArt?.details||0);}
  else if(p.map==="prologue_001"&&prologueBundle){setInteriorLoading(false);if(!prologueArtPromise)loadPrologueArt();const landscape=drawPrologue(ctx,mfsInterior,cx,cy,w,h,size,left,right,top,bottom,depth,prologueArt,(o,x,y,tile)=>{const appearance=stagingAppearance(o),a=o.runtimeActor,walking=!!o.visualMoving&&a?.vitals.hp>0;if(a){appearance.direction=a.direction;appearance.pose=a.vitals.hp<=0?"sit":null;appearance.held=a.surrendered?{main:null,off:null}:visibleHeld(a.vitals,a.inventory,a.equipment);}const fx=a?combatFeedback.sample(a.id,prologueFXTime,a.vitals.hp<=0):null;if(fx&&a.vitals.statusEffects?.knockdown){fx.fall=1;fx.pose=null;fx.offsetX=0;fx.offsetY=0;}const rendered=fx?drawCombatActor(ctx,(sx,sy)=>characterArt.draw(ctx,appearance,fx.direction||appearance.direction,walking,sx,sy,tile,fx.pose?fx.elapsed:now,0,fx.pose||(a.vitals.hp<=0?null:appearance.pose)),x,y,tile,fx):characterArt.draw(ctx,appearance,appearance.direction,walking,x,y,tile,now,0,appearance.pose);if(o.id.endsWith(".jason")&&rendered)canvas.dataset.prologueJason=rendered.clip;if(rendered){characterVisible=true;drawnNPCs++;}if(a&&a.vitals.hp<=0){ctx.fillStyle="#a9a197";ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.fillText("×",x,y-tile*.9);}else if(a?.surrendered){ctx.fillStyle="#ffffff";ctx.strokeStyle="#222222";ctx.lineWidth=2;ctx.font="bold 10px system-ui";ctx.textAlign="center";const label=a.released?"UWOLNIONY":a.escaped?"UCIEKINIER":a.captive?(a.captiveOrder==="hold"?"JENIEC · STÓJ":"JENIEC · IDŹ"):a.disarmed?"ROZBROJONY":"PODDANIE";ctx.strokeText(label,x,y-tile*.9);ctx.fillText(label,x,y-tile*.9);}return !!rendered;},prologueFXTime,o=>visualActorMarker(o,now,fog),devHostileMarkers(state),fog);prologueOverview=!!landscape.overview;if(prologueArt&&(!fog||prologueOverview))ensurePrologueOverview(prologueArt);prologueFXVisible=!prologueOverview&&landscape.fires+landscape.water>0;canvas.dataset.prologueSkippedChunks=String(landscape.skippedChunks||0);canvas.dataset.prologueCulledStatic=String(landscape.culledStatic||0);canvas.dataset.prologueDrawnChunks=String(landscape.chunks||0);canvas.dataset.prologueLod=landscape.lod;canvas.dataset.prologueOverviewBlits=String(landscape.overviewBlits);canvas.dataset.prologueOverviewReady=String(!!prologueArt?.overview);canvas.dataset.prologueTerrain=prologueArt?.terrainReady?"ready":"loading";canvas.dataset.prologueChunks=String(landscape.cacheSize);canvas.dataset.prologueFX=String(Math.floor(prologueFXTime));canvas.dataset.prologueFire=String(landscape.fires);canvas.dataset.prologueWater=String(landscape.water);canvas.dataset.prologueView=cx.toFixed(1)+","+cy.toFixed(1);canvas.dataset.prologueOverview=String(!!landscape.overview);canvas.dataset.prologueArt=prologueArt?.status||"loading";canvas.dataset.natureArt=prologueArt?.nature.status||"loading";canvas.dataset.natureExisting=String(prologueArt?.nature.existing||0);canvas.dataset.natureDetails=String(prologueArt?.nature.details||0);canvas.dataset.prologueProps=String(prologueArt?.loadedProps||0);canvas.dataset.prologueDressing=String(prologueArt?.loadedDecorations||0);canvas.dataset.prologueCliffs=String(prologueArt?.nature.cliffs||0);}
@@ -930,8 +932,8 @@ canvas.addEventListener("auxclick",e=>{if(combatActive(state))e.preventDefault()
 window.addEventListener("pointerup",e=>{if(mouseGuardHeld&&e.pointerType==="mouse"&&e.button===2){releaseMouseGuard();encounterHud();}});
 window.addEventListener("blur",()=>{releaseMouseGuard();});document.addEventListener("visibilitychange",()=>{if(document.hidden)releaseMouseGuard();});
 canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?1:-1);},{passive:false});
-function zoom(delta){if(activeNpc)return;if(dialogueView)restoreDialogueView();state.camera.zoom=["city_001","prologue_001","brzezina_001",AGES_TEST_ID].includes(state.player.map)&&document.body.dataset.interface!=="player"?stepCityZoom(state.camera.zoom,delta):clampZoom(Math.round((state.camera.zoom+delta*.25)*100)/100);draw();refreshMinimap(true);}
-function fitLocalMap(){if(!["city_001","prologue_001","brzezina_001",AGES_TEST_ID].includes(state.player.map)||document.body.dataset.interface==="player")return;const {w,h}=geometry(),{w:mw,h:mh}=mapSize(state.player.map);state.camera.zoom=cityFitZoom(w,h,mw,mh);state.camera.x=visual.cameraTargetX=mw/2;state.camera.y=visual.cameraTargetY=mh/2;visual.manualPan=true;visual.recenter=false;path=[];draw();refreshMinimap(true);}
+function zoom(delta){if(activeNpc)return;if(dialogueView)restoreDialogueView();state.camera.zoom=["city_001","prologue_001","brzezina_001",...AGES_TEST_IDS].includes(state.player.map)&&document.body.dataset.interface!=="player"?stepCityZoom(state.camera.zoom,delta):clampZoom(Math.round((state.camera.zoom+delta*.25)*100)/100);draw();refreshMinimap(true);}
+function fitLocalMap(){if(!["city_001","prologue_001","brzezina_001",...AGES_TEST_IDS].includes(state.player.map)||document.body.dataset.interface==="player")return;const {w,h}=geometry(),{w:mw,h:mh}=mapSize(state.player.map);state.camera.zoom=cityFitZoom(w,h,mw,mh);state.camera.x=visual.cameraTargetX=mw/2;state.camera.y=visual.cameraTargetY=mh/2;visual.manualPan=true;visual.recenter=false;path=[];draw();refreshMinimap(true);}
 $("fitCity").addEventListener("click",fitLocalMap);
 for(const v of PROLOGUE_VIEWS)$("prologueReviewSelect").append(new Option(v.name,v.id));
 $("prologueReviewAll").addEventListener("click",()=>{if(state.player.map!=="prologue_001"||document.body.dataset.interface==="player")return;interfaceUI.closeOnOverlay();fitLocalMap();});
@@ -954,7 +956,7 @@ function captureCampaign(){localExploration();state.worldMode=strategic.active()
 function saveCurrent(quiet=false){
  try{
   if(activeCampaignId){if(isBrzezinaDevMap(state.player.map)||isAgesDevMap(state.player.map))throw Error("Nie można zapisać mapy roboczej do kampanii.");const payload=captureCampaign();const prior=registry.get(activeCampaignId);if(!cityBundle&&prior?.payload?.state?.player?.map?.startsWith("city_001"))throw Error("Brak zgodnej mapy — istniejący zapis jest chroniony.");registry.save(activeCampaignId,payload);}
-  else{captureCampaign();if(!saveGame({...state,camera:dialogueView?.camera||state.camera},activeAgesSession?AGES_SAVE_KEY:DEV_SAVE_KEY))throw Error("Nie udało się zapisać środowiska DEV.");if(activeAgesSession&&agesArt)localStorage.setItem(AGES_PROFILE_SAVE_KEY,JSON.stringify({profileId:agesArt.profileId,seed:agesSeed}));}
+  else{captureCampaign();if(!saveGame({...state,camera:dialogueView?.camera||state.camera},activeAgesSession?agesKeys(currentAgesId()).save:DEV_SAVE_KEY))throw Error("Nie udało się zapisać środowiska DEV.");if(activeAgesSession&&agesArt)localStorage.setItem(agesKeys(currentAgesId()).profile,JSON.stringify({profileId:agesArt.profileId,seed:agesSeed}));}
   activeSeconds=0;$("saveStatus").textContent=activeCampaignId?"Zapisano kampanię lokalnie":"Zapisano środowisko DEV";if(!quiet)notify("Gra zapisana");return true;
  }catch(e){$("saveStatus").textContent=e.message||"Nie udało się zapisać";notify("Błąd zapisu");return false;}
 }
@@ -966,7 +968,7 @@ function applyCampaign(data){
  npcs.splice(0,npcs.length,...createNPCs());restoreNPCState(npcs,data.npcState);
  cityBackground.splice(0,cityBackground.length,...createCityBackground(cityBundle));playerFacing="south";
  delete state.player.hero;delete state.player.heroProfile;delete state.player.prologue;delete state.player.vitals;delete state.player.combatSkills;Object.assign(state.player,data.player);state.player.vitals=normalizeVitals(state.player.vitals,state.player);state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);Object.assign(state.clock,data.clock);state.exploration=data.exploration||{};explorer.reset();state.buildingEdits=data.buildingEdits||{};state.objects=data.objects||defaultObjects();state.inventory=data.inventory||[];state.equipment=data.equipment||{};syncPlayerGear(true);state.dialogueMemory=data.dialogueMemory||{};state.quests=data.quests||{};state.journal=normalizeJournal(data.journal);state.encounter=normalizeEncounter(data.encounter);playerFacing=state.encounter.playerFacing;state.plotEdits=data.plotEdits||{};state.gateStates=data.gateStates||{};state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();state.crimes=data.crimes||0;state.reputation=data.reputation||0;state.doors=data.doors||defaultDoors();state.worldRegion="pogranicze";state.worldPosition=data.worldPosition&&Number.isInteger(data.worldPosition.x)&&Number.isInteger(data.worldPosition.y)?{...data.worldPosition}:{...WORLD_START};state.worldTravelMinutes=data.worldTravelMinutes||0;
- state.camera.zoom=["city_001","brzezina_001",AGES_TEST_ID].includes(state.player.map)?clampCityZoom(data.camera?.zoom):clampZoom(data.camera?.zoom);
+ state.camera.zoom=["city_001","brzezina_001",...AGES_TEST_IDS].includes(state.player.map)?clampCityZoom(data.camera?.zoom):clampZoom(data.camera?.zoom);
  restoreAmbientState(ambient,data.ambientState,performance.now(),state.player,npcs,state.gateStates);
  state.controlMode=data.controlMode==="dpad"?"dpad":"joystick";state.paused=Boolean(data.paused);
  lastLocalStep=-Infinity;nextPathStep=0;snapVisual();controls.setMode(state.controlMode);path=[];drag=null;primePopulation();if(data.worldMode)strategic.open();else strategic.close();refreshQuests(false);draw();activeSeconds=0;
@@ -1004,7 +1006,7 @@ function returnToMenu(pane){
  if(!saveCurrent(true)){notify("Nie otwarto menu: zapis nie powiódł się");return false;}
  path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();closeNPCDialogue(true);$("objectPanel")?.remove();mainMenuUI.show(pane);return true;
 }
-$("loadBtn").addEventListener("click",()=>mainMenuUI.loadSession(()=>{return activeCampaignId?loadNamed(activeCampaignId):activeAgesSession?startAgesPreview(true,true):startDev();}));
+$("loadBtn").addEventListener("click",()=>mainMenuUI.loadSession(()=>{return activeCampaignId?loadNamed(activeCampaignId):activeAgesSession?startAgesPreview(true,true,currentAgesId()):startDev();}));
 $("pauseBtn").addEventListener("click",()=>{state.paused=!state.paused;draw();});
 $("newBtn").addEventListener("click",()=>returnToMenu("New"));
 $("mainMenuBtn").addEventListener("click",()=>returnToMenu());
@@ -1052,32 +1054,35 @@ function resetProloguePreview(){
  $("activeCampaign").textContent="Środowisko testowe DEV";$("saveStatus").textContent="Zresetowano zapis DEV";$("prologuePreviewStatus").textContent="Nowy test · dzień 1, 08:00";notify("Rozpoczęto czysty test Skalistego Przesmyku");
 }
 async function startProloguePreview(){if(!prologueBundle)throw Error(prologueError());await startDev();enterProloguePreview();}
-async function startAgesPreview(same=false,resume=false){
- if(!agesInput){
-  const input=await loadAgesDev(mapsBase);registerMfs(input.bundle);
+async function startAgesPreview(same=false,resume=false,mapId=$("agesMap").value){
+ if(!isAgesExterior(mapId))throw Error("Nieznana mapa AGES.");
+ let input=agesInputs.get(mapId);
+ if(!input){input=await loadAgesDev(mapsBase,fetch,mapId);registerMfs(input.bundle);
   for(const building of input.bundle.buildings.values())for(const id of building.floorIds)interiorTypes.set(id,building.type);
-  agesInput=input;
+  agesInputs.set(mapId,input);
  }
- const stored=localStorage.getItem(AGES_SEED_KEY),previous=stored!==null?Number(stored):agesSeed;
+ const keys=agesKeys(mapId),stored=localStorage.getItem(keys.seed),previous=stored!==null?Number(stored):null;
  const valid=Number.isInteger(previous)&&previous>=0&&previous<=0xffffffff;
- let savedVisual=null;if(resume)try{savedVisual=JSON.parse(localStorage.getItem(AGES_PROFILE_SAVE_KEY)||"null");}catch{}
- const selected=$("agesBiome").value,profileId=resume?(isBiomeId(savedVisual?.profileId)?savedVisual.profileId:agesInput.config.profileId):(isBiomeId(selected)?selected:agesInput.config.profileId);
- const seed=resume&&Number.isInteger(savedVisual?.seed)&&savedVisual.seed>=0&&savedVisual.seed<=0xffffffff?savedVisual.seed:same?(valid?previous:agesInput.config.seed):newAgesSeed(valid?previous:null);
- const config={...agesInput.config,profileId};$("agesBiome").value=profileId;
+ let savedVisual=null;if(resume)try{savedVisual=JSON.parse(localStorage.getItem(keys.profile)||"null");}catch{}
+ const selected=$("agesBiome").value,profileId=resume?(isBiomeId(savedVisual?.profileId)?savedVisual.profileId:input.config.profileId):(isBiomeId(selected)?selected:input.config.profileId);
+ const seed=resume&&Number.isInteger(savedVisual?.seed)&&savedVisual.seed>=0&&savedVisual.seed<=0xffffffff?savedVisual.seed:same?(valid?previous:input.config.seed):newAgesSeed(valid?previous:null);
+ const config={...input.config,profileId};$("agesBiome").value=profileId;
  $("campaignLoadingDetail").textContent="AGES: generowanie grafiki · seed "+seed;
- const art=await prepareAgesArtwork(agesInput.bundle.manifest,agesInput.data,new URL("../",import.meta.url),config,seed);
- let raw=resume?localStorage.getItem(AGES_SAVE_KEY):null;
- if(!raw){const payload=freshPayload(),spawn=agesInput.bundle.spawn;
+ const art=await prepareAgesArtwork(input.bundle.manifest,input.data,new URL("../",import.meta.url),config,seed);
+ let raw=resume?localStorage.getItem(keys.save):null;
+ if(!raw){const payload=freshPayload(),spawn=input.bundle.spawn;
   Object.assign(payload.state.player,spawn,{z:elevationAt(spawn.map,spawn.x,spawn.y,spawn.floor)});
   payload.state.camera={x:spawn.x+.5,y:spawn.y+.5,zoom:1};payload.state.worldMode=false;payload.state.paused=false;
   raw=JSON.stringify(payload);
  }
- const data=loadGame(raw);if(!data||!isAgesDevMap(data.player.map))throw Error("Zapis Test AGES niezgodny. Oryginał zachowany.");
- agesArt=art;agesSeed=seed;agesFXTime=0;localStorage.setItem(AGES_SEED_KEY,String(seed));activeCampaignId=null;activeAgesSession=true;applyCampaign(data);
- $("activeCampaign").textContent="Test AGES 1 · DEV";$("saveStatus").textContent="Osobny zapis AGES";notify("Test AGES 1 · seed "+seed);
+ const data=loadGame(raw);if(!data||!(data.player.map===mapId||data.player.map.startsWith(mapId+".")))throw Error("Zapis Test AGES niezgodny. Oryginał zachowany.");
+ agesInput=input;agesArt=art;agesSeed=seed;agesFXTime=0;localStorage.setItem(keys.seed,String(seed));$("agesMap").value=mapId;activeCampaignId=null;activeAgesSession=true;applyCampaign(data);
+ $("activeCampaign").textContent=input.bundle.manifest.name+" · DEV";$("saveStatus").textContent="Osobny zapis AGES";notify(input.bundle.manifest.name+" · seed "+seed);
 }
+$("agesMap").addEventListener("change",()=>{$("agesBiome").value=$("agesMap").value===AGES_WILD_ID?"forest-coniferous":"rural-temperate";});
 for(const [id,same] of [["agesNewSeedBtn",false],["agesSameSeedBtn",true]])$(id).addEventListener("click",()=>{
  if(activeCampaignId!==null||combatActive(state)){notify("Test AGES jest dostępny poza walką w DEV.");return;}
+ if(activeAgesSession)$("agesMap").value=currentAgesId();
  if(returnToMenu("Dev"))mainMenuUI.ages(same);
 });
 async function startBrzezinaPreview(){
