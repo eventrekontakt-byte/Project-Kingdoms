@@ -1,0 +1,18 @@
+// AGES-007: explicit visual biome profiles; no modifications to authored MFS topology.
+// Profile materials are ATL IDs, decorative species are NTL IDs. No climate gameplay here.
+const profile=(name,open,forest,detail,wet,density,pools,flowers=false)=>Object.freeze({name,materials:Object.freeze({meadow:open,grass:open,hill:open,"forest-floor":forest}),detail,wet,density:Object.freeze(density),pools:Object.freeze(pools),flowers});
+const generic=[["grass_tuft_small",4],["grass_tuft_large",2]];
+const low=[["dry_grass",4],["grass_tuft_small",1]];
+export const BIOMES=Object.freeze({
+ "forest-deciduous":profile("Las liściasty","forest_glade","leaf_litter","ages_leaf_carpet",.08,[0,.9,1.35,1,1,.8,1],{forest:[["ages_leaf_carpet",7],["fern_common",4],["undergrowth_low",4],["shrub_dense",2],["moss_patch",3],["fallen_leaves",3]],meadow:[...generic,["ages_leaf_carpet",2]],dry:[["roots_exposed",3],["dry_grass",4]]},true),
+ "forest-coniferous":profile("Las iglasty","conifer_glade","needle_litter","ages_pine_needles",-.02,[0,.7,1.25,1,.85,.7,.85],{forest:[["ages_pine_needles",8],["moss_patch",4],["twigs_scattered",3],["roots_exposed",2],["undergrowth_low",2]],meadow:[...generic,["ages_pine_needles",3]],dry:[["ages_pine_needles",5],["dry_grass",3]]}),
+ "wetland":profile("Mokradła","marsh_grass","peat_mud","ages_marsh_sedge",.24,[0,1.2,1.2,1.35,1,.8,1],{meadow:[["ages_marsh_sedge",7],["fern_common",3],["grass_tuft_large",4]],forest:[["ages_marsh_sedge",5],["fern_common",5],["undergrowth_dense",4],["moss_patch",3]],bank:[["ages_marsh_sedge",7],["reed_clump",5],["fern_common",4]],dry:[["ages_marsh_sedge",5],["grass_tuft_small",2]]}),
+ "alpine":profile("Góry","alpine_turf","alpine_scree","ages_alpine_gravel",-.1,[0,.75,.65,.7,.85,.65,.65],{meadow:[["ages_alpine_gravel",5],...generic],forest:[["ages_alpine_gravel",7],["moss_patch",3],["dry_grass",2]],bank:[["ages_alpine_gravel",5],["moss_patch",3],["grass_tuft_small",2]],dry:[["ages_alpine_gravel",8],...low]}),
+ "coastal":profile("Wybrzeże","dune_grass","coastal_sand","ages_shell_fragments",-.06,[0,.65,.6,.85,.6,.65,.75],{meadow:[["ages_shell_fragments",3],...low],forest:[["ages_shell_fragments",5],["dry_grass",4]],bank:[["ages_shell_fragments",7],["reed_clump",2],["grass_tuft_small",3]],dry:[["ages_shell_fragments",4],...low]}),
+ "steppe":profile("Step","steppe_grass","steppe_earth","ages_steppe_tuft",-.22,[0,.75,.55,.65,.9,.7,.6],{meadow:[["ages_steppe_tuft",8],...low],forest:[["ages_steppe_tuft",6],["shrub_dry",3]],bank:[["ages_steppe_tuft",6],["reed_clump",2],["grass_tuft_small",3]],dry:[["ages_steppe_tuft",8],["shrub_dry",2]]}),
+ "wasteland":profile("Pustkowia","arid_ground","arid_gravel","ages_arid_pebbles",-.35,[0,.4,.35,.4,.55,.4,.4],{meadow:[["ages_arid_pebbles",8],["dry_grass",2]],forest:[["ages_arid_pebbles",8],["shrub_dry",1]],bank:[["ages_arid_pebbles",7],["dry_grass",2]],dry:[["ages_arid_pebbles",9],["shrub_dry",1]],pasture:[["ages_arid_pebbles",6],["dry_grass",1]],edge:[["ages_arid_pebbles",5],["dry_grass",1]]}),
+ "snowland":profile("Kraina zaśnieżona","snow_cover","snow_forest","ages_snow_tuft",-.08,[0,.5,.5,.5,.55,.5,.45],{meadow:[["ages_snow_tuft",9],["twigs_scattered",1]],forest:[["ages_snow_tuft",7],["twigs_scattered",2]],bank:[["ages_snow_tuft",8],["twigs_scattered",1]],dry:[["ages_snow_tuft",9]],pasture:[["ages_snow_tuft",8]],edge:[["ages_snow_tuft",8]]})
+});
+export const BIOME_IDS=Object.freeze(["rural-temperate",...Object.keys(BIOMES)]);
+export function isBiomeId(id){return BIOME_IDS.includes(id);}
+export function validAgesProfile(id,version){return id==="rural-temperate"?Number.isInteger(version)&&version>=1&&version<=7:Object.hasOwn(BIOMES,id)&&version===7;}
