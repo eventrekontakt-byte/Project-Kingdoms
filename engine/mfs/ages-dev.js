@@ -19,6 +19,6 @@ export async function loadAgesDev(base,fetcher=fetch){
  const [input]=await readValidationInputs(base,proxy,"final");
  if(!input)throw Error("Brak Test AGES 1.");
  const config=await fetcher(base+"ages_test_001_r1/ages.json").then(r=>{if(!r.ok)throw Error("Brak konfiguracji AGES.");return r.json();});
- if(config.profileId!=="rural-temperate"||![1,2,3,4].includes(config.profileVersion)||!Number.isInteger(config.seed))throw Error("Niezgodny profil AGES.");
+ if(config.profileId!=="rural-temperate"||![1,2,3,4,5].includes(config.profileVersion)||!Number.isInteger(config.seed))throw Error("Niezgodny profil AGES.");
  return {...admitAgesDev(input.manifest,input.data,input.failures),config};
 }
