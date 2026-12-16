@@ -123,11 +123,11 @@ export function prepareOrganicTerrain(art){
 function texIndex(x,y){const xx=((Math.floor(x*32)%TEX)+TEX)%TEX,yy=((Math.floor(y*32)%TEX)+TEX)%TEX;return (yy*TEX+xx)*3;}
 export function paintOrganicRegion(ctx,art,x,y,w,h,px){
  const p=art.organic.plan,atlas=art.organic.atlas,W=w*px,H=h*px,image=ctx.createImageData(W,H),dst=image.data;
- const textures=p.names.map(n=>atlas.get(n)),wood=p.ids.get("wood"),water=p.ids.get("water"),phase=(p.seed%997)*.017,grid=p.grid;
+ const textures=p.names.map(n=>atlas.get(n)),natural=p.names.map(n=>n==="meadow"||n==="forest-floor"||n==="rock"?1:0),wood=p.ids.get("wood"),water=p.ids.get("water"),phase=(p.seed%997)*.017,grid=p.grid;
  const coordX=Array.from({length:W},(_,i)=>x+(i+.5)/px),coordY=Array.from({length:H},(_,j)=>y+(j+.5)/px);
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
   const X=coordX[i],Y=coordY[j],k=(j*W+i)*4,t=texIndex(X,Y),current=grid[at(p,Math.floor(X),Math.floor(Y))];
-  let r=0,g=0,b=0,raw=0;
+  let r=0,g=0,b=0,raw=0,naturalWeight=natural[current];
   if(current===wood){const a=textures[current];r=a[t];g=a[t+1];b=a[t+2];}
   else{
    const xx=X+.085*Math.sin(Y*2.7+X*.73+phase)+.045*Math.sin(X*5.2-Y*3.1+phase),yy=Y+.085*Math.sin(X*2.3-Y*.81+phase)+.045*Math.sin(Y*4.9+X*3.7-phase);
@@ -135,10 +135,11 @@ export function paintOrganicRegion(ctx,art,x,y,w,h,px){
    let a=grid[at(p,ix,iy)],d=grid[at(p,ix+1,iy)],e=grid[at(p,ix,iy+1)],f=grid[at(p,ix+1,iy+1)];
    if(a===wood)a=current;if(d===wood)d=current;if(e===wood)e=current;if(f===wood)f=current;
    let A=(1-u)*(1-v),D=u*(1-v),E=(1-u)*v,F=u*v;
-   if(a===d&&a===e&&a===f){const q=textures[a];r=q[t];g=q[t+1];b=q[t+2];raw=a===water?1:0;}
+   if(a===d&&a===e&&a===f){const q=textures[a];r=q[t];g=q[t+1];b=q[t+2];raw=a===water?1:0;naturalWeight=natural[a];}
    else{
     raw=(a===water?A:0)+(d===water?D:0)+(e===water?E:0)+(f===water?F:0);
     if(raw>0&&raw<1){const wet=smooth((raw-.35)/.30),wa=wet/raw,la=(1-wet)/(1-raw);A*=a===water?wa:la;D*=d===water?wa:la;E*=e===water?wa:la;F*=f===water?wa:la;}
+    naturalWeight=natural[a]*A+natural[d]*D+natural[e]*E+natural[f]*F;
     const aa=textures[a],dd=textures[d],ee=textures[e],ff=textures[f];
     r=aa[t]*A+dd[t]*D+ee[t]*E+ff[t]*F;g=aa[t+1]*A+dd[t+1]*D+ee[t+1]*E+ff[t+1]*F;b=aa[t+2]*A+dd[t+2]*D+ee[t+2]*E+ff[t+2]*F;
    }
@@ -148,7 +149,7 @@ export function paintOrganicRegion(ctx,art,x,y,w,h,px){
   r=mix(r,137,shore);g=mix(g,135,shore);b=mix(b,104,shore);
   const row=art.plan.furrow?.[at(p,Math.floor(X),Math.floor(Y))]&&art.plan.surface[at(p,Math.floor(X),Math.floor(Y))]==="soil"?-.08*Math.sin(Math.PI*(Y-Math.floor(Y))):0;
   const topo=art.plan.topography;
-  if(topo&&current!==wood&&current!==water){const exposure=topographyExposure(topo,X,Y)*(1-smooth((raw-.35)/.30)),naturalWeight=(a=>a==="meadow"||a==="forest-floor"||a==="rock")(p.names[current])?1:0;const strength=exposure*naturalWeight*.65;if(strength>0){const rock=atlas.get("rock"),strata=.5+.5*Math.sin(X*3.4+Y*1.1+Math.sin(Y*2.7)*.8);r=mix(r,(rock?rock[t]:100)+strata*13,strength);g=mix(g,(rock?rock[t+1]:100)+strata*10,strength);b=mix(b,(rock?rock[t+2]:86)+strata*7,strength);}}
+  if(topo&&current!==wood&&naturalWeight>0){const exposure=topographyExposure(topo,X,Y)*(1-smooth((raw-.35)/.30));const strength=exposure*naturalWeight*.65;if(strength>0){const rock=atlas.get("rock"),strata=.5+.5*Math.sin(X*3.4+Y*1.1+Math.sin(Y*2.7)*.8);r=mix(r,(rock?rock[t]:100)+strata*13,strength);g=mix(g,(rock?rock[t+1]:100)+strata*10,strength);b=mix(b,(rock?rock[t+2]:86)+strata*7,strength);}}
   const hillshade=topo?topographyLight(topo,X,Y)*(current===wood?0:1-smooth((raw-.35)/.30)):sampleGrid(p,p.light,X,Y);
   const tint=hillshade+Math.sin(X*.46+Math.sin(Y*.31))*Math.sin(Y*.41)*.045+row;
   dst[k]=r*(1+tint);dst[k+1]=g*(1+tint);dst[k+2]=b*(1+tint);dst[k+3]=255;
