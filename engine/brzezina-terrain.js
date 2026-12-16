@@ -7,14 +7,14 @@ import {deviceEdge} from "./prologue-landscape.js?v=1.3.3";
 export const TERRAIN_IDS=Object.freeze({
  meadow:"meadow",grass:"meadow","forest-floor":"forest",road:"trail",water:"stream",wood:"bridge_deck",
  stone:"cobble_rural",yard:"yard",field_path:"field_path",soil:"tilled_soil",pasture:"pasture",
- bank:"bank",bridge_edge:"bridge_edge",rock:"rock"
+ bank:"bank",bridge_edge:"bridge_edge",rock:"rock",hill:"meadow"
 });
 const colors={meadow:[84,101,61],grass:[84,101,61],"forest-floor":[58,73,45],road:[151,128,92],water:[47,83,94],wood:[135,103,71],stone:[143,137,118],yard:[165,140,100],field_path:[151,128,92],soil:[120,88,61],pasture:[116,137,76],rock:[80,88,77]};
 const hash=(x,y,n=0)=>((Math.imul(x+17,73856093)^Math.imul(y+31,19349663)^Math.imul(n+1,83492791))>>>0);
 function noise(x,y,step=9){const X=Math.floor(x/step),Y=Math.floor(y/step),u=x/step-X,v=y/step-Y,t=u*u*(3-2*u),s=v*v*(3-2*v),h=(a,b)=>hash(a,b)%1000/999;return (h(X,Y)*(1-t)+h(X+1,Y)*t)*(1-s)+(h(X,Y+1)*(1-t)+h(X+1,Y+1)*t)*s;}
 function color(tile,x,y){const c=colors[tile]||colors.meadow,v=(noise(x,y)-.5)*22+(noise(x+25,y-16,3)-.5)*7;return "rgb("+c.map(a=>Math.round(a+v)).join(",")+")";}
 const dirs=[[1,0],[-1,0],[0,1],[0,-1]],green=new Set(["meadow","grass","forest-floor","pasture"]),dirt=new Set(["road","yard","field_path"]);
-export function planBrzezinaTerrain(data,width,height,atl){
+export function planBrzezinaTerrain(data,width,height,atl,{mapId="brzezina_001",seed=0,relief=false}={}){
  const surface=Array(width*height).fill(data.terrain.defaultTile),furrow=new Uint8Array(width*height),bridges=new Set();
  const paint=(o,t)=>{for(const k of rasterize(o.geometry,width,height))surface[k]=t;};
  for(const r of data.terrain.regions){
@@ -24,7 +24,7 @@ export function planBrzezinaTerrain(data,width,height,atl){
   if(type==="soil"){const g=r.geometry,step=r.rural.rowSpacing||2;for(let y=g.y+1;y<g.y+g.h-1;y+=step)for(let x=g.x+1;x<g.x+g.w-1;x++)furrow[y*width+x]=1;}
  }
  for(const r of data.roads){
-  const type=r.surface==="stone"?"stone":r.class==="R4"||r.id.endsWith(".north_east")?"field_path":r.class==="R2"?"yard":"road";
+  const type=r.surface==="stone"?"stone":r.class==="R4"||mapId==="brzezina_001"&&r.id.endsWith(".north_east")?"field_path":r.class==="R2"?"yard":"road";
   for(const k of rasterize(r.geometry,width,height)){if(!bridges.has(k))surface[k]=type;furrow[k]=0;}
  }
  const materials=new Map(),paths=new Set(),used=new Set([...surface,"bank","bridge_edge"]);
@@ -33,10 +33,11 @@ export function planBrzezinaTerrain(data,width,height,atl){
   const variants=["v1","v2","v3"].map(v=>chooseVariant("ATL",e,v)).map(v=>v&&validSprite(v.sprite)?v.sprite:null);
   materials.set(key,variants);for(const path of variants)if(path)paths.add(path);
  }
- return {width,height,surface,furrow,materials,paths:[...paths],complete:[...materials.values()].every(v=>v.every(Boolean))};
+ const elevation=relief?new Int16Array(width*height):null;if(elevation)for(const e of data.terrain.elevations||[])for(const k of rasterize(e.geometry,width,height))elevation[k]=e.elevation;
+ return {width,height,surface,furrow,materials,seed,elevation,paths:[...paths],complete:[...materials.values()].every(v=>v.every(Boolean))};
 }
 function tileAt(p,x,y){return x>=0&&y>=0&&x<p.width&&y<p.height?p.surface[y*p.width+x]:null;}
-function imageFor(art,tile,x,y){return art.images.get(art.plan.materials.get(tile)?.[hash(x,y,2)%3]);}
+function imageFor(art,tile,x,y){return art.images.get(art.plan.materials.get(tile)?.[hash(x,y,2+(art.plan.seed>>>0))%3]);}
 function edge(c,a,b,size,dir,tint){
  const x=dir===0?a+size:dir===1?a:a+size/2,y=dir===2?b+size:dir===3?b:b+size/2;
  const g=c.createLinearGradient(x,y,x+(dir===0?-1:dir===1?1:0)*size*.48,y+(dir===2?-1:dir===3?1:0)*size*.48);
@@ -47,6 +48,7 @@ export function drawBrzezinaTerrainTile(c,art,x,y,a,b,size){
  const p=art.plan,tile=tileAt(p,x,y);
  c.fillStyle=color(tile,x,y);c.fillRect(a,b,size,size);
  const im=imageFor(art,tile,x,y);if(im)c.drawImage(im,a,b,size,size);
+ if(p.elevation){const k=y*p.width+x,z=p.elevation[k],west=x>0?p.elevation[k-1]:z,north=y>0?p.elevation[k-p.width]:z;const slope=(z-west)+(z-north),alpha=Math.min(.18,Math.abs(slope)*.06);if(alpha){c.fillStyle=slope>0?"rgba(230,216,169,"+alpha+")":"rgba(37,47,32,"+alpha+")";c.fillRect(a,b,size,size);}}
  if(tile==="soil"&&p.furrow[y*p.width+x]){c.fillStyle="#43301f66";c.fillRect(a,b+size*.12,size,size*.46);c.fillStyle="#c09a6644";c.fillRect(a,b+size*.58,size,size*.10);}
  for(let i=0;i<4;i++){const [dx,dy]=dirs[i],n=tileAt(p,x+dx,y+dy);if(!n||n===tile)continue;
   if(tile==="wood"&&n==="water"){edgeSprite(c,imageFor(art,"bridge_edge",x,y),a,b,size,i);continue;}
