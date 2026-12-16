@@ -143,6 +143,25 @@ if(revision===7){
  assert.ok(terrain.materials.get("bank").every(p=>p.includes("/terrain/bank/")));
  const noAtl=planBrzezina(d,m.width,m.height,{atl:null,ntl,otl}).terrain;assert.equal(noAtl.complete,false);assert.equal(noAtl.paths.length,0);assert.deepEqual(noAtl.surface,terrain.surface);
  console.log("Brzezina P2F1 terrain: "+JSON.stringify(surfaces)+", 36 texture images, 589 furrow cells, bridge preserved");
+ const dressing=plan.dressing;
+ assert.ok(dressing.details.length>400&&dressing.details.length<1600);
+ assert.deepEqual(dressing.details,planBrzezina(d,m.width,m.height,{atl,ntl,otl}).dressing.details);
+ const types={};
+ for(const o of dressing.details){
+  types[o.id]=(types[o.id]||0)+1;
+  const entry=ntl.entries.find(e=>e.id===o.id);
+  assert.equal(entry.blockingHint,false);assert.equal(entry.interactionType,"decorative");
+  for(let y=o.y;y<o.y+o.h;y++)for(let x=o.x;x<o.x+o.w;x++){
+   const k=y*m.width+x;assert.ok(x>=0&&y>=0&&x<m.width&&y<m.height);assert.ok(!dressing.reserved.has(k));
+   assert.ok(!["water","wood","soil","stone"].includes(terrain.surface[k]));
+   assert.equal(dressing.byCell.get(k),o);
+  }
+ }
+ assert.ok(types.reed_clump>0&&types.ground_cart_ruts>0&&types.rock_mossy>0&&types.wildflowers_white>0);
+ for(const path of dressing.paths)assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).includes("<svg"));
+ assert.equal(planBrzezina(d,m.width,m.height,{atl,ntl:null,otl}).dressing.details.length,0);
+ console.log("Brzezina P2F2 dressing: "+dressing.details.length+" decorations, "+dressing.paths.length+" sprites, "+JSON.stringify(types));
+
 
 
 
