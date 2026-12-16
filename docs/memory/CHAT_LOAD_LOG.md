@@ -379,3 +379,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-15 | ASSET-EXP-001 R1A/B: 68 definicji/276 SVG, testy i filtry, kontekst wysoki; kontynuacja w czacie. CI R1B otwarty.
 
 2026-12-15 | ASSET-EXP-001 R1C: 36 brył/108 SVG, pierwsza próba przerwana błędem transportu, ponowienie porcjami udane; kontekst wysoki; CI otwarty.
+
+2026-12-16 | R1C QA1: odczyt CMS, 1 test browser (51935 znaków), końcówka logu CI, 1 asercja zmieniona; bez odczytu pełnej historii do odpowiedzi. Obciążenie umiarkowane, CI w toku, pozostajemy w czacie.
