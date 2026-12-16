@@ -280,6 +280,38 @@ try{
  await page.waitForFunction(()=>document.querySelector("#world").dataset.brzezinaFires==="0");
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
  console.log("Brzezina R2C: actual fuel purchase, ignition, comfort, glow, reload and extinguishing PASS");
+ // DEV fixture at the guest side of the bar; real purchase and dining actions.
+ const diningFixture=structuredClone(await save()),barId="brzezina_001.b001.f0.o1",tableId="brzezina_001.b001.f0.o5";
+ Object.assign(diningFixture.state.player,{map:"brzezina_001.b001.f0",floor:0,x:14,y:14,z:0});
+ Object.assign(diningFixture.state.camera,{x:14.5,y:14.5,zoom:1});
+ Object.assign(diningFixture.state.player.vitals,{satiety:30,hydration:30});
+ diningFixture.state.inventory=diningFixture.state.inventory.filter(r=>!["coins","bread","cheese"].includes(r.itemId));
+ diningFixture.state.inventory.push({itemId:"coins",quantity:7,owner:"gracz",legal:"legal"});
+ await page.evaluate(payload=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(payload)),diningFixture);
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",alternate,true);await at(14,14);
+ await objectPanel(barId);
+ await page.locator("#objectPanel").getByRole("button",{name:"Kup: Chleb — 3 monety",exact:true}).click();
+ await page.locator("#objectPanel").getByRole("button",{name:"Kup: Ser — 4 monety",exact:true}).click();
+ await page.locator("#objectPanel").getByRole("button",{name:"Kup: Chleb — 3 monety",exact:true}).click();
+ assert.match(await page.locator("#objectPanel").textContent(),/Brakuje 3 monet/);
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ const ordered=await save();assert.equal(money(ordered),0);assert.equal(ordered.state.objects[barId].foodStock.bread,11);assert.equal(ordered.state.objects[barId].foodStock.cheese,7);
+ const diningRoute=await page.evaluate(async()=>{
+  const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),s=mfsScene("brzezina_001.b001.f0"),start=14*s.width+14,goal=9*s.width+15,q=[start],seen=new Map([[start,null]]);
+  for(let i=0;i<q.length&&!seen.has(goal);i++){const k=q[i],x=k%s.width,y=Math.floor(k/s.width);for(const [dx,dy,key] of [[1,0,"ArrowRight"],[-1,0,"ArrowLeft"],[0,1,"ArrowDown"],[0,-1,"ArrowUp"]]){const nx=x+dx,ny=y+dy,n=ny*s.width+nx;if(s.blocked(nx,ny)||s.portals.has(n)||s.doors.has(n)||seen.has(n))continue;seen.set(n,{prev:k,x:nx,y:ny,key});q.push(n);}}
+  if(!seen.has(goal))throw Error("No path from bar to table");const steps=[];for(let k=goal;k!==start;k=seen.get(k).prev)steps.push(seen.get(k));return steps.reverse();
+ });
+ for(const s of diningRoute){await page.keyboard.press(s.key);await at(s.x,s.y);}
+ await objectPanel(tableId);
+ await page.locator("#objectPanel").getByRole("button",{name:"Zjedz: Chleb (1 szt.)",exact:true}).click();
+ assert.match(await page.locator("#objectPanel").textContent(),/Zjedzono: Chleb/);
+ await page.locator("#objectPanel").getByRole("button",{name:"Napij się z bukłaka (3 porcje)",exact:true}).click();
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ const dined=await save();assert.equal(dined.state.inventory.some(r=>r.itemId==="bread"),false);assert.equal(dined.state.inventory.find(r=>r.itemId==="cheese").quantity,1);assert.equal(dined.state.inventory.find(r=>r.itemId==="water-flask").waterPortions,2);assert.ok(dined.state.player.vitals.satiety>40);assert.ok(dined.state.player.vitals.hydration>45);assert.ok(absolute(dined)-absolute(ordered)>=10);
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",alternate,true);await at(15,9);
+ const diningReload=await save();assert.deepEqual(diningReload.state.objects[barId].foodStock,dined.state.objects[barId].foodStock);assert.equal(diningReload.state.inventory.some(r=>r.itemId==="bread"),false);
+ assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
+ console.log("Brzezina R2D: actual bar purchase, walking to table, meal and water, finite stock, save/reload PASS");
  assert.deepEqual(errors,[]);
  console.log("Brzezina "+mode+" mobile Chromium: "+route.length+" actual walking steps, enter/exit b010, save/reload and campaign isolation PASS");
 }finally{await browser.close();}
