@@ -455,3 +455,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-16 | R1A Chromium matrix 49806620990 PASS po kontroli logów obu rendererów (tymianek 28,59, save/reload i switch); końcowy checkpoint WIP do full/Pages/Android. Obciążenie wysokie.
 
 2026-12-16 | R1B: audyt MFS/CTL/runtime, 8 plików w 3 commitach; Node 40/28/3 PASS po korekcie rejestracji, wykryto regresję fixture prologu i poprawiono brak player. Chromium/full oczekują. Obciążenie wysokie; WIP.
+
+2026-12-16 | R1B QA: Chromium 49807915624 potwierdził taboret i ławę, CTL sit, wstawanie i bezpieczny zapis w obu rendererach. Końcowy reload FAIL: test zapisał na ławie, wrócił do 44,64 bez ponownego zapisu, oczekiwał 44,64. 8288beb dodaje zapis i asercję pozycji przed reload; ponowne CI oczekuje. Full 49807915496 oraz 3 AGES PASS. Bez zmian runtime. R1C po potwierdzeniu regresji; Pages/Android/art otwarte. Obciążenie umiarkowane.
