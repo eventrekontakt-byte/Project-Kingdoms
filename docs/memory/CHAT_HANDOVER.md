@@ -1,6 +1,6 @@
 # CHAT_HANDOVER — CMS 1.0
 
-2026-12-16 | AGES-007D WIP, Alpha 0.3.176: Dzika Dolina v9 regional (bazowy las liściasty + iglasty NE, mokradła jeziora, góry SE); 3 autorskie elipsy z feather, jawna kolejność, znormalizowane wagi, ciągły blend ATL meadow/forest-floor, ważona wilgoć/gęstość i losowanie NTL; MFS/kolizje/seed/save bez zmian. Test 1 v8, profile jednolite v1–v9 zgodne. Node 49792555828 PASS: 6441/3858/1965/2072 dominujących kafli, 3695 przejściowych, 2498 dekoracji, 131/131 ścieżek katalogowych, override ATL PASS, max skok .000209, 0 ERROR/3 WARNING. Commit ff944cf (poprawa importu); c0a45be trigger obu CI na wspólne AGES. Wild 49792555828 Node/Chromium PASS (seam 0/73728 px, 51 kroków przez most, seed/profile restore, artefakt 16997605575); Test1 49792640759 Node PASS/browser w toku, full 49792640947 w toku. AGES-007C oba browser i full 49778538594 PASS. Dalej odbiór i integracja AGES z Brzeziną/R4B. Pages/art/Android/offline otwarte.
+2026-12-16 | AGES Brzezina A WIP, Alpha 0.3.176 (runtime bez zmian): AGES-007D Wild 49792555828, Test1 49792640759, pełny runtime 49792640947 PASS. Brzezina r7: adapter engine/ages-brzezina.js (rural-temperate v8, stały seed 0x42525a37; tylko zwalidowana mapa DEV), test tests/ages-brzezina-map.mjs (niezmienność geometrii/warstw, determinism, D024, odrzucenie r6/production), dedykowany workflow .github/workflows/ages-brzezina.yml. Commity 30278fa, fb0c8b8, bf328ca. CI 49793525684 w toku, 49793525604 runtime w toku. Następnie sprawdź CI, napraw błędy przed przełączeniem rendererów, podłącz adapter do ensureBrzezinaDev z zachowaniem starego wariantu i testem browser/portali/zapisu. Bez world.json, kampanii i R4B; Pages/art/Android/offline otwarte.
 
 ## Kierunek
 D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii. D020/D022: obowiązkowy Jason i ocaleni; transfer do Brzeziny dopiero po zakończeniu warunków prologu.
@@ -13,4 +13,4 @@ D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS 
 - Otwarte: Android/odsłuch/loading, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety/rasy/GMS, fauna M05/dzik, negocjacje, PERF/ENV.
 
 ## Następna partia
-Sprawdź HEAD/Actions, AGES-007D QA/Pages; odbiór i integracja AGES z Brzeziną, później R4B. D024 obowiązuje. Historia w PROJECT_STATE, BACKLOG, DEVELOPMENT_LOG i Git.
+Sprawdź HEAD/Actions dla Brzezina A; następnie runtime DEV i odbiór, później R4B. D024 obowiązuje. Historia w PROJECT_STATE, BACKLOG, DEVELOPMENT_LOG i Git.
