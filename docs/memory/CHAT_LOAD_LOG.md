@@ -387,3 +387,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-16 | P2E2: log CI, selektywnie viewer, NTL i dane mapy, 5 commitów kodu/testów, obciążenie wysokie; pozostajemy w czacie wg autora. CI w toku.
 
 2026-12-16 | P2E3: odczyt danych infrastruktury, katalogu OTL i 3 SVG, selektywnie viewer i regresje; 5 commitów kodu/testów, 64/64 dopasowanie statyczne, obciążenie wysokie, pozostajemy w czacie wg autora. CI w toku.
+
+2026-12-16 | P2E4A/B: odczyt logu CI, selektywnie MFS/game/menu/save/SW; 8 commitów kodu/testów, final MFS i plan Node PASS; pełny CI w toku, obciążenie wysokie, pozostajemy w czacie wg autora.
