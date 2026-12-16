@@ -106,6 +106,16 @@ if(revision===7){
  for(const sprite of new Set(propBindings.map(b=>b.sprite)))assert.ok((await readFile(new URL("../"+sprite,import.meta.url),"utf8")).includes("<svg"));
  console.log("Brzezina r7 OTL: 64 objects, 8 models, 30 fences / 231 m / 86 sprite segments, 26 stations unchanged");
  console.log("Brzezina r7 ATL: 34 buildings, 25 distinct sprites, all four rotations checked");
+ // DEV admission audit: only promote the in-memory copy, never the authored review manifest.
+ const runtime=validateMap({...m,status:"approved"},d,"final");
+ console.log("BRZEZINA DEV ADMISSION",JSON.stringify({counts:runtime.report.counts,playable:runtime.report.playable,stats:runtime.report.stats,errors:runtime.report.entries.filter(e=>e.severity==="ERROR")}));
+ assert.equal(runtime.report.counts.ERROR,0,"Brzezina DEV admission requires zero final MFS errors");
+ assert.ok(runtime.bundle&&runtime.report.playable,"Brzezina DEV admission requires compiled navigation");
+ assert.equal(runtime.bundle.scenes.size,41);
+ assert.deepEqual(runtime.bundle.spawn,{map:"brzezina_001",floor:0,x:29,y:55});
+ assert.equal(runtime.bundle.buildings.size,34);
+ assert.equal(m.status,"review");assert.equal(m.previewOnly,true);
+
 }
 console.log("Brzezina r"+revision+" validation passed");
 }
