@@ -4,12 +4,13 @@ import {chooseVariant,validSprite} from "./asset-overrides.js?v=0.3.50";
 const hash=(x,y,n=0)=>((Math.imul(x+17,73856093)^Math.imul(y+31,19349663)^Math.imul(n+1,83492791))>>>0);
 const green=new Set(["meadow","grass","forest-floor","pasture"]),dirt=new Set(["road","yard","field_path"]),dirs=[[1,0],[-1,0],[0,1],[0,-1]];
 const pools={meadow:["grass_tuft_small","grass_tuft_large","wildflowers_white","wildflowers_yellow","ground_flower_mix"],forest:["moss_patch","fallen_leaves","twigs_scattered","rock_mossy"],bank:["reed_clump","grass_tuft_large","rock_mossy"],edge:["dry_grass","weed_patch","grass_tuft_small"],yard:["ground_straw","ground_mud"],pasture:["grass_tuft_small","dry_grass"]};
-export function planBrzezinaDressing(data,terrain,ntl,settlement=null){
+export function planBrzezinaDressing(data,terrain,ntl,settlement=null,{mapId="brzezina_001",seed=0}={}){
+ const hash=(x,y,n=0)=>((Math.imul(x+17,73856093)^Math.imul(y+31,19349663)^Math.imul(n+1,83492791)^(seed?Math.imul(seed,n+19):0))>>>0);
  const {width:w,height:h,surface}=terrain,occupied=new Set(),details=[],byCell=new Map(),paths=new Set(),reserved=new Set();
  const at=(x,y)=>x>=0&&y>=0&&x<w&&y<h?surface[y*w+x]:null;
  const reserve=(x,y)=>{if(at(x,y)!==null)reserved.add(y*w+x);};
  for(const o of [...data.buildings,...data.infrastructure]){for(const k of rasterize(o.geometry,w,h))reserved.add(k);for(const s of o.stations||[])if(s.approach)reserve(s.approach.x,s.approach.y);}
- for(const p of data.portals||[])for(const e of [p.a,p.b])if(e.sceneId==="brzezina_001")for(const q of e.lanes||[e])for(const point of [q.trigger,q.arrival])if(point)reserve(point.x,point.y);
+ for(const p of data.portals||[])for(const e of [p.a,p.b])if(e.sceneId===mapId)for(const q of e.lanes||[e])for(const point of [q.trigger,q.arrival])if(point)reserve(point.x,point.y);
  for(const k of settlement?.finishes.keys()||[])reserved.add(k);
  const add=(id,x,y,allowed,rotation=0)=>{
   const e=ntl?.entries?.find(e=>e.id===id);
