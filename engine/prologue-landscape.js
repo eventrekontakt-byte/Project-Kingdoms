@@ -1,3 +1,5 @@
+import {paintOrganicRegion} from "./ages-organic.js?v=1.5.0";
+import {paintBrzezinaDressingTile} from "./brzezina-dressing.js?v=1.8.0";
 // MAP-START-001 R3D. Visual-only landscape. All material textures resolve through ATL.
 import {groundWear} from "./prologue-composition.js?v=1.1.0";
 export const LANDSCAPE_MATERIALS=Object.freeze({meadow:"atl.terrain.meadow","forest-floor":"atl.terrain.forest",road:"atl.terrain.trail",wall:"atl.terrain.rock","cliff-face":"atl.terrain.cliff",water:"atl.terrain.stream","bridge-deck":"atl.terrain.bridge_deck","bridge-edge":"atl.terrain.bridge_edge",bank:"atl.terrain.bank","cliff-rim":"atl.terrain.cliff_rim"});
@@ -34,16 +36,27 @@ function drawTile(c,s,x,y,a,z,size,art){
  }
  for(let i=0;i<4;i++){const [dx,dy]=dirs[i],next=s.tile(x+dx,y+dy);if(next==="wall")edge(c,a,z,size,i,"#223024ae");else if(next==="water"){edge(c,a,z,size,i,"#554d35b0");edgeMaterial(c,imageFor(art,"bank",x,y),a,z,size,i);}else if(tile==="road"&&next!=="road")edge(c,a,z,size,i,"#60764c75");else if(tile==="meadow"&&next==="forest-floor")edge(c,a,z,size,i,"#344b2e70");}
 }
+// AGES uses the same chunk/overview cache and culling as the legacy prologue.
+function drawAgesRegion(c,s,x,y,w,h,px,art){
+ const a=art.ages;paintOrganicRegion(c,a.art,x,y,w,h,px);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const X=x+i,Y=y+j,t=s.tile(X,Y),dx=i*px,dy=j*px;
+  // Retain the authored cliff-face artwork, not a smoothed collision boundary.
+  if(t==="wall"){drawTile(c,s,X,Y,dx,dy,px,art);continue;}
+  if(["meadow","grass","forest-floor"].includes(t)){const worn=groundWear(X,Y);if(worn>.06){c.save();c.globalAlpha=worn*.55;c.fillStyle=groundColor("road",X,Y);c.fillRect(dx,dy,px,px);const trail=imageFor(art,"road",X,Y);if(trail)c.drawImage(trail,dx,dy,px,px);c.restore();}}
+  paintBrzezinaDressingTile(c,a.dressing,a.art.images,s.width,X,Y,dx,dy,px);
+ }
+}
 // Bounded 16x16-tile cache, 24 pixels per tile, 12 chunks (~6.75 MiB of RGBA).
 const CHUNK=16,PIXELS=24,LIMIT=12,caches=new WeakMap(),fallbacks=new WeakMap();
 export const OVERVIEW_PIXELS=12;
 export function landscapeLOD(size,l,r,t,b){const chunks=l>r||t>b?0:(Math.floor(r/CHUNK)-Math.floor(l/CHUNK)+1)*(Math.floor(b/CHUNK)-Math.floor(t/CHUNK)+1);return size<16||chunks>LIMIT?"overview":"detail";}
 const newCanvas=()=>globalThis.document?.createElement("canvas")||null;
 // Bake the terrain in short slices. Yield between slices to keep input responsive.
-export async function bakeLandscape(s,art,{createCanvas=newCanvas,yieldWork=()=>new Promise(r=>setTimeout(r,0)),budgetMs=7}={}){const c=createCanvas();if(!c)return null;c.width=s.width*OVERVIEW_PIXELS;c.height=s.height*OVERVIEW_PIXELS;const ctx=c.getContext("2d");if(!ctx)return null;let start=performance.now();for(let y=0;y<s.height;y++){for(let x=0;x<s.width;x++)drawTile(ctx,s,x,y,x*OVERVIEW_PIXELS,y*OVERVIEW_PIXELS,OVERVIEW_PIXELS,art);if(performance.now()-start>=budgetMs){await yieldWork();start=performance.now();}}return c;}
+export async function bakeLandscape(s,art,{createCanvas=newCanvas,yieldWork=()=>new Promise(r=>setTimeout(r,0)),budgetMs=7}={}){const c=createCanvas();if(!c)return null;c.width=s.width*OVERVIEW_PIXELS;c.height=s.height*OVERVIEW_PIXELS;const ctx=c.getContext("2d");if(!ctx)return null;let start=performance.now();if(art?.ages){for(let y=0;y<s.height;y+=CHUNK)for(let x=0;x<s.width;x+=CHUNK){const tw=Math.min(CHUNK,s.width-x),th=Math.min(CHUNK,s.height-y),tile=createCanvas();tile.width=tw*OVERVIEW_PIXELS;tile.height=th*OVERVIEW_PIXELS;drawAgesRegion(tile.getContext("2d"),s,x,y,tw,th,OVERVIEW_PIXELS,art);ctx.drawImage(tile,x*OVERVIEW_PIXELS,y*OVERVIEW_PIXELS);if(performance.now()-start>=budgetMs){await yieldWork();start=performance.now();}}}else for(let y=0;y<s.height;y++){for(let x=0;x<s.width;x++)drawTile(ctx,s,x,y,x*OVERVIEW_PIXELS,y*OVERVIEW_PIXELS,OVERVIEW_PIXELS,art);if(performance.now()-start>=budgetMs){await yieldWork();start=performance.now();}}return c;}
 export function drawFallbackLandscape(c,s,cx,cy,w,h,size,l,r,t,b){const sx=x=>(x-cx)*size+w/2,sy=y=>(y-cy)*size+h/2;c.fillStyle="#17231f";c.fillRect(0,0,w,h);let im=fallbacks.get(s);if(!im){im=newCanvas();if(im){im.width=s.width;im.height=s.height;const p=im.getContext("2d");if(p){for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++){p.fillStyle=bridge(x,y)?"#98734d":groundColor(s.tile(x,y),x,y);p.fillRect(x,y,1,1);}fallbacks.set(s,im);}else im=null;}}if(im){c.drawImage(im,sx(0),sy(0),s.width*size,s.height*size);return;}for(let y=t;y<=b;y++){let x=l;while(x<=r){const tile=s.tile(x,y),end=x;let next=end+1;while(next<=r&&s.tile(next,y)===tile)next++;c.fillStyle=groundColor(tile,x,y);c.fillRect(sx(x),sy(y),(next-x)*size,size);x=next;}}}
 function chunkFor(s,art,x,y){if(!art||!globalThis.document?.createElement)return null;let cache=caches.get(art);if(!cache){cache=new Map();caches.set(art,cache);}const key=x+":"+y;let c=cache.get(key);if(c){cache.delete(key);cache.set(key,c);return c;}c=document.createElement("canvas");c.width=Math.min(CHUNK,s.width-x)*PIXELS;c.height=Math.min(CHUNK,s.height-y)*PIXELS;const ctx=c.getContext("2d");if(!ctx)return null;
- for(let j=0;j<c.height/PIXELS;j++)for(let i=0;i<c.width/PIXELS;i++)drawTile(ctx,s,x+i,y+j,i*PIXELS,j*PIXELS,PIXELS,art);
+ if(art.ages)drawAgesRegion(ctx,s,x,y,c.width/PIXELS,c.height/PIXELS,PIXELS,art);else for(let j=0;j<c.height/PIXELS;j++)for(let i=0;i<c.width/PIXELS;i++)drawTile(ctx,s,x+i,y+j,i*PIXELS,j*PIXELS,PIXELS,art);
  cache.set(key,c);while(cache.size>LIMIT)cache.delete(cache.keys().next().value);return c;}
 // Snap shared chunk edges in backing-store pixels, not CSS pixels. Fractional DPR otherwise leaves antialiased seams.
 export function deviceEdge(value,scale=1,offset=0){return (Math.round(value*scale+offset)-offset)/scale;}
