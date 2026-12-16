@@ -1,6 +1,6 @@
 # CHAT_HANDOVER — CMS 1.0
 
-2026-12-16 | AGES Brzezina B WIP, Alpha 0.3.177: domyślny AGES rural-temperate v8 seed 0x42525a37 w ensureBrzezinaDev; wybór klasycznego renderera w menu DEV, osobna preferencja localStorage, lazy MFS, diagnostyka canvas, zachowanie mapy/zapisów/kampanii. Cache shell 03177 + wersjonowany adapter. Commity 9f3c0ce,7b7055e,f69698d,d76db02,98a9de3. Test browser matrix ages/legacy: realny ruch, portale b010, save/reload, zmiana renderera bez resetu pozycji, izolacja kampanii; CI 49794657118 w toku; pełny 49794657287 w toku; Brzezina map 49794650807 PASS. AGES Brzezina A CI 49793726312 PASS: 41 scen,34 budynki,55 drzew,64 obiekty,1062 dekoracje,61 detali,172 ścieżki,0 ERROR/10 WARNING/1 INFO. Następnie QA B i odbiór wizualny; R4B po odbiorze. Pages/Android/offline fizyczny otwarte.
+2026-12-16 | AGES Przesmyk B WIP, Alpha 0.3.178: użytkownik potwierdził Brzezinę; 49794657118 ages/legacy i full 49794657287 PASS. Przesmyk r2: adapter engine/ages-prologue.js forest-deciduous v8 seed 0x50524f32, projekcja zwalidowanej sceny (wall→rock wyłącznie wizualnie), organiczny terrain, roślinność, zarządzana hydrografia/topografia, wykluczenia obiektów/dressingu/spawn, stare skały i warstwy story/fog/FX pozostają. DEV domyślnie AGES, klasyczny wybór i osobna preferencja, kampanie celowo legacy do QA. Cache 03178. Commity aaf7b2b–6b6a639. QA map/legacy art/offline + browser movement/save/switch/overview: 49796670732 w toku; full 49796670633 w toku. R4B odłożone na żądanie użytkownika do odbioru Przesmyku; bez zmiany MFS/story/save. Pages/Android/offline fizyczny otwarte.
 
 ## Kierunek
 D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii. D020/D022: obowiązkowy Jason i ocaleni; transfer do Brzeziny dopiero po zakończeniu warunków prologu.
@@ -13,4 +13,4 @@ D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS 
 - Otwarte: Android/odsłuch/loading, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety/rasy/GMS, fauna M05/dzik, negocjacje, PERF/ENV.
 
 ## Następna partia
-Sprawdź HEAD/Actions Brzezina B; popraw błędy QA, odbiór wizualny, później R4B. D024 obowiązuje. Historia w PROJECT_STATE, BACKLOG, DEVELOPMENT_LOG i Git.
+Sprawdź HEAD/Actions Przesmyk B, popraw QA i odbiór, później R4B. D024 obowiązuje. Historia w PROJECT_STATE, BACKLOG, DEVELOPMENT_LOG i Git.
