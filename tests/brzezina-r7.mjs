@@ -14,7 +14,7 @@ const rural=validateRuralAreas(m,d);console.log("Rural issues:",JSON.stringify(r
 
 import {admitBrzezinaDev} from "../engine/mfs/brzezina-dev.js";
 import {planBrzezinaResources} from "../engine/brzezina-resources.js";
-import {gatherResource,resourceAt,nearbyWorldItems} from "../systems/world-items.js";
+import {gatherResource,resourceAt,nearbyWorldItems,campaignMinute,regrowthMinutes,initializeBrzezinaRegrowth,gatheringRows} from "../systems/world-items.js";
 import {definition} from "../systems/inventory.js";
 const input=admitBrzezinaDev(m,d),bundle=input.bundle,scene=bundle.scenes.get(m.mapId);
 const ntl=JSON.parse(await readFile(new URL("../assets/catalogs/nature/NTL_1.0.json",import.meta.url),"utf8"));
@@ -27,7 +27,7 @@ assert.ok(rp.instances.some(e=>e.assetId==="gather_mushrooms"));
 const parcelCells=new Set([...bundle.parcels.values()].flatMap(p=>[...p.cells]));
 for(const e of rp.instances){const k=e.y*scene.width+e.x;assert.ok(!scene.blocked(e.x,e.y)&&!scene.objects.has(k)&&!scene.portals.has(k)&&!parcelCells.has(k));assert.ok(definition("nature."+e.assetId));assert.ok((await readFile(new URL("../"+e.path,import.meta.url))).length>0);}
 const art={plan:rp,images:new Map([...rp.needed].map(p=>[p,{}]))};
-const e=rp.instances[0],pos={map:m.mapId,floor:0,x:e.x,y:e.y},state={player:{...pos},inventory:[],objects:{}};
+const e=rp.instances[0],pos={map:m.mapId,floor:0,x:e.x,y:e.y},state={player:{...pos},inventory:[],objects:{},clock:{day:1,hour:8,minute:0}};
 assert.equal(resourceAt(state,pos,art)?.assetId,e.assetId);
 assert.ok(nearbyWorldItems(state,art,{w:scene.width,h:scene.height}).some(r=>r.resource?.id===e.id));
 assert.ok(gatherResource(state,pos,art).ok);assert.equal(state.inventory[0].itemId,"nature."+e.assetId);assert.equal(state.inventory[0].quantity,1);
@@ -62,3 +62,21 @@ for(const {sc,o,station:s} of seats){
  assert.equal(takeSeat(st,o,sc).ok,false);
 }
 console.log("Brzezina seating PASS",JSON.stringify({stations:seats.length,objects:new Set(seats.map(v=>v.o.id)).size,types:[...new Set(seats.map(v=>v.o.type))],outdoor:seats.filter(v=>v.sc.id===m.mapId).length}));
+
+const clockFrom=n=>({day:Math.floor(n/1440)+1,hour:Math.floor(n%1440/60),minute:n%60});
+for(const assetId of new Set(rp.instances.map(e=>e.assetId))){
+ const e=rp.instances.find(v=>v.assetId===assetId),pos={map:m.mapId,floor:0,x:e.x,y:e.y};
+ const st={player:{...pos},inventory:[],objects:{},clock:{day:30,hour:23,minute:59}};
+ const start=campaignMinute(st.clock),delay=regrowthMinutes(assetId),k="worlditem:gather:"+m.mapId+":0:"+e.x+":"+e.y+":"+assetId,skill=assetId.startsWith("herb_")?"herbalism":"foraging";
+ assert.ok(delay>0);assert.ok(gatherResource(st,pos,art).ok);assert.equal(st.objects[k].readyAt,start+delay);assert.equal(st.player.gatheringSkills[skill].xp,1);
+ const resumed=JSON.parse(JSON.stringify(st));resumed.clock=clockFrom(start+delay-1);
+ assert.equal(resourceAt(resumed,pos,art),null);assert.equal(gatherResource(resumed,pos,art).ok,false);assert.equal(resumed.player.gatheringSkills[skill].xp,1);
+ resumed.clock=clockFrom(start+delay);assert.equal(resourceAt(resumed,pos,art).id,e.id);
+ resumed.paused=true;assert.equal(gatherResource(resumed,pos,art).ok,false);resumed.paused=false;
+ assert.ok(gatherResource(resumed,pos,art).ok);assert.equal(resumed.inventory[0].quantity,2);assert.equal(resumed.player.gatheringSkills[skill].xp,2);
+ assert.equal(resumed.objects[k].readyAt,start+2*delay);assert.equal(gatherResource(resumed,pos,art).ok,false);
+ const legacy={...st,objects:{[k]:{taken:true}}};initializeBrzezinaRegrowth(legacy);assert.equal(legacy.objects[k].readyAt,start+delay);legacy.clock=clockFrom(start+1);initializeBrzezinaRegrowth(legacy);assert.equal(legacy.objects[k].readyAt,start+delay);
+ for(let i=0;i<18;i++){resumed.clock=clockFrom(resumed.objects[k].readyAt);assert.ok(gatherResource(resumed,pos,art).ok);}
+ assert.deepEqual(resumed.player.gatheringSkills[skill],{level:1,xp:0});assert.equal(gatheringRows(resumed.player).find(r=>r.id===skill).next,25);
+}
+console.log("Brzezina R1C regrowth and M05 practice PASS: 13 types, boundary, pause, old records, repeat, XP threshold");

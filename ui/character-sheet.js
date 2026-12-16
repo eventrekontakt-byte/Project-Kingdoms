@@ -1,3 +1,4 @@
+import {gatheringRows} from "../systems/world-items.js?v=1.3.0";
 import {characterSheet} from "../systems/character-sheet.js?v=1.2.0";
 import {SLOTS} from "../assets/catalogs/items/item-catalog.js?v=1.2.0";
 export function setupCharacterSheet({getState,canOpen,onOpen,onClose,drawHero=async()=>false}){
@@ -15,6 +16,7 @@ export function setupCharacterSheet({getState,canOpen,onOpen,onClose,drawHero=as
   $("characterAttributes").replaceChildren(...s.attributes.map(a=>{const tr=make("tr");tr.dataset.attribute=a.id;const th=make("th",a.label+" ("+a.id+")");th.scope="row";tr.append(th,make("td",num(a.base)),make("td",signed(a.lifepath)),make("td",signed(a.condition)),make("td",num(a.effective)));return tr;}));
   $("characterVitals").replaceChildren(...s.vitalRows.map(v=>{const row=make("div");row.dataset.stat=v.id;const line=make("div"),value=make("strong",num(v.value)+" / "+num(v.max)),bar=make("progress");line.append(make("span",v.label),value);bar.max=v.max;bar.value=v.value;bar.setAttribute("aria-label",v.label);row.append(line,bar);return row;}));
   pairs($("characterCombatSkills"),s.combatSkills.map(v=>[v.label,v.level+"/100 · "+(v.next?v.xp+"/"+v.next+" XP":"MAX")]));
+  pairs($("characterGatheringSkills"),gatheringRows(getState().player).map(v=>[v.label,v.level+"/100 · "+(v.next?v.xp+"/"+v.next+" XP":"MAX")]));
   $("characterCondition").textContent=(s.conditionText||"Brak kar zdrowia i potrzeb")+" · Sprawność "+pct(s.condition.physical)+" · Regeneracja "+pct(s.condition.energy);
   pairs($("characterDerived"),[["Maksymalne HP",num(s.limits.hp)],["Maksymalna energia",num(s.limits.energy)],["Udźwig",num(s.load.capacity)+" kg"],["Obciążenie",num(s.load.mass)+" kg ("+pct(s.load.ratio)+")"],["Ruch lokalny",s.movable?pct(s.speed)+" prędkości podstawowej":"Zablokowany"],["Regeneracja energii",num(s.regenPerSecond)+" pkt/s"],["Mana","Nieustalony potencjał"],["Nauka (wzór GMS)",s.formula?pct(s.formula.learningMultiplier):"—"],["Ruch DEX (wzór GMS)",s.formula?pct(s.formula.movementMultiplier):"—"],["Obrażenia wręcz (wzór GMS)",s.formula?pct(s.formula.meleeMultiplier):"—"]]);
   $("characterHistory").replaceChildren(...(s.history.length?s.history.map(x=>make("li",x.label+": "+x.choice)):[make("li","Brak zapisanej historii.")]));
