@@ -1,5 +1,6 @@
 // P2F1: Brzezina visual-only surfaces. No prologue-specific coordinates or collision edits.
-import {paintBrzezinaDressingTile} from "./brzezina-dressing.js?v=1.1.0";
+import {paintBrzezinaDressingTile} from "./brzezina-dressing.js?v=1.3.0";
+import {prepareOrganicTerrain,paintOrganicRegion} from "./ages-organic.js?v=1.0.0";
 import {paintSettlementFinish,paintSettlementShadows} from "./brzezina-settlement.js?v=1.0.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {chooseVariant,validSprite} from "./asset-overrides.js?v=0.3.50";
@@ -14,7 +15,7 @@ const hash=(x,y,n=0)=>((Math.imul(x+17,73856093)^Math.imul(y+31,19349663)^Math.i
 function noise(x,y,step=9){const X=Math.floor(x/step),Y=Math.floor(y/step),u=x/step-X,v=y/step-Y,t=u*u*(3-2*u),s=v*v*(3-2*v),h=(a,b)=>hash(a,b)%1000/999;return (h(X,Y)*(1-t)+h(X+1,Y)*t)*(1-s)+(h(X,Y+1)*(1-t)+h(X+1,Y+1)*t)*s;}
 function color(tile,x,y){const c=colors[tile]||colors.meadow,v=(noise(x,y)-.5)*22+(noise(x+25,y-16,3)-.5)*7;return "rgb("+c.map(a=>Math.round(a+v)).join(",")+")";}
 const dirs=[[1,0],[-1,0],[0,1],[0,-1]],green=new Set(["meadow","grass","forest-floor","pasture"]),dirt=new Set(["road","yard","field_path"]);
-export function planBrzezinaTerrain(data,width,height,atl,{mapId="brzezina_001",seed=0,relief=false}={}){
+export function planBrzezinaTerrain(data,width,height,atl,{mapId="brzezina_001",seed=0,relief=false,organic=false}={}){
  const surface=Array(width*height).fill(data.terrain.defaultTile),furrow=new Uint8Array(width*height),bridges=new Set();
  const paint=(o,t)=>{for(const k of rasterize(o.geometry,width,height))surface[k]=t;};
  for(const r of data.terrain.regions){
@@ -27,7 +28,7 @@ export function planBrzezinaTerrain(data,width,height,atl,{mapId="brzezina_001",
   const type=r.surface==="stone"?"stone":r.class==="R4"||mapId==="brzezina_001"&&r.id.endsWith(".north_east")?"field_path":r.class==="R2"?"yard":"road";
   for(const k of rasterize(r.geometry,width,height)){if(!bridges.has(k))surface[k]=type;furrow[k]=0;}
  }
- const materials=new Map(),paths=new Set(),used=new Set([...surface,"bank","bridge_edge"]);
+ const materials=new Map(),paths=new Set(),used=new Set([...surface,"bank","bridge_edge",...(organic?["meadow","yard","field_path"]:[])]);
  for(const key of used){
   const id="atl.terrain."+TERRAIN_IDS[key],e=atl?.entries?.find(e=>e.id===id);
   const variants=["v1","v2","v3"].map(v=>chooseVariant("ATL",e,v)).map(v=>v&&validSprite(v.sprite)?v.sprite:null);
@@ -69,17 +70,22 @@ function canvas(w,h){const c=globalThis.document?.createElement("canvas");if(!c)
 export async function prepareBrzezinaTerrain(plan,images,dressing=null,settlement=null){
  const art={plan,images,dressing,settlement,cache:new Map(),overview:null,status:plan.complete&&plan.paths.every(p=>images.has(p))?"ready":"partial"};
  const c=canvas(plan.width*OVERVIEW,plan.height*OVERVIEW),ctx=c?.getContext("2d");if(!ctx)return art;
+ if(plan.organic){art.organic=prepareOrganicTerrain(art);let start=performance.now();for(let y=0;y<plan.height;y+=CHUNK)for(let x=0;x<plan.width;x+=CHUNK){const w=Math.min(CHUNK,plan.width-x),h=Math.min(CHUNK,plan.height-y),part=canvas(w*OVERVIEW,h*OVERVIEW);paintRegion(part.getContext("2d"),art,x,y,w,h,OVERVIEW);ctx.drawImage(part,x*OVERVIEW,y*OVERVIEW);if(performance.now()-start>=7){await new Promise(r=>setTimeout(r,0));start=performance.now();}}art.overview=c;return art;}
  let start=performance.now();for(let y=0;y<plan.height;y++){
   for(let x=0;x<plan.width;x++)drawBrzezinaTerrainTile(ctx,art,x,y,x*OVERVIEW,y*OVERVIEW,OVERVIEW);
   if(performance.now()-start>=7){await new Promise(r=>setTimeout(r,0));start=performance.now();}
  }
  art.overview=c;return art;
 }
+function paintRegion(ctx,art,x,y,w,h,px){
+ if(art.organic){paintOrganicRegion(ctx,art,x,y,w,h,px);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=x+i,Y=y+j,a=i*px,b=j*px;paintBrzezinaDressingTile(ctx,art.dressing,art.images,art.plan.width,X,Y,a,b,px);paintSettlementShadows(ctx,art.settlement,art.plan.width,X,Y,a,b,px);}return;}
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++)drawBrzezinaTerrainTile(ctx,art,x+i,y+j,i*px,j*px,px);
+}
 function chunk(art,x,y){
  const key=x+":"+y,cache=art.cache;let c=cache.get(key);
  if(c){cache.delete(key);cache.set(key,c);return c;}
  const p=art.plan,w=Math.min(CHUNK,p.width-x),h=Math.min(CHUNK,p.height-y);c=canvas(w*PIXELS,h*PIXELS);const ctx=c?.getContext("2d");if(!ctx)return null;
- for(let j=0;j<h;j++)for(let i=0;i<w;i++)drawBrzezinaTerrainTile(ctx,art,x+i,y+j,i*PIXELS,j*PIXELS,PIXELS);
+ paintRegion(ctx,art,x,y,w,h,PIXELS);
  cache.set(key,c);while(cache.size>LIMIT)cache.delete(cache.keys().next().value);return c;
 }
 export function drawBrzezinaTerrain(ctx,art,{cx,cy,w,h,size,left,right,top,bottom}){
