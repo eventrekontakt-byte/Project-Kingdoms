@@ -302,3 +302,26 @@ assert.deepEqual(normalizeCraftingSkills(artisan.player),{carpentry:{level:0,xp:
 assert.equal(craftQuality(0,30).quality,"normal");assert.equal(craftQuality(100,100,100,100,100).quality,"masterwork");
 assert.equal(serializeGame(artisan).state.player.craftingSkills.cooking.xp,1);
 console.log("Brzezina R3D crafting PASS: saw, mill, cook, material/payment/heat, time and skills");
+
+// R3E: r7 has no authored mining site. A catalog graphic, stone paving,
+// storage container or wall prop is not authority to generate ore.
+const miningAssetIds=new Set(ntl.entries.filter(e=>e.category==="rocks"&&e.interactionType==="resource").map(e=>e.id));
+assert.ok(miningAssetIds.has("ore_iron_surface")&&miningAssetIds.has("ore_copper_surface")&&miningAssetIds.has("ore_coal_surface"));
+assert.equal(ntl.entries.find(e=>e.id==="rock_mossy").interactionType,"decorative");
+const mineralToken=v=>typeof v==="string"&&(miningAssetIds.has(v)||/^(?:mine|mining|quarry|ore_deposit|mineral_deposit|extract_ore|mine_ore|rock_deposit)$/.test(v));
+const authoredRecords=[...d.terrain.regions,...d.parcels,...d.buildings,...d.infrastructure,...d.portals,...d.interiors.flatMap(f=>f.objects)];
+const miningCandidates=authoredRecords.filter(o=>[o.type,o.kind,o.plannedUse,o.assetId,o.templateRef?.id,...(o.functions||[]),...(o.capabilities||[]),...(o.stations||[]).map(s=>s.action)].some(mineralToken));
+assert.deepEqual(miningCandidates.map(o=>o.id),[]);
+assert.deepEqual(d.terrain.regions.filter(r=>r.tile==="stone").map(r=>r.id),["brzezina_001.terrain.green"]);
+assert.ok(rp.instances.every(e=>!miningAssetIds.has(e.assetId)));
+const smithScene=bundle.scenes.get("brzezina_001.b005.f0"),oreCrate=smithScene.records.get("brzezina_001.b005.f0.o12");
+assert.equal(oreCrate.type,"ore_crate");assert.deepEqual(oreCrate.stations.map(s=>s.action),["storage"]);
+const smithFloor=d.interiors.find(f=>f.id===smithScene.id);
+assert.ok(smithFloor.decorations.some(o=>o.type==="wall_mining_pick"));assert.ok(smithFloor.decorations.some(o=>o.type==="prop_ore"));
+const miner={player:{map:smithScene.id,floor:0,...oreCrate.stations[0].approach,vitals:{hp:100,energy:100}},clock:{day:1,hour:8,minute:0},inventory:[],equipment:{},objects:{}};
+const minerBefore=structuredClone(miner);
+assert.ok(objectActions(oreCrate,miner).every(a=>a.id!=="take"&&a.id!=="open"&&!mineralToken(a.id)));
+assert.deepEqual(containerItems(miner,oreCrate),[]);
+assert.equal(useObject(miner,oreCrate,"mine"),"Nieznana czynność.");
+assert.deepEqual(miner,minerBefore);
+console.log("Brzezina R3E audit PASS: no authored mining site, stone plaza and smithy props do not generate ore");
