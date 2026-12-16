@@ -1,6 +1,7 @@
 // AGES-002: continuous, visual-only materials in world coordinates.
 // The MFS raster is read-only. Logical shorelines, portals and movement are unchanged.
 import {topographyLight,topographyExposure} from "./ages-topography.js?v=1.0.0";
+import {paintManagedHydro} from "./ages-hydro-assets.js?v=1.0.0";
 import {hydroDepthAt,paintHydroDetails} from "./ages-hydrology.js?v=1.0.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
@@ -156,7 +157,7 @@ export function paintOrganicRegion(ctx,art,x,y,w,h,px){
   dst[k]=r*(1+tint);dst[k+1]=g*(1+tint);dst[k+2]=b*(1+tint);dst[k+3]=255;
  }
  ctx.putImageData(image,0,0);
- if(art.plan.hydrology)paintHydroDetails(ctx,art.plan.hydrology,x,y,w,h,px);
+ if(art.plan.hydrology&&!paintManagedHydro(ctx,art.plan.hydrology,art.plan.hydroAssets,art.images,x,y,w,h,px))paintHydroDetails(ctx,art.plan.hydrology,x,y,w,h,px);
  // Continuous parallel wheel tracks, clipped strictly to actual road cells; no bridge/field paths.
  ctx.save();try{
   ctx.scale(px,px);ctx.translate(-x,-y);ctx.beginPath();

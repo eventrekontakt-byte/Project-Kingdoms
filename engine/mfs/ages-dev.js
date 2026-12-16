@@ -1,5 +1,5 @@
 // Isolated AGES test map: authored MFS topology; no registration in world.json.
-import {validAgesProfile} from "../ages-biomes.js?v=1.0.0";
+import {validAgesProfile} from "../ages-biomes.js?v=1.1.0";
 import {readValidationInputs,validateMap} from "./validator.js?v=0.3.35";
 import {validateRuralAreas} from "./rural-areas.js?v=0.3.42";
 export const AGES_TEST_ID="ages_test_001";

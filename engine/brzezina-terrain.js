@@ -1,6 +1,6 @@
 // P2F1: Brzezina visual-only surfaces. No prologue-specific coordinates or collision edits.
 import {paintBrzezinaDressingTile} from "./brzezina-dressing.js?v=1.7.0";
-import {prepareOrganicTerrain,paintOrganicRegion} from "./ages-organic.js?v=1.3.0";
+import {prepareOrganicTerrain,paintOrganicRegion} from "./ages-organic.js?v=1.4.0";
 import {paintSettlementFinish,paintSettlementShadows} from "./brzezina-settlement.js?v=1.0.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {chooseVariant,validSprite} from "./asset-overrides.js?v=0.3.50";

@@ -1,9 +1,10 @@
 // P2E4B: game renderer for the isolated Brzezina review map.
-import {planBrzezinaTerrain,prepareBrzezinaTerrain,drawBrzezinaTerrain} from "./brzezina-terrain.js?v=1.9.0";
+import {planBrzezinaTerrain,prepareBrzezinaTerrain,drawBrzezinaTerrain} from "./brzezina-terrain.js?v=2.0.0";
 import {chooseSettlementExterior,planSettlementDressing} from "./ages-settlement.js?v=1.0.0";
 import {planTopography} from "./ages-topography.js?v=1.0.0";
+import {planHydroAssets} from "./ages-hydro-assets.js?v=1.0.0";
 import {planHydrology} from "./ages-hydrology.js?v=1.0.0";
-import {planOrganicTerrain} from "./ages-organic.js?v=1.3.0";
+import {planOrganicTerrain} from "./ages-organic.js?v=1.4.0";
 import {planBrzezinaSettlement,drawSettlementThreshold} from "./brzezina-settlement.js?v=1.1.0";
 import {planBrzezinaDressing,drawBrzezinaWater} from "./brzezina-dressing.js?v=1.7.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
@@ -45,6 +46,7 @@ export function planBrzezina(data,width,height,{atl,ntl,otl},options={}){
  const dressing=planBrzezinaDressing(data,terrain,ntl,settlement,options);
  if(options.organic)terrain.organic=planOrganicTerrain(data,terrain,settlement);
  if(options.hydrology)terrain.hydrology=planHydrology(terrain);
+ if(options.managedHydro&&terrain.hydrology){terrain.hydroAssets=planHydroAssets(terrain.hydrology,otl);for(const path of terrain.hydroAssets.paths)paths.add(path);}
  if(options.topography)terrain.topography=planTopography(terrain,settlement);
  return {width,height,ground,buildings,trees,props,rural,paths:[...paths],terrain,dressing,settlement};
 }
@@ -53,7 +55,7 @@ export async function prepareBrzezinaArtwork(data,width,height,base,options={}){
  const plan=planBrzezina(data,width,height,{atl,ntl,otl},options),images=new Map();
  const allPaths=[...new Set([...plan.paths,...plan.terrain.paths,...plan.dressing.paths])];
  await Promise.all(allPaths.map(path=>new Promise(resolve=>{const img=new Image();img.onload=()=>{images.set(path,img);resolve();};img.onerror=()=>resolve();img.src=new URL(path,base);})));
- const complete=plan.buildings.every(x=>x.b)&&plan.trees.every(x=>x.b)&&plan.props.every(x=>x.b)&&plan.rural.filter(x=>x.o.rural.kind==="crop").every(x=>x.b);
+ const complete=(!plan.terrain.hydroAssets||plan.terrain.hydroAssets.complete)&&plan.buildings.every(x=>x.b)&&plan.trees.every(x=>x.b)&&plan.props.every(x=>x.b)&&plan.rural.filter(x=>x.o.rural.kind==="crop").every(x=>x.b);
  const terrain=await prepareBrzezinaTerrain(plan.terrain,images,plan.dressing,plan.settlement);
  return {plan,images,terrain,status:complete&&images.size===allPaths.length&&terrain.status==="ready"?"ready":"partial"};
 }
