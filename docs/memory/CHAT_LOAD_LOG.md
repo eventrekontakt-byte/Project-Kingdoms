@@ -433,3 +433,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-16 | AGES-007B: potwierdzone Node i Chromium obu map, regresja Brzeziny; pełny CI otwarty. Checkpoint, obciążenie wysokie.
 
 2026-12-16 | AGES-007C: odczyt CMS/CI, audyt hydrografii i OTL, 4 definicje/12 SVG, adapter v8, testy obu map, izolacja fixture walki; Node Test 1 PASS, browser/full/Wild otwarte. Obciążenie wysokie, checkpoint.
+
+2026-12-16 | AGES-007D: CMS/CI, selektywnie atlas/ekologia/profile/runtime, regionalne pola v9, testy danych i pikseli; syntax fix, Node Wild PASS, browser/full otwarte. AGES-007C CI PASS. Obciążenie wysokie; checkpoint.
