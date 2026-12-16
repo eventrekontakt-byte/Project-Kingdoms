@@ -36,7 +36,8 @@ function roadTracks(data,p){
  for(const r of data.roads||[]){
   if(r.width<3)continue;
   const cells=[...rasterize(r.geometry,p.width,p.height)],xs=cells.map(k=>k%p.width),ys=cells.map(k=>Math.floor(k/p.width));
-  const horizontal=Math.max(...xs)-Math.min(...xs)>=Math.max(...ys)-Math.min(...ys);
+  let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;for(let i=0;i<cells.length;i++){xmin=Math.min(xmin,xs[i]);xmax=Math.max(xmax,xs[i]);ymin=Math.min(ymin,ys[i]);ymax=Math.max(ymax,ys[i]);}
+  const horizontal=xmax-xmin>=ymax-ymin;
   const slices=new Map();
   for(let i=0;i<cells.length;i++){const a=horizontal?xs[i]:ys[i],b=horizontal?ys[i]:xs[i];if(!slices.has(a))slices.set(a,[]);slices.get(a).push(b);}
   let active=[];
@@ -142,7 +143,8 @@ export function paintOrganicRegion(ctx,art,x,y,w,h,px){
   }
   const shore=raw>0&&raw<1?Math.max(0,1-Math.abs(raw-.43)/.23)*.32:0;
   r=mix(r,137,shore);g=mix(g,135,shore);b=mix(b,104,shore);
-  const tint=sampleGrid(p,p.light,X,Y)+Math.sin(X*.46+Math.sin(Y*.31))*Math.sin(Y*.41)*.045;
+  const row=art.plan.furrow?.[at(p,Math.floor(X),Math.floor(Y))]&&art.plan.surface[at(p,Math.floor(X),Math.floor(Y))]==="soil"?-.08*Math.sin(Math.PI*(Y-Math.floor(Y))):0;
+  const tint=sampleGrid(p,p.light,X,Y)+Math.sin(X*.46+Math.sin(Y*.31))*Math.sin(Y*.41)*.045+row;
   dst[k]=r*(1+tint);dst[k+1]=g*(1+tint);dst[k+2]=b*(1+tint);dst[k+3]=255;
  }
  ctx.putImageData(image,0,0);
