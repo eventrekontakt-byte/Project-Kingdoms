@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "catalog": "ATL",
-  "catalogVersion": "1.4.0",
+  "catalogVersion": "1.5.0",
   "status": "review",
   "purpose": "Architectural and outdoor Texture Library; visual variants only",
   "tilePixels": 32,
@@ -3481,6 +3481,82 @@
         "collision": "map-authoritative",
         "orientation": "match-template"
       }
+    },
+    {
+      "id": "atl.terrain.tilled_soil",
+      "name": "Ziemia uprawna",
+      "category": "terrain",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/tilled_soil/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/tilled_soil/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/tilled_soil/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "brzezina-terrain-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
+    },
+    {
+      "id": "atl.terrain.pasture",
+      "name": "Darń pastwiska",
+      "category": "terrain",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/pasture/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/pasture/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/pasture/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "brzezina-terrain-001",
+      "tags": [
+        "rural",
+        "village",
+        "farm"
+      ],
+      "settlementTypes": [
+        "village",
+        "farm",
+        "hamlet"
+      ]
     }
   ]
 }
