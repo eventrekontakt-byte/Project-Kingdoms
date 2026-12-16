@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "catalog": "ATL",
-  "catalogVersion": "1.5.0",
+  "catalogVersion": "1.6.0",
   "status": "review",
   "purpose": "Architectural and outdoor Texture Library; visual variants only",
   "tilePixels": 32,
@@ -3556,6 +3556,550 @@
         "village",
         "farm",
         "hamlet"
+      ]
+    },
+    {
+      "id": "atl.terrain.leaf_litter",
+      "name": "Ściółka liściasta",
+      "category": "terrain",
+      "logicalTile": "forest-floor",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/leaf_litter/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/leaf_litter/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/leaf_litter/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "forest-deciduous",
+        "forest"
+      ]
+    },
+    {
+      "id": "atl.terrain.forest_glade",
+      "name": "Leśna darń",
+      "category": "terrain",
+      "logicalTile": "meadow",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/forest_glade/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/forest_glade/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/forest_glade/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "forest-deciduous",
+        "forest"
+      ]
+    },
+    {
+      "id": "atl.terrain.needle_litter",
+      "name": "Ściółka iglasta",
+      "category": "terrain",
+      "logicalTile": "forest-floor",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/needle_litter/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/needle_litter/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/needle_litter/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "forest-coniferous",
+        "forest"
+      ]
+    },
+    {
+      "id": "atl.terrain.conifer_glade",
+      "name": "Darń iglasta",
+      "category": "terrain",
+      "logicalTile": "meadow",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/conifer_glade/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/conifer_glade/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/conifer_glade/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "forest-coniferous",
+        "forest"
+      ]
+    },
+    {
+      "id": "atl.terrain.peat_mud",
+      "name": "Torf i mokre błoto",
+      "category": "terrain",
+      "logicalTile": "forest-floor",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/peat_mud/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/peat_mud/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/peat_mud/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "wetland",
+        "marsh"
+      ]
+    },
+    {
+      "id": "atl.terrain.marsh_grass",
+      "name": "Wilgotna darń",
+      "category": "terrain",
+      "logicalTile": "meadow",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/marsh_grass/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/marsh_grass/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/marsh_grass/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "wetland",
+        "marsh"
+      ]
+    },
+    {
+      "id": "atl.terrain.alpine_scree",
+      "name": "Piarg górski",
+      "category": "terrain",
+      "logicalTile": "forest-floor",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/alpine_scree/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/alpine_scree/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/alpine_scree/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "alpine",
+        "rocky"
+      ]
+    },
+    {
+      "id": "atl.terrain.alpine_turf",
+      "name": "Darń górska",
+      "category": "terrain",
+      "logicalTile": "meadow",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/alpine_turf/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/alpine_turf/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/alpine_turf/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "alpine",
+        "rocky"
+      ]
+    },
+    {
+      "id": "atl.terrain.coastal_sand",
+      "name": "Piasek nadmorski",
+      "category": "terrain",
+      "logicalTile": "forest-floor",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/coastal_sand/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/coastal_sand/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/coastal_sand/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "coastal",
+        "coast"
+      ]
+    },
+    {
+      "id": "atl.terrain.dune_grass",
+      "name": "Darń wydmowa",
+      "category": "terrain",
+      "logicalTile": "meadow",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/dune_grass/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/dune_grass/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/dune_grass/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "coastal",
+        "coast"
+      ]
+    },
+    {
+      "id": "atl.terrain.steppe_earth",
+      "name": "Sucha ziemia stepowa",
+      "category": "terrain",
+      "logicalTile": "forest-floor",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/steppe_earth/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/steppe_earth/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/steppe_earth/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "steppe",
+        "steppe"
+      ]
+    },
+    {
+      "id": "atl.terrain.steppe_grass",
+      "name": "Sucha darń stepowa",
+      "category": "terrain",
+      "logicalTile": "meadow",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/steppe_grass/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/steppe_grass/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/steppe_grass/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "steppe",
+        "steppe"
+      ]
+    },
+    {
+      "id": "atl.terrain.arid_gravel",
+      "name": "Jałowy żwir",
+      "category": "terrain",
+      "logicalTile": "forest-floor",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/arid_gravel/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/arid_gravel/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/arid_gravel/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "wasteland",
+        "wasteland"
+      ]
+    },
+    {
+      "id": "atl.terrain.arid_ground",
+      "name": "Spękana ziemia",
+      "category": "terrain",
+      "logicalTile": "meadow",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/arid_ground/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/arid_ground/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/arid_ground/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "wasteland",
+        "wasteland"
+      ]
+    },
+    {
+      "id": "atl.terrain.snow_forest",
+      "name": "Śnieg leśny",
+      "category": "terrain",
+      "logicalTile": "forest-floor",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/snow_forest/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/snow_forest/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/snow_forest/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "snowland",
+        "snow"
+      ]
+    },
+    {
+      "id": "atl.terrain.snow_cover",
+      "name": "Pokrywa śnieżna",
+      "category": "terrain",
+      "logicalTile": "meadow",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "variants": [
+        {
+          "id": "v1",
+          "sprite": "assets/sprites/architecture/terrain/snow_cover/v1.svg",
+          "status": "review"
+        },
+        {
+          "id": "v2",
+          "sprite": "assets/sprites/architecture/terrain/snow_cover/v2.svg",
+          "status": "review"
+        },
+        {
+          "id": "v3",
+          "sprite": "assets/sprites/architecture/terrain/snow_cover/v3.svg",
+          "status": "review"
+        }
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "snowland",
+        "snow"
       ]
     }
   ]

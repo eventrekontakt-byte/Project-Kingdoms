@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "catalog": "NTL",
-  "catalogVersion": "1.1.0",
+  "catalogVersion": "1.2.0",
   "status": "review",
   "tilePixels": 32,
   "categories": [
@@ -6505,6 +6505,430 @@
         "hamlet"
       ],
       "crop": "herbs"
+    },
+    {
+      "id": "ages_leaf_carpet",
+      "name": "Liście leśne",
+      "category": "ground_details",
+      "subcategory": "biome",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest"
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "forest-deciduous"
+      ],
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_leaf_carpet/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_leaf_carpet/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_leaf_carpet/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "ages_pine_needles",
+      "name": "Igliwie i szyszki",
+      "category": "ground_details",
+      "subcategory": "biome",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "forest"
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "forest-coniferous"
+      ],
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_pine_needles/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_pine_needles/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_pine_needles/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "ages_marsh_sedge",
+      "name": "Kępa turzyc",
+      "category": "ground_details",
+      "subcategory": "biome",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "marsh"
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "wetland"
+      ],
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_marsh_sedge/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_marsh_sedge/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_marsh_sedge/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "ages_alpine_gravel",
+      "name": "Drobne odłamki skalne",
+      "category": "ground_details",
+      "subcategory": "biome",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "rocky"
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "alpine"
+      ],
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_alpine_gravel/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_alpine_gravel/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_alpine_gravel/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "ages_shell_fragments",
+      "name": "Drobne muszle",
+      "category": "ground_details",
+      "subcategory": "biome",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "coast"
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "coastal"
+      ],
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_shell_fragments/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_shell_fragments/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_shell_fragments/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "ages_steppe_tuft",
+      "name": "Kępka suchej trawy",
+      "category": "ground_details",
+      "subcategory": "biome",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "steppe"
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "steppe"
+      ],
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_steppe_tuft/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_steppe_tuft/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_steppe_tuft/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "ages_arid_pebbles",
+      "name": "Żwir pustkowia",
+      "category": "ground_details",
+      "subcategory": "biome",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "wasteland"
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "wasteland"
+      ],
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_arid_pebbles/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_arid_pebbles/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_arid_pebbles/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "ages_snow_tuft",
+      "name": "Oszroniona trawa",
+      "category": "ground_details",
+      "subcategory": "biome",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blockingHint": false,
+      "interactionType": "decorative",
+      "states": [
+        "default"
+      ],
+      "biomes": [
+        "snow"
+      ],
+      "status": "review",
+      "pack": "ages-biomes-001",
+      "tags": [
+        "AGES",
+        "snowland"
+      ],
+      "variants": [
+        {
+          "id": "a",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_snow_tuft/default.a.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "b",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_snow_tuft/default.b.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        },
+        {
+          "id": "c",
+          "state": "default",
+          "sprite": "assets/sprites/nature/ground_details/ages_snow_tuft/default.c.svg",
+          "canvas": {
+            "w": 32,
+            "h": 32
+          }
+        }
+      ]
     }
   ]
 }
