@@ -14,11 +14,15 @@
 | ID | Zakres | Kryterium |
 |---|---|---|
 | R1A | Zioła, grzyby, owoce leśne | Publiczne, dostępne punkty, rozpoznanie, zbieranie, przedmiot M07, wyczerpanie, zapis/reload, ten sam stan w AGES i legacy. Wdrożenie 0.3.179: 221/13/27, Node, Chromium AGES/legacy i full CI PASS; Pages/Android otwarte. |
-| R1B | Krzesła, ławy, stołki | Stanowisko sit, podejście, zajętość, realna pozycja/klip CTL, wstawanie i przerwanie ruchem, test wnętrza i zewnętrza. Bez magicznej regeneracji. 0.3.180: Node 40/28 PASS, Chromium w toku; stan sesyjny, po reload stojący na approach. NPC occupancy i płynny rise otwarte. |
-| R1C | Odnawianie i rozwój zbieractwa | Czas gry M28, stan harvested/regrowing, M05 zielarstwo/zbieractwo, balans i warunki środowiska; bez resetu przy reload. |
+| R1B | Krzesła, ławy, stołki | Stanowisko sit, podejście, zajętość, realna pozycja/klip CTL, wstawanie i przerwanie ruchem, test wnętrza i zewnętrza. Bez magicznej regeneracji. 0.3.180: Node 40/28 PASS, Chromium AGES/legacy i full PASS; stan sesyjny, po reload stojący na approach. NPC occupancy i płynny rise otwarte. |
+| R1C | Odnawianie i rozwój zbieractwa | Czas gry M28, stan harvested/regrowing, M05 zielarstwo/zbieractwo, balans i warunki środowiska; bez resetu przy reload. 0.3.181: odrost wg zegara, XP, Node PASS; Chromium w toku; sezonowość odłożona. |
 | R2 | Wyposażenie i codzienność | Łóżka, pojemniki, półki, ogień, studnie, napoje, stoły, drzwi/bramy; dostęp, przedmioty, realne efekty i animacje. |
 | R3 | Zawody i natura | Rolnictwo, ścinanie drzew/drewno, połów, górnictwo gdy dostępne, rzemiosło przy istniejących stanowiskach. Narzędzia, czas, materiały i wyniki, bez zasobów na cudzych działkach bez zasad własności. |
 | R4 | Współdzielony świat | NPC i zajętość, uprawnienia, handel i produkcja, odroczone czynności, przerwania i trwałe skutki; audyt pokrycia interakcji Brzeziny. |
 | R5 | Odbiór | PC/Android, offline, save i regresje, ergonomia i balans; dopiero potem STORY-001B R4B. |
 
 Nie wszystkie 442 stanowiska mają dziś działający runtime. Siadanie w starym systemie zwraca jedynie tekst; nie uznawać za wdrożoną mechanikę. R1A nie dodaje odrastania, XP, animacji zbioru ani prywatnych plonów. Parametry regeneracji i balansu pozostają do ustalenia w R1C.
+
+## R1C — parametry robocze 0.3.181
+- M28: readyAt w minutach kampanii, grzyby 1440, zioła 2880, owoce 4320. Nie liczyć czasu offline. Stare taken bez readyAt inicjalizować raz podczas load na podstawie zegara zapisu. Brzezina r7; inne mapy bez zmian.
+- M05: +1 XP zielarstwo dla ziół, zbieractwo dla grzybów/owoców, próg 20+5U, max 100; bez XP ogólnego. Rutyna deterministyczna, brak dodatkowej wydajności do czasu balansu. Poziomy i XP w player.gatheringSkills, schema10. Brak sezonowości/pogody do wdrożenia środowiska; wartości są propozycją wykonawczą, nie kanonem.
