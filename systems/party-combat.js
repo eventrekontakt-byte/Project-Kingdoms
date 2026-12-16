@@ -764,12 +764,12 @@ export function advanceEncounterClock(state,minutes,activity="normal",statusSeco
  if(state.paused||!advanceWorldClock(state,minutes,activity))return false;
  advanceEncounterNeeds(state,minutes,activity);if(statusSeconds)advanceEncounterStatuses(state,statusSeconds);consumeCompanionSupplies(state);return true;
 }
-export function restParty(state,minutes){
+export function restParty(state,minutes,{restNearby=true}={}){
  if(combatActive(state))return failParty("Nie można odpoczywać podczas walki.");
  const result=restPlayer(state,minutes);if(!result.ok)return result;
  advanceEncounterNeeds(state,minutes,"low");advanceEncounterStatuses(state,minutes*60);
  const e=state.encounter,p=state.player,rested=[];
- for(const id of e?.members||[]){
+ for(const id of restNearby?e?.members||[]:[]){
   const a=e.actors[id];if(!a||a.vitals.hp<=0||a.map!==p.map||a.floor!==p.floor||distance(a,p)>2)continue;
   const limits=vitalLimits(asPlayer(a));a.vitals.rest=Math.min(limits.rest,a.vitals.rest+12*minutes/60);a.vitals.energy=limits.energy;rested.push(SPECS[id].name);
  }

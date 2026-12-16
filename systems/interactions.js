@@ -1,4 +1,4 @@
-import {isBrzezinaObject,isBrzezinaStorage,isBrzezinaBed,equipmentAccess,sleepAtEquipment,GUEST_ROOM} from "./brzezina-equipment.js?v=1.0.0";
+import {isBrzezinaObject,isBrzezinaStorage,isBrzezinaBed,equipmentAccess,sleepAtEquipment,GUEST_ROOM} from "./brzezina-equipment.js?v=1.0.1";
 import {seatOptions,takeSeat,activeSeat,standUp} from "./seating.js?v=1.0.1";
 import {addItems,itemName,normalizeInventory,normalizeEquipment} from "./inventory.js?v=1.2.0";
 import {SCOUT,MAP,RESCUE_SURVIVOR,RESCUE_HOSTAGES,rescueAction,rescueCampSafe,hostileName,actorMarker,restParty,hostileActors,nearbySurrendered,surrenderedActorAction,huntingTargets} from "./party-combat.js?v=1.8.30";

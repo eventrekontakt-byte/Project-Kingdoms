@@ -15,11 +15,11 @@ try{
   await page.locator("#narrativeSkip").click();
   await page.waitForFunction(()=>document.body.dataset.startup==="menu"&&!document.querySelector("#mainNew").disabled,{},{timeout:60000});
  }
- async function start(button,renderer=null){
+ async function start(button,renderer=null,interior=false){
   await page.locator("#mainDevMenu").click();
   if(renderer)await page.locator("#brzezinaRenderer").selectOption(renderer);
   await page.locator(button).click();
-  await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&document.querySelector("#world").dataset.brzezinaArt==="ready",{},{timeout:120000});
+  await page.waitForFunction(interior=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&(interior?["ready","partial","fallback"].includes(document.querySelector("#world").dataset.interiorArt):document.querySelector("#world").dataset.brzezinaArt==="ready"),interior,{timeout:120000});
  }
  async function at(x,y){
   await page.waitForFunction(([x,y])=>document.querySelector("#coordinates").textContent.startsWith("Pozycja: "+x+", "+y+" •"),[x,y]);
@@ -187,6 +187,49 @@ try{
  await page.locator("#characterClose").click();
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
  console.log("Brzezina R1C: save clock boundary, actual reharvest, skill XP and sheet PASS");
+ // DEV fixture at an authored approach: no test-only game action, all service/transfer buttons are real.
+ const lodging=structuredClone(regrown),guestMap="brzezina_001.b001.f1",bedId=guestMap+".o1",chestId=guestMap+".o14";
+ lodging.state.clock={day:5,hour:8,minute:0};lodging.state.paused=false;
+ Object.assign(lodging.state.player,{map:guestMap,floor:0,x:16,y:17,z:0});
+ Object.assign(lodging.state.camera,{x:16.5,y:17.5,zoom:1});
+ Object.assign(lodging.state.player.vitals,{rest:10,satiety:100,hydration:100,energy:5});
+ lodging.state.inventory=lodging.state.inventory.filter(r=>r.itemId!=="coins");
+ await page.evaluate(payload=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(payload)),lodging);
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",alternate,true);await at(16,17);
+ async function objectPanel(id){
+  await page.evaluate(()=>document.querySelector("#interactBtn").click());
+  await page.locator("#objectPanel").waitFor({state:"visible"});
+  const select=page.locator("#nearbyInteractionTarget");if(await select.count())await select.selectOption(id);
+ }
+ const money=p=>p.state.inventory.filter(r=>r.itemId==="coins").reduce((n,r)=>n+r.quantity,0),absolute=p=>(p.state.clock.day-1)*1440+p.state.clock.hour*60+p.state.clock.minute;
+ await objectPanel(bedId);await page.locator("#objectPanel").getByRole("button",{name:"Śpij (8 godz.) — 2 monety",exact:true}).click();
+ assert.match(await page.locator("#objectPanel").textContent(),/Brakuje 2 monet/);
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ const unpaid=await save();assert.equal(money(unpaid),0);assert.ok(absolute(unpaid)-absolute(lodging)<10);
+ const funded=structuredClone(unpaid);funded.state.inventory.push({itemId:"coins",quantity:5,owner:"gracz",legal:"legal"});
+ await page.evaluate(payload=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(payload)),funded);
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",alternate,true);await at(16,17);
+ await objectPanel(bedId);await page.locator("#objectPanel").getByRole("button",{name:"Śpij (8 godz.) — 2 monety",exact:true}).click();
+ assert.match(await page.locator("#objectPanel").textContent(),/Przespano 8 godzin/);
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ const rested=await save();assert.equal(money(rested),3);assert.ok(absolute(rested)-absolute(funded)>=480);assert.equal(rested.state.objects[bedId].receipts[0].quantity,2);
+ const depositRoute=await page.evaluate(async()=>{
+  const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),s=mfsScene("brzezina_001.b001.f1"),start=17*s.width+16,goal=16*s.width+18,q=[start],seen=new Map([[start,null]]);
+  for(let i=0;i<q.length&&!seen.has(goal);i++){const k=q[i],x=k%s.width,y=Math.floor(k/s.width);for(const [dx,dy,key] of [[1,0,"ArrowRight"],[-1,0,"ArrowLeft"],[0,1,"ArrowDown"],[0,-1,"ArrowUp"]]){const nx=x+dx,ny=y+dy,n=ny*s.width+nx;if(s.blocked(nx,ny)||s.portals.has(n)||s.doors.has(n)||seen.has(n))continue;seen.set(n,{prev:k,x:nx,y:ny,key});q.push(n);}}
+  if(!seen.has(goal))throw Error("No path in guest room");const steps=[];for(let k=goal;k!==start;k=seen.get(k).prev)steps.push(seen.get(k));return steps.reverse();
+ });
+ for(const s of depositRoute){await page.keyboard.press(s.key);await at(s.x,s.y);}
+ await objectPanel(chestId);await page.locator("#objectPanel").getByRole("button",{name:"Otwórz",exact:true}).click();
+ const row=page.locator('#objectPanel .object-transfer[data-direction="put"]').filter({hasText:harvest.name});await row.getByRole("button",{name:"Odłóż",exact:true}).click();
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ const deposited=await save();assert.equal(quantity(deposited),quantity(rested)-1);assert.equal(deposited.state.objects[chestId].loot[0].quantity,1);
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",alternate,true);await at(18,16);
+ await objectPanel(chestId);
+ await page.locator('#objectPanel .object-transfer[data-direction="take"]').filter({hasText:harvest.name}).getByRole("button",{name:"Zabierz",exact:true}).click();
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ const recovered=await save();assert.equal(quantity(recovered),quantity(rested));assert.equal(recovered.state.objects[chestId].loot.length,0);assert.equal(money(recovered),3);
+ assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
+ console.log("Brzezina R2A: actual paid sleep, safe failed payment, physical guest deposit, reload and retrieval PASS");
  assert.deepEqual(errors,[]);
  console.log("Brzezina "+mode+" mobile Chromium: "+route.length+" actual walking steps, enter/exit b010, save/reload and campaign isolation PASS");
 }finally{await browser.close();}

@@ -29,8 +29,8 @@ export function equipmentAccess(state,object,action){
  if(action==="storage"&&!isBrzezinaStorage(o)||action==="sleep"&&!isBrzezinaBed(o))return fail("Ta czynność nie jest dostępna.");
  if(allowedOwner(o))return {ok:true,put:true,message:"Masz prawo korzystać z wyposażenia."};
  // Only the authored guest-room pair. Null owner is never a public permission.
- if(action==="sleep"&&o.id===GUEST_ROOM.bed)return {ok:true,put:false,fee:GUEST_ROOM.fee,message:"Pokój gościnny: "+GUEST_ROOM.fee+" monety za nocleg (8 godz.)."};
- if(action==="storage"&&o.id===GUEST_ROOM.chest){
+ if(action==="sleep"&&o.id===GUEST_ROOM.bed&&!o.owner&&!o.ownerId)return {ok:true,put:false,fee:GUEST_ROOM.fee,message:"Pokój gościnny: "+GUEST_ROOM.fee+" monety za nocleg (8 godz.)."};
+ if(action==="storage"&&o.id===GUEST_ROOM.chest&&!o.owner&&!o.ownerId){
   const now=campaignMinute(state.clock),bed=state.objects?.[GUEST_ROOM.bed],rec=state.objects?.[o.id];
   if(now!==null&&Number.isSafeInteger(bed?.lodgingUntil)&&now<bed.lodgingUntil)return {ok:true,put:true,message:"Skrzynia gościnna: depozyt dostępny w ramach noclegu."};
   if(rec?.guestDeposit===true&&rec.lootCanonical===true&&rec.loot?.length)return {ok:true,put:false,message:"Nocleg wygasł. Możesz odebrać wcześniej zdeponowane rzeczy."};
@@ -50,7 +50,7 @@ export function sleepAtEquipment(state,object){
  const eligible=inventory.filter(r=>r.itemId==="coins"&&r.legal!=="stolen"&&!Object.values(state.equipment||{}).includes(r.uid));
  if(eligible.reduce((n,r)=>n+r.quantity,0)<fee)return "Brakuje "+fee+" monet na nocleg.";
  // The established rest routine advances needs, the campaign clock and party time.
- const result=restParty(state,GUEST_ROOM.minutes);if(!result.ok)return result.message;
+ const result=restParty(state,GUEST_ROOM.minutes,{restNearby:false});if(!result.ok)return result.message;
  if(fee){
   state.objects||={};const rec=state.objects[object.id]||={};
   rec.receipts||=[];let remaining=fee;
