@@ -427,3 +427,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-16 | AGES-006: browser/Manager/Brzezina PASS; naprawa konfiguracji runnera po apt 403, retry 49773716420 w toku. Obciążenie wysokie, checkpoint.
 
 2026-12-16 | AGES-007A: selektywnie CMS, CI, ATL/NTL, vegetation/terrain/profile/runtime; atomowe +24 definicje/72 SVG, wybór i save, testy wszystkich biomów oraz Managera. Node PASS, browser/full CI otwarte; naprawa idle overview po retry FAIL. Obciążenie wysokie, checkpoint.
+
+2026-12-16 | AGES-007B: odczyt CMS/MDS i selektywnie MFS/game/menu, autorska mapa, rozszerzenie loadera i zapisów, 6 gatunków NTL, osobny CI. Node PASS, browser/full CI otwarte; AGES-007A QA PASS. Obciążenie wysokie, checkpoint.
