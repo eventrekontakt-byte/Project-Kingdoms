@@ -2,7 +2,7 @@
 import {mfsScene,rasterize} from "../engine/mfs/core.js?v=0.3.29";
 import {addItems} from "./inventory.js?v=1.2.0";
 import {normalizeVitals} from "./vitals.js?v=1.3.4";
-import {campaignMinute,grantGathering} from "./world-items.js?v=1.4.0";
+import {campaignMinute,grantGathering} from "./world-items.js?v=1.5.0";
 import {advanceEncounterClock} from "./party-combat.js?v=1.8.30";
 export const FORESTRY=Object.freeze({minutes:30,wood:3,wear:5,minEnergy:15,energy:10});
 const allowed=new WeakMap(),dirs=[[1,0],[-1,0],[0,1],[0,-1]];

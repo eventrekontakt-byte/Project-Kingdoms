@@ -2,7 +2,7 @@
 // This adapter never admits a campaign map or mutates the authored MFS data.
 import {BRZEZINA_DEV_ID} from "./mfs/brzezina-dev.js?v=1.0.0";
 import {planAges,agesOptions} from "./ages-visual.js?v=1.9.0";
-import {prepareBrzezinaArtwork} from "./brzezina-artwork.js?v=2.4.0";
+import {prepareBrzezinaArtwork} from "./brzezina-artwork.js?v=2.5.0";
 export const BRZEZINA_AGES_PROFILE=Object.freeze({profileId:"rural-temperate",profileVersion:8,seed:0x42525a37});
 function checked(input){
  const m=input?.bundle?.manifest;

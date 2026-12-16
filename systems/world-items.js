@@ -2,7 +2,7 @@ import {addItems,definition,itemName,NATURAL_ORIGIN} from "./inventory.js?v=1.2.
 import {skillThreshold} from "./combat-skills.js?v=1.0.0";
 // State uses existing campaign-local objects delta. Tile coordinates and resource IDs are stable.
 // R1C provisional balance: no offline time, no per-node tick or wall-clock timestamp.
-export const GATHERING_SKILLS=Object.freeze({herbalism:"Zielarstwo",foraging:"Zbieractwo",forestry:"Drwalstwo"});
+export const GATHERING_SKILLS=Object.freeze({herbalism:"Zielarstwo",foraging:"Zbieractwo",forestry:"Drwalstwo",farming:"Rolnictwo"});
 export function gatheringRows(player){
  return Object.entries(GATHERING_SKILLS).map(([id,label])=>{
   const r=player?.gatheringSkills?.[id],level=Number.isSafeInteger(r?.level)?Math.max(0,Math.min(100,r.level)):0,next=skillThreshold(level);

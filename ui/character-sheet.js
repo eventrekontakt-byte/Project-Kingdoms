@@ -1,4 +1,4 @@
-import {gatheringRows} from "../systems/world-items.js?v=1.4.0";
+import {gatheringRows} from "../systems/world-items.js?v=1.5.0";
 import {characterSheet} from "../systems/character-sheet.js?v=1.2.0";
 import {SLOTS} from "../assets/catalogs/items/item-catalog.js?v=1.2.0";
 export function setupCharacterSheet({getState,canOpen,onOpen,onClose,drawHero=async()=>false}){

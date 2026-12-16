@@ -1,3 +1,4 @@
+import {FARM,farmStage} from "../systems/brzezina-farming.js?v=1.0.0";
 // P2E4B: game renderer for the isolated Brzezina review map.
 import {planBrzezinaTerrain,prepareBrzezinaTerrain,drawBrzezinaTerrain} from "./brzezina-terrain.js?v=2.1.0";
 import {chooseSettlementExterior,planSettlementDressing} from "./ages-settlement.js?v=1.0.0";
@@ -42,6 +43,7 @@ export function planBrzezina(data,width,height,{atl,ntl,otl},options={}){
  const paths=new Set([...buildings,...trees,...props].map(x=>x.b?.sprite).filter(Boolean));
  const stumpEntry=ntl?.entries?.find(e=>e.id==="tree_stump"),stump=chooseVariant("NTL",stumpEntry,"a","default");if(stump&&validSprite(stump.sprite))paths.add(stump.sprite);
  for(const {b} of rural)for(const v of b?.variants||[])paths.add(v.sprite);
+ const pilot=rural.find(r=>r.o.id===FARM.field),farmStages={};if(pilot)for(const state of ["fallow","sown","growing","ripe","harvested"]){const b=resolveCropRegion({...pilot.o,rural:{...pilot.o.rural,state}},ntl);if(!b)continue;const e=ntl?.entries?.find(e=>e.id===b.assetId),v=chooseVariant("NTL",e,"a",state);if(v&&validSprite(v.sprite)){farmStages[state]={...b,variants:[{id:v.id,sprite:v.sprite}]};paths.add(v.sprite);}}
  const terrain=planBrzezinaTerrain(data,width,height,atl,options),settlement=planBrzezinaSettlement(data,terrain,options.mapId);
  if(options.settlement){settlement.occupational=planSettlementDressing(data,terrain,settlement,otl,options.seed);for(const path of settlement.occupational.paths)paths.add(path);}
  const dressing=planBrzezinaDressing(data,terrain,ntl,settlement,options);
@@ -49,7 +51,7 @@ export function planBrzezina(data,width,height,{atl,ntl,otl},options={}){
  if(options.hydrology)terrain.hydrology=planHydrology(terrain);
  if(options.managedHydro&&terrain.hydrology){terrain.hydroAssets=planHydroAssets(terrain.hydrology,otl);for(const path of terrain.hydroAssets.paths)paths.add(path);}
  if(options.topography)terrain.topography=planTopography(terrain,settlement);
- return {width,height,ground,buildings,trees,props,rural,stump:stump&&validSprite(stump.sprite)?stump.sprite:null,paths:[...paths],terrain,dressing,settlement};
+ return {width,height,ground,buildings,trees,props,rural,farmStages,stump:stump&&validSprite(stump.sprite)?stump.sprite:null,paths:[...paths],terrain,dressing,settlement};
 }
 export async function prepareBrzezinaArtwork(data,width,height,base,options={}){
  const [atl,ntl,otl]=await Promise.all(["ATL","NTL","OTL"].map(lib=>readManagedCatalog(base,lib).catch(()=>null)));
@@ -60,7 +62,7 @@ export async function prepareBrzezinaArtwork(data,width,height,base,options={}){
  const terrain=await prepareBrzezinaTerrain(plan.terrain,images,plan.dressing,plan.settlement);
  return {plan,images,terrain,status:complete&&images.size===allPaths.length&&terrain.status==="ready"?"ready":"partial"};
 }
-export function drawBrzezina(ctx,art,scene,{cx,cy,w,h,size,left,right,top,bottom},depth,doors={},time=0,objects={}){
+export function drawBrzezina(ctx,art,scene,{cx,cy,w,h,size,left,right,top,bottom},depth,doors={},time=0,objects={},minute=null){
  const {plan,images}=art,visible=g=>g.x+g.w>left&&g.y+g.h>top&&g.x<=right&&g.y<=bottom;
  const world=fn=>{ctx.save();try{ctx.translate(w/2-cx*size,h/2-cy*size);ctx.scale(size,size);fn();}finally{ctx.restore();}};
  const rect=(g,color)=>{ctx.fillStyle=color;ctx.fillRect(g.x,g.y,g.w,g.h);};
@@ -74,7 +76,7 @@ export function drawBrzezina(ctx,art,scene,{cx,cy,w,h,size,left,right,top,bottom
   const x0=Math.floor((x-cx)*size+w/2),x1=Math.ceil((end-cx)*size+w/2),y0=Math.floor((y-cy)*size+h/2),y1=Math.ceil((y+1-cy)*size+h/2);
   ctx.fillStyle=palette[tile]||palette.grass;ctx.fillRect(x0,y0,x1-x0,y1-y0);x=end;
  }
- world(()=>{for(const {o,b} of plan.rural){if(!visible(o.geometry))continue;const detail=b&&size>=3&&b.variants.every(v=>images.has(v.sprite));if(!terrainStats||b&&!b.variants.every(v=>images.has(v.sprite)))drawRuralRegion(ctx,o,detail?1:size);if(detail)counts.cropTiles+=drawCropRegion(ctx,b,images,bounds);}});
+ world(()=>{for(const {o,b:base} of plan.rural){if(!visible(o.geometry))continue;const b=o.id===FARM.field&&objects["farm-cycle:"+FARM.field]?plan.farmStages?.[farmStage(objects,minute)]||base:base;const detail=b&&size>=3&&b.variants.every(v=>images.has(v.sprite));if(!terrainStats||b&&!b.variants.every(v=>images.has(v.sprite)))drawRuralRegion(ctx,o,detail?1:size);if(detail)counts.cropTiles+=drawCropRegion(ctx,b,images,bounds);}});
  counts.terrain=terrainStats;
  counts.water=terrainStats?.lod==="detail"?drawBrzezinaWater(ctx,plan.terrain,{cx,cy,w,h,size,left,right,top,bottom},time):0;
  counts.dressing=plan.dressing.details.length;counts.approaches=plan.settlement.finishes.size;counts.shadows=plan.settlement.shadows.length;counts.thresholds=0;
