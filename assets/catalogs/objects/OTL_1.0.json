@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "catalog": "OTL",
-  "catalogVersion": "1.6.0",
+  "catalogVersion": "1.7.0",
   "status": "review",
   "source": "templates/mtl/catalog-v15.json",
   "sourceVersion": "0.15.0",
@@ -10885,6 +10885,210 @@
         "settlement",
         "ground-decal",
         "straw"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative",
+        "visualOnly": true
+      }
+    },
+    {
+      "id": "otl.ages_bridge_deck.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "ages_bridge_deck",
+        "version": 1
+      },
+      "name": "Deskowanie mostu",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "interactionType": "decorative",
+      "visualOnly": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_bridge_deck/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_bridge_deck/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_bridge_deck/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "ages-hydrology-001",
+      "tags": [
+        "AGES",
+        "hydrology",
+        "ages_bridge_deck"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative",
+        "visualOnly": true
+      }
+    },
+    {
+      "id": "otl.ages_bridge_rail.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "ages_bridge_rail",
+        "version": 1
+      },
+      "name": "Poręcz mostu — odcinek",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "interactionType": "decorative",
+      "visualOnly": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_bridge_rail/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_bridge_rail/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_bridge_rail/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "ages-hydrology-001",
+      "tags": [
+        "AGES",
+        "hydrology",
+        "ages_bridge_rail"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative",
+        "visualOnly": true
+      }
+    },
+    {
+      "id": "otl.ages_bridge_post.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "ages_bridge_post",
+        "version": 1
+      },
+      "name": "Słupek mostu",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "interactionType": "decorative",
+      "visualOnly": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_bridge_post/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_bridge_post/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_bridge_post/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "ages-hydrology-001",
+      "tags": [
+        "AGES",
+        "hydrology",
+        "ages_bridge_post"
+      ],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative",
+        "visualOnly": true
+      }
+    },
+    {
+      "id": "otl.ages_river_stone.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "ages_river_stone",
+        "version": 1
+      },
+      "name": "Kamień rzeczny — detal",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": false,
+      "interactionType": "decorative",
+      "visualOnly": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_river_stone/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_river_stone/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/ages_river_stone/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "ages-hydrology-001",
+      "tags": [
+        "AGES",
+        "hydrology",
+        "ages_river_stone"
       ],
       "placementRules": {
         "preserveAccess": true,
