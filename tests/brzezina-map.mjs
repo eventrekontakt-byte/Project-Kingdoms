@@ -3,6 +3,8 @@ import {readFile} from "node:fs/promises";
 import {validateMap} from "../engine/mfs/validator.js";
 import {validateRuralAreas} from "../engine/mfs/rural-areas.js";
 import {resolveBuildingExterior,drawBuildingExterior} from "../engine/mfs/building-exteriors.js";
+import {resolveNatureObject,resolveCropRegion,cropTiles,drawNatureObject,drawCropRegion} from "../engine/mfs/nature-exteriors.js";
+const ntl=JSON.parse(await readFile(new URL("../assets/catalogs/nature/NTL_1.0.json",import.meta.url),"utf8"));
 const atl=JSON.parse(await readFile(new URL("../assets/catalogs/architecture/ATL_1.0.json",import.meta.url),"utf8"));
 for(const [revision,buildings,interiors] of [[6,33,39],[7,34,40]]){
 const root=new URL("../maps/brzezina_001_r"+revision+"/",import.meta.url);
@@ -34,6 +36,43 @@ if(revision===7){
   assert.equal(drawBuildingExterior(ctx,b,null),false);
   assert.equal(resolveBuildingExterior({...original,templateRef:{...original.templateRef,version:-1}},atl),null);
  }
+ const trees=d.infrastructure.filter(o=>o.type==="tree");
+ const treeBindings=trees.map(o=>resolveNatureObject(o,ntl));
+ assert.equal(trees.length,55);assert.equal(treeBindings.filter(Boolean).length,55);
+ assert.equal(new Set(treeBindings.map(b=>b.sprite)).size,3);
+ for(const [i,b] of treeBindings.entries()){
+  assert.deepEqual(b,resolveNatureObject(trees[i],ntl));
+  assert.equal(b.assetId,"tree_birch");assert.equal(b.x+b.w/2,trees[i].geometry.x+.5);
+  assert.ok(Math.abs(b.y+b.h-trees[i].geometry.y-.9)<1e-8);
+  const calls=[],img={};assert.equal(drawNatureObject({drawImage:(...a)=>calls.push(a)},b,img),true);
+  assert.deepEqual(calls,[[img,b.x,b.y,b.w,b.h]]);
+ }
+ const fields=d.terrain.regions.filter(r=>r.rural?.kind==="crop");
+ const cropBindings=fields.map(r=>resolveCropRegion(r,ntl));
+ assert.equal(cropBindings.filter(Boolean).length,14);
+ assert.equal(new Set(cropBindings.map(b=>b.assetId)).size,6);
+ assert.ok(cropBindings.every(b=>b.state==="growing"&&b.variants.length===3&&b.step===2));
+ let count=0;const paths=new Set(treeBindings.map(b=>b.sprite));
+ for(const b of cropBindings){
+  for(const v of b.variants)paths.add(v.sprite);
+  const bounds={l:0,r:119,t:0,b:119},tiles=cropTiles(b,bounds);
+  assert.ok(tiles.length>0);assert.deepEqual(tiles,cropTiles(b,bounds));
+  assert.ok(tiles.every(t=>t.x>b.x&&t.x<b.x+b.w-1&&t.y>b.y&&t.y<b.y+b.h-1&&(t.y-b.y-1)%b.step===0));
+  const clipped={l:b.x+2,r:b.x+3,t:b.y+1,b:b.y+2};
+  assert.deepEqual(cropTiles(b,clipped),tiles.filter(t=>t.x>=clipped.l&&t.x<=clipped.r&&t.y>=clipped.t&&t.y<=clipped.b));
+  const images=new Map(b.variants.map(v=>[v.sprite,{}])),ctx={drawImage(){}};
+  assert.equal(drawCropRegion(ctx,b,images,bounds),tiles.length);
+  assert.equal(drawCropRegion(ctx,b,new Map(),bounds),0);
+  count+=tiles.length;
+ }
+ assert.equal(paths.size,21);
+ for(const path of paths)assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).includes("<svg"));
+ assert.equal(resolveCropRegion(d.terrain.regions.find(r=>r.rural?.kind==="pasture"),ntl),null);
+ for(const state of ["fallow","sown","growing","ripe","harvested"]){
+  const r={...fields[0],rural:{...fields[0].rural,state}};
+  assert.equal(resolveCropRegion(r,ntl).state,state);
+ }
+ console.log("Brzezina r7 NTL: 55 trees, 14 fields, 6 crop species, "+count+" planted preview tiles, 21 unique images");
  console.log("Brzezina r7 ATL: 34 buildings, 25 distinct sprites, all four rotations checked");
 }
 console.log("Brzezina r"+revision+" validation passed");
