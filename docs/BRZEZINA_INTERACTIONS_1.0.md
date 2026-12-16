@@ -39,4 +39,8 @@ Nie wszystkie 442 stanowiska mają dziś działający runtime. Siadanie w starym
 ## R2C — paleniska 0.3.184
 - 17 obiektów z obsługiwanym typem i stanowiskiem MFS. Pilot pieca karczmy b001.f0.o2 dostępny wyłącznie w ramach opłaconego noclegu; jawna zgoda usługowa, nie prawo do całej kuchni. Pozostałe wymagają prawa do konkretnego obiektu. Kuźnia oddzielna.
 - Robocze parametry: drewno M07 zużyte z ekwipunku, 120 min/szt., max 480 min pozostałego spalania, stan fireUntil wg zegara kampanii; wygaszenie bez zwrotu. Początkowa partia sprzedawcy 12 szt., 2 monety/szt., rzeczywisty transfer, bez automatycznego uzupełnienia. 10 min przy ogniu +5 komfortu, bez leczenia HP. Bez pogody/animacji/NPC, później produkcja opału R3. Proceduralny efekt żaru bez dodatkowego assetu; zapis schema10.
-- Node PASS 49824360508/49824438992. Chromium 49824439144 w toku; test realnej obsługi w DEV z przygotowaną pozycją. Pages/Android/offline otwarte.
+- Node PASS 49824360508/49824438992. Chromium 49824439144 i full 49824438996 PASS; test realnej obsługi w DEV z przygotowaną pozycją. Pages/Android/offline otwarte.
+
+## R2D — karczma, stoły i posiłki 0.3.185
+- 21 stołów z eat; publiczne o5/o7/o15 w b001.f0 i order baru o1, inne z jawnym prawem. Bez wymogu noclegu w sali gościnnej. Właściwe stanowisko MFS, rewalidacja stanu. Brak uprawnień do kuchni i zaplecza przez sam zakup.
+- Skończony roboczy zapas chleba 12/ser 8, cena zgodna z baseValue 3/4 monet; foodStock i foodReceipts w objects. Zakup tworzy rzeczywisty przedmiot z zapasu, nie darmowe jedzenie. Przy stole konsumpcja posiadanego jedzenia i bukłaka przez istniejący consumeItem, 5 min czasu gry; bez nowych efektów zdrowotnych. Parametry robocze, docelowo dostawy i ekonomia. Bez animacji jedzenia na siedząco i obsługi NPC. Node 49826031525 PASS; Chromium rozszerzony oczekuje. Pages/Android/offline otwarte.
