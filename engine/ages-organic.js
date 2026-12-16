@@ -77,6 +77,7 @@ export function planOrganicTerrain(data,p,settlement){
  // Finish cells form one continuous material mask rather than isolated rounded tiles.
  const visualSurface=p.surface.map(material);
  for(const [k,f] of settlement.finishes)visualSurface[k]=material(f.surface);
+ for(const [k,f] of settlement.occupational?.finishes||[])visualSurface[k]=material(f.surface);
  const names=[...new Set(visualSurface)],ids=new Map(names.map((n,i)=>[n,i]));
  return {width:p.width,height:p.height,seed:p.seed>>>0,visualSurface,names,ids,grid:Uint8Array.from(visualSurface,t=>ids.get(t)),light:relief(p),tracks:roadTracks(data,p)};
 }

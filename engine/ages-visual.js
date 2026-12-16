@@ -1,10 +1,10 @@
 // AGES 0.1: versioned profile adapter. Shared visual primitives, authored MFS unchanged.
-import {planBrzezina,prepareBrzezinaArtwork,drawBrzezina} from "./brzezina-artwork.js?v=1.8.0";
-export const AGES_PROFILES=Object.freeze({"rural-temperate":Object.freeze({versions:[1,2,3,4,5],relief:true})});
+import {planBrzezina,prepareBrzezinaArtwork,drawBrzezina} from "./brzezina-artwork.js?v=1.9.0";
+export const AGES_PROFILES=Object.freeze({"rural-temperate":Object.freeze({versions:[1,2,3,4,5,6],relief:true})});
 export function agesOptions(manifest,config,seed){
  const p=AGES_PROFILES[config?.profileId];
  if(!p||!p.versions.includes(config.profileVersion)||!Number.isInteger(seed)||seed<0||seed>0xffffffff||!manifest?.mapId)throw Error("AGES: invalid visual profile or seed");
- return {mapId:manifest.mapId,seed:seed>>>0,relief:p.relief,organic:config.profileVersion>=2,vegetation:config.profileVersion>=3,hydrology:config.profileVersion>=4,topography:config.profileVersion>=5};
+ return {mapId:manifest.mapId,seed:seed>>>0,relief:p.relief,organic:config.profileVersion>=2,vegetation:config.profileVersion>=3,hydrology:config.profileVersion>=4,topography:config.profileVersion>=5,settlement:config.profileVersion>=6};
 }
 export function planAges(manifest,data,catalogs,config,seed=config.seed){
  const plan=planBrzezina(data,manifest.width,manifest.height,catalogs,agesOptions(manifest,config,seed));

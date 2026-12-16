@@ -1,6 +1,6 @@
 // P2F1: Brzezina visual-only surfaces. No prologue-specific coordinates or collision edits.
-import {paintBrzezinaDressingTile} from "./brzezina-dressing.js?v=1.5.0";
-import {prepareOrganicTerrain,paintOrganicRegion} from "./ages-organic.js?v=1.2.0";
+import {paintBrzezinaDressingTile} from "./brzezina-dressing.js?v=1.6.0";
+import {prepareOrganicTerrain,paintOrganicRegion} from "./ages-organic.js?v=1.3.0";
 import {paintSettlementFinish,paintSettlementShadows} from "./brzezina-settlement.js?v=1.0.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {chooseVariant,validSprite} from "./asset-overrides.js?v=0.3.50";
@@ -78,7 +78,7 @@ export async function prepareBrzezinaTerrain(plan,images,dressing=null,settlemen
  art.overview=c;return art;
 }
 function paintRegion(ctx,art,x,y,w,h,px){
- if(art.organic){paintOrganicRegion(ctx,art,x,y,w,h,px);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=x+i,Y=y+j,a=i*px,b=j*px;paintBrzezinaDressingTile(ctx,art.dressing,art.images,art.plan.width,X,Y,a,b,px);paintSettlementShadows(ctx,art.settlement,art.plan.width,X,Y,a,b,px);}return;}
+ if(art.organic){paintOrganicRegion(ctx,art,x,y,w,h,px);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=x+i,Y=y+j,a=i*px,b=j*px;paintBrzezinaDressingTile(ctx,art.dressing,art.images,art.plan.width,X,Y,a,b,px);paintBrzezinaDressingTile(ctx,art.settlement?.occupational,art.images,art.plan.width,X,Y,a,b,px);paintSettlementShadows(ctx,art.settlement,art.plan.width,X,Y,a,b,px);}return;}
  for(let j=0;j<h;j++)for(let i=0;i<w;i++)drawBrzezinaTerrainTile(ctx,art,x+i,y+j,i*px,j*px,px);
 }
 function chunk(art,x,y){

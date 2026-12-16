@@ -14,6 +14,8 @@ export function planBrzezinaDressing(data,terrain,ntl,settlement=null,{mapId="br
  for(const o of [...data.buildings,...data.infrastructure]){for(const k of rasterize(o.geometry,w,h))reserved.add(k);for(const s of o.stations||[])if(s.approach)reserve(s.approach.x,s.approach.y);}
  for(const p of data.portals||[])for(const e of [p.a,p.b])if(e.sceneId===mapId)for(const q of e.lanes||[e])for(const point of [q.trigger,q.arrival])if(point)reserve(point.x,point.y);
  for(const k of settlement?.finishes.keys()||[])reserved.add(k);
+ for(const k of settlement?.occupational?.finishes.keys()||[])reserved.add(k);
+ for(const k of settlement?.occupational?.byCell.keys()||[])reserved.add(k);
  const add=(id,x,y,allowed,rotation=0,style=null)=>{
   const e=ntl?.entries?.find(e=>e.id===id);
   if(!e||e.interactionType!=="decorative"||e.blockingHint!==false)return false;
