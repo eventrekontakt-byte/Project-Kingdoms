@@ -127,8 +127,8 @@ if(revision===7){
  assert.equal(loaded.bundle.scenes.size,41);assert.equal(loaded.bundle.devOnly,true);
  const plan=planBrzezina(d,m.width,m.height,{atl,ntl,otl});
  assert.equal(plan.ground.length,14400);assert.equal(plan.buildings.filter(x=>x.b).length,34);assert.equal(plan.trees.filter(x=>x.b).length,55);assert.equal(plan.props.filter(x=>x.b).length,64);assert.equal(plan.rural.filter(x=>x.b).length,14);
- assert.equal(plan.paths.length,54);for(const path of plan.paths)assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).includes("<svg"));
- console.log("Brzezina DEV: isolated loader and game render plan PASS, 54 unique images");
+ assert.equal(plan.paths.length,55);assert.ok(plan.stump&&plan.paths.includes(plan.stump));for(const path of plan.paths)assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).includes("<svg"));
+ console.log("Brzezina DEV: isolated loader and game render plan PASS, 55 unique images incl. managed stump");
  const terrain=plan.terrain;
  assert.equal(terrain.surface.length,14400);assert.equal(terrain.complete,true);assert.equal(terrain.paths.length,36);
  const surfaces=Object.fromEntries([...new Set(terrain.surface)].map(k=>[k,terrain.surface.filter(x=>x===k).length]));
