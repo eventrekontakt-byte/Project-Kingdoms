@@ -1,4 +1,5 @@
 // P2E4B: game renderer for the isolated Brzezina review map.
+import {planBrzezinaTerrain,prepareBrzezinaTerrain,drawBrzezinaTerrain} from "./brzezina-terrain.js?v=1.0.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {drawRuralRegion,drawRuralObject} from "./mfs/rural-areas.js?v=0.3.42";
 import {readManagedCatalog} from "./asset-overrides.js?v=0.3.50";
@@ -17,14 +18,16 @@ export function planBrzezina(data,width,height,{atl,ntl,otl}){
  const rural=data.terrain.regions.filter(r=>r.rural).map(o=>({o,b:resolveCropRegion(o,ntl)}));
  const paths=new Set([...buildings,...trees,...props].map(x=>x.b?.sprite).filter(Boolean));
  for(const {b} of rural)for(const v of b?.variants||[])paths.add(v.sprite);
- return {width,height,ground,buildings,trees,props,rural,paths:[...paths]};
+ return {width,height,ground,buildings,trees,props,rural,paths:[...paths],terrain:planBrzezinaTerrain(data,width,height,atl)};
 }
 export async function prepareBrzezinaArtwork(data,width,height,base){
  const [atl,ntl,otl]=await Promise.all(["ATL","NTL","OTL"].map(lib=>readManagedCatalog(base,lib).catch(()=>null)));
  const plan=planBrzezina(data,width,height,{atl,ntl,otl}),images=new Map();
- await Promise.all(plan.paths.map(path=>new Promise(resolve=>{const img=new Image();img.onload=()=>{images.set(path,img);resolve();};img.onerror=()=>resolve();img.src=new URL(path,base);})));
+ const allPaths=[...new Set([...plan.paths,...plan.terrain.paths])];
+ await Promise.all(allPaths.map(path=>new Promise(resolve=>{const img=new Image();img.onload=()=>{images.set(path,img);resolve();};img.onerror=()=>resolve();img.src=new URL(path,base);})));
  const complete=plan.buildings.every(x=>x.b)&&plan.trees.every(x=>x.b)&&plan.props.every(x=>x.b)&&plan.rural.filter(x=>x.o.rural.kind==="crop").every(x=>x.b);
- return {plan,images,status:complete&&images.size===plan.paths.length?"ready":"partial"};
+ const terrain=await prepareBrzezinaTerrain(plan.terrain,images);
+ return {plan,images,terrain,status:complete&&images.size===allPaths.length&&terrain.status==="ready"?"ready":"partial"};
 }
 export function drawBrzezina(ctx,art,scene,{cx,cy,w,h,size,left,right,top,bottom},depth,doors={}){
  const {plan,images}=art,visible=g=>g.x+g.w>left&&g.y+g.h>top&&g.x<=right&&g.y<=bottom;
@@ -32,14 +35,16 @@ export function drawBrzezina(ctx,art,scene,{cx,cy,w,h,size,left,right,top,bottom
  const rect=(g,color)=>{ctx.fillStyle=color;ctx.fillRect(g.x,g.y,g.w,g.h);};
  const bounds={l:left,r:right,t:top,b:bottom},counts={buildings:0,trees:0,props:0,cropTiles:0};
  ctx.fillStyle=palette.void;ctx.fillRect(0,0,w,h);
- // Row runs instead of individual tile fills; no rasterized building/prop tile beneath sprites.
- for(let y=top;y<=bottom;y++)for(let x=left;x<=right;){
+ const terrainStats=drawBrzezinaTerrain(ctx,art.terrain,{cx,cy,w,h,size,left,right,top,bottom});
+ // Fallback row runs if the terrain renderer is unavailable.
+ if(!terrainStats)for(let y=top;y<=bottom;y++)for(let x=left;x<=right;){
   const tile=plan.ground[y*plan.width+x];let end=x+1;
   while(end<=right&&plan.ground[y*plan.width+end]===tile)end++;
   const x0=Math.floor((x-cx)*size+w/2),x1=Math.ceil((end-cx)*size+w/2),y0=Math.floor((y-cy)*size+h/2),y1=Math.ceil((y+1-cy)*size+h/2);
   ctx.fillStyle=palette[tile]||palette.grass;ctx.fillRect(x0,y0,x1-x0,y1-y0);x=end;
  }
- world(()=>{for(const {o,b} of plan.rural){if(!visible(o.geometry))continue;const detail=b&&size>=3&&b.variants.every(v=>images.has(v.sprite));drawRuralRegion(ctx,o,detail?1:size);if(detail)counts.cropTiles+=drawCropRegion(ctx,b,images,bounds);}});
+ world(()=>{for(const {o,b} of plan.rural){if(!visible(o.geometry))continue;const detail=b&&size>=3&&b.variants.every(v=>images.has(v.sprite));if(!terrainStats||b&&!b.variants.every(v=>images.has(v.sprite)))drawRuralRegion(ctx,o,detail?1:size);if(detail)counts.cropTiles+=drawCropRegion(ctx,b,images,bounds);}});
+ counts.terrain=terrainStats;
  const threshold=(o)=>{for(const k of scene.doors.keys()){const x=k%scene.width,y=Math.floor(k/scene.width),g=o.geometry;if(x>=g.x&&x<g.x+g.w&&y>=g.y&&y<g.y+g.h){const d=scene.doors.get(k);rect({x:x+.18,y:y+.18,w:.64,h:.64},(doors[d.id]||d.initial)==="open"?"#d9b66d":"#a66b42");}}};
  for(const {o,b} of plan.buildings){const g=o.geometry;if(!visible(g))continue;counts.buildings++;depth.push({id:o.id,kind:"building",priority:1,depth:g.y+g.h,draw:()=>world(()=>{if(!drawBuildingExterior(ctx,b,images.get(b?.sprite)))rect(g,"#8d694a");if(size>=12)threshold(o);})});}
  for(const {o,b} of plan.trees){const g=b||{x:o.geometry.x,y:o.geometry.y,w:1,h:1};if(!visible(g))continue;counts.trees++;depth.push({id:o.id,kind:"tree",priority:1,depth:o.geometry.y+.9,draw:()=>world(()=>{if(!drawNatureObject(ctx,b,images.get(b?.sprite))){ctx.fillStyle="#285d38";ctx.beginPath();ctx.arc(o.geometry.x+.5,o.geometry.y+.5,.45,0,Math.PI*2);ctx.fill();}})});}
