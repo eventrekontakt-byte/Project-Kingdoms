@@ -1,3 +1,4 @@
+import {nearbyBrzezinaDoors,useBrzezinaDoor} from "./brzezina-doors.js?v=1.0.0";
 import {mealActions,useMeal} from "./brzezina-meals.js?v=1.0.0";
 import {isBrzezinaFire,fireActions,useFire} from "./brzezina-fire.js?v=1.0.0";
 import {isBrzezinaObject,isBrzezinaStorage,isBrzezinaBed,equipmentAccess,sleepAtEquipment,GUEST_ROOM} from "./brzezina-equipment.js?v=1.0.1";
@@ -83,6 +84,7 @@ export function transferObjectItem(state,object,direction,uid,amount){
  return {ok:true,message:(direction==="take"?"Zabrano: ":"Odłożono: ")+itemName(moved)+" ×"+amount+(theft?" · Kradzież! Reputacja -2.":"")};
 }
 export function interact(state){
+ const bd=nearbyBrzezinaDoors(state)[0];if(bd)return useBrzezinaDoor(state,bd.id,bd.status==="open"?"close":"open").message;
  const positions=[[state.player.x+1,state.player.y],[state.player.x-1,state.player.y],[state.player.x,state.player.y+1],[state.player.x,state.player.y-1]];
  for(const [x,y] of positions){const door=doorAt(state.player.map,state.player.floor,x,y);if(!door)continue;
   const status=state.doors?.[door.id]||door.initial;

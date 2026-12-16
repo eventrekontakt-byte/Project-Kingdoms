@@ -49,7 +49,8 @@ import {createAmbientPopulation,resetAmbientPopulation,syncAmbientPopulation,mov
 import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
 import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v=0.3.12";
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
-import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker,captiveDialogueActor} from "../systems/interactions.js?v=0.3.185";
+import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker,captiveDialogueActor} from "../systems/interactions.js?v=0.3.186";
+import {nearbyBrzezinaDoors,brzezinaDoorActions,useBrzezinaDoor} from "../systems/brzezina-doors.js?v=1.0.0";
 import {mealNotice,mealAccess,isDiningTable,isInnCounter} from "../systems/brzezina-meals.js?v=1.0.0";
 import {activeFires,fireNotice} from "../systems/brzezina-fire.js?v=1.0.0";
 import {isBrzezinaStorage,equipmentAccess,equipmentNotice} from "../systems/brzezina-equipment.js?v=1.0.1";
@@ -1183,6 +1184,7 @@ function showCompanionInventory(){if(!manageableCompanion(state)){notify("Podejd
 function companionDialogue(){return nearbyDialogueActor(mfsScene(state.player.map),state.player,graphForActor,2,o=>o.id===JASON&&state.encounter?.members?.includes(JASON)?interactionActorMarker(state,o,true):null);}
 function nearbyInteractionSelector(panel,selected){
  const p=state.player,near=nearbyObjects(p,state),targets=near.map(o=>({id:o.id,label:o.name,open:()=>showObjectPanel(o)}));
+ for(const d of nearbyBrzezinaDoors(state))targets.push({id:"door:"+d.id,label:d.name,open:()=>showDoorPanel(d.id)});
  if(nearbyWorldItems(state,activeNature(),mapSize(p.map)).length)targets.push({id:"world-items",label:"Przedmioty i zasoby",open:showWorldItems});
  if(nearFreshWater(p))targets.push({id:"fresh-water",label:"Potok",open:()=>showWaterPanel()});
  const authored=nearbyDialogueActor(mfsScene(p.map),p,graphForActor,2,o=>interactionActorMarker(state,o));
@@ -1223,6 +1225,19 @@ function showWaterPanel(message="",wellId=null){
   if(well&&!flasks.length)panel.append(make("p","Nie masz bukłaka do napełnienia."));
  }
  if(message)panel.append(make("p",message));
+}
+function showDoorPanel(id,message=""){
+ const d=nearbyBrzezinaDoors(state).find(o=>o.id===id);if(!d){closeObjectPanel();return;}
+ let panel=$("objectPanel");if(!panel){path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();panel=document.createElement("div");panel.id="objectPanel";panel.setAttribute("role","dialog");$("gameShell").appendChild(panel);}
+ const make=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el;};
+ const button=(label,fn)=>{const el=make("button",label);el.type="button";el.onclick=fn;return el;};
+ panel.replaceChildren();panel.setAttribute("aria-label",d.name);
+ const heading=make("div",undefined,"object-heading");heading.append(make("h3",d.name),button("Zamknij ×",closeObjectPanel));panel.append(heading);nearbyInteractionSelector(panel,"door:"+id);
+ panel.append(make("p","Stan: "+{open:"otwarte",closed:"zamknięte",locked:"zamknięte na klucz"}[d.status]));
+ const actions=make("div",undefined,"object-actions");
+ for(const a of brzezinaDoorActions(state,id))actions.append(button(a.label,()=>{const result=useBrzezinaDoor(state,id,a.id,ambient.actors);path=[];draw();showDoorPanel(id,result.message);}));
+ if(!actions.children.length)panel.append(make("p",d.status==="locked"?"Brak uprawnienia do zamka.":"Nie można teraz obsłużyć drzwi."));
+ panel.append(actions);if(message)panel.append(make("p",message));
 }
 function showObjectPanel(object,message=""){
  const fresh=nearbyObjects(state.player,state).find(o=>o.id===object.id);if(!fresh){closeObjectPanel();if(message)notify(message);return;}object=fresh;
@@ -1329,6 +1344,7 @@ function performInteraction(){if(menuActive()||activeNpc)return;if(activeSeat(st
   if(building){const dest=transitionAt(p.map,p.floor,building.door.x,building.door.y);if(dest){Object.assign(p,dest);path=[];if(p.map==="interior-city1-karczma"){p.x=16;p.y=25;state.camera.zoom=clampZoom(state.camera.zoom);}snapVisual();draw();notify("Wejście: "+building.name);return;}}
  }
  if(isNewCity(state.player.map)){const p=state.player;for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){const x=p.x+dx,y=p.y+dy,door=doorAt(p.map,p.floor,x,y),dest=transitionAt(p.map,p.floor,x,y);if(door&&dest&&(state.doors[door.id]||door.initial)==="open"){Object.assign(p,dest);p.z=elevationAt(p.map,p.x,p.y,p.floor);path=[];snapVisual();draw();notify(mapName(p.map,p.floor));return;}}}
+ const brzezinaDoor=nearbyBrzezinaDoors(state).find(d=>d.status!=="open")||nearbyBrzezinaDoors(state)[0];if(brzezinaDoor){showDoorPanel(brzezinaDoor.id);return;}
  const rescue=nearbyObjects(state.player,state).find(o=>o.kind==="rescue_survivor"||o.id==="prologue_001.obj.cage"&&objectActions(o,state).some(a=>a.id==="free_hostages"));if(rescue){showObjectPanel(rescue);return;}
  const surrendered=nearbyObjects(state.player,state).find(o=>o.kind==="surrendered");if(surrendered){showObjectPanel(surrendered);return;}
  const worldNearby=nearbyWorldItems(state,activeNature(),mapSize(state.player.map));if(worldNearby.some(e=>e.items.length)||isBrzezinaDevMap(state.player.map)&&worldNearby.some(e=>e.resource)){showWorldItems();return;}

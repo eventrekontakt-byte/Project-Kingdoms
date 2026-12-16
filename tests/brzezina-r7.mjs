@@ -190,3 +190,27 @@ for(const {sc,o} of diningTables){Object.assign(diner.player,{map:sc.id,floor:0,
 Object.assign(diner.player,{map:innScene.id,floor:0,...bar.stations.find(s=>s.action==="order").approach});
 diner.objects[INN_BAR].foodStock.bread=0;assert.match(useObject(diner,bar,"meal_buy:bread"),/Brak produktu/);
 console.log("Brzezina R2D meals PASS",JSON.stringify({diningTables:diningTables.length,publicTables:INN_TABLES.length,menu:Object.keys(INN_MENU),mealMinutes:5}));
+
+import {nearbyBrzezinaDoors,brzezinaDoorActions,useBrzezinaDoor,doorStatus} from "../systems/brzezina-doors.js";
+const doorPortals=d.portals.filter(p=>p.type==="door");
+assert.equal(doorPortals.length,34);
+let laneCount=0;
+for(const portal of doorPortals){
+ const sc=bundle.scenes.get(portal.a.sceneId),other=bundle.scenes.get(portal.b.sceneId);
+ const doorState={player:{map:sc.id,floor:0,...portal.a.arrival},doors:{},objects:{},inventory:[]};
+ const door=nearbyBrzezinaDoors(doorState).find(v=>v.id===portal.id);assert.ok(door);
+ assert.equal(door.status,"open");assert.ok(brzezinaDoorActions(doorState,portal.id).some(a=>a.id==="close"));
+ const lanes=[...sc.doors].filter(([,v])=>v.id===portal.id);laneCount+=lanes.length;
+ const occupied=lanes.at(-1)[0];doorState.npcs=[{map:sc.id,floor:0,x:occupied%sc.width,y:Math.floor(occupied/sc.width)}];
+ assert.equal(useBrzezinaDoor(doorState,portal.id,"close").ok,false);
+ doorState.npcs=[];assert.ok(useBrzezinaDoor(doorState,portal.id,"close").ok);
+ for(const [,v] of [...sc.doors,...other.doors].filter(([,v])=>v.id===portal.id))assert.equal(doorStatus(doorState,v),"closed");
+ assert.equal(serializeGame(doorState).state.doors[portal.id],"closed");
+ Object.assign(doorState.player,{map:other.id,floor:0,...portal.b.arrival});assert.ok(useBrzezinaDoor(doorState,portal.id,"open").ok);
+ assert.equal(useBrzezinaDoor(doorState,portal.id,"lock").ok,false);
+ doorState.doors[portal.id]="locked";assert.equal(useBrzezinaDoor(doorState,portal.id,"open").ok,false);assert.equal(useBrzezinaDoor(doorState,portal.id,"unlock").ok,false);
+ doorState.doors[portal.id]="open";doorState.paused=true;assert.equal(useBrzezinaDoor(doorState,portal.id,"close").ok,false);doorState.paused=false;
+ doorState.player.x=-5;assert.equal(useBrzezinaDoor(doorState,portal.id,"close").ok,false);
+}
+assert.equal(d.fortifications.elements.filter(o=>o.kind==="gate").length,0);
+console.log("Brzezina R2E doors PASS",JSON.stringify({portals:doorPortals.length,exteriorLanes:laneCount,fortificationGates:0}));
