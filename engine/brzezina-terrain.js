@@ -1,4 +1,5 @@
 // P2F1: Brzezina visual-only surfaces. No prologue-specific coordinates or collision edits.
+import {paintBrzezinaDressingTile} from "./brzezina-dressing.js?v=1.0.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {chooseVariant,validSprite} from "./asset-overrides.js?v=0.3.50";
 import {deviceEdge} from "./prologue-landscape.js?v=1.3.3";
@@ -55,11 +56,12 @@ export function drawBrzezinaTerrainTile(c,art,x,y,a,b,size){
   else if(tile==="stone"&&dirt.has(n))edge(c,a,b,size,i,"#a18c6866");
   else if(tile==="soil"&&green.has(n))edge(c,a,b,size,i,"#657a4e66");
  }
+ paintBrzezinaDressingTile(c,art.dressing,art.images,p.width,x,y,a,b,size);
 }
 const CHUNK=16,PIXELS=24,LIMIT=12,OVERVIEW=12;
 function canvas(w,h){const c=globalThis.document?.createElement("canvas");if(!c)return null;c.width=w;c.height=h;return c;}
-export async function prepareBrzezinaTerrain(plan,images){
- const art={plan,images,cache:new Map(),overview:null,status:plan.complete&&plan.paths.every(p=>images.has(p))?"ready":"partial"};
+export async function prepareBrzezinaTerrain(plan,images,dressing=null){
+ const art={plan,images,dressing,cache:new Map(),overview:null,status:plan.complete&&plan.paths.every(p=>images.has(p))?"ready":"partial"};
  const c=canvas(plan.width*OVERVIEW,plan.height*OVERVIEW),ctx=c?.getContext("2d");if(!ctx)return art;
  let start=performance.now();for(let y=0;y<plan.height;y++){
   for(let x=0;x<plan.width;x++)drawBrzezinaTerrainTile(ctx,art,x,y,x*OVERVIEW,y*OVERVIEW,OVERVIEW);
