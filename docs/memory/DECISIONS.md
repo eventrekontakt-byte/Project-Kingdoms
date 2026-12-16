@@ -64,3 +64,6 @@ Data 2026-11-25; użytkownik zaakceptował skorygowane podejście po wskazaniu p
 
 ## D023 — automatyczna warstwa wizualna map (AGES)
 2026-12-16; autor określił kierunek: mapy, teren, działki i budynki nadal projektowane ręcznie, gra automatycznie dobiera grafiki podłoża oraz mniej istotne elementy tła. Wniosek techniczny: deterministyczna kompozycja z bibliotek, bez zmian logiki MFS. Nazwa AGES, profilowanie, etapy i zasady techniczne są propozycją w [AGES_1.0.md](AGES_1.0.md). Brak migracji istniejących map bez odbioru.
+
+## D024 — zasoby AGES w Asset Managerze
+2026-12-16: autor wymaga dostępności grafik wykorzystywanych przez AGES w Asset Managerze. Wniosek techniczny: rejestrować każdy samodzielny asset w bibliotekach ATL/NTL/OTL/FTL/CTL, używać zarządzanych katalogów i audytować ścieżki; nie utożsamiać proceduralnych efektów z plikami. Szczegóły [AGES_1.0.md](AGES_1.0.md).

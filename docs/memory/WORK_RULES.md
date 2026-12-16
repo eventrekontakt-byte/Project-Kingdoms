@@ -9,3 +9,4 @@ Aktualizacja: 2026-11-25. [Szczegóły CMS](CMS_1.0.md).
 - Testy odróżniaj od planów, V8/statyczne od rzeczywistego Node, przeglądarki, Android i offline; review od akceptacji. Ujawniaj blokery i decyzje wymagające zgody. Nie obiecuj pracy w tle.
 - Uzupełniaj funkcjonalne wyposażenie, meble, narzędzia, dekoracje zgodnie z przeznaczeniem, bez blokowania przejść; kontroluj wizualnie. Ogólny przegląd II-B11 zakończony, nie powtarzaj masowego meblowania; tylko uzasadnione braki.
 - Repo publiczne: bez sekretów, danych osobistych i pełnych rozmów.
+- D024: wszystkie samodzielne grafiki AGES rejestruj w bibliotekach Asset Managera; używaj zarządzanych wariantów, testuj ścieżki, nie twórz ukrytych assetów. Efekty proceduralne dokumentuj osobno.

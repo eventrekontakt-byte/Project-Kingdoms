@@ -421,3 +421,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-16 | AGES-005: selektywnie organic/terrain/runtime, profil v5, topography fields, testy relief/seam/traversal, dokumentacja. Node PASS, browser/full CI otwarte. AGES-004 full CI PASS. Obciążenie wysokie, checkpoint.
 
 2026-12-16 | AGES-005: browser PASS, pełny CI w toku; checkpoint potwierdzony. Obciążenie wysokie.
+
+2026-12-16 | AGES-006: selektywnie CMS, ATL/OTL, Asset Manager, renderer i testy; atomowe drzewo katalogu +18 SVG, moduł, integracja i testy. Node PASS 115/115, browser/pełny CI otwarte. D024. Obciążenie wysokie, checkpoint.
