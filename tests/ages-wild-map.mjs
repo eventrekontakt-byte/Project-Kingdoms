@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {loadAgesDev,isAgesDevMap,isAgesExterior,AGES_WILD_ID} from "../engine/mfs/ages-dev.js";
 import {planAges} from "../engine/ages-visual.js";
+import {planRegionalBiomes,regionalWeight,regionalScalar,regionalChoice} from "../engine/ages-regional.js";
+import {mergeCatalog} from "../engine/asset-overrides.js";
 const maps=new URL("../maps/",import.meta.url).href;
 const read=async p=>JSON.parse(await readFile(new URL(p,import.meta.url),"utf8"));
 const fetcher=async url=>({ok:true,json:async()=>JSON.parse(await readFile(new URL(url),"utf8"))});
@@ -33,3 +35,27 @@ const registered=new Set([atl,ntl,otl].flatMap(c=>c.entries.flatMap(e=>e.variant
 const paths=new Set([...p.paths,...p.terrain.paths,...p.dressing.paths]);for(const path of paths){assert.ok(registered.has(path));assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).includes("<svg"));}
 assert.rejects(()=>loadAgesDev(maps,fetcher,"ages_test_003"),/Nieznana/);
 console.log("AGES-007B WILD PASS",JSON.stringify({counts:report.counts,dimensions:[m.width,m.height],trees:p.trees.length,species:[...new Set(p.trees.map(t=>t.b.assetId))],decorations:p.dressing.details.length,paths:paths.size,bodies:hydro.bodies,bridge:hydro.bridges[0].cells.length,topography:topo.stats,reachable:seen.size,roads:p.settlement.roadCells.size}));
+
+assert.equal(config.profileId,"regional");assert.equal(config.profileVersion,9);
+const regional=p.terrain.regional;assert.deepEqual(regional.ids,["forest-deciduous","forest-coniferous","wetland","alpine"]);
+assert.deepEqual(regional,same.terrain.regional);assert.deepEqual(regional,other.terrain.regional);
+const single=planAges(m,data,catalogs,{...config,profileId:"forest-coniferous"},314159),legacy=planAges(m,data,catalogs,{...config,profileId:"forest-coniferous",profileVersion:8},314159);
+assert.equal(single.terrain.regional,undefined);assert.deepEqual(single.terrain,legacy.terrain);assert.deepEqual(single.dressing,legacy.dressing);
+assert.deepEqual(p.terrain.surface,single.terrain.surface);assert.deepEqual(p.terrain.elevation,single.terrain.elevation);assert.deepEqual(p.terrain.organic,single.terrain.organic);assert.deepEqual(p.terrain.hydrology,single.terrain.hydrology);assert.deepEqual(p.trees,single.trees);
+let maxJump=0;
+for(let y=0;y<m.height;y++)for(let x=0;x<m.width;x++){
+ const k=y*m.width+x,weights=regional.fields.map(f=>f[k]);
+ assert.ok(weights.every(w=>w>=0&&w<=1));assert.ok(Math.abs(weights.reduce((a,b)=>a+b,0)-1)<1e-6);
+ if(x>0)for(let i=0;i<weights.length;i++)maxJump=Math.max(maxJump,Math.abs(regionalWeight(regional,i,x-.001,y+.5)-regionalWeight(regional,i,x+.001,y+.5)));
+}
+assert.ok(regional.stats.transitions>1000&&maxJump<.003);
+assert.ok(Object.values(regional.stats.counts).every(n=>n>500));assert.equal(Object.values(regional.stats.counts).reduce((a,b)=>a+b,0),m.width*m.height);
+const signatures=["ages_leaf_carpet","ages_pine_needles","ages_marsh_sedge","ages_alpine_gravel"].map((id,i)=>{const a=p.dressing.details.filter(d=>d.id===id);assert.ok(a.length>0,id);for(const d of a)assert.ok(regional.fields[i][d.y*m.width+d.x]>0,id+" outside biome influence");return {id,count:a.length};});
+assert.equal(p.terrain.regionalMaterials.length,3);for(const layer of p.terrain.regionalMaterials)for(const vs of layer.values()){assert.equal(vs.length,3);for(const path of vs)assert.ok(paths.has(path)&&registered.has(path));}
+const target="atl.terrain.marsh_grass",custom="assets/sprites/custom/ATL/"+target+"/custom.png";
+const managed=mergeCatalog("ATL",atl,{assets:{["ATL:"+target]:{variants:[{id:"custom",sprite:custom}],defaults:{default:"custom"}}}});
+const managedPlan=planAges(m,data,{...catalogs,atl:managed},config,314159);
+assert.deepEqual(managedPlan.terrain.regionalMaterials[1].get("meadow"),[custom,custom,custom]);assert.ok(managedPlan.terrain.paths.includes(custom));
+assert.throws(()=>planRegionalBiomes(m,{regional:{...config.regional,zones:[{...config.regional.zones[0],feather:0}]}}),/regional zone/);
+assert.throws(()=>planRegionalBiomes(m,{regional:{...config.regional,zones:[{...config.regional.zones[0],profileId:"unknown"}]}}),/regional zone/);
+console.log("AGES-007D regional PASS",JSON.stringify({regions:regional.stats,signatures,maxJump,paths:paths.size,decorations:p.dressing.details.length,override:true,legacy:true}));

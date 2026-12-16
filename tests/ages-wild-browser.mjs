@@ -18,7 +18,7 @@ try{
  await launch("ages_test_001","#mainAges");await at(39,44);await save();await back();
  const one=await slots();assert.ok(one["kingdoms-ages-test-001-v1"]);assert.ok(!one["kingdoms-ages-test-002-v1"]);
  await launch("ages_test_002","#mainAges");await at(53,66);const first=await snapshot();
- assert.equal(await page.locator("#world").getAttribute("data-ages-hydro-assets"),"4");assert.equal(first.profile,"forest-coniferous");assert.equal(first.bodies,"2");assert.equal(first.bridges,"1");assert.ok(Number(first.scarps)>0);
+ assert.equal(await page.locator("#world").getAttribute("data-ages-hydro-assets"),"4");assert.equal(first.profile,"regional");assert.equal(await page.locator("#world").getAttribute("data-ages-regions"),"4");assert.ok(Number(await page.locator("#world").getAttribute("data-ages-region-blend"))>1000);assert.equal(first.bodies,"2");assert.equal(first.bridges,"1");assert.ok(Number(first.scarps)>0);
  await mkdir("qa-artifacts/ages-wild",{recursive:true});
  await page.screenshot({path:"qa-artifacts/ages-wild/01-spawn.png"});
  // Walk along an authored path to the opposite bank, following the compiled scene.
@@ -29,7 +29,18 @@ try{
  });
  for(const q of route){await page.keyboard.press(q.key);await at(q.x,q.y);}
  await at(101,65);await save();const two=await slots();assert.equal(JSON.parse(two["kingdoms-ages-test-002-v1"]).state.player.map,"ages_test_002");assert.equal(two["kingdoms-ages-test-001-v1"],one["kingdoms-ages-test-001-v1"]);assert.equal(two["kingdoms-ages-test-profile-v1"],one["kingdoms-ages-test-profile-v1"]);
- await page.evaluate(()=>document.querySelector("#fitCity").click());await page.waitForFunction(()=>document.querySelector("#world").dataset.agesLod==="overview");await page.screenshot({path:"qa-artifacts/ages-wild/02-overview.png"});assert.equal(await page.locator("#world").getAttribute("data-ages-water"),"0");
+ await page.evaluate(()=>document.querySelector("#fitCity").click());await page.waitForFunction(()=>document.querySelector("#world").dataset.agesLod==="overview");await page.screenshot({path:"qa-artifacts/ages-wild/02-overview.png"});
+ // Pixel regression: same world-space biome mixture, whole image vs two adjacent chunks.
+ const blend=await page.evaluate(async()=>{
+ const {planRegionalBiomes}=await import("/engine/ages-regional.js?v=1.0.0"),{planOrganicTerrain,prepareOrganicTerrain,paintOrganicRegion}=await import("/engine/ages-organic.js?v=1.5.0");
+ const width=24,height=12,regional=planRegionalBiomes({width,height},{regional:{base:"forest-deciduous",zones:[{id:"wet",profileId:"wetland",cx:18,cy:6,rx:9,ry:9,feather:4}]}});
+ const canvas=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c;},img=color=>{const c=canvas(32,32),ctx=c.getContext("2d");ctx.fillStyle=color;ctx.fillRect(0,0,32,32);return c;};
+ const images=new Map([["green",img("#406030")],["brown",img("#806030")]]),materials=new Map([["meadow",["green","green","green"]]]),regionalMaterials=[new Map([["meadow",["brown","brown","brown"]]])];
+ const plan={width,height,surface:Array(width*height).fill("meadow"),seed:123,elevation:new Int16Array(width*height),materials,regional,regionalMaterials};plan.organic=planOrganicTerrain({roads:[]},plan,{finishes:new Map()});const art={plan,images};art.organic=prepareOrganicTerrain(art);
+ const px=16,whole=canvas(width*px,height*px),left=canvas(12*px,height*px),right=canvas(12*px,height*px),combined=canvas(width*px,height*px),ctx=combined.getContext("2d");
+ paintOrganicRegion(whole.getContext("2d"),art,0,0,width,height,px);paintOrganicRegion(left.getContext("2d"),art,0,0,12,height,px);paintOrganicRegion(right.getContext("2d"),art,12,0,12,height,px);ctx.drawImage(left,0,0);ctx.drawImage(right,12*px,0);
+ const A=whole.getContext("2d").getImageData(0,0,width*px,height*px).data,B=ctx.getImageData(0,0,width*px,height*px).data;let dif=0;for(let i=0;i<A.length;i++)if(A[i]!==B[i])dif++;const pixel=x=>A[(6*px*width*px+x*px)*4];return {dif,pixels:A.length/4,left:pixel(2),mid:pixel(10),right:pixel(18)};
+ });assert.equal(blend.dif,0);assert.ok(blend.right>blend.mid&&blend.mid>blend.left);console.log("AGES-007D regional pixel seam PASS",JSON.stringify(blend));assert.equal(await page.locator("#world").getAttribute("data-ages-water"),"0");
  await page.reload({waitUntil:"domcontentloaded"});await menu();await launch("ages_test_002","#mainAgesResume");await at(101,65);assert.deepEqual(await snapshot(),first);
  await back();await launch("ages_test_002","#mainAgesSame","alpine");await at(53,66);const alpine=await snapshot();assert.equal(alpine.seed,first.seed);assert.equal(alpine.profile,"alpine");assert.notEqual(alpine.details,first.details);
  await page.screenshot({path:"qa-artifacts/ages-wild/03-alpine.png"});

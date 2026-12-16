@@ -132,7 +132,7 @@ try{
  
  // Compare distinct biomes on the very same MFS map and seed. Resume must restore saved biome.
  await page.evaluate(()=>document.querySelector("#mainMenuBtn").click());await page.waitForFunction(()=>!document.querySelector("#mainMenu").hidden);
- await page.locator("#mainDevMenu").click();assert.equal(await page.locator("#agesBiome option").count(),9);
+ await page.locator("#mainDevMenu").click();assert.equal(await page.locator("#agesBiome option:not([disabled])").count(),9);
  await page.selectOption("#agesBiome","snowland");await page.locator("#mainAgesSame").click();
  await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&document.querySelector("#world").dataset.agesArt==="ready");
  await at(39,44);const snow=await snapshot();assert.equal(snow.profile,"snowland");assert.equal(snow.seed,second.seed);assert.notEqual(snow.details,second.details);

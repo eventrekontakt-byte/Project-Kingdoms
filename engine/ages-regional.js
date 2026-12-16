@@ -35,5 +35,5 @@ export function regionalScalar(p,k,read){
  let value=0;for(let i=0;i<p.ids.length;i++)value+=p.fields[i][k]*read(BIOMES[p.ids[i]]);return value;
 }
 export function regionalChoice(p,k,r){
- for(let i=0;i<p.ids.length;i++){r-=p.fields[i][k];if(r<=0)return BIOMES[p.ids[i]];}return BIOMES[p.ids.at(-1)];
+ for(let i=0;i<p.ids.length;i++){if(r<p.fields[i][k])return BIOMES[p.ids[i]];r-=p.fields[i][k];if(r<0)return BIOMES[p.ids[i]];}return BIOMES[p.ids.at(-1)];
 }

@@ -35,7 +35,7 @@ assert.ok(p.terrain.surface.includes("water")&&p.terrain.surface.includes("wood"
 assert.ok(new Set(p.terrain.elevation).size>=6);
 for(const [k,d] of p.dressing.byCell){assert.ok(!p.dressing.reserved.has(k));assert.ok(!["water","wood","soil","stone"].includes(p.terrain.surface[k]));assert.ok(d.path);}
 const paths=new Set([...p.paths,...p.terrain.paths,...p.dressing.paths]);for(const path of paths)assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).includes("<svg"));
-assert.throws(()=>planAges(m,data,catalogs,{...config,profileVersion:9},123456),/profile/);
+assert.throws(()=>planAges(m,data,catalogs,{...config,profileVersion:10},123456),/profile/);
 console.log("AGES TEST MFS",JSON.stringify({counts:report.counts,stats:report.stats,scenes:bundle.scenes.size,trees:p.trees.length,elevationBands:new Set(p.terrain.elevation).size,terrain:Object.fromEntries([...new Set(p.terrain.surface)].map(k=>[k,p.terrain.surface.filter(x=>x===k).length])),decorations:p.dressing.details.length,paths:paths.size,entries:p.settlement.entries.size,finishes:p.settlement.finishes.size}));
 console.log("AGES: fixed-seed reproducibility, new-seed variation and immutable MFS geometry PASS");
 
