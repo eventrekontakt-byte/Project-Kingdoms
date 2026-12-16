@@ -111,7 +111,17 @@ try{
  await manager.waitForFunction(()=>document.querySelector("#amCanvas").dataset.ready==="true");
  assert.ok(await manager.locator("#amVariant").isVisible());
  await manager.screenshot({path:"qa-artifacts/ages/09-asset-manager-flour.png"});
- assert.deepEqual(managerErrors,[]);
+ await manager.click("#assetDetailClose");
+ await manager.click("#globalReset");await manager.fill("#globalSearch","ages-biomes-001");
+ await manager.waitForFunction(()=>document.querySelectorAll("#globalGrid .av-card").length===24);
+ await manager.selectOption("#globalLibrary","ATL");assert.equal(await manager.locator("#globalGrid .av-card").count(),16);
+ await manager.locator('#globalGrid .av-card[data-asset="atl.terrain.snow_cover"]').click();assert.equal(await manager.locator("#assetDetailVariant option").count(),3);
+ await manager.click("#assetDetailClose");
+ await manager.selectOption("#globalLibrary","NTL");assert.equal(await manager.locator("#globalGrid .av-card").count(),8);
+ await manager.locator('#globalGrid .av-card[data-asset="ages_snow_tuft"]').click();assert.equal(await manager.locator("#assetDetailVariant option").count(),3);
+ await manager.locator("#amPanel summary").click();await manager.waitForFunction(()=>document.querySelector("#amCanvas").dataset.ready==="true");
+ await manager.screenshot({path:"qa-artifacts/ages/12-asset-manager-biomes.png"});
+ assert.deepEqual(managerErrors,[]);console.log("AGES-007 Asset Manager PASS: 24 searchable definitions, 16 ATL/8 NTL, 3 variants");
  await manager.close();
  console.log("AGES-006 Asset Manager PASS: six searchable OTL assets, three variants, editable preview; runtime",JSON.stringify(first));
 
