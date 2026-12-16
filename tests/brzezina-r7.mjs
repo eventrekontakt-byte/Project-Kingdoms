@@ -175,7 +175,7 @@ assert.match(useObject(diner,bar,"meal_buy:bread"),/Kupiono/);assert.match(useOb
 assert.equal(menuStock(diner,"bread"),11);assert.equal(menuStock(diner,"cheese"),7);assert.equal(diner.inventory.some(r=>r.itemId==="coins"),false);
 assert.equal(diner.objects[INN_BAR].foodReceipts.reduce((n,r)=>n+r.quantity,0),7);
 const mealBread=diner.inventory.find(r=>r.itemId==="bread"),mealCheese=diner.inventory.find(r=>r.itemId==="cheese"),mealFlask=diner.inventory.find(r=>r.itemId==="water-flask");
-assert.match(useObject(diner,bar,"meal_eat:"+mealBread.uid),/niedostępna/);
+assert.match(useObject(diner,bar,"meal_eat:"+mealBread.uid),/nie jest dostępna/);
 Object.assign(diner.player,approach(innScene,table));
 const mealStart=campaignMinute(diner.clock);
 assert.match(useObject(diner,table,"meal_eat:"+mealBread.uid),/Zjedzono/);assert.equal(diner.inventory.some(r=>r.itemId==="bread"),false);assert.ok(diner.player.vitals.satiety>44);
@@ -186,7 +186,7 @@ assert.equal(campaignMinute(diner.clock),mealStart+10);
 diner.paused=true;assert.equal(mealAccess(diner,table).ok,false);diner.paused=false;
 const dinerSave=serializeGame(diner);assert.equal(dinerSave.state.objects[INN_BAR].foodStock.bread,11);assert.equal(dinerSave.state.inventory.find(r=>r.itemId==="water-flask").waterPortions,1);
 diner.player.x+=10;assert.equal(mealAccess(diner,table).ok,false);
-for(const {sc,o} of diningTables){Object.assign(diner.player,approach(sc,o));assert.equal(mealAccess(diner,o).ok,INN_TABLES.includes(o.id));}
+for(const {sc,o} of diningTables){Object.assign(diner.player,{map:sc.id,floor:0,...o.stations.find(s=>s.action==="eat").approach});assert.equal(mealAccess(diner,o).ok,INN_TABLES.includes(o.id));}
 Object.assign(diner.player,{map:innScene.id,floor:0,...bar.stations.find(s=>s.action==="order").approach});
 diner.objects[INN_BAR].foodStock.bread=0;assert.match(useObject(diner,bar,"meal_buy:bread"),/Brak produktu/);
 console.log("Brzezina R2D meals PASS",JSON.stringify({diningTables:diningTables.length,publicTables:INN_TABLES.length,menu:Object.keys(INN_MENU),mealMinutes:5}));
