@@ -1,11 +1,11 @@
 // P2E4B: game renderer for the isolated Brzezina review map.
-import {planBrzezinaTerrain,prepareBrzezinaTerrain,drawBrzezinaTerrain} from "./brzezina-terrain.js?v=1.8.0";
+import {planBrzezinaTerrain,prepareBrzezinaTerrain,drawBrzezinaTerrain} from "./brzezina-terrain.js?v=1.9.0";
 import {chooseSettlementExterior,planSettlementDressing} from "./ages-settlement.js?v=1.0.0";
 import {planTopography} from "./ages-topography.js?v=1.0.0";
 import {planHydrology} from "./ages-hydrology.js?v=1.0.0";
 import {planOrganicTerrain} from "./ages-organic.js?v=1.3.0";
 import {planBrzezinaSettlement,drawSettlementThreshold} from "./brzezina-settlement.js?v=1.1.0";
-import {planBrzezinaDressing,drawBrzezinaWater} from "./brzezina-dressing.js?v=1.6.0";
+import {planBrzezinaDressing,drawBrzezinaWater} from "./brzezina-dressing.js?v=1.7.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {drawRuralRegion,drawRuralObject} from "./mfs/rural-areas.js?v=0.3.42";
 import {readManagedCatalog,chooseVariant,validSprite} from "./asset-overrides.js?v=0.3.50";

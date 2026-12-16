@@ -21,7 +21,7 @@ function distances(w,h,sources){
  }
  return dist;
 }
-export function planVegetationFields(data,terrain,settlement,reserved,seed){
+export function planVegetationFields(data,terrain,settlement,reserved,seed,biome=null){
  const {width:w,height:h,surface,elevation}=terrain,n=w*h,water=[],roads=[],trees=[],buildings=[],fields=[];
  for(let k=0;k<n;k++){const t=surface[k];if(t==="water")water.push(k);if(dirt.has(t)||t==="wood")roads.push(k);if(t==="soil"||t==="pasture")fields.push(k);}
  for(const o of data.infrastructure)if(o.type==="tree")for(const k of rasterize(o.geometry,w,h))trees.push(k);
@@ -33,7 +33,7 @@ export function planVegetationFields(data,terrain,settlement,reserved,seed){
  for(let k=0;k<n;k++){
   const x=k%w,y=Math.floor(k/w),t=surface[k],forest=t==="forest-floor",height=(z(x,y)-lo)/Math.max(1,hi-lo);
   slope[k]=clamp((Math.abs(z(x+1,y)-z(x-1,y))+Math.abs(z(x,y+1)-z(x,y-1)))/4);
-  wet[k]=clamp(.17+.62*Math.exp(-dw[k]/5.5)+.19*(1-height)+.16*(noise(x,y,11,seed^0x7e95)-.5)-.12*slope[k]);
+  wet[k]=clamp(.17+.62*Math.exp(-dw[k]/5.5)+.19*(1-height)+.16*(noise(x,y,11,seed^0x7e95)-.5)-.12*slope[k]+(biome?.wet||0));
   shade[k]=clamp((forest?.37:0)+.64*Math.exp(-dt[k]/3.2));
   patch[k]=.65*noise(x,y,7,seed^0x4488)+.35*noise(x,y,3,seed^0x1765);
   flower[k]=noise(x,y,9,seed^0x5ca7);
@@ -44,7 +44,7 @@ export function planVegetationFields(data,terrain,settlement,reserved,seed){
   habitat[k]=type;
   const cluster=smooth(clamp((patch[k]-.27)/.54));
   const baseline=[0,.035,.075,.09,.04,.018,.025][type],amplitude=[0,.20,.43,.48,.23,.09,.18][type];
-  density[k]=clamp(baseline+amplitude*cluster);
+  density[k]=clamp((baseline+amplitude*cluster)*(biome?.density[type]??1));
   if(clear[k]<=1)density[k]*=.60;
  }
  return {width:w,height:h,seed:seed>>>0,waterDistance:dw,roadDistance:dr,treeDistance:dt,buildingDistance:db,fieldDistance:df,clearDistance:clear,wet,shade,patch,slope,density,habitat,flower};
@@ -58,7 +58,7 @@ const pools={
  edge:[["dry_grass",3],["grass_tuft_small",5],["weed_patch",3],["grass_tuft_large",1]]
 };
 function choose(pool,r){let total=0;for(const [,w] of pool)total+=w;let v=r*total;for(const [id,w] of pool){v-=w;if(v<0)return id;}return pool.at(-1)[0];}
-export function populateVegetation(fields,terrain,add,canUse){
+export function populateVegetation(fields,terrain,add,canUse,biome=null){
  const {width:w,height:h,seed,habitat,density,patch,flower,clearDistance,waterDistance,roadDistance,buildingDistance,fieldDistance,shade}=fields;
  const stats={meadow:0,forest:0,bank:0,dry:0,pasture:0,edge:0,tall:0,flowers:0};
  const names=["","meadow","forest","bank","dry","pasture","edge"],candidates=[];
@@ -70,8 +70,8 @@ export function populateVegetation(fields,terrain,add,canUse){
  for(const {k,x,y} of candidates){
   const type=names[habitat[k]],t=terrain.surface[k],r=hash(x,y,seed^0x3da1),allowedTall=clearDistance[k]>=2&&roadDistance[k]>=2&&buildingDistance[k]>=3&&fieldDistance[k]>=2&&type!=="pasture"&&type!=="edge";
   const adjacentTall=[...dirs,[1,1],[1,-1],[-1,1],[-1,-1]].some(([dx,dy])=>x+dx>=0&&x+dx<w&&y+dy>=0&&y+dy<h&&tall.has((y+dy)*w+x+dx));
-  let pool=pools[type].filter(([id])=>canUse(id)&&(!TALL_VEGETATION.has(id)||allowedTall&&(!adjacentTall||patch[k]>.65))&&(id!=="reed_clump"||waterDistance[k]<=2));
-  if(type==="meadow"&&flower[k]>.58&&shade[k]<.32&&fieldDistance[k]>1){
+  let pool=(biome?.pools[type]||pools[type]).filter(([id])=>canUse(id)&&(!TALL_VEGETATION.has(id)||allowedTall&&(!adjacentTall||patch[k]>.65))&&(id!=="reed_clump"||waterDistance[k]<=2));
+  if((!biome||biome.flowers)&&type==="meadow"&&flower[k]>.58&&shade[k]<.32&&fieldDistance[k]>1){
    // A patch uses one predominant flower species instead of independent rainbow specks.
    const species=hash(Math.floor(x/9),Math.floor(y/9),seed^0x9aba);
    const id=species<.42?"wildflowers_white":species<.80?"wildflowers_yellow":species<.94?"wildflowers_red":"ground_flower_mix";

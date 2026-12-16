@@ -1,6 +1,14 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03172-v1";
+const CACHE_VERSION="kingdoms-alpha-03173-v1";
 const ASSETS=[
+ "./engine/game.js?v=0.3.173",
+ "./engine/mfs/ages-dev.js?v=1.6.0",
+ "./engine/ages-visual.js?v=1.6.0",
+ "./engine/ages-biomes.js?v=1.0.0",
+ "./engine/brzezina-artwork.js?v=2.0.0",
+ "./engine/brzezina-terrain.js?v=1.9.0",
+ "./engine/brzezina-dressing.js?v=1.7.0",
+ "./engine/ages-vegetation.js?v=1.1.0",
  "./engine/game.js?v=0.3.172",
  "./engine/mfs/ages-dev.js?v=1.5.0",
  "./engine/ages-visual.js?v=1.5.0",

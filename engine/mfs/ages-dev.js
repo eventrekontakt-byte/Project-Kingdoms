@@ -1,4 +1,5 @@
 // Isolated AGES test map: authored MFS topology; no registration in world.json.
+import {validAgesProfile} from "../ages-biomes.js?v=1.0.0";
 import {readValidationInputs,validateMap} from "./validator.js?v=0.3.35";
 import {validateRuralAreas} from "./rural-areas.js?v=0.3.42";
 export const AGES_TEST_ID="ages_test_001";
@@ -19,6 +20,6 @@ export async function loadAgesDev(base,fetcher=fetch){
  const [input]=await readValidationInputs(base,proxy,"final");
  if(!input)throw Error("Brak Test AGES 1.");
  const config=await fetcher(base+"ages_test_001_r1/ages.json").then(r=>{if(!r.ok)throw Error("Brak konfiguracji AGES.");return r.json();});
- if(config.profileId!=="rural-temperate"||![1,2,3,4,5,6].includes(config.profileVersion)||!Number.isInteger(config.seed))throw Error("Niezgodny profil AGES.");
+ if(!validAgesProfile(config.profileId,config.profileVersion)||!Number.isInteger(config.seed))throw Error("Niezgodny profil AGES.");
  return {...admitAgesDev(input.manifest,input.data,input.failures),config};
 }

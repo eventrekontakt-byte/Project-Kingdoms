@@ -1,5 +1,5 @@
 // P2F1: Brzezina visual-only surfaces. No prologue-specific coordinates or collision edits.
-import {paintBrzezinaDressingTile} from "./brzezina-dressing.js?v=1.6.0";
+import {paintBrzezinaDressingTile} from "./brzezina-dressing.js?v=1.7.0";
 import {prepareOrganicTerrain,paintOrganicRegion} from "./ages-organic.js?v=1.3.0";
 import {paintSettlementFinish,paintSettlementShadows} from "./brzezina-settlement.js?v=1.0.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
@@ -15,7 +15,7 @@ const hash=(x,y,n=0)=>((Math.imul(x+17,73856093)^Math.imul(y+31,19349663)^Math.i
 function noise(x,y,step=9){const X=Math.floor(x/step),Y=Math.floor(y/step),u=x/step-X,v=y/step-Y,t=u*u*(3-2*u),s=v*v*(3-2*v),h=(a,b)=>hash(a,b)%1000/999;return (h(X,Y)*(1-t)+h(X+1,Y)*t)*(1-s)+(h(X,Y+1)*(1-t)+h(X+1,Y+1)*t)*s;}
 function color(tile,x,y){const c=colors[tile]||colors.meadow,v=(noise(x,y)-.5)*22+(noise(x+25,y-16,3)-.5)*7;return "rgb("+c.map(a=>Math.round(a+v)).join(",")+")";}
 const dirs=[[1,0],[-1,0],[0,1],[0,-1]],green=new Set(["meadow","grass","forest-floor","pasture"]),dirt=new Set(["road","yard","field_path"]);
-export function planBrzezinaTerrain(data,width,height,atl,{mapId="brzezina_001",seed=0,relief=false,organic=false}={}){
+export function planBrzezinaTerrain(data,width,height,atl,{mapId="brzezina_001",seed=0,relief=false,organic=false,biome=null}={}){
  const surface=Array(width*height).fill(data.terrain.defaultTile),furrow=new Uint8Array(width*height),bridges=new Set();
  const paint=(o,t)=>{for(const k of rasterize(o.geometry,width,height))surface[k]=t;};
  for(const r of data.terrain.regions){
@@ -30,7 +30,7 @@ export function planBrzezinaTerrain(data,width,height,atl,{mapId="brzezina_001",
  }
  const materials=new Map(),paths=new Set(),used=new Set([...surface,"bank","bridge_edge",...(organic?["meadow","yard","field_path"]:[])]);
  for(const key of used){
-  const id="atl.terrain."+TERRAIN_IDS[key],e=atl?.entries?.find(e=>e.id===id);
+  const id="atl.terrain."+(biome?.materials[key]||TERRAIN_IDS[key]),e=atl?.entries?.find(e=>e.id===id);
   const variants=["v1","v2","v3"].map(v=>chooseVariant("ATL",e,v)).map(v=>v&&validSprite(v.sprite)?v.sprite:null);
   materials.set(key,variants);for(const path of variants)if(path)paths.add(path);
  }

@@ -1,12 +1,12 @@
 // P2F2: non-interactive landscape dressing, never a new MFS object/resource.
 import {drawHydroWater} from "./ages-hydrology.js?v=1.0.0";
-import {planVegetationFields,populateVegetation} from "./ages-vegetation.js?v=1.0.0";
+import {planVegetationFields,populateVegetation} from "./ages-vegetation.js?v=1.1.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {chooseVariant,validSprite} from "./asset-overrides.js?v=0.3.50";
 const hash=(x,y,n=0)=>((Math.imul(x+17,73856093)^Math.imul(y+31,19349663)^Math.imul(n+1,83492791))>>>0);
 const green=new Set(["meadow","grass","forest-floor","pasture"]),dirt=new Set(["road","yard","field_path"]),dirs=[[1,0],[-1,0],[0,1],[0,-1]];
 const pools={meadow:["grass_tuft_small","grass_tuft_large","wildflowers_white","wildflowers_yellow","ground_flower_mix"],forest:["moss_patch","fallen_leaves","twigs_scattered","rock_mossy"],bank:["reed_clump","grass_tuft_large","rock_mossy"],edge:["dry_grass","weed_patch","grass_tuft_small"],yard:["ground_straw","ground_mud"],pasture:["grass_tuft_small","dry_grass"]};
-export function planBrzezinaDressing(data,terrain,ntl,settlement=null,{mapId="brzezina_001",seed=0,organic=false,vegetation=false}={}){
+export function planBrzezinaDressing(data,terrain,ntl,settlement=null,{mapId="brzezina_001",seed=0,organic=false,vegetation=false,biome=null}={}){
  const hash=(x,y,n=0)=>((Math.imul(x+17,73856093)^Math.imul(y+31,19349663)^Math.imul(n+1,83492791)^(seed?Math.imul(seed,n+19):0))>>>0);
  const {width:w,height:h,surface}=terrain,occupied=new Set(),details=[],byCell=new Map(),paths=new Set(),reserved=new Set();
  const at=(x,y)=>x>=0&&y>=0&&x<w&&y<h?surface[y*w+x]:null;
@@ -29,7 +29,7 @@ export function planBrzezinaDressing(data,terrain,ntl,settlement=null,{mapId="br
   details.push(d);paths.add(d.path);for(const k of cells){occupied.add(k);byCell.set(k,d);}return true;
  };
  let ecology=null,vegetationStats=null;
- if(vegetation){ecology=planVegetationFields(data,terrain,settlement,reserved,seed);const canUse=id=>ntl?.entries?.some(e=>e.id===id&&e.interactionType==="decorative"&&e.blockingHint===false&&e.footprint?.w===1&&e.footprint?.h===1);vegetationStats=populateVegetation(ecology,terrain,add,canUse);}
+ if(vegetation){ecology=planVegetationFields(data,terrain,settlement,reserved,seed,biome);const canUse=id=>ntl?.entries?.some(e=>e.id===id&&e.interactionType==="decorative"&&e.blockingHint===false&&e.footprint?.w===1&&e.footprint?.h===1);vegetationStats=populateVegetation(ecology,terrain,add,canUse,biome);}
  // Legacy placement retained for profiles v1/v2 and Brzezina.
  else for(let gy=0;gy<h;gy+=3)for(let gx=0;gx<w;gx+=3){
   for(let n=0;n<9;n++){
