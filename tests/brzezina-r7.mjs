@@ -239,7 +239,7 @@ assert.equal(savedTree.state.player.gatheringSkills.forestry.xp,1);
 assert.ok(scene.blocked(tree.geometry.x,tree.geometry.y));
 console.log("Brzezina R3A forestry PASS",JSON.stringify({authored:allTrees.length,permitted:permittedTrees.size,wood:3,minutes:30}));
 
-import {FARM,registerFarming,farmActions,farmStage} from "../systems/brzezina-farming.js?v=1.0.0";
+import {FARM,registerFarming,farmActions,farmStage} from "../systems/brzezina-farming.js?v=1.0.1";
 assert.equal(registerFarming(bundle,d),14);
 const farmMarker=scene.records.get(FARM.marker),farmKey="farm-cycle:"+FARM.field;
 const farmer={player:{map:scene.id,floor:0,...farmMarker.stations[0].approach,vitals:{hp:100,energy:100,satiety:100,hydration:100,rest:100}},clock:{day:2,hour:8,minute:0},inventory:[],equipment:{},objects:{}};
