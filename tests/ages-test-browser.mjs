@@ -16,10 +16,10 @@ try{
  const before=await saved();await launch("#mainAges");await at(39,44);const first=await snapshot();
  assert.equal(first.profile,"rural-temperate");assert.ok(Number(first.details)>300);assert.ok(Number(first.seed)>0);
  assert.equal(await page.locator("#world").getAttribute("data-ages-organic"),"true");
- assert.equal(await page.locator("#world").getAttribute("data-ages-profile-version"),"7");
+ assert.equal(await page.locator("#world").getAttribute("data-ages-profile-version"),"8");
  assert.ok(Number(await page.locator("#world").getAttribute("data-ages-tracks"))>=4);
  assert.equal(await page.locator("#world").getAttribute("data-ages-vegetation"),"true");
- assert.equal(await page.locator("#world").getAttribute("data-ages-hydrology"),"true");
+ assert.equal(await page.locator("#world").getAttribute("data-ages-hydrology"),"true");assert.equal(await page.locator("#world").getAttribute("data-ages-hydro-assets"),"4");
  assert.equal(await page.locator("#world").getAttribute("data-ages-topography"),"true");
  assert.ok(Number(first.slopes)>0&&Number(first.exposed)>0);assert.ok(Number(first.occupational)>=4&&Number(first.yards)>0);
  console.log("AGES-005 topography runtime",JSON.stringify(first));
@@ -122,7 +122,7 @@ try{
  await manager.locator("#amPanel summary").click();await manager.waitForFunction(()=>document.querySelector("#amCanvas").dataset.ready==="true");
  await manager.screenshot({path:"qa-artifacts/ages/12-asset-manager-biomes.png"});
  assert.deepEqual(managerErrors,[]);console.log("AGES-007 Asset Manager PASS: 24 searchable definitions, 16 ATL/8 NTL, 3 variants");
- await manager.close();
+ await manager.click("#assetDetailClose");await manager.selectOption("#globalLibrary","OTL");await manager.fill("#globalSearch","ages-hydrology-001");await manager.waitForFunction(()=>document.querySelectorAll("#globalGrid .av-card").length===4);await manager.locator('#globalGrid .av-card[data-asset="otl.ages_bridge_deck.v1"]').click();assert.equal(await manager.locator("#assetDetailVariant option").count(),3);await manager.screenshot({path:"qa-artifacts/ages/13-hydrology-manager.png"});assert.deepEqual(managerErrors,[]);await manager.close();console.log("AGES-007C Asset Manager PASS: four hydro motifs and three variants");
  console.log("AGES-006 Asset Manager PASS: six searchable OTL assets, three variants, editable preview; runtime",JSON.stringify(first));
 
 

@@ -21,7 +21,7 @@ assert.equal(p.terrain.complete,true);assert.equal(p.trees.length,240);assert.eq
 assert.equal(new Set(p.trees.map(t=>t.b.assetId)).size,6);
 assert.deepEqual(p.dressing.details,same.dressing.details);assert.notDeepEqual(p.dressing.details,other.dressing.details);assert.deepEqual(p.terrain.surface,other.terrain.surface);assert.deepEqual(p.terrain.elevation,other.terrain.elevation);
 const hydro=p.terrain.hydrology,topo=p.terrain.topography;
-assert.equal(hydro.bodies.length,2);assert.equal(hydro.bodies.filter(b=>b.flowing).length,1);assert.equal(hydro.bridges.length,1);assert.equal(hydro.bridges[0].cells.length,27);
+assert.equal(p.terrain.hydroAssets.paths.length,4);assert.ok(p.terrain.hydroAssets.complete);assert.equal(hydro.bodies.length,2);assert.equal(hydro.bodies.filter(b=>b.flowing).length,1);assert.equal(hydro.bridges.length,1);assert.equal(hydro.bridges[0].cells.length,27);
 assert.ok(topo.stats.scarps>0&&topo.stats.steep>0&&topo.stats.exposed>0);assert.equal(new Set(p.terrain.elevation).size,20);
 assert.equal(p.settlement.finishes.size,0);assert.equal(p.settlement.occupational.details.length,0);
 const scene=bundle.scenes.get(m.mapId),start=66*m.width+53,q=[start],seen=new Set(q);

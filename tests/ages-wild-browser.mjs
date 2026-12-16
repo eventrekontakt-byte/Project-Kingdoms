@@ -18,7 +18,7 @@ try{
  await launch("ages_test_001","#mainAges");await at(39,44);await save();await back();
  const one=await slots();assert.ok(one["kingdoms-ages-test-001-v1"]);assert.ok(!one["kingdoms-ages-test-002-v1"]);
  await launch("ages_test_002","#mainAges");await at(53,66);const first=await snapshot();
- assert.equal(first.profile,"forest-coniferous");assert.equal(first.bodies,"2");assert.equal(first.bridges,"1");assert.ok(Number(first.scarps)>0);
+ assert.equal(await page.locator("#world").getAttribute("data-ages-hydro-assets"),"4");assert.equal(first.profile,"forest-coniferous");assert.equal(first.bodies,"2");assert.equal(first.bridges,"1");assert.ok(Number(first.scarps)>0);
  await mkdir("qa-artifacts/ages-wild",{recursive:true});
  await page.screenshot({path:"qa-artifacts/ages-wild/01-spawn.png"});
  // Walk along an authored path to the opposite bank, following the compiled scene.

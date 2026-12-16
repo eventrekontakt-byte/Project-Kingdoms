@@ -14,7 +14,8 @@ const read=async path=>JSON.parse(await readFile(new URL(path,import.meta.url),"
 let input;
 try{input=await loadAgesDev(base,async url=>({ok:true,json:async()=>JSON.parse(await readFile(new URL(url),"utf8"))}));}
 catch(e){console.error("AGES MFS",e.report?.entries?.filter(x=>x.severity==="ERROR"),e.rural);throw e;}
-const {bundle,report,data,config:activeConfig}=input,m=bundle.manifest,config={...activeConfig,profileVersion:5};
+const {bundle,report,data,config:releaseConfig}=input,m=bundle.manifest,activeConfig={...releaseConfig,profileVersion:7},config={...activeConfig,profileVersion:5};
+assert.equal(releaseConfig.profileVersion,8);
 assert.equal(activeConfig.profileVersion,7);
 assert.equal(report.counts.ERROR,0);assert.equal(bundle.devOnly,true);assert.equal(m.status,"review");assert.equal(m.previewOnly,true);
 assert.equal(bundle.scenes.size,5);assert.equal(bundle.buildings.size,4);assert.equal(bundle.parcels.size,3);
@@ -34,7 +35,7 @@ assert.ok(p.terrain.surface.includes("water")&&p.terrain.surface.includes("wood"
 assert.ok(new Set(p.terrain.elevation).size>=6);
 for(const [k,d] of p.dressing.byCell){assert.ok(!p.dressing.reserved.has(k));assert.ok(!["water","wood","soil","stone"].includes(p.terrain.surface[k]));assert.ok(d.path);}
 const paths=new Set([...p.paths,...p.terrain.paths,...p.dressing.paths]);for(const path of paths)assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).includes("<svg"));
-assert.throws(()=>planAges(m,data,catalogs,{...config,profileVersion:8},123456),/profile/);
+assert.throws(()=>planAges(m,data,catalogs,{...config,profileVersion:9},123456),/profile/);
 console.log("AGES TEST MFS",JSON.stringify({counts:report.counts,stats:report.stats,scenes:bundle.scenes.size,trees:p.trees.length,elevationBands:new Set(p.terrain.elevation).size,terrain:Object.fromEntries([...new Set(p.terrain.surface)].map(k=>[k,p.terrain.surface.filter(x=>x===k).length])),decorations:p.dressing.details.length,paths:paths.size,entries:p.settlement.entries.size,finishes:p.settlement.finishes.size}));
 console.log("AGES: fixed-seed reproducibility, new-seed variation and immutable MFS geometry PASS");
 
@@ -188,3 +189,13 @@ for(const [id,biome] of Object.entries(BIOMES)){
 assert.equal(atl.entries.filter(e=>e.pack==="ages-biomes-001").length,16);assert.equal(ntl.entries.filter(e=>e.pack==="ages-biomes-001").length,8);
 assert.ok(!validAgesProfile("toString",7));assert.throws(()=>planAges(m,data,catalogs,{...activeConfig,profileId:"unknown"},123456),/profile/);
 console.log("AGES-007 biome catalogue and deterministic plan PASS",JSON.stringify({profiles:biomeStats,managedPaths:biomePaths.size,rural6Unchanged:true}));
+
+const managedHydro=planAges(m,data,catalogs,releaseConfig,123456),ha=managedHydro.terrain.hydroAssets;
+assert.ok(ha.complete);assert.equal(ha.paths.length,4);assert.deepEqual(managedHydro.terrain.hydrology,active.terrain.hydrology);assert.deepEqual(managedHydro.dressing,active.dressing);
+assert.equal(active.terrain.hydroAssets,undefined);
+for(const b of Object.values(ha.bindings)){const e=otl.entries.find(e=>e.id===b.id);assert.ok(e&&e.pack==="ages-hydrology-001"&&e.visualOnly&&e.blocking===false);assert.equal(e.variants.length,3);assert.ok(managedHydro.paths.includes(b.path));for(const v of e.variants)assert.ok((await readFile(new URL("../"+v.sprite,import.meta.url),"utf8")).includes("<svg"));}
+const deck=ha.bindings.deck.id,customDeck="assets/sprites/custom/OTL/"+deck+"/custom.png";
+const overrideDeck=mergeCatalog("OTL",otl,{assets:{["OTL:"+deck]:{variants:[{id:"custom",sprite:customDeck}],defaults:{default:"custom"}}}});
+const customPlan=planAges(m,data,{...catalogs,otl:overrideDeck},releaseConfig,123456);assert.equal(customPlan.terrain.hydroAssets.bindings.deck.path,customDeck);assert.ok(customPlan.paths.includes(customDeck));
+const missing=planAges(m,data,{...catalogs,otl:{...otl,entries:otl.entries.filter(e=>e.id!==deck)}},releaseConfig,123456);assert.equal(missing.terrain.hydroAssets.complete,false);
+console.log("AGES-007C managed hydrology PASS",JSON.stringify({bindings:ha.bindings,assets:ha.paths.length,legacyUnchanged:true,managerOverride:true,missingDetected:true}));
