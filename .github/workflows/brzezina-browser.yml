@@ -5,6 +5,8 @@ on:
       - '.github/workflows/brzezina-browser.yml'
       - 'tests/brzezina-browser.mjs'
       - 'engine/brzezina-artwork.js'
+      - 'engine/ages-*.js'
+      - 'service-worker.js'
       - 'engine/mfs/**'
       - 'engine/game.js'
       - 'ui/campaign-menu.js'
@@ -15,6 +17,12 @@ jobs:
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        renderer: [ages, legacy]
+    env:
+      BRZEZINA_RENDERER: ${{ matrix.renderer }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,7 +37,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: brzezina-game-review
+          name: brzezina-game-review-${{ matrix.renderer }}
           path: qa-artifacts/brzezina/
           if-no-files-found: warn
           retention-days: 14
