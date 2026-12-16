@@ -443,3 +443,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-16 | Brzezina A: pierwszy CI FAIL (legacy relief=null), korekta testu z autorską warstwą wysokości, ponowny CI oczekuje. WIP; obciążenie umiarkowane.
 
 2026-12-16 | Brzezina A: CI 49793726312 PASS, adapter+test zakończone; przełączenie runtime nadal otwarte. Checkpoint; umiarkowane.
+
+2026-12-16 | Brzezina B: 5 plików runtime/menu/cache/QA, matrix Chromium, map PASS, browser/full oczekują. Obciążenie umiarkowane; WIP.
