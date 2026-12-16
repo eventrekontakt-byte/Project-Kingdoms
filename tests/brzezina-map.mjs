@@ -4,6 +4,8 @@ import {validateMap} from "../engine/mfs/validator.js";
 import {validateRuralAreas} from "../engine/mfs/rural-areas.js";
 import {resolveBuildingExterior,drawBuildingExterior} from "../engine/mfs/building-exteriors.js";
 import {resolveNatureObject,resolveCropRegion,cropTiles,drawNatureObject,drawCropRegion} from "../engine/mfs/nature-exteriors.js";
+import {resolveOutdoorObject,outdoorSegments,drawOutdoorObject} from "../engine/mfs/object-exteriors.js";
+const otl=JSON.parse(await readFile(new URL("../assets/catalogs/objects/OTL_1.0.json",import.meta.url),"utf8"));
 const ntl=JSON.parse(await readFile(new URL("../assets/catalogs/nature/NTL_1.0.json",import.meta.url),"utf8"));
 const atl=JSON.parse(await readFile(new URL("../assets/catalogs/architecture/ATL_1.0.json",import.meta.url),"utf8"));
 for(const [revision,buildings,interiors] of [[6,33,39],[7,34,40]]){
@@ -73,6 +75,36 @@ if(revision===7){
   assert.equal(resolveCropRegion(r,ntl).state,state);
  }
  console.log("Brzezina r7 NTL: 55 trees, 14 fields, 6 crop species, "+count+" planted preview tiles, 21 unique images");
+ const props=d.infrastructure.filter(o=>o.type!=="tree"),propBindings=props.map(o=>resolveOutdoorObject(o,otl));
+ assert.equal(props.length,64);assert.equal(propBindings.filter(Boolean).length,64);
+ assert.equal(new Set(propBindings.map(b=>b.assetId)).size,8);
+ assert.equal(props.filter(o=>o.blocking).length,50);
+ assert.equal(props.flatMap(o=>o.stations||[]).length,26);
+ const fences=propBindings.filter(b=>b.assetId==="otl.farm_fence.v1");
+ assert.equal(fences.length,30);
+ assert.deepEqual([0,90].map(r=>fences.filter(b=>b.rotation===r).length),[15,15]);
+ assert.equal(fences.reduce((a,b)=>a+Math.max(b.w,b.h),0),231);
+ assert.equal(fences.reduce((a,b)=>a+b.segments,0),86);
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8);
+ for(const [i,b] of propBindings.entries()){
+  const original=props[i],g=original.geometry;
+  assert.deepEqual([b.x,b.y,b.w,b.h],[g.x,g.y,g.w,g.h]);
+  assert.equal(resolveOutdoorObject({...original,blocking:!original.blocking},otl),null);
+  const parts=outdoorSegments(b);
+  assert.equal(parts.length,b.segments);
+  near(parts.reduce((a,p)=>a+p.w*p.h,0),g.w*g.h);
+  for(const [j,p] of parts.entries()){
+   assert.ok(p.x>=g.x&&p.y>=g.y&&p.x+p.w<=g.x+g.w+1e-8&&p.y+p.h<=g.y+g.h+1e-8);
+   if(j){const prev=parts[j-1];if(p.rotation===90)near(prev.y+prev.h,p.y);else near(prev.x+prev.w,p.x);}
+  }
+  const calls=[],img={},ctx={save:()=>calls.push(["save"]),restore:()=>calls.push(["restore"]),translate:(...a)=>calls.push(["translate",...a]),rotate:(...a)=>calls.push(["rotate",...a]),drawImage:(...a)=>calls.push(["draw",...a])};
+  assert.equal(drawOutdoorObject(ctx,b,img),true);
+  assert.equal(calls.filter(a=>a[0]==="draw").length,b.segments);
+  assert.equal(calls.filter(a=>a[0]==="rotate").length,b.rotation===90?b.segments:0);
+  assert.equal(drawOutdoorObject(ctx,b,null),false);
+ }
+ for(const sprite of new Set(propBindings.map(b=>b.sprite)))assert.ok((await readFile(new URL("../"+sprite,import.meta.url),"utf8")).includes("<svg"));
+ console.log("Brzezina r7 OTL: 64 objects, 8 models, 30 fences / 231 m / 86 sprite segments, 26 stations unchanged");
  console.log("Brzezina r7 ATL: 34 buildings, 25 distinct sprites, all four rotations checked");
 }
 console.log("Brzezina r"+revision+" validation passed");
