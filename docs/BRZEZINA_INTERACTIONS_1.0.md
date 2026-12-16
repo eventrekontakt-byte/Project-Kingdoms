@@ -30,4 +30,8 @@ Nie wszystkie 442 stanowiska mają dziś działający runtime. Siadanie w starym
 ## R2A — pilot nocleg/depozyt 0.3.182
 - MFS: storage/sleep + typ, poprawna scena, właściwe pole approach. Brak ownerId nie daje prawa dostępu. 97 pojemników/regalów i 31 łóżek wykrytych; tylko jawnie publiczne/własne lub autoryzowany pilot. Nie zmieniano danych mapy ani pełnego systemu własności.
 - Karczma, pokój gościnny r1: b001.f1.o1 łóżko i o14 skrzynia. Cena robocza 2 legalne monety za 8h snu, przekazanie do receipts usługi, prawo depozytu 1440 minut od początku snu; po upływie prawa można odebrać istniejący depozyt, bez nowych wpłat. Brak losowej zawartości. M07/M11/M20/M28. RestParty ze wspólnym zegarem, bez snu pobliskich towarzyszy; animacja i NPC occupancy później. Inne łóżka/pojemniki bez przyznanego prawa pozostają niedostępne.
-- Node PASS 49821817666. Chromium rozszerzony o odpłatny nocleg, odmowę bez środków, przejście do skrzyni, zapis/reload/odbiór; oczekuje. Pages/Android/offline otwarte.
+- Node, Chromium obu rendererów i pełne CI R2A PASS. Pages/Android/offline otwarte.
+
+## R2B — woda 0.3.183
+- 7 studni z draw_water. Publiczna out062 na placu, 6 farm_well wymagających jawnego prawa; koryto wyłączone. Tylko autorskie pole podejścia, poprawna scena i stan aktywnej postaci. Wspólny panel wody, +25 nawodnienia i napełnianie istniejącego bukłaka do 3 porcji; trwały stan ekwipunku, brak nowego przedmiotu lub schema. Potok prologu bez zmian.
+- Publiczna studnia w Alpha niewyczerpywalna, animacja, jakość i ilość wody w źródle odłożone; jawna decyzja wykonawcza. Node PASS; Chromium 49823253823 w toku. Pages/Android/offline otwarte.

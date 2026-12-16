@@ -1,6 +1,6 @@
 # CHAT_HANDOVER — CMS 1.0
 
-2026-12-16 | Alpha 0.3.182 — BRZEZINA-INTERACTION R2A WIP: R1C 49817302715/49817302641 i 4 pozostałe CI PASS. R2A 8097059/404b073: audyt 97 storage/31 bed, MFS station/approach + jawne prawa, ownerId=null nie daje dostępu. Pilot karczma pokój gościnny r1 (b001.f1.o1/o14), 2 monety/8h snu, prawo depozytu 24h od zapłaty, zwrot po wygaśnięciu, monety w receipts, brak resetu loot, brak przydzielania cudzej własności. M07/M11/M20/M28; ceny robocze, inne pokoje bez automatycznych praw, NPC occupancy odłożone, sleep bez animacji i bez regeneracji pobliskich towarzyszy (restNearby:false). Node 49821817666 PASS (97/31, opłata, brak środków/pauza, sen, trwałość i zwrot, odmowa prywatnych). Rozszerzony Chromium 49822108638 (fixture DEV, realny UI), Node 49822108217/full 49822108269 w toku. Rocky Pass 49821817815 FAIL wyłącznie instalacja Playwright: Microsoft apt 403; nowy run 49822108312. Cache 03182-v2. R4B odłożone; po QA R2B studnie/napoje, potem ogień/pozostałe.
+2026-12-16 | Alpha 0.3.183 — BRZEZINA-INTERACTION R2B WIP: R2A 404b073 wszystkie 6 CI PASS (Chromium 49822108638, full 49822108269). R2B 63bdc21/4205156: publiczna studnia out062, 6 gospodarskich wymagających jawnego prawa; MFS draw_water/approach + weryfikacja pozycji, aktywnej gry, stanu postaci, typu i ownerId. Picie +25 nawodnienia, bukłak 3 porcje, wspólny panel PC/Android i istniejące M07/potrzeby; koryta nie są pitne; bez zmiany schema10, mapy ani potoku prologu. Publiczna studnia traktowana jako niewyczerpywalne źródło Alpha, bez animacji czerpania. Node 49823189904 i 49823254007 PASS (7 studni, odmowy, pełny bukłak, konsumpcja, zapis, regresje). Chromium rozszerzony 49823253823 (DEV fixture + realne przyciski/reload), full 49823253924 w toku; cache 03183-v1. Pages/Android/offline/odbiór otwarte. R4B odłożone; po QA R2C ogień i opał.
 
 ## Kierunek
 D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii. D020/D022: obowiązkowy Jason i ocaleni; transfer do Brzeziny dopiero po zakończeniu warunków prologu.
@@ -13,4 +13,4 @@ D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS 
 - Otwarte: Android/odsłuch/loading, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety/rasy/GMS, fauna M05/dzik, negocjacje, PERF/ENV.
 
 ## Następna partia
-Potwierdź CI R2A, Pages i odbiór; R2B studnie/napoje (M07/M11), potem ogień. D024/D025; R4B po odbiorze Brzeziny.
+Potwierdź CI R2B, Pages i odbiór; R2C ogień/opał (rzeczywiste koszty, bezpieczeństwo, czas), potem R2D. D024/D025; R4B po odbiorze Brzeziny.
