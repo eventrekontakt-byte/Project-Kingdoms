@@ -423,3 +423,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-16 | AGES-005: browser PASS, pełny CI w toku; checkpoint potwierdzony. Obciążenie wysokie.
 
 2026-12-16 | AGES-006: selektywnie CMS, ATL/OTL, Asset Manager, renderer i testy; atomowe drzewo katalogu +18 SVG, moduł, integracja i testy. Node PASS 115/115, browser/pełny CI otwarte. D024. Obciążenie wysokie, checkpoint.
+
+2026-12-16 | AGES-006: browser/Manager/Brzezina PASS; naprawa konfiguracji runnera po apt 403, retry 49773716420 w toku. Obciążenie wysokie, checkpoint.
