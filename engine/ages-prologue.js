@@ -15,10 +15,10 @@ export function planPrologueAges(bundle,catalogs,roads=[],authoredTerrain){
  if(m.mapId!=="prologue_001"||m.mapRevision!==2||m.kind!=="story"||!s)throw Error("AGES prologue: unsupported map");
  const {width:w,height:h}=s,regions=new Map();
  if(!authoredTerrain?.defaultTile||!Array.isArray(authoredTerrain.regions))throw Error("AGES prologue: missing authored terrain");
- const underlay=Array(w*h).fill(authoredTerrain.defaultTile);
- for(const r of authoredTerrain.regions)for(const k of rasterize(r.geometry,w,h))underlay[k]=r.tile;
- for(const r of roads)for(const k of rasterize(r.geometry,w,h))underlay[k]="road";
- const visualAt=(x,y)=>{const logical=s.tile(x,y),tile=logical==="object"?underlay[y*w+x]:logical;return tile==="wall"?"rock":tile;};
+ const underlay=Array(w*h).fill(authoredTerrain.defaultTile),bridgeCells=new Set();
+ for(const r of authoredTerrain.regions)for(const k of rasterize(r.geometry,w,h)){underlay[k]=r.tile;if(r.tile==="wood")bridgeCells.add(k);else bridgeCells.delete(k);}
+ for(const r of roads)for(const k of rasterize(r.geometry,w,h))if(!bridgeCells.has(k))underlay[k]="road";
+ const visualAt=(x,y)=>{const logical=s.tile(x,y),k=y*w+x,tile=bridgeCells.has(k)&&["road","wood","object"].includes(logical)?"wood":logical==="object"?underlay[k]:logical;return tile==="wall"?"rock":tile;};
  // Preserve the compiled geometry exactly; wall is a visual rock material, not a collision conversion.
  for(let y=0;y<h;y++)for(let x=0;x<w;){
   const visual=visualAt(x,y);let end=x+1;
