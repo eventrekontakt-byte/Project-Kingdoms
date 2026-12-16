@@ -385,3 +385,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-16 | BRZEZINA P2E1: odczyt logu CI, katalogów, selektywnie Map Viewer/MFS i danych r7; 6 commitów kodu/testów, 34/34 binding statyczny; obciążenie umiarkowane-wysokie, testy w toku, pozostajemy w czacie wg autora.
 
 2026-12-16 | P2E2: log CI, selektywnie viewer, NTL i dane mapy, 5 commitów kodu/testów, obciążenie wysokie; pozostajemy w czacie wg autora. CI w toku.
+
+2026-12-16 | P2E3: odczyt danych infrastruktury, katalogu OTL i 3 SVG, selektywnie viewer i regresje; 5 commitów kodu/testów, 64/64 dopasowanie statyczne, obciążenie wysokie, pozostajemy w czacie wg autora. CI w toku.
