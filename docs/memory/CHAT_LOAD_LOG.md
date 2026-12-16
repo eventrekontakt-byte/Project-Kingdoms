@@ -405,3 +405,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-16 | AGES-TEST-001: selektywnie MFS/game/menu i trzy renderery, mapa r1, 4 wnętrza z MTL, loader, seed, osobny save, CI. Node PASS, browser/pełny CI otwarte. Obciążenie wysokie; checkpoint.
 
 2026-12-16 | AGES-TEST-001D potwierdzenie Chromium PASS, weryfikacja checkpointu. Pełny CI w toku.
+
+2026-12-16 | AGES-002: selektywnie renderer/plan, profil, seed, testy; organiczne maski i atlas, relief, ścieżki/koleiny, cache. Node PASS, browser/full CI otwarte. Obciążenie wysokie, checkpoint.
