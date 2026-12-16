@@ -1,3 +1,4 @@
+import {isBrzezinaObject,isBrzezinaStorage,isBrzezinaBed,equipmentAccess,sleepAtEquipment,GUEST_ROOM} from "./brzezina-equipment.js?v=1.0.0";
 import {seatOptions,takeSeat,activeSeat,standUp} from "./seating.js?v=1.0.1";
 import {addItems,itemName,normalizeInventory,normalizeEquipment} from "./inventory.js?v=1.2.0";
 import {SCOUT,MAP,RESCUE_SURVIVOR,RESCUE_HOSTAGES,rescueAction,rescueCampSafe,hostileName,actorMarker,restParty,hostileActors,nearbySurrendered,surrenderedActorAction,huntingTargets} from "./party-combat.js?v=1.8.30";
@@ -9,7 +10,7 @@ import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
 import {OBJECTS,objectAt,doorAt,mapSize} from "../engine/world.js?v=0.3.29";
 export function defaultObjects(){return Object.fromEntries(Object.values(OBJECTS).map(o=>[o.id,{opened:false,inspected:false}]));}
 // M07: physical storage. Runtime MFS records remain immutable; contents live in campaign state.
-export function isContainer(o){return !!o&&(["container","chest"].includes(o.kind)||["crate","chest","barrel","corpse","wagon"].includes(o.type));}
+export function isContainer(o){if(isBrzezinaObject(o))return isBrzezinaStorage(o);return !!o&&(["container","chest"].includes(o.kind)||["crate","chest","barrel","corpse","wagon"].includes(o.type));}
 const hasOwner=o=>Boolean(o.owner&&o.owner!=="publiczny"&&o.owner!=="gracz");
 // Defeated hostile inventory remains the sole source of loot.
 export const SCOUT_CORPSE_ID=SCOUT+".body";
@@ -40,7 +41,7 @@ export function nearbyObjects(player,state=null){
 export function interactionNear(player,state=null){const out=nearbyObjects(player,state);return out.find(isContainer)||out[0]||null;}
 function recordFor(state,object){state.objects ||= {};return state.objects[object.id]||(state.objects[object.id]={opened:false,inspected:false});}
 export function containerItems(state,object){
- if(!isContainer(object))return [];
+ if(!isContainer(object)||isBrzezinaStorage(object)&&!equipmentAccess(state,object,"storage").ok)return [];
  const rec=recordFor(state,object);
  if(!rec.opened)return [];
  if(defeatedScout(state,object.id))return defeatedScout(state,object.id).inventory;
@@ -56,6 +57,11 @@ export function transferObjectItem(state,object,direction,uid,amount){
  const actual=nearbyObjects(state.player,state).find(o=>o.id===object.id);
  if(!isContainer(actual))return {ok:false,message:"Podejdź do pojemnika."};
  object=actual;
+ if(isBrzezinaStorage(object)){
+  const access=equipmentAccess(state,object,"storage");
+  if(!access.ok)return {ok:false,message:access.message};
+  if(direction==="put"&&!access.put)return {ok:false,message:"Nocleg wygasł — możesz tylko odebrać depozyt."};
+ }
  if(!recordFor(state,object).opened)return {ok:false,message:"Najpierw otwórz pojemnik."};
  if(direction!=="take"&&direction!=="put")return {ok:false,message:"Nieznany kierunek transferu."};
  if(direction==="put"&&object.type==="corpse")return {ok:false,message:"Nie można odkładać przedmiotów do ciała."};
@@ -69,6 +75,7 @@ export function transferObjectItem(state,object,direction,uid,amount){
  if(faunaCorpse(state,object.id)&&direction==="take")moved.owner="gracz";
  if(defeatedScout(state,object.id)&&direction==="take"){moved.owner="gracz";if(moved.legal!=="stolen")moved.legal="legal";}
  addItems(to,[moved]);row.quantity-=amount;if(row.quantity===0)from.splice(from.indexOf(row),1);
+ if(direction==="put"&&object.id===GUEST_ROOM.chest)recordFor(state,object).guestDeposit=true;
  if(defeatedScout(state,object.id)){const a=defeatedScout(state,object.id);a.equipment=normalizeEquipment(a.equipment,a.inventory);}
  if(theft){state.crimes=(state.crimes||0)+1;state.reputation=(state.reputation||0)-2;}
  return {ok:true,message:(direction==="take"?"Zabrano: ":"Odłożono: ")+itemName(moved)+" ×"+amount+(theft?" · Kradzież! Reputacja -2.":"")};
@@ -93,7 +100,7 @@ export function interact(state){
  return `${object.name}: ${object.description}`;
 }
 
-export function isRestObject(object){return !!object&&(object.kind==="rest"||object.type==="bedroll");}
+export function isRestObject(object){return isBrzezinaBed(object)||!!object&&(object.kind==="rest"||object.type==="bedroll");}
 export function captiveDialogueActor(state,id){
  if(state.paused||state.encounter?.active||!(state.player?.vitals?.hp>0))return null;
  const a=nearbySurrendered(state).find(v=>v.id===id),dialogue=graphForCaptive(a);
@@ -107,10 +114,11 @@ export function objectActions(object,state){
  if(object.kind==="surrendered"){const a=nearbySurrendered(state).find(a=>a.id===object.actorId);if(!a)return [];return [{id:"inspect",label:"Zbadaj"},...(!a.disarmed?[{id:"disarm",label:"Rozbrój (broń na ziemię)"}]:!a.captive?[{id:"capture",label:"Weź do niewoli"}]:[{id:a.captiveOrder==="hold"?"follow":"hold",label:a.captiveOrder==="hold"?"Podążaj za mną":"Pozostań tutaj"}]),...(captiveDialogueActor(state,a.id)?[{id:"talk_captive",label:"Rozmawiaj z jeńcem"}]:[]),{id:"release",label:"Uwolnij"}];}
  const rec=state.objects[object.id]||{};
  const actions=[{id:"inspect",label:"Zbadaj"}];
- if(isContainer(object))actions.push({id:"open",label:rec.opened?"Zamknij":object.type==="corpse"?"Przeszukaj":"Otwórz"});
+ if(isContainer(object)&&(!isBrzezinaStorage(object)||equipmentAccess(state,object,"storage").ok))actions.push({id:"open",label:rec.opened?"Zamknij":object.type==="corpse"?"Przeszukaj":"Otwórz"});
  if(isContainer(object)&&rec.opened&&containerItems(state,object).length)actions.push({id:"take",label:"Zabierz zawartość"});
  if(object.kind==="read")actions.push({id:"read",label:"Przeczytaj"});
- if(isRestObject(object))actions.push({id:"rest",label:object.type==="bedroll"?"Odpocznij (1 godz.)":"Śpij (8 godz.)"});
+ if(isBrzezinaBed(object)){const access=equipmentAccess(state,object,"sleep");if(access.ok)actions.push({id:"rest",label:access.fee?"Śpij (8 godz.) — "+access.fee+" monety":"Śpij (8 godz.)"});}
+ else if(isRestObject(object))actions.push({id:"rest",label:object.type==="bedroll"?"Odpocznij (1 godz.)":"Śpij (8 godz.)"});
  const seats=state.player?seatOptions(mfsScene(state.player.map),object):[];
  if(activeSeat(state)?.objectId===object.id)actions.push({id:"stand",label:"Wstań"});
  else if(object.kind==="sit"||seats.some(s=>s.approach.x===state.player.x&&s.approach.y===state.player.y))actions.push({id:"sit",label:"Usiądź"});
@@ -130,16 +138,17 @@ export function useObject(state,object,action){
  if(action==="read"&&object.kind!=="read"||action==="sit"&&object.kind!=="sit"||action==="light"&&object.kind!=="fireplace"||action==="rest"&&!isRestObject(object))return "Ta czynność nie jest dostępna.";
  const rec=recordFor(state,object);
  if(action==="inspect"){rec.inspected=true;const observed=recordObservation(state,object,rec);return observed?observed.basic+(observed.detail?" "+observed.detail:""):object.name+": "+(object.description||object.name);}
- if(action==="open"){rec.opened=!rec.opened;if(rec.opened&&object.type==="corpse"){rec.inspected=true;recordObservation(state,object,rec);}return object.name+(rec.opened?": otwarto.":": zamknięto.");}
+ if(action==="open"){if(isBrzezinaStorage(object)){const access=equipmentAccess(state,object,"storage");if(!access.ok)return access.message;}rec.opened=!rec.opened;if(rec.opened&&object.type==="corpse"){rec.inspected=true;recordObservation(state,object,rec);}return object.name+(rec.opened?": otwarto.":": zamknięto.");}
  if(action==="read"){rec.inspected=true;return object.description;}
  if(action==="take"){
+  if(isBrzezinaStorage(object)){const access=equipmentAccess(state,object,"storage");if(!access.ok)return access.message;}
   if(!rec.opened)return "Najpierw otwórz pojemnik.";
   const rows=containerItems(state,object).map(r=>({uid:r.uid,quantity:r.quantity}));
   if(!rows.length)return "Pojemnik jest pusty.";
   const messages=[];for(const row of rows){const result=transferObjectItem(state,object,"take",row.uid,row.quantity);messages.push(result.message);}
   return messages.join(" · ");
  }
- if(action==="rest"){const actual=nearbyObjects(state.player,state).find(o=>o.id===object.id);if(!isRestObject(actual))return "Podejdź do miejsca odpoczynku.";if(hasOwner(actual))return "Nie masz uprawnień do tego miejsca.";return restParty(state,actual.type==="bedroll"?60:480).message;}
+ if(action==="rest"){if(isBrzezinaBed(object))return sleepAtEquipment(state,object);const actual=nearbyObjects(state.player,state).find(o=>o.id===object.id);if(!isRestObject(actual))return "Podejdź do miejsca odpoczynku.";if(hasOwner(actual))return "Nie masz uprawnień do tego miejsca.";return restParty(state,actual.type==="bedroll"?60:480).message;}
  if(action==="sit")return "Siadasz na chwilę.";
  if(action==="light"){rec.lit=!rec.lit;return rec.lit?"Rozpalono kominek.":"Zgaszono kominek.";}
  return "Nieznana czynność.";

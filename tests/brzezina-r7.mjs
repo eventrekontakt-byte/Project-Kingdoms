@@ -80,3 +80,43 @@ for(const assetId of new Set(rp.instances.map(e=>e.assetId))){
  assert.deepEqual(resumed.player.gatheringSkills[skill],{level:1,xp:0});assert.equal(gatheringRows(resumed.player).find(r=>r.id===skill).next,25);
 }
 console.log("Brzezina R1C regrowth and M05 practice PASS: 13 types, boundary, pause, old records, repeat, XP threshold");
+
+import {GUEST_ROOM,isBrzezinaStorage,isBrzezinaBed,equipmentAccess,sleepAtEquipment} from "../systems/brzezina-equipment.js";
+import {containerItems,transferObjectItem,isContainer,isRestObject} from "../systems/interactions.js";
+import {addItems} from "../systems/inventory.js";
+const equipmentScenes=[...bundle.scenes.values()];
+const storageObjects=equipmentScenes.flatMap(sc=>[...sc.records.values()].filter(isBrzezinaStorage).map(o=>({sc,o})));
+const bedObjects=equipmentScenes.flatMap(sc=>[...sc.records.values()].filter(isBrzezinaBed).map(o=>({sc,o})));
+assert.ok(storageObjects.length>20);assert.ok(bedObjects.length>10);
+const guestScene=bundle.scenes.get("brzezina_001.b001.f1"),bed=guestScene.records.get(GUEST_ROOM.bed),chest=guestScene.records.get(GUEST_ROOM.chest);
+const approach=(sc,o)=>({map:sc.id,floor:0,...o.stations[0].approach});
+const guest={player:{...approach(guestScene,bed),vitals:{hp:30,energy:5,satiety:100,hydration:100,rest:10}},clock:{day:1,hour:8,minute:0},inventory:[],objects:{},equipment:{}};
+assert.ok(isRestObject(bed));assert.ok(isContainer(chest));
+assert.ok(objectActions(bed,guest).some(a=>a.id==="rest"));
+const t0=campaignMinute(guest.clock);
+assert.match(useObject(guest,bed,"rest"),/Brakuje/);assert.equal(campaignMinute(guest.clock),t0);
+addItems(guest.inventory,[{itemId:"coins",quantity:5,owner:"gracz",legal:"legal"},{itemId:"nature.herb_thyme",quantity:3,owner:"gracz",legal:"legal"}]);
+const prior=structuredClone(guest);guest.paused=true;assert.match(useObject(guest,bed,"rest"),/Podejdź/);guest.paused=false;
+assert.equal(campaignMinute(guest.clock),t0);assert.equal(guest.inventory.find(r=>r.itemId==="coins").quantity,5);
+assert.match(useObject(guest,bed,"rest"),/Przespano 8 godzin/);
+assert.equal(campaignMinute(guest.clock),t0+480);assert.equal(guest.inventory.find(r=>r.itemId==="coins").quantity,3);
+assert.equal(guest.objects[bed.id].receipts[0].quantity,2);assert.equal(guest.objects[bed.id].lodgingUntil,t0+1440);assert.ok(guest.player.vitals.rest>10);assert.ok(guest.player.vitals.hydration<100);
+Object.assign(guest.player,approach(guestScene,chest));assert.ok(equipmentAccess(guest,chest,"storage").put);
+assert.match(useObject(guest,chest,"open"),/otwarto/);
+const herb=guest.inventory.find(r=>r.itemId==="nature.herb_thyme");
+assert.ok(transferObjectItem(guest,chest,"put",herb.uid,2).ok);
+assert.equal(containerItems(guest,chest)[0].quantity,2);assert.equal(guest.inventory.find(r=>r.itemId===herb.itemId).quantity,1);
+const persisted=JSON.parse(JSON.stringify(guest));assert.equal(containerItems(persisted,chest)[0].quantity,2);
+assert.equal(serializeGame(guest).state.objects[chest.id].loot[0].quantity,2);
+persisted.clock=clockFrom(t0+1440);assert.equal(equipmentAccess(persisted,chest,"storage").put,false);
+assert.equal(transferObjectItem(persisted,chest,"put",herb.uid,1).ok,false);
+assert.ok(transferObjectItem(persisted,chest,"take",containerItems(persisted,chest)[0].uid,2).ok);
+assert.equal(persisted.inventory.find(r=>r.itemId===herb.itemId).quantity,3);assert.equal(persisted.crimes||0,0);
+assert.equal(equipmentAccess(persisted,chest,"storage").ok,false);
+for(const {sc,o} of storageObjects.filter(v=>v.o.id!==GUEST_ROOM.chest)){
+ const denied={player:approach(sc,o),clock:guest.clock,objects:{},inventory:[]};assert.equal(equipmentAccess(denied,o,"storage").ok,false);assert.ok(!objectActions(o,denied).some(a=>a.id==="open"));
+}
+for(const {sc,o} of bedObjects.filter(v=>v.o.id!==GUEST_ROOM.bed)){
+ const denied={player:approach(sc,o),clock:guest.clock,objects:{},inventory:[]};assert.equal(equipmentAccess(denied,o,"sleep").ok,false);assert.ok(!objectActions(o,denied).some(a=>a.id==="rest"));
+}
+console.log("Brzezina R2A equipment PASS",JSON.stringify({storageObjects:storageObjects.length,beds:bedObjects.length,guestRooms:1,fee:GUEST_ROOM.fee}));
