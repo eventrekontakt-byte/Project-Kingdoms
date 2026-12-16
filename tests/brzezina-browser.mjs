@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
 import {mkdir} from "node:fs/promises";
+const mode=process.env.BRZEZINA_RENDERER||"ages";
+assert.ok(["ages","legacy"].includes(mode));
 const browser=await chromium.launch({headless:true});
 try{
  const page=await browser.newPage({viewport:{width:853,height:394},isMobile:true,hasTouch:true,serviceWorkers:"block"}),errors=[],requests=[];
@@ -13,8 +15,9 @@ try{
   await page.locator("#narrativeSkip").click();
   await page.waitForFunction(()=>document.body.dataset.startup==="menu"&&!document.querySelector("#mainNew").disabled,{},{timeout:60000});
  }
- async function start(button){
+ async function start(button,renderer=null){
   await page.locator("#mainDevMenu").click();
+  if(renderer)await page.locator("#brzezinaRenderer").selectOption(renderer);
   await page.locator(button).click();
   await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&document.querySelector("#world").dataset.brzezinaArt==="ready",{},{timeout:120000});
  }
@@ -29,7 +32,9 @@ try{
  await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await menu();
  assert.equal(requests.length,0,"review map must not be loaded during standard startup");
  const campaigns=await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1"));
- await start("#mainBrzezina");await at(29,55);
+ await start("#mainBrzezina",mode);await at(29,55);
+ assert.equal(await page.locator("#world").getAttribute("data-brzezina-renderer"),mode);
+ if(mode==="ages"){assert.equal(await page.locator("#world").getAttribute("data-brzezina-profile"),"rural-temperate");assert.equal(await page.locator("#world").getAttribute("data-brzezina-profile-version"),"8");assert.equal(await page.locator("#world").getAttribute("data-brzezina-seed"),"1112693303");assert.equal(await page.locator("#world").getAttribute("data-brzezina-occupational"),"61");assert.equal(await page.locator("#world").getAttribute("data-brzezina-hydro-assets"),"4");}
  await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.brzezinaTerrain==="ready"&&d.brzezinaTerrainLod==="detail"&&Number(d.brzezinaTerrainChunks)>0&&Number(d.brzezinaTerrainCache)<=12;});
  await mkdir("qa-artifacts/brzezina",{recursive:true});
  await page.screenshot({path:"qa-artifacts/brzezina/terrain-start.png"});
@@ -75,6 +80,7 @@ try{
  await page.waitForFunction(()=>document.querySelector("#world").dataset.brzezinaArt==="ready");
  const returned=await save();assert.deepEqual([returned.state.player.map,returned.state.player.x,returned.state.player.y],["brzezina_001",44,64]);
  await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev");await at(44,64);
+ assert.equal(await page.locator("#world").getAttribute("data-brzezina-renderer"),mode);
  await page.setViewportSize({width:394,height:853});
  await page.waitForFunction(()=>document.querySelector("#world").dataset.brzezinaTerrainLod==="detail");
  await page.screenshot({path:"qa-artifacts/brzezina/terrain-portrait.png"});
@@ -85,7 +91,11 @@ try{
  console.log("Brzezina P2F1 mobile terrain: textured detail, portrait, bounded cache and baked overview PASS");
  assert.equal(await page.locator("#world").getAttribute("data-brzezina-shadows"),"89");assert.equal(await page.locator("#world").getAttribute("data-brzezina-thresholds"),"0");console.log("Brzezina P2F3: baked shadows, entrance aprons, directional thresholds and overview PASS");
 
+ // Switch visual renderer without resetting the existing DEV save.
+ await page.reload({waitUntil:"domcontentloaded"});await menu();const alternate=mode==="ages"?"legacy":"ages";await start("#mainDev",alternate);await at(44,64);
+ assert.equal(await page.locator("#world").getAttribute("data-brzezina-renderer"),alternate);
+ const switched=await save();assert.deepEqual([switched.state.player.map,switched.state.player.x,switched.state.player.y],["brzezina_001",44,64]);
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),campaigns);
  assert.deepEqual(errors,[]);
- console.log("Brzezina mobile Chromium: "+route.length+" actual walking steps, enter/exit b010, save/reload and campaign isolation PASS");
+ console.log("Brzezina "+mode+" mobile Chromium: "+route.length+" actual walking steps, enter/exit b010, save/reload and campaign isolation PASS");
 }finally{await browser.close();}
