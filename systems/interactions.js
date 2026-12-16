@@ -1,3 +1,4 @@
+import {forestryActions,fellTree} from "./brzezina-forestry.js?v=1.0.0";
 import {nearbyBrzezinaDoors,useBrzezinaDoor} from "./brzezina-doors.js?v=1.0.0";
 import {mealActions,useMeal} from "./brzezina-meals.js?v=1.0.0";
 import {isBrzezinaFire,fireActions,useFire} from "./brzezina-fire.js?v=1.0.0";
@@ -126,7 +127,7 @@ export function objectActions(object,state){
  const seats=state.player?seatOptions(mfsScene(state.player.map),object):[];
  if(activeSeat(state)?.objectId===object.id)actions.push({id:"stand",label:"Wstań"});
  else if(object.kind==="sit"||seats.some(s=>s.approach.x===state.player.x&&s.approach.y===state.player.y))actions.push({id:"sit",label:"Usiądź"});
- actions.push(...mealActions(state,object));
+ actions.push(...mealActions(state,object),...forestryActions(state,object));
  if(isBrzezinaFire(object))actions.push(...fireActions(state,object));
  else if(object.kind==="fireplace")actions.push({id:"light",label:rec.lit?"Zgaś":"Rozpal"});
  return actions;
@@ -135,6 +136,7 @@ export function useObject(state,object,action){
  const actual=nearbyObjects(state.player,state).find(o=>o.id===object?.id);
  if(!actual)return "Podejdź do obiektu.";
  object=actual;
+ if(action==="forestry_fell")return fellTree(state,object);
  if(typeof action==="string"&&action.startsWith("meal_"))return useMeal(state,object,action);
  if(typeof action==="string"&&action.startsWith("fire_"))return useFire(state,object,action);
  if(isBrzezinaFire(object)&&action==="light")return "Użyj właściwej czynności paleniska.";

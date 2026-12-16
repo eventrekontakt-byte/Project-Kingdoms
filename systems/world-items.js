@@ -2,7 +2,7 @@ import {addItems,definition,itemName,NATURAL_ORIGIN} from "./inventory.js?v=1.2.
 import {skillThreshold} from "./combat-skills.js?v=1.0.0";
 // State uses existing campaign-local objects delta. Tile coordinates and resource IDs are stable.
 // R1C provisional balance: no offline time, no per-node tick or wall-clock timestamp.
-export const GATHERING_SKILLS=Object.freeze({herbalism:"Zielarstwo",foraging:"Zbieractwo"});
+export const GATHERING_SKILLS=Object.freeze({herbalism:"Zielarstwo",foraging:"Zbieractwo",forestry:"Drwalstwo"});
 export function gatheringRows(player){
  return Object.entries(GATHERING_SKILLS).map(([id,label])=>{
   const r=player?.gatheringSkills?.[id],level=Number.isSafeInteger(r?.level)?Math.max(0,Math.min(100,r.level)):0,next=skillThreshold(level);
@@ -11,8 +11,8 @@ export function gatheringRows(player){
  });
 }
 export function normalizeGatheringSkills(player){return Object.fromEntries(gatheringRows(player).map(({id,level,xp})=>[id,{level,xp}]));}
-function grantGathering(player,id){
- const skills=normalizeGatheringSkills(player),s=skills[id],earned=s.level<100;
+export function grantGathering(player,id){
+ const skills=normalizeGatheringSkills(player),s=skills[id];if(!s)return null;const earned=s.level<100;
  if(earned){s.xp++;if(s.xp>=skillThreshold(s.level)){s.level++;s.xp=0;}}
  player.gatheringSkills=skills;return {...s,earned};
 }

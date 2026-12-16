@@ -40,6 +40,7 @@ export function planBrzezina(data,width,height,{atl,ntl,otl},options={}){
   for(const record of rural){const b=record.b;if(!b)continue;const e=ntl?.entries?.find(e=>e.id===b.assetId),id=e?.visualDefaults?.[b.state];if(id){const v=chooseVariant("NTL",e,id,b.state);if(v&&validSprite(v.sprite))record.b={...b,variants:[{id:v.id,sprite:v.sprite}]};}}
  }
  const paths=new Set([...buildings,...trees,...props].map(x=>x.b?.sprite).filter(Boolean));
+ const stumpEntry=ntl?.entries?.find(e=>e.id==="tree_stump"),stump=chooseVariant("NTL",stumpEntry,"a","default");if(stump&&validSprite(stump.sprite))paths.add(stump.sprite);
  for(const {b} of rural)for(const v of b?.variants||[])paths.add(v.sprite);
  const terrain=planBrzezinaTerrain(data,width,height,atl,options),settlement=planBrzezinaSettlement(data,terrain,options.mapId);
  if(options.settlement){settlement.occupational=planSettlementDressing(data,terrain,settlement,otl,options.seed);for(const path of settlement.occupational.paths)paths.add(path);}
@@ -48,7 +49,7 @@ export function planBrzezina(data,width,height,{atl,ntl,otl},options={}){
  if(options.hydrology)terrain.hydrology=planHydrology(terrain);
  if(options.managedHydro&&terrain.hydrology){terrain.hydroAssets=planHydroAssets(terrain.hydrology,otl);for(const path of terrain.hydroAssets.paths)paths.add(path);}
  if(options.topography)terrain.topography=planTopography(terrain,settlement);
- return {width,height,ground,buildings,trees,props,rural,paths:[...paths],terrain,dressing,settlement};
+ return {width,height,ground,buildings,trees,props,rural,stump:stump&&validSprite(stump.sprite)?stump.sprite:null,paths:[...paths],terrain,dressing,settlement};
 }
 export async function prepareBrzezinaArtwork(data,width,height,base,options={}){
  const [atl,ntl,otl]=await Promise.all(["ATL","NTL","OTL"].map(lib=>readManagedCatalog(base,lib).catch(()=>null)));
@@ -59,7 +60,7 @@ export async function prepareBrzezinaArtwork(data,width,height,base,options={}){
  const terrain=await prepareBrzezinaTerrain(plan.terrain,images,plan.dressing,plan.settlement);
  return {plan,images,terrain,status:complete&&images.size===allPaths.length&&terrain.status==="ready"?"ready":"partial"};
 }
-export function drawBrzezina(ctx,art,scene,{cx,cy,w,h,size,left,right,top,bottom},depth,doors={},time=0){
+export function drawBrzezina(ctx,art,scene,{cx,cy,w,h,size,left,right,top,bottom},depth,doors={},time=0,objects={}){
  const {plan,images}=art,visible=g=>g.x+g.w>left&&g.y+g.h>top&&g.x<=right&&g.y<=bottom;
  const world=fn=>{ctx.save();try{ctx.translate(w/2-cx*size,h/2-cy*size);ctx.scale(size,size);fn();}finally{ctx.restore();}};
  const rect=(g,color)=>{ctx.fillStyle=color;ctx.fillRect(g.x,g.y,g.w,g.h);};
@@ -79,7 +80,7 @@ export function drawBrzezina(ctx,art,scene,{cx,cy,w,h,size,left,right,top,bottom
  counts.dressing=plan.dressing.details.length;counts.approaches=plan.settlement.finishes.size;counts.shadows=plan.settlement.shadows.length;counts.thresholds=0;
  const threshold=(o)=>{for(const e of plan.settlement.entries.get(o.id)||[]){const d=scene.doors.get(e.trigger.y*scene.width+e.trigger.x);drawSettlementThreshold(ctx,e,d,doors);}};
  for(const {o,b} of plan.buildings){const g=o.geometry;if(!visible(g))continue;counts.buildings++;if(size>=12)counts.thresholds+=(plan.settlement.entries.get(o.id)||[]).length;depth.push({id:o.id,kind:"building",priority:1,depth:g.y+g.h,draw:()=>world(()=>{if(!drawBuildingExterior(ctx,b,images.get(b?.sprite)))rect(g,"#8d694a");if(size>=12)threshold(o);})});}
- for(const {o,b} of plan.trees){const g=b||{x:o.geometry.x,y:o.geometry.y,w:1,h:1};if(!visible(g))continue;counts.trees++;depth.push({id:o.id,kind:"tree",priority:1,depth:o.geometry.y+.9,draw:()=>world(()=>{if(!drawNatureObject(ctx,b,images.get(b?.sprite))){ctx.fillStyle="#285d38";ctx.beginPath();ctx.arc(o.geometry.x+.5,o.geometry.y+.5,.45,0,Math.PI*2);ctx.fill();}})});}
+ for(const {o,b} of plan.trees){const g=b||{x:o.geometry.x,y:o.geometry.y,w:1,h:1};if(!visible(g))continue;counts.trees++;depth.push({id:o.id,kind:"tree",priority:1,depth:o.geometry.y+.9,draw:()=>world(()=>{if(objects[o.id]?.felled===true){const im=images.get(plan.stump);if(im)ctx.drawImage(im,o.geometry.x,o.geometry.y,1,1);else{ctx.fillStyle="#795438";ctx.fillRect(o.geometry.x+.2,o.geometry.y+.42,.6,.35);ctx.fillStyle="#b78c5c";ctx.fillRect(o.geometry.x+.2,o.geometry.y+.35,.6,.14);}return;}if(!drawNatureObject(ctx,b,images.get(b?.sprite))){ctx.fillStyle="#285d38";ctx.beginPath();ctx.arc(o.geometry.x+.5,o.geometry.y+.5,.45,0,Math.PI*2);ctx.fill();}})});}
  for(const {o,b} of plan.props){const g=o.geometry;if(!visible(g))continue;counts.props++;depth.push({id:o.id,kind:"outdoor",priority:1,depth:g.y+g.h,draw:()=>world(()=>{if(!drawOutdoorObject(ctx,b,images.get(b?.sprite))&&!drawRuralObject(ctx,o))rect(g,"#ad8050");})});}
  return counts;
 }
