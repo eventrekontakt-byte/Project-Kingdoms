@@ -99,6 +99,23 @@ try{
  await mkdir("qa-artifacts/brzezina",{recursive:true});
  assert.equal(await page.locator("#world").getAttribute("data-brzezina-shadows"),"89");assert.ok(Number(await page.locator("#world").getAttribute("data-brzezina-approaches"))>0);assert.ok(Number(await page.locator("#world").getAttribute("data-brzezina-thresholds"))>0);
  await page.screenshot({path:"qa-artifacts/brzezina/exterior.png"});
+ // R2E: choose the actual portal, close it, verify movement cannot cross.
+ const entranceId=await page.evaluate(async()=>{const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29");const sc=mfsScene("brzezina_001");return sc.doors.get(64*sc.width+43).id;});
+ await page.evaluate(()=>document.querySelector("#interactBtn").click());
+ const entranceSelector=page.locator("#nearbyInteractionTarget");if(await entranceSelector.count())await entranceSelector.selectOption("door:"+entranceId);
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij",exact:true}).click();
+ assert.match(await page.locator("#objectPanel").textContent(),/Stan: zamknięte/);
+ assert.equal(await page.locator("#objectPanel").getByRole("button",{name:"Zamknij na klucz",exact:true}).count(),0);
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ await page.keyboard.press("ArrowLeft");await at(44,64);
+ const closedEntrance=await save();assert.equal(closedEntrance.state.doors[entranceId],"closed");assert.equal(closedEntrance.state.player.map,"brzezina_001");
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",mode);await at(44,64);
+ await page.evaluate(()=>document.querySelector("#interactBtn").click());
+ if(await entranceSelector.count())await entranceSelector.selectOption("door:"+entranceId);
+ assert.match(await page.locator("#objectPanel").textContent(),/Stan: zamknięte/);
+ await page.locator("#objectPanel").getByRole("button",{name:"Otwórz",exact:true}).click();
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ console.log("Brzezina R2E: actual entrance close, collision, save/reload and reopen PASS");
  await page.keyboard.press("ArrowLeft");await at(12,5);
  await page.waitForFunction(()=>["ready","partial","fallback"].includes(document.querySelector("#world").dataset.interiorArt));
  const inside=await save();assert.equal(inside.state.player.map,"brzezina_001.b010.f0");
