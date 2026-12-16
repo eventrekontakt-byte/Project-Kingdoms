@@ -1,5 +1,6 @@
 // P2E4B: game renderer for the isolated Brzezina review map.
-import {planBrzezinaTerrain,prepareBrzezinaTerrain,drawBrzezinaTerrain} from "./brzezina-terrain.js?v=1.0.0";
+import {planBrzezinaTerrain,prepareBrzezinaTerrain,drawBrzezinaTerrain} from "./brzezina-terrain.js?v=1.1.0";
+import {planBrzezinaDressing,drawBrzezinaWater} from "./brzezina-dressing.js?v=1.0.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {drawRuralRegion,drawRuralObject} from "./mfs/rural-areas.js?v=0.3.42";
 import {readManagedCatalog} from "./asset-overrides.js?v=0.3.50";
@@ -18,18 +19,19 @@ export function planBrzezina(data,width,height,{atl,ntl,otl}){
  const rural=data.terrain.regions.filter(r=>r.rural).map(o=>({o,b:resolveCropRegion(o,ntl)}));
  const paths=new Set([...buildings,...trees,...props].map(x=>x.b?.sprite).filter(Boolean));
  for(const {b} of rural)for(const v of b?.variants||[])paths.add(v.sprite);
- return {width,height,ground,buildings,trees,props,rural,paths:[...paths],terrain:planBrzezinaTerrain(data,width,height,atl)};
+ const terrain=planBrzezinaTerrain(data,width,height,atl),dressing=planBrzezinaDressing(data,terrain,ntl);
+ return {width,height,ground,buildings,trees,props,rural,paths:[...paths],terrain,dressing};
 }
 export async function prepareBrzezinaArtwork(data,width,height,base){
  const [atl,ntl,otl]=await Promise.all(["ATL","NTL","OTL"].map(lib=>readManagedCatalog(base,lib).catch(()=>null)));
  const plan=planBrzezina(data,width,height,{atl,ntl,otl}),images=new Map();
- const allPaths=[...new Set([...plan.paths,...plan.terrain.paths])];
+ const allPaths=[...new Set([...plan.paths,...plan.terrain.paths,...plan.dressing.paths])];
  await Promise.all(allPaths.map(path=>new Promise(resolve=>{const img=new Image();img.onload=()=>{images.set(path,img);resolve();};img.onerror=()=>resolve();img.src=new URL(path,base);})));
  const complete=plan.buildings.every(x=>x.b)&&plan.trees.every(x=>x.b)&&plan.props.every(x=>x.b)&&plan.rural.filter(x=>x.o.rural.kind==="crop").every(x=>x.b);
- const terrain=await prepareBrzezinaTerrain(plan.terrain,images);
+ const terrain=await prepareBrzezinaTerrain(plan.terrain,images,plan.dressing);
  return {plan,images,terrain,status:complete&&images.size===allPaths.length&&terrain.status==="ready"?"ready":"partial"};
 }
-export function drawBrzezina(ctx,art,scene,{cx,cy,w,h,size,left,right,top,bottom},depth,doors={}){
+export function drawBrzezina(ctx,art,scene,{cx,cy,w,h,size,left,right,top,bottom},depth,doors={},time=0){
  const {plan,images}=art,visible=g=>g.x+g.w>left&&g.y+g.h>top&&g.x<=right&&g.y<=bottom;
  const world=fn=>{ctx.save();try{ctx.translate(w/2-cx*size,h/2-cy*size);ctx.scale(size,size);fn();}finally{ctx.restore();}};
  const rect=(g,color)=>{ctx.fillStyle=color;ctx.fillRect(g.x,g.y,g.w,g.h);};
@@ -45,6 +47,8 @@ export function drawBrzezina(ctx,art,scene,{cx,cy,w,h,size,left,right,top,bottom
  }
  world(()=>{for(const {o,b} of plan.rural){if(!visible(o.geometry))continue;const detail=b&&size>=3&&b.variants.every(v=>images.has(v.sprite));if(!terrainStats||b&&!b.variants.every(v=>images.has(v.sprite)))drawRuralRegion(ctx,o,detail?1:size);if(detail)counts.cropTiles+=drawCropRegion(ctx,b,images,bounds);}});
  counts.terrain=terrainStats;
+ counts.water=terrainStats?.lod==="detail"?drawBrzezinaWater(ctx,plan.terrain,{cx,cy,w,h,size,left,right,top,bottom},time):0;
+ counts.dressing=plan.dressing.details.length;
  const threshold=(o)=>{for(const k of scene.doors.keys()){const x=k%scene.width,y=Math.floor(k/scene.width),g=o.geometry;if(x>=g.x&&x<g.x+g.w&&y>=g.y&&y<g.y+g.h){const d=scene.doors.get(k);rect({x:x+.18,y:y+.18,w:.64,h:.64},(doors[d.id]||d.initial)==="open"?"#d9b66d":"#a66b42");}}};
  for(const {o,b} of plan.buildings){const g=o.geometry;if(!visible(g))continue;counts.buildings++;depth.push({id:o.id,kind:"building",priority:1,depth:g.y+g.h,draw:()=>world(()=>{if(!drawBuildingExterior(ctx,b,images.get(b?.sprite)))rect(g,"#8d694a");if(size>=12)threshold(o);})});}
  for(const {o,b} of plan.trees){const g=b||{x:o.geometry.x,y:o.geometry.y,w:1,h:1};if(!visible(g))continue;counts.trees++;depth.push({id:o.id,kind:"tree",priority:1,depth:o.geometry.y+.9,draw:()=>world(()=>{if(!drawNatureObject(ctx,b,images.get(b?.sprite))){ctx.fillStyle="#285d38";ctx.beginPath();ctx.arc(o.geometry.x+.5,o.geometry.y+.5,.45,0,Math.PI*2);ctx.fill();}})});}
