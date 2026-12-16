@@ -1,0 +1,24 @@
+// Isolated AGES test map: authored MFS topology; no registration in world.json.
+import {readValidationInputs,validateMap} from "./validator.js?v=0.3.35";
+import {validateRuralAreas} from "./rural-areas.js?v=0.3.42";
+export const AGES_TEST_ID="ages_test_001";
+const ENTRY={mapId:AGES_TEST_ID,mapRevision:1,manifest:"ages_test_001_r1/manifest.json"};
+export const isAgesDevMap=id=>typeof id==="string"&&(id===AGES_TEST_ID||id.startsWith(AGES_TEST_ID+"."));
+export function admitAgesDev(manifest,data,failures=[]){
+ if(manifest?.mapId!==ENTRY.mapId||manifest.mapRevision!==1||manifest.kind!=="test"||manifest.status!=="review"||manifest.previewOnly!==true)throw Error("AGES: niewłaściwa mapa testowa.");
+ if(failures.length)throw Error("AGES: brak warstw: "+failures.map(f=>f.file).join(", "));
+ const rural=validateRuralAreas(manifest,data),{report,bundle}=validateMap({...manifest,status:"approved"},data,"final");
+ if(rural.length||report.counts.ERROR||!report.playable||!bundle){
+  const first=report.entries.find(e=>e.severity==="ERROR");
+  const err=new Error("AGES: "+report.counts.ERROR+" błędów MFS, "+rural.length+" rolniczych"+(first?" · "+first.message:"")+(rural[0]?" · "+rural[0].message:""));err.report=report;err.rural=rural;throw err;
+ }
+ bundle.manifest={...manifest};bundle.devOnly=true;return {bundle,report,data};
+}
+export async function loadAgesDev(base,fetcher=fetch){
+ const proxy=(url,options)=>url===base+"world.json"?Promise.resolve({ok:true,json:async()=>({schemaVersion:"1.0.0",locations:[ENTRY]})}):fetcher(url,options);
+ const [input]=await readValidationInputs(base,proxy,"final");
+ if(!input)throw Error("Brak Test AGES 1.");
+ const config=await fetcher(base+"ages_test_001_r1/ages.json").then(r=>{if(!r.ok)throw Error("Brak konfiguracji AGES.");return r.json();});
+ if(config.profileId!=="rural-temperate"||config.profileVersion!==1||!Number.isInteger(config.seed))throw Error("Niezgodny profil AGES.");
+ return {...admitAgesDev(input.manifest,input.data,input.failures),config};
+}
