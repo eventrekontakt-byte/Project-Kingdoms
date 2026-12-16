@@ -143,6 +143,7 @@ try{
  await page.waitForFunction(()=>document.querySelector("#world").dataset.brzezinaArt==="ready");
  const returned=await save();assert.deepEqual([returned.state.player.map,returned.state.player.x,returned.state.player.y],["brzezina_001",44,64]);
  const bench=await seatRoute("brzezina_001",44,64,"bench");await sitAt(bench);await standAndReturn(bench,false);await at(44,64);
+ const afterBench=await save();assert.deepEqual([afterBench.state.player.map,afterBench.state.player.x,afterBench.state.player.y],["brzezina_001",44,64]);
  console.log("Brzezina outdoor bench: authored approach, CTL sit, explicit stand and safe save PASS");
 
  await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev");await at(44,64);
