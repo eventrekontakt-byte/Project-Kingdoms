@@ -1,6 +1,6 @@
 # CHAT_HANDOVER — CMS 1.0
 
-2026-12-16 | D023 / AGES-001: autor chce ręcznie projektowanych map logicznych z automatycznym doborem podłoży i drugorzędnego tła. Kontrakt proponowany w AGES_1.0.md (profile/seed/wykluczenia/override/cache); Brzezina pilot, bez zmian MFS i migracji zapisów. P2F3 0.3.166 Node 49761053353, Chromium 49761098385 i pełny CI 49761107885 PASS. AGES jeszcze nie wdrożony; następny AGES-001A audyt i ekstrakcja wspólnego rdzenia, odbiór art/Pages/Android otwarte.
+2026-12-16 | AGES-TEST-001A–D WIP, Alpha 0.3.167: ages_test_001 r1 manual/review, 112×96, meandrująca dolina, 8 wysokości, 3 drogi/866 kafli, 3 działki, 4 budynki/4 wnętrza, 27 brzóz, 39 stanowisk, 726 wody/42 mostu, pole 126 i pastwisko 80 m². Osobny loader final MFS + rural; brak world.json. AGES rural-temperate v1 przez wspólne parametryzowane renderery Brzeziny: seed tekstur/NTL/wariantów ATL/NTL, relief, przejścia, cienie/woda/LOD, deterministyczny plan; legacy seed 0. Menu DEV nowy seed/ten sam/wznów, osobny zapis i diagnostyka. Node CI 49764461517 job 153307298659 PASS: 0 ERROR/3 WARNING/1 INFO, 5 scen, seed 123456 1022 dekoracje/87 obrazów/22 wykończenia, różne seedy bez mutacji danych. Browser i pełny CI 49764461487 w toku. Commit 05243d9. Pages, realny Android/offline, odbiór art i uniwersalny rdzeń/profilowanie nadal otwarte.
 
 ## Kierunek
 D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS mapy, Lore Bible fabuła. D019 PARTY/COMBAT przed STORY. Bez migracji kampanii. D020/D022: obowiązkowy Jason i ocaleni; transfer do Brzeziny dopiero po zakończeniu warunków prologu.
@@ -13,4 +13,4 @@ D016/D017: Android/offline, organiczne mapy; WORK_RULES. GMS mechaniki, MDS/MFS 
 - Otwarte: Android/odsłuch/loading, dedykowane tło menu, IndexedDB/historia/eksport/Ironman, wiek/płeć/portrety/rasy/GMS, fauna M05/dzik, negocjacje, PERF/ENV.
 
 ## Następna partia
-Sprawdź HEAD/Actions. AGES-001A: audyt i wspólny rdzeń bez regresji Brzeziny, wg AGES_1.0.md. Odbiór art/Pages/Android i P3/R4B pozostają osobne. Historia w PROJECT_STATE, BACKLOG, DEVELOPMENT_LOG i Git.
+Sprawdź HEAD/Actions; AGES-TEST-001D QA, odbiór grafiki i topografii, następnie dalsze profile, Viewer i refaktor wspólnego rdzenia. Brzezina P3/R4B osobno po odbiorze. Historia w PROJECT_STATE, BACKLOG, DEVELOPMENT_LOG i Git.
