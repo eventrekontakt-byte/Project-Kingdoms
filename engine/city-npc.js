@@ -2,11 +2,11 @@ import {restorePlayerMemory} from "./city-player.js?v=1.0.0";
 import {personalityFor} from "./city-relations.js?v=1.0.0";
 // DNS-CITY R1 — shared MFS public-navigation foundation (ordinary pedestrians).
 // Logical geometry and explicit zones decide access; artwork never does.
-import {meetNeighbors,advanceTalks,restoreMeetings,saveMeetings} from "./city-social.js?v=1.1.0";
+import {meetNeighbors,advanceTalks,restoreMeetings,saveMeetings} from "./city-social.js?v=1.2.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {cityNpcProfile} from "./city-npc-appearance.js?v=1.0.0";
 import {cityNpcVitals,cityNpcNeedPace,gameMinute} from "./city-npc-needs.js?v=1.0.0";
-import {CITY_ROUTINE_RULES,cityRoutineIndex,cityDayPhase,restoreCityRoutine,exportCityRoutine,releaseCityRoutine,chooseCityRoutine,cityRoutineWanted,beginCityRoutine,arriveCityRoutine,cityRoutineSegment,advanceCityRoutineActions} from "./city-npc-routine.js?v=1.0.0";
+import {CITY_ROUTINE_RULES,cityRoutineIndex,cityDayPhase,restoreCityRoutine,exportCityRoutine,releaseCityRoutine,chooseCityRoutine,cityRoutineWanted,beginCityRoutine,arriveCityRoutine,cityRoutineSegment,advanceCityRoutineActions} from "./city-npc-routine.js?v=1.1.0";
 export const CITY_NPC_RULES=Object.freeze({version:1,maxActors:24,sector:16,sectorRadius:2,plansPerTick:2,stepsPerTick:8,searchLimit:240,walkRadius:10});
 const cache=new WeakMap(),cursors=new WeakMap(),dirs=[[1,0,"right"],[0,1,"down"],[-1,0,"left"],[0,-1,"up"]];
 const directions=new Set(dirs.map(v=>v[2]));
@@ -71,7 +71,7 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
   if(k===undefined)continue;const actor=makeActor(s,i,k,a);
   actor.playerMemory=restorePlayerMemory(a?.playerMemory,gameMinute(clock));
   if(Number.isInteger(a?.goal)&&graph.legal[a.goal]&&a.goal!==k&&accepted.has(i)){actor.goal=a.goal;actor.goalName=graph.zoneByCell.get(a.goal)?.name||null;}
-  restoreCityRoutine(graph,actor,accepted.has(i)?a?.dayPlan:null,claimed);
+  restoreCityRoutine(graph,actor,accepted.has(i)?a?.dayPlan:null,claimed,gameMinute(clock));
   actors.push(actor);
  }
  restoreMeetings(graph,actors,valid?saved.social:null,accepted,clock);
@@ -114,7 +114,7 @@ export function advanceCityBackgroundRoutines(bundle,actors,elapsed,clock){
  advanceTalks(graph,actors,elapsed,clock);
  return advanceCityRoutineActions(graph,actors,elapsed,clock);
 }
-export function stepCityBackground(bundle,actors,player,doors,now,clock=null){
+export function stepCityBackground(bundle,actors,player,doors,now,clock=null,speaker=null){
  if(!bundle||!player||player.map!==bundle.manifest.mapId||player.floor||!Number.isFinite(now)||!actors.length)return false;
  const graph=cityPublicNavigation(bundle),s=graph.scene,used=new Set(actors.map(a=>key(s,a.x,a.y)));
  if(isPoint(s,player.x,player.y))used.add(key(s,player.x,player.y));
@@ -122,9 +122,12 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null){
  const start=cursors.get(actors)||0;let changed=false,plans=0,steps=0;
  // A distant unfinished journey cannot monopolize a public approach.
  if(routines)for(const a of actors)if(a.routine?.phase==="travel"&&!nearSector(a,player)){releaseCityRoutine(a,minute,5);changed=true;}
- if(routines&&meetNeighbors(graph,actors,clock,now,a=>nearSector(a,player)))changed=true;
+ // Only an active face-to-face exchange can briefly pause an idle walker.
+ const listening=a=>a===speaker&&!a.routine&&minute!==null&&minute<a.listenUntil&&
+  Math.abs(a.x-player.x)+Math.abs(a.y-player.y)<=1&&Math.min(a.vitals.rest,a.vitals.hydration,a.vitals.satiety)>25;
+ if(routines&&meetNeighbors(graph,actors,clock,now,a=>nearSector(a,player)&&!listening(a)))changed=true;
  for(let i=0;i<actors.length;i++){
-  const a=actors[(start+i)%actors.length];if(a.talk||now<a.nextMove||!nearSector(a,player)||a.routine?.phase==="perform")continue;
+  const a=actors[(start+i)%actors.length];if(a.talk||listening(a)||now<a.nextMove||!nearSector(a,player)||a.routine?.phase==="perform")continue;
   // Both planning and previously cached steps respect other actors' approach cells.
   // Read live routines so claims and cancellations take effect within this tick.
   const occupied={has:k=>used.has(k)||Boolean(routines&&actors.some(other=>

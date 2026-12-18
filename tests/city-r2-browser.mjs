@@ -78,6 +78,17 @@ try{
  await page.locator("#cityPlayerMemory").waitFor({state:"visible"});
  assert.match(await page.locator("#cityPlayerMemory").textContent(),/Woda · porcje: 1/);
  await page.screenshot({path:"qa-artifacts/ui/city-npc-r8.png"});
+ assert.equal(await page.locator("[data-city-topic]:disabled").count(),3);
+ await page.evaluate(()=>{
+  document.querySelector("#pauseBtn").click();
+  const ask=document.querySelector("[data-city-topic=news]");
+  if(!ask||ask.hidden||ask.disabled)throw Error("News unavailable beside resident");
+  ask.click();
+  document.querySelector("#pauseBtn").click();
+ });
+ assert.match(await page.locator("#cityNpcReply").textContent(),/Przed chwilą.*wodę/);
+ await page.locator("#cityNpcReply").scrollIntoViewIfNeeded();
+ await page.screenshot({path:"qa-artifacts/ui/city-npc-r9.png"});
  await page.locator("#objectPanel button").first().click();await portrait.waitFor({state:"detached"});
  // An actual game-minute tick, not wall time while paused, must reduce needs.
  await page.evaluate(()=>document.querySelector("#pauseBtn").click());const time=await page.locator("#clock").textContent();await page.waitForFunction(t=>document.querySelector("#clock").textContent!==t,time,{timeout:10000});await page.evaluate(()=>{document.querySelector("#pauseBtn").click();document.querySelector("#saveBtn").click();});const ticked=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state.cityBackgroundState.actors);assert.ok(ticked.every(a=>a.vitals.satiety<afterSupply.cityBackgroundState.actors.find(p=>p.id===a.id).vitals.satiety));

@@ -1,6 +1,6 @@
 import {normalizeFeeling,preference,reaction} from "./city-relations.js?v=1.0.0";
 // R6: one shared conversation per pair. Only completed meetings create memories.
-import {cityRoutineIndex,cityDayPhase} from "./city-npc-routine.js?v=1.0.0";
+import {cityRoutineIndex,cityDayPhase} from "./city-npc-routine.js?v=1.1.0";
 import {gameMinute} from "./city-npc-needs.js?v=1.0.0";
 export const SOCIAL_RULES=Object.freeze({minutes:3,breakMinutes:30,pairMinutes:180,avoidMinutes:720});
 const cell=(g,a)=>a.y*g.scene.width+a.x;

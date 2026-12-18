@@ -1,0 +1,62 @@
+// R9. Answers are derived from the speaker's own records, never the other NPC's attitude.
+import {canGreet,greetResident} from "./city-player.js?v=1.0.0";
+import {cityNpcNeedsView,gameMinute} from "./city-npc-needs.js?v=1.0.0";
+
+export const QUESTIONS=Object.freeze({
+ needs:"Czego ci potrzeba?",
+ people:"Kogo tu znasz?",
+ news:"Co u ciebie słychać?"
+});
+const needs={
+ hydration:["Przydałoby mi się trochę wody.","Strasznie chce mi się pić. Masz może trochę wody?"],
+ satiety:["Chętnie coś zjem.","Głód nie daje mi spokoju. Masz coś do jedzenia?"],
+ rest:["Przydałaby mi się chwila odpoczynku.","Ledwie trzymam się na nogach. Muszę odpocząć."]
+};
+const stops={
+ drink:"Udało mi się napić wody ze studni.",
+ rest:"Udało mi się odpocząć na ławce.",
+ browse:"Przy kramie skończyło się na oglądaniu towaru."
+};
+function recentContacts(n,actors,now){
+ return n.contacts.filter(c=>c.minute<=now&&actors.some(p=>p.id===c.id))
+  .sort((a,b)=>b.minute-a.minute||a.id.localeCompare(b.id));
+}
+function when(minute,now){
+ const days=Math.floor(now/1440)-Math.floor(minute/1440);
+ if(!days&&now-minute<30)return "Przed chwilą";
+ return days===0?"Dzisiaj":days===1?"Wczoraj":days+" dni temu";
+}
+export function askResident(state,n,actors,topic){
+ if(!Object.hasOwn(QUESTIONS,topic)||!actors.includes(n)||!n.playerMemory||!canGreet(state,n))
+  return {ok:false,message:"Najpierw podejdź i przywitaj się w wolnej chwili."};
+ const now=gameMinute(state.clock),m=n.playerMemory;
+ const names=m.trust>=(n.personality.opennessToTrust<35?5:3),privateDetails=m.trust>=10;
+ const contacts=recentContacts(n,actors,now);
+ const name=c=>actors.find(p=>p.id===c.id).name;
+ const answer=(message,minute=now)=>({ok:true,message,sourceId:n.id,minute});
+ // A return conversation counts as a visit, but questions never grant relationship points.
+ greetResident(state,n);
+ if(topic==="needs"){
+  const key=cityNpcNeedsView(n).priority;
+  return answer(key?needs[key][Number(n.vitals[key]<=25)]:"Dziękuję, na razie niczego mi nie brakuje.");
+ }
+ if(topic==="people"){
+  if(!names)return answer("Jeszcze za słabo się znamy. Wolę nie mówić o innych.");
+  if(!contacts.length)return answer("Nie mam jeszcze o kim opowiadać.");
+  const c=contacts[0],peer=name(c);
+  const detail=c.liking<=-10?"Wolę unikać kolejnej rozmowy.":c.liking>=10?"Zawsze chętnie rozmawiam z tą osobą.":
+   c.count===1?"Znamy się z jednej rozmowy.":"Mamy już za sobą kilka rozmów.";
+  return answer(peer+" i ja rozmawialiśmy ostatnio."+(privateDetails?" "+detail:""),c.minute);
+ }
+ const events=[];
+ const stop=n.lastStop;
+ if(stop&&Object.hasOwn(stops,stop.kind))events.push({minute:stop.minute,text:stops[stop.kind]});
+ if(contacts.length){
+  const c=contacts[0];
+  events.push({minute:c.minute,text:names?name(c)+" i ja zamieniliśmy kilka słów.":"Była okazja zamienić z kimś kilka słów."});
+ }
+ for(const key of ["hydration","satiety"])if(m[key])events.push({minute:m[key].last,
+  text:key==="hydration"?"Dziękuję za wodę.":"Dziękuję za jedzenie."});
+ const event=events.filter(e=>e.minute<=now&&now-e.minute<=2880).sort((a,b)=>b.minute-a.minute)[0];
+ return event?answer(when(event.minute,now)+" — "+event.text,event.minute):answer("Nie mam teraz żadnych nowin.");
+}

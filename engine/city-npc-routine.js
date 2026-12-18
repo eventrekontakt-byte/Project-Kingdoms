@@ -38,8 +38,11 @@ export function releaseCityRoutine(a,minute=null,delay=CITY_ROUTINE_RULES.retryM
  if(minute!==null)a.routineRetryAfter=minute+delay;
 }
 const safeMinute=x=>Number.isSafeInteger(x)&&x>=0?x:0;
-export function exportCityRoutine(a){return {marketAfter:safeMinute(a.marketAfter),retryAfter:safeMinute(a.routineRetryAfter),task:a.routine?{kind:a.routine.kind,stationId:a.routine.stationId,phase:a.routine.phase,remaining:a.routine.remaining}:null};}
-export function restoreCityRoutine(graph,a,raw,claimed){
+export function exportCityRoutine(a){return {lastStop:a.lastStop?{...a.lastStop}:null,marketAfter:safeMinute(a.marketAfter),retryAfter:safeMinute(a.routineRetryAfter),task:a.routine?{kind:a.routine.kind,stationId:a.routine.stationId,phase:a.routine.phase,remaining:a.routine.remaining}:null};}
+export function restoreCityRoutine(graph,a,raw,claimed,now=null){
+ const last=raw?.lastStop,station=last&&cityRoutineIndex(graph).byId.get(last.stationId);
+ a.lastStop=station&&station.kind===last.kind&&Number.isSafeInteger(last.minute)&&last.minute>=0&&(now===null||last.minute<=now)?
+  {stationId:station.id,kind:station.kind,minute:last.minute}:null;
  a.marketAfter=safeMinute(raw?.marketAfter);a.routineRetryAfter=safeMinute(raw?.retryAfter);a.routine=null;a.routineLast="";
  const t=raw?.task;if(!t)return;
  const st=cityRoutineIndex(graph).byId.get(t.stationId),at=cell(graph,a),d=st?.distances[at];
@@ -96,6 +99,7 @@ export function advanceCityRoutineActions(graph,actors,elapsed,clock){
   if(st.kind==="drink"){a.vitals.hydration=Math.min(100,a.vitals.hydration+waterGain);a.routineLast="Zaczerpnięto wodę ze studni.";}
   else if(st.kind==="rest"){a.vitals.rest=Math.min(100,a.vitals.rest+12);a.vitals.energy=vitalLimits().energy;a.routineLast="Odpoczynek przy ławie zakończony.";}
   else{a.marketAfter=minute+CITY_ROUTINE_RULES.marketCooldown;a.routineLast="Sprawdzono kram; brak potwierdzonego prowiantu.";}
+  a.lastStop={stationId:st.id,kind:st.kind,minute};
   a.needPace=cityNpcNeedPace(a.vitals);releaseCityRoutine(a,minute);a.nextMove=0;completed++;
  }
  return completed;
