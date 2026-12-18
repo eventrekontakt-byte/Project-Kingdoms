@@ -114,11 +114,15 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null){
  if(routines)for(const a of actors)if(a.routine?.phase==="travel"&&!nearSector(a,player)){releaseCityRoutine(a,minute,5);changed=true;}
  for(let i=0;i<actors.length;i++){
   const a=actors[(start+i)%actors.length];if(now<a.nextMove||!nearSector(a,player)||a.routine?.phase==="perform")continue;
+  // Both planning and previously cached steps respect other actors' approach cells.
+  // Read live routines so claims and cancellations take effect within this tick.
+  const occupied={has:k=>used.has(k)||Boolean(routines&&actors.some(other=>
+   other!==a&&other.routine&&routines.byId.get(other.routine.stationId)?.cell===k))};
   if(!a.path.length){
    if(plans>=CITY_NPC_RULES.plansPerTick)continue;plans++;
    if(routines){
     if(a.routine&&!cityRoutineWanted(a,clock))releaseCityRoutine(a);
-    const candidate=chooseCityRoutine(graph,a,actors,clock,used);
+    const candidate=chooseCityRoutine(graph,a,actors,clock,occupied);
     // Reassess at every segment boundary; a new feasible higher need interrupts the outing.
     if(a.routine&&candidate&&candidate.kind!==a.routine.kind){releaseCityRoutine(a);beginCityRoutine(a,candidate);changed=true;}
     else if(!a.routine&&candidate){beginCityRoutine(a,candidate);changed=true;}
@@ -127,18 +131,18 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null){
      if(!st){releaseCityRoutine(a,minute);changed=true;}
      else if(at===st.cell){arriveCityRoutine(graph,a,st);changed=true;continue;}
      else{
-      const segment=cityRoutineSegment(graph,a,st,used,CITY_NPC_RULES);
+      const segment=cityRoutineSegment(graph,a,st,occupied,CITY_NPC_RULES);
       if(segment.length){a.path=segment;a.goal=segment.at(-1);a.goalName=st.name;a.blockedAttempts=0;}
       else if(++a.blockedAttempts>=3){releaseCityRoutine(a,minute);changed=true;}
       else{a.nextMove=now+650;continue;}
      }
     }
    }
-   if(!a.path.length&&!plan(graph,a,used)){a.nextMove=now+800;continue;}
+   if(!a.path.length&&!plan(graph,a,occupied)){a.nextMove=now+800;continue;}
   }
   if(steps>=CITY_NPC_RULES.stepsPerTick)continue;
   const old=key(s,a.x,a.y),next=a.path[0];
-  if(used.has(next)||!graph.neighbors(old).includes(next)){
+  if(occupied.has(next)||!graph.neighbors(old).includes(next)){
    a.nextMove=now+450;
    if(++a.blockedAttempts>=2){a.path=[];a.goal=null;if(a.routine&&routines){releaseCityRoutine(a,minute);changed=true;}else{a.goalName=null;a.blockedAttempts=0;}}
    continue;

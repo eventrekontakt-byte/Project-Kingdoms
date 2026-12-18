@@ -30,3 +30,36 @@ Object.assign(state.player,{x:bench.x,y:bench.y});state.cityTask=choices()[0];
 assert.equal(stationPose(graph,state.player,state.cityTask).clip,"sit");assert.equal(checkedStationTask(graph,[],state,{...state.cityTask,remaining:1000}),null);
 tickStation(graph,[],state,59);assert.equal(state.player.vitals.rest,10);tickStation(graph,[],state,1);assert.equal(state.player.vitals.rest,22);
 console.log("R5A PASS: MFS access, mutual exclusion, pause, abort, reload, supply and rest");
+
+// R5B: even an earlier walking path must respect an incoming reservation.
+for(const st of [well,bench]){
+ const [owner,walker]=createCityBackground(city,2);
+ const [first,second]=graph.neighbors(st.cell);
+ assert.ok(second!==undefined);
+ const place=(actor,k)=>Object.assign(actor,{x:k%s.width,y:Math.floor(k/s.width)});
+ place(owner,first);place(walker,second);
+ beginCityRoutine(owner,st);owner.nextMove=10000;
+ walker.path=[st.cell];
+ const player={map:s.id,floor:0,x:st.x+3,y:st.y};
+ const clock={day:1,hour:20,minute:0};
+ stepCityBackground(city,[owner,walker],player,{},100,clock);
+ assert.notEqual(walker.y*s.width+walker.x,st.cell,"walker crossed a reserved "+st.kind+" approach");
+ owner.vitals.hydration=st===well?5:95;owner.vitals.rest=st===bench?5:95;
+ stepCityBackground(city,[owner,walker],player,{},11000,clock);
+ assert.equal(owner.routine?.phase,"perform");
+ const saved=JSON.parse(JSON.stringify(exportCityBackground(city,[owner,walker])));
+ const restored=createCityBackground(city,2,saved,player);
+ const remaining=restored[0].routine.remaining;
+ advanceCityBackgroundRoutines(city,restored,remaining-1,clock);
+ assert.match(stationOptions(graph,restored,state,st).message,/1 min gry/);
+ advanceCityBackgroundRoutines(city,restored,1,clock);
+ assert.equal(restored[0].routine,null);
+ assert.doesNotMatch(stationOptions(graph,restored,state,st).message,/min gry/);
+}
+Object.assign(state.player,{x:well.x,y:well.y});
+state.inventory[0].waterPortions=1;
+state.cityTask={...fill,remaining:1};
+const original=state.inventory[0];state.inventory=[{...original,uid:"replacement"}];
+tickStation(graph,[],state,1);
+assert.equal(state.cityTask,null);assert.equal(state.inventory[0].waterPortions,1);
+console.log("R5B PASS: reserved approaches, resumed countdown, flask identity");

@@ -7,7 +7,7 @@ const gain=consumableEffects({itemId:"water-flask"}).find(e=>e.stat==="hydration
 const times={drink:CITY_ROUTINE_RULES.drinkMinutes,fill:CITY_ROUTINE_RULES.drinkMinutes,rest:CITY_ROUTINE_RULES.restMinutes};
 export const stationLabel={drink:"Napij się",fill:"Napełnij bukłak",rest:"Odpocznij"};
 export function stationOwner(actors,st){
- return actors.find(a=>a.routine?.stationId===st.id||a.x===st.x&&a.y===st.y)||null;
+ return actors.find(a=>a.routine?.stationId===st.id)||actors.find(a=>a.x===st.x&&a.y===st.y)||null;
 }
 export function localStation(graph,p,objectId=null){
  if(!graph||p?.map!==graph.scene.id||p.floor!==0)return null;
@@ -18,7 +18,12 @@ function flask(state,uid){
 }
 export function stationOptions(graph,actors,state,st){
  const owner=stationOwner(actors,st),p=state.player;
- if(owner)return {message:owner.name+" · "+(owner.routine?.phase==="travel"?"w drodze do stanowiska":"stanowisko zajęte"),actions:[]};
+ if(owner){
+  const task=owner.routine?.stationId===st.id?owner.routine:null;
+  const status=task?.phase==="perform"?"pozostało "+task.remaining+" min gry":
+   task?.phase==="travel"?"w drodze do stanowiska":"przejście zajęte";
+  return {message:owner.name+" · "+status,actions:[]};
+ }
  if(st!==localStation(graph,p))return {message:"Podejdź na pole "+st.x+", "+st.y+".",actions:[]};
  if(st.kind==="browse")return {message:"Brak potwierdzonej oferty handlowej.",actions:[]};
  if(state.paused||state.encounter?.active||p.vitals?.hp<=0)return {message:"Wznów grę poza walką.",actions:[]};

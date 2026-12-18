@@ -45,8 +45,8 @@ import {faunaActors,stepFauna} from "../systems/fauna.js?v=1.2.0";
 import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.9.1";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
-import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.194";
-import {stationLabel,localStation,stationOptions,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.0";
+import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.196";
+import {stationLabel,localStation,stationOptions,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.1";
 import {cityNpcRoutineView} from "./city-npc-routine.js?v=1.0.0";
 import {createCityNeedsClock,cityNpcNeedsView,canSupplyCityNpc,cityNpcSupplies,supplyCityNpc} from "./city-npc-needs.js?v=1.0.0";
 import {clampZoom} from "../ui/minimap.js?v=0.3.29";
@@ -270,7 +270,7 @@ function refreshCityNpcNeeds(){
  const available=new Set(cityNpcSupplies(state,n).map(x=>x.uid));for(const btn of block.querySelectorAll("button[data-npc-supply]"))btn.disabled=!canSupplyCityNpc({...state,worldMode:Boolean(strategic?.active())},n)||combatActive(state)||!available.has(btn.dataset.npcSupply);
 }
 function hud(){
- syncCityNeeds();refreshCityNpcNeeds();updateJournalHud();encounterHud();
+ syncCityNeeds();refreshCityNpcNeeds();refreshMarketStation();updateJournalHud();encounterHud();
  const p=state.player,weather=environmentWeather();$("location").textContent=mapName(p.map,p.floor);
  $("coordinates").textContent=strategic?.active()?`Świat: ${state.worldPosition.x}, ${state.worldPosition.y}`:`Pozycja: ${p.x}, ${p.y} • ${(siteForMap(p.map)||p.map==="prologue_001"||p.map==="brzezina_001"||isAgesExterior(p.map))?"Lokacja":"Wnętrze"}`;
  if(p.map==="prologue_001")$("coordinates").textContent+=` • wysokość ${(p.z*.5).toFixed(1)} m`;
@@ -1388,13 +1388,29 @@ function showNPCDialogue(n,topic="hello",page=0){
  }
  content.append(row);speech.scrollTop=0;row.scrollTop=0;
 }
+function refreshMarketStation(){
+ const box=$("marketStationOptions");
+ if(!box)return;
+ const st=localStation(marketGraph,state.player,box.dataset.objectId);
+ if(!st||state.cityTask||strategic?.active()){closeObjectPanel();return;}
+ renderMarketOptions(box,st);
+}
 function showMarketStation(st){
  path=[];drag=null;controls.stop();keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);interfaceUI.closeOnOverlay();
  const panel=$("objectPanel")||document.createElement("div");panel.id="objectPanel";panel.setAttribute("role","dialog");panel.setAttribute("aria-label",st.name);panel.replaceChildren();
  const el=(tag,label)=>{const e=document.createElement(tag);e.textContent=label;return e;};
  const h=el("div",""),close=el("button","Zamknij ×");h.className="object-heading";close.onclick=closeObjectPanel;h.append(el("h3",st.name),close);panel.append(h);
+ const box=el("div","");box.id="marketStationOptions";box.dataset.objectId=st.objectId;panel.append(box);
+ renderMarketOptions(box,st);
+ if(!panel.isConnected)$("gameShell").append(panel);
+}
+function renderMarketOptions(panel,st){
  const choices=stationOptions(marketGraph,cityBackground,state,st);
- panel.append(el("p",choices.message));
+ const signature=JSON.stringify(choices);
+ if(panel.dataset.options===signature)return;
+ panel.dataset.options=signature;
+ const el=(tag,label)=>{const e=document.createElement(tag);e.textContent=label;return e;};
+ panel.replaceChildren(el("p",choices.message));
  for(const action of choices.actions){
   const btn=el("button",stationLabel[action.kind]+" · "+action.remaining+" min");btn.dataset.marketAction=action.kind;
   btn.onclick=()=>{
@@ -1403,7 +1419,6 @@ function showMarketStation(st){
    state.cityTask=task;closeObjectPanel();draw();notify("Rozpoczęto czynność. Interakcja przerywa.");
   };panel.append(btn);
  }
- if(!panel.isConnected)$("gameShell").append(panel);
 }
 function performInteraction(){if(menuActive()||activeNpc)return;if(activeSeat(state)){standUp(state);notify("Wstajesz.");draw();return;}if(combatActive(state)){notify("Najpierw zakończ starcie lub wycofaj się.");return;}if(interiorLoading&&!strategic.active())return;if(strategic.active()){if(!strategic.interact())notify("Podejdź do oznaczonej lokacji, aby wejść.");return;}
  if(state.cityTask){state.cityTask=null;notify("Przerwano czynność.");draw();return;}
