@@ -1,11 +1,11 @@
 # Aktywny backlog — CMS 1.0
 
-2026-12-18 | Alpha 0.3.192 | DNS-CITY R2 105bd6f — lokalny Node i dedykowany Node PASS; Chromium 50298961396 PASS, full 50298961399 w toku, pozostałe 0/4 PASS, reszta w toku. R1/R3D/R3E pełne CI PASS. D026: najpierw NPC Miasta 1, potem Brzezina R4A.
+2026-12-18 | Alpha 0.3.193.1 | DNS-CITY R3 c989e53/e7fe72e — R2 komplet 6 CI PASS; R3 lokalny Node+dedykowany Node/Chromium PASS; hotfix lokalny PASS, CI 50302439584 Node+Chromium PASS, full 50302439461 w toku, pozostałe 2/4 PASS, reszta w toku. R1/R3D/R3E pełne CI PASS. D026: najpierw DNS Miasta 1, potem Brzezina R4A.
 Szczegóły zamkniętych partii: DEVELOPMENT_LOG i historia Git (573b47b).
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
-| DNS-CITY R2/R3 | P0 aktywne | R2: gotowe 24 stabilne profile CTL, portret i kompatybilny zapis; weryfikacja CI/odbiór. R3: potrzeby wg GMS M10, bez przedwczesnego planu dnia/stanowisk. Następnie plan dnia, stanowiska, NPC–NPC, osobowość, dialog/pamięć, reakcje i integracja wg DNS 2.0/M21/M28. |
+| DNS-CITY R3/R4 | P0 aktywne | R3: potrzeby M10, priorytet, chód, panel i realne porcje, zapis; QA hotfix. R4: dynamiczny plan dnia wg M21/M28, weryfikacja rzeczywistych możliwości/zasobów/uprawnień, potrzeby bez magicznego zaspokajania. Następnie stanowiska, NPC–NPC, osobowość, dialog/pamięć, reakcje i integracja. |
 | BRZEZINA-INTERACTION R4A | P0 po DNS-CITY | NPC i zajętość stanowisk, prawa dostępu do obiektów/pomieszczeń, rezerwacja/zwalnianie, wspólne akcje, handel i produkcja z rzeczywistych zapasów, dostawy rudy do kuźni, odroczone czynności/przerwania i zapis. Najpierw pilot, bez fikcyjnych NPC i zasobów. |
 | BRZEZINA-INTERACTION R5 | P0 po R4A | Audyt 442 stanowisk i pozostałych sensownych obiektów, PC/Android/offline, save, balans, animacje, ergonomia i odbiór. D025 przed transferem. |
 | MINING / M05 | Odłożone | Autorskie złoże/ID, właściciel/prawo, dostęp, narzędzie, zużycie, czas M28, skończona ilość i zapis. NTL grafiki nie tworzą złoża. |
