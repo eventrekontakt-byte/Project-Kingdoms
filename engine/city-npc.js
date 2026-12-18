@@ -1,3 +1,4 @@
+import {restorePlayerMemory} from "./city-player.js?v=1.0.0";
 import {personalityFor} from "./city-relations.js?v=1.0.0";
 // DNS-CITY R1 — shared MFS public-navigation foundation (ordinary pedestrians).
 // Logical geometry and explicit zones decide access; artwork never does.
@@ -68,6 +69,7 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
   const a=byId.get("city-bg-"+i);let k=accepted.get(i);
   if(k===undefined){const base=Math.floor((i+.5)*pool.length/limit);for(let n=0;n<pool.length;n++){const q=pool[(base+n)%pool.length];if(!used.has(q)){k=q;used.add(k);break;}}}
   if(k===undefined)continue;const actor=makeActor(s,i,k,a);
+  actor.playerMemory=restorePlayerMemory(a?.playerMemory,gameMinute(clock));
   if(Number.isInteger(a?.goal)&&graph.legal[a.goal]&&a.goal!==k&&accepted.has(i)){actor.goal=a.goal;actor.goalName=graph.zoneByCell.get(a.goal)?.name||null;}
   restoreCityRoutine(graph,actor,accepted.has(i)?a?.dayPlan:null,claimed);
   actors.push(actor);
@@ -76,7 +78,7 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
  return actors;
 }
 export function exportCityBackground(bundle,actors){
- if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,social:saveMeetings(actors),actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,personality:{...a.personality},vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
+ if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,social:saveMeetings(actors),actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,personality:{...a.personality},playerMemory:restorePlayerMemory(a.playerMemory),vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
 }
 export function cityBackgroundAt(actors,player,x,y){
  if(!player||player.floor)return null;

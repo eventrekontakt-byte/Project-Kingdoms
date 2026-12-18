@@ -67,9 +67,17 @@ try{
  assert.ok(await portrait.evaluate(c=>c.getContext("2d").getImageData(0,0,c.width,c.height).data.some((n,i)=>i%4===3&&n>0)));
  const needs=page.locator("#cityNpcNeeds");assert.equal(await needs.locator("[data-need]").count(),7);assert.equal(Number(await needs.locator("[data-need=hydration]").getAttribute("data-value")),fixture.npc.vitals.hydration);assert.equal(await needs.locator("button[data-npc-supply]:enabled").count(),0);
  await mkdir("qa-artifacts/ui",{recursive:true});await page.screenshot({path:"qa-artifacts/ui/city-npc-r3.png"});
+ assert.ok(await page.locator("#cityNpcGreet").isDisabled());
  // Resume, deliver a real portion and pause in one JS task so the NPC cannot walk away.
  await page.evaluate(()=>{document.querySelector("#pauseBtn").click();const btn=[...document.querySelectorAll("#cityNpcNeeds button[data-npc-supply]")].find(b=>b.textContent.includes("wodę"));if(!btn||btn.disabled)throw Error("Water action unavailable");btn.click();document.querySelector("#pauseBtn").click();document.querySelector("#saveBtn").click();});
  const afterSupply=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state);assert.equal(afterSupply.inventory.find(r=>r.itemId==="water-flask").waterPortions,1);const afterNpc=afterSupply.cityBackgroundState.actors.find(a=>a.id===fixture.npc.id);assert.equal(afterNpc.vitals.hydration,Math.min(100,fixture.npc.vitals.hydration+25));assert.equal(afterSupply.cityBackgroundState.actors.length,24);
+ assert.equal(afterNpc.playerMemory.hydration.count,1);
+ assert.equal(afterNpc.playerMemory.visits,1);
+ assert.match(await page.locator("#cityNpcReply").textContent(),/Dziękuję za wodę/);
+ await page.locator("#objectPanel details summary").click();
+ await page.locator("#cityPlayerMemory").waitFor({state:"visible"});
+ assert.match(await page.locator("#cityPlayerMemory").textContent(),/Woda · porcje: 1/);
+ await page.screenshot({path:"qa-artifacts/ui/city-npc-r8.png"});
  await page.locator("#objectPanel button").first().click();await portrait.waitFor({state:"detached"});
  // An actual game-minute tick, not wall time while paused, must reduce needs.
  await page.evaluate(()=>document.querySelector("#pauseBtn").click());const time=await page.locator("#clock").textContent();await page.waitForFunction(t=>document.querySelector("#clock").textContent!==t,time,{timeout:10000});await page.evaluate(()=>{document.querySelector("#pauseBtn").click();document.querySelector("#saveBtn").click();});const ticked=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state.cityBackgroundState.actors);assert.ok(ticked.every(a=>a.vitals.satiety<afterSupply.cityBackgroundState.actors.find(p=>p.id===a.id).vitals.satiety));
