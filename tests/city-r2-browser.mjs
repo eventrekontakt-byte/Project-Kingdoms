@@ -93,5 +93,30 @@ try{
  await page.evaluate(()=>document.querySelector("#pauseBtn").click());const wellTime=await page.locator("#clock").textContent();await page.waitForFunction(t=>document.querySelector("#clock").textContent!==t,wellTime,{timeout:10000});
  await page.evaluate(()=>{document.querySelector("#pauseBtn").click();document.querySelector("#saveBtn").click();});const stationAfter=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state);
  const served=stationAfter.cityBackgroundState.actors.find(a=>a.id===waterFixture.npc.id);assert.ok(served.vitals.hydration>44.5&&served.vitals.hydration<=45);assert.equal(served.dayPlan.task,null);assert.equal(stationAfter.inventory.find(r=>r.itemId==="water-flask").waterPortions,waterFixture.water);
+ // Put the player at the free authored well. Reuse the same save and actual flask.
+ await page.evaluate(()=>{
+  const key="kingdoms-dev-sandbox-v1",p=JSON.parse(localStorage.getItem(key)),s=p.state;
+  const n=s.cityBackgroundState.actors.find(a=>a.x===95&&a.y===95);
+  if(n)Object.assign(n,{x:s.player.x,y:s.player.y,goal:null});
+  for(const a of s.cityBackgroundState.actors)a.dayPlan.task=null;
+  Object.assign(s.player,{x:95,y:95});s.paused=true;localStorage.setItem(key,JSON.stringify(p));
+ });
+ async function resumeDev(){
+  await page.reload({waitUntil:"domcontentloaded"});await finishStartup(page);
+  if(!await page.locator("#mainPaneDev").isVisible())await page.locator("#mainDevMenu").click({timeout:60000});
+  await page.locator("#mainDev").click({timeout:60000});
+  await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&document.querySelector("#pauseBtn").textContent==="Wznów"&&document.querySelector("#coordinates").textContent.startsWith("Pozycja: 95, 95 "));
+ }
+ await resumeDev();await page.evaluate(()=>{document.querySelector("#pauseBtn").click();document.querySelector("#interactBtn").click();});
+ await page.locator("[data-market-action=fill]").click();
+ await page.evaluate(()=>{document.querySelector("#pauseBtn").click();document.querySelector("#saveBtn").click();});
+ const readDev=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state);
+ const beforeFill=await readDev();assert.equal(beforeFill.cityBackgroundState.playerTask.kind,"fill");
+ await resumeDev();await page.waitForFunction(()=>document.querySelector("#world").dataset.playerClip==="work",{},{timeout:20000});
+ await page.screenshot({path:"qa-artifacts/ui/city-npc-r5a.png"});
+ await page.evaluate(()=>document.querySelector("#pauseBtn").click());
+ await page.waitForFunction(()=>!document.querySelector("#clock").textContent.includes("Napełnij"),{},{timeout:12000});
+ await page.evaluate(()=>document.querySelector("#saveBtn").click());
+ const filled=await readDev();assert.equal(filled.inventory.find(r=>r.itemId==="water-flask").waterPortions,3);assert.ok(!filled.cityBackgroundState.playerTask);
  assert.deepEqual(errors,[]);console.log("Mobile viewport browser smoke: startup, movement, tavern, return, save, MFS test");
 }finally{await browser.close();}
