@@ -2,7 +2,8 @@
 // Logical geometry and explicit zones decide access; artwork never does.
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {cityNpcProfile} from "./city-npc-appearance.js?v=1.0.0";
-import {cityNpcVitals,cityNpcNeedPace} from "./city-npc-needs.js?v=1.0.0";
+import {cityNpcVitals,cityNpcNeedPace,gameMinute} from "./city-npc-needs.js?v=1.0.0";
+import {CITY_ROUTINE_RULES,cityRoutineIndex,cityDayPhase,restoreCityRoutine,exportCityRoutine,releaseCityRoutine,chooseCityRoutine,cityRoutineWanted,beginCityRoutine,arriveCityRoutine,cityRoutineSegment,advanceCityRoutineActions} from "./city-npc-routine.js?v=1.0.0";
 export const CITY_NPC_RULES=Object.freeze({version:1,maxActors:24,sector:16,sectorRadius:2,plansPerTick:2,stepsPerTick:8,searchLimit:240,walkRadius:10});
 const cache=new WeakMap(),cursors=new WeakMap(),dirs=[[1,0,"right"],[0,1,"down"],[-1,0,"left"],[0,-1,"up"]];
 const directions=new Set(dirs.map(v=>v[2]));
@@ -54,7 +55,7 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
  const graph=cityPublicNavigation(bundle);if(!graph)return [];
  const {scene:s,pool}=graph,limit=Math.min(CITY_NPC_RULES.maxActors,pool.length,Math.max(0,Number.isInteger(count)?count:0));
  const valid=saved?.version===CITY_NPC_RULES.version&&saved?.map===s.id&&saved?.mapRevision===bundle.manifest.mapRevision&&Array.isArray(saved.actors);
- const byId=new Map(),used=new Set();
+ const byId=new Map(),used=new Set(),claimed=new Set();
  if(player?.map===s.id&&isPoint(s,player.x,player.y))used.add(key(s,player.x,player.y));
  if(valid)for(const a of saved.actors.slice(0,CITY_NPC_RULES.maxActors))if(a&&typeof a.id==="string"&&!byId.has(a.id))byId.set(a.id,a);
  const accepted=new Map();
@@ -66,12 +67,13 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
   if(k===undefined){const base=Math.floor((i+.5)*pool.length/limit);for(let n=0;n<pool.length;n++){const q=pool[(base+n)%pool.length];if(!used.has(q)){k=q;used.add(k);break;}}}
   if(k===undefined)continue;const actor=makeActor(s,i,k,a);
   if(Number.isInteger(a?.goal)&&graph.legal[a.goal]&&a.goal!==k&&accepted.has(i)){actor.goal=a.goal;actor.goalName=graph.zoneByCell.get(a.goal)?.name||null;}
+  restoreCityRoutine(graph,actor,accepted.has(i)?a?.dayPlan:null,claimed);
   actors.push(actor);
  }
  return actors;
 }
 export function exportCityBackground(bundle,actors){
- if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,vitals:{...a.vitals},seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
+ if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
 }
 export function cityBackgroundAt(actors,player,x,y){
  if(!player||player.floor)return null;
@@ -79,7 +81,7 @@ export function cityBackgroundAt(actors,player,x,y){
 }
 export function cityBackgroundSummary(bundle,actors,player){
  const local=bundle&&player?.map===bundle.manifest.mapId?actors.filter(a=>nearSector(a,player)):[];
- return {total:actors.length,local:local.length,routing:local.filter(a=>a.path.length>0).length};
+ return {total:actors.length,local:local.length,routing:local.filter(a=>a.path.length>0).length,performing:actors.filter(a=>a.routine?.phase==="perform").length,planned:actors.filter(a=>a.routine?.phase==="travel").length};
 }
 function plan(graph,a,occupied){
  const s=graph.scene,start=key(s,a.x,a.y),queue=[start],parent=new Map([[start,-1]]),distance=new Map([[start,0]]),targets=[];
@@ -101,28 +103,50 @@ function plan(graph,a,occupied){
  const path=[];for(let k=target;k!==start;k=parent.get(k))path.push(k);
  a.path=path.reverse();a.goal=target;a.goalName=graph.zoneByCell.get(target)?.name||null;return true;
 }
-export function stepCityBackground(bundle,actors,player,doors,now){
+export function advanceCityBackgroundRoutines(bundle,actors,elapsed,clock){return bundle&&elapsed>0?advanceCityRoutineActions(cityPublicNavigation(bundle),actors,elapsed,clock):0;}
+export function stepCityBackground(bundle,actors,player,doors,now,clock=null){
  if(!bundle||!player||player.map!==bundle.manifest.mapId||player.floor||!Number.isFinite(now)||!actors.length)return false;
  const graph=cityPublicNavigation(bundle),s=graph.scene,used=new Set(actors.map(a=>key(s,a.x,a.y)));
  if(isPoint(s,player.x,player.y))used.add(key(s,player.x,player.y));
+ const minute=gameMinute(clock),routines=minute!==null?cityRoutineIndex(graph):null;
  const start=cursors.get(actors)||0;let changed=false,plans=0,steps=0;
+ // A distant unfinished journey cannot monopolize a public approach.
+ if(routines)for(const a of actors)if(a.routine?.phase==="travel"&&!nearSector(a,player)){releaseCityRoutine(a,minute,5);changed=true;}
  for(let i=0;i<actors.length;i++){
-  const a=actors[(start+i)%actors.length];if(now<a.nextMove||!nearSector(a,player))continue;
+  const a=actors[(start+i)%actors.length];if(now<a.nextMove||!nearSector(a,player)||a.routine?.phase==="perform")continue;
   if(!a.path.length){
    if(plans>=CITY_NPC_RULES.plansPerTick)continue;plans++;
-   if(!plan(graph,a,used)){a.nextMove=now+800;continue;}
+   if(routines){
+    if(a.routine&&!cityRoutineWanted(a,clock))releaseCityRoutine(a);
+    const candidate=chooseCityRoutine(graph,a,actors,clock,used);
+    // Reassess at every segment boundary; a new feasible higher need interrupts the outing.
+    if(a.routine&&candidate&&candidate.kind!==a.routine.kind){releaseCityRoutine(a);beginCityRoutine(a,candidate);changed=true;}
+    else if(!a.routine&&candidate){beginCityRoutine(a,candidate);changed=true;}
+    if(a.routine){
+     const st=routines.byId.get(a.routine.stationId),at=key(s,a.x,a.y);
+     if(!st){releaseCityRoutine(a,minute);changed=true;}
+     else if(at===st.cell){arriveCityRoutine(graph,a,st);changed=true;continue;}
+     else{
+      const segment=cityRoutineSegment(graph,a,st,used,CITY_NPC_RULES);
+      if(segment.length){a.path=segment;a.goal=segment.at(-1);a.goalName=st.name;a.blockedAttempts=0;}
+      else if(++a.blockedAttempts>=3){releaseCityRoutine(a,minute);changed=true;}
+      else{a.nextMove=now+650;continue;}
+     }
+    }
+   }
+   if(!a.path.length&&!plan(graph,a,used)){a.nextMove=now+800;continue;}
   }
   if(steps>=CITY_NPC_RULES.stepsPerTick)continue;
   const old=key(s,a.x,a.y),next=a.path[0];
   if(used.has(next)||!graph.neighbors(old).includes(next)){
    a.nextMove=now+450;
-   if(++a.blockedAttempts>=2){a.path=[];a.goal=null;a.goalName=null;a.blockedAttempts=0;}
+   if(++a.blockedAttempts>=2){a.path=[];a.goal=null;if(a.routine&&routines){releaseCityRoutine(a,minute);changed=true;}else{a.goalName=null;a.blockedAttempts=0;}}
    continue;
   }
   const p=coords(s,next);if(old!==key(s,player.x,player.y))used.delete(old);used.add(next);
   a.fromX=a.x;a.fromY=a.y;a.x=p.x;a.y=p.y;a.direction=dirs.find(([dx,dy])=>dx===a.x-a.fromX&&dy===a.y-a.fromY)[2];
   a.started=now;a.duration=Math.round(380/a.needPace);a.path.shift();a.blockedAttempts=0;a.seed=roll(a.seed);
-  if(!a.path.length){a.goal=null;a.goalName=null;a.nextMove=now+Math.round((700+a.seed%1100)/a.needPace);}else a.nextMove=now+Math.round((430+a.seed%160)/a.needPace);
+  if(!a.path.length){a.goal=null;const st=a.routine&&routines?.byId.get(a.routine.stationId);if(st&&next===st.cell)arriveCityRoutine(graph,a,st);else if(!st)a.goalName=null;a.nextMove=now+Math.round((700+a.seed%1100+(routines&&!st&&cityDayPhase(clock)==="night"?400:0))/a.needPace);}else a.nextMove=now+Math.round((430+a.seed%160)/a.needPace);
   steps++;changed=true;
  }
  cursors.set(actors,(start+1)%actors.length);return changed;

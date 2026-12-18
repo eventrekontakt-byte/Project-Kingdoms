@@ -36,6 +36,7 @@ jobs:
       - run: node tests/city-npc-r1.mjs
       - run: node tests/city-npc-r2.mjs
       - run: node tests/city-npc-r3.mjs
+      - run: node tests/city-npc-r4.mjs
       - run: node tests/city-r2-runtime.mjs
       - run: node tests/mfs-core.mjs
       - run: node tests/mfs-validator.mjs

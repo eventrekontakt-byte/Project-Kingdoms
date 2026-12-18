@@ -36,7 +36,7 @@ try{
  console.log("Runtime artwork tavern:",await page.locator("#world").evaluate(c=>({...c.dataset})));
  await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));
  assert.equal(await page.locator("#world").getAttribute("data-interior-art"),"none");
- await page.evaluate(()=>document.querySelector("#saveBtn").click());const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")));assert.equal(saved.state.player.map,"city_001");assert.equal(saved.schema,10);assert.equal(saved.state.cityBackgroundState.actors.length,24);assert.equal(new Set(saved.state.cityBackgroundState.actors.map(a=>a.id)).size,24);assert.equal(new Set(saved.state.cityBackgroundState.actors.map(a=>a.appearanceId)).size,24);assert.ok(saved.state.cityBackgroundState.actors.every(a=>Object.keys(a.vitals).length===7));assert.match(await page.locator("#npcStats").textContent(),/DNS · Miasto 1: 24/);
+ await page.evaluate(()=>document.querySelector("#saveBtn").click());const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")));assert.equal(saved.state.player.map,"city_001");assert.equal(saved.schema,10);assert.equal(saved.state.cityBackgroundState.actors.length,24);assert.equal(new Set(saved.state.cityBackgroundState.actors.map(a=>a.id)).size,24);assert.equal(new Set(saved.state.cityBackgroundState.actors.map(a=>a.appearanceId)).size,24);assert.ok(saved.state.cityBackgroundState.actors.every(a=>Object.keys(a.vitals).length===7&&a.dayPlan));assert.match(await page.locator("#npcStats").textContent(),/DNS · Miasto 1: 24/);
  await page.evaluate(()=>document.querySelector("#mfsTestBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("Poligon"));
  await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));
  // Freeze simulation before a real reload; saved identity/position is identical.
@@ -73,5 +73,25 @@ try{
  await page.locator("#objectPanel button").first().click();await portrait.waitFor({state:"detached"});
  // An actual game-minute tick, not wall time while paused, must reduce needs.
  await page.evaluate(()=>document.querySelector("#pauseBtn").click());const time=await page.locator("#clock").textContent();await page.waitForFunction(t=>document.querySelector("#clock").textContent!==t,time,{timeout:10000});await page.evaluate(()=>{document.querySelector("#pauseBtn").click();document.querySelector("#saveBtn").click();});const ticked=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state.cityBackgroundState.actors);assert.ok(ticked.every(a=>a.vitals.satiety<afterSupply.cityBackgroundState.actors.find(p=>p.id===a.id).vitals.satiety));
+ // Real station action saved mid-progress; the save fixture starts on the actual authored approach.
+ const waterFixture=await page.evaluate(async()=>{
+  const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),s=mfsScene("city_001"),key="kingdoms-dev-sandbox-v1",payload=JSON.parse(localStorage.getItem(key)),actors=payload.state.cityBackgroundState.actors,st=s.records.get("city_001.infra007").stations[0];
+  const a=actors.find(a=>a.x===st.approach.x&&a.y===st.approach.y)||actors[0];for(const n of actors)n.dayPlan={marketAfter:0,retryAfter:0,task:null};
+  Object.assign(a,st.approach,{goal:null});a.vitals.hydration=20;a.dayPlan.task={kind:"drink",stationId:st.id,phase:"perform",remaining:1};
+  const used=new Set(actors.map(n=>n.x+","+n.y));for(const [dx,dy] of [[-1,0],[0,1],[0,-1],[1,0]]){const x=a.x+dx,y=a.y+dy,k=y*s.width+x;if(s.blocked(x,y)||s.objects.has(k)||s.portals.has(k)||s.doors.has(k)||used.has(x+","+y))continue;
+   Object.assign(payload.state.player,{map:"city_001",floor:0,x,y,z:s.elevation[k]});payload.state.camera={x:x+.5,y:y+.5,zoom:1};payload.state.paused=true;localStorage.setItem(key,JSON.stringify(payload));return {x,y,npc:a,water:payload.state.inventory.find(r=>r.itemId==="water-flask").waterPortions};}
+  throw Error("No free approach to market well");
+ });
+ await page.reload({waitUntil:"domcontentloaded"});await finishStartup(page);
+ if(!await page.locator("#mainPaneDev").isVisible())await page.locator("#mainDevMenu").click({timeout:60000});
+ await page.locator("#mainDev").click({timeout:60000});await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&document.querySelector("#pauseBtn").textContent==="Wznów");
+ await page.waitForFunction(f=>document.querySelector("#coordinates").textContent.startsWith("Pozycja: "+f.x+", "+f.y+" •"),waterFixture);
+ await page.waitForFunction(id=>(document.querySelector("#world").dataset.cityNpcRendered||"").split(",").includes(id),waterFixture.npc.appearanceId,{timeout:60000});
+ const wellBox=await page.locator("#world").boundingBox();await page.mouse.click(wellBox.x+wellBox.width/2+(waterFixture.npc.x-waterFixture.x)*32,wellBox.y+wellBox.height/2+(waterFixture.npc.y-waterFixture.y)*32);
+ const dayPlan=page.locator("#cityNpcDayPlan");await dayPlan.waitFor({state:"visible"});assert.equal(await dayPlan.getAttribute("data-activity"),"drink");assert.equal(await dayPlan.getAttribute("data-stage"),"perform");assert.equal(await dayPlan.getAttribute("data-remaining"),"1");assert.match(await dayPlan.textContent(),/Studnia rynku/);
+ await page.screenshot({path:"qa-artifacts/ui/city-npc-r4.png"});await page.locator("#objectPanel button").first().click();await dayPlan.waitFor({state:"detached"});
+ await page.evaluate(()=>document.querySelector("#pauseBtn").click());const wellTime=await page.locator("#clock").textContent();await page.waitForFunction(t=>document.querySelector("#clock").textContent!==t,wellTime,{timeout:10000});
+ await page.evaluate(()=>{document.querySelector("#pauseBtn").click();document.querySelector("#saveBtn").click();});const stationAfter=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state);
+ const served=stationAfter.cityBackgroundState.actors.find(a=>a.id===waterFixture.npc.id);assert.ok(served.vitals.hydration>44.5&&served.vitals.hydration<=45);assert.equal(served.dayPlan.task,null);assert.equal(stationAfter.inventory.find(r=>r.itemId==="water-flask").waterPortions,waterFixture.water);
  assert.deepEqual(errors,[]);console.log("Mobile viewport browser smoke: startup, movement, tavern, return, save, MFS test");
 }finally{await browser.close();}
