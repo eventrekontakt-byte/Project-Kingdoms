@@ -1,5 +1,6 @@
 // DNS-CITY R1 — shared MFS public-navigation foundation (ordinary pedestrians).
 // Logical geometry and explicit zones decide access; artwork never does.
+import {meetNeighbors,advanceTalks,restoreMeetings,saveMeetings} from "./city-social.js?v=1.0.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {cityNpcProfile} from "./city-npc-appearance.js?v=1.0.0";
 import {cityNpcVitals,cityNpcNeedPace,gameMinute} from "./city-npc-needs.js?v=1.0.0";
@@ -51,7 +52,7 @@ function makeActor(s,i,k,saved){
  const id="city-bg-"+i,visualProfile=cityNpcProfile(id),vitals=cityNpcVitals(id,saved?.vitals);
  return {id,map:s.id,...coords(s,k),direction:directions.has(saved?.direction)?saved.direction:"down",name:names[i],role:"Przechodzień",simulationClass:"ambient",simulationLevel:0,appearanceId:visualProfile.id,visualProfile,color:visualProfile.fallback.color,skin:visualProfile.fallback.skin,vitals,needPace:cityNpcNeedPace(vitals),started:-1,duration:380,seed,nextMove:0,path:[],goal:null,goalName:null,blockedAttempts:0};
 }
-export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved=null,player=null){
+export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved=null,player=null,clock=null){
  const graph=cityPublicNavigation(bundle);if(!graph)return [];
  const {scene:s,pool}=graph,limit=Math.min(CITY_NPC_RULES.maxActors,pool.length,Math.max(0,Number.isInteger(count)?count:0));
  const valid=saved?.version===CITY_NPC_RULES.version&&saved?.map===s.id&&saved?.mapRevision===bundle.manifest.mapRevision&&Array.isArray(saved.actors);
@@ -70,10 +71,11 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
   restoreCityRoutine(graph,actor,accepted.has(i)?a?.dayPlan:null,claimed);
   actors.push(actor);
  }
+ restoreMeetings(graph,actors,valid?saved.social:null,accepted,clock);
  return actors;
 }
 export function exportCityBackground(bundle,actors){
- if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
+ if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,social:saveMeetings(actors),actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
 }
 export function cityBackgroundAt(actors,player,x,y){
  if(!player||player.floor)return null;
@@ -103,7 +105,12 @@ function plan(graph,a,occupied){
  const path=[];for(let k=target;k!==start;k=parent.get(k))path.push(k);
  a.path=path.reverse();a.goal=target;a.goalName=graph.zoneByCell.get(target)?.name||null;return true;
 }
-export function advanceCityBackgroundRoutines(bundle,actors,elapsed,clock){return bundle&&elapsed>0?advanceCityRoutineActions(cityPublicNavigation(bundle),actors,elapsed,clock):0;}
+export function advanceCityBackgroundRoutines(bundle,actors,elapsed,clock){
+ if(!bundle||!(elapsed>0))return 0;
+ const graph=cityPublicNavigation(bundle);
+ advanceTalks(graph,actors,elapsed,clock);
+ return advanceCityRoutineActions(graph,actors,elapsed,clock);
+}
 export function stepCityBackground(bundle,actors,player,doors,now,clock=null){
  if(!bundle||!player||player.map!==bundle.manifest.mapId||player.floor||!Number.isFinite(now)||!actors.length)return false;
  const graph=cityPublicNavigation(bundle),s=graph.scene,used=new Set(actors.map(a=>key(s,a.x,a.y)));
@@ -112,8 +119,9 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null){
  const start=cursors.get(actors)||0;let changed=false,plans=0,steps=0;
  // A distant unfinished journey cannot monopolize a public approach.
  if(routines)for(const a of actors)if(a.routine?.phase==="travel"&&!nearSector(a,player)){releaseCityRoutine(a,minute,5);changed=true;}
+ if(routines&&meetNeighbors(graph,actors,clock,now,a=>nearSector(a,player)))changed=true;
  for(let i=0;i<actors.length;i++){
-  const a=actors[(start+i)%actors.length];if(now<a.nextMove||!nearSector(a,player)||a.routine?.phase==="perform")continue;
+  const a=actors[(start+i)%actors.length];if(a.talk||now<a.nextMove||!nearSector(a,player)||a.routine?.phase==="perform")continue;
   // Both planning and previously cached steps respect other actors' approach cells.
   // Read live routines so claims and cancellations take effect within this tick.
   const occupied={has:k=>used.has(k)||Boolean(routines&&actors.some(other=>
