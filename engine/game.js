@@ -257,7 +257,8 @@ function encounterHud(){
 }
 $("combatNextTarget").onclick=()=>{if(selectNextEnemy(state)){encounterHud();draw();}};
 function combatInput(action){if(menuActive()||activeNpc||interiorLoading||strategic?.active())return;const r=playerCombatAction(state,action,mfsScene(state.player.map));acceptCombatFeedback(r.feedback);if(r.ok){enqueueTutorial("combat");playerFacing=state.encounter.playerFacing;syncPlayerGear();}if(r.moved){path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);playerFacing=r.direction;snapVisual();}notify(r.message);draw();encounterHud();}
-function syncCityNeeds(){if(cityBundle)cityNeedsClock.sync(cityBackground,state.clock,{active:isNewCity(state.player.map)&&!menuActive()&&!state.paused&&!document.hidden&&!strategic?.active(),player:state.player});}
+// UI/menu stops the clock passively; explicit paid rest or other time-consuming actions still count.
+function syncCityNeeds(){if(cityBundle)cityNeedsClock.sync(cityBackground,state.clock,{active:isNewCity(state.player.map)&&!state.paused&&!strategic?.active(),player:state.player});}
 function refreshCityNpcNeeds(){
  const panel=$("objectPanel"),id=panel?.dataset.npcId,block=$("cityNpcNeeds");if(!id||!block)return;
  const n=cityBackground.find(a=>a.id===id);if(!n||state.player.map!==n.map)return;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {cityNpcVitals,cityNpcNeedPace,cityNpcNeedsView,createCityNeedsClock,gameMinute,canSupplyCityNpc,cityNpcSupplies,supplyCityNpc} from "../engine/city-npc-needs.js";
 import {normalizeInventory,waterPortions} from "../systems/inventory.js?v=1.2.0";
-import {consumeItem,vitalLimits} from "../systems/vitals.js?v=1.3.4";
+import {consumeItem,vitalLimits,restPlayer} from "../systems/vitals.js?v=1.3.4";
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-8,`${x} != ${y}`);
 const actor=(i,x=10)=>({id:"city-bg-"+i,name:"NPC "+i,map:"city_001",x,y:10,path:[123],vitals:cityNpcVitals("city-bg-"+i),needPace:1});
 assert.deepEqual(cityNpcVitals("city-bg-0"),cityNpcVitals("city-bg-0"));
@@ -20,6 +20,10 @@ clock.sync(actors,{day:2,hour:1,minute:30},{active:false});clock.sync(actors,{da
 clock.reset();clock.sync(actors,{day:10,hour:0,minute:0},context);assert.deepEqual(actors,after);
 clock.sync(actors,{day:11,hour:0,minute:0},context);assert.equal(a.vitals.hydration,0);assert.ok(a.vitals.satiety>=0&&a.vitals.rest>=0);assert.equal(a.needPace,.6);assert.equal(cityNpcNeedsView(a).rows.length,7);assert.equal(cityNpcNeedsView(a).priority,"hydration");
 for(const [v,pace,level] of [[51,1,"normal"],[50,.95,"mild"],[25,.85,"severe"],[0,.6,"critical"]]){const n=actor(0);n.vitals.hydration=v;assert.equal(cityNpcNeedPace(n.vitals),pace);assert.equal(cityNpcNeedsView(n).rows.find(r=>r.key==="hydration").level,level);}
+// Actual M10 rest transaction advances the campaign clock, even when invoked from an interaction UI.
+const sleeper=actor(3),restState={player:{map:"city_001.inn",floor:0,vitals:cityNpcVitals("city-bg-8")},clock:{day:1,hour:22,minute:0},paused:false};
+const restClock=createCityNeedsClock(),restContext={active:true,player:restState.player},restBefore=sleeper.vitals.hydration;
+restClock.sync([sleeper],restState.clock,restContext);assert.ok(restPlayer(restState,480).ok);assert.equal(restClock.sync([sleeper],restState.clock,restContext),480);near(sleeper.vitals.hydration,restBefore-30);
 const p={map:a.map,floor:0,x:a.x,y:a.y+1,vitals:cityNpcVitals("city-bg-7")};
 const state={player:p,inventory:normalizeInventory([{itemId:"bread",quantity:2},{itemId:"water-flask",waterPortions:2},{itemId:"bandage",quantity:2}]),equipment:{},paused:false,encounter:{active:false}};
 const originalPlayer=structuredClone(p.vitals),food=state.inventory.find(r=>r.itemId==="bread").uid,water=state.inventory.find(r=>r.itemId==="water-flask").uid,bandage=state.inventory.find(r=>r.itemId==="bandage").uid;
