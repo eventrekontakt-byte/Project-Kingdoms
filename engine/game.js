@@ -45,9 +45,10 @@ import {faunaActors,stepFauna} from "../systems/fauna.js?v=1.2.0";
 import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.9.1";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
-import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.197";
+import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.198";
 import {stationLabel,localStation,stationOptions,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.1";
-import {socialView} from "./city-social.js?v=1.0.0";
+import {relationshipView} from "./city-relations.js?v=1.0.0";
+import {socialView} from "./city-social.js?v=1.1.0";
 import {cityNpcRoutineView} from "./city-npc-routine.js?v=1.0.0";
 import {createCityNeedsClock,cityNpcNeedsView,canSupplyCityNpc,cityNpcSupplies,supplyCityNpc} from "./city-npc-needs.js?v=1.0.0";
 import {clampZoom} from "../ui/minimap.js?v=0.3.29";
@@ -268,6 +269,11 @@ function refreshCityNpcNeeds(){
  const view=cityNpcNeedsView(n);for(const row of view.rows){const el=block.querySelector("[data-need="+row.key+"]");if(el){el.textContent=Math.floor(row.value)+" / "+row.max;el.dataset.value=String(row.value);el.dataset.level=row.level||"";}}
  const priority=block.querySelector("[data-npc-priority]");if(priority)priority.textContent=view.priorityLabel;
  const plan=panel.querySelector("#cityNpcDayPlan"),routine=cityNpcRoutineView(n,state.clock);if(plan){plan.textContent=routine.period+" · "+routine.activity+(n.routine&&n.goalName?" · "+n.goalName:"")+(routine.status?" · "+routine.status:"");plan.dataset.phase=routine.phase;plan.dataset.activity=n.routine?.kind||"walk";plan.dataset.station=n.routine?.stationId||"";plan.dataset.stage=n.routine?.phase||"";plan.dataset.remaining=n.routine?String(n.routine.remaining):"";}
+ const relations=panel.querySelector("#cityNpcRelations");
+ if(relations&&relations.parentElement.open){
+  const summary=relationshipView(n,cityBackground,document.body.dataset.interface!=="player");
+  if(relations.textContent!==summary)relations.textContent=summary;
+ }
  const social=panel.querySelector("#cityNpcSocial");
  if(social){
   const summary=socialView(n,cityBackground);
@@ -1311,6 +1317,10 @@ function showCityNpcInspection(n){
  const priority=make("p");priority.dataset.npcPriority="";priority.style.fontWeight="bold";block.append(priority);
  const actions=make("div");actions.style.cssText="display:flex;flex-wrap:wrap;gap:6px;";block.append(actions);panel.append(block);
  function supplyButtons(){actions.replaceChildren();for(const supply of cityNpcSupplies(state,n)){const button=make("button",supply.label);button.type="button";button.dataset.npcSupply=supply.uid;button.onclick=()=>{syncCityNeeds();if(strategic?.active()||combatActive(state))return;const result=supplyCityNpc({...state,worldMode:Boolean(strategic?.active())},n,supply.uid);notify(result.message);if(result.ok){syncPlayerGear();supplyButtons();}refreshCityNpcNeeds();hud();};actions.append(button);}}
+ const details=make("details"),relations=make("p");
+ relations.id="cityNpcRelations";relations.style.whiteSpace="pre-line";
+ details.append(make("summary","Osobowość i znajomości"),relations);
+ details.ontoggle=()=>{if(details.open)refreshCityNpcNeeds();};panel.append(details);
  supplyButtons();refreshCityNpcNeeds();
  const valid=()=>panel.isConnected&&panel.dataset.npcId===n.id&&portrait.isConnected;
  characterArt.drawPortrait(portrait,appearance(n),valid).then(ok=>{if(valid()){portrait.dataset.ready=String(ok);status.hidden=ok;status.textContent="Portret niedostępny.";}}).catch(()=>{if(valid()){portrait.dataset.ready="false";status.textContent="Portret niedostępny.";}});

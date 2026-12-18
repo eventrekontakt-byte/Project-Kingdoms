@@ -1,6 +1,7 @@
+import {personalityFor} from "./city-relations.js?v=1.0.0";
 // DNS-CITY R1 — shared MFS public-navigation foundation (ordinary pedestrians).
 // Logical geometry and explicit zones decide access; artwork never does.
-import {meetNeighbors,advanceTalks,restoreMeetings,saveMeetings} from "./city-social.js?v=1.0.0";
+import {meetNeighbors,advanceTalks,restoreMeetings,saveMeetings} from "./city-social.js?v=1.1.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {cityNpcProfile} from "./city-npc-appearance.js?v=1.0.0";
 import {cityNpcVitals,cityNpcNeedPace,gameMinute} from "./city-npc-needs.js?v=1.0.0";
@@ -50,7 +51,7 @@ export function cityPublicNavigation(bundle){
 function makeActor(s,i,k,saved){
  const seed=Number.isInteger(saved?.seed)&&saved.seed>=0&&saved.seed<=0xffffffff?saved.seed:roll(i+1);
  const id="city-bg-"+i,visualProfile=cityNpcProfile(id),vitals=cityNpcVitals(id,saved?.vitals);
- return {id,map:s.id,...coords(s,k),direction:directions.has(saved?.direction)?saved.direction:"down",name:names[i],role:"Przechodzień",simulationClass:"ambient",simulationLevel:0,appearanceId:visualProfile.id,visualProfile,color:visualProfile.fallback.color,skin:visualProfile.fallback.skin,vitals,needPace:cityNpcNeedPace(vitals),started:-1,duration:380,seed,nextMove:0,path:[],goal:null,goalName:null,blockedAttempts:0};
+ return {id,map:s.id,...coords(s,k),direction:directions.has(saved?.direction)?saved.direction:"down",name:names[i],role:"Przechodzień",simulationClass:"ambient",simulationLevel:0,appearanceId:visualProfile.id,visualProfile,personality:personalityFor(id,saved?.personality),color:visualProfile.fallback.color,skin:visualProfile.fallback.skin,vitals,needPace:cityNpcNeedPace(vitals),started:-1,duration:380,seed,nextMove:0,path:[],goal:null,goalName:null,blockedAttempts:0};
 }
 export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved=null,player=null,clock=null){
  const graph=cityPublicNavigation(bundle);if(!graph)return [];
@@ -75,7 +76,7 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
  return actors;
 }
 export function exportCityBackground(bundle,actors){
- if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,social:saveMeetings(actors),actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
+ if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,social:saveMeetings(actors),actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,personality:{...a.personality},vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
 }
 export function cityBackgroundAt(actors,player,x,y){
  if(!player||player.floor)return null;

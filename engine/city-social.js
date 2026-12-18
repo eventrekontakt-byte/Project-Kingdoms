@@ -1,7 +1,8 @@
+import {normalizeFeeling,preference,reaction} from "./city-relations.js?v=1.0.0";
 // R6: one shared conversation per pair. Only completed meetings create memories.
 import {cityRoutineIndex,cityDayPhase} from "./city-npc-routine.js?v=1.0.0";
 import {gameMinute} from "./city-npc-needs.js?v=1.0.0";
-export const SOCIAL_RULES=Object.freeze({minutes:3,breakMinutes:30,pairMinutes:180});
+export const SOCIAL_RULES=Object.freeze({minutes:3,breakMinutes:30,pairMinutes:180,avoidMinutes:720});
 const cell=(g,a)=>a.y*g.scene.width+a.x;
 function available(g,a,clock){
  const v=a.vitals,k=cell(g,a);
@@ -19,25 +20,28 @@ function start(a,b,remaining){
  }
 }
 function ready(a,b,minute){
- return a.contacts.every(c=>minute-c.minute>=(c.id===b.id?SOCIAL_RULES.pairMinutes:SOCIAL_RULES.breakMinutes));
+ return a.contacts.every(c=>minute-c.minute>=(c.id===b.id?(c.liking<=-10?SOCIAL_RULES.avoidMinutes:SOCIAL_RULES.pairMinutes):SOCIAL_RULES.breakMinutes));
 }
 export function meetNeighbors(g,actors,clock,now,near){
  const minute=gameMinute(clock);
  if(minute===null||cityDayPhase(clock)==="night")return false;
  const free=actors.filter(a=>!a.talk&&near(a)&&(a.started<0||now>=a.started+a.duration)&&available(g,a,clock));
+ let best=null;
  for(let i=0;i<free.length;i++){
   const a=free[i];
   for(let j=i+1;j<free.length;j++){
    const b=free[j];
    if(!adjacent(g,a,b)||!ready(a,b,minute)||!ready(b,a,minute))continue;
-   start(a,b,SOCIAL_RULES.minutes);return true;
+   const score=preference(a,b)+preference(b,a);
+   if(!best||score>best.score)best={a,b,score};
   }
  }
- return false;
+ if(!best)return false;
+ start(best.a,best.b,SOCIAL_RULES.minutes);return true;
 }
-function remember(a,b,minute,count){
+function remember(a,b,minute,count,feeling){
  a.contacts=a.contacts.filter(c=>c.id!==b.id);
- a.contacts.push({id:b.id,minute,count});
+ a.contacts.push({id:b.id,minute,count,...normalizeFeeling(feeling)});
 }
 export function advanceTalks(g,actors,elapsed,clock){
  const minute=gameMinute(clock);
@@ -49,7 +53,8 @@ export function advanceTalks(g,actors,elapsed,clock){
   if(available(g,a,clock)&&available(g,b,clock)&&adjacent(g,a,b)){
    if(elapsed<t.remaining){t.remaining-=elapsed;continue;}
    const count=Math.min(9999,1+(a.contacts.find(c=>c.id===b.id)?.count||0));
-   remember(a,b,minute,count);remember(b,a,minute,count);
+   const ab=reaction(a,b),ba=reaction(b,a);
+   remember(a,b,minute,count,ab);remember(b,a,minute,count,ba);
   }
   a.talk=b.talk=null;
  }
@@ -59,7 +64,11 @@ export function saveMeetings(actors){
  const meetings=[],talks=[];
  for(const a of actors){
   if(a.talk?.first===a.id)talks.push({...a.talk});
-  for(const c of a.contacts)if(a.id<c.id)meetings.push({first:a.id,second:c.id,minute:c.minute,count:c.count});
+  for(const c of a.contacts)if(a.id<c.id){
+   const reverse=actors.find(n=>n.id===c.id)?.contacts.find(r=>r.id===a.id);
+   meetings.push({first:a.id,second:c.id,minute:c.minute,count:c.count,
+    firstToSecond:normalizeFeeling(c),secondToFirst:normalizeFeeling(reverse)});
+  }
  }
  return {meetings,talks};
 }
@@ -70,7 +79,7 @@ export function restoreMeetings(g,actors,raw,accepted,clock){
   const a=byId.get(r?.first),b=byId.get(r?.second);
   if(!a||!b||a===b||!Number.isSafeInteger(r.minute)||r.minute<0||minute!==null&&r.minute>minute||
    !Number.isInteger(r.count)||r.count<1||r.count>9999||a.contacts.some(c=>c.id===b.id))continue;
-  remember(a,b,r.minute,r.count);remember(b,a,r.minute,r.count);
+  remember(a,b,r.minute,r.count,r.firstToSecond);remember(b,a,r.minute,r.count,r.secondToFirst);
  }
  if(Array.isArray(raw?.talks))for(const t of raw.talks.slice(0,12)){
   const a=byId.get(t?.first),b=byId.get(t?.second);
@@ -89,7 +98,12 @@ export function socialView(a,actors){
  const count=a.contacts.find(c=>c.id===id)?.count||0;
  if(!t)return "Ostatnia rozmowa · "+peer.name+" · dzień "+(1+Math.floor(last.minute/1440))+" · wspólne rozmowy: "+count;
  const first=actors.find(n=>n.id===t.first),second=actors.find(n=>n.id===t.second);
- const lines=count===0?["Chyba się jeszcze nie znamy. Jestem "+first.name+".","A ja "+second.name+". Miło cię poznać!"]:
+ const ab=first.contacts.find(c=>c.id===second.id),ba=second.contacts.find(c=>c.id===first.id);
+ const lines=ab?.liking<=-10?["Nie mam dziś ochoty na długą rozmowę.","Rozumiem. Do widzenia."]:
+ ba?.liking<=-10?["Masz chwilę?","Wolę już iść. Żegnaj."]:
+ Math.min(ab?.trust??0,ba?.trust??0)>=15?["Dobrze, że cię widzę. Mogę ci się zwierzyć?","Oczywiście. To zostanie między nami."]:
+ Math.min(ab?.liking??0,ba?.liking??0)>=10?["Miło cię spotkać! Jak mija dzień?","Teraz już znacznie lepiej!"]:
+ count===0?["Chyba się jeszcze nie znamy. Jestem "+first.name+".","A ja "+second.name+". Miło cię poznać!"]:
  count===1?["Pamiętasz mnie z ostatniego spotkania?","Oczywiście! Miło cię znowu widzieć."]:
  ["Znowu się spotykamy! Co u ciebie?","Dobrze. Aż miło na chwilę przystanąć."];
  return "Rozmowa · "+t.remaining+" min gry\n"+first.name+" — "+lines[0]+"\n"+second.name+" — "+lines[1];
