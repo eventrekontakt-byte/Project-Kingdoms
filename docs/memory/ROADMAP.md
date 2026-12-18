@@ -36,6 +36,6 @@ Szczegóły: [AGES_1.0.md](AGES_1.0.md). Nie blokuje niezależnego odbioru Brzez
 Szczegóły: [program interakcji](../BRZEZINA_INTERACTIONS_1.0.md). D025 zmienia kolejność, nie zatwierdzony warunek fabularny D022.
 
 ## D026 — DNS-CITY (2026-12-16)
-- [ ] R1 — publiczny ruch, wydajność, trwałe ID/snapshot i QA (0.3.191 lokalny Node i dedykowane Node/Chromium PASS).
-- [ ] R2 — wygląd i stabilne profile CTL; następnie potrzeby, plan dnia, praca/stanowiska, NPC–NPC, osobowość, dialog i pamięć, reakcje, integracja.
+- [ ] R1 — publiczny ruch, wydajność, trwałe ID/snapshot i QA (0.3.191 lokalny Node i komplet sześciu CI PASS).
+- [ ] R2 — wygląd i stabilne profile CTL (0.3.192, Node lokalny/dedykowany PASS, Chromium PASS, full w toku); R3 — potrzeby M10; potem plan dnia, praca/stanowiska, NPC–NPC, osobowość, dialog i pamięć, reakcje, integracja.
 - [ ] Wspólny fundament zastosować w Brzezinie R4A; D025/R5 i warunek D022 bez zmian.
