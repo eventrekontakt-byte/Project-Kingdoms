@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
+import {mkdir} from "node:fs/promises";
 async function finishStartup(page){
  await page.locator("#bootContinueButton").click({timeout:120000});
  await page.locator("#narrativeScreen").waitFor({state:"visible"});
@@ -35,13 +36,20 @@ try{
  console.log("Runtime artwork tavern:",await page.locator("#world").evaluate(c=>({...c.dataset})));
  await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));
  assert.equal(await page.locator("#world").getAttribute("data-interior-art"),"none");
- await page.evaluate(()=>document.querySelector("#saveBtn").click());const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")));assert.equal(saved.state.player.map,"city_001");assert.equal(saved.schema,10);assert.equal(saved.state.cityBackgroundState.actors.length,24);assert.equal(new Set(saved.state.cityBackgroundState.actors.map(a=>a.id)).size,24);assert.match(await page.locator("#npcStats").textContent(),/DNS · Miasto 1: 24/);
+ await page.evaluate(()=>document.querySelector("#saveBtn").click());const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")));assert.equal(saved.state.player.map,"city_001");assert.equal(saved.schema,10);assert.equal(saved.state.cityBackgroundState.actors.length,24);assert.equal(new Set(saved.state.cityBackgroundState.actors.map(a=>a.id)).size,24);assert.equal(new Set(saved.state.cityBackgroundState.actors.map(a=>a.appearanceId)).size,24);assert.match(await page.locator("#npcStats").textContent(),/DNS · Miasto 1: 24/);
  await page.evaluate(()=>document.querySelector("#mfsTestBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("Poligon"));
  await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));
  // Freeze simulation before a real reload; saved identity/position is identical.
  await page.evaluate(()=>document.querySelector("#pauseBtn").click());
  await page.evaluate(()=>document.querySelector("#saveBtn").click());
  const npcBefore=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state.cityBackgroundState);
+ // Set only the test player's position to a walkable free neighbour of a real NPC.
+ const fixture=await page.evaluate(async()=>{
+  const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),s=mfsScene("city_001"),key="kingdoms-dev-sandbox-v1",payload=JSON.parse(localStorage.getItem(key)),actors=payload.state.cityBackgroundState.actors,used=new Set(actors.map(a=>a.x+","+a.y));
+  for(const a of actors){for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=a.x+dx,y=a.y+dy,k=y*s.width+x;if(s.blocked(x,y)||s.portals.has(k)||s.doors.has(k)||s.objects.has(k)||used.has(x+","+y))continue;
+   Object.assign(payload.state.player,{map:"city_001",floor:0,x,y,z:s.elevation[k]});payload.state.camera={x:x+.5,y:y+.5,zoom:1};localStorage.setItem(key,JSON.stringify(payload));return {x,y,npc:a};}}
+  throw Error("No public NPC approach");
+ });
  await page.reload({waitUntil:"domcontentloaded"});await finishStartup(page);
  if(!await page.locator("#mainPaneDev").isVisible())await page.locator("#mainDevMenu").click({timeout:60000});
  await page.locator("#mainDev").click({timeout:60000});
@@ -50,5 +58,14 @@ try{
  await page.evaluate(()=>document.querySelector("#saveBtn").click());
  const npcAfter=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state.cityBackgroundState);
  assert.deepEqual(npcAfter,npcBefore);
+ await page.waitForFunction(f=>document.querySelector("#coordinates").textContent.startsWith("Pozycja: "+f.x+", "+f.y+" •"),fixture);
+ await page.waitForFunction(id=>(document.querySelector("#world").dataset.cityNpcRendered||"").split(",").includes(id),fixture.npc.appearanceId,{timeout:60000});
+ const box=await page.locator("#world").boundingBox();assert.ok(box);
+ await page.mouse.click(box.x+box.width/2+(fixture.npc.x-fixture.x)*32,box.y+box.height/2+(fixture.npc.y-fixture.y)*32);
+ const portrait=page.locator("#cityNpcPortrait");await portrait.waitFor({state:"visible"});assert.equal(await portrait.getAttribute("data-appearance-id"),fixture.npc.appearanceId);
+ await page.waitForFunction(()=>document.querySelector("#cityNpcPortrait")?.dataset.ready==="true",{},{timeout:20000});
+ assert.ok(await portrait.evaluate(c=>c.getContext("2d").getImageData(0,0,c.width,c.height).data.some((n,i)=>i%4===3&&n>0)));
+ await mkdir("qa-artifacts/ui",{recursive:true});await page.screenshot({path:"qa-artifacts/ui/city-npc-r2.png"});
+ await page.locator("#objectPanel button").first().click();await portrait.waitFor({state:"detached"});
  assert.deepEqual(errors,[]);console.log("Mobile viewport browser smoke: startup, movement, tavern, return, save, MFS test");
 }finally{await browser.close();}

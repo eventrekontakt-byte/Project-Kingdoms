@@ -14,7 +14,7 @@ const parcels=new Set([...city.parcels.values()].flatMap(p=>[...p.cells]));
 assert.ok(graph.pool.length>100);
 for(const k of graph.pool){assert.ok(publicCells.has(k)&&!restricted.has(k)&&!parcels.has(k));assert.ok(!s.blocked(k%s.width,Math.floor(k/s.width))&&!s.objects.has(k)&&!s.portals.has(k)&&!s.doors.has(k));}
 const a=createCityBackground(city),baseline=createCityBackground(city);
-assert.equal(a.length,24);assert.equal(new Set(a.map(n=>n.id)).size,24);assert.equal(new Set(a.map(n=>n.name)).size,24);assert.deepEqual(a,baseline);
+assert.equal(a.length,24);assert.equal(new Set(a.map(n=>n.id)).size,24);assert.equal(new Set(a.map(n=>n.name)).size,24);assert.equal(new Set(a.map(n=>n.appearanceId)).size,24);assert.deepEqual(a,baseline);
 assert.equal(createCityBackground(city,50).length,24);assert.equal(createCityBackground(null).length,0);
 const k=n=>n.y*s.width+n.x;
 const legal=()=>{assert.equal(new Set(a.map(k)).size,a.length);for(const n of a){assert.ok(graph.allowed(n.x,n.y));assert.equal(cityBackgroundAt(a,{map:n.map,floor:0},n.x,n.y)?.id,n.id);}};
@@ -34,6 +34,10 @@ for(let i=0;i<240;i++){
 assert.ok(moved>60&&movedIds.size>4&&goalIds.size>4,{moved,actors:movedIds.size,goals:goalIds.size});
 const snap=exportCityBackground(city,a),restored=createCityBackground(city,24,snap);
 assert.deepEqual(exportCityBackground(city,restored),snap);assert.deepEqual(restored.map(n=>n.name),baseline.map(n=>n.name));
+assert.deepEqual(restored.map(n=>n.visualProfile),baseline.map(n=>n.visualProfile));
+const legacyAppearance=structuredClone(snap);for(const n of legacyAppearance.actors)delete n.appearanceId;
+assert.deepEqual(exportCityBackground(city,createCityBackground(city,24,legacyAppearance)),snap);
+const corruptAppearance=structuredClone(snap);corruptAppearance.actors[0].appearanceId="city-bg-1.appearance.v1";assert.deepEqual(exportCityBackground(city,createCityBackground(city,24,corruptAppearance)),snap);
 assert.ok(restored.every(n=>n.started===-1&&n.path.length===0));
 const player={...city.spawn},payload=serializeGame({player,clock:{day:1,hour:8,minute:0},camera:{x:player.x,y:player.y,zoom:1},inventory:[],objects:{},cityBackgroundState:snap});
 assert.equal(payload.schema,10);assert.deepEqual(loadGame(JSON.stringify(payload)).cityBackgroundState,snap);

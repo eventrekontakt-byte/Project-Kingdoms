@@ -37,7 +37,7 @@ import {awakeningFrame,AWAKENING_MS,BLACK_OUT_MS,BLACK_IN_MS} from "../story/awa
 import {setupInterface} from "../ui/interface.js?v=1.0.0";
 import {drawCityArtwork,cityDepthItems,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.53";
 import {prepareNature} from "./nature-artwork.js?v=0.3.80";
-import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "./character-artwork.js?v=0.3.161";
+import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "./character-artwork.js?v=0.3.192";
 import {createInteriorArtwork,drawInteriorArtwork} from "./mfs/interior-assets.js?v=0.3.55";
 import {validateWorld} from "./mfs/validator.js?v=0.3.35";
 import {PROLOGUE_VIEWS,stagingAppearance} from "./prologue-composition.js?v=1.1.0";
@@ -45,7 +45,7 @@ import {faunaActors,stepFauna} from "../systems/fauna.js?v=1.2.0";
 import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.9.1";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
-import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground} from "./city-runtime.js?v=0.3.191";
+import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground} from "./city-runtime.js?v=0.3.192";
 import {clampZoom} from "../ui/minimap.js?v=0.3.29";
 import {setupMinimap} from "../ui/minimap-controls.js?v=0.3.140";
 import {createNPCs,stepNPCs,visibleNPCs,nearestNPC,npcGreeting,npcDialogue,npcMoving,exportNPCState,restoreNPCState} from "./npcs.js?v=0.3.29";
@@ -353,7 +353,7 @@ function draw(animationOnly=false){
  const left=Math.max(0,Math.floor(cx-w/(2*size))-1),right=Math.min(mw-1,Math.ceil(cx+w/(2*size))+1);
  const top=Math.max(0,Math.floor(cy-h/(2*size))-1),bottom=Math.min(mh-1,Math.ceil(cy+h/(2*size))+1);
  const fog=p.map==="prologue_001"?localExploration():null;lastPrologueFog=fog;
- const depth=[],now=performance.now();characterVisible=false;let drawnNPCs=0,prologueOverview=false;
+ const depth=[],now=performance.now(),cityDrawnProfiles=new Set();characterVisible=false;let drawnNPCs=0,prologueOverview=false;
  const mfsInterior=mfsScene(p.map),isInterior=!!mfsInterior?.floorTile;
  if(lastDrawMap!==p.map){lastDrawMap=p.map;clearTimeout(interiorTimer);interiorTransitionUntil=0;if(isInterior||p.map.startsWith("interior-")){interiorTransitionUntil=performance.now()+300;interiorTimer=setTimeout(()=>draw(),320);}}
  if(!isInterior&&canvas.dataset.interiorArt!=="none"){interiorArt.release();canvas.dataset.interiorArt="none";for(const k of ["assetFurniture","assetDecorations","assetTiles","assetVisibleFurniture","assetVisibleDecorations"])delete canvas.dataset[k];}
@@ -403,7 +403,7 @@ function draw(animationOnly=false){
  drawBrzezinaFires(mfsInterior,cx,cy,w,h,size,left,right,top,bottom,depth);
  if(!prologueOverview){drawNPCs(cx,cy,w,h,size,npcs,depth,()=>drawnNPCs++,fog);
  drawNPCs(cx,cy,w,h,size,ambient.actors,depth,()=>drawnNPCs++,fog);}
- if(p.map==="city_001")drawNPCs(cx,cy,w,h,size,cityBackground,depth,()=>drawnNPCs++);
+ if(p.map==="city_001")drawNPCs(cx,cy,w,h,size,cityBackground,depth,n=>{drawnNPCs++;cityDrawnProfiles.add(n.appearanceId);});
  ctx.strokeStyle="#ffe69b";ctx.lineWidth=Math.max(2,size*.075);ctx.beginPath();
  let routeDrawing=false;for(const step of path){if(fog&&!fog.status(step.x,step.y)){routeDrawing=false;continue;}const sx=(step.x-cx)*size+w/2+size/2,sy=(step.y-cy)*size+h/2+size/2;routeDrawing?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);routeDrawing=true;}ctx.stroke();
  const seated=activeSeat(state);if(state.seating&&!seated)standUp(state);
@@ -428,6 +428,7 @@ function draw(animationOnly=false){
   else{ctx.fillStyle=elevated?"#9be7ff":"#6dd4fc";ctx.beginPath();ctx.arc(px,sy,prologueOverview?Math.max(2.5,size*.24):Math.max(5,size*.32),0,Math.PI*2);ctx.fill();ctx.strokeStyle="#e9fbff";ctx.lineWidth=prologueOverview?1:2;ctx.stroke();}
  }});
  for(const item of depthOrder(depth))item.draw();
+ if(p.map==="city_001"){canvas.dataset.cityNpcProfiles=String(cityBackground.length);canvas.dataset.cityNpcRendered=[...cityDrawnProfiles].sort().join(",");}else{delete canvas.dataset.cityNpcProfiles;delete canvas.dataset.cityNpcRendered;}
  const fxShots=p.map==="prologue_001"?combatFeedback.projectiles(prologueFXTime).filter(s=>isObserved(fog,s.from)&&isObserved(fog,s.to)):[];
  if(!prologueOverview){ctx.save();ctx.strokeStyle="#eadcc0";ctx.lineWidth=Math.max(1,Math.min(2,size*.055));ctx.lineCap="round";for(const s of fxShots){const dx=s.to.x-s.from.x,dy=s.to.y-s.from.y,x=(s.from.x+dx*s.t-cx)*size+w/2,y=(s.from.y+dy*s.t-cy)*size+h/2-size*.3,tail=Math.max(0,s.t-.18);ctx.beginPath();ctx.moveTo((s.from.x+dx*tail-cx)*size+w/2,(s.from.y+dy*tail-cy)*size+h/2-size*.3);ctx.lineTo(x,y);ctx.stroke();}ctx.restore();}canvas.dataset.combatProjectiles=String(fxShots.length);
  const fxLabels=p.map==="prologue_001"?combatFeedback.floating(prologueFXTime).filter(l=>l.target==="player"||isObserved(fog,state.encounter?.actors?.[l.target])):[];
@@ -457,12 +458,13 @@ function drawNPCs(cx,cy,w,h,size,actors=npcs,depth=[],onSprite=()=>{},fog=null){
   if(sx<-size||sy<-size||sx>w+size||sy>h+size)continue;
   depth.push({id:n.id,depth:y+.88,priority:0,draw:()=>{
   const rendered=characterArt.draw(ctx,appearance(n),n.direction,walking,sx,sy,size,now,(n.id?.length||0)*137+(n.x%5)*31);
-  if(rendered){characterVisible=true;onSprite();if(n.important){ctx.strokeStyle="#f5d692";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(sx,sy+size*.38,size*.32,size*.12,0,0,Math.PI*2);ctx.stroke();}}
+  if(rendered){characterVisible=true;onSprite(n,rendered);if(n.important){ctx.strokeStyle="#f5d692";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(sx,sy+size*.38,size*.32,size*.12,0,0,Math.PI*2);ctx.stroke();}}
   else{
   const bob=walking?Math.abs(Math.sin(t*Math.PI*2))*1.25:0;
   const stride=walking?Math.sin(t*Math.PI*2)*2.6:0;
   const scale=Math.max(state.player.map==="city_001"?1.5:7,Math.min(size*.88,30))/24;
-  ctx.save();ctx.translate(sx,sy);ctx.scale(scale,scale);ctx.lineCap="round";
+  const f=n.visualProfile?.fallback,bodyScale=f?({slender:.87,balanced:1,broad:1.13}[f.build]||1):1;
+  ctx.save();ctx.translate(sx,sy);ctx.scale(scale*bodyScale,scale);ctx.lineCap="round";
   // Ground shadow beneath the moving feet.
   ctx.fillStyle="#07141b80";ctx.beginPath();ctx.ellipse(0,10,8,2.6,0,0,Math.PI*2);ctx.fill();
   const facing=n.direction||"down",faceDown=facing==="down",faceUp=facing==="up";
@@ -476,12 +478,15 @@ function drawNPCs(cx,cy,w,h,size,actors=npcs,depth=[],onSprite=()=>{},fog=null){
   ctx.beginPath();ctx.moveTo(-6,0-bob);ctx.lineTo(-8+stride*.45,5-bob);
   ctx.moveTo(6,0-bob);ctx.lineTo(8-stride*.45,5-bob);ctx.stroke();
   ctx.fillStyle=n.skin||"#e0b38a";ctx.beginPath();ctx.arc(side*1,-7-bob,5.3,0,Math.PI*2);ctx.fill();
-  // Hair/helmet/cap denotes profession rather than a plain colored dot.
-  const helmet=n.role==="Strażnik"||n.role==="Dowódca straży",cap=n.role==="Kupiec"||n.role==="Posłaniec";
-  ctx.fillStyle=helmet?"#8e9da6":cap?"#754a34":"#463b32";
-  ctx.beginPath();ctx.arc(side*1,-9.7-bob,5.3,Math.PI,Math.PI*2);ctx.fill();
+  // During CTL decoding the mini fallback keeps the same visual identity, not a random outfit.
+  const helmet=!f&&(n.role==="Strażnik"||n.role==="Dowódca straży"),cap=f?f.headgear==="cap":n.role==="Kupiec"||n.role==="Posłaniec";
+  ctx.fillStyle=helmet?"#8e9da6":f?.hair||(cap?"#754a34":"#463b32");
+  if(!f||f.hairCut||helmet){ctx.beginPath();ctx.arc(side*1,-9.7-bob,5.3,Math.PI,Math.PI*2);ctx.fill();}
+  if(f&&(f.hairCut==="long"||f.hairCut==="braided")){ctx.fillRect(side-5,-9-bob,1.8,7);ctx.fillRect(side+3.3,-9-bob,1.8,7);}
   if(helmet){ctx.fillStyle="#bfcbd0";ctx.fillRect(-5,-11.5-bob,10,2);}
-  if(cap){ctx.fillRect(side-6,-12-bob,12,2.2);}
+  if(cap){if(f)ctx.fillStyle=f.color;ctx.fillRect(side-6,-12-bob,12,2.2);}
+  if(f?.headgear==="hood"){ctx.strokeStyle=f.color;ctx.lineWidth=2.8;ctx.beginPath();ctx.arc(side*1,-7.2-bob,5.7,Math.PI*.85,Math.PI*2.15);ctx.stroke();}
+  if(f?.beard&&!faceUp){ctx.fillStyle=f.beardColor;if(f.beard==="moustache")ctx.fillRect(side*1-2,-4.8-bob,4,1.3);else{const length=["long","braided"].includes(f.beard)?4.5:2.4;ctx.beginPath();ctx.ellipse(side*1,-3.6-bob,2.7,length,0,0,Math.PI*2);ctx.fill();}}
   ctx.fillStyle="#1d2429";
   if(!faceUp){
    if(side!==0){ctx.fillRect(side*4-1,-7-bob,1.5,1.5);}
@@ -945,7 +950,7 @@ canvas.addEventListener("pointerup",e=>{if(combatActive(state)){drag=null;return
  if(!drag.moved){
   const goal=toTile(e);
   const animal=nearbyObjects(state.player,state).find(o=>(o.kind==="hunt"||o.id.startsWith("fauna.")&&o.type==="corpse")&&o.geometry.x===goal.x&&o.geometry.y===goal.y);if(animal&&!state.plotMode){drag=null;showObjectPanel(animal);return;}
-  const cityPedestrian=cityBackgroundAt(cityBackground,state.player,goal.x,goal.y);if(cityPedestrian&&!state.plotMode){notify(cityPedestrian.name+" — "+cityPedestrian.role+(cityPedestrian.goalName?" · kierunek: "+cityPedestrian.goalName:" · odpoczywa"));drag=null;draw();return;}
+  const cityPedestrian=cityBackgroundAt(cityBackground,state.player,goal.x,goal.y);if(cityPedestrian&&!state.plotMode&&geometry().size>=10&&visibleNPCs(cityBackground,state.player).includes(cityPedestrian)){drag=null;showCityNpcInspection(cityPedestrian);return;}
   const passerby=!state.player.floor&&ambient.actors.find(n=>n.map===state.player.map&&n.x===goal.x&&n.y===goal.y);
   if(passerby&&!state.plotMode){
    const watching=focusAmbient(ambient,passerby.id);
@@ -1256,6 +1261,19 @@ function showDoorPanel(id,message=""){
  for(const a of brzezinaDoorActions(state,id))actions.append(button(a.label,()=>{const result=useBrzezinaDoor(state,id,a.id,ambient.actors);path=[];draw();showDoorPanel(id,result.message);}));
  if(!actions.children.length)panel.append(make("p",d.status==="locked"?"Brak uprawnienia do zamka.":"Nie można teraz obsłużyć drzwi."));
  panel.append(actions);if(message)panel.append(make("p",message));
+}
+function showCityNpcInspection(n){
+ if(!n?.visualProfile||state.player.map!==n.map)return;
+ path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();
+ let panel=$("objectPanel");if(!panel){panel=document.createElement("div");panel.id="objectPanel";panel.setAttribute("role","dialog");$("gameShell").appendChild(panel);}
+ const make=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el;};
+ panel.replaceChildren();panel.setAttribute("aria-label",n.name);panel.dataset.npcId=n.id;
+ const head=make("div",undefined,"object-heading"),close=make("button","Zamknij ×");close.type="button";close.onclick=closeObjectPanel;head.append(make("h3",n.name),close);panel.append(head);
+ const portrait=make("canvas");portrait.id="cityNpcPortrait";portrait.width=112;portrait.height=112;portrait.style.cssText="display:block;width:112px;height:112px;max-width:100%;margin:12px auto;image-rendering:pixelated;border-radius:8px;background:#19232c;";portrait.setAttribute("role","img");portrait.setAttribute("aria-label","Portret: "+n.name);portrait.dataset.appearanceId=n.appearanceId;portrait.dataset.ready="loading";
+ const status=make("p","Ładowanie portretu…");panel.append(portrait,status,make("p",n.role),make("p",n.goalName?"Kierunek: "+n.goalName:"Obecnie bez wybranego celu."));
+ const valid=()=>panel.isConnected&&panel.dataset.npcId===n.id&&portrait.isConnected;
+ characterArt.drawPortrait(portrait,appearance(n),valid).then(ok=>{if(valid()){portrait.dataset.ready=String(ok);status.hidden=ok;status.textContent="Portret niedostępny.";}}).catch(()=>{if(valid()){portrait.dataset.ready="false";status.textContent="Portret niedostępny.";}});
+ draw();
 }
 function showObjectPanel(object,message=""){
  const fresh=nearbyObjects(state.player,state).find(o=>o.id===object.id);if(!fresh){closeObjectPanel();if(message)notify(message);return;}object=fresh;

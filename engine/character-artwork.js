@@ -9,6 +9,8 @@ export const facingFromStep=(dx,dy,fallback="south")=>dx>0?"east":dx<0?"west":dy
 export function actorAppearance(actor,player=false){
  // Provisional human visuals, never infer a mechanical race or profession from artwork.
  if(player)return heroArtwork(actor?.hero)||{bodyId:"ctl.body.human.balanced",preset:"traveler",palette:"blue",player:true};
+ // Explicit individual CTL selection, like a hero, overrides generic role presets.
+ if(actor?.visualProfile?.appearance)return actor.visualProfile.appearance;
  const role=actor.role||"",seed=hash(actor.id||actor.name||"resident");
  const preset=/straż/i.test(role)?"guard":/kupiec|zielark|posłaniec/i.test(role)?"merchant":/kowal|piekarz|rzemieśln|karczm/i.test(role)?"craftsman":/bibliotek|urzęd|kapłan/i.test(role)?"scholar":"villager";
  return {bodyId:"ctl.body.human."+["slender","balanced","broad"][seed%3],preset,palette:["forest","earth","burgundy","blue"][seed%4],player:false};
