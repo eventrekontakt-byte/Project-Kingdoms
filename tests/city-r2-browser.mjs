@@ -36,18 +36,18 @@ try{
  console.log("Runtime artwork tavern:",await page.locator("#world").evaluate(c=>({...c.dataset})));
  await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));
  assert.equal(await page.locator("#world").getAttribute("data-interior-art"),"none");
- await page.evaluate(()=>document.querySelector("#saveBtn").click());const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")));assert.equal(saved.state.player.map,"city_001");assert.equal(saved.schema,10);assert.equal(saved.state.cityBackgroundState.actors.length,24);assert.equal(new Set(saved.state.cityBackgroundState.actors.map(a=>a.id)).size,24);assert.equal(new Set(saved.state.cityBackgroundState.actors.map(a=>a.appearanceId)).size,24);assert.match(await page.locator("#npcStats").textContent(),/DNS · Miasto 1: 24/);
+ await page.evaluate(()=>document.querySelector("#saveBtn").click());const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")));assert.equal(saved.state.player.map,"city_001");assert.equal(saved.schema,10);assert.equal(saved.state.cityBackgroundState.actors.length,24);assert.equal(new Set(saved.state.cityBackgroundState.actors.map(a=>a.id)).size,24);assert.equal(new Set(saved.state.cityBackgroundState.actors.map(a=>a.appearanceId)).size,24);assert.ok(saved.state.cityBackgroundState.actors.every(a=>Object.keys(a.vitals).length===7));assert.match(await page.locator("#npcStats").textContent(),/DNS · Miasto 1: 24/);
  await page.evaluate(()=>document.querySelector("#mfsTestBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("Poligon"));
  await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));
  // Freeze simulation before a real reload; saved identity/position is identical.
  await page.evaluate(()=>document.querySelector("#pauseBtn").click());
  await page.evaluate(()=>document.querySelector("#saveBtn").click());
  const npcBefore=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state.cityBackgroundState);
- // Set only the test player's position to a walkable free neighbour of a real NPC.
+ // Set test player to a walkable free neighbour and prepare actual catalog supplies.
  const fixture=await page.evaluate(async()=>{
   const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),s=mfsScene("city_001"),key="kingdoms-dev-sandbox-v1",payload=JSON.parse(localStorage.getItem(key)),actors=payload.state.cityBackgroundState.actors,used=new Set(actors.map(a=>a.x+","+a.y));
   for(const a of actors){for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=a.x+dx,y=a.y+dy,k=y*s.width+x;if(s.blocked(x,y)||s.portals.has(k)||s.doors.has(k)||s.objects.has(k)||used.has(x+","+y))continue;
-   Object.assign(payload.state.player,{map:"city_001",floor:0,x,y,z:s.elevation[k]});payload.state.camera={x:x+.5,y:y+.5,zoom:1};localStorage.setItem(key,JSON.stringify(payload));return {x,y,npc:a};}}
+   const {normalizeInventory}=await import("/systems/inventory.js?v=1.2.0");payload.state.inventory=normalizeInventory([{itemId:"bread",quantity:2},{itemId:"water-flask",waterPortions:2}]);payload.state.equipment={};Object.assign(payload.state.player,{map:"city_001",floor:0,x,y,z:s.elevation[k]});payload.state.camera={x:x+.5,y:y+.5,zoom:1};localStorage.setItem(key,JSON.stringify(payload));return {x,y,npc:a};}}
   throw Error("No public NPC approach");
  });
  await page.reload({waitUntil:"domcontentloaded"});await finishStartup(page);
@@ -65,7 +65,13 @@ try{
  const portrait=page.locator("#cityNpcPortrait");await portrait.waitFor({state:"visible"});assert.equal(await portrait.getAttribute("data-appearance-id"),fixture.npc.appearanceId);
  await page.waitForFunction(()=>document.querySelector("#cityNpcPortrait")?.dataset.ready==="true",{},{timeout:20000});
  assert.ok(await portrait.evaluate(c=>c.getContext("2d").getImageData(0,0,c.width,c.height).data.some((n,i)=>i%4===3&&n>0)));
- await mkdir("qa-artifacts/ui",{recursive:true});await page.screenshot({path:"qa-artifacts/ui/city-npc-r2.png"});
+ const needs=page.locator("#cityNpcNeeds");assert.equal(await needs.locator("[data-need]").count(),7);assert.equal(Number(await needs.locator("[data-need=hydration]").getAttribute("data-value")),fixture.npc.vitals.hydration);assert.equal(await needs.locator("button[data-npc-supply]:enabled").count(),0);
+ await mkdir("qa-artifacts/ui",{recursive:true});await page.screenshot({path:"qa-artifacts/ui/city-npc-r3.png"});
+ // Resume, deliver a real portion and pause in one JS task so the NPC cannot walk away.
+ await page.evaluate(()=>{document.querySelector("#pauseBtn").click();const btn=[...document.querySelectorAll("#cityNpcNeeds button[data-npc-supply]")].find(b=>b.textContent.includes("wodę"));if(!btn||btn.disabled)throw Error("Water action unavailable");btn.click();document.querySelector("#pauseBtn").click();document.querySelector("#saveBtn").click();});
+ const afterSupply=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state);assert.equal(afterSupply.inventory.find(r=>r.itemId==="water-flask").waterPortions,1);const afterNpc=afterSupply.cityBackgroundState.actors.find(a=>a.id===fixture.npc.id);assert.equal(afterNpc.vitals.hydration,Math.min(100,fixture.npc.vitals.hydration+25));assert.equal(afterSupply.cityBackgroundState.actors.length,24);
  await page.locator("#objectPanel button").first().click();await portrait.waitFor({state:"detached"});
+ // An actual game-minute tick, not wall time while paused, must reduce needs.
+ await page.evaluate(()=>document.querySelector("#pauseBtn").click());const time=await page.locator("#clock").textContent();await page.waitForFunction(t=>document.querySelector("#clock").textContent!==t,time,{timeout:10000});await page.evaluate(()=>{document.querySelector("#pauseBtn").click();document.querySelector("#saveBtn").click();});const ticked=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state.cityBackgroundState.actors);assert.ok(ticked.every(a=>a.vitals.satiety<afterSupply.cityBackgroundState.actors.find(p=>p.id===a.id).vitals.satiety));
  assert.deepEqual(errors,[]);console.log("Mobile viewport browser smoke: startup, movement, tavern, return, save, MFS test");
 }finally{await browser.close();}

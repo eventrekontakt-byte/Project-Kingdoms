@@ -2,6 +2,7 @@
 // Logical geometry and explicit zones decide access; artwork never does.
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {cityNpcProfile} from "./city-npc-appearance.js?v=1.0.0";
+import {cityNpcVitals,cityNpcNeedPace} from "./city-npc-needs.js?v=1.0.0";
 export const CITY_NPC_RULES=Object.freeze({version:1,maxActors:24,sector:16,sectorRadius:2,plansPerTick:2,stepsPerTick:8,searchLimit:240,walkRadius:10});
 const cache=new WeakMap(),cursors=new WeakMap(),dirs=[[1,0,"right"],[0,1,"down"],[-1,0,"left"],[0,-1,"up"]];
 const directions=new Set(dirs.map(v=>v[2]));
@@ -46,8 +47,8 @@ export function cityPublicNavigation(bundle){
 }
 function makeActor(s,i,k,saved){
  const seed=Number.isInteger(saved?.seed)&&saved.seed>=0&&saved.seed<=0xffffffff?saved.seed:roll(i+1);
- const id="city-bg-"+i,visualProfile=cityNpcProfile(id);
- return {id,map:s.id,...coords(s,k),direction:directions.has(saved?.direction)?saved.direction:"down",name:names[i],role:"Przechodzień",simulationClass:"ambient",simulationLevel:0,appearanceId:visualProfile.id,visualProfile,color:visualProfile.fallback.color,skin:visualProfile.fallback.skin,started:-1,duration:380,seed,nextMove:0,path:[],goal:null,goalName:null,blockedAttempts:0};
+ const id="city-bg-"+i,visualProfile=cityNpcProfile(id),vitals=cityNpcVitals(id,saved?.vitals);
+ return {id,map:s.id,...coords(s,k),direction:directions.has(saved?.direction)?saved.direction:"down",name:names[i],role:"Przechodzień",simulationClass:"ambient",simulationLevel:0,appearanceId:visualProfile.id,visualProfile,color:visualProfile.fallback.color,skin:visualProfile.fallback.skin,vitals,needPace:cityNpcNeedPace(vitals),started:-1,duration:380,seed,nextMove:0,path:[],goal:null,goalName:null,blockedAttempts:0};
 }
 export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved=null,player=null){
  const graph=cityPublicNavigation(bundle);if(!graph)return [];
@@ -70,7 +71,7 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
  return actors;
 }
 export function exportCityBackground(bundle,actors){
- if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
+ if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,vitals:{...a.vitals},seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
 }
 export function cityBackgroundAt(actors,player,x,y){
  if(!player||player.floor)return null;
@@ -120,8 +121,8 @@ export function stepCityBackground(bundle,actors,player,doors,now){
   }
   const p=coords(s,next);if(old!==key(s,player.x,player.y))used.delete(old);used.add(next);
   a.fromX=a.x;a.fromY=a.y;a.x=p.x;a.y=p.y;a.direction=dirs.find(([dx,dy])=>dx===a.x-a.fromX&&dy===a.y-a.fromY)[2];
-  a.started=now;a.path.shift();a.blockedAttempts=0;a.seed=roll(a.seed);
-  if(!a.path.length){a.goal=null;a.goalName=null;a.nextMove=now+700+a.seed%1100;}else a.nextMove=now+430+a.seed%160;
+  a.started=now;a.duration=Math.round(380/a.needPace);a.path.shift();a.blockedAttempts=0;a.seed=roll(a.seed);
+  if(!a.path.length){a.goal=null;a.goalName=null;a.nextMove=now+Math.round((700+a.seed%1100)/a.needPace);}else a.nextMove=now+Math.round((430+a.seed%160)/a.needPace);
   steps++;changed=true;
  }
  cursors.set(actors,(start+1)%actors.length);return changed;

@@ -1,9 +1,13 @@
-name: City NPC R1-R2 validation
+name: City NPC R1-R3 validation
 on:
   push:
     paths:
       - 'engine/city-npc.js'
       - 'engine/city-npc-appearance.js'
+      - 'engine/city-npc-needs.js'
+      - 'systems/vitals.js'
+      - 'systems/inventory.js'
+      - 'tests/city-npc-r3.mjs'
       - 'engine/character-artwork.js'
       - 'assets/catalogs/characters/**'
       - 'engine/city-runtime.js'
@@ -25,6 +29,7 @@ jobs:
           node-version: '22'
       - run: node tests/city-npc-r1.mjs
       - run: node tests/city-npc-r2.mjs
+      - run: node tests/city-npc-r3.mjs
   browser:
     runs-on: ubuntu-latest
     steps:
@@ -40,7 +45,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: city-npc-r2-review
-          path: qa-artifacts/ui/city-npc-r2.png
+          name: city-npc-r3-review
+          path: qa-artifacts/ui/city-npc-r3.png
           if-no-files-found: warn
           retention-days: 14
