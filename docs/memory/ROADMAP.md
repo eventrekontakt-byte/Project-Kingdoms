@@ -37,5 +37,5 @@ Szczegóły: [program interakcji](../BRZEZINA_INTERACTIONS_1.0.md). D025 zmienia
 
 ## D026 — DNS-CITY (2026-12-16)
 - [ ] R1 — publiczny ruch, wydajność, trwałe ID/snapshot i QA (0.3.191 lokalny Node i komplet sześciu CI PASS).
-- [ ] R2 — wygląd i stabilne profile CTL (0.3.192, Node lokalny/dedykowany PASS, Chromium PASS, full i 4 regresje PASS); R3 — potrzeby M10 0.3.193.1, lokalny i pierwszy dedykowany CI PASS, hotfix 50302439584 Node+Chromium PASS; R4 — dynamiczny plan dnia, praca/stanowiska, NPC–NPC, osobowość, dialog i pamięć, reakcje, integracja.
+- [ ] R2 — wygląd i stabilne profile CTL (0.3.192, Node lokalny/dedykowany PASS, Chromium PASS, full i 4 regresje PASS); R3 — potrzeby M10 0.3.193.1, lokalny i pierwszy dedykowany CI PASS, hotfix 50302439584 i pozostałe CI PASS; R4 — publiczny dynamiczny plan dnia (0.3.194, lokalny Node PASS, 50304436822 Node+Chromium PASS); R5 — praca/stanowiska, NPC–NPC, osobowość, dialog i pamięć, reakcje, integracja.
 - [ ] Wspólny fundament zastosować w Brzezinie R4A; D025/R5 i warunek D022 bez zmian.
