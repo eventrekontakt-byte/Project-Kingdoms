@@ -1,12 +1,13 @@
+import {restoreReputation,checkDeadline,exchangeAccounts} from "./city-reputation.js?v=1.0.0";
 import {recoverHomes,validBed,bindFamilies,joinHouse,prepareHouse} from "./city-family.js?v=1.0.0";
 import {market,depots,account,profession,courier,deliver,order} from "./city-trade.js?v=1.3.0";
-import {homesFor,household,advanceHousehold,enterHome} from "./city-home.js?v=1.1.0";
+import {homesFor,household,advanceHousehold,enterHome} from "./city-home.js?v=1.2.0";
 import {restoreRumors} from "./city-rumors.js?v=1.0.0";
-import {restorePlayerMemory} from "./city-player.js?v=1.0.0";
+import {restorePlayerMemory} from "./city-player.js?v=1.1.0";
 import {personalityFor} from "./city-relations.js?v=1.0.0";
 // DNS-CITY R1 — shared MFS public-navigation foundation (ordinary pedestrians).
 // Logical geometry and explicit zones decide access; artwork never does.
-import {meetNeighbors,advanceTalks,restoreMeetings,saveMeetings} from "./city-social.js?v=1.4.0";
+import {meetNeighbors,advanceTalks,restoreMeetings,saveMeetings} from "./city-social.js?v=1.5.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {cityNpcProfile} from "./city-npc-appearance.js?v=1.0.0";
 import {cityNpcVitals,cityNpcNeedPace,gameMinute} from "./city-npc-needs.js?v=1.0.0";
@@ -105,12 +106,16 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
  }
  bindFamilies(actors,homes,!valid);
  const ids=new Set(actors.map(a=>a.id));
+ for(const a of actors){
+  a.reputation=restoreReputation(byId.get(a.id)?.reputation,a.id,ids,minute);
+  checkDeadline(a,minute);
+ }
  for(const a of actors)a.rumors=restoreRumors(byId.get(a.id)?.rumors,a.id,ids,gameMinute(clock));
  restoreMeetings(graph,actors,valid?saved.social:null,accepted,clock);
  return actors;
 }
 export function exportCityBackground(bundle,actors){
- if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,market:market(actors[0]?.market),social:saveMeetings(actors),actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,returning:Boolean(a.returning),account:structuredClone(a.account),home:structuredClone(a.home),x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,personality:{...a.personality},playerMemory:restorePlayerMemory(a.playerMemory),rumors:a.rumors.map(r=>({...r,route:[...r.route]})),vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
+ if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,market:market(actors[0]?.market),social:saveMeetings(actors),actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,reputation:structuredClone(a.reputation),returning:Boolean(a.returning),account:structuredClone(a.account),home:structuredClone(a.home),x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,personality:{...a.personality},playerMemory:restorePlayerMemory(a.playerMemory),rumors:a.rumors.map(r=>({...r,route:[...r.route]})),vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
 }
 export function cityBackgroundAt(actors,player,x,y){
  if(!player||player.floor)return null;
@@ -143,7 +148,7 @@ function plan(graph,a,occupied){
 export function advanceCityBackgroundRoutines(bundle,actors,elapsed,clock){
  if(!bundle||!(elapsed>0))return 0;
  const graph=cityPublicNavigation(bundle);
- for(const n of actors)advanceHousehold(n,elapsed,gameMinute(clock));
+ for(const n of actors){checkDeadline(n,gameMinute(clock));advanceHousehold(n,elapsed,gameMinute(clock));}
  advanceTalks(graph,actors,elapsed,clock);
  return advanceCityRoutineActions(graph,actors,elapsed,clock);
 }
@@ -189,7 +194,11 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
    joinHouse(a);
    const home=homesFor(bundle,graph).find(h=>h.id===a.home.id);
    if(home.cell===key(s,a.x,a.y)){
-    order(a,clock.day,a.market,prepareHouse(a,actors,clock.day));enterHome(a,minute);a.returning=false;used.delete(home.cell);changed=true;continue;
+    for(const kin of a.family?.kin||[]){
+     const peer=actors.find(p=>p.id===kin.id);
+     if(peer?.home.sleep&&peer.home.id===a.home.id)exchangeAccounts(a,peer,minute);
+    }
+    order(a,clock.day,a.market,prepareHouse(a,actors,clock.day));enterHome(a,minute);checkDeadline(a,minute);a.returning=false;used.delete(home.cell);changed=true;continue;
    }
    if(!a.path.length){
     if(plans>=CITY_NPC_RULES.plansPerTick)continue;

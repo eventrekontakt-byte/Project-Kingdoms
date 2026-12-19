@@ -1,3 +1,4 @@
+import {exchangeAccounts} from "./city-reputation.js?v=1.0.0";
 import {bond,settle,validGift} from "./city-bonds.js?v=1.0.0";
 import {exchangeRumors,RUMOR_RULES} from "./city-rumors.js?v=1.0.0";
 import {normalizeFeeling,preference,reaction} from "./city-relations.js?v=1.0.0";
@@ -68,7 +69,7 @@ export function advanceTalks(g,actors,elapsed,clock){
    const ab=t.request?normalizeFeeling(a.contacts.find(c=>c.id===b.id)):reaction(a,b);
    const ba=t.request?normalizeFeeling(b.contacts.find(c=>c.id===a.id)):reaction(b,a);
    const finished=Math.max(0,minute-(elapsed-t.remaining));
-   exchangeRumors(a,b,finished);
+   exchangeRumors(a,b,finished);exchangeAccounts(a,b,finished);
    const gift=settle(a,b,finished,t.request,ab,ba);
    remember(a,b,finished,count,ab,gift);remember(b,a,finished,count,ba,gift);
   }

@@ -1,3 +1,4 @@
+import {received} from "./city-reputation.js?v=1.0.0";
 // R11. L0 households: route to the public doorstep, simulate the interior off street.
 import {waterPortions} from "../systems/inventory.js?v=1.2.0";
 import {consumableEffects,vitalLimits} from "../systems/vitals.js?v=1.3.4";
@@ -82,5 +83,6 @@ export function giveProvision(state,n,choice){
  if(option.bag==="water")row.waterPortions=waterPortions(row)-1;
  else if(--row.quantity===0)state.inventory.splice(state.inventory.indexOf(row),1);
  n.home[option.bag]++;
- return {ok:true,message:n.name+" ma teraz dodatkową porcję na później."};
+ const reply=received(n,option.bag,gameMinute(state.clock));
+ return {ok:true,reply,message:n.name+" ma teraz dodatkową porcję na później."};
 }

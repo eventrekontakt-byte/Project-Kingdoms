@@ -78,7 +78,13 @@ try{
  await page.locator("#cityPlayerMemory").waitFor({state:"visible"});
  assert.match(await page.locator("#cityPlayerMemory").textContent(),/Woda · porcje: 1/);
  await page.screenshot({path:"qa-artifacts/ui/city-npc-r8.png"});
- assert.equal(await page.locator("[data-city-topic]:disabled").count(),6);
+ assert.equal(await page.locator("[data-city-topic]:disabled").count(),7);
+ await page.evaluate(()=>{
+  document.querySelector("#pauseBtn").click();
+  document.querySelector("[data-city-topic=reputation]").click();
+  document.querySelector("#pauseBtn").click();
+ });
+ assert.match(await page.locator("#cityNpcReply").textContent(),/pomoc|za mało/);
  await page.evaluate(()=>{
   document.querySelector("#pauseBtn").click();
   document.querySelector("[data-city-topic=family]").click();

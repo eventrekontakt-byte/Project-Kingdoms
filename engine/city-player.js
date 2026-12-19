@@ -1,3 +1,4 @@
+import {received,checkDeadline,reputation,opinion} from "./city-reputation.js?v=1.0.0";
 // R8. Per-campaign memory on the resident, independent of NPC-to-NPC contacts.
 import {canSupplyCityNpc,cityNpcSupplies,supplyCityNpc,gameMinute} from "./city-npc-needs.js?v=1.0.0";
 import {normalizeFeeling} from "./city-relations.js?v=1.0.0";
@@ -33,9 +34,12 @@ export function canGreet(state,n){
 export function greetResident(state,n){
  if(!canGreet(state,n))return {ok:false,message:"Podejdź bliżej i zaczekaj na wolną chwilę."};
  const minute=gameMinute(state.clock),m=visit(n,minute);
+ checkDeadline(n,minute);
  const cautious=n.personality.opennessToTrust<35;
  let message;
- if(m.lastGift){
+ if(n.reputation?.deeds[0]?.kind==="broken"&&minute-n.reputation.deeds[0].at<43200)message=opinion(n,minute);
+ else if(!m.lastGift&&reputation(n,minute)!==0)message=opinion(n,minute);
+ else if(m.lastGift){
   const k=m.lastGift,recent=minute-m[k].last<PLAYER_CONTACT.visitMinutes;
   const thanks=recent?"Dziękuję za "+gift(k)+"!":"Pamiętam twoją pomoc. Dziękuję za "+gift(k)+"!";
   message=m.trust>=10?"Dobrze cię widzieć! Wiem, że mogę na ciebie liczyć. "+thanks:
@@ -59,7 +63,8 @@ export function offerSupply(state,n,uid){
   m.liking=Math.min(100,m.liking+(before<=25?8:4));
   m.trust=Math.min(100,m.trust+1+Math.floor(n.personality.opennessToTrust/25));
  }
- return {...result,reply:"Dziękuję za "+gift(type)+"!"+(before<=25?" To dla mnie wielka pomoc.":"")};
+ const reply=received(n,type==="hydration"?"water":"food",minute,before<=50);
+ return {...result,reply:reply||"Dziękuję za "+gift(type)+"!"+(before<=25?" To dla mnie wielka pomoc.":"")};
 }
 export function playerMemoryView(n,dev=false){
  const m=n.playerMemory;

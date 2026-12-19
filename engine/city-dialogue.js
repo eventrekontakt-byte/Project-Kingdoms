@@ -1,13 +1,15 @@
+import {opinion,reputation,checkDeadline} from "./city-reputation.js?v=1.0.0";
 import {bond} from "./city-bonds.js?v=1.0.0";
 import {career} from "./city-trade.js?v=1.3.0";
 import {heardNews} from "./city-rumors.js?v=1.0.0";
 // R9. Answers are derived from the speaker's own records, never the other NPC's attitude.
-import {canGreet,greetResident} from "./city-player.js?v=1.0.0";
+import {canGreet,greetResident} from "./city-player.js?v=1.1.0";
 import {cityNpcNeedsView,gameMinute} from "./city-npc-needs.js?v=1.0.0";
 
 export const QUESTIONS=Object.freeze({
  work:"Jak ci idzie w pracy?",
  needs:"Czego ci potrzeba?",
+ reputation:"Co o mnie myślisz?",
  family:"Masz tu rodzinę?",
  people:"Kogo tu znasz?",
  news:"Co u ciebie słychać?",
@@ -36,12 +38,15 @@ export function askResident(state,n,actors,topic){
  if(!Object.hasOwn(QUESTIONS,topic)||!actors.includes(n)||!n.playerMemory||!canGreet(state,n))
   return {ok:false,message:"Najpierw podejdź i przywitaj się w wolnej chwili."};
  const now=gameMinute(state.clock),m=n.playerMemory;
- const names=m.trust>=(n.personality.opennessToTrust<35?5:3),privateDetails=m.trust>=10;
+ checkDeadline(n,now);
+ const confidence=m.trust+Math.min(0,reputation(n,now));
+ const names=confidence>=(n.personality.opennessToTrust<35?5:3),privateDetails=confidence>=10;
  const contacts=recentContacts(n,actors,now);
  const name=c=>actors.find(p=>p.id===c.id).name;
  const answer=(message,minute=now)=>({ok:true,message,sourceId:n.id,minute});
  // A return conversation counts as a visit, but questions never grant relationship points.
  greetResident(state,n);
+ if(topic==="reputation")return answer(opinion(n,now));
  if(topic==="rumors")return heardNews(n,actors,now,names);
  if(topic==="work"){
   if(!n.account||!n.home)return answer("Dopiero rozglądam się za pracą.");

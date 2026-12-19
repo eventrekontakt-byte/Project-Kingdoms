@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {loadCityR2,cityPublicNavigation,createCityBackground,stepCityBackground,advanceCityBackgroundRoutines,exportCityBackground} from "../engine/city-runtime.js";
 import {cityRoutineIndex} from "../engine/city-npc-routine.js?v=1.2.0";
-import {socialView,meetNeighbors} from "../engine/city-social.js?v=1.4.0";
+import {socialView,meetNeighbors} from "../engine/city-social.js?v=1.5.0";
 const city=await loadCityR2("maps/",async p=>({ok:true,json:async()=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"))}));
 import {registerMfs} from "../engine/mfs/core.js?v=0.3.29";
 import {serializeGame,loadGame} from "../save/storage.js";
@@ -22,8 +22,8 @@ function fixture(){
  return group;
 }
 import {bond,offer} from "../engine/city-bonds.js?v=1.0.0";
-import {greetResident} from "../engine/city-player.js?v=1.0.0";
-import {askResident} from "../engine/city-dialogue.js?v=1.4.0";
+import {greetResident} from "../engine/city-player.js?v=1.1.0";
+import {askResident} from "../engine/city-dialogue.js?v=1.5.0";
 const begin=pair=>assert.ok(meetNeighbors(g,pair,clock,0,()=>true));
 const tick=(pair,t)=>advanceCityBackgroundRoutines(city,pair,t,{...clock,minute:t});
 const snapshot=pair=>exportCityBackground(city,pair);

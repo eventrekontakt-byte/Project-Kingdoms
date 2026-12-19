@@ -1,6 +1,7 @@
+import {promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline} from "./city-reputation.js?v=1.0.0";
 import {familyView} from "./city-family.js?v=1.0.0";
 import {career} from "./city-trade.js?v=1.3.0";
-import {homeView,provisionOptions,giveProvision} from "./city-home.js?v=1.1.0";
+import {homeView,provisionOptions,giveProvision} from "./city-home.js?v=1.2.0";
 import {craftingNotice,craftActions,normalizeCraftingSkills} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {registerFishing,fishingSpot,fishStock,fishAt} from "../systems/brzezina-fishing.js?v=1.0.0";
 import {registerFarming,farmNotice} from "../systems/brzezina-farming.js?v=1.0.1";
@@ -48,13 +49,13 @@ import {faunaActors,stepFauna} from "../systems/fauna.js?v=1.2.0";
 import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.9.1";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
-import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.207";
+import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.208";
 import {stationLabel,localStation,stationOptions,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.3";
 import {relationshipView} from "./city-relations.js?v=1.0.0";
-import {socialView} from "./city-social.js?v=1.4.0";
+import {socialView} from "./city-social.js?v=1.5.0";
 import {cityNpcRoutineView} from "./city-npc-routine.js?v=1.2.0";
-import {QUESTIONS,askResident} from "./city-dialogue.js?v=1.4.0";
-import {canGreet,greetResident,offerSupply,playerMemoryView} from "./city-player.js?v=1.0.0";
+import {QUESTIONS,askResident} from "./city-dialogue.js?v=1.5.0";
+import {canGreet,greetResident,offerSupply,playerMemoryView} from "./city-player.js?v=1.1.0";
 import {gameMinute,createCityNeedsClock,cityNpcNeedsView,canSupplyCityNpc,cityNpcSupplies} from "./city-npc-needs.js?v=1.0.0";
 import {clampZoom} from "../ui/minimap.js?v=0.3.29";
 import {setupMinimap} from "../ui/minimap-controls.js?v=0.3.140";
@@ -231,7 +232,18 @@ function minimapRoute(goal){
  path=result.path;if(result.reason)notify(result.reason);draw();
 }
 function selectedHudTask(){return chooseActiveTask(questPresentation(state,QUESTS),state.journal?.tracked);}
-function updateJournalHud(){const task=selectedHudTask(),el=$("trackedQuestHud"),goal=currentGoal(task);el.hidden=false;const title=task?.title||"Brak aktywnego zadania",label=goal?.label||(task?.continuationPending?"Dalszy ciąg w przygotowaniu":task?"Nowe cele wkrótce":"Odkrywaj świat lub zajrzyj do dziennika."),progress=task?task.goals.filter(x=>x.role==="required"&&x.done).length+"/"+task.goals.filter(x=>x.role==="required").length:"";const sig=title+"|"+label+"|"+progress;if(el.dataset.signature!==sig){el.dataset.signature=sig;$("trackedQuestTitle").textContent=title;$("trackedQuestGoal").textContent=label;$("trackedQuestProgress").textContent=progress;}}
+function updateCityPromises(){
+ const list=$("cityPromises");
+ if(!list)return;
+ const rows=promiseList(cityBackground,gameMinute(state.clock));
+ list.hidden=!rows.length;
+ const body=list.querySelector("div"),value=rows.join("\n");
+ if(body.textContent!==value){
+  list.querySelector("summary").textContent="Obietnice ("+rows.length+")";
+  body.textContent=value;
+ }
+}
+function updateJournalHud(){updateCityPromises();const task=selectedHudTask(),el=$("trackedQuestHud"),goal=currentGoal(task);el.hidden=false;const title=task?.title||"Brak aktywnego zadania",label=goal?.label||(task?.continuationPending?"Dalszy ciąg w przygotowaniu":task?"Nowe cele wkrótce":"Odkrywaj świat lub zajrzyj do dziennika."),progress=task?task.goals.filter(x=>x.role==="required"&&x.done).length+"/"+task.goals.filter(x=>x.role==="required").length:"";const sig=title+"|"+label+"|"+progress;if(el.dataset.signature!==sig){el.dataset.signature=sig;$("trackedQuestTitle").textContent=title;$("trackedQuestGoal").textContent=label;$("trackedQuestProgress").textContent=progress;}}
 function tryJasonReaction(){if(!pendingJasonReactions.length||!activeCampaignId||menuActive()||activeNpc||dialogueMotion||state.paused||document.hidden||interiorLoading||strategic?.active()||combatActive(state)||visual.active)return;const id=pendingJasonReactions[0];if(alreadyReacted(state,id)){pendingJasonReactions.shift();return;}const n=companionDialogue();if(!n)return;pendingJasonReactions.shift();n.reactionDialogue=reactionGraph(id);n.dialogue=n.reactionDialogue;showNPCDialogue(n,n.dialogue.start);}
 function activeQuestMarkers(fog){return questMarkers(selectedHudTask(),state,mfsScene(state.player.map),fog);}
 let partyPortraitPending=false,partyPortraitReady=false;
@@ -287,9 +299,17 @@ function refreshCityNpcNeeds(){
    btn.disabled=greet.disabled;
    btn.hidden=!n.playerMemory;
   }
+  const now=gameMinute(state.clock),pledge=panel.querySelector("#cityPledge");
+  checkDeadline(n,now);
+  if(pledge){
+   const label=promiseLabel(n,now);
+   pledge.hidden=!label;pledge.disabled=greet.disabled||!!n.reputation?.pledge;
+   pledge.dataset.bag=pledgeOption(n,now)||"";
+   if(label!==pledge.textContent)pledge.textContent=label;
+  }
   const memory=panel.querySelector("#cityPlayerMemory");
   const text=playerMemoryView(n,document.body.dataset.interface!=="player")+"\n"+homeView(n,document.body.dataset.interface!=="player")+
-   (n.account&&document.body.dataset.interface!=="player"?"\n"+career(n).title+" · kompetencje "+career(n).score+"/100 · praca w zawodzie "+n.account.practice+"\nPortfel "+n.account.cash+" · zlecenia "+n.account.jobs+" · wydatki "+n.account.spent+"\nMiasto · chleb "+n.market.food+" · woda "+n.market.water+" · kasa "+n.market.cash+"\nZboże "+n.market.grain+" · mąka "+n.market.flour+" · wypiek "+n.market.loaves:"")+familyView(n,cityBackground,document.body.dataset.interface!=="player");
+   (n.account&&document.body.dataset.interface!=="player"?"\n"+career(n).title+" · kompetencje "+career(n).score+"/100 · praca w zawodzie "+n.account.practice+"\nPortfel "+n.account.cash+" · zlecenia "+n.account.jobs+" · wydatki "+n.account.spent+"\nMiasto · chleb "+n.market.food+" · woda "+n.market.water+" · kasa "+n.market.cash+"\nZboże "+n.market.grain+" · mąka "+n.market.flour+" · wypiek "+n.market.loaves:"")+familyView(n,cityBackground,document.body.dataset.interface!=="player")+(document.body.dataset.interface!=="player"?"\nOpinia o graczu · "+reputation(n,now):"");
   if(memory.textContent!==text)memory.textContent=text;
  }
  const relations=panel.querySelector("#cityNpcRelations");
@@ -1366,6 +1386,16 @@ function showCityNpcInspection(n){
   const button=make("button",label);button.type="button";button.dataset.cityTopic=key;
   button.onclick=()=>converse(key);topics.append(button);
  }
+ const pledge=make("button","");pledge.id="cityPledge";pledge.type="button";pledge.hidden=true;
+ pledge.onclick=()=>{
+  const choice=pledge.dataset.bag;
+  syncCityNeeds();
+  if(!pledge.isConnected||!cityBackground.includes(n)||strategic?.active()||combatActive(state)||!canGreet(state,n))return;
+  const reply=promise(n,gameMinute(state.clock),choice);
+  if(reply){respond(reply);updateCityPromises();}
+  refreshCityNpcNeeds();
+ };
+ topics.append(pledge);
  actions.id="cityNpcSupplyList";
  actions.refreshSupplies=supplies=>{
   actions.replaceChildren();actions.dataset.options=JSON.stringify(supplies);

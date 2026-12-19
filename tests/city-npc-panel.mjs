@@ -1,3 +1,4 @@
+import {promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline} from "../engine/city-reputation.js?v=1.0.0";
 import {familyView} from "../engine/city-family.js?v=1.0.0";
 import {career} from "../engine/city-trade.js?v=1.3.0";
 import {homeView,provisionOptions,giveProvision} from "../engine/city-home.js";
@@ -10,9 +11,9 @@ import {cityNpcVitals,cityNpcNeedsView,canSupplyCityNpc,cityNpcSupplies,gameMinu
 import {cityNpcRoutineView} from "../engine/city-npc-routine.js?v=1.2.0";
 import {cityNpcProfile} from "../engine/city-npc-appearance.js?v=1.0.0";
 import {personalityFor,relationshipView} from "../engine/city-relations.js?v=1.0.0";
-import {canGreet,greetResident,offerSupply,playerMemoryView} from "../engine/city-player.js?v=1.0.0";
-import {QUESTIONS,askResident} from "../engine/city-dialogue.js?v=1.4.0";
-import {socialView} from "../engine/city-social.js?v=1.4.0";
+import {canGreet,greetResident,offerSupply,playerMemoryView} from "../engine/city-player.js?v=1.1.0";
+import {QUESTIONS,askResident} from "../engine/city-dialogue.js?v=1.5.0";
+import {socialView} from "../engine/city-social.js?v=1.5.0";
 import {normalizeInventory} from "../systems/inventory.js?v=1.2.0";
 class El{
  constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.style={};this.hidden=false;this.textContent="";this.parentElement=null;}
@@ -39,14 +40,15 @@ const actor=(i,x)=>({id:"city-bg-"+i,name:i?"Mira":"Aldan",map:"city_001",x,y:2,
 const a=actor(0,2),b=actor(1,4),cityBackground=[a,b];
 const state={player:{map:a.map,x:3,y:2,floor:0,vitals:{hp:30}},clock:{day:1,hour:11,minute:0},inventory:normalizeInventory([{itemId:"water-flask",waterPortions:1}]),equipment:{}};
 const noop=()=>{};
-const context=vm.createContext({familyView,career,homeView,provisionOptions,giveProvision,$,document,state,cityBackground,gameMinute,cityNpcNeedsView,cityNpcRoutineView,canSupplyCityNpc,cityNpcSupplies,canGreet,greetResident,offerSupply,playerMemoryView,QUESTIONS,askResident,socialView,relationshipView,
+const context=vm.createContext({promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline,familyView,career,homeView,provisionOptions,giveProvision,$,document,state,cityBackground,gameMinute,cityNpcNeedsView,cityNpcRoutineView,canSupplyCityNpc,cityNpcSupplies,canGreet,greetResident,offerSupply,playerMemoryView,QUESTIONS,askResident,socialView,relationshipView,
  path:[],drag:null,keyboardDirection:null,keyboardQueued:null,pressedMoveKeys:new Set(),clearInterval:noop,keyboardTimer:null,
  controls:{stop:noop},interfaceUI:{closeOnOverlay:noop},strategic:{active:()=>false},combatActive:()=>false,
  syncCityNeeds:noop,notify:noop,syncPlayerGear:noop,draw:noop,appearance:n=>n.visualProfile,characterArt:{drawPortrait:async()=>true},closeObjectPanel:()=>$("objectPanel")?.remove(),
- hud:()=>context.refreshCityNpcNeeds()});
+ hud:()=>{context.refreshCityNpcNeeds();context.updateCityPromises();}});
 const src=await readFile(new URL("../engine/game.js",import.meta.url),"utf8");
 const extract=(name,next)=>src.slice(src.indexOf("function "+name+"("),src.indexOf("function "+next+"("));
-vm.runInContext(extract("refreshCityNpcNeeds","hud")+extract("showCityNpcInspection","showObjectPanel"),context);
+const journal=new El("details");journal.id="cityPromises";journal.append(new El("summary"),new El("div"));shell.append(journal);
+vm.runInContext(extract("updateCityPromises","updateJournalHud")+extract("refreshCityNpcNeeds","hud")+extract("showCityNpcInspection","showObjectPanel"),context);
 const topic=k=>$("objectPanel").querySelector("[data-city-topic="+k+"]");
 a.profession="Piekarz";a.account={parcel:{kind:3}};a.delivery="Piekarnia";
 context.showCityNpcInspection(a);
@@ -67,10 +69,16 @@ topic("family").onclick();assert.match($("cityNpcReply").textContent,/bliskimi z
 const button=$("cityNpcSupplyList").children[0];button.onclick();
 assert.equal(state.inventory[0].waterPortions,0);assert.equal($("cityNpcSupplyList").children.length,0);
 assert.match($("cityNpcReply").textContent,/Dziękuję za wodę/);
-a.home={food:4,water:5,pantry:0,cistern:0,nights:0};a.vitals.satiety=100;
+a.reputation={pledge:null,deeds:[],reports:[]};
+a.home={food:2,water:5,pantry:0,cistern:0,nights:0};a.vitals.satiety=100;
 state.inventory=normalizeInventory([{itemId:"bread",quantity:1}]);context.refreshCityNpcNeeds();
+const pledge=$("cityPledge");assert.match(pledge.textContent,/Obiecuję.*jedzenie/);
+pledge.onclick();assert.equal(journal.hidden,false);
+assert.match(journal.querySelector("div").textContent,/Aldan · jedzenie · dzień 1, 13:00/);
+assert.equal(pledge.disabled,true);assert.match(pledge.textContent,/120 min/);
 const reserve=$("cityNpcSupplyList").children[0];assert.match(reserve.textContent,/na później/);reserve.onclick();
-assert.equal(a.home.food,5);assert.equal(state.inventory.length,0);assert.equal($("cityNpcSupplyList").children.length,0);
+assert.equal(journal.hidden,true);assert.equal(a.home.food,3);assert.equal(a.reputation.pledge,null);
+topic("reputation").onclick();assert.match($("cityNpcReply").textContent,/dotrzymać słowa/);assert.equal(state.inventory.length,0);assert.equal($("cityNpcSupplyList").children.length,0);
 a.rumors=[{kind:"rest",minute:650,heard:653,route:[b.id],confidence:80}];
 topic("rumors").onclick();assert.match($("cityNpcReply").textContent,/Podobno.*ławce/);assert.doesNotMatch($("cityNpcReply").textContent,/wiarygodność/);
 document.body.dataset.interface="dev";topic("rumors").onclick();assert.match($("cityNpcReply").textContent,/wiarygodność 80/);
