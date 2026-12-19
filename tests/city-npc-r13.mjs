@@ -1,7 +1,7 @@
 import {readFile} from "node:fs/promises";
 import assert from "node:assert/strict";
 import {loadCityR2,cityPublicNavigation,createCityBackground,exportCityBackground} from "../engine/city-runtime.js";
-import {depots,courier,deliver,order} from "../engine/city-trade.js?v=1.2.0";
+import {depots,courier,deliver,order} from "../engine/city-trade.js?v=1.3.0";
 const city=await loadCityR2("maps/",async p=>({ok:true,json:async()=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"))}));
 const g=cityPublicNavigation(city);
 const points=depots(city,g);

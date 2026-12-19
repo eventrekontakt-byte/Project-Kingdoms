@@ -1,5 +1,6 @@
-import {market,depots,account,profession,courier,deliver,order} from "./city-trade.js?v=1.2.0";
-import {homesFor,household,advanceHousehold,enterHome} from "./city-home.js?v=1.0.0";
+import {recoverHomes,validBed,bindFamilies,joinHouse,prepareHouse} from "./city-family.js?v=1.0.0";
+import {market,depots,account,profession,courier,deliver,order} from "./city-trade.js?v=1.3.0";
+import {homesFor,household,advanceHousehold,enterHome} from "./city-home.js?v=1.1.0";
 import {restoreRumors} from "./city-rumors.js?v=1.0.0";
 import {restorePlayerMemory} from "./city-player.js?v=1.0.0";
 import {personalityFor} from "./city-relations.js?v=1.0.0";
@@ -66,11 +67,13 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
  if(valid)for(const a of saved.actors.slice(0,CITY_NPC_RULES.maxActors))if(a&&typeof a.id==="string"&&!byId.has(a.id))byId.set(a.id,a);
  const homes=homesFor(bundle,graph),assigned=new Set(),sleeping=new Map(),minute=gameMinute(clock);
  if(!homes.length)return [];
- const accepted=new Map(),reserved=new Map();
+ const accepted=new Map(),recovered=recoverHomes(byId,homes,limit),reserved=new Map(recovered),beds=new Set();
+ for(const h of recovered.values()){assigned.add(h);beds.add(h.bed);}
  for(let i=0;i<limit;i++){
   const a=byId.get("city-bg-"+i),h=a?.home,t=h?.sleep;
-  const home=homes.find(v=>v.id===h?.id&&v.bed===h.bed);
-  if(!home||assigned.has(home))continue;
+  const home=homes.find(v=>v.id===h?.id&&validBed(i,v,h.bed,byId,recovered));
+  if(!home||beds.has(h.bed))continue;
+  beds.add(h.bed);
   reserved.set(i,home);assigned.add(home);
   if(!t||!graph.allowed(a.x,a.y)||key(s,a.x,a.y)!==home.cell||!Number.isSafeInteger(t.since)||t.since<0||!Number.isInteger(t.minutes)||t.minutes<0||t.minutes>480||minute!==null&&t.since+t.minutes>minute)continue;
   sleeping.set(i,home);
@@ -91,6 +94,7 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
   home??=homes.filter(v=>!assigned.has(v)&&v.distances[k]>=0).sort((a,b)=>a.distances[k]-b.distances[k])[0];
   if(!home)continue;
   assigned.add(home);actor.home=household(home,a?.home);
+  if(reserved.has(i)&&!recovered.has(i))actor.home.bed=a.home.bed;
   if(sleeping.has(i)){actor.home.sleep={since:a.home.sleep.since,minutes:a.home.sleep.minutes};actor.map=home.id+".sleep";}
   actor.profession=profession(actor);actor.market=trade;actor.account=account(a?.account,clock?.day,points);
   actor.playerMemory=restorePlayerMemory(a?.playerMemory,gameMinute(clock));
@@ -99,6 +103,7 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
   if(a?.returning===true&&accepted.has(i)&&!actor.routine&&(!clock||clock.hour>=20||clock.hour<5))actor.returning=true;
   actors.push(actor);
  }
+ bindFamilies(actors,homes,!valid);
  const ids=new Set(actors.map(a=>a.id));
  for(const a of actors)a.rumors=restoreRumors(byId.get(a.id)?.rumors,a.id,ids,gameMinute(clock));
  restoreMeetings(graph,actors,valid?saved.social:null,accepted,clock);
@@ -181,9 +186,10 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
   // Coarse travel outside the active sectors uses the same legal cells and move budget.
   // Never claim a distant service or consume anything as a side effect of moving.
   if(returning){
+   joinHouse(a);
    const home=homesFor(bundle,graph).find(h=>h.id===a.home.id);
    if(home.cell===key(s,a.x,a.y)){
-    order(a,clock.day,a.market);enterHome(a,minute);a.returning=false;used.delete(home.cell);changed=true;continue;
+    order(a,clock.day,a.market,prepareHouse(a,actors,clock.day));enterHome(a,minute);a.returning=false;used.delete(home.cell);changed=true;continue;
    }
    if(!a.path.length){
     if(plans>=CITY_NPC_RULES.plansPerTick)continue;

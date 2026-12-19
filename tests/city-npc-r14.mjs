@@ -1,10 +1,10 @@
 import {readFile} from "node:fs/promises";
 import assert from "node:assert/strict";
 import {loadCityR2,cityPublicNavigation,createCityBackground,exportCityBackground,stepCityBackground} from "../engine/city-runtime.js";
-import {career,depots,courier,deliver} from "../engine/city-trade.js?v=1.2.0";
+import {career,depots,courier,deliver} from "../engine/city-trade.js?v=1.3.0";
 import {cityRoutineIndex} from "../engine/city-npc-routine.js?v=1.2.0";
 import {greetResident} from "../engine/city-player.js?v=1.0.0";
-import {askResident} from "../engine/city-dialogue.js?v=1.3.0";
+import {askResident} from "../engine/city-dialogue.js?v=1.4.0";
 const city=await loadCityR2("maps/",async p=>({ok:true,json:async()=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"))}));
 const g=cityPublicNavigation(city),points=depots(city,g),group=createCityBackground(city,24),b=group[3],other=group[9];
 assert.equal(b.profession,other.profession);

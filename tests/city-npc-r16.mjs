@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {loadCityR2,cityPublicNavigation,createCityBackground,exportCityBackground} from "../engine/city-runtime.js";
+import {registerMfs} from "../engine/mfs/core.js?v=0.3.29";
+import {serializeGame,loadGame} from "../save/storage.js";
+const city=await loadCityR2("maps/",async p=>({ok:true,json:async()=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"))}));
+registerMfs(city);
+import {homesFor,enterHome} from "../engine/city-home.js?v=1.1.0";
+import {prepareHouse,residents,joinHouse,familyView} from "../engine/city-family.js?v=1.0.0";
+import {order} from "../engine/city-trade.js?v=1.3.0";
+import {greetResident} from "../engine/city-player.js?v=1.0.0";
+import {askResident} from "../engine/city-dialogue.js?v=1.4.0";
+import {stepCityBackground} from "../engine/city-runtime.js";
+const g=cityPublicNavigation(city),homes=homesFor(city,g),group=createCityBackground(city,24);
+const a=group[0],b=group[5],c=group[6],outsider=group[1],market=a.market;
+assert.equal(group.filter(n=>n.family).length,10);
+assert.equal(new Set(group.map(n=>n.home.id)).size,18);
+assert.equal(new Set(group.map(n=>n.home.bed)).size,24);
+assert.deepEqual(residents(a,group).map(n=>n.id),[b.id,c.id]);
+assert.equal(residents(outsider,group).length,0);
+for(const n of group)for(const k of n.family?.kin||[]){
+ const peer=group.find(p=>p.id===k.id);
+ assert.ok(peer.family.kin.some(i=>i.id===n.id));
+ assert.equal(peer.home.id,n.home.id);assert.notEqual(peer.home.bed,n.home.bed);
+}
+const pos=k=>({map:g.scene.id,floor:0,x:k%g.scene.width,y:Math.floor(k/g.scene.width)});
+const state={clock:{day:1,hour:11,minute:0},player:{...pos(g.neighbors(a.y*g.scene.width+a.x)[0]),vitals:{hp:30}}};
+assert.ok(greetResident(state,a).ok);
+const ask=()=>askResident(state,a,group,"family").message;
+assert.doesNotMatch(ask(),/Livia|Rovan/);a.playerMemory.trust=10;
+assert.match(ask(),/Livia to moja żona.*Rovan to mój syn/);
+assert.equal(familyView(a,group,false),"");
+a.account.cash=64;
+function shop(n,day){order(n,day,market,prepareHouse(n,group,day));}
+shop(a,1);shop(a,1);assert.deepEqual([a.account.cash,a.account.reserve],[60,4]);
+Object.assign(b.home,{food:0,pantry:0,water:0,cistern:0});
+b.account.cash=0;
+a.home.pantry=6;a.home.cistern=5;c.home.pantry=5;c.home.cistern=5;
+outsider.account.reserve=12;shop(b,1);
+assert.deepEqual([a.home.pantry,b.home.pantry,b.home.cistern],[5,2,1]);
+assert.deepEqual([a.account.reserve,a.account.spent,b.account.cash,outsider.account.reserve],[0,4,0,12]);
+assert.deepEqual([market.cash,market.food,market.water],[6004,2999,2999]);
+const snap=exportCityBackground(city,group);
+const corrupt=structuredClone(snap);
+corrupt.actors[1].home.id=a.home.id;
+corrupt.actors[1].home.bed=homes.find(h=>h.id===a.home.id).beds[1];
+const repaired=createCityBackground(city,24,corrupt);
+assert.equal(repaired[5].home.bed,b.home.bed);
+assert.notEqual(repaired[1].home.id,a.home.id);
+assert.equal(new Set(repaired.map(n=>n.home.bed)).size,24);
+const data=loadGame(JSON.stringify(serializeGame({player:{...city.spawn},camera:{...city.spawn,zoom:1},clock:state.clock,objects:{},inventory:[],equipment:{},cityBackgroundState:snap})));
+assert.deepEqual(exportCityBackground(city,createCityBackground(city,24,data.cityBackgroundState,null,state.clock)),snap);
+// Simulate a pre-R16 resident asleep in a separate address.
+const spare=homes.find(h=>!group.some(n=>n.home.id===h.id));
+const legacy=structuredClone(snap),old=legacy.actors[5];
+for(const row of legacy.actors)delete row.account.reserve;
+Object.assign(old.home,{id:spare.id,bed:spare.bed,sleep:{since:480,minutes:180}});
+Object.assign(old,pos(spare.cell));
+const loaded=createCityBackground(city,24,legacy,null,state.clock),mover=loaded[5];
+joinHouse(mover);assert.equal(mover.home.id,spare.id);assert.equal(mover.home.sleep.minutes,180);
+assert.equal(mover.account.reserve,0);assert.equal(mover.home.pantry,2);
+mover.home.sleep=null;joinHouse(mover);
+assert.equal(mover.home.id,loaded[0].home.id);assert.notEqual(mover.home.bed,loaded[0].home.bed);
+assert.equal(mover.home.pantry,2);
+// All three wake at the same instant, on the same doorstep.
+const k=homes.find(h=>h.id===a.home.id).cell;
+for(const n of [a,b,c]){Object.assign(n,pos(k));enterHome(n,1200);n.home.sleep.minutes=480;}
+const morning={day:2,hour:4,minute:0};
+stepCityBackground(city,[a,b,c],pos(k),{},0,morning);
+assert.ok([a,b,c].every(n=>n.home.sleep));
+stepCityBackground(city,[a,b,c],pos(g.neighbors(k)[0]),{},500,morning);
+assert.equal([a,b,c].filter(n=>!n.home.sleep).length,1);
+console.log("R16 PASS: families, private dialogue, contributions, joint purchase, migration and shared exit");

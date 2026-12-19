@@ -12,13 +12,13 @@ export function homesFor(city,g){
   if(!["house","large_house","tenement","hut"].includes(b.type))continue;
   const floor=city.scenes.get(b.floorIds[0]);
   const exit=[...floor.portals.values()].find(p=>p.map===g.scene.id);
-  const bed=b.floorIds.flatMap(id=>[...city.scenes.get(id).records.values()]).flatMap(o=>o.stations||[]).find(t=>t.action==="sleep"&&t.capacity>0);
-  if(!exit||!bed)continue;
+  const beds=b.floorIds.flatMap(id=>[...city.scenes.get(id).records.values()]).flatMap(o=>o.stations||[]).filter(t=>t.action==="sleep"&&t.capacity>0).map(t=>t.id);
+  if(!exit||!beds.length)continue;
   const cell=g.pool.find(k=>Math.abs(k%w-exit.x)+Math.abs(Math.floor(k/w)-exit.y)===1&&!homes.some(h=>h.cell===k));
   if(cell===undefined)continue;
   const distances=new Int32Array(g.legal.length).fill(-1),q=[cell];distances[cell]=0;
   for(let i=0;i<q.length;i++)for(const n of g.neighbors(q[i]))if(distances[n]<0){distances[n]=distances[q[i]]+1;q.push(n);}
-  homes.push({id:b.id,name:b.name,bed:bed.id,cell,distances});
+  homes.push({id:b.id,name:b.name,bed:beds[0],beds,cell,distances});
  }
  cache.set(city,homes);return homes;
 }

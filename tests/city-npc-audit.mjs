@@ -5,7 +5,7 @@ import {loadCityR2,cityPublicNavigation,createCityBackground,advanceCityBackgrou
 import {createCityNeedsClock} from "../engine/city-npc-needs.js?v=1.0.0";
 import {cityRoutineIndex} from "../engine/city-npc-routine.js?v=1.2.0";
 import {RUMOR_RULES} from "../engine/city-rumors.js?v=1.0.0";
-import {depots} from "../engine/city-trade.js?v=1.2.0";
+import {depots} from "../engine/city-trade.js?v=1.3.0";
 const city=await loadCityR2("maps/",async p=>({ok:true,json:async()=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"))}));
 const g=cityPublicNavigation(city),width=g.scene.width,at=n=>n.y*width+n.x;
 const well=cityRoutineIndex(g).stations.find(s=>s.kind==="drink");
@@ -55,8 +55,8 @@ for(const [scenario,k] of blocked?[["depot occupied",depots(city,g)[0].cell]]:[[
   assert.ok(actors.every(n=>!n.account.parcel));
  }else assert.ok(actors.every(n=>n.account.jobs>0));
  assert.equal(actors.reduce((sum,n)=>sum+n.account.spent,0),3*result.market.sold+result.market.drawn);
- assert.ok(actors.every(n=>n.account.cash===40+n.account.earned-n.account.spent));
- assert.equal(actors.reduce((v,n)=>v+n.account.cash,actors[0].market.cash),6960);
+ assert.ok(actors.every(n=>n.account.cash+n.account.reserve===40+n.account.earned-n.account.spent));
+ assert.equal(actors.reduce((v,n)=>v+n.account.cash+n.account.reserve,actors[0].market.cash),6960);
  const m=result.market;
  assert.equal(3000+m.harvested,m.food+m.grain+m.flour+m.loaves+m.sold);
  assert.equal(3000+m.imported,m.water+m.drawn);

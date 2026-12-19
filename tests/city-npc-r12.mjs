@@ -5,7 +5,7 @@ import {registerMfs} from "../engine/mfs/core.js?v=0.3.29";
 import {serializeGame,loadGame} from "../save/storage.js";
 const city=await loadCityR2("maps/",async p=>({ok:true,json:async()=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"))}));
 registerMfs(city);
-import {depots,courier,deliver,order,market,prices} from "../engine/city-trade.js?v=1.2.0";
+import {depots,courier,deliver,order,market,prices} from "../engine/city-trade.js?v=1.3.0";
 const g=cityPublicNavigation(city),points=depots(city,g),group=createCityBackground(city,24),[n,b]=group;
 assert.ok(points.length>=2);
 const m=n.market;

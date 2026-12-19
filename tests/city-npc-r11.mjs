@@ -6,13 +6,13 @@ import {serializeGame,loadGame} from "../save/storage.js";
 import {normalizeInventory} from "../systems/inventory.js?v=1.2.0";
 const city=await loadCityR2("maps/",async p=>({ok:true,json:async()=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"))}));
 registerMfs(city);
-import {homesFor,advanceHousehold,provisionOptions,giveProvision} from "../engine/city-home.js?v=1.0.0";
+import {homesFor,advanceHousehold,provisionOptions,giveProvision} from "../engine/city-home.js?v=1.1.0";
 import {stepCityBackground,cityBackgroundAt,cityBackgroundSummary} from "../engine/city-runtime.js";
 const g=cityPublicNavigation(city),homes=homesFor(city,g),group=createCityBackground(city,24);
-assert.equal(new Set(group.map(n=>n.home.id)).size,24);
+assert.equal(new Set(group.map(n=>n.home.bed)).size,24);
 for(const n of group){
  const h=homes.find(h=>h.id===n.home.id);
- assert.ok(h.bed===n.home.bed&&h.distances[n.y*g.scene.width+n.x]>=0);
+ assert.ok(h.beds.includes(n.home.bed)&&h.distances[n.y*g.scene.width+n.x]>=0);
 }
 const saved=exportCityBackground(city,group);
 delete saved.actors[0].home;

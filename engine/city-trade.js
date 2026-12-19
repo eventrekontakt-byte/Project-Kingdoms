@@ -55,7 +55,7 @@ export function depots(city,g){
  routes.set(city,points);return points;
 }
 export function account(raw,day,points){
- const a={practice:Math.min(amount(raw?.practice),amount(raw?.jobs)),cash:raw===undefined?40:amount(raw?.cash),paid:amount(raw?.paid),ordered:amount(raw?.ordered),jobs:amount(raw?.jobs),earned:raw?.earned===undefined?amount(raw?.jobs)*16:amount(raw?.earned),spent:amount(raw?.spent),parcel:null};
+ const a={reserve:amount(raw?.reserve,12),practice:Math.min(amount(raw?.practice),amount(raw?.jobs)),cash:raw===undefined?40:amount(raw?.cash),paid:amount(raw?.paid),ordered:amount(raw?.ordered),jobs:amount(raw?.jobs),earned:raw?.earned===undefined?amount(raw?.jobs)*16:amount(raw?.earned),spent:amount(raw?.spent),parcel:null};
  const p=raw?.parcel;
  if(p&&Number.isSafeInteger(p.day)&&p.day>a.paid&&(day==null||p.day===day)&&p.from!==p.to&&[p.from,p.to].every(id=>points.some(s=>s.id===id)))
   a.parcel={day:p.day,from:p.from,to:p.to,kind:amount(p.kind,5)};
@@ -100,14 +100,23 @@ export function deliver(n,day,hour,points,k,m){
  a.paid=day;a.jobs++;a.parcel=null;m.cash-=pay;a.cash+=pay;a.earned+=pay;return true;
 }
 // Standing order paid on delivery at home. Alternate units to cover both needs.
-export function order(n,day,m){
+export function order(n,day,m,fund=[]){
  const a=n.account,h=n.home;
  if(day<=a.ordered)return;
  a.ordered=day;
  const lines=[["food","pantry"],["water","cistern"]];
  for(let i=0;i<12;i++)for(const [item,store] of lines){
   const price=prices[item];
-  if(h[store]+h[item]>=12||m[item]<=0||a.cash<price)continue;
-  a.cash-=price;m.cash+=price;a.spent+=price;m[item]--;m[item==="food"?"sold":"drawn"]++;h[store]++;
+  if(h[store]+h[item]>=12||m[item]<=0)continue;
+  if(a.cash<price&&a.cash+fund.reduce((sum,p)=>sum+p.reserve,0)<price)continue;
+  const paid=Math.min(a.cash,price);
+  a.cash-=paid;a.spent+=paid;
+  let due=price-paid;
+  for(const payer of fund){
+   if(!due)break;
+   const part=Math.min(due,payer.reserve);
+   payer.reserve-=part;payer.spent+=part;due-=part;
+  }
+  m.cash+=price;m[item]--;m[item==="food"?"sold":"drawn"]++;h[store]++;
  }
 }
