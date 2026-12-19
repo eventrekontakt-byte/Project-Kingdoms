@@ -1,0 +1,110 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {loadCityR2,cityPublicNavigation,createCityBackground,stepCityBackground,advanceCityBackgroundRoutines,exportCityBackground} from "../engine/city-runtime.js";
+import {cityRoutineIndex} from "../engine/city-npc-routine.js?v=1.2.0";
+import {socialView,meetNeighbors} from "../engine/city-social.js?v=1.5.0";
+const city=await loadCityR2("maps/",async p=>({ok:true,json:async()=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"))}));
+import {registerMfs} from "../engine/mfs/core.js?v=0.3.29";
+import {serializeGame,loadGame} from "../save/storage.js";
+registerMfs(city);
+const g=cityPublicNavigation(city),s=g.scene,stations=cityRoutineIndex(g).stations;
+const open=k=>g.neighbors(k).length>=3&&!stations.some(st=>st.cell===k);
+const left=g.pool.find(k=>open(k)&&g.neighbors(k).filter(open).length>=2);
+const [right,third]=g.neighbors(left).filter(open);
+const point=k=>({x:k%s.width,y:Math.floor(k/s.width)});
+const player={map:s.id,floor:0,...point(third)},clock={day:1,hour:11,minute:0};
+import {canGreet} from "../engine/city-player.js?v=1.1.0";
+import {depots,courier,deliver} from "../engine/city-trade.js?v=1.4.0";
+import {escapeStep,radius} from "../engine/city-danger.js?v=1.0.0";
+const state={clock,player:{...player,vitals:{hp:30}},equipment:{},inventory:[]};
+const group=createCityBackground(city,24),[a,b]=group;
+const at=n=>n.y*s.width+n.x;
+const alarm={...player,...point(left)};
+const distance=n=>Math.abs(n.x-alarm.x)+Math.abs(n.y-alarm.y);
+const tick=(list,i,event=null,minute=0)=>stepCityBackground(city,list,player,{},i*2500,{...clock,minute},null,event);
+for(const [i,n] of [a,b].entries()){
+ Object.assign(n,point([left,right][i]));
+ Object.assign(n.vitals,{satiety:90,hydration:90,rest:90});
+}
+a.personality.courage=0;b.personality.courage=100;
+assert.equal(radius(a),8);assert.equal(radius(b),4);
+assert.ok(meetNeighbors(g,[a,b],clock,0,()=>true));
+for(const e of [{...alarm,map:"prologue_001"},{...alarm,floor:1},{...alarm,x:-1}])tick(group,0,e);
+assert.ok(a.talk&&!a.danger);
+advanceCityBackgroundRoutines(city,group,3,clock,alarm);
+assert.ok(!a.talk&&!b.talk&&!a.contacts.length&&!b.contacts.length);
+assert.equal(canGreet(state,a),false);
+assert.equal(a.danger.until,666);assert.equal(b.danger.until,662);
+assert.equal(escapeStep(g,a,new Set(g.neighbors(left))),null);
+const snap=exportCityBackground(city,group);
+const payload=serializeGame({...state,player:{...city.spawn},camera:{...city.spawn,zoom:1},objects:{},cityBackgroundState:snap});
+const data=loadGame(JSON.stringify(payload)),restored=createCityBackground(city,24,data.cityBackgroundState,null,data.clock);
+assert.deepEqual(restored[0].danger,a.danger);
+snap.actors[0].danger.until=999999;
+assert.ok(!createCityBackground(city,24,snap,null,clock)[0].danger);
+const pair=[a,b];
+for(let i=1;i<=30;i++){
+ const before=pair.map(at);tick(pair,i,alarm);
+ for(const [j,n] of pair.entries()){
+  assert.ok(at(n)===before[j]||g.neighbors(before[j]).includes(at(n)));
+  assert.notEqual(at(n),third);
+ }
+ assert.notEqual(at(a),at(b));
+}
+assert.ok(distance(a)>8&&distance(b)>4);
+tick(pair,31,null,2);assert.ok(a.danger&&!b.danger);
+tick(pair,32,null,6);assert.ok(!a.danger);
+const [worker]=createCityBackground(city,1),st=stations.find(t=>t.kind==="drink");
+Object.assign(worker,point(st.cell));worker.vitals.hydration=5;worker.home.water=0;
+worker.routine={kind:st.kind,stationId:st.id,phase:"perform",remaining:1};
+assert.equal(advanceCityBackgroundRoutines(city,[worker],1,clock,{...player,...point(st.cell)}),0);
+assert.ok(!worker.routine);assert.equal(worker.vitals.hydration,5);
+const [runner]=createCityBackground(city,1),points=depots(city,g);
+runner.home.nights=1;
+Object.assign(runner.vitals,{hydration:90,satiety:90,rest:90});
+const stop=courier(runner,1,13,points,at(runner));
+assert.ok(deliver(runner,1,13,points,stop.cell,runner.market));
+const parcel=structuredClone(runner.account.parcel),cash=runner.account.cash;
+const end=points.find(p=>p.id===parcel.to);
+Object.assign(runner,point(end.cell));
+const afternoon={...clock,hour:13};
+stepCityBackground(city,[runner],player,{},0,afternoon,null,{...player,...point(end.cell)});
+assert.deepEqual(runner.account.parcel,parcel);assert.equal(runner.account.cash,cash);
+for(let i=1;i<100&&runner.account.parcel;i++)stepCityBackground(city,[runner],player,{},i*2500,{...afternoon,minute:7});
+assert.equal(runner.account.parcel,null);assert.ok(runner.account.cash>cash);
+const [sleeper]=createCityBackground(city,1);
+Object.assign(sleeper,point(left),{map:"bed"});sleeper.home.sleep={minutes:480,since:180};
+tick([sleeper],0,alarm);assert.ok(sleeper.home.sleep);
+tick([sleeper],1,null,7);assert.equal(sleeper.home.sleep,null);
+const crowd=createCityBackground(city,24);
+const center=g.pool.find(k=>g.pool.filter(x=>Math.abs(x%s.width-k%s.width)+Math.abs(Math.floor(x/s.width)-Math.floor(k/s.width))<=4).length>=25);
+const source={...player,...point(center)};
+const cells=g.pool.filter(k=>k!==center&&Math.abs(k%s.width-source.x)+Math.abs(Math.floor(k/s.width)-source.y)<=4);
+crowd.forEach((n,i)=>Object.assign(n,point(cells[i])));
+for(let i=0;i<46;i++){
+ const old=crowd.map(at);
+ stepCityBackground(city,crowd,source,{},i*220,{...clock,minute:Math.floor(i*220/1000)},null,source);
+ if(!i)assert.ok(crowd.every(n=>n.danger));
+ if(i>=31)assert.ok(crowd.every(n=>Math.abs(n.x-source.x)+Math.abs(n.y-source.y)>radius(n)));
+ assert.ok(crowd.every(n=>g.allowed(n.x,n.y)&&at(n)!==center));
+ assert.equal(new Set(crowd.map(at)).size,24);
+ assert.ok(crowd.filter((n,j)=>at(n)!==old[j]).length<=8);
+}
+const safe=crowd.filter(n=>Math.abs(n.x-source.x)+Math.abs(n.y-source.y)>radius(n)).length;
+assert.equal(safe,24);
+console.log("R19 PASS · crowd safe",safe,"· talk, routine, sleep, delivery, save and recovery");
+import vm from "node:vm";
+import {gameMinute} from "../engine/city-npc-needs.js?v=1.0.0";
+const game=await readFile(new URL("../engine/game.js",import.meta.url),"utf8");
+const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+assert.match(html,/id="devCityAlarm"/);
+let click;
+const sandbox=vm.createContext({state,gameMinute,activeCampaignId:null,cityBundle:city,
+ combatActive:()=>false,notify:()=>{},syncCityNeeds:()=>{},$:()=>({addEventListener:(_,f)=>click=f})});
+vm.runInContext(game.slice(game.indexOf("let cityDrill="),game.indexOf("function syncCityNeeds()"))+
+ game.slice(game.indexOf('$("devCityAlarm")'),game.indexOf('$("devRangedKitBtn")')),sandbox);
+click();assert.equal(sandbox.cityIncident().until,670);
+click();assert.equal(sandbox.cityIncident(),null);
+click();state.clock={...clock,minute:10};assert.equal(sandbox.cityIncident(),null);
+sandbox.activeCampaignId="campaign";click();assert.equal(sandbox.cityIncident(),null);
+console.log("DEV toggle, timeout and campaign guard PASS");

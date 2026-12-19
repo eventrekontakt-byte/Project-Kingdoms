@@ -50,7 +50,7 @@ import {faunaActors,stepFauna} from "../systems/fauna.js?v=1.2.0";
 import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.9.1";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
-import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.209";
+import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.210";
 import {stationLabel,localStation,stationOptions,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.3";
 import {relationshipView} from "./city-relations.js?v=1.0.0";
 import {socialView} from "./city-social.js?v=1.5.0";
@@ -280,20 +280,26 @@ function encounterHud(){
 $("combatNextTarget").onclick=()=>{if(selectNextEnemy(state)){encounterHud();draw();}};
 function combatInput(action){if(menuActive()||activeNpc||interiorLoading||strategic?.active())return;const r=playerCombatAction(state,action,mfsScene(state.player.map));acceptCombatFeedback(r.feedback);if(r.ok){enqueueTutorial("combat");playerFacing=state.encounter.playerFacing;syncPlayerGear();}if(r.moved){path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);playerFacing=r.direction;snapVisual();}notify(r.message);draw();encounterHud();}
 // UI/menu stops the clock passively; explicit paid rest or other time-consuming actions still count.
-function syncCityNeeds(){if(cityBundle){const elapsed=cityNeedsClock.sync(cityBackground,state.clock,{active:isNewCity(state.player.map)&&!state.paused&&!strategic?.active(),player:state.player});if(elapsed)advanceCityBackgroundRoutines(cityBundle,cityBackground,elapsed,state.clock);if(state.cityTask){const msg=tickStation(marketGraph,cityBackground,state,elapsed);if(msg)notify(msg);}}}
+let cityDrill=null;
+function cityIncident(){
+ const p=state.player;
+ if(p.map!=="city_001"||p.floor!==0||activeCampaignId!==null||gameMinute(state.clock)>=cityDrill?.until)cityDrill=null;
+ return combatActive(state)?p:cityDrill;
+}
+function syncCityNeeds(){if(cityBundle){const elapsed=cityNeedsClock.sync(cityBackground,state.clock,{active:isNewCity(state.player.map)&&!state.paused&&!strategic?.active(),player:state.player});if(elapsed)advanceCityBackgroundRoutines(cityBundle,cityBackground,elapsed,state.clock,cityIncident());if(state.cityTask){const msg=tickStation(marketGraph,cityBackground,state,elapsed);if(msg)notify(msg);}}}
 function refreshCityNpcNeeds(){
  const panel=$("objectPanel"),id=panel?.dataset.npcId,block=$("cityNpcNeeds");if(!id||!block)return;
  const n=cityBackground.find(a=>a.id===id);if(!n||state.player.map!==n.map){closeObjectPanel();return;}
  const view=cityNpcNeedsView(n);for(const row of view.rows){const el=block.querySelector("[data-need="+row.key+"]");if(el){el.textContent=Math.floor(row.value)+" / "+row.max;el.dataset.value=String(row.value);el.dataset.level=row.level||"";}}
  const priority=block.querySelector("[data-npc-priority]");if(priority)priority.textContent=view.priorityLabel;
- const plan=panel.querySelector("#cityNpcDayPlan"),routine=cityNpcRoutineView(n,state.clock);if(plan){plan.textContent=n.returning?"Powrót do domu":n.delivery?(n.account.parcel?["Dostawa przesyłki","Dostawa zboża","Przemiał zboża","Wypiek chleba","Dostawa chleba","Dostawa wody"][n.account.parcel.kind||0]:"Odbiór ładunku")+" · "+n.delivery:routine.period+" · "+routine.activity+(n.routine&&n.goalName?" · "+n.goalName:"")+(routine.status?" · "+routine.status:"");plan.dataset.phase=routine.phase;plan.dataset.activity=n.delivery?"delivery":n.routine?.kind||"walk";plan.dataset.station=n.routine?.stationId||"";plan.dataset.stage=n.routine?.phase||"";plan.dataset.remaining=n.routine?String(n.routine.remaining):"";}
+ const plan=panel.querySelector("#cityNpcDayPlan"),routine=cityNpcRoutineView(n,state.clock);if(plan){plan.textContent=n.danger?"Alarm · szuka bezpieczeństwa":n.returning?"Powrót do domu":n.delivery?(n.account.parcel?["Dostawa przesyłki","Dostawa zboża","Przemiał zboża","Wypiek chleba","Dostawa chleba","Dostawa wody"][n.account.parcel.kind||0]:"Odbiór ładunku")+" · "+n.delivery:routine.period+" · "+routine.activity+(n.routine&&n.goalName?" · "+n.goalName:"")+(routine.status?" · "+routine.status:"");plan.dataset.phase=routine.phase;plan.dataset.activity=n.danger?"danger":n.delivery?"delivery":n.routine?.kind||"walk";plan.dataset.station=n.routine?.stationId||"";plan.dataset.stage=n.routine?.phase||"";plan.dataset.remaining=n.routine?String(n.routine.remaining):"";}
  const greet=panel.querySelector("#cityNpcGreet");
  if(greet){
   greet.disabled=Boolean(strategic?.active()||combatActive(state)||!canGreet(state,n));
   const hint=panel.querySelector("#cityNpcHint");
   if(hint){
    hint.hidden=!greet.disabled;
-   hint.textContent=state.paused?"Wznów grę, żeby porozmawiać.":n.talk||n.routine?.phase==="perform"?"Zaczekaj, aż postać skończy.":combatActive(state)||state.cityTask?"Najpierw zakończ bieżącą czynność.":"Podejdź na sąsiednie pole.";
+   hint.textContent=n.danger?"Zaczekaj, aż postać poczuje się bezpiecznie.":state.paused?"Wznów grę, żeby porozmawiać.":n.talk||n.routine?.phase==="perform"?"Zaczekaj, aż postać skończy.":combatActive(state)||state.cityTask?"Najpierw zakończ bieżącą czynność.":"Podejdź na sąsiednie pole.";
   }
   greet.textContent=n.playerMemory?"Przywitaj się":"Przedstaw się";
   for(const btn of panel.querySelectorAll("[data-city-topic]")){
@@ -326,7 +332,7 @@ function refreshCityNpcNeeds(){
   social.hidden=!summary;
   if(plan)plan.hidden=Boolean(n.talk);
  }
- const supplies=[...cityNpcSupplies(state,n),...provisionOptions(state,n)];
+ const supplies=n.danger?[]:[...cityNpcSupplies(state,n),...provisionOptions(state,n)];
  const list=block.querySelector("#cityNpcSupplyList");
  if(list&&list.dataset.options!==JSON.stringify(supplies))list.refreshSupplies(supplies);
  const available=new Set(supplies.map(x=>x.uid));for(const btn of block.querySelectorAll("button[data-npc-supply]"))btn.disabled=Boolean(state.cityTask)||!canSupplyCityNpc({...state,worldMode:Boolean(strategic?.active())},n)||combatActive(state)||!available.has(btn.dataset.npcSupply);
@@ -343,7 +349,7 @@ function hud(){
  $("clock").title=weather.seasonLabel+" · "+weather.label+" · "+weather.temperature+"°C";if(activeCampaignId)$("clock").textContent+=" • "+weather.seasonLabel+" · "+weather.label;
  $("zoomLabel").textContent=Math.round(state.camera.zoom*100)+"%";$("fitCity").disabled=!["city_001","prologue_001","brzezina_001",...AGES_TEST_IDS].includes(p.map);$("fitCity").textContent=isAgesExterior(p.map)?"Cały Test AGES":p.map==="brzezina_001"?"Cała Brzezina":p.map==="prologue_001"?"Cały przesmyk":"Całe miasto";$("fitCity").title=p.map!=="city_001"?"Dopasuj całą lokację do okna":"Roboczy widok całego Miasta 1";$("prologueReviewFocus").disabled=p.map!=="prologue_001";$("prologueReviewAll").disabled=p.map!=="prologue_001";$("prologuePerf").textContent=p.map==="prologue_001"?"Renderer: "+(canvas.dataset.prologueLod||"—")+" · ostatnia klatka CPU "+(canvas.dataset.prologueFrameMs||"—")+" ms · cache "+(canvas.dataset.prologueChunks||"0")+"/12 · podgląd "+(canvas.dataset.prologueOverviewReady==="true"?"gotowy":"przygotowanie"):"Statystyki dostępne na mapie prologu.";
  const npcStats=$("npcStats");
- if(npcStats&&p.map==="prologue_001"){npcStats.textContent="Prolog R2: 11 statycznych znaczników postaci; symulacja jeszcze wyłączona.";}else if(npcStats&&cityBundle&&isNewCity(p.map)){const v=cityBackgroundSummary(cityBundle,cityBackground,p);npcStats.textContent="DNS · Miasto 1: "+v.total+" mieszkańców · "+cityBackground.filter(n=>n.home.sleep).length+" śpi · "+v.local+" lokalnie · "+v.routing+" w drodze · "+v.planned+" z celem · "+v.performing+" wykonuje czynność (L0)";}else if(npcStats){
+ if(npcStats&&p.map==="prologue_001"){npcStats.textContent="Prolog R2: 11 statycznych znaczników postaci; symulacja jeszcze wyłączona.";}else if(npcStats&&cityBundle&&isNewCity(p.map)){const v=cityBackgroundSummary(cityBundle,cityBackground,p);npcStats.textContent="DNS · Miasto 1: "+v.total+" mieszkańców · "+cityBackground.filter(n=>n.home.sleep).length+" śpi · "+v.local+" lokalnie · "+v.routing+" w drodze · "+v.planned+" z celem · "+v.performing+" wykonuje czynność (L0) · "+cityBackground.filter(n=>n.danger).length+" w alarmie";}else if(npcStats){
   const watched=currentAmbientFocus(ambient),active=ambient.actors.filter(n=>n.simulationLevel>0).length;
   const focusInfo=watched?" · obserwujesz "+watched.name+" (L"+watched.simulationLevel+", "+Math.floor(watched.focusMs/1000)+" s)":"";
   npcStats.textContent="DNS 1.0: 40 stałych · "+ambient.actors.length+" NPC tła (limit 38) · lokalnie "+ambient.nearCount+" / w kadrze "+ambient.visibleCount+" · "+active+" zaawansowanych"+focusInfo+" · zapamiętani "+ambient.remembered.size+" · utworzono "+ambient.generated+" / zwolniono "+ambient.removed+" (priorytet lokalny: "+ambient.reclaimed+")";
@@ -1093,7 +1099,7 @@ function applyCampaign(data){
  if(!data||blocked(data.player.map,data.player.floor,data.player.x,data.player.y))throw Error("Brak zgodnego zapisu lub nieprawidłowa pozycja.");
  resetAwakening();awakeningArtPromise=null;releaseMouseGuard();combatFeedback.reset();warmedCombatKey="";combatWasVisual=false;inventoryUI?.close();characterUI?.close();journalUI?.close();setPartyExpanded(false);closeNPCDialogue(true);$("objectPanel")?.remove();minimap.resetTarget();resetAmbientPopulation(ambient);
  npcs.splice(0,npcs.length,...createNPCs());restoreNPCState(npcs,data.npcState);
- cityBackground.splice(0,cityBackground.length,...createCityBackground(cityBundle,24,data.cityBackgroundState,data.player,data.clock));state.cityBackgroundState=data.cityBackgroundState??null;cityNeedsClock.reset();playerFacing="south";
+ cityDrill=null;cityBackground.splice(0,cityBackground.length,...createCityBackground(cityBundle,24,data.cityBackgroundState,data.player,data.clock));state.cityBackgroundState=data.cityBackgroundState??null;cityNeedsClock.reset();playerFacing="south";
  delete state.player.hero;delete state.player.heroProfile;delete state.player.prologue;delete state.player.vitals;delete state.player.combatSkills;delete state.player.gatheringSkills;delete state.player.craftingSkills;Object.assign(state.player,data.player);state.player.craftingSkills=normalizeCraftingSkills(state.player);state.player.gatheringSkills=normalizeGatheringSkills(state.player);state.player.vitals=normalizeVitals(state.player.vitals,state.player);state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);Object.assign(state.clock,data.clock);state.exploration=data.exploration||{};explorer.reset();state.buildingEdits=data.buildingEdits||{};state.objects=data.objects||defaultObjects();initializeBrzezinaRegrowth(state);state.inventory=data.inventory||[];state.equipment=data.equipment||{};syncPlayerGear(true);state.dialogueMemory=data.dialogueMemory||{};state.quests=data.quests||{};state.journal=normalizeJournal(data.journal);state.encounter=normalizeEncounter(data.encounter);playerFacing=state.encounter.playerFacing;state.plotEdits=data.plotEdits||{};state.gateStates=data.gateStates||{};state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();state.crimes=data.crimes||0;state.reputation=data.reputation||0;state.doors=data.doors||defaultDoors();state.worldRegion="pogranicze";state.worldPosition=data.worldPosition&&Number.isInteger(data.worldPosition.x)&&Number.isInteger(data.worldPosition.y)?{...data.worldPosition}:{...WORLD_START};state.worldTravelMinutes=data.worldTravelMinutes||0;
  state.camera.zoom=["city_001","brzezina_001",...AGES_TEST_IDS].includes(state.player.map)?clampCityZoom(data.camera?.zoom):clampZoom(data.camera?.zoom);
  restoreAmbientState(ambient,data.ambientState,performance.now(),state.player,npcs,state.gateStates);
@@ -1257,6 +1263,15 @@ const devHostileProfiles=()=>[$("devHostileStyleA").value,$("devHostileStyleB").
 $("devMixedFightBtn").addEventListener("click",()=>{if(activeCampaignId!==null||document.body.dataset.interface!=="dev")return;const ok=spawnDevGroup(state,mfsScene(state.player.map),"mixed",devHostileProfiles());notify(ok?"Dodano wojownika i kusznika.":"Test wymaga wolnego miejsca poza walką; ponowienie po resecie DEV.");if(ok){characterRedraw=true;draw();hud();}});
 $("devRangedFightBtn").addEventListener("click",()=>{if(activeCampaignId!==null||document.body.dataset.interface!=="dev")return;const ok=spawnDevGroup(state,mfsScene(state.player.map),"ranged",devHostileProfiles());notify(ok?"Dodano łucznika i kusznika.":"Test wymaga wolnego miejsca poza walką; ponowienie po resecie DEV.");if(ok){characterRedraw=true;draw();hud();}});
 $("devGroupFightBtn").addEventListener("click",()=>{if(activeCampaignId!==null||document.body.dataset.interface!=="dev")return;const ok=spawnDevGroup(state,mfsScene(state.player.map),"melee",devHostileProfiles());notify(ok?"Dodano dwóch orków testowych. Zamknij panel, aby rozpocząć starcie.":"Test wymaga wolnego miejsca w przesmyku poza walką; ponowienie po resecie DEV.");if(ok){characterRedraw=true;draw();hud();}});
+$("devCityAlarm").addEventListener("click",()=>{
+ const p=state.player,minute=gameMinute(state.clock);
+ if(activeCampaignId!==null||p.map!=="city_001"||p.floor!==0||minute===null||combatActive(state)||!cityBundle){
+  notify("Alarm wymaga ulicy Miasta 1 w DEV.");return;
+ }
+ syncCityNeeds();
+ cityDrill=cityIncident()?null:{map:p.map,floor:0,x:p.x,y:p.y,until:minute+10};
+ notify(cityDrill?"Alarm na 10 minut gry w miejscu gracza.":"Alarm odwołany. Mieszkańcy stopniowo wrócą do zajęć.");
+});
 $("devRangedKitBtn").addEventListener("click",()=>{if(activeCampaignId!==null||combatActive(state))return;grantDevWeapons(["longbow","crossbow"]);const ammo=["arrow","bolt"].filter(itemId=>!state.inventory.some(r=>r.itemId===itemId&&r.condition>0)).map(itemId=>({itemId,quantity:20,origin:"dev.weapon-test"}));if(ammo.length)addItems(state.inventory,ammo);hud();});
 $("prologueResetBtn").addEventListener("click",()=>{
  if(!prologueBundle||!confirm("Usunąć cały zapis DEV i rozpocząć Skalisty Przesmyk od początku? Kampanie pozostaną bez zmian."))return;
@@ -1693,7 +1708,7 @@ setInterval(()=>{
  if(cityBundle&&isNewCity(state.player.map)){
   const panel=$("objectPanel"),id=panel?.dataset.speaker;
   const speaker=id&&panel.querySelector("#cityNpcGreet")?cityBackground.find(n=>n.id===id):null;
-  if(stepCityBackground(cityBundle,cityBackground,state.player,state.doors,now,state.clock,speaker))draw();
+  if(stepCityBackground(cityBundle,cityBackground,state.player,state.doors,now,state.clock,speaker,cityIncident()))draw();
   return;
  }
   const changedFixed=stepNPCs(npcs,state.player,state.clock,now,state.gateStates,ambient.actors);
