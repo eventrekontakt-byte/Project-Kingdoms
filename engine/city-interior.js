@@ -17,8 +17,8 @@ export function layout(city,home){
  const result={floors,beds,entry:point(arrival.map,arrival),door:street.doors.get(door)};
  index.set(home.id,result);return result;
 }
-const open=(house,doors)=>!house.door||(doors?.[house.door.id]??house.door.initial)==="open";
-function free(p,n,actors,player){
+export const open=(house,doors)=>!house.door||(doors?.[house.door.id]??house.door.initial)==="open";
+export function free(p,n,actors,player){
  return !same(player,p)&&!actors.some(a=>a!==n&&same(a,p));
 }
 export function canEnter(city,n,actors,player,doors){
@@ -48,7 +48,7 @@ export function restoreRoom(city,n,raw,actors,player){
  if((!same(n,bed)||walking)&&s.minutes<480)s.walk=true;
 }
 export function interiorSave(n){
- return n.indoor?{room:{...point(n.map,n),...(n.home.sleep.walk?{walk:true}:{})}}:{};
+ return n.indoor&&!n.work?{room:{...point(n.map,n),...(n.home.sleep.walk?{walk:true}:{})}}:{};
 }
 function options(city,house,p){
  const scene=city.scenes.get(p.map),out=[];
@@ -98,6 +98,9 @@ export function stepRoom(city,n,actors,player,doors,minute,now,used){
   }
   return true;
  }
+ return walkInside(city,house,n,target,actors,player,now);
+}
+export function walkInside(city,house,n,target,actors,player,now){
  if(!n.roomRoute?.length||!free(n.roomRoute[0],n,actors,player))n.roomRoute=route(city,house,n,target,actors,player);
  const next=n.roomRoute.shift();
  if(!next){n.nextMove=now+880;return false;}

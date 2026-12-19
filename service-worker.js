@@ -1,14 +1,16 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03211-v1";
+const CACHE_VERSION="kingdoms-alpha-03212-v1";
 const ASSETS=[
- "./engine/game.js?v=0.3.211",
- "./engine/city-runtime.js?v=0.3.211",
- "./engine/city-npc.js?v=1.18.0",
- "./engine/city-interior.js?v=1.0.0",
+ "./engine/game.js?v=0.3.212",
+ "./engine/city-runtime.js?v=0.3.212",
+ "./engine/city-npc.js?v=1.19.0",
+ "./engine/city-workshop.js?v=1.0.0",
+ "./engine/city-interior.js?v=1.1.0",
  "./engine/city-danger.js?v=1.1.0",
  "./engine/city-bonds.js?v=1.0.0",
  "./engine/city-social.js?v=1.5.0",
  "./engine/city-dialogue.js?v=1.6.0",
+ "./engine/city-trade.js?v=1.5.0",
  "./engine/city-trade.js?v=1.4.0",
  "./engine/city-reputation.js?v=1.0.0",
  "./engine/city-goals.js?v=1.0.0",
@@ -19,7 +21,7 @@ const ASSETS=[
  "./engine/city-relations.js?v=1.0.0",
  "./engine/city-npc-appearance.js?v=1.0.0","./engine/city-npc-needs.js?v=1.0.0",
  "./engine/city-npc-routine.js?v=1.2.0",
- "./engine/city-stations.js?v=1.0.4",
+ "./engine/city-stations.js?v=1.0.5",
  "./engine/character-artwork.js?v=0.3.192",
  "./engine/game.js?v=0.3.191",
  "./engine/city-runtime.js?v=0.3.191",

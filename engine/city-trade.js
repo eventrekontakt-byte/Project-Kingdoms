@@ -26,9 +26,18 @@ export function career(n){
 const wage=m=>m.cash>=3000?16:14;
 const capacity=item=>["food","water"].includes(item)?3000:256;
 const batch=(m,input,out,limit=32)=>Math.min(limit,input?m[input]:limit,capacity(out)-m[out]);
-function route(n,points,day){
+function route(n,points,day,actors){
  const id=role(n),[,src,dst,input,out]=roles[id];
  if(!src||batch(n.market,input,out)<=0)return null;
+ // Avoid sending another specialist for a batch already covered by active orders.
+ if(actors&&(id===2||id===3)){
+  let pending=0;
+  for(const other of actors){
+   const p=other.account.parcel;
+   if(other!==n&&p?.day===day&&p.kind===id)pending+=career(other).limit;
+  }
+  if(Math.min(n.market[input],capacity(out)-n.market[out])<=pending)return null;
+ }
  const origins=points.filter(p=>p.type===src);
  const from=origins[(day+Math.floor(Number(n.id.slice(8))/6))%origins.length],to=points.find(p=>p.type===dst);
  return from&&to?{from,to,id}:null;
@@ -63,22 +72,22 @@ export function account(raw,day,points){
   a.parcel={day:p.day,from:p.from,to:p.to,kind:amount(p.kind,5)};
  return a;
 }
-export function courier(n,day,hour,points,k){
+export function courier(n,day,hour,points,k,actors=null){
  const a=n.account;
  if(a.parcel&&(a.parcel.day!==day||hour>=18))a.parcel=null;
  if(!n.home.nights||n.market.cash<wage(n.market)||hour>=18||a.paid>=day||n.routine||points.length<2||Math.min(n.vitals.hydration,n.vitals.satiety,n.vitals.rest)<25)return null;
  if(a.parcel)return points.find(p=>p.id===a.parcel.to);
  const profile=career(n);
  if(hour<profile.start)return null;
- const job=route(n,points,day);
+ const job=route(n,points,day,actors);
  if(!job&&profile.wait&&hour<12)return null;
  return job?.from??points[(Number(n.id.slice(8))+day)%points.length];
 }
-export function deliver(n,day,hour,points,k,m){
- const stop=courier(n,day,hour,points,k),a=n.account;
+export function deliver(n,day,hour,points,k,m,actors=null){
+ const stop=courier(n,day,hour,points,k,actors),a=n.account;
  if(!stop||stop.cell!==k)return false;
  if(!a.parcel){
-  const job=route(n,points,day);
+  const job=route(n,points,day,actors);
   const to=job?.to??points[(points.indexOf(stop)+Math.ceil(points.length/2))%points.length];
   a.parcel={day,from:stop.id,to:to.id,kind:job?.id||0};return true;
  }

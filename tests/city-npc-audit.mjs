@@ -25,7 +25,7 @@ for(const [scenario,k] of blocked?[["depot occupied",depots(city,g)[0].cell]]:[[
   const min=i+480,time={day:1+Math.floor(min/1440),hour:Math.floor(min/60)%24,minute:min%60};
   stops+=advanceCityBackgroundRoutines(city,actors,timer.sync(actors,time,{active:true,player:p}),time);
   for(let j=Math.ceil(i*1000/220);j<(i+1)*1000/220;j++){
-   const prev=actors.map(n=>[at(n),remote(n),n.map,n.x,n.y]),oldRumors=actors.map(n=>n.rumors.length);
+   const prev=actors.map(n=>[at(n),remote(n),n.map,n.x,n.y,n.work?.id]),oldRumors=actors.map(n=>n.rumors.length);
    stepCityBackground(city,actors,p,{},j*220,time);turns++;
    let moved=0;const cells=new Set([k]),claims=new Set();
    for(const [idx,n] of actors.entries()){
@@ -36,10 +36,10 @@ for(const [scenario,k] of blocked?[["depot occupied",depots(city,g)[0].cell]]:[[
      const [,,map,x,y]=prev[idx];
      if(map===n.map)assert.ok(Math.abs(n.x-x)+Math.abs(n.y-y)<=1);
      if(map!==n.map||x!==n.x||y!==n.y)moved++;
-     assert.ok(n.home.sleep&&!n.routine&&!n.talk);
+     assert.ok((n.home.sleep||n.work)&&!n.routine&&!n.talk);
     }else{
     assert.ok(g.legal[pos]);if(!n.home.sleep){assert.ok(!cells.has(pos));cells.add(pos);}
-    if(prev[idx][2]!==n.map){assert.equal(pos,homes.get(n.home.id));moved++;}
+    if(prev[idx][2]!==n.map){assert.equal(pos,prev[idx][5]?depots(city,g).find(d=>d.id===prev[idx][5])?.cell:homes.get(n.home.id));moved++;}
     else if(pos!==prev[idx][0]){assert.ok(g.neighbors(prev[idx][0]).includes(pos));moved++;if(prev[idx][1])remoteMoves++;}
     }
     if(n.routine){assert(!claims.has(n.routine.stationId));claims.add(n.routine.stationId);if(k===well.cell)assert.notEqual(n.routine.stationId,well.id);}

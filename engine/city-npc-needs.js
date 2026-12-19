@@ -45,7 +45,7 @@ export function createCityNeedsClock(){
 }
 export function canSupplyCityNpc(state,actor){
  const p=state?.player;
- return Boolean(p&&actor?.vitals&&!actor.home?.sleep&&!actor.danger&&p.map===actor.map&&p.floor===0&&!state.paused&&!state.worldMode&&!state.encounter?.active&&p.vitals?.hp!==0&&Math.abs(p.x-actor.x)+Math.abs(p.y-actor.y)<=1);
+ return Boolean(p&&actor?.vitals&&!actor.work&&!actor.home?.sleep&&!actor.danger&&p.map===actor.map&&p.floor===0&&!state.paused&&!state.worldMode&&!state.encounter?.active&&p.vitals?.hp!==0&&Math.abs(p.x-actor.x)+Math.abs(p.y-actor.y)<=1);
 }
 function supplyType(row,state){
  const def=definition(row?.itemId);

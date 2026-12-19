@@ -1,7 +1,7 @@
 import {goalView} from "./city-goals.js?v=1.0.0";
 import {promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline} from "./city-reputation.js?v=1.0.0";
 import {familyView} from "./city-family.js?v=1.1.0";
-import {career} from "./city-trade.js?v=1.4.0";
+import {career} from "./city-trade.js?v=1.5.0";
 import {homeView,provisionOptions,giveProvision} from "./city-home.js?v=1.2.0";
 import {craftingNotice,craftActions,normalizeCraftingSkills} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {registerFishing,fishingSpot,fishStock,fishAt} from "../systems/brzezina-fishing.js?v=1.0.0";
@@ -50,8 +50,8 @@ import {faunaActors,stepFauna} from "../systems/fauna.js?v=1.2.0";
 import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.9.1";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
-import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.211";
-import {stationLabel,localStation,stationOptions,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.4";
+import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.212";
+import {stationLabel,localStation,stationOptions,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.5";
 import {relationshipView} from "./city-relations.js?v=1.0.0";
 import {socialView} from "./city-social.js?v=1.5.0";
 import {cityNpcRoutineView} from "./city-npc-routine.js?v=1.2.0";
@@ -292,14 +292,14 @@ function refreshCityNpcNeeds(){
  const n=cityBackground.find(a=>a.id===id);if(!n||state.player.map!==n.map){closeObjectPanel();return;}
  const view=cityNpcNeedsView(n);for(const row of view.rows){const el=block.querySelector("[data-need="+row.key+"]");if(el){el.textContent=Math.floor(row.value)+" / "+row.max;el.dataset.value=String(row.value);el.dataset.level=row.level||"";}}
  const priority=block.querySelector("[data-npc-priority]");if(priority)priority.textContent=view.priorityLabel;
- const plan=panel.querySelector("#cityNpcDayPlan"),routine=cityNpcRoutineView(n,state.clock);if(plan){plan.textContent=n.home?.sleep?(n.home.sleep.walk?"Droga do łóżka":n.home.sleep.minutes===480?"Wyjście z domu":"Sen · "+n.home.sleep.minutes+" / 480 min"):n.danger?"Alarm · szuka bezpieczeństwa":n.returning?"Powrót do domu":n.delivery?(n.account.parcel?["Dostawa przesyłki","Dostawa zboża","Przemiał zboża","Wypiek chleba","Dostawa chleba","Dostawa wody"][n.account.parcel.kind||0]:"Odbiór ładunku")+" · "+n.delivery:routine.period+" · "+routine.activity+(n.routine&&n.goalName?" · "+n.goalName:"")+(routine.status?" · "+routine.status:"");plan.dataset.phase=routine.phase;plan.dataset.activity=n.home?.sleep?"home":n.danger?"danger":n.delivery?"delivery":n.routine?.kind||"walk";plan.dataset.station=n.routine?.stationId||"";plan.dataset.stage=n.routine?.phase||"";plan.dataset.remaining=n.routine?String(n.routine.remaining):"";}
+ const plan=panel.querySelector("#cityNpcDayPlan"),routine=cityNpcRoutineView(n,state.clock);if(plan){plan.textContent=n.work?(n.work.phase==="exit"?"Wyjście z warsztatu":n.work.phase==="enter"?"Droga do stanowiska · "+n.work.name:n.work.name+" · pozostało "+n.work.remaining+" min"):n.home?.sleep?(n.home.sleep.walk?"Droga do łóżka":n.home.sleep.minutes===480?"Wyjście z domu":"Sen · "+n.home.sleep.minutes+" / 480 min"):n.danger?"Alarm · szuka bezpieczeństwa":n.returning?"Powrót do domu":n.delivery?(n.account.parcel?["Dostawa przesyłki","Dostawa zboża","Przemiał zboża","Wypiek chleba","Dostawa chleba","Dostawa wody"][n.account.parcel.kind||0]:"Odbiór ładunku")+" · "+n.delivery:routine.period+" · "+routine.activity+(n.routine&&n.goalName?" · "+n.goalName:"")+(routine.status?" · "+routine.status:"");plan.dataset.phase=routine.phase;plan.dataset.activity=n.work?"work":n.home?.sleep?"home":n.danger?"danger":n.delivery?"delivery":n.routine?.kind||"walk";plan.dataset.station=n.work?.station||n.routine?.stationId||"";plan.dataset.stage=n.work?.phase||n.routine?.phase||"";plan.dataset.remaining=n.work?.phase==="perform"?String(n.work.remaining):n.routine?String(n.routine.remaining):"";}
  const greet=panel.querySelector("#cityNpcGreet");
  if(greet){
   greet.disabled=Boolean(strategic?.active()||combatActive(state)||!canGreet(state,n));
   const hint=panel.querySelector("#cityNpcHint");
   if(hint){
    hint.hidden=!greet.disabled;
-   hint.textContent=n.home?.sleep?"Zaczekaj, aż mieszkaniec wyjdzie z domu.":n.danger?"Zaczekaj, aż postać poczuje się bezpiecznie.":state.paused?"Wznów grę, żeby porozmawiać.":n.talk||n.routine?.phase==="perform"?"Zaczekaj, aż postać skończy.":combatActive(state)||state.cityTask?"Najpierw zakończ bieżącą czynność.":"Podejdź na sąsiednie pole.";
+   hint.textContent=n.work?"Zaczekaj, aż postać wyjdzie z warsztatu.":n.home?.sleep?"Zaczekaj, aż mieszkaniec wyjdzie z domu.":n.danger?"Zaczekaj, aż postać poczuje się bezpiecznie.":state.paused?"Wznów grę, żeby porozmawiać.":n.talk||n.routine?.phase==="perform"?"Zaczekaj, aż postać skończy.":combatActive(state)||state.cityTask?"Najpierw zakończ bieżącą czynność.":"Podejdź na sąsiednie pole.";
   }
   greet.textContent=n.playerMemory?"Przywitaj się":"Przedstaw się";
   for(const btn of panel.querySelectorAll("[data-city-topic]")){
@@ -332,7 +332,7 @@ function refreshCityNpcNeeds(){
   social.hidden=!summary;
   if(plan)plan.hidden=Boolean(n.talk);
  }
- const supplies=n.home?.sleep||n.danger?[]:[...cityNpcSupplies(state,n),...provisionOptions(state,n)];
+ const supplies=n.work||n.home?.sleep||n.danger?[]:[...cityNpcSupplies(state,n),...provisionOptions(state,n)];
  const list=block.querySelector("#cityNpcSupplyList");
  if(list&&list.dataset.options!==JSON.stringify(supplies))list.refreshSupplies(supplies);
  const available=new Set(supplies.map(x=>x.uid));for(const btn of block.querySelectorAll("button[data-npc-supply]"))btn.disabled=Boolean(state.cityTask)||!canSupplyCityNpc({...state,worldMode:Boolean(strategic?.active())},n)||combatActive(state)||!available.has(btn.dataset.npcSupply);
@@ -349,7 +349,12 @@ function hud(){
  $("clock").title=weather.seasonLabel+" · "+weather.label+" · "+weather.temperature+"°C";if(activeCampaignId)$("clock").textContent+=" • "+weather.seasonLabel+" · "+weather.label;
  $("zoomLabel").textContent=Math.round(state.camera.zoom*100)+"%";$("fitCity").disabled=!["city_001","prologue_001","brzezina_001",...AGES_TEST_IDS].includes(p.map);$("fitCity").textContent=isAgesExterior(p.map)?"Cały Test AGES":p.map==="brzezina_001"?"Cała Brzezina":p.map==="prologue_001"?"Cały przesmyk":"Całe miasto";$("fitCity").title=p.map!=="city_001"?"Dopasuj całą lokację do okna":"Roboczy widok całego Miasta 1";$("prologueReviewFocus").disabled=p.map!=="prologue_001";$("prologueReviewAll").disabled=p.map!=="prologue_001";$("prologuePerf").textContent=p.map==="prologue_001"?"Renderer: "+(canvas.dataset.prologueLod||"—")+" · ostatnia klatka CPU "+(canvas.dataset.prologueFrameMs||"—")+" ms · cache "+(canvas.dataset.prologueChunks||"0")+"/12 · podgląd "+(canvas.dataset.prologueOverviewReady==="true"?"gotowy":"przygotowanie"):"Statystyki dostępne na mapie prologu.";
  const npcStats=$("npcStats");
- if(npcStats&&p.map==="prologue_001"){npcStats.textContent="Prolog R2: 11 statycznych znaczników postaci; symulacja jeszcze wyłączona.";}else if(npcStats&&cityBundle&&isNewCity(p.map)){const v=cityBackgroundSummary(cityBundle,cityBackground,p);npcStats.textContent="DNS · Miasto 1: "+v.total+" mieszkańców · "+cityBackground.filter(n=>n.home.sleep&&!n.home.sleep.walk&&n.home.sleep.minutes<480).length+" śpi · "+v.local+" lokalnie · "+v.routing+" w drodze · "+v.planned+" z celem · "+v.performing+" wykonuje czynność (L0) · "+cityBackground.filter(n=>n.danger).length+" w alarmie";}else if(npcStats){
+ if(npcStats&&p.map==="prologue_001"){npcStats.textContent="Prolog R2: 11 statycznych znaczników postaci; symulacja jeszcze wyłączona.";}else if(npcStats&&cityBundle&&isNewCity(p.map)){const v=cityBackgroundSummary(cityBundle,cityBackground,p);npcStats.textContent="DNS · Miasto 1: "+v.total+" mieszkańców · "+cityBackground.filter(n=>n.home.sleep&&!n.home.sleep.walk&&n.home.sleep.minutes<480).length+" śpi · "+v.local+" lokalnie · "+v.routing+" w drodze · "+v.planned+" z celem · "+v.performing+" wykonuje czynność (L0) · "+cityBackground.filter(n=>n.danger).length+" w alarmie";
+  for(const n of cityBackground)if(n.work){
+   const w=n.work;
+   npcStats.textContent+=" · "+n.name+" — "+w.name+" ("+(w.phase==="perform"?w.remaining+" min":w.phase==="enter"?"dojście":"wyjście")+")";
+  }
+ }else if(npcStats){
   const watched=currentAmbientFocus(ambient),active=ambient.actors.filter(n=>n.simulationLevel>0).length;
   const focusInfo=watched?" · obserwujesz "+watched.name+" (L"+watched.simulationLevel+", "+Math.floor(watched.focusMs/1000)+" s)":"";
   npcStats.textContent="DNS 1.0: 40 stałych · "+ambient.actors.length+" NPC tła (limit 38) · lokalnie "+ambient.nearCount+" / w kadrze "+ambient.visibleCount+" · "+active+" zaawansowanych"+focusInfo+" · zapamiętani "+ambient.remembered.size+" · utworzono "+ambient.generated+" / zwolniono "+ambient.removed+" (priorytet lokalny: "+ambient.reclaimed+")";
@@ -541,7 +546,7 @@ function drawNPCs(cx,cy,w,h,size,actors=npcs,depth=[],onSprite=()=>{},fog=null){
   const sx=(x+.5-cx)*size+w/2,sy=(y+.5-cy)*size+h/2;
   if(sx<-size||sy<-size||sx>w+size||sy>h+size)continue;
   depth.push({id:n.id,depth:y+.88,priority:0,draw:()=>{
-  const pose=!walking&&n.indoor&&!n.home.sleep.walk&&n.home.sleep.minutes<480?{clip:"sleep",direction:n.direction,dx:0,dy:0}:!walking&&n.routine&&marketGraph?stationPose(marketGraph,n,n.routine):null;
+  const pose=!walking&&n.work?.phase==="perform"?{clip:"work",direction:n.direction,dx:0,dy:0}:!walking&&n.indoor&&!n.work&&!n.home.sleep.walk&&n.home.sleep.minutes<480?{clip:"sleep",direction:n.direction,dx:0,dy:0}:!walking&&n.routine&&marketGraph?stationPose(marketGraph,n,n.routine):null;
   const rendered=characterArt.draw(ctx,appearance(n),pose?.direction||n.direction,walking,sx+(pose?.dx||0)*size,sy+(pose?.dy||0)*size,size,now,(n.id?.length||0)*137+(n.x%5)*31,pose?.clip);
   if(rendered){if(pose)canvas.dataset.npcStationClip=rendered.clip;characterVisible=true;onSprite(n,rendered);if(n.important){ctx.strokeStyle="#f5d692";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(sx,sy+size*.38,size*.32,size*.12,0,0,Math.PI*2);ctx.stroke();}}
   else{

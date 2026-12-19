@@ -7,7 +7,7 @@ const gain=consumableEffects({itemId:"water-flask"}).find(e=>e.stat==="hydration
 const times={drink:CITY_ROUTINE_RULES.drinkMinutes,fill:CITY_ROUTINE_RULES.drinkMinutes,rest:CITY_ROUTINE_RULES.restMinutes};
 export const stationLabel={drink:"Napij się",fill:"Napełnij bukłak",rest:"Odpocznij"};
 export function stationOwner(actors,st){
- return actors.find(a=>a.routine?.stationId===st.id)||actors.find(a=>!a.home?.sleep&&a.x===st.x&&a.y===st.y)||null;
+ return actors.find(a=>a.routine?.stationId===st.id)||actors.find(a=>!a.work&&!a.home?.sleep&&a.x===st.x&&a.y===st.y)||null;
 }
 export function localStation(graph,p,objectId=null){
  if(!graph||p?.map!==graph.scene.id||p.floor!==0)return null;
