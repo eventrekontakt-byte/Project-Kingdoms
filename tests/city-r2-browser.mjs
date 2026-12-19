@@ -78,7 +78,16 @@ try{
  await page.locator("#cityPlayerMemory").waitFor({state:"visible"});
  assert.match(await page.locator("#cityPlayerMemory").textContent(),/Woda · porcje: 1/);
  await page.screenshot({path:"qa-artifacts/ui/city-npc-r8.png"});
- assert.equal(await page.locator("[data-city-topic]:disabled").count(),4);
+ assert.equal(await page.locator("[data-city-topic]:disabled").count(),5);
+ await page.evaluate(()=>{
+  document.querySelector("#pauseBtn").click();
+  const ask=document.querySelector("[data-city-topic=work]");
+  if(!ask||ask.hidden||ask.disabled)throw Error("Work topic unavailable beside resident");
+  ask.click();
+  document.querySelector("#pauseBtn").click();
+ });
+ assert.match(await page.locator("#cityNpcReply").textContent(),/Roznoszę|Wożę|Mielę|Piekę|Zaopatruję|Dowożę/);
+ await page.screenshot({path:"qa-artifacts/ui/city-npc-r14.png"});
  await page.evaluate(()=>{
   document.querySelector("#pauseBtn").click();
   const ask=document.querySelector("[data-city-topic=news]");

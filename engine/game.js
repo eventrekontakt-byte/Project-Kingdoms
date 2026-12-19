@@ -1,3 +1,4 @@
+import {career} from "./city-trade.js?v=1.2.0";
 import {homeView,provisionOptions,giveProvision} from "./city-home.js?v=1.0.0";
 import {craftingNotice,craftActions,normalizeCraftingSkills} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {registerFishing,fishingSpot,fishStock,fishAt} from "../systems/brzezina-fishing.js?v=1.0.0";
@@ -46,12 +47,12 @@ import {faunaActors,stepFauna} from "../systems/fauna.js?v=1.2.0";
 import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.9.1";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
-import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.204";
+import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.205";
 import {stationLabel,localStation,stationOptions,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.3";
 import {relationshipView} from "./city-relations.js?v=1.0.0";
 import {socialView} from "./city-social.js?v=1.3.0";
 import {cityNpcRoutineView} from "./city-npc-routine.js?v=1.2.0";
-import {QUESTIONS,askResident} from "./city-dialogue.js?v=1.1.0";
+import {QUESTIONS,askResident} from "./city-dialogue.js?v=1.2.0";
 import {canGreet,greetResident,offerSupply,playerMemoryView} from "./city-player.js?v=1.0.0";
 import {gameMinute,createCityNeedsClock,cityNpcNeedsView,canSupplyCityNpc,cityNpcSupplies} from "./city-npc-needs.js?v=1.0.0";
 import {clampZoom} from "../ui/minimap.js?v=0.3.29";
@@ -287,7 +288,7 @@ function refreshCityNpcNeeds(){
   }
   const memory=panel.querySelector("#cityPlayerMemory");
   const text=playerMemoryView(n,document.body.dataset.interface!=="player")+"\n"+homeView(n,document.body.dataset.interface!=="player")+
-   (n.account&&document.body.dataset.interface!=="player"?"\nPortfel "+n.account.cash+" · zlecenia "+n.account.jobs+" · wydatki "+n.account.spent+"\nMiasto · chleb "+n.market.food+" · woda "+n.market.water+" · kasa "+n.market.cash+"\nZboże "+n.market.grain+" · mąka "+n.market.flour+" · wypiek "+n.market.loaves:"");
+   (n.account&&document.body.dataset.interface!=="player"?"\n"+career(n).title+" · kompetencje "+career(n).score+"/100 · praca w zawodzie "+n.account.practice+"\nPortfel "+n.account.cash+" · zlecenia "+n.account.jobs+" · wydatki "+n.account.spent+"\nMiasto · chleb "+n.market.food+" · woda "+n.market.water+" · kasa "+n.market.cash+"\nZboże "+n.market.grain+" · mąka "+n.market.flour+" · wypiek "+n.market.loaves:"");
   if(memory.textContent!==text)memory.textContent=text;
  }
  const relations=panel.querySelector("#cityNpcRelations");

@@ -1,4 +1,4 @@
-import {market,depots,account,profession,courier,deliver,order} from "./city-trade.js?v=1.1.0";
+import {market,depots,account,profession,courier,deliver,order} from "./city-trade.js?v=1.2.0";
 import {homesFor,household,advanceHousehold,enterHome} from "./city-home.js?v=1.0.0";
 import {restoreRumors} from "./city-rumors.js?v=1.0.0";
 import {restorePlayerMemory} from "./city-player.js?v=1.0.0";
@@ -96,6 +96,7 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
   actor.playerMemory=restorePlayerMemory(a?.playerMemory,gameMinute(clock));
   if(Number.isInteger(a?.goal)&&graph.legal[a.goal]&&a.goal!==k&&accepted.has(i)){actor.goal=a.goal;actor.goalName=graph.zoneByCell.get(a.goal)?.name||null;}
   restoreCityRoutine(graph,actor,accepted.has(i)?a?.dayPlan:{lastStop:a?.dayPlan?.lastStop,marketAfter:a?.dayPlan?.marketAfter,retryAfter:a?.dayPlan?.retryAfter},claimed,gameMinute(clock));
+  if(a?.returning===true&&accepted.has(i)&&!actor.routine&&(!clock||clock.hour>=20||clock.hour<5))actor.returning=true;
   actors.push(actor);
  }
  const ids=new Set(actors.map(a=>a.id));
@@ -104,7 +105,7 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
  return actors;
 }
 export function exportCityBackground(bundle,actors){
- if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,market:market(actors[0]?.market),social:saveMeetings(actors),actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,account:structuredClone(a.account),home:structuredClone(a.home),x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,personality:{...a.personality},playerMemory:restorePlayerMemory(a.playerMemory),rumors:a.rumors.map(r=>({...r,route:[...r.route]})),vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
+ if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,market:market(actors[0]?.market),social:saveMeetings(actors),actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,returning:Boolean(a.returning),account:structuredClone(a.account),home:structuredClone(a.home),x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,personality:{...a.personality},playerMemory:restorePlayerMemory(a.playerMemory),rumors:a.rumors.map(r=>({...r,route:[...r.route]})),vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
 }
 export function cityBackgroundAt(actors,player,x,y){
  if(!player||player.floor)return null;
@@ -164,7 +165,9 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
    continue;
   }
   const night=routines&&(clock.hour>=20||clock.hour<5);
-  const returning=night&&!a.routine&&(a.vitals.rest<80||clock.hour>=20)&&!routines.stations.some(st=>st.cell===key(s,a.x,a.y));
+  // Crossing a service approach on the walk home must not restart a bench visit.
+  const returning=night&&!a.routine&&(a.returning||((a.vitals.rest<80||clock.hour>=20)&&
+   (a.lastStop?.kind==="rest"||!routines.stations.some(st=>st.cell===key(s,a.x,a.y)))));
   if(Boolean(a.returning)!==Boolean(returning)){a.path=[];a.goal=null;a.goalName=null;a.returning=Boolean(returning);}
   const points=routines?depots(bundle,graph):null;
   const job=points&&courier(a,clock.day,clock.hour,points,key(s,a.x,a.y));

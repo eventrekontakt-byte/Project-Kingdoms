@@ -1,4 +1,4 @@
-// R13. Local courier contracts and fixed-price household deliveries (L0).
+// R14. Local courier contracts and fixed-price household deliveries (L0).
 import {definition} from "../systems/inventory.js?v=1.2.0";
 export const prices=Object.freeze({food:definition("bread").baseValue,water:1});
 // Fixed specialties. Every shipment requires both physical stops.
@@ -10,9 +10,20 @@ const roles=[
 ];
 const role=n=>Number(n.id.slice(8))%roles.length;
 export const profession=n=>roles[role(n)][0];
+const titles=["Początkujący","Uczeń","Czeladnik","Specjalista","Mistrz","Arcymistrz"];
+export function career(n){
+ const id=Number(n.id.slice(8)),a=n.account;
+ const initial=20+(id*7+3)%20;
+ const score=Math.min(100,initial+Math.floor(a.practice/3));
+ const tier=Math.floor(score/20);
+ const urgent=a.cash<24;
+ const start=urgent?8:8+id%4;
+ const wait=role(n)!==0&&!urgent&&n.personality.ambition+n.personality.patience>=110;
+ return {score,title:titles[tier],start,urgent,wait,limit:32+4*Math.max(0,tier-1),bonus:Math.max(0,tier-1)};
+}
 const wage=m=>m.cash>=3000?16:14;
 const capacity=item=>["food","water"].includes(item)?3000:256;
-const batch=(m,input,out)=>Math.min(32,input?m[input]:32,capacity(out)-m[out]);
+const batch=(m,input,out,limit=32)=>Math.min(limit,input?m[input]:limit,capacity(out)-m[out]);
 function route(n,points,day){
  const id=role(n),[,src,dst,input,out]=roles[id];
  if(!src||batch(n.market,input,out)<=0)return null;
@@ -44,7 +55,7 @@ export function depots(city,g){
  routes.set(city,points);return points;
 }
 export function account(raw,day,points){
- const a={cash:raw===undefined?40:amount(raw?.cash),paid:amount(raw?.paid),ordered:amount(raw?.ordered),jobs:amount(raw?.jobs),earned:raw?.earned===undefined?amount(raw?.jobs)*16:amount(raw?.earned),spent:amount(raw?.spent),parcel:null};
+ const a={practice:Math.min(amount(raw?.practice),amount(raw?.jobs)),cash:raw===undefined?40:amount(raw?.cash),paid:amount(raw?.paid),ordered:amount(raw?.ordered),jobs:amount(raw?.jobs),earned:raw?.earned===undefined?amount(raw?.jobs)*16:amount(raw?.earned),spent:amount(raw?.spent),parcel:null};
  const p=raw?.parcel;
  if(p&&Number.isSafeInteger(p.day)&&p.day>a.paid&&(day==null||p.day===day)&&p.from!==p.to&&[p.from,p.to].every(id=>points.some(s=>s.id===id)))
   a.parcel={day:p.day,from:p.from,to:p.to,kind:amount(p.kind,5)};
@@ -53,9 +64,13 @@ export function account(raw,day,points){
 export function courier(n,day,hour,points,k){
  const a=n.account;
  if(a.parcel&&(a.parcel.day!==day||hour>=18))a.parcel=null;
- if(!n.home.nights||n.market.cash<wage(n.market)||hour<8+Number(n.id.slice(8))%4||hour>=18||a.paid>=day||n.routine||points.length<2||Math.min(n.vitals.hydration,n.vitals.satiety,n.vitals.rest)<25)return null;
+ if(!n.home.nights||n.market.cash<wage(n.market)||hour>=18||a.paid>=day||n.routine||points.length<2||Math.min(n.vitals.hydration,n.vitals.satiety,n.vitals.rest)<25)return null;
  if(a.parcel)return points.find(p=>p.id===a.parcel.to);
- return route(n,points,day)?.from??points[(Number(n.id.slice(8))+day)%points.length];
+ const profile=career(n);
+ if(hour<profile.start)return null;
+ const job=route(n,points,day);
+ if(!job&&profile.wait&&hour<12)return null;
+ return job?.from??points[(Number(n.id.slice(8))+day)%points.length];
 }
 export function deliver(n,day,hour,points,k,m){
  const stop=courier(n,day,hour,points,k),a=n.account;
@@ -65,7 +80,8 @@ export function deliver(n,day,hour,points,k,m){
   const to=job?.to??points[(points.indexOf(stop)+Math.ceil(points.length/2))%points.length];
   a.parcel={day,from:stop.id,to:to.id,kind:job?.id||0};return true;
  }
- const pay=wage(m);
+ const skilled=a.parcel.kind===role(n),profile=career(n);
+ const pay=wage(m)+(skilled&&m.cash>4000?profile.bonus:0);
  if(m!==n.market||m.cash<pay)return false;
  if(a.parcel.kind){
   const [,src,dst,input,out]=roles[a.parcel.kind];
@@ -73,13 +89,14 @@ export function deliver(n,day,hour,points,k,m){
    a.parcel=null;return false;
   }
   // Other deliveries may have used the remaining capacity since pickup.
-  const quantity=batch(m,input,out);
+  const quantity=batch(m,input,out,profile.limit);
   if(quantity<=0){a.parcel=null;return false;}
   if(input)m[input]-=quantity;
   else if(out==="grain")m.harvested+=quantity;
   else m.imported+=quantity;
   m[out]+=quantity;
  }
+ if(skilled)a.practice++;
  a.paid=day;a.jobs++;a.parcel=null;m.cash-=pay;a.cash+=pay;a.earned+=pay;return true;
 }
 // Standing order paid on delivery at home. Alternate units to cover both needs.

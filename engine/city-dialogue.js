@@ -1,9 +1,11 @@
+import {career} from "./city-trade.js?v=1.2.0";
 import {heardNews} from "./city-rumors.js?v=1.0.0";
 // R9. Answers are derived from the speaker's own records, never the other NPC's attitude.
 import {canGreet,greetResident} from "./city-player.js?v=1.0.0";
 import {cityNpcNeedsView,gameMinute} from "./city-npc-needs.js?v=1.0.0";
 
 export const QUESTIONS=Object.freeze({
+ work:"Jak ci idzie w pracy?",
  needs:"Czego ci potrzeba?",
  people:"Kogo tu znasz?",
  news:"Co u ciebie słychać?",
@@ -39,6 +41,23 @@ export function askResident(state,n,actors,topic){
  // A return conversation counts as a visit, but questions never grant relationship points.
  greetResident(state,n);
  if(topic==="rumors")return heardNews(n,actors,now,names);
+ if(topic==="work"){
+  if(!n.account||!n.home)return answer("Dopiero rozglądam się za pracą.");
+  const a=n.account,profile=career(n),{hour,day}=state.clock;
+  const trade=["Roznoszę przesyłki.","Wożę zboże do spichlerza.","Mielę zboże na mąkę.","Piekę chleb.","Zaopatruję halę targową w chleb.","Dowożę wodę na targ."][Number(n.id.slice(8))%6];
+  let news;
+  if(a.paid===day)news="Na dziś praca skończona. Zapłata już w kieszeni.";
+  else if(a.parcel?.day===day&&hour<18)news=["Dziś niosę przesyłkę.","Wiozę zboże do spichlerza.","Z ziarnem idę do młyna.","Niosę mąkę do piekarni.","Niosę świeży chleb na targ.","Wiozę wodę do hali targowej."][a.parcel.kind];
+  else if(hour>=18)news="Na dziś koniec zleceń.";
+  else if(!n.home.nights)news="Pierwszą zmianę zacznę po nocy w domu.";
+  else if(Math.min(n.vitals.hydration,n.vitals.satiety,n.vitals.rest)<25)news="Najpierw muszę dojść do siebie.";
+  else if(n.delivery)news="Idę po ładunek. Miejsce odbioru to "+n.delivery+".";
+  else if(profile.urgent&&privateDetails)news="Krucho u mnie z pieniędzmi. Wezmę też zwykłą przesyłkę.";
+  else if(hour<profile.start)news="Zaczynam o "+profile.start+".00.";
+  else if(profile.wait&&hour<12)news="Do południa wolę poczekać na pracę w swoim fachu.";
+  else news="Jeśli trzeba, podejmę się też zwykłej dostawy.";
+  return answer(trade+" "+news+(privateDetails?" Mój stopień w zawodzie to "+profile.title.toLowerCase()+".":""));
+ }
  if(topic==="needs"){
   const key=cityNpcNeedsView(n).priority;
   return answer(key?needs[key][Number(n.vitals[key]<=25)]:"Dziękuję, na razie niczego mi nie brakuje.");

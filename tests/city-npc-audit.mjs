@@ -4,7 +4,7 @@ import {loadCityR2,cityPublicNavigation,createCityBackground,advanceCityBackgrou
 import {createCityNeedsClock} from "../engine/city-npc-needs.js?v=1.0.0";
 import {cityRoutineIndex} from "../engine/city-npc-routine.js?v=1.2.0";
 import {RUMOR_RULES} from "../engine/city-rumors.js?v=1.0.0";
-import {depots} from "../engine/city-trade.js?v=1.1.0";
+import {depots} from "../engine/city-trade.js?v=1.2.0";
 const city=await loadCityR2("maps/",async p=>({ok:true,json:async()=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"))}));
 const g=cityPublicNavigation(city),width=g.scene.width,at=n=>n.y*width+n.x;
 const well=cityRoutineIndex(g).stations.find(s=>s.kind==="drink");
