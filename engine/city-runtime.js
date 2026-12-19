@@ -18,4 +18,4 @@ export async function loadCityR2(base,fetcher=fetch){
  if(!b.tavern)throw Error("Brak wejścia do karczmy");
  return b;
 }
-export {createCityBackground,stepCityBackground,cityPublicNavigation,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,CITY_NPC_RULES} from "./city-npc.js?v=1.9.0";
+export {createCityBackground,stepCityBackground,cityPublicNavigation,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,CITY_NPC_RULES} from "./city-npc.js?v=1.10.0";

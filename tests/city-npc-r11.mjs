@@ -24,7 +24,7 @@ assert.deepEqual(repaired.slice(1).map(a=>a.home.id),group.slice(1).map(a=>a.hom
 const a=group[0],h=homes.find(h=>h.id===a.home.id),w=g.scene.width;
 const pos=k=>({map:g.scene.id,floor:0,x:k%w,y:Math.floor(k/w)});
 const door=pos(h.cell),player=pos(g.neighbors(h.cell)[0]),clock={day:1,hour:21,minute:0};
-Object.assign(a,door);a.vitals.rest=30;a.home.food=1;a.home.pantry=2;
+a.account.cash=0;Object.assign(a,door);a.vitals.rest=30;a.home.food=1;a.home.pantry=2;
 stepCityBackground(city,[a],player,{},0,clock);
 assert.ok(a.home.sleep);assert.equal(a.home.food,3);assert.equal(a.home.pantry,0);
 assert.equal(cityBackgroundAt([a],player,a.x,a.y),null);

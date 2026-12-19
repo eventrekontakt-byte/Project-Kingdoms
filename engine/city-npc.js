@@ -1,3 +1,4 @@
+import {market,depots,account,courier,deliver,order} from "./city-trade.js?v=1.0.0";
 import {homesFor,household,advanceHousehold,enterHome} from "./city-home.js?v=1.0.0";
 import {restoreRumors} from "./city-rumors.js?v=1.0.0";
 import {restorePlayerMemory} from "./city-player.js?v=1.0.0";
@@ -76,7 +77,7 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
  }
  // Reserve valid saved positions first, so repairing an invalid row cannot displace another identity.
  for(let i=0;i<limit;i++){const a=byId.get("city-bg-"+i);if(!a||sleeping.has(i)||!graph.allowed(a.x,a.y))continue;const k=key(s,a.x,a.y);if(used.has(k)||!graph.neighbors(k).length)continue;accepted.set(i,k);used.add(k);}
- const actors=[];
+ const actors=[],trade=market(valid?saved.market:undefined),points=depots(bundle,graph);
  for(let i=0;i<limit;i++){
   const a=byId.get("city-bg-"+i);let k=sleeping.get(i)?.cell??accepted.get(i);
   if(k===undefined){const base=Math.floor((i+.5)*pool.length/limit);for(let n=0;n<pool.length;n++){const q=pool[(base+n)%pool.length];if(!used.has(q)&&homes[0].distances[q]>=0){k=q;used.add(k);break;}}}
@@ -91,6 +92,7 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
   if(!home)continue;
   assigned.add(home);actor.home=household(home,a?.home);
   if(sleeping.has(i)){actor.home.sleep={since:a.home.sleep.since,minutes:a.home.sleep.minutes};actor.map=home.id+".sleep";}
+  actor.market=trade;actor.account=account(a?.account,clock?.day,points);
   actor.playerMemory=restorePlayerMemory(a?.playerMemory,gameMinute(clock));
   if(Number.isInteger(a?.goal)&&graph.legal[a.goal]&&a.goal!==k&&accepted.has(i)){actor.goal=a.goal;actor.goalName=graph.zoneByCell.get(a.goal)?.name||null;}
   restoreCityRoutine(graph,actor,accepted.has(i)?a?.dayPlan:{lastStop:a?.dayPlan?.lastStop,marketAfter:a?.dayPlan?.marketAfter,retryAfter:a?.dayPlan?.retryAfter},claimed,gameMinute(clock));
@@ -102,7 +104,7 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
  return actors;
 }
 export function exportCityBackground(bundle,actors){
- if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,social:saveMeetings(actors),actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,home:structuredClone(a.home),x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,personality:{...a.personality},playerMemory:restorePlayerMemory(a.playerMemory),rumors:a.rumors.map(r=>({...r,route:[...r.route]})),vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
+ if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,market:market(actors[0]?.market),social:saveMeetings(actors),actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,account:structuredClone(a.account),home:structuredClone(a.home),x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,personality:{...a.personality},playerMemory:restorePlayerMemory(a.playerMemory),rumors:a.rumors.map(r=>({...r,route:[...r.route]})),vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
 }
 export function cityBackgroundAt(actors,player,x,y){
  if(!player||player.floor)return null;
@@ -150,7 +152,7 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
  // Only an active face-to-face exchange can briefly pause an idle walker.
  const listening=a=>a===speaker&&!a.routine&&minute!==null&&minute<a.listenUntil&&
   Math.abs(a.x-player.x)+Math.abs(a.y-player.y)<=1&&Math.min(a.vitals.rest,a.vitals.hydration,a.vitals.satiety)>25;
- if(routines&&meetNeighbors(graph,actors,clock,now,a=>!a.home.sleep&&!a.returning&&nearSector(a,player)&&!listening(a),used))changed=true;
+ if(routines&&meetNeighbors(graph,actors,clock,now,a=>!a.home.sleep&&!a.returning&&!a.delivery&&nearSector(a,player)&&!listening(a),used))changed=true;
  for(let i=0;i<actors.length;i++){
   const a=actors[(start+i)%actors.length];
   if(a.talk||listening(a)||now<a.nextMove||a.routine?.phase==="perform")continue;
@@ -161,10 +163,13 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
    }
    continue;
   }
-  const night=routines&&(clock.hour>=21||clock.hour<5);
-  const returning=night&&!a.routine&&a.vitals.rest<80&&!routines.stations.some(st=>st.cell===key(s,a.x,a.y));
+  const night=routines&&(clock.hour>=20||clock.hour<5);
+  const returning=night&&!a.routine&&(a.vitals.rest<80||clock.hour>=20)&&!routines.stations.some(st=>st.cell===key(s,a.x,a.y));
   if(Boolean(a.returning)!==Boolean(returning)){a.path=[];a.goal=null;a.goalName=null;a.returning=Boolean(returning);}
-  const remote=!returning&&!nearSector(a,player);
+  const points=routines?depots(bundle,graph):null;
+  const job=points&&courier(a,clock.day,clock.hour,points,key(s,a.x,a.y));
+  if((a.delivery||null)!==(job?.name||null)){a.path=[];a.goal=null;a.goalName=null;a.delivery=job?.name||null;}
+  const remote=!returning&&!job&&!nearSector(a,player);
   if(remote&&(!routines||a.lastDistantStep===minute||(minute+(start+i)%actors.length)%3!==0))continue;
   // Both planning and previously cached steps respect other actors' approach cells.
   // Read live routines so claims and cancellations take effect within this tick.
@@ -175,11 +180,22 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
   if(returning){
    const home=homesFor(bundle,graph).find(h=>h.id===a.home.id);
    if(home.cell===key(s,a.x,a.y)){
-    enterHome(a,minute);a.returning=false;used.delete(home.cell);changed=true;continue;
+    order(a,clock.day,a.market);enterHome(a,minute);a.returning=false;used.delete(home.cell);changed=true;continue;
    }
    if(!a.path.length){
     if(plans>=CITY_NPC_RULES.plansPerTick)continue;
     plans++;a.path=cityRoutineSegment(graph,a,home,occupied,CITY_NPC_RULES);
+    if(!a.path.length){a.nextMove=now+800;continue;}
+   }
+  }
+  if(job){
+   const at=key(s,a.x,a.y);
+   if(at===job.cell){
+    deliver(a,clock.day,clock.hour,points,at,a.market);a.delivery=null;a.nextMove=now+800;changed=true;continue;
+   }
+   if(!a.path.length){
+    if(plans>=CITY_NPC_RULES.plansPerTick)continue;
+    plans++;a.path=cityRoutineSegment(graph,a,job,occupied,CITY_NPC_RULES);
     if(!a.path.length){a.nextMove=now+800;continue;}
    }
   }

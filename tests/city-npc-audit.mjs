@@ -4,12 +4,14 @@ import {loadCityR2,cityPublicNavigation,createCityBackground,advanceCityBackgrou
 import {createCityNeedsClock} from "../engine/city-npc-needs.js?v=1.0.0";
 import {cityRoutineIndex} from "../engine/city-npc-routine.js?v=1.2.0";
 import {RUMOR_RULES} from "../engine/city-rumors.js?v=1.0.0";
+import {depots} from "../engine/city-trade.js?v=1.0.0";
 const city=await loadCityR2("maps/",async p=>({ok:true,json:async()=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"))}));
 const g=cityPublicNavigation(city),width=g.scene.width,at=n=>n.y*width+n.x;
 const well=cityRoutineIndex(g).stations.find(s=>s.kind==="drink");
-const days=process.argv.includes("--fortnight")?14:process.argv.includes("--week")?7:2;
+const days=process.argv.includes("--month")?30:process.argv.includes("--fortnight")?14:process.argv.includes("--week")?7:2;
 const nearby=g.neighbors(well.cell)[0];
-for(const [scenario,k] of [["well occupied",well.cell],["well free",nearby]]){
+const blocked=process.argv.includes("--depot");
+for(const [scenario,k] of blocked?[["depot occupied",depots(city,g)[0].cell]]:[["well occupied",well.cell],["well free",nearby]]){
  const p={map:g.scene.id,floor:0,x:k%width,y:Math.floor(k/width)},timer=createCityNeedsClock();
  let actors=createCityBackground(city,24,null,p),steps=0,stops=0,snapshots=0,turns=0,dayOne=0,remoteMoves=0;
  const remote=n=>Math.abs(Math.floor(n.x/16)-Math.floor(p.x/16))>2||Math.abs(Math.floor(n.y/16)-Math.floor(p.y/16))>2;
@@ -41,9 +43,17 @@ for(const [scenario,k] of [["well occupied",well.cell],["well free",nearby]]){
  assert.ok(meetings>dayOne,"social activity must continue on day two");
  assert.ok(steps>0&&stops>0&&remoteMoves>0&&actors.some(n=>n.rumors.length));
  const result={scenario,nights:actors.map(n=>n.home.nights),turns,steps,remoteMoves,stops,meetings,snapshots,heard:actors.reduce((v,n)=>v+n.rumors.length,0),hungry:actors.filter(a=>a.vitals.satiety<=50).length,thirsty:actors.filter(a=>a.vitals.hydration<=50).length,tired:actors.filter(a=>a.vitals.rest<=50).length};
+ result.market=actors[0].market;result.jobs=actors.reduce((s,n)=>s+n.account.jobs,0);
+ if(blocked){
+  assert.ok(result.jobs>0&&result.jobs<24*(days-1));
+  assert.ok(actors.every(n=>!n.account.parcel));
+ }else assert.ok(actors.every(n=>n.account.jobs>0));
+ assert.equal(actors.reduce((sum,n)=>sum+n.account.spent,0),3*(3000-result.market.food)+3000-result.market.water);
+ assert.ok(actors.every(n=>n.account.cash===40+n.account.jobs*16-n.account.spent));
+ assert.equal(actors.reduce((v,n)=>v+n.account.cash,actors[0].market.cash),6960);
  if(days<=7){
   assert.deepEqual([result.hungry,result.thirsty,result.tired],[0,0,0]);
   assert.ok(actors.length===24&&actors.every(a=>a.home.nights===days));
- }else assert.ok(actors.every(a=>a.home.pantry===0&&a.home.food===0));
+ }else assert.deepEqual([result.hungry,result.thirsty,result.tired],[0,0,0]);
  console.log(days+" day audit PASS",JSON.stringify(result));
 }
