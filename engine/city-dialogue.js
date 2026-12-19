@@ -1,12 +1,14 @@
+import {goalReply} from "./city-goals.js?v=1.0.0";
 import {opinion,reputation,checkDeadline} from "./city-reputation.js?v=1.0.0";
 import {bond} from "./city-bonds.js?v=1.0.0";
-import {career} from "./city-trade.js?v=1.3.0";
+import {career} from "./city-trade.js?v=1.4.0";
 import {heardNews} from "./city-rumors.js?v=1.0.0";
 // R9. Answers are derived from the speaker's own records, never the other NPC's attitude.
 import {canGreet,greetResident} from "./city-player.js?v=1.1.0";
 import {cityNpcNeedsView,gameMinute} from "./city-npc-needs.js?v=1.0.0";
 
 export const QUESTIONS=Object.freeze({
+ plans:"Jakie masz plany?",
  work:"Jak ci idzie w pracy?",
  needs:"Czego ci potrzeba?",
  reputation:"Co o mnie myślisz?",
@@ -48,6 +50,7 @@ export function askResident(state,n,actors,topic){
  greetResident(state,n);
  if(topic==="reputation")return answer(opinion(n,now));
  if(topic==="rumors")return heardNews(n,actors,now,names);
+ if(topic==="plans")return answer(goalReply(n,privateDetails));
  if(topic==="work"){
   if(!n.account||!n.home)return answer("Dopiero rozglądam się za pracą.");
   const a=n.account,profile=career(n),{hour,day}=state.clock;

@@ -1,6 +1,7 @@
+import {goalView} from "../engine/city-goals.js?v=1.0.0";
 import {promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline} from "../engine/city-reputation.js?v=1.0.0";
-import {familyView} from "../engine/city-family.js?v=1.0.0";
-import {career} from "../engine/city-trade.js?v=1.3.0";
+import {familyView} from "../engine/city-family.js?v=1.1.0";
+import {career} from "../engine/city-trade.js?v=1.4.0";
 import {homeView,provisionOptions,giveProvision} from "../engine/city-home.js";
 // Test the actual panel functions in isolation with a minimal DOM double.
 // The browser workflow separately covers rendering, touch interaction and startup.
@@ -12,7 +13,7 @@ import {cityNpcRoutineView} from "../engine/city-npc-routine.js?v=1.2.0";
 import {cityNpcProfile} from "../engine/city-npc-appearance.js?v=1.0.0";
 import {personalityFor,relationshipView} from "../engine/city-relations.js?v=1.0.0";
 import {canGreet,greetResident,offerSupply,playerMemoryView} from "../engine/city-player.js?v=1.1.0";
-import {QUESTIONS,askResident} from "../engine/city-dialogue.js?v=1.5.0";
+import {QUESTIONS,askResident} from "../engine/city-dialogue.js?v=1.6.0";
 import {socialView} from "../engine/city-social.js?v=1.5.0";
 import {normalizeInventory} from "../systems/inventory.js?v=1.2.0";
 class El{
@@ -40,7 +41,7 @@ const actor=(i,x)=>({id:"city-bg-"+i,name:i?"Mira":"Aldan",map:"city_001",x,y:2,
 const a=actor(0,2),b=actor(1,4),cityBackground=[a,b];
 const state={player:{map:a.map,x:3,y:2,floor:0,vitals:{hp:30}},clock:{day:1,hour:11,minute:0},inventory:normalizeInventory([{itemId:"water-flask",waterPortions:1}]),equipment:{}};
 const noop=()=>{};
-const context=vm.createContext({promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline,familyView,career,homeView,provisionOptions,giveProvision,$,document,state,cityBackground,gameMinute,cityNpcNeedsView,cityNpcRoutineView,canSupplyCityNpc,cityNpcSupplies,canGreet,greetResident,offerSupply,playerMemoryView,QUESTIONS,askResident,socialView,relationshipView,
+const context=vm.createContext({goalView,promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline,familyView,career,homeView,provisionOptions,giveProvision,$,document,state,cityBackground,gameMinute,cityNpcNeedsView,cityNpcRoutineView,canSupplyCityNpc,cityNpcSupplies,canGreet,greetResident,offerSupply,playerMemoryView,QUESTIONS,askResident,socialView,relationshipView,
  path:[],drag:null,keyboardDirection:null,keyboardQueued:null,pressedMoveKeys:new Set(),clearInterval:noop,keyboardTimer:null,
  controls:{stop:noop},interfaceUI:{closeOnOverlay:noop},strategic:{active:()=>false},combatActive:()=>false,
  syncCityNeeds:noop,notify:noop,syncPlayerGear:noop,draw:noop,appearance:n=>n.visualProfile,characterArt:{drawPortrait:async()=>true},closeObjectPanel:()=>$("objectPanel")?.remove(),
@@ -64,11 +65,14 @@ $("cityNpcGreet").onclick();assert.equal(topic("rumors").hidden,false);
 a.account={cash:8,practice:0,paid:0,parcel:null};a.home={nights:1,food:5,water:5};
 topic("work").onclick();assert.match($("cityNpcReply").textContent,/Roznoszę przesyłki/);
 assert.doesNotMatch($("cityNpcReply").textContent,/pieniędzmi|stopień/);
-delete a.account;delete a.home;
+a.account.goals={kind:"savings",target:120};a.account.cash=40;
+topic("plans").onclick();assert.match($("cityNpcReply").textContent,/dojść do siebie/);
 topic("family").onclick();assert.match($("cityNpcReply").textContent,/bliskimi znajomymi/);
 const button=$("cityNpcSupplyList").children[0];button.onclick();
 assert.equal(state.inventory[0].waterPortions,0);assert.equal($("cityNpcSupplyList").children.length,0);
 assert.match($("cityNpcReply").textContent,/Dziękuję za wodę/);
+topic("plans").onclick();assert.match($("cityNpcReply").textContent,/odłożyć/);assert.doesNotMatch($("cityNpcReply").textContent,/120/);
+delete a.account;delete a.home;
 a.reputation={pledge:null,deeds:[],reports:[]};
 a.home={food:2,water:5,pantry:0,cistern:0,nights:0};a.vitals.satiety=100;
 state.inventory=normalizeInventory([{itemId:"bread",quantity:1}]);context.refreshCityNpcNeeds();

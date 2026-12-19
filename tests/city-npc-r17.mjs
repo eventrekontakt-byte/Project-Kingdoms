@@ -17,7 +17,7 @@ import {normalizeInventory} from "../systems/inventory.js?v=1.2.0";
 import {promise,pledgeOption,promiseList,checkDeadline,exchangeAccounts,reputation,opinion} from "../engine/city-reputation.js?v=1.0.0";
 import {offerSupply,greetResident} from "../engine/city-player.js?v=1.1.0";
 import {giveProvision,provisionOptions,homesFor,enterHome} from "../engine/city-home.js?v=1.2.0";
-import {askResident} from "../engine/city-dialogue.js?v=1.5.0";
+import {askResident} from "../engine/city-dialogue.js?v=1.6.0";
 const state={clock,player:{...player,vitals:{hp:30}},equipment:{},inventory:normalizeInventory([{itemId:"bread",quantity:3},{itemId:"water-flask",waterPortions:2}])};
 const time=t=>({day:Math.floor(t/1440)+1,hour:Math.floor(t/60)%24,minute:t%60});
 const actors=createCityBackground(city,24),[a,b,c]=actors;

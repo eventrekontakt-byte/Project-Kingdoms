@@ -55,7 +55,8 @@ export function prepareHouse(n,actors,day){
  if(!others.length)return [];
  const a=n.account;
  // Separate earmarked shares keep contributions and spending attributable.
- const deposit=Math.min(4,12-a.reserve,Math.max(0,a.cash-60));
+ const focus=a.goals?.kind==="family";
+ const deposit=Math.min(focus?6:4,12-a.reserve,Math.max(0,a.cash-(focus?48:60)));
  a.cash-=deposit;a.reserve+=deposit;
  for(const [bag,store] of [["food","pantry"],["water","cistern"]]){
   const h=n.home;

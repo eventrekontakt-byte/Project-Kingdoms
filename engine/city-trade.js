@@ -1,3 +1,4 @@
+import {restoreGoals} from "./city-goals.js?v=1.0.0";
 // R14. Local courier contracts and fixed-price household deliveries (L0).
 import {definition} from "../systems/inventory.js?v=1.2.0";
 export const prices=Object.freeze({food:definition("bread").baseValue,water:1});
@@ -17,8 +18,9 @@ export function career(n){
  const score=Math.min(100,initial+Math.floor(a.practice/3));
  const tier=Math.floor(score/20);
  const urgent=a.cash<24;
- const start=urgent?8:8+id%4;
- const wait=role(n)!==0&&!urgent&&n.personality.ambition+n.personality.patience>=110;
+ const aim=a.goals?.kind;
+ const start=urgent||aim==="savings"||aim==="family"?8:8+id%4;
+ const wait=role(n)!==0&&!urgent&&(aim==="career"||(!aim&&n.personality.ambition+n.personality.patience>=110));
  return {score,title:titles[tier],start,urgent,wait,limit:32+4*Math.max(0,tier-1),bonus:Math.max(0,tier-1)};
 }
 const wage=m=>m.cash>=3000?16:14;
@@ -55,7 +57,7 @@ export function depots(city,g){
  routes.set(city,points);return points;
 }
 export function account(raw,day,points){
- const a={reserve:amount(raw?.reserve,12),practice:Math.min(amount(raw?.practice),amount(raw?.jobs)),cash:raw===undefined?40:amount(raw?.cash),paid:amount(raw?.paid),ordered:amount(raw?.ordered),jobs:amount(raw?.jobs),earned:raw?.earned===undefined?amount(raw?.jobs)*16:amount(raw?.earned),spent:amount(raw?.spent),parcel:null};
+ const a={goals:restoreGoals(raw?.goals),reserve:amount(raw?.reserve,12),practice:Math.min(amount(raw?.practice),amount(raw?.jobs)),cash:raw===undefined?40:amount(raw?.cash),paid:amount(raw?.paid),ordered:amount(raw?.ordered),jobs:amount(raw?.jobs),earned:raw?.earned===undefined?amount(raw?.jobs)*16:amount(raw?.earned),spent:amount(raw?.spent),parcel:null};
  const p=raw?.parcel;
  if(p&&Number.isSafeInteger(p.day)&&p.day>a.paid&&(day==null||p.day===day)&&p.from!==p.to&&[p.from,p.to].every(id=>points.some(s=>s.id===id)))
   a.parcel={day:p.day,from:p.from,to:p.to,kind:amount(p.kind,5)};

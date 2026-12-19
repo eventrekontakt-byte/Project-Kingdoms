@@ -1,6 +1,7 @@
+import {reviewGoals} from "./city-goals.js?v=1.0.0";
 import {restoreReputation,checkDeadline,exchangeAccounts} from "./city-reputation.js?v=1.0.0";
-import {recoverHomes,validBed,bindFamilies,joinHouse,prepareHouse} from "./city-family.js?v=1.0.0";
-import {market,depots,account,profession,courier,deliver,order} from "./city-trade.js?v=1.3.0";
+import {recoverHomes,validBed,bindFamilies,joinHouse,prepareHouse} from "./city-family.js?v=1.1.0";
+import {market,depots,account,profession,career,courier,deliver,order} from "./city-trade.js?v=1.4.0";
 import {homesFor,household,advanceHousehold,enterHome} from "./city-home.js?v=1.2.0";
 import {restoreRumors} from "./city-rumors.js?v=1.0.0";
 import {restorePlayerMemory} from "./city-player.js?v=1.1.0";
@@ -198,7 +199,8 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
      const peer=actors.find(p=>p.id===kin.id);
      if(peer?.home.sleep&&peer.home.id===a.home.id)exchangeAccounts(a,peer,minute);
     }
-    order(a,clock.day,a.market,prepareHouse(a,actors,clock.day));enterHome(a,minute);checkDeadline(a,minute);a.returning=false;used.delete(home.cell);changed=true;continue;
+    order(a,clock.day,a.market,prepareHouse(a,actors,clock.day));
+    reviewGoals(a,career(a).score);enterHome(a,minute);checkDeadline(a,minute);a.returning=false;used.delete(home.cell);changed=true;continue;
    }
    if(!a.path.length){
     if(plans>=CITY_NPC_RULES.plansPerTick)continue;
