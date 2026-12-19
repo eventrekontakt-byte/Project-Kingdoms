@@ -4,11 +4,11 @@ import {loadCityR2,cityPublicNavigation,createCityBackground,advanceCityBackgrou
 import {createCityNeedsClock} from "../engine/city-npc-needs.js?v=1.0.0";
 import {cityRoutineIndex} from "../engine/city-npc-routine.js?v=1.2.0";
 import {RUMOR_RULES} from "../engine/city-rumors.js?v=1.0.0";
-import {depots} from "../engine/city-trade.js?v=1.0.0";
+import {depots} from "../engine/city-trade.js?v=1.1.0";
 const city=await loadCityR2("maps/",async p=>({ok:true,json:async()=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"))}));
 const g=cityPublicNavigation(city),width=g.scene.width,at=n=>n.y*width+n.x;
 const well=cityRoutineIndex(g).stations.find(s=>s.kind==="drink");
-const days=process.argv.includes("--month")?30:process.argv.includes("--fortnight")?14:process.argv.includes("--week")?7:2;
+const days=process.argv.includes("--quarter")?90:process.argv.includes("--month")?30:process.argv.includes("--fortnight")?14:process.argv.includes("--week")?7:2;
 const nearby=g.neighbors(well.cell)[0];
 const blocked=process.argv.includes("--depot");
 for(const [scenario,k] of blocked?[["depot occupied",depots(city,g)[0].cell]]:[["well occupied",well.cell],["well free",nearby]]){
@@ -48,9 +48,13 @@ for(const [scenario,k] of blocked?[["depot occupied",depots(city,g)[0].cell]]:[[
   assert.ok(result.jobs>0&&result.jobs<24*(days-1));
   assert.ok(actors.every(n=>!n.account.parcel));
  }else assert.ok(actors.every(n=>n.account.jobs>0));
- assert.equal(actors.reduce((sum,n)=>sum+n.account.spent,0),3*(3000-result.market.food)+3000-result.market.water);
- assert.ok(actors.every(n=>n.account.cash===40+n.account.jobs*16-n.account.spent));
+ assert.equal(actors.reduce((sum,n)=>sum+n.account.spent,0),3*result.market.sold+result.market.drawn);
+ assert.ok(actors.every(n=>n.account.cash===40+n.account.earned-n.account.spent));
  assert.equal(actors.reduce((v,n)=>v+n.account.cash,actors[0].market.cash),6960);
+ const m=result.market;
+ assert.equal(3000+m.harvested,m.food+m.grain+m.flour+m.loaves+m.sold);
+ assert.equal(3000+m.imported,m.water+m.drawn);
+ if(days>=90)assert.ok(m.sold>3000&&m.drawn>3000);
  if(days<=7){
   assert.deepEqual([result.hungry,result.thirsty,result.tired],[0,0,0]);
   assert.ok(actors.length===24&&actors.every(a=>a.home.nights===days));

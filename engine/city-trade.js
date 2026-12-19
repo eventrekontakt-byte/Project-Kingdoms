@@ -1,11 +1,31 @@
-// R12. Local courier contracts and fixed-price household deliveries (L0).
+// R13. Local courier contracts and fixed-price household deliveries (L0).
 import {definition} from "../systems/inventory.js?v=1.2.0";
 export const prices=Object.freeze({food:definition("bread").baseValue,water:1});
-const wage=16;
+// Fixed specialties. Every shipment requires both physical stops.
+// Farm deliveries and water imports originate at the city warehouses (L0 boundary).
+const roles=[
+ ["Kurier"],["Dostawca zboża","warehouse","granary",null,"grain"],
+ ["Młynarz","granary","mill","grain","flour"],["Piekarz","mill","bakery","flour","loaves"],
+ ["Handlarz","bakery","market_hall","loaves","food"],["Woziwoda","warehouse","market_hall",null,"water"]
+];
+const role=n=>Number(n.id.slice(8))%roles.length;
+export const profession=n=>roles[role(n)][0];
+const wage=m=>m.cash>=3000?16:14;
+const capacity=item=>["food","water"].includes(item)?3000:256;
+const batch=(m,input,out)=>Math.min(32,input?m[input]:32,capacity(out)-m[out]);
+function route(n,points,day){
+ const id=role(n),[,src,dst,input,out]=roles[id];
+ if(!src||batch(n.market,input,out)<=0)return null;
+ const origins=points.filter(p=>p.type===src);
+ const from=origins[(day+Math.floor(Number(n.id.slice(8))/6))%origins.length],to=points.find(p=>p.type===dst);
+ return from&&to?{from,to,id}:null;
+}
 const amount=(v,max=10000000)=>Number.isSafeInteger(v)&&v>=0&&v<=max?v:0;
 export function market(raw){
- if(raw===undefined)return {cash:6000,food:3000,water:3000};
- return {cash:amount(raw?.cash),food:amount(raw?.food,3000),water:amount(raw?.water,3000)};
+ if(raw===undefined)raw={cash:6000,food:3000,water:3000};
+ return {cash:amount(raw?.cash),food:amount(raw?.food,3000),water:amount(raw?.water,3000),
+  grain:amount(raw?.grain,256),flour:amount(raw?.flour,256),loaves:amount(raw?.loaves,256),
+  harvested:amount(raw?.harvested),imported:amount(raw?.imported),sold:amount(raw?.sold),drawn:amount(raw?.drawn)};
 }
 const routes=new WeakMap();
 export function depots(city,g){
@@ -19,33 +39,48 @@ export function depots(city,g){
   if(cell===undefined)continue;
   const distances=new Int32Array(g.legal.length).fill(-1),q=[cell];distances[cell]=0;
   for(let i=0;i<q.length;i++)for(const n of g.neighbors(q[i]))if(distances[n]<0){distances[n]=distances[q[i]]+1;q.push(n);}
-  points.push({id:b.id,name:b.name,cell,distances});
+  points.push({type:b.type,id:b.id,name:b.name,cell,distances});
  }
  routes.set(city,points);return points;
 }
 export function account(raw,day,points){
- const a={cash:raw===undefined?40:amount(raw?.cash),paid:amount(raw?.paid),ordered:amount(raw?.ordered),jobs:amount(raw?.jobs),spent:amount(raw?.spent),parcel:null};
+ const a={cash:raw===undefined?40:amount(raw?.cash),paid:amount(raw?.paid),ordered:amount(raw?.ordered),jobs:amount(raw?.jobs),earned:raw?.earned===undefined?amount(raw?.jobs)*16:amount(raw?.earned),spent:amount(raw?.spent),parcel:null};
  const p=raw?.parcel;
  if(p&&Number.isSafeInteger(p.day)&&p.day>a.paid&&(day==null||p.day===day)&&p.from!==p.to&&[p.from,p.to].every(id=>points.some(s=>s.id===id)))
-  a.parcel={day:p.day,from:p.from,to:p.to};
+  a.parcel={day:p.day,from:p.from,to:p.to,kind:amount(p.kind,5)};
  return a;
 }
 export function courier(n,day,hour,points,k){
  const a=n.account;
  if(a.parcel&&(a.parcel.day!==day||hour>=18))a.parcel=null;
- if(!n.home.nights||n.market.cash<wage||hour<8+Number(n.id.slice(8))%4||hour>=18||a.paid>=day||n.routine||points.length<2||Math.min(n.vitals.hydration,n.vitals.satiety,n.vitals.rest)<25)return null;
+ if(!n.home.nights||n.market.cash<wage(n.market)||hour<8+Number(n.id.slice(8))%4||hour>=18||a.paid>=day||n.routine||points.length<2||Math.min(n.vitals.hydration,n.vitals.satiety,n.vitals.rest)<25)return null;
  if(a.parcel)return points.find(p=>p.id===a.parcel.to);
- return points[(Number(n.id.slice(8))+day)%points.length];
+ return route(n,points,day)?.from??points[(Number(n.id.slice(8))+day)%points.length];
 }
 export function deliver(n,day,hour,points,k,m){
  const stop=courier(n,day,hour,points,k),a=n.account;
  if(!stop||stop.cell!==k)return false;
  if(!a.parcel){
-  const to=points[(points.indexOf(stop)+Math.ceil(points.length/2))%points.length];
-  a.parcel={day,from:stop.id,to:to.id};return true;
+  const job=route(n,points,day);
+  const to=job?.to??points[(points.indexOf(stop)+Math.ceil(points.length/2))%points.length];
+  a.parcel={day,from:stop.id,to:to.id,kind:job?.id||0};return true;
  }
- if(m.cash<wage)return false;
- a.paid=day;a.jobs++;a.parcel=null;m.cash-=wage;a.cash+=wage;return true;
+ const pay=wage(m);
+ if(m!==n.market||m.cash<pay)return false;
+ if(a.parcel.kind){
+  const [,src,dst,input,out]=roles[a.parcel.kind];
+  if(a.parcel.kind!==role(n)||stop.type!==dst||!points.some(p=>p.id===a.parcel.from&&p.type===src)){
+   a.parcel=null;return false;
+  }
+  // Other deliveries may have used the remaining capacity since pickup.
+  const quantity=batch(m,input,out);
+  if(quantity<=0){a.parcel=null;return false;}
+  if(input)m[input]-=quantity;
+  else if(out==="grain")m.harvested+=quantity;
+  else m.imported+=quantity;
+  m[out]+=quantity;
+ }
+ a.paid=day;a.jobs++;a.parcel=null;m.cash-=pay;a.cash+=pay;a.earned+=pay;return true;
 }
 // Standing order paid on delivery at home. Alternate units to cover both needs.
 export function order(n,day,m){
@@ -56,6 +91,6 @@ export function order(n,day,m){
  for(let i=0;i<12;i++)for(const [item,store] of lines){
   const price=prices[item];
   if(h[store]+h[item]>=12||m[item]<=0||a.cash<price)continue;
-  a.cash-=price;m.cash+=price;a.spent+=price;m[item]--;h[store]++;
+  a.cash-=price;m.cash+=price;a.spent+=price;m[item]--;m[item==="food"?"sold":"drawn"]++;h[store]++;
  }
 }

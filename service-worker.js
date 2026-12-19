@@ -1,12 +1,12 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03203-v1";
+const CACHE_VERSION="kingdoms-alpha-03204-v1";
 const ASSETS=[
- "./engine/game.js?v=0.3.203",
- "./engine/city-runtime.js?v=0.3.203",
- "./engine/city-npc.js?v=1.10.0",
+ "./engine/game.js?v=0.3.204",
+ "./engine/city-runtime.js?v=0.3.204",
+ "./engine/city-npc.js?v=1.11.0",
  "./engine/city-social.js?v=1.3.0",
  "./engine/city-dialogue.js?v=1.1.0",
- "./engine/city-trade.js?v=1.0.0",
+ "./engine/city-trade.js?v=1.1.0",
  "./engine/city-home.js?v=1.0.0",
  "./engine/city-rumors.js?v=1.0.0",
  "./engine/city-player.js?v=1.0.0",

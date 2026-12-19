@@ -1,4 +1,4 @@
-import {market,depots,account,courier,deliver,order} from "./city-trade.js?v=1.0.0";
+import {market,depots,account,profession,courier,deliver,order} from "./city-trade.js?v=1.1.0";
 import {homesFor,household,advanceHousehold,enterHome} from "./city-home.js?v=1.0.0";
 import {restoreRumors} from "./city-rumors.js?v=1.0.0";
 import {restorePlayerMemory} from "./city-player.js?v=1.0.0";
@@ -92,7 +92,7 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
   if(!home)continue;
   assigned.add(home);actor.home=household(home,a?.home);
   if(sleeping.has(i)){actor.home.sleep={since:a.home.sleep.since,minutes:a.home.sleep.minutes};actor.map=home.id+".sleep";}
-  actor.market=trade;actor.account=account(a?.account,clock?.day,points);
+  actor.profession=profession(actor);actor.market=trade;actor.account=account(a?.account,clock?.day,points);
   actor.playerMemory=restorePlayerMemory(a?.playerMemory,gameMinute(clock));
   if(Number.isInteger(a?.goal)&&graph.legal[a.goal]&&a.goal!==k&&accepted.has(i)){actor.goal=a.goal;actor.goalName=graph.zoneByCell.get(a.goal)?.name||null;}
   restoreCityRoutine(graph,actor,accepted.has(i)?a?.dayPlan:{lastStop:a?.dayPlan?.lastStop,marketAfter:a?.dayPlan?.marketAfter,retryAfter:a?.dayPlan?.retryAfter},claimed,gameMinute(clock));
