@@ -1,6 +1,7 @@
+import {canRob,robBread} from "../engine/city-crime.js";
 import {laborStatus} from "../engine/city-labor.js?v=1.0.0";
 import {goalView} from "../engine/city-goals.js?v=1.0.0";
-import {promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline} from "../engine/city-reputation.js?v=1.0.0";
+import {promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline} from "../engine/city-reputation.js?v=1.1.0";
 import {familyView} from "../engine/city-family.js?v=1.1.0";
 import {career} from "../engine/city-trade.js?v=1.4.0";
 import {homeView,provisionOptions,giveProvision} from "../engine/city-home.js";
@@ -13,9 +14,9 @@ import {cityNpcVitals,cityNpcNeedsView,canSupplyCityNpc,cityNpcSupplies,gameMinu
 import {cityNpcRoutineView} from "../engine/city-npc-routine.js?v=1.2.0";
 import {cityNpcProfile} from "../engine/city-npc-appearance.js?v=1.0.0";
 import {personalityFor,relationshipView} from "../engine/city-relations.js?v=1.0.0";
-import {canGreet,greetResident,offerSupply,playerMemoryView} from "../engine/city-player.js?v=1.1.0";
+import {canGreet,greetResident,offerSupply,playerMemoryView} from "../engine/city-player.js?v=1.2.0";
 import {QUESTIONS,askResident} from "../engine/city-dialogue.js?v=1.6.0";
-import {socialView} from "../engine/city-social.js?v=1.5.0";
+import {socialView} from "../engine/city-social.js?v=1.6.0";
 import {normalizeInventory} from "../systems/inventory.js?v=1.2.0";
 class El{
  constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.style={};this.hidden=false;this.textContent="";this.parentElement=null;}
@@ -42,7 +43,7 @@ const actor=(i,x)=>({id:"city-bg-"+i,name:i?"Mira":"Aldan",map:"city_001",x,y:2,
 const a=actor(0,2),b=actor(1,4),cityBackground=[a,b];
 const state={player:{map:a.map,x:3,y:2,floor:0,vitals:{hp:30}},clock:{day:1,hour:11,minute:0},inventory:normalizeInventory([{itemId:"water-flask",waterPortions:1}]),equipment:{}};
 const noop=()=>{};
-const context=vm.createContext({laborStatus,goalView,promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline,familyView,career,homeView,provisionOptions,giveProvision,$,document,state,cityBackground,gameMinute,cityNpcNeedsView,cityNpcRoutineView,canSupplyCityNpc,cityNpcSupplies,canGreet,greetResident,offerSupply,playerMemoryView,QUESTIONS,askResident,socialView,relationshipView,
+const context=vm.createContext({canRob,robBread,laborStatus,goalView,promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline,familyView,career,homeView,provisionOptions,giveProvision,$,document,state,cityBackground,gameMinute,cityNpcNeedsView,cityNpcRoutineView,canSupplyCityNpc,cityNpcSupplies,canGreet,greetResident,offerSupply,playerMemoryView,QUESTIONS,askResident,socialView,relationshipView,
  path:[],drag:null,keyboardDirection:null,keyboardQueued:null,pressedMoveKeys:new Set(),clearInterval:noop,keyboardTimer:null,
  controls:{stop:noop},interfaceUI:{closeOnOverlay:noop},strategic:{active:()=>false},combatActive:()=>false,
  syncCityNeeds:noop,notify:noop,syncPlayerGear:noop,draw:noop,appearance:n=>n.visualProfile,characterArt:{drawPortrait:async()=>true},closeObjectPanel:()=>$("objectPanel")?.remove(),
@@ -113,3 +114,19 @@ document.body.dataset.interface="dev";topic("rumors").onclick();assert.match($("
 context.showCityNpcInspection(b);assert.equal($("objectPanel").dataset.speaker,undefined);assert.ok(topic("rumors").hidden);
 state.player.map="elsewhere";context.refreshCityNpcNeeds();assert.equal($("objectPanel"),null);
 console.log("NPC panel PASS (DOM double): live options, pause, greeting, real aid, rumors, privacy, switch and close");
+state.player.map="city_001";document.body.dataset.interface="player";
+context.marketGraph={scene:{id:"city_001",width:10,blocked:()=>false,doors:new Map()}};
+for(const n of [a,b]){
+ n.home={food:3,water:5};n.reputation={pledge:null,deeds:[],reports:[]};
+ n.path=[];n.work=null;n.routine=null;n.talk=null;n.danger=null;
+}
+context.showCityNpcInspection(a);
+const steal=$("cityRobBread");
+assert.ok(!steal.disabled&&!steal.parentElement.open);
+steal.parentElement.open=true;state.paused=true;context.refreshCityNpcNeeds();
+assert.ok(steal.disabled&&!steal.parentElement.open);
+steal.onclick();assert.equal(a.home.food,3);
+state.paused=false;context.refreshCityNpcNeeds();steal.parentElement.open=true;
+steal.onclick();assert.equal(a.home.food,2);assert.equal($("objectPanel"),null);
+steal.onclick();assert.equal(a.home.food,2);assert.equal(state.inventory[0].quantity,1);
+console.log("R23 panel PASS · hidden action, pause, click and stale button");

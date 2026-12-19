@@ -1,9 +1,10 @@
 import {goalView} from "./city-goals.js?v=1.0.0";
-import {promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline} from "./city-reputation.js?v=1.0.0";
+import {promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline} from "./city-reputation.js?v=1.1.0";
 import {familyView} from "./city-family.js?v=1.1.0";
+import {canRob,robBread} from "./city-crime.js?v=1.0.0";
 import {laborStatus} from "./city-labor.js?v=1.0.0";
 import {career} from "./city-trade.js?v=1.6.0";
-import {homeView,provisionOptions,giveProvision} from "./city-home.js?v=1.2.0";
+import {homeView,provisionOptions,giveProvision} from "./city-home.js?v=1.3.0";
 import {craftingNotice,craftActions,normalizeCraftingSkills} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {registerFishing,fishingSpot,fishStock,fishAt} from "../systems/brzezina-fishing.js?v=1.0.0";
 import {registerFarming,farmNotice} from "../systems/brzezina-farming.js?v=1.0.1";
@@ -51,13 +52,13 @@ import {faunaActors,stepFauna} from "../systems/fauna.js?v=1.2.0";
 import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.9.1";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
-import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.213";
+import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.214";
 import {stationLabel,localStation,stationOptions,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.5";
 import {relationshipView} from "./city-relations.js?v=1.0.0";
-import {socialView} from "./city-social.js?v=1.5.0";
+import {socialView} from "./city-social.js?v=1.6.0";
 import {cityNpcRoutineView} from "./city-npc-routine.js?v=1.2.0";
-import {QUESTIONS,askResident} from "./city-dialogue.js?v=1.7.0";
-import {canGreet,greetResident,offerSupply,playerMemoryView} from "./city-player.js?v=1.1.0";
+import {QUESTIONS,askResident} from "./city-dialogue.js?v=1.8.0";
+import {canGreet,greetResident,offerSupply,playerMemoryView} from "./city-player.js?v=1.2.0";
 import {gameMinute,createCityNeedsClock,cityNpcNeedsView,canSupplyCityNpc,cityNpcSupplies} from "./city-npc-needs.js?v=1.0.0";
 import {clampZoom} from "../ui/minimap.js?v=0.3.29";
 import {setupMinimap} from "../ui/minimap-controls.js?v=0.3.140";
@@ -294,6 +295,11 @@ function refreshCityNpcNeeds(){
  const view=cityNpcNeedsView(n);for(const row of view.rows){const el=block.querySelector("[data-need="+row.key+"]");if(el){el.textContent=Math.floor(row.value)+" / "+row.max;el.dataset.value=String(row.value);el.dataset.level=row.level||"";}}
  const priority=block.querySelector("[data-npc-priority]");if(priority)priority.textContent=view.priorityLabel;
  const plan=panel.querySelector("#cityNpcDayPlan"),routine=cityNpcRoutineView(n,state.clock);if(plan){plan.textContent=n.work?(n.work.phase==="exit"?"Wyjście z warsztatu":n.work.phase==="enter"?"Droga do stanowiska · "+n.work.name:n.work.name+" · pozostało "+n.work.remaining+" min"):n.home?.sleep?(n.home.sleep.walk?"Droga do łóżka":n.home.sleep.minutes===480?"Wyjście z domu":"Sen · "+n.home.sleep.minutes+" / 480 min"):n.danger?"Alarm · szuka bezpieczeństwa":n.returning?"Powrót do domu":n.delivery?(n.account.parcel?["Dostawa przesyłki","Dostawa zboża","Przemiał zboża","Wypiek chleba","Dostawa chleba","Dostawa wody"][n.account.parcel.kind||0]:"Odbiór ładunku")+" · "+n.delivery:routine.period+" · "+routine.activity+(n.routine&&n.goalName?" · "+n.goalName:"")+(routine.status?" · "+routine.status:"");plan.dataset.phase=routine.phase;plan.dataset.activity=n.work?"work":n.home?.sleep?"home":n.danger?"danger":n.delivery?"delivery":n.routine?.kind||"walk";plan.dataset.station=n.work?.station||n.routine?.stationId||"";plan.dataset.stage=n.work?.phase||n.routine?.phase||"";plan.dataset.remaining=n.work?.phase==="perform"?String(n.work.remaining):n.routine?String(n.routine.remaining):"";}
+ const theft=panel.querySelector("#cityRobBread");
+ if(theft){
+  theft.disabled=Boolean(strategic?.active()||combatActive(state)||!canRob(state,n));
+  if(theft.disabled)theft.parentElement.open=false;
+ }
  const greet=panel.querySelector("#cityNpcGreet");
  if(greet){
   greet.disabled=Boolean(strategic?.active()||combatActive(state)||!canGreet(state,n));
@@ -1443,6 +1449,20 @@ function showCityNpcInspection(n){
  const memory=make("p");memory.id="cityPlayerMemory";memory.style.whiteSpace="pre-line";
  details.append(make("summary","Osobowość i znajomości"),memory,relations);
  details.ontoggle=()=>{if(details.open)refreshCityNpcNeeds();};panel.append(details);
+ if(n.map==="city_001"){
+  const crime=make("details"),take=make("button","Zabierz 1 chleb");
+  take.type="button";take.id="cityRobBread";
+  crime.append(make("summary","Wrogie działanie · kradzież"),make("p","Ofiara cię rozpozna. Świadkowie mogą ostrzec znajomych."),take);
+  panel.append(crime);
+  take.onclick=()=>{
+   if(!take.isConnected||!cityBackground.includes(n)||strategic?.active()||combatActive(state))return;
+   syncCityNeeds();
+   const result=robBread(state,cityBackground,n,marketGraph.scene);
+   crime.open=false;notify(result.message);
+   if(result.ok){syncPlayerGear();closeObjectPanel();draw();}
+   hud();
+  };
+ }
  refreshCityNpcNeeds();
  const valid=()=>panel.isConnected&&panel.dataset.npcId===n.id&&portrait.isConnected;
  characterArt.drawPortrait(portrait,appearance(n),valid).then(ok=>{if(valid()){portrait.dataset.ready=String(ok);status.hidden=ok;status.textContent="Portret niedostępny.";}}).catch(()=>{if(valid()){portrait.dataset.ready="false";status.textContent="Portret niedostępny.";}});

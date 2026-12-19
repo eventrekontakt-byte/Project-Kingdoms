@@ -2,16 +2,16 @@ import {needsWorkshop,startWorkshop,restoreWorkshop,saveWorkshop,advanceWorkshop
 import {canEnter,enterRoom,restoreRoom,interiorSave,stepRoom} from "./city-interior.js?v=1.1.0";
 import {localIncident,restoreDanger,react,exposed,unsafeCell,directExit,escapeStep} from "./city-danger.js?v=1.1.0";
 import {reviewGoals} from "./city-goals.js?v=1.0.0";
-import {restoreReputation,checkDeadline,exchangeAccounts} from "./city-reputation.js?v=1.0.0";
+import {restoreReputation,checkDeadline,exchangeAccounts} from "./city-reputation.js?v=1.1.0";
 import {recoverHomes,validBed,bindFamilies,joinHouse,prepareHouse} from "./city-family.js?v=1.1.0";
 import {updateLabor,market,depots,account,profession,career,courier,deliver,order} from "./city-trade.js?v=1.6.0";
-import {homesFor,household,advanceHousehold,enterHome} from "./city-home.js?v=1.2.0";
+import {homesFor,household,advanceHousehold,enterHome} from "./city-home.js?v=1.3.0";
 import {restoreRumors} from "./city-rumors.js?v=1.0.0";
-import {restorePlayerMemory} from "./city-player.js?v=1.1.0";
+import {restorePlayerMemory} from "./city-player.js?v=1.2.0";
 import {personalityFor} from "./city-relations.js?v=1.0.0";
 // DNS-CITY R1 — shared MFS public-navigation foundation (ordinary pedestrians).
 // Logical geometry and explicit zones decide access; artwork never does.
-import {meetNeighbors,advanceTalks,restoreMeetings,saveMeetings} from "./city-social.js?v=1.5.0";
+import {meetNeighbors,advanceTalks,restoreMeetings,saveMeetings} from "./city-social.js?v=1.6.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {cityNpcProfile} from "./city-npc-appearance.js?v=1.0.0";
 import {cityNpcVitals,cityNpcNeedPace,gameMinute} from "./city-npc-needs.js?v=1.0.0";

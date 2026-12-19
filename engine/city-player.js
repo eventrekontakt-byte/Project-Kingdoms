@@ -1,4 +1,4 @@
-import {received,checkDeadline,reputation,opinion} from "./city-reputation.js?v=1.0.0";
+import {theftPenalty,received,checkDeadline,reputation,opinion} from "./city-reputation.js?v=1.1.0";
 // R8. Per-campaign memory on the resident, independent of NPC-to-NPC contacts.
 import {canSupplyCityNpc,cityNpcSupplies,supplyCityNpc,gameMinute} from "./city-npc-needs.js?v=1.0.0";
 import {normalizeFeeling} from "./city-relations.js?v=1.0.0";
@@ -37,7 +37,8 @@ export function greetResident(state,n){
  checkDeadline(n,minute);
  const cautious=n.personality.opennessToTrust<35;
  let message;
- if(n.reputation?.deeds[0]?.kind==="broken"&&minute-n.reputation.deeds[0].at<43200)message=opinion(n,minute);
+ if(theftPenalty(n,minute))message=opinion(n,minute);
+ else if(n.reputation?.deeds[0]?.kind==="broken"&&minute-n.reputation.deeds[0].at<43200)message=opinion(n,minute);
  else if(!m.lastGift&&reputation(n,minute)!==0)message=opinion(n,minute);
  else if(m.lastGift){
   const k=m.lastGift,recent=minute-m[k].last<PLAYER_CONTACT.visitMinutes;

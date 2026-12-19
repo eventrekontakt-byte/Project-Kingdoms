@@ -1,4 +1,4 @@
-import {received} from "./city-reputation.js?v=1.0.0";
+import {received} from "./city-reputation.js?v=1.1.0";
 // R11. L0 households: route to the public doorstep, simulate the interior off street.
 import {waterPortions} from "../systems/inventory.js?v=1.2.0";
 import {consumableEffects,vitalLimits} from "../systems/vitals.js?v=1.3.4";

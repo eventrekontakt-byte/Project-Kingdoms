@@ -1,4 +1,4 @@
-import {exchangeAccounts} from "./city-reputation.js?v=1.0.0";
+import {exchangeAccounts} from "./city-reputation.js?v=1.1.0";
 import {bond,settle,validGift} from "./city-bonds.js?v=1.0.0";
 import {exchangeRumors,RUMOR_RULES} from "./city-rumors.js?v=1.0.0";
 import {normalizeFeeling,preference,reaction} from "./city-relations.js?v=1.0.0";

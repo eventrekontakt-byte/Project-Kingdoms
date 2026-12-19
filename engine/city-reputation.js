@@ -17,6 +17,12 @@ export function restoreReputation(raw,id,ids,now){
     e.heard-e.at>=7*day||r.reports.some(t=>t.source===e.source))continue;
   r.reports.push({...fields(e),source:e.source,heard:e.heard});
  }
+ if(Array.isArray(raw?.thefts))for(const e of raw.thefts.slice(0,32)){
+  if(!validTime(e?.at,now)||!validTime(e.heard,now)||e.heard<e.at||e.heard-e.at>=7*day||
+    !ids.has(e.source)||!ids.has(e.victim)||e.source===id&&e.heard!==e.at||
+    e.victim===id&&e.source!==id||r.thefts?.some(t=>t.victim===e.victim))continue;
+  (r.thefts??=[]).push({at:e.at,victim:e.victim,source:e.source,heard:e.heard});
+ }
  return r;
 }
 function record(r,e){
@@ -31,7 +37,7 @@ export function checkDeadline(n,now){
 }
 export function pledgeOption(n,now){
  const r=n.reputation;
- if(!r||!n.playerMemory||now==null||r.pledge||r.deeds.some(d=>d.kind!=="aid"&&now-d.at<day))return null;
+ if(!r||!n.playerMemory||now==null||theftPenalty(n,now)>=6||r.pledge||r.deeds.some(d=>d.kind!=="aid"&&now-d.at<day))return null;
  const choices=["water","food"].filter(k=>n.home[k]<=2).sort((a,b)=>n.home[a]-n.home[b]);
  return choices[0]||null;
 }
@@ -65,6 +71,12 @@ export function received(n,key,now,meaningful=false){
 function tell(source,target,now){
  const r=target.reputation;
  if(!r||!source.reputation||source===target)return;
+ const contact=target.contacts?.find(c=>c.id===source.id);
+ if(target.family?.kin.some(k=>k.id===source.id)||contact?.trust>=5&&contact.liking>=0){
+  const crime=source.reputation.thefts?.find(t=>t.source===source.id&&t.at<=now&&now-t.at<7*day&&
+   t.victim!==target.id&&!r.thefts?.some(d=>d.victim===t.victim&&(d.at>=t.at||d.source===target.id&&now-d.at<life)));
+  if(crime)r.thefts=[{...crime,heard:now},...(r.thefts||[]).filter(t=>t.victim!==crime.victim)];
+ }
  const e=source.reputation.deeds.find(d=>d.at<=now&&now-d.at<7*day);
  if(!e)return;
  const known=r.reports.find(t=>t.source===source.id);
@@ -74,9 +86,18 @@ function tell(source,target,now){
 export function exchangeAccounts(a,b,now){
  tell(a,b,now);tell(b,a,now);
 }
+export function theftPenalty(n,now){
+ let penalty=0;
+ for(const t of n.reputation?.thefts||[]){
+  const direct=t.source===n.id;
+  if(now<t.heard||now-t.at>=(direct?life:7*day))continue;
+  penalty=Math.max(penalty,t.victim===n.id?10:direct?6:2);
+ }
+ return penalty;
+}
 export function reputation(n,now){
  const r=n.reputation;if(!r||now==null)return 0;
- let score=0;
+ let score=0-theftPenalty(n,now);
  const seen=new Set();
  for(const d of r.deeds){
   const age=now-d.at;
@@ -94,7 +115,10 @@ export function reputation(n,now){
  return Math.max(-10,Math.min(10,score));
 }
 export function opinion(n,now){
- const score=reputation(n,now);
+ const score=reputation(n,now),penalty=theftPenalty(n,now);
+ if(penalty===10)return "Nie zapomnę tej kradzieży. To był mój chleb.";
+ if(penalty===6)return "Wiem, kto ukradł chleb. To ty.";
+ if(penalty===2)return "Podobno zabierasz ludziom chleb. Mam nadzieję, że to tylko pogłoska.";
  const last=n.reputation?.deeds.find(d=>d.at<=now&&now-d.at<life);
  if(last?.kind==="broken")return "Wciąż pamiętam obietnicę. Obiecujesz "+item(last.bag)+", a potem nie przychodzisz.";
  if(last?.kind==="late")return "Pomoc przyszła za późno, ale doceniam, że jednak dotarła.";
