@@ -5,7 +5,7 @@ import {restorePlayerMemory} from "./city-player.js?v=1.0.0";
 import {personalityFor} from "./city-relations.js?v=1.0.0";
 // DNS-CITY R1 — shared MFS public-navigation foundation (ordinary pedestrians).
 // Logical geometry and explicit zones decide access; artwork never does.
-import {meetNeighbors,advanceTalks,restoreMeetings,saveMeetings} from "./city-social.js?v=1.3.0";
+import {meetNeighbors,advanceTalks,restoreMeetings,saveMeetings} from "./city-social.js?v=1.4.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {cityNpcProfile} from "./city-npc-appearance.js?v=1.0.0";
 import {cityNpcVitals,cityNpcNeedPace,gameMinute} from "./city-npc-needs.js?v=1.0.0";

@@ -1,3 +1,4 @@
+import {bond} from "../engine/city-bonds.js?v=1.0.0";
 import {readFile} from "node:fs/promises";
 import assert from "node:assert/strict";
 import {loadCityR2,cityPublicNavigation,createCityBackground,advanceCityBackgroundRoutines,stepCityBackground,exportCityBackground,CITY_NPC_RULES} from "../engine/city-runtime.js";
@@ -14,6 +15,9 @@ const blocked=process.argv.includes("--depot");
 for(const [scenario,k] of blocked?[["depot occupied",depots(city,g)[0].cell]]:[["well occupied",well.cell],["well free",nearby]]){
  const p={map:g.scene.id,floor:0,x:k%width,y:Math.floor(k/width)},timer=createCityNeedsClock();
  let actors=createCityBackground(city,24,null,p),steps=0,stops=0,snapshots=0,turns=0,dayOne=0,remoteMoves=0;
+ if(process.argv.includes("--shortage")){
+  for(const [i,n] of actors.entries())if(i%3===0){n.home.food=0;n.vitals.satiety=46;}
+ }
  const remote=n=>Math.abs(Math.floor(n.x/16)-Math.floor(p.x/16))>2||Math.abs(Math.floor(n.y/16)-Math.floor(p.y/16))>2;
  for(let i=0;i<days*1440;i++){
   const min=i+480,time={day:1+Math.floor(min/1440),hour:Math.floor(min/60)%24,minute:min%60};
@@ -43,7 +47,9 @@ for(const [scenario,k] of blocked?[["depot occupied",depots(city,g)[0].cell]]:[[
  assert.ok(meetings>dayOne,"social activity must continue on day two");
  assert.ok(steps>0&&stops>0&&remoteMoves>0&&actors.some(n=>n.rumors.length));
  const result={scenario,nights:actors.map(n=>n.home.nights),turns,steps,remoteMoves,stops,meetings,snapshots,heard:actors.reduce((v,n)=>v+n.rumors.length,0),hungry:actors.filter(a=>a.vitals.satiety<=50).length,thirsty:actors.filter(a=>a.vitals.hydration<=50).length,tired:actors.filter(a=>a.vitals.rest<=50).length};
+ result.friends=s.social.meetings.filter(r=>bond(...[r.first,r.second].map(id=>actors.find(n=>n.id===id)))==="friend").length;result.helpedPairs=s.social.meetings.filter(r=>r.gift).length;
  result.market=actors[0].market;result.jobs=actors.reduce((s,n)=>s+n.account.jobs,0);
+ if(process.argv.includes("--shortage"))assert.ok(result.helpedPairs>0,"residents should share food");
  if(blocked){
   assert.ok(result.jobs>0&&result.jobs<24*(days-1));
   assert.ok(actors.every(n=>!n.account.parcel));

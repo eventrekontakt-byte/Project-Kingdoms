@@ -1,3 +1,4 @@
+import {bond} from "./city-bonds.js?v=1.0.0";
 import {career} from "./city-trade.js?v=1.2.0";
 import {heardNews} from "./city-rumors.js?v=1.0.0";
 // R9. Answers are derived from the speaker's own records, never the other NPC's attitude.
@@ -65,12 +66,22 @@ export function askResident(state,n,actors,topic){
  if(topic==="people"){
   if(!names)return answer("Jeszcze za słabo się znamy. Wolę nie mówić o innych.");
   if(!contacts.length)return answer("Nie mam jeszcze o kim opowiadać.");
-  const c=contacts[0],peer=name(c);
+  const c=privateDetails?contacts.find(row=>bond(n,actors.find(p=>p.id===row.id))!=="ordinary")||contacts[0]:contacts[0],peer=name(c);
+  const tie=bond(n,actors.find(p=>p.id===c.id));
+  if(privateDetails&&tie==="friend")return answer(peer+" i ja się przyjaźnimy. Mogę na tę osobę liczyć.",c.minute);
+  if(privateDetails&&tie==="conflict")return answer(peer+" i ja mamy ze sobą na pieńku. Wolę na razie trzymać się z daleka.",c.minute);
   const detail=c.liking<=-10?"Wolę unikać kolejnej rozmowy.":c.liking>=10?"Zawsze chętnie rozmawiam z tą osobą.":
    c.count===1?"Znamy się z jednej rozmowy.":"Mamy już za sobą kilka rozmów.";
   return answer(peer+" i ja rozmawialiśmy ostatnio."+(privateDetails?" "+detail:""),c.minute);
  }
  const events=[];
+ for(const c of contacts){
+  const gift=c.gift;if(!gift||gift.minute>now)continue;
+  const item=gift.item==="water"?"wodę":"chleb";
+  const text=gift.from===n.id?(names?""+name(c)+" ma teraz "+item+" ode mnie.":"Udało mi się podzielić zapasami."):
+   (names?name(c)+" dzieli się ze mną zapasami. Mam teraz "+item+".":"Ktoś podzielił się ze mną zapasami.");
+  events.push({minute:gift.minute,text});
+ }
  const stop=n.lastStop;
  if(stop&&Object.hasOwn(stops,stop.kind))events.push({minute:stop.minute,text:stops[stop.kind]});
  if(contacts.length){

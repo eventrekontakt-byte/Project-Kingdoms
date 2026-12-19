@@ -1,3 +1,4 @@
+import {bond,settle,validGift} from "./city-bonds.js?v=1.0.0";
 import {exchangeRumors,RUMOR_RULES} from "./city-rumors.js?v=1.0.0";
 import {normalizeFeeling,preference,reaction} from "./city-relations.js?v=1.0.0";
 // R6: one shared conversation per pair. Only completed meetings create memories.
@@ -42,16 +43,16 @@ export function meetNeighbors(g,actors,clock,now,near,occupied=new Set(actors.ma
     const goal=chooseCityRoutine(g,n,actors,clock,occupied);
     return urgent(n)&&(goal?.kind==="drink"||goal?.kind==="rest");
    }))continue;
-   const score=preference(a,b)+preference(b,a);
+   const score=preference(a,b)+preference(b,a)+(bond(a,b)==="friend"?12:0);
    if(!best||score>best.score)best=request&&!urgent(a)?{a:b,b:a,score,request}:{a,b,score,request};
   }
  }
  if(!best)return false;
  start(best.a,best.b,best.request?1:SOCIAL_RULES.minutes,best.request);return true;
 }
-function remember(a,b,minute,count,feeling){
+function remember(a,b,minute,count,feeling,gift){
  a.contacts=a.contacts.filter(c=>c.id!==b.id);
- a.contacts.push({id:b.id,minute,count,...normalizeFeeling(feeling)});
+ a.contacts.push({id:b.id,minute,count,...normalizeFeeling(feeling),...(gift?{gift}:{})});
 }
 export function advanceTalks(g,actors,elapsed,clock){
  const minute=gameMinute(clock);
@@ -64,11 +65,12 @@ export function advanceTalks(g,actors,elapsed,clock){
   if(available(g,a,clock,t.request)&&available(g,b,clock,t.request)&&adjacent(g,a,b)&&(!t.request||a.vitals[t.request]<=50)){
    if(elapsed<t.remaining){t.remaining-=elapsed;continue;}
    const count=Math.min(9999,1+(a.contacts.find(c=>c.id===b.id)?.count||0));
-   const ab=t.request?a.contacts.find(c=>c.id===b.id):reaction(a,b);
-   const ba=t.request?b.contacts.find(c=>c.id===a.id):reaction(b,a);
+   const ab=t.request?normalizeFeeling(a.contacts.find(c=>c.id===b.id)):reaction(a,b);
+   const ba=t.request?normalizeFeeling(b.contacts.find(c=>c.id===a.id)):reaction(b,a);
    const finished=Math.max(0,minute-(elapsed-t.remaining));
    exchangeRumors(a,b,finished);
-   remember(a,b,finished,count,ab);remember(b,a,finished,count,ba);
+   const gift=settle(a,b,finished,t.request,ab,ba);
+   remember(a,b,finished,count,ab,gift);remember(b,a,finished,count,ba,gift);
   }
   a.talk=b.talk=null;
  }
@@ -82,7 +84,7 @@ export function saveMeetings(actors){
   for(const c of a.contacts)if(a.id<c.id){
    const reverse=actors.find(n=>n.id===c.id)?.contacts.find(r=>r.id===a.id);
    meetings.push({first:a.id,second:c.id,minute:c.minute,count:c.count,
-    firstToSecond:normalizeFeeling(c),secondToFirst:normalizeFeeling(reverse)});
+    ...(c.gift?{gift:{...c.gift}}:{}),firstToSecond:normalizeFeeling(c),secondToFirst:normalizeFeeling(reverse)});
   }
  }
  return {meetings,talks};
@@ -94,7 +96,8 @@ export function restoreMeetings(g,actors,raw,accepted,clock){
   const a=byId.get(r?.first),b=byId.get(r?.second);
   if(!a||!b||a===b||!Number.isSafeInteger(r.minute)||r.minute<0||minute!==null&&r.minute>minute||
    !Number.isInteger(r.count)||r.count<1||r.count>9999||a.contacts.some(c=>c.id===b.id))continue;
-  remember(a,b,r.minute,r.count,r.firstToSecond);remember(b,a,r.minute,r.count,r.secondToFirst);
+  const gift=validGift(r.gift,a,b,r.minute);
+  remember(a,b,r.minute,r.count,r.firstToSecond,gift);remember(b,a,r.minute,r.count,r.secondToFirst,gift);
  }
  if(Array.isArray(raw?.talks))for(const t of raw.talks.slice(0,12)){
   const a=byId.get(t?.first),b=byId.get(t?.second);
@@ -112,15 +115,26 @@ export function socialView(a,actors){
  const id=other||last?.id,peer=actors.find(n=>n.id===id);
  if(!peer)return "";
  const count=a.contacts.find(c=>c.id===id)?.count||0;
- if(!t)return "Ostatnia rozmowa · "+peer.name+" · dzień "+(1+Math.floor(last.minute/1440))+" · wspólne rozmowy: "+count;
+ if(!t){
+  const tie=bond(a,peer),gift=last.gift;
+  const label=tie==="friend"?" · przyjaźń":tie==="conflict"?" · konflikt":"";
+  const log=gift?"\nOstatnia pomoc · "+(gift.from===a.id?a.name+" → "+peer.name:peer.name+" → "+a.name)+" · "+(gift.item==="food"?"chleb":"woda")+" · dzień "+(1+Math.floor(gift.minute/1440)):"";
+  return "Ostatnia rozmowa · "+peer.name+" · dzień "+(1+Math.floor(last.minute/1440))+" · wspólne rozmowy: "+count+label+log;
+ }
  const first=actors.find(n=>n.id===t.first),second=actors.find(n=>n.id===t.second);
  const ab=first.contacts.find(c=>c.id===second.id),ba=second.contacts.find(c=>c.id===first.id);
  if(t.request){
   const known=second.lastStop?.kind;
+  if(t.request!=="rest"&&first.home?.[t.request==="satiety"?"food":"water"]===0)
+   return "Prośba o pomoc · 1 min gry\n"+first.name+" — "+(t.request==="satiety"?"Masz kawałek chleba?":"Podzielisz się wodą?");
   const reply=t.request==="hydration"&&known==="drink"?"Na rynku jest studnia.":t.request==="rest"&&known==="rest"?"Na rynku stoi ławka.":
    t.request==="satiety"&&known==="browse"?"Na rynku są kramy, ale nie wiem, co dziś sprzedają.":"Niestety, nie wiem.";
   return "Prośba o pomoc · 1 min gry\n"+first.name+" — "+requests[t.request]+"\n"+second.name+" — "+reply;
  }
+ const tie=bond(first,second);
+ if(tie==="friend"&&Math.min(ab.trust,ba.trust)>=15)return "Rozmowa przyjaciół\n"+first.name+" — Mogę ci się zwierzyć?\n"+second.name+" — Jasne. To zostanie między nami.";
+ if(tie==="friend")return "Rozmowa przyjaciół\n"+first.name+" — Jak się trzymasz?\n"+second.name+" — Dobrze, że pytasz. Chodź, porozmawiajmy.";
+ if(tie==="conflict")return "Trudna rozmowa\n"+first.name+" — Ostatnio trudno nam się dogadać.\n"+second.name+" — Porozmawiajmy spokojnie.";
  const lines=ab?.liking<=-10?["Nie mam dziś ochoty na długą rozmowę.","Rozumiem. Do widzenia."]:
  ba?.liking<=-10?["Masz chwilę?","Wolę już iść. Żegnaj."]:
  Math.min(ab?.trust??0,ba?.trust??0)>=15?["Dobrze, że cię widzę. Mogę ci się zwierzyć?","Oczywiście. To zostanie między nami."]:

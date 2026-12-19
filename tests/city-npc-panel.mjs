@@ -10,8 +10,8 @@ import {cityNpcRoutineView} from "../engine/city-npc-routine.js?v=1.2.0";
 import {cityNpcProfile} from "../engine/city-npc-appearance.js?v=1.0.0";
 import {personalityFor,relationshipView} from "../engine/city-relations.js?v=1.0.0";
 import {canGreet,greetResident,offerSupply,playerMemoryView} from "../engine/city-player.js?v=1.0.0";
-import {QUESTIONS,askResident} from "../engine/city-dialogue.js?v=1.2.0";
-import {socialView} from "../engine/city-social.js?v=1.3.0";
+import {QUESTIONS,askResident} from "../engine/city-dialogue.js?v=1.3.0";
+import {socialView} from "../engine/city-social.js?v=1.4.0";
 import {normalizeInventory} from "../systems/inventory.js?v=1.2.0";
 class El{
  constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.style={};this.hidden=false;this.textContent="";this.parentElement=null;}
