@@ -1,7 +1,7 @@
 import {goalReply} from "./city-goals.js?v=1.0.0";
 import {opinion,reputation,checkDeadline} from "./city-reputation.js?v=1.1.0";
 import {bond} from "./city-bonds.js?v=1.0.0";
-import {career} from "./city-trade.js?v=1.6.0";
+import {career} from "./city-trade.js?v=1.7.0";
 import {heardNews} from "./city-rumors.js?v=1.0.0";
 // R9. Answers are derived from the speaker's own records, never the other NPC's attitude.
 import {canGreet,greetResident} from "./city-player.js?v=1.2.0";

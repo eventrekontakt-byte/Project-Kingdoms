@@ -1,4 +1,4 @@
-import {laborRecord,hire,closeShift} from "./city-labor.js?v=1.0.0";
+import {laborRecord,hire,closeShift} from "./city-labor.js?v=1.1.0";
 import {restoreGoals} from "./city-goals.js?v=1.0.0";
 // R14. Local courier contracts and fixed-price household deliveries (L0).
 import {definition} from "../systems/inventory.js?v=1.2.0";

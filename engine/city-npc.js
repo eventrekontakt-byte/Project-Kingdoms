@@ -1,11 +1,11 @@
-import {needsWorkshop,startWorkshop,restoreWorkshop,saveWorkshop,advanceWorkshop,stepWorkshop} from "./city-workshop.js?v=1.1.0";
+import {needsWorkshop,startWorkshop,restoreWorkshop,saveWorkshop,advanceWorkshop,stepWorkshop} from "./city-workshop.js?v=1.2.0";
 import {canEnter,enterRoom,restoreRoom,interiorSave,stepRoom} from "./city-interior.js?v=1.1.0";
 import {localIncident,restoreDanger,react,exposed,unsafeCell,directExit,escapeStep} from "./city-danger.js?v=1.1.0";
 import {reviewGoals} from "./city-goals.js?v=1.0.0";
 import {restoreReputation,checkDeadline,exchangeAccounts} from "./city-reputation.js?v=1.1.0";
 import {recoverHomes,validBed,bindFamilies,joinHouse,prepareHouse} from "./city-family.js?v=1.1.0";
-import {updateLabor,market,depots,account,profession,career,courier,deliver,order} from "./city-trade.js?v=1.6.0";
-import {homesFor,household,advanceHousehold,enterHome} from "./city-home.js?v=1.3.0";
+import {updateLabor,market,depots,account,profession,career,courier,deliver,order} from "./city-trade.js?v=1.7.0";
+import {homesFor,household,advanceHousehold,enterHome} from "./city-home.js?v=1.4.0";
 import {restoreRumors} from "./city-rumors.js?v=1.0.0";
 import {restorePlayerMemory} from "./city-player.js?v=1.2.0";
 import {personalityFor} from "./city-relations.js?v=1.0.0";
@@ -48,11 +48,14 @@ export function cityPublicNavigation(bundle){
   const {x,y}=coords(s,k);
   if(denied[k]||s.blocked(x,y)||s.objects.has(k)||s.portals.has(k)||s.doors.has(k)||!["road","stone","wood","grass","meadow"].includes(s.tile(x,y))){legal[k]=0;zoneByCell.delete(k);}
  }
+ // Geometry is immutable for the lifetime of a map bundle.
+ const edges=new Array(area),empty=Object.freeze([]);
  function neighbors(k){
-  if(!legal[k])return [];
+  if(!legal[k])return empty;
+  if(edges[k])return edges[k];
   const {x,y}=coords(s,k),out=[];
   for(const [dx,dy] of dirs){const nx=x+dx,ny=y+dy,n=key(s,nx,ny);if(isPoint(s,nx,ny)&&legal[n]&&Math.abs(s.elevation[n]-s.elevation[k])<=1)out.push(n);}
-  return out;
+  return edges[k]=Object.freeze(out);
  }
  const pool=[];for(let k=0;k<area;k++)if(legal[k]&&neighbors(k).length>=1)pool.push(k);
  const graph={scene:s,legal,pool,zoneByCell,neighbors,allowed(x,y){return isPoint(s,x,y)&&legal[key(s,x,y)]===1;}};
@@ -98,7 +101,7 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
   }
   home??=homes.filter(v=>!assigned.has(v)&&v.distances[k]>=0).sort((a,b)=>a.distances[k]-b.distances[k])[0];
   if(!home)continue;
-  assigned.add(home);actor.home=household(home,a?.home);
+  assigned.add(home);actor.home=household(home,a?.home,minute);
   if(reserved.has(i)&&!recovered.has(i))actor.home.bed=a.home.bed;
   if(sleeping.has(i)){actor.home.sleep={since:a.home.sleep.since,minutes:a.home.sleep.minutes};actor.map=home.id+".sleep";}
   if(actor.home.sleep)restoreRoom(bundle,actor,a.room,actors,player);
@@ -157,10 +160,11 @@ function plan(graph,a,occupied){
  a.path=path.reverse();a.goal=target;a.goalName=graph.zoneByCell.get(target)?.name||null;return true;
 }
 export function advanceCityBackgroundRoutines(bundle,actors,elapsed,clock,incident=null){
- if(!bundle||!(elapsed>0))return 0;
+ const minute=gameMinute(clock);
+ if(!bundle||minute===null||!Number.isSafeInteger(elapsed)||elapsed<1)return 0;
  const graph=cityPublicNavigation(bundle);
- react(actors,gameMinute(clock),localIncident(graph.scene,incident),releaseCityRoutine);
- for(const n of actors){if(n.work)advanceWorkshop(bundle,n,depots(bundle,graph),clock,gameMinute(clock),elapsed);checkDeadline(n,gameMinute(clock));advanceHousehold(n,elapsed,gameMinute(clock));}
+ react(actors,minute,localIncident(graph.scene,incident),releaseCityRoutine);
+ for(const n of actors){if(n.work)advanceWorkshop(bundle,n,depots(bundle,graph),clock,minute,elapsed);checkDeadline(n,minute);advanceHousehold(n,elapsed,minute);}
  advanceTalks(graph,actors,elapsed,clock);
  return advanceCityRoutineActions(graph,actors,elapsed,clock);
 }

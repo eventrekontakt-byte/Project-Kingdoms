@@ -1,5 +1,5 @@
 import {layout,walkInside,open,free} from "./city-interior.js?v=1.1.0";
-import {courier,deliver} from "./city-trade.js?v=1.6.0";
+import {courier,deliver} from "./city-trade.js?v=1.7.0";
 const recipes={
  mill:{kind:2,type:"millstone",action:"mill",duration:12,direction:"up",name:"Przemiał zboża"},
  bakery:{kind:3,type:"stove",action:"cook",duration:18,direction:"down",name:"Wypiek chleba"}

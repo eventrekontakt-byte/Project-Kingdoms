@@ -17,8 +17,8 @@ export function hire(actors,clock,minute,basePay,specialty){
  if(minute===null||!actors.length)return;
  const {day,hour}=clock,cash=actors[0].market.cash;
  const last=recent.get(actors);
- if(last?.minute===minute&&last.cash===cash&&last.count===actors.length)return;
- recent.set(actors,{minute,cash,count:actors.length});
+ if(last?.market===actors[0].market&&last.minute===minute&&last.cash===cash&&last.count===actors.length)return;
+ recent.set(actors,{minute,cash,count:actors.length,market:actors[0].market});
  const candidates=[];
  for(const n of actors){
   const a=n.account,r=a.labor;
@@ -32,11 +32,12 @@ export function hire(actors,clock,minute,basePay,specialty){
  }
  // In a cash shortage, protect accepted loads before ranking new applicants.
  const places=Math.floor(cash/basePay);
- if(places<candidates.length){
+ if(places>0&&places<candidates.length){
   const score=n=>Number(n.account.parcel?.day===day)*1e9+
    Math.min(n.account.labor.missed,9999)*10000+Number(n.account.cash<24)*1000+
    Number(specialty(n))*100+Number(n.account.labor.permit)*50;
-  candidates.sort((a,b)=>score(b)-score(a)||a.account.cash-b.account.cash||a.id.localeCompare(b.id));
+  const scores=new Map(candidates.map(n=>[n,score(n)]));
+  candidates.sort((a,b)=>scores.get(b)-scores.get(a)||a.account.cash-b.account.cash||a.id.localeCompare(b.id));
  }
  candidates.forEach((n,i)=>n.account.labor.permit=i<places);
 }

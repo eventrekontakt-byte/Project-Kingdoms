@@ -24,11 +24,12 @@ export function homesFor(city,g){
  cache.set(city,homes);return homes;
 }
 const count=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max?v:0;
-export function household(home,raw){
+export function household(home,raw,minute=null){
  // Starter stock is finite. Neither midnight nor a reload creates provisions.
  const init=raw===undefined;
  return {id:home.id,bed:home.bed,food:init?5:count(raw?.food,5),water:init?5:count(raw?.water,5),
   pantry:init?30:count(raw?.pantry,30),cistern:init?35:count(raw?.cistern,35),
+  ...(Number.isSafeInteger(raw?.mealSlot)&&raw.mealSlot>=0&&(minute===null||raw.mealSlot<=Math.floor(minute/15))?{mealSlot:raw.mealSlot}:{}),
   nights:count(raw?.nights,99999),sleep:null};
 }
 export function enterHome(n,minute){
@@ -48,7 +49,9 @@ export function advanceHousehold(n,elapsed,minute){
   v.rest=Math.min(100,v.rest+delta*12/60);
   if(s.minutes===480)v.energy=vitalLimits(n).energy;
  }
- if(!n.talk&&!n.routine&&(!s||s.minutes===480)&&Math.floor(minute/15)>Math.floor((minute-elapsed)/15)){
+ const slot=Math.floor(minute/15);
+ if(!n.talk&&!n.routine&&(!s||s.minutes===480)&&slot!==h.mealSlot&&slot>Math.floor((minute-elapsed)/15)){
+  h.mealSlot=slot;
   // Eat/drink before a service becomes urgent. No purchases or automatic restocking.
   if(v.satiety<=70&&h.food>0){h.food--;v.satiety=Math.min(100,v.satiety+bread);}
   if(v.hydration<=65&&h.water>0){h.water--;v.hydration=Math.min(100,v.hydration+water);}
