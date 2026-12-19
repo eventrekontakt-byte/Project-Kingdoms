@@ -1,0 +1,62 @@
+// Test the actual panel functions in isolation with a minimal DOM double.
+// The browser workflow separately covers rendering, touch interaction and startup.
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import vm from "node:vm";
+import {cityNpcVitals,cityNpcNeedsView,canSupplyCityNpc,cityNpcSupplies,gameMinute} from "../engine/city-npc-needs.js?v=1.0.0";
+import {cityNpcRoutineView} from "../engine/city-npc-routine.js?v=1.2.0";
+import {cityNpcProfile} from "../engine/city-npc-appearance.js?v=1.0.0";
+import {personalityFor,relationshipView} from "../engine/city-relations.js?v=1.0.0";
+import {canGreet,greetResident,offerSupply,playerMemoryView} from "../engine/city-player.js?v=1.0.0";
+import {QUESTIONS,askResident} from "../engine/city-dialogue.js?v=1.1.0";
+import {socialView} from "../engine/city-social.js?v=1.3.0";
+import {normalizeInventory} from "../systems/inventory.js?v=1.2.0";
+class El{
+ constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.style={};this.hidden=false;this.textContent="";this.parentElement=null;}
+ get isConnected(){return this===shell||!!this.parentElement?.isConnected}
+ append(...nodes){for(const node of nodes){node.parentElement=this;this.children.push(node)}}
+ appendChild(node){this.append(node);return node}
+ replaceChildren(...nodes){for(const node of this.children)node.parentElement=null;this.children=[];this.append(...nodes)}
+ setAttribute(){}
+ matches(sel){
+  if(sel[0]==="#")return this.id===sel.slice(1);
+  const m=sel.match(/^(\w*)\[data-([\w-]+)(?:=([^\]]+))?\]$/);
+  if(!m)return this.tagName===sel;
+  const key=m[2].replace(/-([a-z])/g,(_,v)=>v.toUpperCase());
+  return (!m[1]||m[1]===this.tagName)&&Object.hasOwn(this.dataset,key)&&(!m[3]||this.dataset[key]===m[3]);
+ }
+ querySelectorAll(sel){return this.children.flatMap(n=>[...(n.matches(sel)?[n]:[]),...n.querySelectorAll(sel)])}
+ querySelector(sel){return this.querySelectorAll(sel)[0]||null;}
+ remove(){const p=this.parentElement;if(p){p.children=p.children.filter(n=>n!==this);this.parentElement=null}}
+}
+const shell=new El("div");shell.id="gameShell";
+const $=id=>id===shell.id?shell:shell.querySelector("#"+id);
+const document={createElement:tag=>new El(tag),body:{dataset:{interface:"player"}}};
+const actor=(i,x)=>({id:"city-bg-"+i,name:i?"Mira":"Aldan",map:"city_001",x,y:2,appearanceId:"profile",visualProfile:cityNpcProfile("city-bg-"+i),vitals:cityNpcVitals("city-bg-"+i,{hydration:100,satiety:100,rest:90}),personality:personalityFor("city-bg-"+i),contacts:[],rumors:[],playerMemory:null});
+const a=actor(0,2),b=actor(1,4),cityBackground=[a,b];
+const state={player:{map:a.map,x:3,y:2,floor:0,vitals:{hp:30}},clock:{day:1,hour:11,minute:0},inventory:normalizeInventory([{itemId:"water-flask",waterPortions:1}]),equipment:{}};
+const noop=()=>{};
+const context=vm.createContext({$,document,state,cityBackground,gameMinute,cityNpcNeedsView,cityNpcRoutineView,canSupplyCityNpc,cityNpcSupplies,canGreet,greetResident,offerSupply,playerMemoryView,QUESTIONS,askResident,socialView,relationshipView,
+ path:[],drag:null,keyboardDirection:null,keyboardQueued:null,pressedMoveKeys:new Set(),clearInterval:noop,keyboardTimer:null,
+ controls:{stop:noop},interfaceUI:{closeOnOverlay:noop},strategic:{active:()=>false},combatActive:()=>false,
+ syncCityNeeds:noop,notify:noop,syncPlayerGear:noop,draw:noop,appearance:n=>n.visualProfile,characterArt:{drawPortrait:async()=>true},closeObjectPanel:()=>$("objectPanel")?.remove(),
+ hud:()=>context.refreshCityNpcNeeds()});
+const src=await readFile(new URL("../engine/game.js",import.meta.url),"utf8");
+const extract=(name,next)=>src.slice(src.indexOf("function "+name+"("),src.indexOf("function "+next+"("));
+vm.runInContext(extract("refreshCityNpcNeeds","hud")+extract("showCityNpcInspection","showObjectPanel"),context);
+const topic=k=>$("objectPanel").querySelector("[data-city-topic="+k+"]");
+context.showCityNpcInspection(a);
+assert.ok(topic("rumors").hidden);
+assert.equal($("cityNpcSupplyList").children.length,0);
+state.paused=true;context.refreshCityNpcNeeds();assert.equal($("cityNpcGreet").disabled,true);assert.match($("cityNpcHint").textContent,/Wznów/);
+state.paused=false;a.vitals.hydration=5;context.refreshCityNpcNeeds();assert.equal($("cityNpcSupplyList").children.length,1);
+$("cityNpcGreet").onclick();assert.equal(topic("rumors").hidden,false);
+const button=$("cityNpcSupplyList").children[0];button.onclick();
+assert.equal(state.inventory[0].waterPortions,0);assert.equal($("cityNpcSupplyList").children.length,0);
+assert.match($("cityNpcReply").textContent,/Dziękuję za wodę/);
+a.rumors=[{kind:"rest",minute:650,heard:653,route:[b.id],confidence:80}];
+topic("rumors").onclick();assert.match($("cityNpcReply").textContent,/Podobno.*ławce/);assert.doesNotMatch($("cityNpcReply").textContent,/wiarygodność/);
+document.body.dataset.interface="dev";topic("rumors").onclick();assert.match($("cityNpcReply").textContent,/wiarygodność 80/);
+context.showCityNpcInspection(b);assert.equal($("objectPanel").dataset.speaker,undefined);assert.ok(topic("rumors").hidden);
+state.player.map="elsewhere";context.refreshCityNpcNeeds();assert.equal($("objectPanel"),null);
+console.log("NPC panel PASS (DOM double): live options, pause, greeting, real aid, rumors, privacy, switch and close");

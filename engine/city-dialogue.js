@@ -1,3 +1,4 @@
+import {heardNews} from "./city-rumors.js?v=1.0.0";
 // R9. Answers are derived from the speaker's own records, never the other NPC's attitude.
 import {canGreet,greetResident} from "./city-player.js?v=1.0.0";
 import {cityNpcNeedsView,gameMinute} from "./city-npc-needs.js?v=1.0.0";
@@ -5,7 +6,8 @@ import {cityNpcNeedsView,gameMinute} from "./city-npc-needs.js?v=1.0.0";
 export const QUESTIONS=Object.freeze({
  needs:"Czego ci potrzeba?",
  people:"Kogo tu znasz?",
- news:"Co u ciebie słychać?"
+ news:"Co u ciebie słychać?",
+ rumors:"Co mówią w mieście?"
 });
 const needs={
  hydration:["Przydałoby mi się trochę wody.","Strasznie chce mi się pić. Masz może trochę wody?"],
@@ -36,6 +38,7 @@ export function askResident(state,n,actors,topic){
  const answer=(message,minute=now)=>({ok:true,message,sourceId:n.id,minute});
  // A return conversation counts as a visit, but questions never grant relationship points.
  greetResident(state,n);
+ if(topic==="rumors")return heardNews(n,actors,now,names);
  if(topic==="needs"){
   const key=cityNpcNeedsView(n).priority;
   return answer(key?needs[key][Number(n.vitals[key]<=25)]:"Dziękuję, na razie niczego mi nie brakuje.");

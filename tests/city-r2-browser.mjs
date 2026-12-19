@@ -46,7 +46,7 @@ try{
  // Set test player to a walkable free neighbour and prepare actual catalog supplies.
  const fixture=await page.evaluate(async()=>{
   const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),s=mfsScene("city_001"),key="kingdoms-dev-sandbox-v1",payload=JSON.parse(localStorage.getItem(key)),actors=payload.state.cityBackgroundState.actors,used=new Set(actors.map(a=>a.x+","+a.y));
-  for(const a of actors){for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=a.x+dx,y=a.y+dy,k=y*s.width+x;if(s.blocked(x,y)||s.portals.has(k)||s.doors.has(k)||s.objects.has(k)||used.has(x+","+y))continue;
+  for(const a of actors){if(a.dayPlan.task?.phase==="perform"||a.vitals.hydration>=100||a.playerMemory||payload.state.cityBackgroundState.social.talks.some(t=>t.first===a.id||t.second===a.id))continue;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=a.x+dx,y=a.y+dy,k=y*s.width+x;if(s.blocked(x,y)||s.portals.has(k)||s.doors.has(k)||s.objects.has(k)||used.has(x+","+y))continue;
    const {normalizeInventory}=await import("/systems/inventory.js?v=1.2.0");payload.state.inventory=normalizeInventory([{itemId:"bread",quantity:2},{itemId:"water-flask",waterPortions:2}]);payload.state.equipment={};Object.assign(payload.state.player,{map:"city_001",floor:0,x,y,z:s.elevation[k]});payload.state.camera={x:x+.5,y:y+.5,zoom:1};localStorage.setItem(key,JSON.stringify(payload));return {x,y,npc:a};}}
   throw Error("No public NPC approach");
  });
@@ -78,7 +78,7 @@ try{
  await page.locator("#cityPlayerMemory").waitFor({state:"visible"});
  assert.match(await page.locator("#cityPlayerMemory").textContent(),/Woda · porcje: 1/);
  await page.screenshot({path:"qa-artifacts/ui/city-npc-r8.png"});
- assert.equal(await page.locator("[data-city-topic]:disabled").count(),3);
+ assert.equal(await page.locator("[data-city-topic]:disabled").count(),4);
  await page.evaluate(()=>{
   document.querySelector("#pauseBtn").click();
   const ask=document.querySelector("[data-city-topic=news]");
@@ -89,6 +89,15 @@ try{
  assert.match(await page.locator("#cityNpcReply").textContent(),/Przed chwilą.*wodę/);
  await page.locator("#cityNpcReply").scrollIntoViewIfNeeded();
  await page.screenshot({path:"qa-artifacts/ui/city-npc-r9.png"});
+ await page.evaluate(()=>{
+  document.querySelector("#pauseBtn").click();
+  const ask=document.querySelector("[data-city-topic=rumors]");
+  if(!ask||ask.hidden||ask.disabled)throw Error("Rumors unavailable beside resident");
+  ask.click();
+  document.querySelector("#pauseBtn").click();
+ });
+ assert.match(await page.locator("#cityNpcReply").textContent(),/dotarły do mnie|Podobno/);
+ await page.screenshot({path:"qa-artifacts/ui/city-npc-r10.png"});
  await page.locator("#objectPanel button").first().click();await portrait.waitFor({state:"detached"});
  // An actual game-minute tick, not wall time while paused, must reduce needs.
  await page.evaluate(()=>document.querySelector("#pauseBtn").click());const time=await page.locator("#clock").textContent();await page.waitForFunction(t=>document.querySelector("#clock").textContent!==t,time,{timeout:10000});await page.evaluate(()=>{document.querySelector("#pauseBtn").click();document.querySelector("#saveBtn").click();});const ticked=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state.cityBackgroundState.actors);assert.ok(ticked.every(a=>a.vitals.satiety<afterSupply.cityBackgroundState.actors.find(p=>p.id===a.id).vitals.satiety));

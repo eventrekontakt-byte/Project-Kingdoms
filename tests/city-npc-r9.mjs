@@ -3,7 +3,7 @@ import {readFile} from "node:fs/promises";
 import {loadCityR2,cityPublicNavigation,createCityBackground,exportCityBackground,stepCityBackground,advanceCityBackgroundRoutines} from "../engine/city-runtime.js";
 import {registerMfs} from "../engine/mfs/core.js?v=0.3.29";
 import {serializeGame,loadGame} from "../save/storage.js";
-import {cityRoutineIndex,beginCityRoutine,arriveCityRoutine} from "../engine/city-npc-routine.js?v=1.1.0";
+import {cityRoutineIndex,beginCityRoutine,arriveCityRoutine} from "../engine/city-npc-routine.js?v=1.2.0";
 import {greetResident,offerSupply} from "../engine/city-player.js";
 import {askResident} from "../engine/city-dialogue.js";
 import {normalizeInventory} from "../systems/inventory.js?v=1.2.0";

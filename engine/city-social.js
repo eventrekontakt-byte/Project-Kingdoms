@@ -1,19 +1,24 @@
+import {exchangeRumors,RUMOR_RULES} from "./city-rumors.js?v=1.0.0";
 import {normalizeFeeling,preference,reaction} from "./city-relations.js?v=1.0.0";
 // R6: one shared conversation per pair. Only completed meetings create memories.
-import {cityRoutineIndex,cityDayPhase} from "./city-npc-routine.js?v=1.1.0";
+import {cityRoutineIndex,cityDayPhase,chooseCityRoutine} from "./city-npc-routine.js?v=1.2.0";
 import {gameMinute} from "./city-npc-needs.js?v=1.0.0";
 export const SOCIAL_RULES=Object.freeze({minutes:3,breakMinutes:30,pairMinutes:180,avoidMinutes:720});
 const cell=(g,a)=>a.y*g.scene.width+a.x;
-function available(g,a,clock){
+const requests={hydration:"Gdzie znajdę wodę?",satiety:"Wiesz, gdzie można dostać coś do jedzenia?",rest:"Gdzie można na chwilę usiąść?"};
+function urgent(a){
+ return Object.keys(requests).filter(k=>a.vitals[k]<=50).sort((x,y)=>a.vitals[x]-a.vitals[y])[0];
+}
+function available(g,a,clock,brief=false){
  const v=a.vitals,k=cell(g,a);
- return !a.routine&&v.hp>0&&v.hydration>50&&v.satiety>50&&v.rest>(clock?.hour>=18?80:50)
+ return !a.routine&&v.hp>0&&(brief||v.hydration>50&&v.satiety>50&&v.rest>(clock?.hour>=18?80:50))
   &&g.neighbors(k).length>=3&&!cityRoutineIndex(g).stations.some(s=>s.cell===k);
 }
 function adjacent(g,a,b){
  return a!==b&&a.map===b.map&&g.neighbors(cell(g,a)).includes(cell(g,b));
 }
-function start(a,b,remaining){
- const talk={first:a.id,second:b.id,remaining};
+function start(a,b,remaining,request=null){
+ const talk={first:a.id,second:b.id,remaining};if(request)talk.request=request;
  for(const [self,peer] of [[a,b],[b,a]]){
   self.talk=talk;self.path=[];self.goal=null;self.goalName=null;self.blockedAttempts=0;
   self.direction=peer.x>self.x?"right":peer.x<self.x?"left":peer.y>self.y?"down":"up";
@@ -22,22 +27,27 @@ function start(a,b,remaining){
 function ready(a,b,minute){
  return a.contacts.every(c=>minute-c.minute>=(c.id===b.id?(c.liking<=-10?SOCIAL_RULES.avoidMinutes:SOCIAL_RULES.pairMinutes):SOCIAL_RULES.breakMinutes));
 }
-export function meetNeighbors(g,actors,clock,now,near){
+export function meetNeighbors(g,actors,clock,now,near,occupied=new Set(actors.map(a=>cell(g,a)))){
  const minute=gameMinute(clock);
  if(minute===null||cityDayPhase(clock)==="night")return false;
- const free=actors.filter(a=>!a.talk&&near(a)&&(a.started<0||now>=a.started+a.duration)&&available(g,a,clock));
+ const free=actors.filter(a=>!a.talk&&near(a)&&(a.started<0||now>=a.started+a.duration)&&available(g,a,clock,Boolean(urgent(a))));
  let best=null;
  for(let i=0;i<free.length;i++){
   const a=free[i];
   for(let j=i+1;j<free.length;j++){
    const b=free[j];
    if(!adjacent(g,a,b)||!ready(a,b,minute)||!ready(b,a,minute))continue;
+   const request=urgent(a)||urgent(b);
+   if(request&&[a,b].some(n=>{
+    const goal=chooseCityRoutine(g,n,actors,clock,occupied);
+    return urgent(n)&&(goal?.kind==="drink"||goal?.kind==="rest");
+   }))continue;
    const score=preference(a,b)+preference(b,a);
-   if(!best||score>best.score)best={a,b,score};
+   if(!best||score>best.score)best=request&&!urgent(a)?{a:b,b:a,score,request}:{a,b,score,request};
   }
  }
  if(!best)return false;
- start(best.a,best.b,SOCIAL_RULES.minutes);return true;
+ start(best.a,best.b,best.request?1:SOCIAL_RULES.minutes,best.request);return true;
 }
 function remember(a,b,minute,count,feeling){
  a.contacts=a.contacts.filter(c=>c.id!==b.id);
@@ -47,17 +57,22 @@ export function advanceTalks(g,actors,elapsed,clock){
  const minute=gameMinute(clock);
  if(minute===null||!Number.isSafeInteger(elapsed)||elapsed<=0)return;
  for(const a of actors){
+
   const t=a.talk;if(!t||a.id!==t.first)continue;
   const b=actors.find(n=>n.id===t.second);
   if(!b||b.talk!==t){a.talk=null;continue;}
-  if(available(g,a,clock)&&available(g,b,clock)&&adjacent(g,a,b)){
+  if(available(g,a,clock,t.request)&&available(g,b,clock,t.request)&&adjacent(g,a,b)&&(!t.request||a.vitals[t.request]<=50)){
    if(elapsed<t.remaining){t.remaining-=elapsed;continue;}
    const count=Math.min(9999,1+(a.contacts.find(c=>c.id===b.id)?.count||0));
-   const ab=reaction(a,b),ba=reaction(b,a);
-   remember(a,b,minute,count,ab);remember(b,a,minute,count,ba);
+   const ab=t.request?a.contacts.find(c=>c.id===b.id):reaction(a,b);
+   const ba=t.request?b.contacts.find(c=>c.id===a.id):reaction(b,a);
+   const finished=Math.max(0,minute-(elapsed-t.remaining));
+   exchangeRumors(a,b,finished);
+   remember(a,b,finished,count,ab);remember(b,a,finished,count,ba);
   }
   a.talk=b.talk=null;
  }
+ for(const a of actors)if(a.rumors.length)a.rumors=a.rumors.filter(r=>minute-r.minute<=RUMOR_RULES.lifetime);
 }
 // One record per unordered pair, at most 276 for the 24 residents.
 export function saveMeetings(actors){
@@ -85,9 +100,10 @@ export function restoreMeetings(g,actors,raw,accepted,clock){
   const a=byId.get(t?.first),b=byId.get(t?.second);
   if(!a||!b||a.talk||b.talk||!accepted.has(actors.indexOf(a))||!accepted.has(actors.indexOf(b))||
    !Number.isInteger(t.remaining)||t.remaining<1||t.remaining>SOCIAL_RULES.minutes||
-   !available(g,a,clock)||!available(g,b,clock)||!adjacent(g,a,b))continue;
+   (t.request!==undefined&&(typeof t.request!=="string"||!Object.hasOwn(requests,t.request)||t.remaining!==1||a.vitals[t.request]>50))||
+   !available(g,a,clock,t.request)||!available(g,b,clock,t.request)||!adjacent(g,a,b))continue;
   if(minute!==null&&(!ready(a,b,minute)||!ready(b,a,minute)))continue;
-  start(a,b,t.remaining);
+  start(a,b,t.remaining,t.request);
  }
 }
 export function socialView(a,actors){
@@ -99,6 +115,12 @@ export function socialView(a,actors){
  if(!t)return "Ostatnia rozmowa · "+peer.name+" · dzień "+(1+Math.floor(last.minute/1440))+" · wspólne rozmowy: "+count;
  const first=actors.find(n=>n.id===t.first),second=actors.find(n=>n.id===t.second);
  const ab=first.contacts.find(c=>c.id===second.id),ba=second.contacts.find(c=>c.id===first.id);
+ if(t.request){
+  const known=second.lastStop?.kind;
+  const reply=t.request==="hydration"&&known==="drink"?"Na rynku jest studnia.":t.request==="rest"&&known==="rest"?"Na rynku stoi ławka.":
+   t.request==="satiety"&&known==="browse"?"Na rynku są kramy, ale nie wiem, co dziś sprzedają.":"Niestety, nie wiem.";
+  return "Prośba o pomoc · 1 min gry\n"+first.name+" — "+requests[t.request]+"\n"+second.name+" — "+reply;
+ }
  const lines=ab?.liking<=-10?["Nie mam dziś ochoty na długą rozmowę.","Rozumiem. Do widzenia."]:
  ba?.liking<=-10?["Masz chwilę?","Wolę już iść. Żegnaj."]:
  Math.min(ab?.trust??0,ba?.trust??0)>=15?["Dobrze, że cię widzę. Mogę ci się zwierzyć?","Oczywiście. To zostanie między nami."]:

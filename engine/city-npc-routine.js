@@ -93,13 +93,13 @@ export function advanceCityRoutineActions(graph,actors,elapsed,clock){
   const task=a.routine;if(task?.phase!=="perform")continue;
   const st=cityRoutineIndex(graph).byId.get(task.stationId);
   if(!st||cell(graph,a)!==st.cell||task.kind!==st.kind||claimed.has(st.id)){releaseCityRoutine(a,minute);continue;}
-  claimed.add(st.id);task.remaining=Math.max(0,task.remaining-elapsed);if(task.remaining>0)continue;
+  claimed.add(st.id);const finished=Math.max(0,minute-Math.max(0,elapsed-task.remaining));task.remaining=Math.max(0,task.remaining-elapsed);if(task.remaining>0)continue;
   // Actual arrival at the public station + elapsed game minutes. A well is an
   // authored water source; no finite water stock is supplied in city data.
   if(st.kind==="drink"){a.vitals.hydration=Math.min(100,a.vitals.hydration+waterGain);a.routineLast="Zaczerpnięto wodę ze studni.";}
   else if(st.kind==="rest"){a.vitals.rest=Math.min(100,a.vitals.rest+12);a.vitals.energy=vitalLimits().energy;a.routineLast="Odpoczynek przy ławie zakończony.";}
   else{a.marketAfter=minute+CITY_ROUTINE_RULES.marketCooldown;a.routineLast="Sprawdzono kram; brak potwierdzonego prowiantu.";}
-  a.lastStop={stationId:st.id,kind:st.kind,minute};
+  a.lastStop={stationId:st.id,kind:st.kind,minute:finished};
   a.needPace=cityNpcNeedPace(a.vitals);releaseCityRoutine(a,minute);a.nextMove=0;completed++;
  }
  return completed;

@@ -1,5 +1,5 @@
 // DNS-CITY R5A. A player uses the same public MFS approach and action time as pedestrians.
-import {cityRoutineIndex,CITY_ROUTINE_RULES} from "./city-npc-routine.js?v=1.1.0";
+import {cityRoutineIndex,CITY_ROUTINE_RULES} from "./city-npc-routine.js?v=1.2.0";
 import {vitalLimits,consumableEffects} from "../systems/vitals.js?v=1.3.4";
 import {definition,waterPortions} from "../systems/inventory.js?v=1.2.0";
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {loadCityR2,cityPublicNavigation,createCityBackground,stepCityBackground,advanceCityBackgroundRoutines,exportCityBackground,CITY_NPC_RULES} from "../engine/city-runtime.js";
-import {cityRoutineIndex,cityDayPhase,chooseCityRoutine,cityNpcRoutineView,beginCityRoutine,cityRoutineSegment,CITY_ROUTINE_RULES} from "../engine/city-npc-routine.js?v=1.1.0";
+import {cityRoutineIndex,cityDayPhase,chooseCityRoutine,cityNpcRoutineView,beginCityRoutine,cityRoutineSegment,CITY_ROUTINE_RULES} from "../engine/city-npc-routine.js?v=1.2.0";
 import {createCityNeedsClock,cityNpcNeedPace} from "../engine/city-npc-needs.js?v=1.0.0";
 const fetcher=async p=>{try{return {ok:true,json:async()=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"))};}catch{return {ok:false};}};
 const city=await loadCityR2("maps/",fetcher),graph=cityPublicNavigation(city),s=graph.scene,index=cityRoutineIndex(graph);

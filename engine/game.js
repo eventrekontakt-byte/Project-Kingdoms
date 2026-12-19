@@ -45,12 +45,12 @@ import {faunaActors,stepFauna} from "../systems/fauna.js?v=1.2.0";
 import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.9.1";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
-import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.200";
-import {stationLabel,localStation,stationOptions,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.2";
+import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.201";
+import {stationLabel,localStation,stationOptions,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.3";
 import {relationshipView} from "./city-relations.js?v=1.0.0";
-import {socialView} from "./city-social.js?v=1.2.0";
-import {cityNpcRoutineView} from "./city-npc-routine.js?v=1.1.0";
-import {QUESTIONS,askResident} from "./city-dialogue.js?v=1.0.0";
+import {socialView} from "./city-social.js?v=1.3.0";
+import {cityNpcRoutineView} from "./city-npc-routine.js?v=1.2.0";
+import {QUESTIONS,askResident} from "./city-dialogue.js?v=1.1.0";
 import {canGreet,greetResident,offerSupply,playerMemoryView} from "./city-player.js?v=1.0.0";
 import {gameMinute,createCityNeedsClock,cityNpcNeedsView,canSupplyCityNpc,cityNpcSupplies} from "./city-npc-needs.js?v=1.0.0";
 import {clampZoom} from "../ui/minimap.js?v=0.3.29";
@@ -267,13 +267,18 @@ function combatInput(action){if(menuActive()||activeNpc||interiorLoading||strate
 function syncCityNeeds(){if(cityBundle){const elapsed=cityNeedsClock.sync(cityBackground,state.clock,{active:isNewCity(state.player.map)&&!state.paused&&!strategic?.active(),player:state.player});if(elapsed)advanceCityBackgroundRoutines(cityBundle,cityBackground,elapsed,state.clock);if(state.cityTask){const msg=tickStation(marketGraph,cityBackground,state,elapsed);if(msg)notify(msg);}}}
 function refreshCityNpcNeeds(){
  const panel=$("objectPanel"),id=panel?.dataset.npcId,block=$("cityNpcNeeds");if(!id||!block)return;
- const n=cityBackground.find(a=>a.id===id);if(!n||state.player.map!==n.map)return;
+ const n=cityBackground.find(a=>a.id===id);if(!n||state.player.map!==n.map){closeObjectPanel();return;}
  const view=cityNpcNeedsView(n);for(const row of view.rows){const el=block.querySelector("[data-need="+row.key+"]");if(el){el.textContent=Math.floor(row.value)+" / "+row.max;el.dataset.value=String(row.value);el.dataset.level=row.level||"";}}
  const priority=block.querySelector("[data-npc-priority]");if(priority)priority.textContent=view.priorityLabel;
  const plan=panel.querySelector("#cityNpcDayPlan"),routine=cityNpcRoutineView(n,state.clock);if(plan){plan.textContent=routine.period+" · "+routine.activity+(n.routine&&n.goalName?" · "+n.goalName:"")+(routine.status?" · "+routine.status:"");plan.dataset.phase=routine.phase;plan.dataset.activity=n.routine?.kind||"walk";plan.dataset.station=n.routine?.stationId||"";plan.dataset.stage=n.routine?.phase||"";plan.dataset.remaining=n.routine?String(n.routine.remaining):"";}
  const greet=panel.querySelector("#cityNpcGreet");
  if(greet){
   greet.disabled=Boolean(strategic?.active()||combatActive(state)||!canGreet(state,n));
+  const hint=panel.querySelector("#cityNpcHint");
+  if(hint){
+   hint.hidden=!greet.disabled;
+   hint.textContent=state.paused?"Wznów grę, żeby porozmawiać.":n.talk||n.routine?.phase==="perform"?"Zaczekaj, aż postać skończy.":combatActive(state)||state.cityTask?"Najpierw zakończ bieżącą czynność.":"Podejdź na sąsiednie pole.";
+  }
   greet.textContent=n.playerMemory?"Przywitaj się":"Przedstaw się";
   for(const btn of panel.querySelectorAll("[data-city-topic]")){
    btn.disabled=greet.disabled;
@@ -296,7 +301,10 @@ function refreshCityNpcNeeds(){
   social.hidden=!summary;
   if(plan)plan.hidden=Boolean(n.talk);
  }
- const available=new Set(cityNpcSupplies(state,n).map(x=>x.uid));for(const btn of block.querySelectorAll("button[data-npc-supply]"))btn.disabled=Boolean(state.cityTask)||!canSupplyCityNpc({...state,worldMode:Boolean(strategic?.active())},n)||combatActive(state)||!available.has(btn.dataset.npcSupply);
+ const supplies=cityNpcSupplies(state,n);
+ const list=block.querySelector("#cityNpcSupplyList");
+ if(list&&list.dataset.options!==JSON.stringify(supplies))list.refreshSupplies(supplies);
+ const available=new Set(supplies.map(x=>x.uid));for(const btn of block.querySelectorAll("button[data-npc-supply]"))btn.disabled=Boolean(state.cityTask)||!canSupplyCityNpc({...state,worldMode:Boolean(strategic?.active())},n)||combatActive(state)||!available.has(btn.dataset.npcSupply);
 }
 function hud(){
  syncCityNeeds();refreshCityNpcNeeds();refreshMarketStation();updateJournalHud();encounterHud();
@@ -326,7 +334,7 @@ function resize(){const box=canvas.getBoundingClientRect(),dpr=Math.min(window.d
  ctx.setTransform(dpr,0,0,dpr,0,0);draw();
 }
 function geometry(){return {w:canvas.clientWidth,h:canvas.clientHeight,size:32*state.camera.zoom};}
-function primePopulation(){if(cityBundle)return;const now=performance.now();stepNPCs(npcs,state.player,state.clock,now,state.gateStates,ambient.actors);primeAmbientPopulation(ambient,state.player,state.camera,geometry(),state.clock,now,npcs,state.gateStates);}
+function primePopulation(){if(cityBundle&&isNewCity(state.player.map))return;const now=performance.now();stepNPCs(npcs,state.player,state.clock,now,state.gateStates,ambient.actors);primeAmbientPopulation(ambient,state.player,state.camera,geometry(),state.clock,now,npcs,state.gateStates);}
 function ensureValidPosition(){
  const p=state.player,{w,h}=mapSize(p.map);
  if(p.map==="site-city1"&&(!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.x<0||p.y<0||p.x>=w||p.y>=h||blocked(p.map,p.floor,p.x,p.y))){
@@ -1322,7 +1330,7 @@ function showCityNpcInspection(n){
  path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();
  let panel=$("objectPanel");if(!panel){panel=document.createElement("div");panel.id="objectPanel";panel.setAttribute("role","dialog");$("gameShell").appendChild(panel);}
  const make=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el;};
- panel.replaceChildren();panel.setAttribute("aria-label",n.name);panel.dataset.npcId=n.id;
+ panel.replaceChildren();delete panel.dataset.speaker;panel.setAttribute("aria-label",n.name);panel.dataset.npcId=n.id;
  const head=make("div",undefined,"object-heading"),close=make("button","Zamknij ×");close.type="button";close.onclick=closeObjectPanel;head.append(make("h3",n.name),close);panel.append(head);
  const portrait=make("canvas");portrait.id="cityNpcPortrait";portrait.width=112;portrait.height=112;portrait.style.cssText="display:block;width:112px;height:112px;max-width:100%;margin:12px auto;image-rendering:pixelated;border-radius:8px;background:#19232c;";portrait.setAttribute("role","img");portrait.setAttribute("aria-label","Portret: "+n.name);portrait.dataset.appearanceId=n.appearanceId;portrait.dataset.ready="loading";
  const status=make("p","Ładowanie portretu…");const dailyPlan=make("p");dailyPlan.id="cityNpcDayPlan";panel.append(portrait,status,make("p",n.role),dailyPlan);
@@ -1334,17 +1342,18 @@ function showCityNpcInspection(n){
  const greet=make("button","Przedstaw się"),reply=make("p");
  greet.id="cityNpcGreet";greet.type="button";reply.id="cityNpcReply";reply.hidden=true;reply.setAttribute("aria-live","polite");
  const topics=make("div");topics.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px";
- block.append(greet,topics,reply);
+ const hint=make("p");hint.id="cityNpcHint";block.append(greet,hint,topics,reply);
  const respond=text=>{reply.textContent=n.name+" — "+text;reply.hidden=false;};
  function converse(topic){
   syncCityNeeds();
-  if(!panel.isConnected||!cityBackground.includes(n)||strategic?.active()||combatActive(state))return;
+  if(!greet.isConnected||!cityBackground.includes(n)||strategic?.active()||combatActive(state))return;
   const result=topic?askResident(state,n,cityBackground,topic):greetResident(state,n);
   if(result.ok){
    const minute=gameMinute(state.clock);
    if(!n.listenUntil||minute>=n.listenUntil)n.listenUntil=minute+5;
    panel.dataset.speaker=n.id;
-   respond(result.message);
+   const debug=result.hearsay&&document.body.dataset.interface!=="player"?" [wiarygodność "+result.confidence+"/100, przekazania: "+result.hops+"]":"";
+   respond(result.message+debug);
   }else notify(result.message);
   refreshCityNpcNeeds();
  }
@@ -1353,13 +1362,27 @@ function showCityNpcInspection(n){
   const button=make("button",label);button.type="button";button.dataset.cityTopic=key;
   button.onclick=()=>converse(key);topics.append(button);
  }
- function supplyButtons(){actions.replaceChildren();for(const supply of cityNpcSupplies(state,n)){const button=make("button",supply.label);button.type="button";button.dataset.npcSupply=supply.uid;button.onclick=()=>{syncCityNeeds();if(!panel.isConnected||!cityBackground.includes(n)||strategic?.active()||combatActive(state))return;const result=offerSupply({...state,worldMode:Boolean(strategic?.active())},n,supply.uid);notify(result.message);if(result.ok){if(result.reply)respond(result.reply);syncPlayerGear();supplyButtons();}refreshCityNpcNeeds();hud();};actions.append(button);}}
+ actions.id="cityNpcSupplyList";
+ actions.refreshSupplies=supplies=>{
+  actions.replaceChildren();actions.dataset.options=JSON.stringify(supplies);
+  for(const supply of supplies){
+   const button=make("button",supply.label);button.type="button";button.dataset.npcSupply=supply.uid;
+   button.onclick=()=>{
+    syncCityNeeds();
+    if(!button.isConnected||!cityBackground.includes(n)||strategic?.active()||combatActive(state))return;
+    const result=offerSupply(state,n,supply.uid);notify(result.message);
+    if(result.ok){if(result.reply)respond(result.reply);syncPlayerGear();}
+    hud();
+   };
+   actions.append(button);
+  }
+ };
  const details=make("details"),relations=make("p");
  relations.id="cityNpcRelations";relations.style.whiteSpace="pre-line";
  const memory=make("p");memory.id="cityPlayerMemory";memory.style.whiteSpace="pre-line";
  details.append(make("summary","Osobowość i znajomości"),memory,relations);
  details.ontoggle=()=>{if(details.open)refreshCityNpcNeeds();};panel.append(details);
- supplyButtons();refreshCityNpcNeeds();
+ refreshCityNpcNeeds();
  const valid=()=>panel.isConnected&&panel.dataset.npcId===n.id&&portrait.isConnected;
  characterArt.drawPortrait(portrait,appearance(n),valid).then(ok=>{if(valid()){portrait.dataset.ready=String(ok);status.hidden=ok;status.textContent="Portret niedostępny.";}}).catch(()=>{if(valid()){portrait.dataset.ready="false";status.textContent="Portret niedostępny.";}});
  draw();
@@ -1632,7 +1655,7 @@ setInterval(()=>{if(menuActive()||activeNpc||interiorLoading||state.paused||stra
 setInterval(()=>{
  if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active()||document.hidden)return;
  const now=performance.now();
- if(cityBundle){
+ if(cityBundle&&isNewCity(state.player.map)){
   const panel=$("objectPanel"),id=panel?.dataset.speaker;
   const speaker=id&&panel.querySelector("#cityNpcGreet")?cityBackground.find(n=>n.id===id):null;
   if(stepCityBackground(cityBundle,cityBackground,state.player,state.doors,now,state.clock,speaker))draw();

@@ -1,12 +1,13 @@
+import {restoreRumors} from "./city-rumors.js?v=1.0.0";
 import {restorePlayerMemory} from "./city-player.js?v=1.0.0";
 import {personalityFor} from "./city-relations.js?v=1.0.0";
 // DNS-CITY R1 — shared MFS public-navigation foundation (ordinary pedestrians).
 // Logical geometry and explicit zones decide access; artwork never does.
-import {meetNeighbors,advanceTalks,restoreMeetings,saveMeetings} from "./city-social.js?v=1.2.0";
+import {meetNeighbors,advanceTalks,restoreMeetings,saveMeetings} from "./city-social.js?v=1.3.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {cityNpcProfile} from "./city-npc-appearance.js?v=1.0.0";
 import {cityNpcVitals,cityNpcNeedPace,gameMinute} from "./city-npc-needs.js?v=1.0.0";
-import {CITY_ROUTINE_RULES,cityRoutineIndex,cityDayPhase,restoreCityRoutine,exportCityRoutine,releaseCityRoutine,chooseCityRoutine,cityRoutineWanted,beginCityRoutine,arriveCityRoutine,cityRoutineSegment,advanceCityRoutineActions} from "./city-npc-routine.js?v=1.1.0";
+import {CITY_ROUTINE_RULES,cityRoutineIndex,cityDayPhase,restoreCityRoutine,exportCityRoutine,releaseCityRoutine,chooseCityRoutine,cityRoutineWanted,beginCityRoutine,arriveCityRoutine,cityRoutineSegment,advanceCityRoutineActions} from "./city-npc-routine.js?v=1.2.0";
 export const CITY_NPC_RULES=Object.freeze({version:1,maxActors:24,sector:16,sectorRadius:2,plansPerTick:2,stepsPerTick:8,searchLimit:240,walkRadius:10});
 const cache=new WeakMap(),cursors=new WeakMap(),dirs=[[1,0,"right"],[0,1,"down"],[-1,0,"left"],[0,-1,"up"]];
 const directions=new Set(dirs.map(v=>v[2]));
@@ -59,7 +60,7 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
  const {scene:s,pool}=graph,limit=Math.min(CITY_NPC_RULES.maxActors,pool.length,Math.max(0,Number.isInteger(count)?count:0));
  const valid=saved?.version===CITY_NPC_RULES.version&&saved?.map===s.id&&saved?.mapRevision===bundle.manifest.mapRevision&&Array.isArray(saved.actors);
  const byId=new Map(),used=new Set(),claimed=new Set();
- if(player?.map===s.id&&isPoint(s,player.x,player.y))used.add(key(s,player.x,player.y));
+ if(player?.map===s.id&&!player.floor&&isPoint(s,player.x,player.y))used.add(key(s,player.x,player.y));
  if(valid)for(const a of saved.actors.slice(0,CITY_NPC_RULES.maxActors))if(a&&typeof a.id==="string"&&!byId.has(a.id))byId.set(a.id,a);
  const accepted=new Map();
  // Reserve valid saved positions first, so repairing an invalid row cannot displace another identity.
@@ -71,14 +72,16 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
   if(k===undefined)continue;const actor=makeActor(s,i,k,a);
   actor.playerMemory=restorePlayerMemory(a?.playerMemory,gameMinute(clock));
   if(Number.isInteger(a?.goal)&&graph.legal[a.goal]&&a.goal!==k&&accepted.has(i)){actor.goal=a.goal;actor.goalName=graph.zoneByCell.get(a.goal)?.name||null;}
-  restoreCityRoutine(graph,actor,accepted.has(i)?a?.dayPlan:null,claimed,gameMinute(clock));
+  restoreCityRoutine(graph,actor,accepted.has(i)?a?.dayPlan:{lastStop:a?.dayPlan?.lastStop,marketAfter:a?.dayPlan?.marketAfter,retryAfter:a?.dayPlan?.retryAfter},claimed,gameMinute(clock));
   actors.push(actor);
  }
+ const ids=new Set(actors.map(a=>a.id));
+ for(const a of actors)a.rumors=restoreRumors(byId.get(a.id)?.rumors,a.id,ids,gameMinute(clock));
  restoreMeetings(graph,actors,valid?saved.social:null,accepted,clock);
  return actors;
 }
 export function exportCityBackground(bundle,actors){
- if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,social:saveMeetings(actors),actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,personality:{...a.personality},playerMemory:restorePlayerMemory(a.playerMemory),vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
+ if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,social:saveMeetings(actors),actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,personality:{...a.personality},playerMemory:restorePlayerMemory(a.playerMemory),rumors:a.rumors.map(r=>({...r,route:[...r.route]})),vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
 }
 export function cityBackgroundAt(actors,player,x,y){
  if(!player||player.floor)return null;
@@ -125,13 +128,28 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
  // Only an active face-to-face exchange can briefly pause an idle walker.
  const listening=a=>a===speaker&&!a.routine&&minute!==null&&minute<a.listenUntil&&
   Math.abs(a.x-player.x)+Math.abs(a.y-player.y)<=1&&Math.min(a.vitals.rest,a.vitals.hydration,a.vitals.satiety)>25;
- if(routines&&meetNeighbors(graph,actors,clock,now,a=>nearSector(a,player)&&!listening(a)))changed=true;
+ if(routines&&meetNeighbors(graph,actors,clock,now,a=>nearSector(a,player)&&!listening(a),used))changed=true;
  for(let i=0;i<actors.length;i++){
-  const a=actors[(start+i)%actors.length];if(a.talk||listening(a)||now<a.nextMove||!nearSector(a,player)||a.routine?.phase==="perform")continue;
+  const a=actors[(start+i)%actors.length];
+  if(a.talk||listening(a)||now<a.nextMove||a.routine?.phase==="perform")continue;
+  const remote=!nearSector(a,player);
+  if(remote&&(!routines||a.lastDistantStep===minute||(minute+(start+i)%actors.length)%3!==0))continue;
   // Both planning and previously cached steps respect other actors' approach cells.
   // Read live routines so claims and cancellations take effect within this tick.
   const occupied={has:k=>used.has(k)||Boolean(routines&&actors.some(other=>
    other!==a&&other.routine&&routines.byId.get(other.routine.stationId)?.cell===k))};
+  // Coarse travel outside the active sectors uses the same legal cells and move budget.
+  // Never claim a distant service or consume anything as a side effect of moving.
+  if(remote){
+   if(steps>=CITY_NPC_RULES.stepsPerTick)continue;
+   a.lastDistantStep=minute;
+   const at=key(s,a.x,a.y);
+   const target=routines.stations.find(st=>st.kind==="drink"&&a.vitals.hydration<=50&&st.distances[at]>2);
+   const free=graph.neighbors(at).filter(k=>!occupied.has(k)&&!routines.stations.some(st=>st.cell===k));
+   if(!free.length)continue;
+   const next=target?free.sort((x,y)=>target.distances[x]-target.distances[y])[0]:free[(a.seed>>>8)%free.length];
+   a.path=[next];a.goal=null;a.goalName=null;
+  }
   if(!a.path.length){
    if(plans>=CITY_NPC_RULES.plansPerTick)continue;plans++;
    if(routines){
