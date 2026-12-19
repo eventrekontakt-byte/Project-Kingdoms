@@ -1,3 +1,4 @@
+import {homeView,provisionOptions,giveProvision} from "./city-home.js?v=1.0.0";
 import {craftingNotice,craftActions,normalizeCraftingSkills} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {registerFishing,fishingSpot,fishStock,fishAt} from "../systems/brzezina-fishing.js?v=1.0.0";
 import {registerFarming,farmNotice} from "../systems/brzezina-farming.js?v=1.0.1";
@@ -45,7 +46,7 @@ import {faunaActors,stepFauna} from "../systems/fauna.js?v=1.2.0";
 import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.9.1";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
-import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.201";
+import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.202";
 import {stationLabel,localStation,stationOptions,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.3";
 import {relationshipView} from "./city-relations.js?v=1.0.0";
 import {socialView} from "./city-social.js?v=1.3.0";
@@ -270,7 +271,7 @@ function refreshCityNpcNeeds(){
  const n=cityBackground.find(a=>a.id===id);if(!n||state.player.map!==n.map){closeObjectPanel();return;}
  const view=cityNpcNeedsView(n);for(const row of view.rows){const el=block.querySelector("[data-need="+row.key+"]");if(el){el.textContent=Math.floor(row.value)+" / "+row.max;el.dataset.value=String(row.value);el.dataset.level=row.level||"";}}
  const priority=block.querySelector("[data-npc-priority]");if(priority)priority.textContent=view.priorityLabel;
- const plan=panel.querySelector("#cityNpcDayPlan"),routine=cityNpcRoutineView(n,state.clock);if(plan){plan.textContent=routine.period+" · "+routine.activity+(n.routine&&n.goalName?" · "+n.goalName:"")+(routine.status?" · "+routine.status:"");plan.dataset.phase=routine.phase;plan.dataset.activity=n.routine?.kind||"walk";plan.dataset.station=n.routine?.stationId||"";plan.dataset.stage=n.routine?.phase||"";plan.dataset.remaining=n.routine?String(n.routine.remaining):"";}
+ const plan=panel.querySelector("#cityNpcDayPlan"),routine=cityNpcRoutineView(n,state.clock);if(plan){plan.textContent=n.returning?"Powrót do domu":routine.period+" · "+routine.activity+(n.routine&&n.goalName?" · "+n.goalName:"")+(routine.status?" · "+routine.status:"");plan.dataset.phase=routine.phase;plan.dataset.activity=n.routine?.kind||"walk";plan.dataset.station=n.routine?.stationId||"";plan.dataset.stage=n.routine?.phase||"";plan.dataset.remaining=n.routine?String(n.routine.remaining):"";}
  const greet=panel.querySelector("#cityNpcGreet");
  if(greet){
   greet.disabled=Boolean(strategic?.active()||combatActive(state)||!canGreet(state,n));
@@ -285,7 +286,7 @@ function refreshCityNpcNeeds(){
    btn.hidden=!n.playerMemory;
   }
   const memory=panel.querySelector("#cityPlayerMemory");
-  const text=playerMemoryView(n,document.body.dataset.interface!=="player");
+  const text=playerMemoryView(n,document.body.dataset.interface!=="player")+"\n"+homeView(n,document.body.dataset.interface!=="player");
   if(memory.textContent!==text)memory.textContent=text;
  }
  const relations=panel.querySelector("#cityNpcRelations");
@@ -301,7 +302,7 @@ function refreshCityNpcNeeds(){
   social.hidden=!summary;
   if(plan)plan.hidden=Boolean(n.talk);
  }
- const supplies=cityNpcSupplies(state,n);
+ const supplies=[...cityNpcSupplies(state,n),...provisionOptions(state,n)];
  const list=block.querySelector("#cityNpcSupplyList");
  if(list&&list.dataset.options!==JSON.stringify(supplies))list.refreshSupplies(supplies);
  const available=new Set(supplies.map(x=>x.uid));for(const btn of block.querySelectorAll("button[data-npc-supply]"))btn.disabled=Boolean(state.cityTask)||!canSupplyCityNpc({...state,worldMode:Boolean(strategic?.active())},n)||combatActive(state)||!available.has(btn.dataset.npcSupply);
@@ -318,7 +319,7 @@ function hud(){
  $("clock").title=weather.seasonLabel+" · "+weather.label+" · "+weather.temperature+"°C";if(activeCampaignId)$("clock").textContent+=" • "+weather.seasonLabel+" · "+weather.label;
  $("zoomLabel").textContent=Math.round(state.camera.zoom*100)+"%";$("fitCity").disabled=!["city_001","prologue_001","brzezina_001",...AGES_TEST_IDS].includes(p.map);$("fitCity").textContent=isAgesExterior(p.map)?"Cały Test AGES":p.map==="brzezina_001"?"Cała Brzezina":p.map==="prologue_001"?"Cały przesmyk":"Całe miasto";$("fitCity").title=p.map!=="city_001"?"Dopasuj całą lokację do okna":"Roboczy widok całego Miasta 1";$("prologueReviewFocus").disabled=p.map!=="prologue_001";$("prologueReviewAll").disabled=p.map!=="prologue_001";$("prologuePerf").textContent=p.map==="prologue_001"?"Renderer: "+(canvas.dataset.prologueLod||"—")+" · ostatnia klatka CPU "+(canvas.dataset.prologueFrameMs||"—")+" ms · cache "+(canvas.dataset.prologueChunks||"0")+"/12 · podgląd "+(canvas.dataset.prologueOverviewReady==="true"?"gotowy":"przygotowanie"):"Statystyki dostępne na mapie prologu.";
  const npcStats=$("npcStats");
- if(npcStats&&p.map==="prologue_001"){npcStats.textContent="Prolog R2: 11 statycznych znaczników postaci; symulacja jeszcze wyłączona.";}else if(npcStats&&cityBundle&&isNewCity(p.map)){const v=cityBackgroundSummary(cityBundle,cityBackground,p);npcStats.textContent="DNS · Miasto 1: "+v.total+" przechodniów · "+v.local+" lokalnie · "+v.routing+" w drodze · "+v.planned+" z celem · "+v.performing+" wykonuje czynność (L0)";}else if(npcStats){
+ if(npcStats&&p.map==="prologue_001"){npcStats.textContent="Prolog R2: 11 statycznych znaczników postaci; symulacja jeszcze wyłączona.";}else if(npcStats&&cityBundle&&isNewCity(p.map)){const v=cityBackgroundSummary(cityBundle,cityBackground,p);npcStats.textContent="DNS · Miasto 1: "+v.total+" mieszkańców · "+cityBackground.filter(n=>n.home.sleep).length+" śpi · "+v.local+" lokalnie · "+v.routing+" w drodze · "+v.planned+" z celem · "+v.performing+" wykonuje czynność (L0)";}else if(npcStats){
   const watched=currentAmbientFocus(ambient),active=ambient.actors.filter(n=>n.simulationLevel>0).length;
   const focusInfo=watched?" · obserwujesz "+watched.name+" (L"+watched.simulationLevel+", "+Math.floor(watched.focusMs/1000)+" s)":"";
   npcStats.textContent="DNS 1.0: 40 stałych · "+ambient.actors.length+" NPC tła (limit 38) · lokalnie "+ambient.nearCount+" / w kadrze "+ambient.visibleCount+" · "+active+" zaawansowanych"+focusInfo+" · zapamiętani "+ambient.remembered.size+" · utworzono "+ambient.generated+" / zwolniono "+ambient.removed+" (priorytet lokalny: "+ambient.reclaimed+")";
@@ -1370,7 +1371,7 @@ function showCityNpcInspection(n){
    button.onclick=()=>{
     syncCityNeeds();
     if(!button.isConnected||!cityBackground.includes(n)||strategic?.active()||combatActive(state))return;
-    const result=offerSupply(state,n,supply.uid);notify(result.message);
+    const result=supply.bag?giveProvision(state,n,supply):offerSupply(state,n,supply.uid);notify(result.message);
     if(result.ok){if(result.reply)respond(result.reply);syncPlayerGear();}
     hud();
    };

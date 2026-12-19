@@ -1,3 +1,4 @@
+import {homeView,provisionOptions,giveProvision} from "../engine/city-home.js";
 // Test the actual panel functions in isolation with a minimal DOM double.
 // The browser workflow separately covers rendering, touch interaction and startup.
 import assert from "node:assert/strict";
@@ -36,7 +37,7 @@ const actor=(i,x)=>({id:"city-bg-"+i,name:i?"Mira":"Aldan",map:"city_001",x,y:2,
 const a=actor(0,2),b=actor(1,4),cityBackground=[a,b];
 const state={player:{map:a.map,x:3,y:2,floor:0,vitals:{hp:30}},clock:{day:1,hour:11,minute:0},inventory:normalizeInventory([{itemId:"water-flask",waterPortions:1}]),equipment:{}};
 const noop=()=>{};
-const context=vm.createContext({$,document,state,cityBackground,gameMinute,cityNpcNeedsView,cityNpcRoutineView,canSupplyCityNpc,cityNpcSupplies,canGreet,greetResident,offerSupply,playerMemoryView,QUESTIONS,askResident,socialView,relationshipView,
+const context=vm.createContext({homeView,provisionOptions,giveProvision,$,document,state,cityBackground,gameMinute,cityNpcNeedsView,cityNpcRoutineView,canSupplyCityNpc,cityNpcSupplies,canGreet,greetResident,offerSupply,playerMemoryView,QUESTIONS,askResident,socialView,relationshipView,
  path:[],drag:null,keyboardDirection:null,keyboardQueued:null,pressedMoveKeys:new Set(),clearInterval:noop,keyboardTimer:null,
  controls:{stop:noop},interfaceUI:{closeOnOverlay:noop},strategic:{active:()=>false},combatActive:()=>false,
  syncCityNeeds:noop,notify:noop,syncPlayerGear:noop,draw:noop,appearance:n=>n.visualProfile,characterArt:{drawPortrait:async()=>true},closeObjectPanel:()=>$("objectPanel")?.remove(),
@@ -54,6 +55,10 @@ $("cityNpcGreet").onclick();assert.equal(topic("rumors").hidden,false);
 const button=$("cityNpcSupplyList").children[0];button.onclick();
 assert.equal(state.inventory[0].waterPortions,0);assert.equal($("cityNpcSupplyList").children.length,0);
 assert.match($("cityNpcReply").textContent,/Dziękuję za wodę/);
+a.home={food:4,water:5,pantry:0,cistern:0,nights:0};a.vitals.satiety=100;
+state.inventory=normalizeInventory([{itemId:"bread",quantity:1}]);context.refreshCityNpcNeeds();
+const reserve=$("cityNpcSupplyList").children[0];assert.match(reserve.textContent,/na później/);reserve.onclick();
+assert.equal(a.home.food,5);assert.equal(state.inventory.length,0);assert.equal($("cityNpcSupplyList").children.length,0);
 a.rumors=[{kind:"rest",minute:650,heard:653,route:[b.id],confidence:80}];
 topic("rumors").onclick();assert.match($("cityNpcReply").textContent,/Podobno.*ławce/);assert.doesNotMatch($("cityNpcReply").textContent,/wiarygodność/);
 document.body.dataset.interface="dev";topic("rumors").onclick();assert.match($("cityNpcReply").textContent,/wiarygodność 80/);

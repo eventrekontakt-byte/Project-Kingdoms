@@ -1,3 +1,4 @@
+import {homesFor,household,advanceHousehold,enterHome} from "./city-home.js?v=1.0.0";
 import {restoreRumors} from "./city-rumors.js?v=1.0.0";
 import {restorePlayerMemory} from "./city-player.js?v=1.0.0";
 import {personalityFor} from "./city-relations.js?v=1.0.0";
@@ -62,14 +63,34 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
  const byId=new Map(),used=new Set(),claimed=new Set();
  if(player?.map===s.id&&!player.floor&&isPoint(s,player.x,player.y))used.add(key(s,player.x,player.y));
  if(valid)for(const a of saved.actors.slice(0,CITY_NPC_RULES.maxActors))if(a&&typeof a.id==="string"&&!byId.has(a.id))byId.set(a.id,a);
- const accepted=new Map();
+ const homes=homesFor(bundle,graph),assigned=new Set(),sleeping=new Map(),minute=gameMinute(clock);
+ if(!homes.length)return [];
+ const accepted=new Map(),reserved=new Map();
+ for(let i=0;i<limit;i++){
+  const a=byId.get("city-bg-"+i),h=a?.home,t=h?.sleep;
+  const home=homes.find(v=>v.id===h?.id&&v.bed===h.bed);
+  if(!home||assigned.has(home))continue;
+  reserved.set(i,home);assigned.add(home);
+  if(!t||!graph.allowed(a.x,a.y)||key(s,a.x,a.y)!==home.cell||!Number.isSafeInteger(t.since)||t.since<0||!Number.isInteger(t.minutes)||t.minutes<0||t.minutes>480||minute!==null&&t.since+t.minutes>minute)continue;
+  sleeping.set(i,home);
+ }
  // Reserve valid saved positions first, so repairing an invalid row cannot displace another identity.
- for(let i=0;i<limit;i++){const a=byId.get("city-bg-"+i);if(!a||!graph.allowed(a.x,a.y))continue;const k=key(s,a.x,a.y);if(used.has(k)||!graph.neighbors(k).length)continue;accepted.set(i,k);used.add(k);}
+ for(let i=0;i<limit;i++){const a=byId.get("city-bg-"+i);if(!a||sleeping.has(i)||!graph.allowed(a.x,a.y))continue;const k=key(s,a.x,a.y);if(used.has(k)||!graph.neighbors(k).length)continue;accepted.set(i,k);used.add(k);}
  const actors=[];
  for(let i=0;i<limit;i++){
-  const a=byId.get("city-bg-"+i);let k=accepted.get(i);
-  if(k===undefined){const base=Math.floor((i+.5)*pool.length/limit);for(let n=0;n<pool.length;n++){const q=pool[(base+n)%pool.length];if(!used.has(q)){k=q;used.add(k);break;}}}
+  const a=byId.get("city-bg-"+i);let k=sleeping.get(i)?.cell??accepted.get(i);
+  if(k===undefined){const base=Math.floor((i+.5)*pool.length/limit);for(let n=0;n<pool.length;n++){const q=pool[(base+n)%pool.length];if(!used.has(q)&&homes[0].distances[q]>=0){k=q;used.add(k);break;}}}
   if(k===undefined)continue;const actor=makeActor(s,i,k,a);
+  let home=reserved.get(i);
+  if(homes[0].distances[k]<0){
+   const replacement=pool.find(v=>homes[0].distances[v]>=0&&!used.has(v));
+   if(replacement===undefined)continue;
+   used.delete(k);k=replacement;used.add(k);accepted.delete(i);Object.assign(actor,coords(s,k));
+  }
+  home??=homes.filter(v=>!assigned.has(v)&&v.distances[k]>=0).sort((a,b)=>a.distances[k]-b.distances[k])[0];
+  if(!home)continue;
+  assigned.add(home);actor.home=household(home,a?.home);
+  if(sleeping.has(i)){actor.home.sleep={since:a.home.sleep.since,minutes:a.home.sleep.minutes};actor.map=home.id+".sleep";}
   actor.playerMemory=restorePlayerMemory(a?.playerMemory,gameMinute(clock));
   if(Number.isInteger(a?.goal)&&graph.legal[a.goal]&&a.goal!==k&&accepted.has(i)){actor.goal=a.goal;actor.goalName=graph.zoneByCell.get(a.goal)?.name||null;}
   restoreCityRoutine(graph,actor,accepted.has(i)?a?.dayPlan:{lastStop:a?.dayPlan?.lastStop,marketAfter:a?.dayPlan?.marketAfter,retryAfter:a?.dayPlan?.retryAfter},claimed,gameMinute(clock));
@@ -81,14 +102,14 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
  return actors;
 }
 export function exportCityBackground(bundle,actors){
- if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,social:saveMeetings(actors),actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,personality:{...a.personality},playerMemory:restorePlayerMemory(a.playerMemory),rumors:a.rumors.map(r=>({...r,route:[...r.route]})),vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
+ if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,social:saveMeetings(actors),actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,home:structuredClone(a.home),x:a.x,y:a.y,direction:a.direction,appearanceId:a.appearanceId,personality:{...a.personality},playerMemory:restorePlayerMemory(a.playerMemory),rumors:a.rumors.map(r=>({...r,route:[...r.route]})),vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
 }
 export function cityBackgroundAt(actors,player,x,y){
  if(!player||player.floor)return null;
  return actors.find(a=>a.map===player.map&&a.x===x&&a.y===y)||null;
 }
 export function cityBackgroundSummary(bundle,actors,player){
- const local=bundle&&player?.map===bundle.manifest.mapId?actors.filter(a=>nearSector(a,player)):[];
+ const local=bundle&&player?.map===bundle.manifest.mapId?actors.filter(a=>a.map===player.map&&nearSector(a,player)):[];
  return {total:actors.length,local:local.length,routing:local.filter(a=>a.path.length>0).length,performing:actors.filter(a=>a.routine?.phase==="perform").length,planned:actors.filter(a=>a.routine?.phase==="travel").length};
 }
 function plan(graph,a,occupied){
@@ -114,12 +135,13 @@ function plan(graph,a,occupied){
 export function advanceCityBackgroundRoutines(bundle,actors,elapsed,clock){
  if(!bundle||!(elapsed>0))return 0;
  const graph=cityPublicNavigation(bundle);
+ for(const n of actors)advanceHousehold(n,elapsed,gameMinute(clock));
  advanceTalks(graph,actors,elapsed,clock);
  return advanceCityRoutineActions(graph,actors,elapsed,clock);
 }
 export function stepCityBackground(bundle,actors,player,doors,now,clock=null,speaker=null){
  if(!bundle||!player||player.map!==bundle.manifest.mapId||player.floor||!Number.isFinite(now)||!actors.length)return false;
- const graph=cityPublicNavigation(bundle),s=graph.scene,used=new Set(actors.map(a=>key(s,a.x,a.y)));
+ const graph=cityPublicNavigation(bundle),s=graph.scene,used=new Set(actors.filter(a=>!a.home.sleep).map(a=>key(s,a.x,a.y)));
  if(isPoint(s,player.x,player.y))used.add(key(s,player.x,player.y));
  const minute=gameMinute(clock),routines=minute!==null?cityRoutineIndex(graph):null;
  const start=cursors.get(actors)||0;let changed=false,plans=0,steps=0;
@@ -128,11 +150,21 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
  // Only an active face-to-face exchange can briefly pause an idle walker.
  const listening=a=>a===speaker&&!a.routine&&minute!==null&&minute<a.listenUntil&&
   Math.abs(a.x-player.x)+Math.abs(a.y-player.y)<=1&&Math.min(a.vitals.rest,a.vitals.hydration,a.vitals.satiety)>25;
- if(routines&&meetNeighbors(graph,actors,clock,now,a=>nearSector(a,player)&&!listening(a),used))changed=true;
+ if(routines&&meetNeighbors(graph,actors,clock,now,a=>!a.home.sleep&&!a.returning&&nearSector(a,player)&&!listening(a),used))changed=true;
  for(let i=0;i<actors.length;i++){
   const a=actors[(start+i)%actors.length];
   if(a.talk||listening(a)||now<a.nextMove||a.routine?.phase==="perform")continue;
-  const remote=!nearSector(a,player);
+  if(a.home.sleep){
+   const at=key(s,a.x,a.y);
+   if(a.home.sleep.minutes===480&&!used.has(at)){
+    a.home.sleep=null;a.home.nights=Math.min(99999,a.home.nights+1);a.map=s.id;used.add(at);changed=true;
+   }
+   continue;
+  }
+  const night=routines&&(clock.hour>=21||clock.hour<5);
+  const returning=night&&!a.routine&&a.vitals.rest<80&&!routines.stations.some(st=>st.cell===key(s,a.x,a.y));
+  if(Boolean(a.returning)!==Boolean(returning)){a.path=[];a.goal=null;a.goalName=null;a.returning=Boolean(returning);}
+  const remote=!returning&&!nearSector(a,player);
   if(remote&&(!routines||a.lastDistantStep===minute||(minute+(start+i)%actors.length)%3!==0))continue;
   // Both planning and previously cached steps respect other actors' approach cells.
   // Read live routines so claims and cancellations take effect within this tick.
@@ -140,6 +172,17 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
    other!==a&&other.routine&&routines.byId.get(other.routine.stationId)?.cell===k))};
   // Coarse travel outside the active sectors uses the same legal cells and move budget.
   // Never claim a distant service or consume anything as a side effect of moving.
+  if(returning){
+   const home=homesFor(bundle,graph).find(h=>h.id===a.home.id);
+   if(home.cell===key(s,a.x,a.y)){
+    enterHome(a,minute);a.returning=false;used.delete(home.cell);changed=true;continue;
+   }
+   if(!a.path.length){
+    if(plans>=CITY_NPC_RULES.plansPerTick)continue;
+    plans++;a.path=cityRoutineSegment(graph,a,home,occupied,CITY_NPC_RULES);
+    if(!a.path.length){a.nextMove=now+800;continue;}
+   }
+  }
   if(remote){
    if(steps>=CITY_NPC_RULES.stepsPerTick)continue;
    a.lastDistantStep=minute;
