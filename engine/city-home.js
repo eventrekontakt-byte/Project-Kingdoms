@@ -42,7 +42,7 @@ export function enterHome(n,minute){
 export function advanceHousehold(n,elapsed,minute){
  const h=n.home;if(!h||!Number.isSafeInteger(elapsed)||elapsed<1||minute===null)return;
  const v=n.vitals,s=h.sleep;
- if(s){
+ if(s&&!s.walk){
   const delta=Math.min(480-s.minutes,elapsed,Math.max(0,minute-s.since-s.minutes));
   s.minutes+=delta;
   v.rest=Math.min(100,v.rest+delta*12/60);

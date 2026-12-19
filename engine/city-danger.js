@@ -16,7 +16,7 @@ export function react(actors,minute,event,release){
  if(minute===null)return false;
  let changed=false;
  for(const a of actors){
-  if(event&&distance(a,event)<=radius(a)){
+  if(event&&distance(a.indoor??a,event)<=radius(a)){
    if(!a.danger||a.danger.x!==event.x||a.danger.y!==event.y){
     changed=true;delete a.escapeRoute;a.danger={x:event.x,y:event.y,until:minute+delay(a)};
    }

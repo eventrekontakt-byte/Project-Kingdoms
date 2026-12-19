@@ -8,6 +8,8 @@ import {RUMOR_RULES} from "../engine/city-rumors.js?v=1.0.0";
 import {depots} from "../engine/city-trade.js?v=1.4.0";
 const city=await loadCityR2("maps/",async p=>({ok:true,json:async()=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"))}));
 const g=cityPublicNavigation(city),width=g.scene.width,at=n=>n.y*width+n.x;
+import {homesFor} from "../engine/city-home.js?v=1.2.0";
+const homes=new Map(homesFor(city,g).map(h=>[h.id,h.cell]));
 const well=cityRoutineIndex(g).stations.find(s=>s.kind==="drink");
 const days=process.argv.includes("--quarter")?90:process.argv.includes("--month")?30:process.argv.includes("--fortnight")?14:process.argv.includes("--week")?7:2;
 const nearby=g.neighbors(well.cell)[0];
@@ -23,12 +25,23 @@ for(const [scenario,k] of blocked?[["depot occupied",depots(city,g)[0].cell]]:[[
   const min=i+480,time={day:1+Math.floor(min/1440),hour:Math.floor(min/60)%24,minute:min%60};
   stops+=advanceCityBackgroundRoutines(city,actors,timer.sync(actors,time,{active:true,player:p}),time);
   for(let j=Math.ceil(i*1000/220);j<(i+1)*1000/220;j++){
-   const prev=actors.map(n=>[at(n),remote(n)]),oldRumors=actors.map(n=>n.rumors.length);
+   const prev=actors.map(n=>[at(n),remote(n),n.map,n.x,n.y]),oldRumors=actors.map(n=>n.rumors.length);
    stepCityBackground(city,actors,p,{},j*220,time);turns++;
    let moved=0;const cells=new Set([k]),claims=new Set();
    for(const [idx,n] of actors.entries()){
-    const pos=at(n);assert.ok(g.legal[pos]);if(!n.home.sleep){assert.ok(!cells.has(pos));cells.add(pos);}
-    if(pos!==prev[idx][0]){assert.ok(g.neighbors(prev[idx][0]).includes(pos));moved++;if(prev[idx][1])remoteMoves++;}
+    const pos=at(n);
+    if(n.indoor){
+     const scene=city.scenes.get(n.map),id=n.map+":"+pos;
+     assert.ok(!scene.blocked(n.x,n.y)&&!scene.portals.has(n.y*scene.width+n.x)&&!cells.has(id));cells.add(id);
+     const [,,map,x,y]=prev[idx];
+     if(map===n.map)assert.ok(Math.abs(n.x-x)+Math.abs(n.y-y)<=1);
+     if(map!==n.map||x!==n.x||y!==n.y)moved++;
+     assert.ok(n.home.sleep&&!n.routine&&!n.talk);
+    }else{
+    assert.ok(g.legal[pos]);if(!n.home.sleep){assert.ok(!cells.has(pos));cells.add(pos);}
+    if(prev[idx][2]!==n.map){assert.equal(pos,homes.get(n.home.id));moved++;}
+    else if(pos!==prev[idx][0]){assert.ok(g.neighbors(prev[idx][0]).includes(pos));moved++;if(prev[idx][1])remoteMoves++;}
+    }
     if(n.routine){assert(!claims.has(n.routine.stationId));claims.add(n.routine.stationId);if(k===well.cell)assert.notEqual(n.routine.stationId,well.id);}
     assert.ok(!(n.routine&&n.talk));if(n.talk)assert.equal(actors.filter(a=>a.talk===n.talk).length,2);
     assert.ok(n.rumors.length<=RUMOR_RULES.capacity&&n.rumors.every(r=>r.route.length<=RUMOR_RULES.maxHops));

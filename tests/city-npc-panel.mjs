@@ -64,7 +64,15 @@ state.paused=false;a.vitals.hydration=5;context.refreshCityNpcNeeds();assert.equ
 a.danger={x:a.x,y:a.y,until:100};context.refreshCityNpcNeeds();
 assert.equal($("cityNpcGreet").disabled,true);assert.equal($("cityNpcDayPlan").dataset.activity,"danger");
 assert.equal($("cityNpcSupplyList").children.length,0);
-delete a.danger;context.refreshCityNpcNeeds();
+delete a.danger;
+a.home={sleep:{minutes:0,walk:true}};context.refreshCityNpcNeeds();
+assert.match($("cityNpcDayPlan").textContent,/Droga do łóżka/);
+assert.equal($("cityNpcGreet").disabled,true);
+a.home.sleep={minutes:212};context.refreshCityNpcNeeds();
+assert.match($("cityNpcDayPlan").textContent,/Sen · 212/);
+a.home.sleep.minutes=480;context.refreshCityNpcNeeds();
+assert.match($("cityNpcDayPlan").textContent,/Wyjście z domu/);
+delete a.home;context.refreshCityNpcNeeds();
 $("cityNpcGreet").onclick();assert.equal(topic("rumors").hidden,false);
 a.account={cash:8,practice:0,paid:0,parcel:null};a.home={nights:1,food:5,water:5};
 topic("work").onclick();assert.match($("cityNpcReply").textContent,/Roznoszę przesyłki/);
