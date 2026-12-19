@@ -1,7 +1,8 @@
 import {goalView} from "./city-goals.js?v=1.0.0";
 import {promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline} from "./city-reputation.js?v=1.0.0";
 import {familyView} from "./city-family.js?v=1.1.0";
-import {career} from "./city-trade.js?v=1.5.0";
+import {laborStatus} from "./city-labor.js?v=1.0.0";
+import {career} from "./city-trade.js?v=1.6.0";
 import {homeView,provisionOptions,giveProvision} from "./city-home.js?v=1.2.0";
 import {craftingNotice,craftActions,normalizeCraftingSkills} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {registerFishing,fishingSpot,fishStock,fishAt} from "../systems/brzezina-fishing.js?v=1.0.0";
@@ -50,12 +51,12 @@ import {faunaActors,stepFauna} from "../systems/fauna.js?v=1.2.0";
 import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.9.1";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
-import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.212";
+import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundAt,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.213";
 import {stationLabel,localStation,stationOptions,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.5";
 import {relationshipView} from "./city-relations.js?v=1.0.0";
 import {socialView} from "./city-social.js?v=1.5.0";
 import {cityNpcRoutineView} from "./city-npc-routine.js?v=1.2.0";
-import {QUESTIONS,askResident} from "./city-dialogue.js?v=1.6.0";
+import {QUESTIONS,askResident} from "./city-dialogue.js?v=1.7.0";
 import {canGreet,greetResident,offerSupply,playerMemoryView} from "./city-player.js?v=1.1.0";
 import {gameMinute,createCityNeedsClock,cityNpcNeedsView,canSupplyCityNpc,cityNpcSupplies} from "./city-npc-needs.js?v=1.0.0";
 import {clampZoom} from "../ui/minimap.js?v=0.3.29";
@@ -316,7 +317,7 @@ function refreshCityNpcNeeds(){
   }
   const memory=panel.querySelector("#cityPlayerMemory");
   const text=playerMemoryView(n,document.body.dataset.interface!=="player")+"\n"+homeView(n,document.body.dataset.interface!=="player")+
-   (n.account&&document.body.dataset.interface!=="player"?"\n"+goalView(n,career(n).score)+"\n"+career(n).title+" · kompetencje "+career(n).score+"/100 · praca w zawodzie "+n.account.practice+"\nPortfel "+n.account.cash+" · zlecenia "+n.account.jobs+" · wydatki "+n.account.spent+"\nMiasto · chleb "+n.market.food+" · woda "+n.market.water+" · kasa "+n.market.cash+"\nZboże "+n.market.grain+" · mąka "+n.market.flour+" · wypiek "+n.market.loaves:"")+familyView(n,cityBackground,document.body.dataset.interface!=="player")+(document.body.dataset.interface!=="player"?"\nOpinia o graczu · "+reputation(n,now):"");
+   (n.account&&document.body.dataset.interface!=="player"?"\n"+(n.account.labor?laborStatus(n,state.clock)+"\n":"")+goalView(n,career(n).score)+"\n"+career(n).title+" · kompetencje "+career(n).score+"/100 · praca w zawodzie "+n.account.practice+"\nPortfel "+n.account.cash+" · zlecenia "+n.account.jobs+" · wydatki "+n.account.spent+"\nMiasto · chleb "+n.market.food+" · woda "+n.market.water+" · kasa "+n.market.cash+"\nZboże "+n.market.grain+" · mąka "+n.market.flour+" · wypiek "+n.market.loaves:"")+familyView(n,cityBackground,document.body.dataset.interface!=="player")+(document.body.dataset.interface!=="player"?"\nOpinia o graczu · "+reputation(n,now):"");
   if(memory.textContent!==text)memory.textContent=text;
  }
  const relations=panel.querySelector("#cityNpcRelations");
@@ -350,6 +351,9 @@ function hud(){
  $("zoomLabel").textContent=Math.round(state.camera.zoom*100)+"%";$("fitCity").disabled=!["city_001","prologue_001","brzezina_001",...AGES_TEST_IDS].includes(p.map);$("fitCity").textContent=isAgesExterior(p.map)?"Cały Test AGES":p.map==="brzezina_001"?"Cała Brzezina":p.map==="prologue_001"?"Cały przesmyk":"Całe miasto";$("fitCity").title=p.map!=="city_001"?"Dopasuj całą lokację do okna":"Roboczy widok całego Miasta 1";$("prologueReviewFocus").disabled=p.map!=="prologue_001";$("prologueReviewAll").disabled=p.map!=="prologue_001";$("prologuePerf").textContent=p.map==="prologue_001"?"Renderer: "+(canvas.dataset.prologueLod||"—")+" · ostatnia klatka CPU "+(canvas.dataset.prologueFrameMs||"—")+" ms · cache "+(canvas.dataset.prologueChunks||"0")+"/12 · podgląd "+(canvas.dataset.prologueOverviewReady==="true"?"gotowy":"przygotowanie"):"Statystyki dostępne na mapie prologu.";
  const npcStats=$("npcStats");
  if(npcStats&&p.map==="prologue_001"){npcStats.textContent="Prolog R2: 11 statycznych znaczników postaci; symulacja jeszcze wyłączona.";}else if(npcStats&&cityBundle&&isNewCity(p.map)){const v=cityBackgroundSummary(cityBundle,cityBackground,p);npcStats.textContent="DNS · Miasto 1: "+v.total+" mieszkańców · "+cityBackground.filter(n=>n.home.sleep&&!n.home.sleep.walk&&n.home.sleep.minutes<480).length+" śpi · "+v.local+" lokalnie · "+v.routing+" w drodze · "+v.planned+" z celem · "+v.performing+" wykonuje czynność (L0) · "+cityBackground.filter(n=>n.danger).length+" w alarmie";
+  const hired=cityBackground.filter(n=>n.account.labor.permit).length;
+  const waiting=cityBackground.filter(n=>n.account.labor.applied===state.clock.day&&n.account.labor.closed<state.clock.day&&!n.account.labor.permit).length;
+  npcStats.textContent+=" · przyjęci "+hired+" · oczekujący "+waiting+" · opłaceni "+cityBackground.filter(n=>n.account.paid===state.clock.day).length;
   for(const n of cityBackground)if(n.work){
    const w=n.work;
    npcStats.textContent+=" · "+n.name+" — "+w.name+" ("+(w.phase==="perform"?w.remaining+" min":w.phase==="enter"?"dojście":"wyjście")+")";

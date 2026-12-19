@@ -1,7 +1,7 @@
 import {goalReply} from "./city-goals.js?v=1.0.0";
 import {opinion,reputation,checkDeadline} from "./city-reputation.js?v=1.0.0";
 import {bond} from "./city-bonds.js?v=1.0.0";
-import {career} from "./city-trade.js?v=1.4.0";
+import {career} from "./city-trade.js?v=1.6.0";
 import {heardNews} from "./city-rumors.js?v=1.0.0";
 // R9. Answers are derived from the speaker's own records, never the other NPC's attitude.
 import {canGreet,greetResident} from "./city-player.js?v=1.1.0";
@@ -58,9 +58,10 @@ export function askResident(state,n,actors,topic){
   let news;
   if(a.paid===day)news="Na dziś praca skończona. Zapłata już w kieszeni.";
   else if(a.parcel?.day===day&&hour<18)news=["Dziś niosę przesyłkę.","Wiozę zboże do spichlerza.","Z ziarnem idę do młyna.","Niosę mąkę do piekarni.","Niosę świeży chleb na targ.","Wiozę wodę do hali targowej."][a.parcel.kind];
-  else if(hour>=18)news="Na dziś koniec zleceń.";
+  else if(hour>=18)news=a.labor?.closed===day&&a.labor.missed?"Dziś bez zarobku. Jutro spróbuję ponownie.":"Na dziś koniec zleceń.";
   else if(!n.home.nights)news="Pierwszą zmianę zacznę po nocy w domu.";
   else if(Math.min(n.vitals.hydration,n.vitals.satiety,n.vitals.rest)<25)news="Najpierw muszę dojść do siebie.";
+  else if(a.labor?.applied===day&&!a.labor.permit)news="Czekam na wolne zlecenie. Miasto ma ograniczony budżet na wypłaty.";
   else if(n.delivery)news="Idę po ładunek. Miejsce odbioru to "+n.delivery+".";
   else if(profile.urgent&&privateDetails)news="Krucho u mnie z pieniędzmi. Wezmę też zwykłą przesyłkę.";
   else if(hour<profile.start)news="Zaczynam o "+profile.start+".00.";

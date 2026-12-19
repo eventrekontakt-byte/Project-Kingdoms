@@ -1,8 +1,10 @@
-name: City NPC R1-R21 validation
+name: City NPC R1-R22 validation
 on:
   push:
     paths:
       - 'engine/city-npc.js'
+      - 'engine/city-labor.js'
+      - 'tests/city-npc-r22.mjs'
       - 'engine/city-workshop.js'
       - 'tests/city-npc-r21.mjs'
       - 'engine/city-interior.js'
@@ -84,6 +86,7 @@ jobs:
       - run: node tests/city-npc-r19.mjs
       - run: node tests/city-npc-r20.mjs
       - run: node tests/city-npc-r21.mjs
+      - run: node tests/city-npc-r22.mjs
       - run: node tests/city-npc-audit.mjs --shortage
       - run: node tests/city-npc-audit.mjs --quarter
       - run: node tests/city-npc-audit.mjs --depot
@@ -106,7 +109,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: city-npc-r21-review
+          name: city-npc-r22-review
           path: qa-artifacts/ui/city-npc-*.png
           if-no-files-found: warn
           retention-days: 14

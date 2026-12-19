@@ -1,10 +1,10 @@
-import {needsWorkshop,startWorkshop,restoreWorkshop,saveWorkshop,advanceWorkshop,stepWorkshop} from "./city-workshop.js?v=1.0.0";
+import {needsWorkshop,startWorkshop,restoreWorkshop,saveWorkshop,advanceWorkshop,stepWorkshop} from "./city-workshop.js?v=1.1.0";
 import {canEnter,enterRoom,restoreRoom,interiorSave,stepRoom} from "./city-interior.js?v=1.1.0";
 import {localIncident,restoreDanger,react,exposed,unsafeCell,directExit,escapeStep} from "./city-danger.js?v=1.1.0";
 import {reviewGoals} from "./city-goals.js?v=1.0.0";
 import {restoreReputation,checkDeadline,exchangeAccounts} from "./city-reputation.js?v=1.0.0";
 import {recoverHomes,validBed,bindFamilies,joinHouse,prepareHouse} from "./city-family.js?v=1.1.0";
-import {market,depots,account,profession,career,courier,deliver,order} from "./city-trade.js?v=1.5.0";
+import {updateLabor,market,depots,account,profession,career,courier,deliver,order} from "./city-trade.js?v=1.6.0";
 import {homesFor,household,advanceHousehold,enterHome} from "./city-home.js?v=1.2.0";
 import {restoreRumors} from "./city-rumors.js?v=1.0.0";
 import {restorePlayerMemory} from "./city-player.js?v=1.1.0";
@@ -174,6 +174,7 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
  const minute=gameMinute(clock),routines=minute!==null?cityRoutineIndex(graph):null;
  const event=localIncident(s,incident);
  const start=cursors.get(actors)||0;let changed=react(actors,minute,event,releaseCityRoutine),plans=0,steps=0;
+ if(routines)updateLabor(actors,clock,minute,depots(bundle,graph));
  // A distant unfinished journey cannot monopolize a public approach.
  if(routines)for(const a of actors)if(a.routine?.phase==="travel"&&!nearSector(a,focus)){releaseCityRoutine(a,minute,5);changed=true;}
  // Only an active face-to-face exchange can briefly pause an idle walker.

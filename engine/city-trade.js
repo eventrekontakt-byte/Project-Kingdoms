@@ -1,3 +1,4 @@
+import {laborRecord,hire,closeShift} from "./city-labor.js?v=1.0.0";
 import {restoreGoals} from "./city-goals.js?v=1.0.0";
 // R14. Local courier contracts and fixed-price household deliveries (L0).
 import {definition} from "../systems/inventory.js?v=1.2.0";
@@ -66,16 +67,21 @@ export function depots(city,g){
  routes.set(city,points);return points;
 }
 export function account(raw,day,points){
- const a={goals:restoreGoals(raw?.goals),reserve:amount(raw?.reserve,12),practice:Math.min(amount(raw?.practice),amount(raw?.jobs)),cash:raw===undefined?40:amount(raw?.cash),paid:amount(raw?.paid),ordered:amount(raw?.ordered),jobs:amount(raw?.jobs),earned:raw?.earned===undefined?amount(raw?.jobs)*16:amount(raw?.earned),spent:amount(raw?.spent),parcel:null};
+ const a={labor:laborRecord(raw?.labor,day),goals:restoreGoals(raw?.goals),reserve:amount(raw?.reserve,12),practice:Math.min(amount(raw?.practice),amount(raw?.jobs)),cash:raw===undefined?40:amount(raw?.cash),paid:amount(raw?.paid),ordered:amount(raw?.ordered),jobs:amount(raw?.jobs),earned:raw?.earned===undefined?amount(raw?.jobs)*16:amount(raw?.earned),spent:amount(raw?.spent),parcel:null};
  const p=raw?.parcel;
  if(p&&Number.isSafeInteger(p.day)&&p.day>a.paid&&(day==null||p.day===day)&&p.from!==p.to&&[p.from,p.to].every(id=>points.some(s=>s.id===id)))
   a.parcel={day:p.day,from:p.from,to:p.to,kind:amount(p.kind,5)};
  return a;
 }
+export function updateLabor(actors,clock,minute,points){
+ if(!actors.length||!points?.length)return;
+ hire(actors,clock,minute,wage(actors[0].market),n=>!!route(n,points,clock.day,actors));
+}
 export function courier(n,day,hour,points,k,actors=null){
  const a=n.account;
  if(a.parcel&&(a.parcel.day!==day||hour>=18))a.parcel=null;
  if(!n.home.nights||n.market.cash<wage(n.market)||hour>=18||a.paid>=day||n.routine||points.length<2||Math.min(n.vitals.hydration,n.vitals.satiety,n.vitals.rest)<25)return null;
+ if(a.labor?.applied===day&&!a.labor.permit)return null;
  if(a.parcel)return points.find(p=>p.id===a.parcel.to);
  const profile=career(n);
  if(hour<profile.start)return null;
@@ -108,7 +114,7 @@ export function deliver(n,day,hour,points,k,m,actors=null){
   m[out]+=quantity;
  }
  if(skilled)a.practice++;
- a.paid=day;a.jobs++;a.parcel=null;m.cash-=pay;a.cash+=pay;a.earned+=pay;return true;
+ a.paid=day;closeShift(a);a.jobs++;a.parcel=null;m.cash-=pay;a.cash+=pay;a.earned+=pay;return true;
 }
 // Standing order paid on delivery at home. Alternate units to cover both needs.
 export function order(n,day,m,fund=[]){
