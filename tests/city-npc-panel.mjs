@@ -43,7 +43,7 @@ const actor=(i,x)=>({id:"city-bg-"+i,name:i?"Mira":"Aldan",map:"city_001",x,y:2,
 const a=actor(0,2),b=actor(1,4),cityBackground=[a,b];
 const state={player:{map:a.map,x:3,y:2,floor:0,vitals:{hp:30}},clock:{day:1,hour:11,minute:0},inventory:normalizeInventory([{itemId:"water-flask",waterPortions:1}]),equipment:{}};
 const noop=()=>{};
-const context=vm.createContext({canRob,robBread,laborStatus,goalView,promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline,familyView,career,homeView,provisionOptions,giveProvision,$,document,state,cityBackground,gameMinute,cityNpcNeedsView,cityNpcRoutineView,canSupplyCityNpc,cityNpcSupplies,canGreet,greetResident,offerSupply,playerMemoryView,QUESTIONS,askResident,socialView,relationshipView,
+const context=vm.createContext({npcWorld:{actors:()=>cityBackground},canRob,robBread,laborStatus,goalView,promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline,familyView,career,homeView,provisionOptions,giveProvision,$,document,state,cityBackground,gameMinute,cityNpcNeedsView,cityNpcRoutineView,canSupplyCityNpc,cityNpcSupplies,canGreet,greetResident,offerSupply,playerMemoryView,QUESTIONS,askResident,socialView,relationshipView,
  path:[],drag:null,keyboardDirection:null,keyboardQueued:null,pressedMoveKeys:new Set(),clearInterval:noop,keyboardTimer:null,
  controls:{stop:noop},interfaceUI:{closeOnOverlay:noop},strategic:{active:()=>false},combatActive:()=>false,
  syncCityNeeds:noop,notify:noop,syncPlayerGear:noop,draw:noop,appearance:n=>n.visualProfile,characterArt:{drawPortrait:async()=>true},closeObjectPanel:()=>$("objectPanel")?.remove(),

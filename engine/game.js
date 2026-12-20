@@ -1,14 +1,15 @@
-import {createNpcWorld,residentOptions,residentInfo,contact} from "./npc-world.js?v=1.0.0";
-import {marketPanel,exchange} from "./brzezina-market.js?v=1.1.0";
-import {threshold,whereabouts} from "./brzezina-day.js?v=1.2.0";
-import {village,villageState,populate,present,walk,tasks,choices,act} from "./brzezina-life.js?v=1.3.0";
+import {conversationPanel,conversation} from "./npc-social.js?v=1.0.0";
+import {createNpcWorld,residentOptions,residentInfo,contact} from "./npc-world.js?v=1.1.0";
+import {marketPanel,exchange} from "./brzezina-market.js?v=1.2.0";
+import {threshold,whereabouts} from "./brzezina-day.js?v=1.3.0";
+import {village,villageState,populate,present,walk,tasks,choices,act} from "./brzezina-life.js?v=1.4.0";
 import {goalView} from "./city-goals.js?v=1.0.0";
-import {promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline} from "./city-reputation.js?v=1.1.0";
+import {promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline} from "./city-reputation.js?v=1.2.0";
 import {familyView} from "./city-family.js?v=1.1.0";
-import {canRob,robBread} from "./city-crime.js?v=1.0.0";
+import {canRob,robBread} from "./city-crime.js?v=1.1.0";
 import {laborStatus} from "./city-labor.js?v=1.1.0";
 import {career} from "./city-trade.js?v=1.7.0";
-import {homeView,provisionOptions,giveProvision} from "./city-home.js?v=1.4.0";
+import {homeView,provisionOptions,giveProvision} from "./city-home.js?v=1.5.0";
 import {craftingNotice,craftActions,normalizeCraftingSkills} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {registerFishing,fishingSpot,fishStock,fishAt} from "../systems/brzezina-fishing.js?v=1.0.0";
 import {registerFarming,farmNotice} from "../systems/brzezina-farming.js?v=1.0.1";
@@ -59,11 +60,11 @@ import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
 import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.215";
 import {stationLabel,localStation,stationOptions,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.5";
 import {relationshipView} from "./city-relations.js?v=1.0.0";
-import {socialView} from "./city-social.js?v=1.6.0";
+import {socialView} from "./city-social.js?v=1.7.0";
 import {cityNpcRoutineView} from "./city-npc-routine.js?v=1.2.0";
 import {QUESTIONS,askResident} from "./city-dialogue.js?v=1.9.0";
-import {canGreet,greetResident,offerSupply,playerMemoryView} from "./city-player.js?v=1.2.0";
-import {gameMinute,createCityNeedsClock,cityNpcNeedsView,canSupplyCityNpc,cityNpcSupplies} from "./city-npc-needs.js?v=1.0.0";
+import {canGreet,greetResident,offerSupply,playerMemoryView} from "./city-player.js?v=1.3.0";
+import {gameMinute,createCityNeedsClock,cityNpcNeedsView,canSupplyCityNpc,cityNpcSupplies} from "./city-npc-needs.js?v=1.1.0";
 import {clampZoom} from "../ui/minimap.js?v=0.3.29";
 import {setupMinimap} from "../ui/minimap-controls.js?v=0.3.140";
 import {createNPCs,stepNPCs,visibleNPCs,nearestNPC,npcGreeting,npcDialogue,npcMoving,exportNPCState,restoreNPCState} from "./npcs.js?v=0.3.29";
@@ -248,7 +249,7 @@ function selectedHudTask(){return chooseActiveTask(questPresentation(state,QUEST
 function updateCityPromises(){
  const list=$("cityPromises");
  if(!list)return;
- const rows=promiseList(cityBackground,gameMinute(state.clock));
+ const rows=promiseList([...new Set([...cityBackground,...npcWorld.actors(state)])],gameMinute(state.clock));
  list.hidden=!rows.length;
  const body=list.querySelector("div"),value=rows.join("\n");
  if(body.textContent!==value){
@@ -1369,6 +1370,13 @@ function openResident(a,message=""){
   if(a.line)panel.append(make("p",a.line));
   if(a.activity)panel.append(make("p",a.activity));
   socialButtons(panel,make,button,a);
+  if(npcWorld.crime(state,a)){
+   const warning=make("details","");
+   warning.append(make("summary","Wrogie działanie · kradzież"),make("p","Ofiara cię rozpozna. Świadkowie mogą ostrzec innych."),button("Kradnę 1 chleb",()=>{
+    const result=npcWorld.crime(state,a,true);syncPlayerGear();draw();openResident(a,result?.message||"Nie można teraz zabrać chleba.");
+   }));
+   panel.append(warning);
+  }
   const store=npcWorld.trade(state);
   store?.panel(panel,make,button,state,a,offer=>{
    if(store!==npcWorld.trade(state))return;
@@ -1381,10 +1389,14 @@ function openResident(a,message=""){
 }
 function socialButtons(panel,make,button,a){
  if(!a.vitals||a.sleeping)return;
+ npcWorld.interrupt(state,a);
  panel.append(make("p",residentInfo(a,state.clock)));
  for(const option of residentOptions(state,a))panel.append(button(option.label,()=>{
   const text=contact(npcWorld,state,a,option.uid);syncPlayerGear();draw();openResident(a,text);
  }));
+ conversationPanel(npcWorld,state,a,panel,make,button,action=>{
+  const result=conversation(npcWorld,state,a,action);draw();openResident(a,result);
+ });
 }
 function villageActors(){
  if(!brzezinaBundle||!isBrzezinaDevMap(state.player.map))return [];

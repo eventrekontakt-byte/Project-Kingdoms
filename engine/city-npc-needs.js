@@ -48,6 +48,7 @@ export function canSupplyCityNpc(state,actor){
  return Boolean(p&&actor?.vitals&&!actor.work&&!actor.home?.sleep&&!actor.danger&&p.map===actor.map&&p.floor===0&&!state.paused&&!state.worldMode&&!state.encounter?.active&&p.vitals?.hp!==0&&Math.abs(p.x-actor.x)+Math.abs(p.y-actor.y)<=1);
 }
 function supplyType(row,state){
+ if(row?.legal==="stolen")return null;
  const def=definition(row?.itemId);
  if(!def||!Number.isSafeInteger(row.quantity)||row.quantity<1||!Number.isFinite(row.condition)||row.condition<=0)return null;
  if(def.waterCapacity)return row.quantity===1&&waterPortions(row)>0?"hydration":null;

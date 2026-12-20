@@ -90,7 +90,11 @@ export function startSchedule(v,bundle,q,p,clock,profiles){
   if(!profiles.has(a.id)||a.important)claimed.add(cell(a));
  }
  for(const a of residents){
-  const {home,bed:index=0}=profiles.get(a.id);
+  const {home,bed:index=0,familyId}=profiles.get(a.id);
+  if(familyId!=null){
+   if(typeof familyId!=="string"||!familyId.trim()||familyId.length>80)throw Error("Niepoprawna rodzina "+a.id);
+   a.familyId=familyId;
+  }
   if(typeof home==="object"){
    const map=home.map||outside;
    if(map!==outside&&!entries.has(map))throw Error("Nieznany dom "+a.id);
@@ -143,7 +147,7 @@ export function stepDay(v,q,p,clock,now,focus,path=[],doors={}){
  }
  let changed=false;
  for(const a of residents){
-  if(a.id===focus||a.wait>now)continue;
+  if(a.id===focus||a.talk||a.wait>now)continue;
   const phase=timetable(a,clock),target=destination(a,phase);
   if(phase!==a.phase){a.route=[];a.waiting=false;changed=true;}
   describe(a,phase);

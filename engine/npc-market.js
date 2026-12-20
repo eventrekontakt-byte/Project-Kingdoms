@@ -1,4 +1,6 @@
-import {onDuty} from "./npc-day.js?v=1.0.0";
+import {canRob,robBread} from "./city-crime.js?v=1.1.0";
+import {terms} from "./npc-social.js?v=1.0.0";
+import {onDuty} from "./npc-day.js?v=1.1.0";
 import {definition,addItems,inventorySummary} from "../systems/inventory.js?v=1.2.0";
 
 // Configured once per settlement. Item definitions and inventory transactions stay global.
@@ -120,10 +122,11 @@ function openShop(a,clock){
 }
 function offers(state,a){
  const m=ledger(state).market,s=m.shops[a.id];
- if(!s||!openShop(a,state.clock))return [];
+ const {rate}=terms(a,state.clock);
+ if(!s||!openShop(a,state.clock)||!rate)return [];
  const rows=[];
  for(const [k,n] of Object.entries(s.stock)){
-  if(n)rows.push({k,buy:true,price:quote(m,a.id,k,true),n});
+  if(n)rows.push({k,buy:true,price:Math.ceil(quote(m,a.id,k,true)*rate/100),n});
   const owned=amount(state,k);
   if(owned&&n<99)rows.push({k,buy:false,price:quote(m,a.id,k,false),n:owned});
  }
@@ -134,6 +137,12 @@ function exchange(state,v,a,offer,str=10){
  if(!q?.market||!v.day.residents.includes(a)||p.map!==a.map||p.floor!==0||Math.abs(p.x-a.x)+Math.abs(p.y-a.y)!==1||
   state.paused||state.worldMode||state.encounter?.active||q.fight||!(p.vitals?.hp>0)||p.vitals.statusEffects?.stun||p.vitals.statusEffects?.knockdown)
   return "Handel niedostępny.";
+ if(offer?.action==="stealBread"){
+  const stock=q.market.shops[a.id]?.stock;
+  if(!stock||!openShop(a,state.clock))return "Sklep jest zamknięty.";
+  const result=robBread(state,v.day.residents,a,v.day.scenes.get(a.map),stock);
+  return result.ok?result.message+" Świadkowie · "+result.witnesses:result.message;
+ }
  const row=offers(state,a).find(o=>o.buy===offer?.buy&&o.k===offer.k&&o.price===offer.price);
  if(!row)return "Oferta wygasła. Sprawdź dostępność i cenę.";
  const {buy,k,price}=row,m=q.market,s=m.shops[a.id];
@@ -175,6 +184,15 @@ function marketPanel(panel,make,button,state,v,a,trade){
  panel.append(make("p","Oszczędności · "+r.cash+" monet"+(r.cargo?" · W drodze "+name(routes[a.id][1])+" ×"+r.cargo:"")));
  if(!s)return;
  if(!openShop(a,state.clock)){panel.append(make("p",shops[a.id][0]+" · handel tylko przy pracy"));return;}
+ if(canRob(state,a,s.stock)){
+  const warning=make("details","");
+  warning.append(make("summary","Wrogie działanie · kradzież"),make("p","Kupiec cię rozpozna. Świadkowie mogą ostrzec innych kupców."),
+   button("Kradnę 1 chleb",()=>trade({action:"stealBread"})));
+  panel.append(warning);
+ }
+ const {rate,label}=terms(a,state.clock);
+ if(label)panel.append(make("p",label));
+ if(!rate)return;
  panel.append(make("h4",shops[a.id][0]+" · handel"),make("p","Twoje monety · "+amount(state,"coins")+" | Kasa · "+s.cash),
   make("p","Skup obejmuje legalne, niezałożone towary zwykłej jakości w pełnym stanie."));
  for(const o of offers(state,a))panel.append(button((o.buy?"Kup":"Sprzedaj")+" · "+name(o.k)+" · "+o.price+" monet (×"+o.n+" dostępnych)",()=>trade(o)));

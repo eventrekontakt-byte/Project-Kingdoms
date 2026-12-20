@@ -1,3 +1,4 @@
+import {conversationPanel,conversation} from "../engine/npc-social.js";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {compileMap,registerMfs,loadMfsWorld} from "../engine/mfs/core.js?v=0.3.29";
@@ -112,9 +113,15 @@ import {runInNewContext} from "node:vm";
 import {residentInfo} from "../engine/npc-world.js";
 const code=await readFile("engine/game.js","utf8");
 const shell=await readFile("service-worker.js","utf8");
-for(const file of ["npc-world","npc-day","npc-market","brzezina-residents"]){
- assert.ok(shell.includes("./engine/"+file+".js?v=1.0.0"));
+const sourceFiles=new Set(["game.js"]);
+for(const f of sourceFiles){
+ const source=await readFile("engine/"+f,"utf8");
+ for(const [,file,version] of source.matchAll(/from "\.\/((?:npc-|brzezina-(?:life|market|day|residents)|city-(?:social|player|home|crime|reputation|npc-needs))[a-z-]*\.js)\?v=([.0-9]+)"/g)){
+  assert.ok(shell.includes('"./engine/'+file+'?v='+version+'"'),file+" "+version);
+  sourceFiles.add(file);
+ }
 }
+for(const f of ["npc-world","npc-day","npc-social","npc-market","brzezina-residents"])assert.ok(sourceFiles.has(f+".js"));
 const dom={};
 function element(tag){
  return {tag,children:[],dataset:{},append(...nodes){
@@ -123,7 +130,7 @@ function element(tag){
  },remove(){this.isConnected=false;delete dom[this.id];}};
 }
 dom.gameShell=element("section");
-const noop=()=>{},ui={state,npcWorld:w,residentOptions,residentInfo,contact,isNewCity:()=>false,isBrzezinaDevMap:()=>false,
+const noop=()=>{},ui={conversationPanel,conversation,state,npcWorld:w,residentOptions,residentInfo,contact,isNewCity:()=>false,isBrzezinaDevMap:()=>false,
  $:id=>dom[id],menuActive:()=>false,strategic:{active:()=>false},document:{createElement:element},
  interfaceUI:{closeOnOverlay:noop},closeObjectPanel:()=>dom.objectPanel?.remove(),nearbyInteractionSelector:noop,
  playerAttributes:()=>({STR:10}),syncPlayerGear:noop,draw:noop};

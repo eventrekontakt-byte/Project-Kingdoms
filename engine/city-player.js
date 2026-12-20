@@ -1,6 +1,6 @@
-import {theftPenalty,received,checkDeadline,reputation,opinion} from "./city-reputation.js?v=1.1.0";
+import {theftPenalty,received,checkDeadline,reputation,opinion} from "./city-reputation.js?v=1.2.0";
 // R8. Per-campaign memory on the resident, independent of NPC-to-NPC contacts.
-import {canSupplyCityNpc,cityNpcSupplies,supplyCityNpc,gameMinute} from "./city-npc-needs.js?v=1.0.0";
+import {canSupplyCityNpc,cityNpcSupplies,supplyCityNpc,gameMinute} from "./city-npc-needs.js?v=1.1.0";
 import {normalizeFeeling} from "./city-relations.js?v=1.0.0";
 export const PLAYER_CONTACT=Object.freeze({visitMinutes:30,gratitudeMinutes:180});
 const kinds=["hydration","satiety"];

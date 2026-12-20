@@ -1,10 +1,12 @@
-import {marketFor} from "./npc-market.js?v=1.0.0";
+import {createMeetings} from "./npc-social.js?v=1.0.0";
+import {canRob,robBread} from "./city-crime.js?v=1.1.0";
+import {marketFor} from "./npc-market.js?v=1.1.0";
 // One runtime per MFS bundle, shared by its exterior and all its rooms.
-import {startSchedule,stepDay} from "./npc-day.js?v=1.0.0";
-import {cityNpcVitals,createCityNeedsClock,gameMinute,cityNpcSupplies} from "./city-npc-needs.js?v=1.0.0";
+import {startSchedule,stepDay} from "./npc-day.js?v=1.1.0";
+import {cityNpcVitals,createCityNeedsClock,gameMinute,cityNpcSupplies} from "./city-npc-needs.js?v=1.1.0";
 import {personalityFor} from "./city-relations.js?v=1.0.0";
-import {restorePlayerMemory,greetResident,offerSupply} from "./city-player.js?v=1.2.0";
-import {restoreReputation,exchangeAccounts,reputation} from "./city-reputation.js?v=1.1.0";
+import {restorePlayerMemory,greetResident,offerSupply} from "./city-player.js?v=1.3.0";
+import {restoreReputation,checkDeadline,reputation} from "./city-reputation.js?v=1.2.0";
 import {cityNpcProfile} from "./city-npc-appearance.js?v=1.0.0";
 import {createCityBackground,exportCityBackground,stepCityBackground,advanceCityBackgroundRoutines} from "./city-runtime.js?v=0.3.215";
 
@@ -17,7 +19,10 @@ function seedFor(id){
 function district(bundle,count,saved,state){
  const actors=createCityBackground(bundle,count,saved,state.player,state.clock),timer=createCityNeedsClock();
  if(actors.length!==count)throw Error("Brak dostępnych stref lub domów dla profilu miejskiego");
- return {actors:()=>actors,save:()=>exportCityBackground(bundle,actors),reset:()=>timer.reset(),
+ return {actors:()=>actors,
+  crime:(s,a,confirm)=>a.map===bundle.manifest.mapId&&actors.includes(a)&&canRob(s,a)&&
+   (confirm?robBread(s,actors,a,bundle.scenes.get(a.map)):true),
+  save:()=>exportCityBackground(bundle,actors),reset:()=>timer.reset(),
   tick({player,clock,doors},now,focus){
    const elapsed=timer.sync(actors,clock,{active:true,player});
    if(elapsed)advanceCityBackgroundRoutines(bundle,actors,elapsed,clock);
@@ -59,22 +64,23 @@ function fromData(bundle,rows,saved,state){
   }};
 }
 // Reuse the same needs, memory, reputation and exchange of news as urban NPCs.
-function personalLife(actors,saved,clock,localMeals){
+function personalLife(actors,saved,clock,localMeals,social){
  const timer=createCityNeedsClock(),ids=new Set(actors.map(a=>a.id)),now=gameMinute(clock);
  for(const a of actors){
   const row=saved?.[a.id],seed=seedFor(a.id);
   a.vitals=cityNpcVitals("city-bg-"+seed%24,row?.vitals);
   a.personality=personalityFor("npc-"+seed,row?.personality);
   a.playerMemory=restorePlayerMemory(row?.memory,now);
-  a.reputation=restoreReputation(row?.reputation,a.id,ids,now);a.reputation.pledge=null;
+  a.reputation=restoreReputation(row?.reputation,a.id,ids,now);checkDeadline(a,now);
   a.path=a.route||[];a.lastMeal=typeof row?.lastMeal==="string"?row.lastMeal:"";
  }
+ const meetings=createMeetings(actors,social,clock);
  return {
-  reset:()=>timer.reset(),
-  tick({player,clock}){
+  meetings,reset:()=>timer.reset(),
+  tick({player,clock},focus){
    for(const a of actors)a.path=a.route||[];
    const dt=timer.sync(actors,clock,{active:true,player});
-   const positions=new Map();
+
    for(const a of actors){
     const meal=clock.day+"."+a.phase;
     if(a.sleeping&&dt)a.vitals.rest=Math.min(100,a.vitals.rest+Math.min(dt,60)*.28);
@@ -82,12 +88,8 @@ function personalLife(actors,saved,clock,localMeals){
      a.lastMeal=meal;a.vitals.satiety=Math.min(100,a.vitals.satiety+30);a.vitals.hydration=Math.min(100,a.vitals.hydration+45);
     }
     a.justAte=false;
-    if(!dt||a.sleeping)continue;
-    for(const [x,y] of [[a.x-1,a.y],[a.x+1,a.y],[a.x,a.y-1],[a.x,a.y+1]]){
-     const n=positions.get(a.map+":"+x+","+y);if(n)exchangeAccounts(n,a,gameMinute(clock));
-    }
-    positions.set(a.map+":"+a.x+","+a.y,a);
    }
+   meetings.tick(clock,dt,focus);
   },
   save:()=>Object.fromEntries(actors.map(a=>[a.id,{vitals:a.vitals,personality:a.personality,memory:a.playerMemory,reputation:a.reputation,lastMeal:a.lastMeal}]))
  };
@@ -112,13 +114,13 @@ export function createNpcWorld(){
     }else if(!Array.isArray(e.rows))throw Error("Błędna lista NPC "+e.id);
    }
    const api=e.adapter?e.adapter(state):e.count?district(e.bundle,e.count,saved?.data,state):fromData(e.bundle,e.rows,saved?.data,state);
-   const life=!e.count&&!api.urban?personalLife(api.residents?.()||api.actors(),saved?.people,state.clock,!!api.localMeals):null;
+   const life=!e.count&&!api.urban?personalLife(api.residents?.()||api.actors(),saved?.people,state.clock,!!api.localMeals,saved?.social):null;
    e.instance={api,life};
    return e.instance;
   }catch(error){e.error=error;console.error("NPC",e.id,error);}
  }
  function actors(state,map=state.player.map){return get(state,map)?.api.actors()||[];}
- return {register,actors,canContact:state=>get(state)?.api.available?.(state)??true,trade:state=>get(state)?.api.trade,error:map=>maps.get(map)?.error,
+ return {register,actors,crime:(state,a,confirm=false)=>get(state)?.api.crime?.(state,a,confirm),interrupt:(state,a)=>get(state)?.life?.meetings.interrupt(a),canContact:state=>get(state)?.api.available?.(state)??true,trade:state=>get(state)?.api.trade,error:map=>maps.get(map)?.error,
   at(state,p,x,y){return !p.floor&&actors(state,p.map).find(n=>n.map===p.map&&n.x===x&&n.y===y);},
   adjacent(state){return actors(state).filter(n=>near(state.player,n));},
   tick(state,now,focus,path=[]){
@@ -126,7 +128,7 @@ export function createNpcWorld(){
    if(previous!==current){previous?.life?.reset();previous?.api.reset?.();previous=current;}
    if(!current)return null;
    if(state.paused||state.worldMode)return false;
-   const moved=current.api.tick(state,now,focus,path);current.life?.tick(state);
+   const moved=current.api.tick(state,now,focus,path);current.life?.tick(state,focus);
    return Boolean(moved);
   },
   restore(raw){
@@ -138,7 +140,7 @@ export function createNpcWorld(){
    for(const {id,instance,bundle} of entries.values()){
     if(!instance)continue;
     const {api,life}=instance;
-    if(api.save||life)maps[id]={revision:bundle.manifest.mapRevision,data:api.save?.()??null,people:life?.save()??null};
+    if(api.save||life)maps[id]={revision:bundle.manifest.mapRevision,data:api.save?.()??null,people:life?.save()??null,social:life?.meetings.save()??null};
    }
    return structuredClone({version:1,maps});
   }};

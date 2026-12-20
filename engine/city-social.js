@@ -55,6 +55,17 @@ function remember(a,b,minute,count,feeling,gift){
  a.contacts=a.contacts.filter(c=>c.id!==b.id);
  a.contacts.push({id:b.id,minute,count,...normalizeFeeling(feeling),...(gift?{gift}:{})});
 }
+export function pairReady(a,b,minute){
+ return ready(a,b,minute)&&ready(b,a,minute);
+}
+export function completeMeeting(a,b,finished,request=null){
+   const count=Math.min(9999,1+(a.contacts.find(c=>c.id===b.id)?.count||0));
+   const ab=request?normalizeFeeling(a.contacts.find(c=>c.id===b.id)):reaction(a,b);
+   const ba=request?normalizeFeeling(b.contacts.find(c=>c.id===a.id)):reaction(b,a);
+   exchangeRumors(a,b,finished);exchangeAccounts(a,b,finished);
+   const gift=settle(a,b,finished,request,ab,ba);
+   remember(a,b,finished,count,ab,gift);remember(b,a,finished,count,ba,gift);
+}
 export function advanceTalks(g,actors,elapsed,clock){
  const minute=gameMinute(clock);
  if(minute===null||!Number.isSafeInteger(elapsed)||elapsed<=0)return;
@@ -65,13 +76,7 @@ export function advanceTalks(g,actors,elapsed,clock){
   if(!b||b.talk!==t){a.talk=null;continue;}
   if(available(g,a,clock,t.request)&&available(g,b,clock,t.request)&&adjacent(g,a,b)&&(!t.request||a.vitals[t.request]<=50)){
    if(elapsed<t.remaining){t.remaining-=elapsed;continue;}
-   const count=Math.min(9999,1+(a.contacts.find(c=>c.id===b.id)?.count||0));
-   const ab=t.request?normalizeFeeling(a.contacts.find(c=>c.id===b.id)):reaction(a,b);
-   const ba=t.request?normalizeFeeling(b.contacts.find(c=>c.id===a.id)):reaction(b,a);
-   const finished=Math.max(0,minute-(elapsed-t.remaining));
-   exchangeRumors(a,b,finished);exchangeAccounts(a,b,finished);
-   const gift=settle(a,b,finished,t.request,ab,ba);
-   remember(a,b,finished,count,ab,gift);remember(b,a,finished,count,ba,gift);
+   completeMeeting(a,b,Math.max(0,minute-(elapsed-t.remaining)),t.request);
   }
   a.talk=b.talk=null;
  }
@@ -93,7 +98,7 @@ export function saveMeetings(actors){
 export function restoreMeetings(g,actors,raw,accepted,clock){
  const byId=new Map(actors.map(a=>[a.id,a])),minute=gameMinute(clock);
  for(const a of actors){a.contacts=[];a.talk=null;}
- if(Array.isArray(raw?.meetings))for(const r of raw.meetings.slice(0,276)){
+ if(Array.isArray(raw?.meetings))for(const r of raw.meetings.slice(0,actors.length*(actors.length-1)/2)){
   const a=byId.get(r?.first),b=byId.get(r?.second);
   if(!a||!b||a===b||!Number.isSafeInteger(r.minute)||r.minute<0||minute!==null&&r.minute>minute||
    !Number.isInteger(r.count)||r.count<1||r.count>9999||a.contacts.some(c=>c.id===b.id))continue;

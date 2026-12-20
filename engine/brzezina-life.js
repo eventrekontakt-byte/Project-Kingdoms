@@ -1,5 +1,5 @@
-import {marketState,settle} from "./brzezina-market.js?v=1.1.0";
-import {startDay,stepDay,whereabouts} from "./brzezina-day.js?v=1.2.0";
+import {marketState,settle} from "./brzezina-market.js?v=1.2.0";
+import {startDay,stepDay,whereabouts} from "./brzezina-day.js?v=1.3.0";
 import {addItems} from "../systems/inventory.js?v=1.2.0";
 import {vitalLimits} from "../systems/vitals.js?v=1.3.4";
 export const village="brzezina_001";

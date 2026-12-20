@@ -28,17 +28,23 @@ export function restoreReputation(raw,id,ids,now){
 function record(r,e){
  r.deeds=[e,...r.deeds.filter(d=>d.at!==e.at||d.bag!==e.bag)].slice(0,12);
 }
+// Urban households use their pantry. Residents without a pantry ask for personal needs.
+function reserve(n,k){
+ if(n.home)return n.home[k];
+ const value=n.vitals?.[k==="water"?"hydration":"satiety"];
+ return Number.isFinite(value)?value/25:4;
+}
 export function checkDeadline(n,now){
  const r=n.reputation,p=r?.pledge;
  if(!p||now==null)return;
  if(now>p.at+120){
   record(r,{at:p.at+120,kind:"broken",bag:p.bag});r.pledge=null;
- }else if(n.home[p.bag]>=5)r.pledge=null;
+ }else if(reserve(n,p.bag)>=(n.home?5:4))r.pledge=null;
 }
 export function pledgeOption(n,now){
  const r=n.reputation;
  if(!r||!n.playerMemory||now==null||theftPenalty(n,now)>=6||r.pledge||r.deeds.some(d=>d.kind!=="aid"&&now-d.at<day))return null;
- const choices=["water","food"].filter(k=>n.home[k]<=2).sort((a,b)=>n.home[a]-n.home[b]);
+ const choices=["water","food"].filter(k=>reserve(n,k)<=2).sort((a,b)=>reserve(n,a)-reserve(n,b));
  return choices[0]||null;
 }
 export function promiseLabel(n,now){

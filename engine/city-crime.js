@@ -1,6 +1,6 @@
 import {addItems} from "../systems/inventory.js?v=1.2.0";
-import {gameMinute} from "./city-npc-needs.js?v=1.0.0";
-import {canGreet} from "./city-player.js?v=1.2.0";
+import {gameMinute} from "./city-npc-needs.js?v=1.1.0";
+import {canGreet} from "./city-player.js?v=1.3.0";
 import {radius,react} from "./city-danger.js?v=1.1.0";
 import {releaseCityRoutine} from "./city-npc-routine.js?v=1.2.0";
 const distance=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
@@ -22,28 +22,29 @@ export function clearView(scene,a,b,doors={}){
  }
  return true;
 }
-export function canRob(state,n){
+export function canRob(state,n,stock=null){
  const now=gameMinute(state.clock);
- return n.map==="city_001"&&canGreet(state,n)&&distance(n,state.player)===1&&n.home?.food>0&&
+ const count=stock?stock.bread:n.home?.food;
+ return !n.sleeping&&!n.indoor&&!!n.reputation&&canGreet(state,n)&&distance(n,state.player)===1&&Number.isSafeInteger(count)&&count>0&&
   !n.reputation?.thefts?.some(e=>e.victim===n.id&&now-e.at<1440);
 }
-export function robBread(state,actors,n,scene){
+export function robBread(state,actors,n,scene,stock=null){
  const p=state.player,now=gameMinute(state.clock);
- if(!actors.includes(n)||!canRob(state,n)||scene?.id!==p.map||!clearView(scene,p,n,state.doors))
+ if(!actors.includes(n)||!canRob(state,n,stock)||scene?.id!==p.map||!clearView(scene,p,n,state.doors))
   return {ok:false,message:"Nie można teraz zabrać chleba."};
  const range=state.clock.hour>=20||state.clock.hour<6?3:6;
- const seen=actors.filter(a=>a.map===p.map&&a.vitals.hp>0&&!a.indoor&&
+ const seen=actors.filter(a=>a.map===p.map&&a.vitals?.hp>0&&a.reputation&&!a.indoor&&!a.home?.sleep&&!a.sleeping&&
   (a===n||distance(a,p)<=range&&clearView(scene,a,p,state.doors)&&clearView(scene,a,n,state.doors)));
- if(!addItems(state.inventory,[{itemId:"bread",quantity:1}]).length)return {ok:false,message:"Brak miejsca na chleb."};
- n.home.food--;
+ if(!addItems(state.inventory,[{itemId:"bread",quantity:1,legal:"stolen",owner:n.id,origin:scene.id+".theft"}]).length)return {ok:false,message:"Brak miejsca na chleb."};
+ if(stock)stock.bread--;else n.home.food--;
  let fleeing=0;
  for(const a of seen){
   const r=a.reputation;
   r.thefts=[{at:now,victim:n.id,source:a.id,heard:now},...(r.thefts||[]).filter(t=>t.victim!==n.id)];
-  if(a===n||a.personality.courage<50){
+  if(!stock&&(a===n||a.personality.courage<50)){
    a.danger={x:p.x,y:p.y,until:now+radius(a)-2};delete a.escapeRoute;fleeing++;
   }
  }
- react(actors,now,null,releaseCityRoutine);
+ if(!stock)react(actors,now,null,releaseCityRoutine);
  return {ok:true,witnesses:seen.length-1,fleeing,message:"Zabierasz chleb. "+n.name+" woła o pomoc!"};
 }

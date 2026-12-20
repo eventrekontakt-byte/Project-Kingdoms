@@ -1,5 +1,5 @@
-import {startSchedule} from "./npc-day.js?v=1.0.0";
-export {stepDay,whereabouts,threshold,onDuty} from "./npc-day.js?v=1.0.0";
+import {startSchedule} from "./npc-day.js?v=1.1.0";
+export {stepDay,whereabouts,threshold,onDuty} from "./npc-day.js?v=1.1.0";
 import {roster} from "./brzezina-residents.js?v=1.0.0";
 export function startDay(v,bundle,q,p,clock){
  const profiles=new Map(roster.filter(r=>r.home).map(r=>[r.id,r]));

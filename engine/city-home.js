@@ -1,8 +1,8 @@
-import {received} from "./city-reputation.js?v=1.1.0";
+import {received} from "./city-reputation.js?v=1.2.0";
 // R11. L0 households: route to the public doorstep, simulate the interior off street.
 import {waterPortions} from "../systems/inventory.js?v=1.2.0";
 import {consumableEffects,vitalLimits} from "../systems/vitals.js?v=1.3.4";
-import {canSupplyCityNpc,gameMinute,cityNpcNeedPace} from "./city-npc-needs.js?v=1.0.0";
+import {canSupplyCityNpc,gameMinute,cityNpcNeedPace} from "./city-npc-needs.js?v=1.1.0";
 const cache=new WeakMap();
 const gain=(id,key)=>consumableEffects({itemId:id}).find(v=>v.stat===key).amount;
 const bread=gain("bread","satiety"),water=gain("water-flask","hydration");
@@ -69,7 +69,7 @@ export function provisionOptions(state,n){
  const h=n.home,options=[];
  if(!h||h.sleep)return options;
  for(const row of state.inventory||[]){
-  if(!row?.uid||!Number.isSafeInteger(row.quantity)||row.quantity<1||!Number.isFinite(row.condition)||row.condition<=0)continue;
+  if(row?.legal==="stolen"||!row?.uid||!Number.isSafeInteger(row.quantity)||row.quantity<1||!Number.isFinite(row.condition)||row.condition<=0)continue;
   const bag=row.itemId==="bread"&&!Object.values(state.equipment||{}).includes(row.uid)?"food":
    row.itemId==="water-flask"&&row.quantity===1&&waterPortions(row)>0?"water":null;
   if(!bag||h[bag]>=5||options.some(o=>o.bag===bag))continue;
