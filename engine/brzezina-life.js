@@ -1,21 +1,11 @@
-import {marketState,settle} from "./brzezina-market.js?v=1.0.0";
-import {startDay,stepDay,whereabouts} from "./brzezina-day.js?v=1.1.0";
+import {marketState,settle} from "./brzezina-market.js?v=1.1.0";
+import {startDay,stepDay,whereabouts} from "./brzezina-day.js?v=1.2.0";
 import {addItems} from "../systems/inventory.js?v=1.2.0";
 import {vitalLimits} from "../systems/vitals.js?v=1.3.4";
 export const village="brzezina_001";
-const cast=[
- ["scout","Lena","Strażniczka",31,55],
- ["elder","Dobromir","Sołtys",49,31],
- ["inn","Wera","Karczmarka",58,64],
- ["smith","Jaromir","Kowal",90,78],
- ["herbal","Nadzieja","Zielarka",44,72],
- ["guard","Radek","Strażnik",56,31],
- ["saw","Olek","Tracz",105,58],
- ["thug","Kruk","Bandyta",77,45],
- ["chief","Sęk","Przywódca bandy",108,40]
-];
-const names=["Ada","Milan","Witek","Róża","Gaja","Bolek","Wojmir","Ida","Hanka","Jarek","Olga","Wanda"];
-const roles=["Sadowniczka","Rolnik","Cieśla","Prządka","Piekarka","Pastuch","Kupiec","Młynarka","Krawcowa","Drwal","Zielarka","Rybaczka"];
+import {roster} from "./brzezina-residents.js?v=1.0.0";
+const cast=roster.filter(r=>r.anchor).map(r=>[r.id,r.name,r.role,r.anchor.x,r.anchor.y]);
+const locals=roster.filter(r=>!r.anchor);
 const dirs=[[1,0,"right"],[-1,0,"left"],[0,1,"down"],[0,-1,"up"]];
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const valid=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max?x:0;
@@ -27,12 +17,12 @@ export function villageState(raw){
   q.fight={id:f.id,hp:f.hp,turn:valid(f.turn,999),guard:f.guard===true};
  if(raw?.routines&&typeof raw.routines==="object"){
   q.routines={};
-  for(const id of [...cast.map(r=>r[0]),...names.map((_,i)=>"local"+i)]){
+  for(const {id} of roster){
    const t=raw.routines[id];
    if(typeof t?.map==="string"&&t.map.length<40&&Number.isInteger(t.x)&&Number.isInteger(t.y))q.routines[id]={map:t.map,x:t.x,y:t.y};
   }
  }
- if(Array.isArray(raw?.positions))q.positions=raw.positions.slice(0,names.length).map(k=>valid(k,14399));
+ if(Array.isArray(raw?.positions))q.positions=raw.positions.slice(0,locals.length).map(k=>valid(k,14399));
  return q;
 }
 export function populate(bundle,q,p,clock){
@@ -58,10 +48,10 @@ export function populate(bundle,q,p,clock){
  const publicRoad=new Set(roads.filter(k=>!occupied.has(k)));
  const next=k=>dirs.map(([dx,dy])=>k+dx+dy*w).filter(t=>publicRoad.has(t)&&dist(point(k),point(t))===1);
  const pool=roads.filter(k=>next(k).length>=2&&publicRoad.has(k));
- names.forEach((name,i)=>{
-  const saved=q.positions[i],k=publicRoad.has(saved)&&!occupied.has(saved)?saved:pool.slice(Math.floor(pool.length*(i+0.5)/names.length)).concat(pool).find(v=>!occupied.has(v));
+ locals.forEach(({id,name,role},i)=>{
+  const saved=q.positions[i],k=publicRoad.has(saved)&&!occupied.has(saved)?saved:pool.slice(Math.floor(pool.length*(i+0.5)/locals.length)).concat(pool).find(v=>!occupied.has(v));
   q.positions[i]=k;occupied.add(k);
-  actors.push({id:"local"+i,index:i,name,role:roles[i],...point(k)});
+  actors.push({id,index:i,name,role,...point(k)});
  });
  for(const a of actors)Object.assign(a,{map:village,direction:"down",started:-1,duration:420,color:"#826342",skin:"#e1b486"});
  const v={actors,key,point,next};

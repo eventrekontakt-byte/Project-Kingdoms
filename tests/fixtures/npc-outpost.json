@@ -1,0 +1,28 @@
+{
+  "npcs": [
+    {
+      "id": "marta",
+      "name": "Marta",
+      "role": "Piekarka",
+      "line": "Chleb wyjmuję z pieca o świcie.",
+      "home": {"x": 4, "y": 4},
+      "job": {"x": 12, "y": 9},
+      "errand": {"x": 17, "y": 12},
+      "shop": {
+        "name": "Piekarnia",
+        "stock": {"flour": 5, "bread": 4},
+        "recipe": [{"flour": 1}, "bread", 2, 12],
+        "delivery": ["jan", "bread", 2, 2]
+      }
+    },
+    {
+      "id": "jan",
+      "name": "Jan",
+      "role": "Karczmarz",
+      "home": {"x": 18, "y": 4},
+      "job": {"x": 17, "y": 13},
+      "shop": {"name": "Gospoda", "stock": {"bread": 5}}
+    }
+  ],
+  "npcKitchen": "jan"
+}

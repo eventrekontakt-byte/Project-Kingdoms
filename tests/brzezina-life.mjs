@@ -98,7 +98,7 @@ Object.assign(p,bundle.spawn);Object.assign(q,villageState());
 import {whereabouts,threshold} from "../engine/brzezina-day.js";
 import {isBrzezinaDevMap} from "../engine/mfs/brzezina-dev.js";
 import {marketPanel,exchange} from "../engine/brzezina-market.js";
-const ui={marketPanel,exchange,whereabouts,threshold,isBrzezinaDevMap,state,village,villageState,populate,present,walk,tasks,choices,act,brzezinaBundle:bundle,villageRuntime:null,
+const ui={socialButtons:noop,marketPanel,exchange,whereabouts,threshold,isBrzezinaDevMap,state,village,villageState,populate,present,walk,tasks,choices,act,brzezinaBundle:bundle,villageRuntime:null,
  document:{createElement:element},$:id=>dom[id],menuActive:()=>false,strategic:{active:()=>false},pressedMoveKeys:new Set(),
  clearInterval,keyboardTimer:null,controls:{stop:noop},interfaceUI:{closeOnOverlay:noop},nearbyInteractionSelector:noop,
  planLocalRoute:g=>({path:route(g)}),syncPlayerGear:noop,draw:noop,notify:msg=>assert.fail(msg)};
