@@ -1,4 +1,5 @@
-import {startDay,stepDay,whereabouts} from "./brzezina-day.js?v=1.0.0";
+import {marketState,settle} from "./brzezina-market.js?v=1.0.0";
+import {startDay,stepDay,whereabouts} from "./brzezina-day.js?v=1.1.0";
 import {addItems} from "../systems/inventory.js?v=1.2.0";
 import {vitalLimits} from "../systems/vitals.js?v=1.3.4";
 export const village="brzezina_001";
@@ -20,7 +21,7 @@ const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const valid=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max?x:0;
 export function villageState(raw){
  const stage=valid(raw?.stage,5),ending=stage>=4&&raw?.ending==="peace"?"peace":stage>=4?"fight":"";
- const q={stage,ending,fish:valid(raw?.fish,2),letter:valid(raw?.letter,3),fight:null,positions:[]};
+ const q={market:marketState(raw?.market),stage,ending,fish:valid(raw?.fish,2),letter:valid(raw?.letter,3),fight:null,positions:[]};
  const f=raw?.fight;
  if(f&&[2,3].includes(stage)&&f.id===(stage===2?"thug":"chief")&&valid(f.hp,stage===2?18:30)>0)
   q.fight={id:f.id,hp:f.hp,turn:valid(f.turn,999),guard:f.guard===true};
@@ -73,7 +74,11 @@ export function present(a,q){
  return true;
 }
 export function walk(v,q,p,clock,now,focus,path=[],doors={}){
- if(v?.day)return stepDay(v,q,p,clock,now,focus,path,doors);
+ if(v?.day){
+  const moved=stepDay(v,q,p,clock,now,focus,path,doors);
+  settle(q.market,v.day.residents,clock,focus);
+  return moved;
+ }
  if(!v||p.map!==village)return false;
  const used=new Set(v.actors.map(v.key));used.add(v.key(p));
  // Leave room for the hero, including both sides of a diagonal step.

@@ -1,5 +1,6 @@
-import {threshold,whereabouts} from "./brzezina-day.js?v=1.0.0";
-import {village,villageState,populate,present,walk,tasks,choices,act} from "./brzezina-life.js?v=1.1.0";
+import {marketPanel,exchange} from "./brzezina-market.js?v=1.0.0";
+import {threshold,whereabouts} from "./brzezina-day.js?v=1.1.0";
+import {village,villageState,populate,present,walk,tasks,choices,act} from "./brzezina-life.js?v=1.2.0";
 import {goalView} from "./city-goals.js?v=1.0.0";
 import {promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline} from "./city-reputation.js?v=1.1.0";
 import {familyView} from "./city-family.js?v=1.1.0";
@@ -1380,6 +1381,7 @@ function villagePanel(a=null,message=""){
  }
  if(!a){
   for(const [name,goal] of tasks(villageRuntime,q))panel.append(make("h4",name),make("p",goal));
+  marketPanel(panel,make,button,state,villageRuntime,null);
   panel.append(make("h4","Droga do mieszkańców"));
   for(const n of actors)panel.append(button(n.name+" · "+n.role+" · "+whereabouts(villageRuntime,n),()=>travel(n)));
   panel.append(make("p","Po przejściu przez drzwi wybierz mieszkańca ponownie. Śpiący wracają do rozmów między 5.45 a 6.30."));
@@ -1396,7 +1398,13 @@ function villagePanel(a=null,message=""){
    const result=act(state,villageRuntime,a,id);syncPlayerGear();draw();
    villagePanel(present(a,q)?a:null,result);
   }));
-  if(!q.fight)nearbyInteractionSelector(panel,"village:"+a.id);
+  if(!q.fight){
+   marketPanel(panel,make,button,state,villageRuntime,a,offer=>{
+    const result=exchange(state,villageRuntime,a,offer,playerAttributes().STR);
+    syncPlayerGear();draw();villagePanel(a,result);
+   });
+   nearbyInteractionSelector(panel,"village:"+a.id);
+  }
  }
  if(!q.fight)panel.append(button("Sprawy wsi",()=>villagePanel()));
 }

@@ -13,7 +13,7 @@ const cell=p=>p.map+":"+p.x+","+p.y;
 const same=(a,b)=>a.map===b.map&&a.x===b.x&&a.y===b.y;
 const pos=({map,x,y})=>({map,x,y});
 // Delivery points near the shop, granary, workshops, farms and inn.
-const errands=[[75,45],[57,10],[105,58],[75,46],[58,60],[31,96],[58,61],[22,86],[74,45],[104,71],[44,70],[58,59]];
+const errands=[[75,45],[36,109],[105,58],[75,46],[58,60],[31,96],[58,61],[22,86],[74,45],[104,71],[44,70],[58,59]];
 const room=n=>outside+".b"+String(n).padStart(3,"0")+".f0";
 const onMap=(map,p)=>({map,x:p.x,y:p.y});
 const status={errand:"zaopatrzenie",sleep:"sen",breakfast:"śniadanie",work:"praca",lunch:"obiad",rest:"odpoczynek",supper:"kolacja"};
@@ -31,6 +31,7 @@ function timetable(a,clock){
  if(t<1200+offset)return "supper";
  return "rest";
 }
+export function onDuty(a,clock){return timetable(a,clock)==="work"&&same(a,a.job);}
 function destination(a,phase){
  if(phase==="sleep")return a.bed;
  if(phase==="work")return a.job;
