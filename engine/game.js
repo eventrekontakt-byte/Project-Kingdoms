@@ -1,3 +1,4 @@
+import {village,villageState,populate,present,walk,tasks,choices,act} from "./brzezina-life.js?v=1.0.0";
 import {goalView} from "./city-goals.js?v=1.0.0";
 import {promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline} from "./city-reputation.js?v=1.1.0";
 import {familyView} from "./city-family.js?v=1.1.0";
@@ -78,7 +79,7 @@ import {questConditionMet,updateQuests,questPresentation,validateQuestCatalog} f
 import {QUESTS,MAIN_PROLOGUE_ID,FINALE_READY} from "../story/quest-catalog.js?v=1.4.0";
 import {survivorDialogue} from "../story/survivor-dialogue.js?v=1.0.0";
 if(!validateQuestCatalog(QUESTS))throw Error("Nieprawidłowy katalog zadań.");
-import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.191";
+import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.216";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.11";
 import {setupControls} from "../ui/controls.js?v=1.3.1";
@@ -93,6 +94,7 @@ const $=id=>document.getElementById(id),canvas=$("world"),ctx=canvas.getContext(
 let prologueBundle=null,mfsTest=null,mfsError=null,mfsReports=[],cityBundle=null,cityError=null,natureArt=null,prologueArt=null,prologueArtPromise=null,prologueArtMode=null;
 const PROLOGUE_RENDERER_KEY="kingdoms-prologue-renderer-v1";
 try{$("prologueRenderer").value=localStorage.getItem(PROLOGUE_RENDERER_KEY)==="legacy"?"legacy":"ages";}catch{}
+let villageRuntime=null;
 let brzezinaBundle=null,brzezinaInput=null,brzezinaArt=null,brzezinaResources=null,brzezinaPromise=null,brzezinaRenderer=null;
 const BRZEZINA_RENDERER_KEY="kingdoms-brzezina-renderer-v1";
 try{$("brzezinaRenderer").value=localStorage.getItem(BRZEZINA_RENDERER_KEY)==="legacy"?"legacy":"ages";}catch{}
@@ -199,7 +201,7 @@ function animateVisual(now){
  const cameraMoving=visual.recenter||dialogueMoving||(!dialogueView&&!visual.manualPan&&Math.abs(visual.cameraTargetX-state.camera.x)+Math.abs(visual.cameraTargetY-state.camera.y)>.002);
  warmNearbyInterior(now);
  const companionMoving=actorMotion.moving(runtimeActors().filter(a=>!activeCampaignId||isObserved(lastPrologueFog,a)),now),combatVisual=p.map==="prologue_001"&&combatFeedback.active(prologueFXTime),combatChanged=combatVisual||combatWasVisual;combatWasVisual=combatVisual;
- const moving=heroWasMoving||visual.active||cameraMoving||!quietPrologueOverview()&&(companionMoving||(!state.paused&&combatChanged)||npcMoving(npcs,p,now)||npcMoving(ambient.actors,p,now)||npcMoving(cityBackground,p,now));
+ const moving=heroWasMoving||visual.active||cameraMoving||!quietPrologueOverview()&&(companionMoving||(!state.paused&&combatChanged)||npcMoving(npcs,p,now)||npcMoving(ambient.actors,p,now)||npcMoving(cityBackground,p,now)||p.map===village&&npcMoving(villageActors(),p,now));
  if((!menuActive()||awakeningDialogue)&&!document.hidden&&!strategic?.active()&&(interiorLoading||characterRedraw||moving||(!state.paused&&(!quietPrologueOverview()&&characterVisible||p.map==="prologue_001"&&prologueFXVisible||p.map==="brzezina_001"&&brzezinaWaterVisible||isAgesExterior(p.map)&&agesWaterVisible)&&now-visual.lastPaint>=125))&&(!dialogueMotion&&dialogueMoving||heroWasMoving&&!visual.active||now-visual.lastPaint>=(heroWasMoving||visual.active||combatVisual?24:40))){draw(true);visual.lastPaint=now;characterRedraw=false;}
  requestAnimationFrame(animateVisual);
 }
@@ -225,7 +227,7 @@ function localExploration(){
  return explorer.observe({memory:state.exploration,map:p.map,floor:p.floor,w,h,x:p.x,y:p.y,radius:observationRadius(state.clock,weather,outside),revision:p.map==="prologue_001"?[...mfsScene(p.map)?.doors?.values()||[]].map(d=>d.id+":"+(state.doors[d.id]||d.initial)).join("|"):state.clock.day+":"+state.clock.hour+":"+state.clock.minute,opaque});
 }
 function refreshMinimap(force=false){minimap.refresh(force);}
-function routeHostileAt(x,y){const p=state.player;return Boolean(cityBackgroundAt(cityBackground,p,x,y))||Object.values(state.encounter?.actors||{}).some(a=>a.map===p.map&&a.floor===p.floor&&a.id!==JASON&&a.vitals.hp>0&&a.x===x&&a.y===y);}
+function routeHostileAt(x,y){const p=state.player;return Boolean(villagerAt(x,y)||cityBackgroundAt(cityBackground,p,x,y))||Object.values(state.encounter?.actors||{}).some(a=>a.map===p.map&&a.floor===p.floor&&a.id!==JASON&&a.vitals.hp>0&&a.x===x&&a.y===y);}
 function planLocalRoute(goal){return findRoute(state.player,goal,state.doors,state.gateStates,{localOnly:true,extraBlocked:routeHostileAt});}
 function minimapRoute(goal){
  if(menuActive()||activeNpc||combatActive(state))return;
@@ -246,7 +248,18 @@ function updateCityPromises(){
   body.textContent=value;
  }
 }
-function updateJournalHud(){updateCityPromises();const task=selectedHudTask(),el=$("trackedQuestHud"),goal=currentGoal(task);el.hidden=false;const title=task?.title||"Brak aktywnego zadania",label=goal?.label||(task?.continuationPending?"Dalszy ciąg w przygotowaniu":task?"Nowe cele wkrótce":"Odkrywaj świat lub zajrzyj do dziennika."),progress=task?task.goals.filter(x=>x.role==="required"&&x.done).length+"/"+task.goals.filter(x=>x.role==="required").length:"";const sig=title+"|"+label+"|"+progress;if(el.dataset.signature!==sig){el.dataset.signature=sig;$("trackedQuestTitle").textContent=title;$("trackedQuestGoal").textContent=label;$("trackedQuestProgress").textContent=progress;}}
+function updateJournalHud(){updateCityPromises();
+ const book=$("villageBook");book.hidden=state.player.map!==village;$("villageDevBook").hidden=book.hidden;
+ if(!book.hidden&&brzezinaBundle){
+  villageActors();
+  const el=$("trackedQuestHud"),q=state.brzezina,rows=tasks(villageRuntime,q);
+  const [title,goal]=rows.find(([,g])=>!g.startsWith("✓"))||rows[0];
+  el.hidden=false;el.dataset.signature="brzezina";
+  $("trackedQuestTitle").textContent=title;$("trackedQuestGoal").textContent=goal;
+  $("trackedQuestProgress").textContent=[q.stage===5,q.letter===3,q.fish===2].filter(Boolean).length+"/3";
+  return;
+ }
+ const task=selectedHudTask(),el=$("trackedQuestHud"),goal=currentGoal(task);el.hidden=false;const title=task?.title||"Brak aktywnego zadania",label=goal?.label||(task?.continuationPending?"Dalszy ciąg w przygotowaniu":task?"Nowe cele wkrótce":"Odkrywaj świat lub zajrzyj do dziennika."),progress=task?task.goals.filter(x=>x.role==="required"&&x.done).length+"/"+task.goals.filter(x=>x.role==="required").length:"";const sig=title+"|"+label+"|"+progress;if(el.dataset.signature!==sig){el.dataset.signature=sig;$("trackedQuestTitle").textContent=title;$("trackedQuestGoal").textContent=label;$("trackedQuestProgress").textContent=progress;}}
 function tryJasonReaction(){if(!pendingJasonReactions.length||!activeCampaignId||menuActive()||activeNpc||dialogueMotion||state.paused||document.hidden||interiorLoading||strategic?.active()||combatActive(state)||visual.active)return;const id=pendingJasonReactions[0];if(alreadyReacted(state,id)){pendingJasonReactions.shift();return;}const n=companionDialogue();if(!n)return;pendingJasonReactions.shift();n.reactionDialogue=reactionGraph(id);n.dialogue=n.reactionDialogue;showNPCDialogue(n,n.dialogue.start);}
 function activeQuestMarkers(fog){return questMarkers(selectedHudTask(),state,mfsScene(state.player.map),fog);}
 let partyPortraitPending=false,partyPortraitReady=false;
@@ -356,7 +369,7 @@ function hud(){
  $("clock").title=weather.seasonLabel+" · "+weather.label+" · "+weather.temperature+"°C";if(activeCampaignId)$("clock").textContent+=" • "+weather.seasonLabel+" · "+weather.label;
  $("zoomLabel").textContent=Math.round(state.camera.zoom*100)+"%";$("fitCity").disabled=!["city_001","prologue_001","brzezina_001",...AGES_TEST_IDS].includes(p.map);$("fitCity").textContent=isAgesExterior(p.map)?"Cały Test AGES":p.map==="brzezina_001"?"Cała Brzezina":p.map==="prologue_001"?"Cały przesmyk":"Całe miasto";$("fitCity").title=p.map!=="city_001"?"Dopasuj całą lokację do okna":"Roboczy widok całego Miasta 1";$("prologueReviewFocus").disabled=p.map!=="prologue_001";$("prologueReviewAll").disabled=p.map!=="prologue_001";$("prologuePerf").textContent=p.map==="prologue_001"?"Renderer: "+(canvas.dataset.prologueLod||"—")+" · ostatnia klatka CPU "+(canvas.dataset.prologueFrameMs||"—")+" ms · cache "+(canvas.dataset.prologueChunks||"0")+"/12 · podgląd "+(canvas.dataset.prologueOverviewReady==="true"?"gotowy":"przygotowanie"):"Statystyki dostępne na mapie prologu.";
  const npcStats=$("npcStats");
- if(npcStats&&p.map==="prologue_001"){npcStats.textContent="Prolog R2: 11 statycznych znaczników postaci; symulacja jeszcze wyłączona.";}else if(npcStats&&cityBundle&&isNewCity(p.map)){const v=cityBackgroundSummary(cityBundle,cityBackground,p);npcStats.textContent="DNS · Miasto 1: "+v.total+" mieszkańców · "+cityBackground.filter(n=>n.home.sleep&&!n.home.sleep.walk&&n.home.sleep.minutes<480).length+" śpi · "+v.local+" lokalnie · "+v.routing+" w drodze · "+v.planned+" z celem · "+v.performing+" wykonuje czynność (L0) · "+cityBackground.filter(n=>n.danger).length+" w alarmie";
+ if(npcStats&&p.map===village){npcStats.textContent="Brzezina · "+villageActors().length+" postaci na ulicach · 12 mieszkańców tła";}else if(npcStats&&p.map==="prologue_001"){npcStats.textContent="Prolog R2: 11 statycznych znaczników postaci; symulacja jeszcze wyłączona.";}else if(npcStats&&cityBundle&&isNewCity(p.map)){const v=cityBackgroundSummary(cityBundle,cityBackground,p);npcStats.textContent="DNS · Miasto 1: "+v.total+" mieszkańców · "+cityBackground.filter(n=>n.home.sleep&&!n.home.sleep.walk&&n.home.sleep.minutes<480).length+" śpi · "+v.local+" lokalnie · "+v.routing+" w drodze · "+v.planned+" z celem · "+v.performing+" wykonuje czynność (L0) · "+cityBackground.filter(n=>n.danger).length+" w alarmie";
   const hired=cityBackground.filter(n=>n.account.labor.permit).length;
   const waiting=cityBackground.filter(n=>n.account.labor.applied===state.clock.day&&n.account.labor.closed<state.clock.day&&!n.account.labor.permit).length;
   npcStats.textContent+=" · przyjęci "+hired+" · oczekujący "+waiting+" · opłaceni "+cityBackground.filter(n=>n.account.paid===state.clock.day).length;
@@ -500,6 +513,7 @@ function draw(animationOnly=false){
  drawBrzezinaFires(mfsInterior,cx,cy,w,h,size,left,right,top,bottom,depth);
  if(!prologueOverview){drawNPCs(cx,cy,w,h,size,npcs,depth,()=>drawnNPCs++,fog);
  drawNPCs(cx,cy,w,h,size,ambient.actors,depth,()=>drawnNPCs++,fog);}
+ if(p.map===village)drawNPCs(cx,cy,w,h,size,villageActors(),depth,()=>drawnNPCs++);
  delete canvas.dataset.npcStationClip;
  if(cityBundle&&isNewCity(p.map))drawNPCs(cx,cy,w,h,size,cityBackground,depth,n=>{drawnNPCs++;cityDrawnProfiles.add(n.appearanceId);});
  ctx.strokeStyle="#ffe69b";ctx.lineWidth=Math.max(2,size*.075);ctx.beginPath();
@@ -594,6 +608,10 @@ function drawNPCs(cx,cy,w,h,size,actors=npcs,depth=[],onSprite=()=>{},fog=null){
   }else{ctx.fillStyle="#322b2b";ctx.fillRect(-3,-9-bob,6,1);}
   if(n.important){ctx.strokeStyle="#f5d692";ctx.lineWidth=.85;ctx.strokeRect(-7,-14-bob,14,24);}
   ctx.restore();
+  }
+  if(n.map===village&&n.important&&size>=12){
+   ctx.save();ctx.font="bold 12px system-ui";ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle="#181411";ctx.fillStyle=["thug","chief"].includes(n.id)?"#ff9881":"#ffe6a5";
+   ctx.strokeText(n.name,sx,sy-size);ctx.fillText(n.name,sx,sy-size);ctx.restore();
   }
   if(n.talk&&size>=12){
    const r=Math.min(10,Math.max(6,size*.29)),cy=sy-size*.74-r;
@@ -1025,6 +1043,10 @@ function move(dir,fromPath=false){
   path=[];strategic.open();notify("Opuszczono lokację — mapa świata");return true;
  }
  if((p.map==="site-city1"&&!cityStepAllowed(p.x,p.y,nx,ny))||blocked(p.map,p.floor,nx,ny)){if(!fromPath)notify("Droga zablokowana");draw();return false;}
+ const local=villagerAt(nx,ny);
+ if(local){path=[];if(!fromPath)villagePanel(local);return false;}
+ if(p.map===village&&state.brzezina?.fight){state.brzezina.fight=null;notify("Wycofujesz się ze starcia.");}
+ if($("objectPanel")?.dataset.villager)closeObjectPanel();
  if(cityBackgroundAt(cityBackground,p,nx,ny)){if(!fromPath)notify("Przejście zajęte przez przechodnia.");return false;}
  if(actorBlocks(state,nx,ny)){yieldCompanion(state,mfsScene(p.map),nx,ny);if(actorBlocks(state,nx,ny)){if(!fromPath)notify("Droga zablokowana");draw();return false;}}
  if(visual.manualPan){visual.recenter=true;visual.cameraTargetX=visual.x;visual.cameraTargetY=visual.y;}
@@ -1059,6 +1081,8 @@ canvas.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return
 canvas.addEventListener("pointerup",e=>{if(combatActive(state)){drag=null;return;}if(!drag||drag.id!==e.pointerId)return;
  if(!drag.moved){
   const goal=toTile(e);
+  const resident=villagerAt(goal.x,goal.y);
+  if(resident&&!state.plotMode){drag=null;villagePanel(resident);return;}
   const animal=nearbyObjects(state.player,state).find(o=>(o.kind==="hunt"||o.id.startsWith("fauna.")&&o.type==="corpse")&&o.geometry.x===goal.x&&o.geometry.y===goal.y);if(animal&&!state.plotMode){drag=null;showObjectPanel(animal);return;}
   const cityPedestrian=cityBackgroundAt(cityBackground,state.player,goal.x,goal.y);if(cityPedestrian&&!state.plotMode&&geometry().size>=10&&visibleNPCs(cityBackground,state.player).includes(cityPedestrian)){drag=null;showCityNpcInspection(cityPedestrian);return;}
   const passerby=!state.player.floor&&ambient.actors.find(n=>n.map===state.player.map&&n.x===goal.x&&n.y===goal.y);
@@ -1116,6 +1140,7 @@ function applyCampaign(data){
  if(!data||blocked(data.player.map,data.player.floor,data.player.x,data.player.y))throw Error("Brak zgodnego zapisu lub nieprawidłowa pozycja.");
  resetAwakening();awakeningArtPromise=null;releaseMouseGuard();combatFeedback.reset();warmedCombatKey="";combatWasVisual=false;inventoryUI?.close();characterUI?.close();journalUI?.close();setPartyExpanded(false);closeNPCDialogue(true);$("objectPanel")?.remove();minimap.resetTarget();resetAmbientPopulation(ambient);
  npcs.splice(0,npcs.length,...createNPCs());restoreNPCState(npcs,data.npcState);
+ villageRuntime=null;state.brzezina=data.brzezina?villageState(data.brzezina):null;
  cityDrill=null;cityBackground.splice(0,cityBackground.length,...createCityBackground(cityBundle,24,data.cityBackgroundState,data.player,data.clock));state.cityBackgroundState=data.cityBackgroundState??null;cityNeedsClock.reset();playerFacing="south";
  delete state.player.hero;delete state.player.heroProfile;delete state.player.prologue;delete state.player.vitals;delete state.player.combatSkills;delete state.player.gatheringSkills;delete state.player.craftingSkills;Object.assign(state.player,data.player);state.player.craftingSkills=normalizeCraftingSkills(state.player);state.player.gatheringSkills=normalizeGatheringSkills(state.player);state.player.vitals=normalizeVitals(state.player.vitals,state.player);state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);Object.assign(state.clock,data.clock);state.exploration=data.exploration||{};explorer.reset();state.buildingEdits=data.buildingEdits||{};state.objects=data.objects||defaultObjects();initializeBrzezinaRegrowth(state);state.inventory=data.inventory||[];state.equipment=data.equipment||{};syncPlayerGear(true);state.dialogueMemory=data.dialogueMemory||{};state.quests=data.quests||{};state.journal=normalizeJournal(data.journal);state.encounter=normalizeEncounter(data.encounter);playerFacing=state.encounter.playerFacing;state.plotEdits=data.plotEdits||{};state.gateStates=data.gateStates||{};state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();state.crimes=data.crimes||0;state.reputation=data.reputation||0;state.doors=data.doors||defaultDoors();state.worldRegion="pogranicze";state.worldPosition=data.worldPosition&&Number.isInteger(data.worldPosition.x)&&Number.isInteger(data.worldPosition.y)?{...data.worldPosition}:{...WORLD_START};state.worldTravelMinutes=data.worldTravelMinutes||0;
  state.camera.zoom=["city_001","brzezina_001",...AGES_TEST_IDS].includes(state.player.map)?clampCityZoom(data.camera?.zoom):clampZoom(data.camera?.zoom);
@@ -1203,7 +1228,10 @@ function loadPrologueArt(){
  const pending=preparePrologueArtwork(prologueBundle,{base:new URL("../",import.meta.url),renderer:mode}).then(art=>{if(prologueArtPromise===pending){prologueArt=art;if(state.player.map==="prologue_001")draw();}return art;}).catch(e=>{if(prologueArtPromise===pending){prologueArtPromise=null;prologueArtMode=null;notify("Grafika Przesmyku: "+e.message);}return null;});
  prologueArtPromise=pending;return pending;
 }
-function travelMfs(point,label){if(activeCampaignId&&(state.player.map==="prologue_001"||(isBrzezinaDevMap(point.map)||isAgesDevMap(point.map)))){notify("Podróże testowe są dostępne w osobnym środowisku DEV.");return;}closeNPCDialogue(true);minimap.resetTarget();Object.assign(state.player,point,{z:elevationAt(point.map,point.x,point.y,point.floor)});path=[];if(strategic.active())strategic.close();interfaceUI.closeOnOverlay();snapVisual();primePopulation();draw();notify(label);}
+function travelMfs(point,label){if(activeCampaignId&&(state.player.map==="prologue_001"||(isBrzezinaDevMap(point.map)||isAgesDevMap(point.map)))){notify("Podróże testowe są dostępne w osobnym środowisku DEV.");return;}closeNPCDialogue(true);minimap.resetTarget();
+ if($("objectPanel")?.dataset.villager)closeObjectPanel();
+ if(state.brzezina)state.brzezina.fight=null;
+ state.worldMode=false;Object.assign(state.player,point,{z:elevationAt(point.map,point.x,point.y,point.floor)});path=[];if(strategic.active())strategic.close();interfaceUI.closeOnOverlay();snapVisual();primePopulation();draw();notify(label);}
 $("mfsTestBtn").addEventListener("click",()=>{if(mfsTest)travelMfs(mfsTest.spawn,"Poligon MFS");});
 function enterProloguePreview(){
  if(!prologueBundle)throw Error(prologueError());
@@ -1254,6 +1282,7 @@ for(const [id,same] of [["agesNewSeedBtn",false],["agesSameSeedBtn",true]])$(id)
 });
 async function startBrzezinaPreview(){
  const bundle=await ensureBrzezinaDev();await startDev();
+ if(state.player.map===village&&!strategic.active()){state.worldMode=false;draw();return;}
  state.camera.zoom=1;state.paused=false;state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();
  travelMfs(bundle.spawn,"Brzezina r7 — "+(brzezinaRenderer==="ages"?"AGES":"klasyczny")+" · DEV");
 }
@@ -1309,12 +1338,67 @@ document.querySelectorAll("[data-visit]").forEach(button=>button.addEventListene
  Object.assign(state.player,{map:"overworld",floor:0,...point});path=[];snapVisual();draw();
  interfaceUI.closeOnOverlay();notify("Podejdź do żółtych drzwi, aby wejść.");
 }));
+function villageActors(){
+ if(!brzezinaBundle||state.player.map!==village)return [];
+ if(!villageRuntime){
+  state.brzezina=villageState(state.brzezina);
+  villageRuntime=populate(brzezinaBundle,state.brzezina,state.player);
+ }
+ return villageRuntime.actors.filter(a=>present(a,state.brzezina));
+}
+function villagerAt(x,y){return state.player.map===village&&villageActors().find(a=>a.x===x&&a.y===y);}
+function villageDistanceFrom(p,a){return Math.abs(p.x-a.x)+Math.abs(p.y-a.y);}
+function villageDistance(a){return villageDistanceFrom(state.player,a);}
+function villagePanel(a=null,message=""){
+ if(state.player.map!==village||strategic?.active()||menuActive())return;
+ const actors=villageActors(),q=state.brzezina;
+ if(!q||!villageRuntime)return;
+ if(q.fight)a=actors.find(n=>n.id===q.fight.id&&villageDistance(n)===1);
+ if(q.fight&&!a)q.fight=null;
+ if(a&&!actors.includes(a))a=null;
+ closeObjectPanel();path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();
+ const panel=document.createElement("div");panel.id="objectPanel";panel.dataset.villager=a?.id||"board";
+ const title=a?a.name+" · "+a.role:"Brzezina · sprawy wsi";
+ panel.setAttribute("role","dialog");panel.setAttribute("aria-label",title);$("gameShell").append(panel);
+ const make=(tag,label)=>{const el=document.createElement(tag);el.textContent=label;return el;};
+ const button=(label,fn)=>{const b=make("button",label);b.type="button";b.onclick=()=>{if(panel.isConnected&&state.player.map===village&&!menuActive()&&!strategic?.active())fn();};return b;};
+ const head=make("div","");head.className="object-heading";head.append(make("h3",title),button("Zamknij ×",closeObjectPanel));panel.append(head);
+ if(message)panel.append(make("p",message));
+ function travel(target){
+  if(villageDistance(target)===1){villagePanel(target);return;}
+  const routes=[[1,0],[0,1],[-1,0],[0,-1]].map(([dx,dy])=>planLocalRoute({x:target.x+dx,y:target.y+dy}).path).filter(r=>r?.length&&villageDistanceFrom(r.at(-1),target)===1);
+  if(!routes.length||state.paused){notify("Wznów grę i sprawdź, czy droga jest wolna.");return;}
+  closeObjectPanel();path=routes.sort((x,y)=>x.length-y.length)[0];draw();
+ }
+ if(!a){
+  for(const [name,goal] of tasks(villageRuntime,q))panel.append(make("h4",name),make("p",goal));
+  panel.append(make("h4","Droga do mieszkańców"));
+  for(const n of actors.filter(n=>n.important))panel.append(button(n.name+" · "+n.role,()=>travel(n)));
+  return;
+ }
+ if(villageDistance(a)!==1){
+  panel.append(make("p","Podejdź bliżej, żeby porozmawiać."),button("Podejdź",()=>travel(a)));
+ }else{
+  const {line,actions}=choices(a,q);
+  panel.append(make("p",line));
+  if(q.fight?.id===a.id)panel.append(make("p","Twoje zdrowie · "+state.player.vitals.hp+" PŻ"));
+  for(const [id,label] of actions)panel.append(button(label,()=>{
+   const result=act(state,villageRuntime,a,id);syncPlayerGear();draw();
+   villagePanel(present(a,q)?a:null,result);
+  }));
+  if(!q.fight)nearbyInteractionSelector(panel,"village:"+a.id);
+ }
+ if(!q.fight)panel.append(button("Sprawy wsi",()=>villagePanel()));
+}
+$("villageBook").onclick=()=>villagePanel();
+$("villageDevBook").onclick=()=>villagePanel();
 function closeObjectPanel(){$("objectPanel")?.remove();characterRedraw=true;}
 function showCompanionInventory(){if(!manageableCompanion(state)){notify("Podejdź do Jasona poza walką.");return;}inventoryUI?.open("companion");}
 // Preserve existing E priority while allowing a player to switch among nearby targets.
 function companionDialogue(){return nearbyDialogueActor(mfsScene(state.player.map),state.player,graphForActor,2,o=>o.id===JASON&&state.encounter?.members?.includes(JASON)?interactionActorMarker(state,o,true):null);}
 function nearbyInteractionSelector(panel,selected){
  const p=state.player,near=nearbyObjects(p,state),targets=near.map(o=>({id:o.id,label:o.name,open:()=>showObjectPanel(o)}));
+ for(const a of villageActors().filter(n=>villageDistance(n)===1))targets.push({id:"village:"+a.id,label:"Rozmowa · "+a.name,open:()=>villagePanel(a)});
  for(const d of nearbyBrzezinaDoors(state))targets.push({id:"door:"+d.id,label:d.name,open:()=>showDoorPanel(d.id)});
  if(nearbyWorldItems(state,activeNature(),mapSize(p.map)).length)targets.push({id:"world-items",label:"Przedmioty i zasoby",open:showWorldItems});
  const fishing=fishingSpot(state);if(fishing)targets.push({id:"fishing:"+fishing.id,label:"Łowisko rzeczne",open:()=>showFishingPanel()});
@@ -1591,6 +1675,8 @@ function renderMarketOptions(panel,st){
 }
 function performInteraction(){if(menuActive()||activeNpc)return;if(activeSeat(state)){standUp(state);notify("Wstajesz.");draw();return;}if(combatActive(state)){notify("Najpierw zakończ starcie lub wycofaj się.");return;}if(interiorLoading&&!strategic.active())return;if(strategic.active()){if(!strategic.interact())notify("Podejdź do oznaczonej lokacji, aby wejść.");return;}
  if(state.cityTask){state.cityTask=null;notify("Przerwano czynność.");draw();return;}
+ const villager=villageActors().find(a=>villageDistance(a)===1);
+ if(villager){villagePanel(villager);return;}
  const market=localStation(marketGraph,state.player);if(market){showMarketStation(market);return;}
  if(state.player.map==="site-city1"){
   const p=state.player,gate=cityGateControlNear(p.x,p.y);
@@ -1736,6 +1822,11 @@ setInterval(()=>{if(menuActive()||activeNpc||interiorLoading||state.paused||stra
 setInterval(()=>{
  if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active()||document.hidden)return;
  const now=performance.now();
+ if(state.player.map===village&&brzezinaBundle){
+  villageActors();
+  if(walk(villageRuntime,state.brzezina,state.player,state.clock,now,$("objectPanel")?.dataset.villager,path))draw();
+  return;
+ }
  if(cityBundle&&isNewCity(state.player.map)){
   const panel=$("objectPanel"),id=panel?.dataset.speaker;
   const speaker=id&&panel.querySelector("#cityNpcGreet")?cityBackground.find(n=>n.id===id):null;
