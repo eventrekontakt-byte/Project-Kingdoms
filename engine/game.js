@@ -1,3 +1,6 @@
+import {estateManager} from "./estate.js?v=1.0.0";
+import {drawEstate,openEstate} from "../ui/estate.js?v=1.0.0";
+let estates=null;
 import {conversationPanel,conversation} from "./npc-social.js?v=1.0.0";
 import {createNpcWorld,residentOptions,residentInfo,contact} from "./npc-world.js?v=1.1.0";
 import {marketPanel,exchange} from "./brzezina-market.js?v=1.2.0";
@@ -127,7 +130,7 @@ const explorer=createExplorer(),fogRenderer=createFogRenderer();
 const initialPayload=serializeGame(state),DEV_SAVE_KEY="kingdoms-dev-sandbox-v1",registry=createCampaignRegistry();
 let activeCampaignId=null,activeSeconds=0,inventoryUI=null,characterUI=null,journalUI=null;
 let awakeningScene=null,awakeningDialogue=false,awakeningLocked=false,awakeningArtPromise=null;
-const menuActive=()=>tutorialActive()||awakeningLocked||!!$("objectPanel")||inventoryUI?.active()||characterUI?.active()||journalUI?.active()||document.body.dataset.mainMenu==="true"||!$("campaignLoading").hidden||!$("narrativeScreen").hidden;
+const menuActive=()=>!!$("estatePanel")||tutorialActive()||awakeningLocked||!!$("objectPanel")||inventoryUI?.active()||characterUI?.active()||journalUI?.active()||document.body.dataset.mainMenu==="true"||!$("campaignLoading").hidden||!$("narrativeScreen").hidden;
 const characterArt=createCharacterArtwork({base:new URL("../",import.meta.url),onReady:()=>{characterRedraw=true;}});
 let characterRedraw=false,characterVisible=false,playerFacing="south",prologueFXTime=0,prologueFXVisible=false,lastPrologueFog=null,brzezinaFXTime=0,brzezinaWaterVisible=false;
 let playerAppearance={...actorAppearance(null,true),held:{main:null,off:null}};const npcAppearances=new WeakMap();
@@ -259,6 +262,7 @@ function updateCityPromises(){
 }
 function updateJournalHud(){updateCityPromises();
  const book=$("villageBook");book.hidden=!isBrzezinaDevMap(state.player.map);$("villageDevBook").hidden=book.hidden;
+ $("villageBookEstate").hidden=$("villageDevBookEstate").hidden=state.player.map!=="brzezina_001";
  if(!book.hidden&&brzezinaBundle){
   villageActors();
   const el=$("trackedQuestHud"),q=state.brzezina,rows=tasks(villageRuntime,q);
@@ -490,7 +494,7 @@ function draw(animationOnly=false){
   canvas.dataset.interiorArt=art.status;canvas.dataset.assetFurniture=String(art.loadedFurniture);canvas.dataset.assetDecorations=String(art.loadedDecorations);canvas.dataset.assetTiles=String(counts.tiles);canvas.dataset.assetVisibleFurniture=String(counts.furniture);canvas.dataset.assetVisibleDecorations=String(counts.decorations);
  }
  else if(isAgesExterior(p.map)&&agesInput&&agesArt){setInteriorLoading(false);const counts=drawAges(ctx,agesArt,mfsInterior,{cx,cy,w,h,size,left,right,top,bottom},depth,state.doors,agesFXTime);agesWaterVisible=counts.water>0;Object.assign(canvas.dataset,{agesArt:agesArt.status,agesMap:p.map,agesSeed:String(agesSeed),agesProfile:agesArt.profileId,agesProfileVersion:String(agesArt.profileVersion),agesRegions:String(agesArt.plan.terrain.regional?.ids.length||0),agesRegionBlend:String(agesArt.plan.terrain.regional?.stats.transitions||0),agesOrganic:String(!!agesArt.terrain?.organic),agesTracks:String(agesArt.plan.terrain.organic?.tracks.length||0),agesVegetation:String(!!agesArt.plan.dressing.ecology),agesTall:String(agesArt.plan.dressing.vegetationStats?.tall||0),agesFlowers:String(agesArt.plan.dressing.vegetationStats?.flowers||0),agesHydrology:String(!!agesArt.plan.terrain.hydrology),agesBridges:String(agesArt.plan.terrain.hydrology?.bridges.length||0),agesWaterBodies:String(agesArt.plan.terrain.hydrology?.bodies.length||0),agesRiverStones:String(agesArt.plan.terrain.hydrology?.stones.length||0),agesHydroAssets:String(agesArt.plan.terrain.hydroAssets?.complete?agesArt.plan.terrain.hydroAssets.paths.length:0),agesTopography:String(!!agesArt.plan.terrain.topography),agesSlopes:String(agesArt.plan.terrain.topography?.stats.slopes||0),agesSteep:String(agesArt.plan.terrain.topography?.stats.steep||0),agesScarps:String(agesArt.plan.terrain.topography?.stats.scarps||0),agesExposed:String(agesArt.plan.terrain.topography?.stats.exposed||0),agesOccupational:String(agesArt.plan.settlement.occupational?.details.length||0),agesYards:String(agesArt.plan.settlement.occupational?.finishes.size||0),agesDetails:String(counts.dressing),agesLod:counts.terrain?.lod||"fallback",agesCache:String(counts.terrain?.cache||0),agesWater:String(counts.water),agesFinishes:String(counts.approaches)});$("agesDiagnostics").textContent="Seed "+agesSeed+" · "+agesArt.profileId+" v"+agesArt.profileVersion+" · "+counts.dressing+" dekoracji · "+(agesArt.plan.dressing.vegetationStats?.tall||0)+" krzewów/paproci/trzcin · "+(counts.terrain?.lod||"fallback");}
- else if(p.map==="brzezina_001"&&brzezinaBundle&&brzezinaArt){setInteriorLoading(false);const counts=drawBrzezina(ctx,brzezinaArt,mfsInterior,{cx,cy,w,h,size,left,right,top,bottom},depth,state.doors,brzezinaFXTime,state.objects,campaignMinute(state.clock));brzezinaWaterVisible=counts.water>0;canvas.dataset.brzezinaDressing=String(counts.dressing);canvas.dataset.brzezinaApproaches=String(counts.approaches);canvas.dataset.brzezinaShadows=String(counts.shadows);canvas.dataset.brzezinaThresholds=String(counts.thresholds);canvas.dataset.brzezinaWater=String(counts.water);canvas.dataset.brzezinaFX=String(Math.floor(brzezinaFXTime));canvas.dataset.brzezinaArt=brzezinaArt.status;canvas.dataset.brzezinaResources=String(brzezinaResources?.plan.instances.length||0);canvas.dataset.brzezinaResourceArt=brzezinaResources?.status||"fallback";Object.assign(canvas.dataset,{brzezinaRenderer,brzezinaProfile:brzezinaArt.profileId||"legacy",brzezinaProfileVersion:String(brzezinaArt.profileVersion||0),brzezinaSeed:String(brzezinaArt.seed??""),brzezinaOccupational:String(brzezinaArt.plan.settlement.occupational?.details.length||0),brzezinaHydroAssets:String(brzezinaArt.plan.terrain.hydroAssets?.complete?brzezinaArt.plan.terrain.hydroAssets.paths.length:0)});canvas.dataset.brzezinaBuildings=String(counts.buildings);canvas.dataset.brzezinaTrees=String(counts.trees);canvas.dataset.brzezinaProps=String(counts.props);canvas.dataset.brzezinaCropTiles=String(counts.cropTiles);canvas.dataset.brzezinaTerrain=brzezinaArt.terrain?.status||"fallback";canvas.dataset.brzezinaTerrainLod=counts.terrain?.lod||"fallback";canvas.dataset.brzezinaTerrainChunks=String(counts.terrain?.chunks||0);canvas.dataset.brzezinaTerrainCache=String(counts.terrain?.cache||0);}
+ else if(p.map==="brzezina_001"&&brzezinaBundle&&brzezinaArt){setInteriorLoading(false);const counts=drawBrzezina(ctx,brzezinaArt,mfsInterior,{cx,cy,w,h,size,left,right,top,bottom},depth,state.doors,brzezinaFXTime,state.objects,campaignMinute(state.clock));drawEstate(ctx,estates,cx,cy,w,h,size);brzezinaWaterVisible=counts.water>0;canvas.dataset.brzezinaDressing=String(counts.dressing);canvas.dataset.brzezinaApproaches=String(counts.approaches);canvas.dataset.brzezinaShadows=String(counts.shadows);canvas.dataset.brzezinaThresholds=String(counts.thresholds);canvas.dataset.brzezinaWater=String(counts.water);canvas.dataset.brzezinaFX=String(Math.floor(brzezinaFXTime));canvas.dataset.brzezinaArt=brzezinaArt.status;canvas.dataset.brzezinaResources=String(brzezinaResources?.plan.instances.length||0);canvas.dataset.brzezinaResourceArt=brzezinaResources?.status||"fallback";Object.assign(canvas.dataset,{brzezinaRenderer,brzezinaProfile:brzezinaArt.profileId||"legacy",brzezinaProfileVersion:String(brzezinaArt.profileVersion||0),brzezinaSeed:String(brzezinaArt.seed??""),brzezinaOccupational:String(brzezinaArt.plan.settlement.occupational?.details.length||0),brzezinaHydroAssets:String(brzezinaArt.plan.terrain.hydroAssets?.complete?brzezinaArt.plan.terrain.hydroAssets.paths.length:0)});canvas.dataset.brzezinaBuildings=String(counts.buildings);canvas.dataset.brzezinaTrees=String(counts.trees);canvas.dataset.brzezinaProps=String(counts.props);canvas.dataset.brzezinaCropTiles=String(counts.cropTiles);canvas.dataset.brzezinaTerrain=brzezinaArt.terrain?.status||"fallback";canvas.dataset.brzezinaTerrainLod=counts.terrain?.lod||"fallback";canvas.dataset.brzezinaTerrainChunks=String(counts.terrain?.chunks||0);canvas.dataset.brzezinaTerrainCache=String(counts.terrain?.cache||0);}
  else if(p.map==="city_001"&&cityBundle){setInteriorLoading(false);drawCityArtwork(ctx,cityBundle,cx,cy,w,h,size,state.doors,left,right,top,bottom,natureArt);canvas.dataset.natureArt=natureArt?.status||"loading";canvas.dataset.natureExisting=String(natureArt?.existing||0);canvas.dataset.natureDetails=String(natureArt?.details||0);}
  else if(p.map==="prologue_001"&&prologueBundle){setInteriorLoading(false);if(!prologueArtPromise||prologueArtMode!==requestedPrologueRenderer())loadPrologueArt();const landscape=drawPrologue(ctx,mfsInterior,cx,cy,w,h,size,left,right,top,bottom,depth,prologueArt,(o,x,y,tile)=>{const appearance=stagingAppearance(o),a=o.runtimeActor,walking=!!o.visualMoving&&a?.vitals.hp>0;if(a){appearance.direction=a.direction;appearance.pose=a.vitals.hp<=0?"sit":null;appearance.held=a.surrendered?{main:null,off:null}:visibleHeld(a.vitals,a.inventory,a.equipment);}const fx=a?combatFeedback.sample(a.id,prologueFXTime,a.vitals.hp<=0):null;if(fx&&a.vitals.statusEffects?.knockdown){fx.fall=1;fx.pose=null;fx.offsetX=0;fx.offsetY=0;}const rendered=fx?drawCombatActor(ctx,(sx,sy)=>characterArt.draw(ctx,appearance,fx.direction||appearance.direction,walking,sx,sy,tile,fx.pose?fx.elapsed:now,0,fx.pose||(a.vitals.hp<=0?null:appearance.pose)),x,y,tile,fx):characterArt.draw(ctx,appearance,appearance.direction,walking,x,y,tile,now,0,appearance.pose);if(o.id.endsWith(".jason")&&rendered)canvas.dataset.prologueJason=rendered.clip;if(rendered){characterVisible=true;drawnNPCs++;}if(a&&a.vitals.hp<=0){ctx.fillStyle="#a9a197";ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.fillText("×",x,y-tile*.9);}else if(a?.surrendered){ctx.fillStyle="#ffffff";ctx.strokeStyle="#222222";ctx.lineWidth=2;ctx.font="bold 10px system-ui";ctx.textAlign="center";const label=a.released?"UWOLNIONY":a.escaped?"UCIEKINIER":a.captive?(a.captiveOrder==="hold"?"JENIEC · STÓJ":"JENIEC · IDŹ"):a.disarmed?"ROZBROJONY":"PODDANIE";ctx.strokeText(label,x,y-tile*.9);ctx.fillText(label,x,y-tile*.9);}return !!rendered;},prologueFXTime,o=>visualActorMarker(o,now,fog),devHostileMarkers(state),fog);prologueOverview=!!landscape.overview;if(prologueArt&&(!fog||prologueOverview))ensurePrologueOverview(prologueArt);prologueFXVisible=!prologueOverview&&landscape.fires+landscape.water>0;canvas.dataset.prologueSkippedChunks=String(landscape.skippedChunks||0);canvas.dataset.prologueCulledStatic=String(landscape.culledStatic||0);canvas.dataset.prologueDrawnChunks=String(landscape.chunks||0);canvas.dataset.prologueLod=landscape.lod;canvas.dataset.prologueOverviewBlits=String(landscape.overviewBlits);canvas.dataset.prologueOverviewReady=String(!!prologueArt?.overview);canvas.dataset.prologueTerrain=prologueArt?.terrainReady?"ready":"loading";canvas.dataset.prologueChunks=String(landscape.cacheSize);canvas.dataset.prologueFX=String(Math.floor(prologueFXTime));canvas.dataset.prologueFire=String(landscape.fires);canvas.dataset.prologueWater=String(landscape.water);canvas.dataset.prologueView=cx.toFixed(1)+","+cy.toFixed(1);canvas.dataset.prologueOverview=String(!!landscape.overview);canvas.dataset.prologueArt=prologueArt?.status||"loading";Object.assign(canvas.dataset,{prologueRenderer:prologueArt?.renderer||"loading",prologueRendererRequested:prologueArtMode||"legacy",prologueAgesProfile:prologueArt?.ages?.profile.profileId||"",prologueAgesSeed:String(prologueArt?.ages?.profile.seed??""),prologueAgesDetails:String(prologueArt?.ages?.dressing.details.length||0),prologueAgesHydroAssets:String(prologueArt?.ages?.terrain.hydroAssets.paths.length||0),prologueAgesFailure:prologueArt?.agesFailure||""});canvas.dataset.natureArt=prologueArt?.nature.status||"loading";canvas.dataset.natureExisting=String(prologueArt?.nature.existing||0);canvas.dataset.natureDetails=String(prologueArt?.nature.details||0);canvas.dataset.prologueProps=String(prologueArt?.loadedProps||0);canvas.dataset.prologueDressing=String(prologueArt?.loadedDecorations||0);canvas.dataset.prologueCliffs=String(prologueArt?.nature.cliffs||0);}
  else {setInteriorLoading(false);for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
@@ -1145,6 +1149,7 @@ function saveCurrent(quiet=false){
 }
 $("saveBtn").addEventListener("click",()=>saveCurrent());
 function applyCampaign(data){
+ estates?.sync(data?.buildingEdits?.estatesV1||{});
  resetTutorialQueue();pendingJasonReactions=[];standUp(state);
  if(!data||blocked(data.player.map,data.player.floor,data.player.x,data.player.y))throw Error("Brak zgodnego zapisu lub nieprawidłowa pozycja.");
  resetAwakening();awakeningArtPromise=null;releaseMouseGuard();combatFeedback.reset();warmedCombatKey="";combatWasVisual=false;inventoryUI?.close();characterUI?.close();journalUI?.close();setPartyExpanded(false);closeNPCDialogue(true);$("objectPanel")?.remove();minimap.resetTarget();resetAmbientPopulation(ambient);
@@ -1181,6 +1186,7 @@ async function ensureBrzezinaDev(){
   const resourceCells=resources.plan.cells;
   const art=mode==="ages"?await prepareBrzezinaAges(input,base,resourceCells):await prepareBrzezinaArtwork(data,bundle.manifest.width,bundle.manifest.height,base,{resourceCells});
   if(!brzezinaBundle){registerMfs(bundle);
+   estates=estateManager(bundle,state,()=>[...villageActors(),...Object.values(state.encounter?.actors||{})]);
    npcWorld.register(bundle,()=>{
     villageActors();
     return {localMeals:true,available:s=>!s.brzezina?.fight,actors:villageActors,residents:()=>villageRuntime.day.residents,
@@ -1196,7 +1202,10 @@ async function ensureBrzezinaDev(){
 }
 async function startDev(){
  const raw=localStorage.getItem(DEV_SAVE_KEY);
- if(raw&&isBrzezinaDevMap(JSON.parse(raw)?.state?.player?.map))await ensureBrzezinaDev();
+ if(raw&&isBrzezinaDevMap(JSON.parse(raw)?.state?.player?.map)){
+  await ensureBrzezinaDev();
+  estates.sync(JSON.parse(raw).state.buildingEdits?.estatesV1||{});
+ }
  const data=raw?loadGame(raw):loadGame(JSON.stringify(freshPayload()));
  if(!data)throw Error("Zapis DEV jest niezgodny. Nie został nadpisany.");
  activeCampaignId=null;activeAgesSession=false;applyCampaign(data);$("activeCampaign").textContent="Środowisko testowe DEV";$("saveStatus").textContent="Oddzielny zapis testowy";notify("Środowisko testowe DEV");
@@ -1302,6 +1311,17 @@ async function startBrzezinaPreview(){
  state.camera.zoom=1;state.paused=false;state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();
  travelMfs(bundle.spawn,"Brzezina r7 — "+(brzezinaRenderer==="ages"?"AGES":"klasyczny")+" · DEV");
 }
+$("villageBookEstate").onclick=$("villageDevBookEstate").onclick=()=>{
+ if(!estates||activeCampaignId||state.player.map!=="brzezina_001"||menuActive()||strategic.active()||activeNpc)return;
+ if(state.paused||combatActive(state)||state.brzezina?.fight){notify("Wznów grę i zakończ walkę.");return;}
+ path=[];drag=null;controls.stop();pressedMoveKeys.clear();keyboardQueued=keyboardDirection=null;
+ openEstate(estates,state,()=>saveCurrent(true),()=>{syncPlayerGear(true);draw();},f=>{
+  if(state.player.x===f.x&&state.player.y===f.y)return "Jesteś już przy wjeździe.";
+  const result=planLocalRoute(f);
+  if(!result.path?.length||result.path.at(-1).x!==f.x||result.path.at(-1).y!==f.y)return result.reason||"Brak drogi do wjazdu.";
+  path=result.path;return true;
+ });
+};
 $("brzezinaPreviewBtn").addEventListener("click",()=>{
  if(activeCampaignId!==null){notify("Brzezina jest dostępna w osobnym środowisku DEV.");return;}
  if(combatActive(state)){notify("Zakończ walkę przed zmianą mapy.");return;}
@@ -1864,6 +1884,7 @@ async function runAwakening(){
 }
 const mainMenuUI=setupCampaignMenu({registry,onIntro:playWorldIntro,onNarrative:runPendingPrologue,onPrepare:prepareCampaignFrame,onEnter:runAwakening,onAbort:resetAwakening,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onBrzezina:startBrzezinaPreview,onAges:()=>startAgesPreview(false),onAgesSame:()=>startAgesPreview(true),onAgesResume:()=>startAgesPreview(true,true),onPreview:startProloguePreview,onResetPreview:resetProloguePreview,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
 window.addEventListener("keydown",e=>{
+ if($("estatePanel"))return;
  if(tutorialActive())return;
  if(awakeningLocked){if(awakeningDialogue){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeNPCDialogue();return;}if(!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-9]$/.test(e.key)){e.preventDefault();$("npcDialoguePanel")?.querySelectorAll(".dialogue-choice")[Number(e.key)-1]?.click();return;}if(["Tab","Enter","Space"].includes(e.code))return;if(e.target?.closest?.(".dialogue-speech,.dialogue-choices")&&["ArrowUp","ArrowDown","PageUp","PageDown","Home","End"].includes(e.code))return;}e.preventDefault();return;}
  if($("objectPanel")){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeObjectPanel();}return;}

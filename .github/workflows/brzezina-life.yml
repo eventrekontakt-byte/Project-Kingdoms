@@ -15,3 +15,4 @@ jobs:
       - run: node tests/brzezina-market.mjs
       - run: node tests/npc-world.mjs
       - run: node tests/npc-social.mjs
+      - run: node tests/brzezina-estate.mjs
