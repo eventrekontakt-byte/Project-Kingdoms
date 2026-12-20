@@ -95,7 +95,9 @@ for(const id of ["gameShell","villageBook","villageDevBook"]){
 }
 const noop=()=>{};
 Object.assign(p,bundle.spawn);Object.assign(q,villageState());
-const ui={state,village,villageState,populate,present,walk,tasks,choices,act,brzezinaBundle:bundle,villageRuntime:null,
+import {whereabouts,threshold} from "../engine/brzezina-day.js";
+import {isBrzezinaDevMap} from "../engine/mfs/brzezina-dev.js";
+const ui={whereabouts,threshold,isBrzezinaDevMap,state,village,villageState,populate,present,walk,tasks,choices,act,brzezinaBundle:bundle,villageRuntime:null,
  document:{createElement:element},$:id=>dom[id],menuActive:()=>false,strategic:{active:()=>false},pressedMoveKeys:new Set(),
  clearInterval,keyboardTimer:null,controls:{stop:noop},interfaceUI:{closeOnOverlay:noop},nearbyInteractionSelector:noop,
  planLocalRoute:g=>({path:route(g)}),syncPlayerGear:noop,draw:noop,notify:msg=>assert.fail(msg)};

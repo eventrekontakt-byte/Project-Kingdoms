@@ -1,3 +1,4 @@
+import {startDay,stepDay,whereabouts} from "./brzezina-day.js?v=1.0.0";
 import {addItems} from "../systems/inventory.js?v=1.2.0";
 import {vitalLimits} from "../systems/vitals.js?v=1.3.4";
 export const village="brzezina_001";
@@ -23,10 +24,17 @@ export function villageState(raw){
  const f=raw?.fight;
  if(f&&[2,3].includes(stage)&&f.id===(stage===2?"thug":"chief")&&valid(f.hp,stage===2?18:30)>0)
   q.fight={id:f.id,hp:f.hp,turn:valid(f.turn,999),guard:f.guard===true};
+ if(raw?.routines&&typeof raw.routines==="object"){
+  q.routines={};
+  for(const id of [...cast.map(r=>r[0]),...names.map((_,i)=>"local"+i)]){
+   const t=raw.routines[id];
+   if(typeof t?.map==="string"&&t.map.length<40&&Number.isInteger(t.x)&&Number.isInteger(t.y))q.routines[id]={map:t.map,x:t.x,y:t.y};
+  }
+ }
  if(Array.isArray(raw?.positions))q.positions=raw.positions.slice(0,names.length).map(k=>valid(k,14399));
  return q;
 }
-export function populate(bundle,q,p){
+export function populate(bundle,q,p,clock){
  const s=bundle.scenes.get(village),w=s.width,key=a=>a.y*w+a.x,point=k=>({x:k%w,y:Math.floor(k/w)});
  const spawn=key(bundle.spawn),seen=new Set([spawn]),queue=[spawn];
  for(let i=0;i<queue.length;i++){
@@ -40,10 +48,10 @@ export function populate(bundle,q,p){
  for(const room of bundle.scenes.values())for(const portal of room.portals.values())if(portal.map===village)reserved.add(key(portal));
  const roads=queue.filter(k=>!reserved.has(k)&&!s.objects.has(k)&&["road","stone"].includes(s.tiles[k]));
  const occupied=new Set();
- if(p?.map===village)occupied.add(key(p));
+ if(!clock&&p?.map===village)occupied.add(key(p));
  const actors=[];
  for(const [id,name,role,x,y] of cast){
-  const k=roads.filter(t=>!occupied.has(t)).sort((a,b)=>dist(point(a),{x,y})-dist(point(b),{x,y}))[0];
+  const k=roads.filter(t=>!occupied.has(t)&&(!["thug","chief"].includes(id)||p?.map!==village||t!==key(p))).sort((a,b)=>dist(point(a),{x,y})-dist(point(b),{x,y}))[0];
   occupied.add(k);actors.push({id,name,role,...point(k),important:true});
  }
  const publicRoad=new Set(roads.filter(k=>!occupied.has(k)));
@@ -55,14 +63,17 @@ export function populate(bundle,q,p){
   actors.push({id:"local"+i,index:i,name,role:roles[i],...point(k)});
  });
  for(const a of actors)Object.assign(a,{map:village,direction:"down",started:-1,duration:420,color:"#826342",skin:"#e1b486"});
- return {actors,key,point,next};
+ const v={actors,key,point,next};
+ if(clock)startDay(v,bundle,q,p,clock);
+ return v;
 }
 export function present(a,q){
  if(a.id==="thug")return q.stage===2;
  if(a.id==="chief")return q.stage===3;
  return true;
 }
-export function walk(v,q,p,clock,now,focus,path=[]){
+export function walk(v,q,p,clock,now,focus,path=[],doors={}){
+ if(v?.day)return stepDay(v,q,p,clock,now,focus,path,doors);
  if(!v||p.map!==village)return false;
  const used=new Set(v.actors.map(v.key));used.add(v.key(p));
  // Leave room for the hero, including both sides of a diagonal step.
@@ -87,7 +98,7 @@ export function walk(v,q,p,clock,now,focus,path=[]){
 const main=["scout","elder","thug","chief","elder"];
 const labels=["Podejdź do Leny","Ostrzeż sołtysa","Zatrzymaj Kruka","Odszukaj Sęka","Wróć do sołtysa"];
 export function tasks(v,q){
- const link=id=>{const a=v.actors.find(x=>x.id===id);return a.name+" ("+a.x+", "+a.y+")";};
+ const link=id=>{const a=v.actors.find(x=>x.id===id);return a.name+" · "+whereabouts(v,a);};
  return [
   ["Myto na trakcie",q.stage===5?"✓ Trakt wolny":labels[q.stage]+" · "+link(main[q.stage])],
   ["Kolacja dla warty",["Zapytaj o pracę · "+link("inn"),"Oddaj surową rybę · "+link("inn")+" · łowisko (15, 53)","✓ Warta nakarmiona"][q.fish]],
@@ -107,6 +118,7 @@ const lines={
  chief:"Kruk uciekł? Został mi jeszcze ten rozkaz. Kto mi udowodni, że jest fałszywy?"
 };
 export function choices(a,q){
+ if(a.sleeping)return {line:a.name+" śpi. Wróć po przebudzeniu.",actions:[]};
  const f=q.fight;
  if(f&&a.id===f.id)return {line:"Zdrowie wroga "+f.hp+" · "+(f.turn%3===1?"Szykuje ciężki cios!":"Szybkie cięcie.")+(f.guard?" Masz przewagę.":""),actions:[["strike","Atak"],["block","Blok i przygotowanie kontry"],["leave","Wycofaj się"]]};
  let line=lines[a.id]||"";
@@ -136,7 +148,7 @@ export function choices(a,q){
 }
 export function act(state,v,a,id){
  const q=state.brzezina,p=state.player;
- if(!q||!v.actors.includes(a)||!present(a,q)||(q.fight&&q.fight.id!==a.id)||p.map!==village||p.floor!==0||dist(a,p)!==1||state.paused||state.worldMode||state.encounter?.active||!p.vitals?.hp||!choices(a,q).actions.some(([key])=>key===id))return "Podejdź na sąsiednie pole i wznów grę.";
+ if(!q||!v.actors.includes(a)||!present(a,q)||(q.fight&&q.fight.id!==a.id)||p.map!==a.map||p.floor!==0||dist(a,p)!==1||state.paused||state.worldMode||state.encounter?.active||!p.vitals?.hp||!choices(a,q).actions.some(([key])=>key===id))return "Podejdź na sąsiednie pole i wznów grę.";
  const give=(itemId,quantity=1)=>addItems(state.inventory,[{itemId,quantity}],{origin:"brzezina.quest",owner:"gracz",legal:"legal"});
  switch(id){
  case "start":q.stage=1;return "Lena podaje ci nazwisko sołtysa.";
