@@ -1,3 +1,4 @@
+import {workshopTools,renderEstateWorkshop} from "./estate-workshop.js?v=1.0.0";
 import {grant,plans,roofs,capacity,stages,amount,shape,fits} from "../engine/estate.js?v=1.0.0";
 
 const directions=["północ","wschód","południe","zachód"];
@@ -7,7 +8,8 @@ export function openEstate(m,state,save,close,route){
  dialog.id="estatePanel";dialog.setAttribute("aria-label","Posiadłość");
  document.body.append(dialog);
  let id=[...m.plots.values()].find(p=>p.cells.has(m.key(state.player.x,state.player.y)))?.id||grant;
- let tool="bed",confirm=false,notice="",failed=false;
+ let tool="bed",confirm=false,notice="",failed=false,workshopPos=null;
+ const productionSettings={recipe:null,method:"standard",batches:1};
  const selected=Object.keys(m.get()).find(k=>m.plots.has(k));
  if(!m.plots.get(id).cells.has(m.key(state.player.x,state.player.y))&&selected)id=selected;
  function render(){
@@ -30,15 +32,33 @@ export function openEstate(m,state,save,close,route){
  #estatePanel .land button:enabled:hover{outline:2px solid #efd392}
  #estatePanel .land button:disabled{opacity:1;cursor:default}
  #estatePanel section{border-top:1px solid #51635b;margin-top:12px;padding-top:10px}
+ #estatePanel [data-workshop-position]{scroll-margin-top:80px}
+ #estatePanel .estate-workshop{background:#1b2c26;border:1px solid #586b56;border-radius:8px;padding:8px;margin:9px 0}
+ #estatePanel .estate-workshop h4{margin:12px 0 4px;color:#e9d4a0}
+ #estatePanel .estate-workshop-metrics,#estatePanel .estate-workshop-settings,#estatePanel .estate-workshop-preview,#estatePanel .estate-workshop-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #estatePanel .estate-workshop-metrics span,#estatePanel .estate-workshop-plan,#estatePanel .estate-workshop-order{border:1px solid #53675a;background:#243831;border-radius:5px;padding:6px;min-width:0}
+ #estatePanel .estate-workshop-plan{font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+ #estatePanel .estate-workshop-plan span{display:block;margin-top:3px}
+ #estatePanel .estate-workshop .available{color:#b4d8a1}#estatePanel .estate-workshop .missing{color:#edab96}
+ #estatePanel .estate-workshop-settings input{width:98%}
+ #estatePanel .estate-workshop button:disabled{opacity:.42;cursor:not-allowed}
+ #estatePanel .estate-workshop-order{margin:5px 0;font-size:13px}
+ #estatePanel .estate-workshop-order progress{display:block;width:100%;accent-color:#c5b066}
+ #estatePanel .estate-workshop-stock{display:grid;grid-template-columns:36px minmax(0,1fr) 60px auto;align-items:center;gap:3px;font-size:12px;padding:4px 0;border-bottom:1px solid #42554a}
+ #estatePanel .estate-workshop-stock img{width:36px;height:36px;object-fit:contain}
+ #estatePanel .estate-workshop-stock input{width:58px;padding:3px}
+ #estatePanel .estate-workshop-stock button{font-size:12px;padding:5px}
+ #estatePanel .estate-workshop input[type=checkbox]{min-height:0;width:18px}
  `);
   const btn=(title,fn,parent,selected=false)=>{
    const a=el("button",title,parent);a.type="button";if(selected)a.className="chosen";
    a.onclick=()=>{if(a.isConnected)fn();};return a;
   };
   function action(op,args){
-   try{m.change(id,op,args);confirm=false;failed=!save();notice=failed?"Zmiany tylko w pamięci. Ponów zapis.":"Zapisano w DEV.";}
+   try{m.change(id,op,args);if(op==="workshop_install")workshopPos=args.pos;else if(op==="workshop_remove")workshopPos=null;confirm=false;failed=!save();notice=failed?"Zmiany tylko w pamięci. Ponów zapis.":"Zapisano w DEV.";}
    catch(e){notice=e.message;}
    render();
+   if(op==="workshop_install"&&!failed)dialog.querySelector?.("[data-workshop-position]")?.scrollIntoView?.({block:"start"});
   }
   const p=m.plots.get(id),f=p.fronts[0],r=m.get()[id],b=r?.building;
   const header=el("header","");
@@ -53,7 +73,7 @@ export function openEstate(m,state,save,close,route){
    const option=el("option",q.id.split(".").pop()+" · "+q.cells.size+" pól · "+(owner?"Twoja · "+owner.name:q.price?q.price+" monet":"Nadanie DEV"),select);
    option.value=q.id;option.selected=q.id===id;
   }
-  select.onchange=()=>{id=select.value;notice="";confirm=false;render();dialog.scrollTop=0;};
+  select.onchange=()=>{id=select.value;notice="";confirm=false;workshopPos=null;render();dialog.scrollTop=0;};
   el("p","Wjazd ("+f.x+", "+f.y+") · Twoja pozycja ("+state.player.x+", "+state.player.y+")");
   if(route)btn("Idź do wjazdu",()=>{const result=route(f);if(result===true)dialog.close();else{notice=result;render();}});
   if(!r){
@@ -105,7 +125,13 @@ export function openEstate(m,state,save,close,route){
     el("section","Wyposażenie · wybierz mebel, potem wolne pole. Przenoszenie jest bezpłatne.");
     for(const [item,label,n] of [["bed","Łóżko",2],["chest","Skrzynia +16",1]])
      btn(label+(b[item]==null?" · deski ×"+n+" · 15 min":" · przenieś"),()=>{tool=item;render();},dialog,tool===item);
-    grid(d.W*2,d.H*2,(x,y,pos)=>[pos===b.bed?"Ł":pos===b.chest?"S":"","#775639",()=>action("furnish",{item:tool,pos}),"Wnętrze "+(pos+1)]);
+    workshopTools({el,btn,dialog,tool,choose:value=>{tool=value;render();}});
+    grid(d.W*2,d.H*2,(x,y,pos)=>[pos===b.bed?"Ł":pos===b.chest?"S":b.workshops?.[pos]?"W":"",b.workshops?.[pos]?pos===workshopPos?"#b38b46":"#58745d":"#775639",()=>{
+     if(b.workshops?.[pos]){workshopPos=pos;render();dialog.querySelector?.("[data-workshop-position]")?.scrollIntoView?.({block:"start"});return;}
+     if(tool.startsWith("workshop:"))action("workshop_install",{kind:tool.split(":")[1],pos});
+     else action("furnish",{item:tool,pos});
+    },"Wnętrze "+(pos+1)+(b.workshops?.[pos]?" · warsztat":"")]);
+    if(workshopPos!==null&&b.workshops?.[workshopPos])renderEstateWorkshop({el,btn,dialog,state,b,pos:workshopPos,action,settings:productionSettings});
     el("section","Na działce lub przy wjeździe · magazyn "+(r.wood+r.plank)+"/"+capacity(b));
     for(const item of ["wood","plank"]){
      const line=el("div",(item==="wood"?"Drewno":"Deski")+" × "+r[item]+" ");

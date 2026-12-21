@@ -1,12 +1,12 @@
 import {readFile,writeFile} from "node:fs/promises";
 import assert from "node:assert/strict";
 // Publish immutable physical paths as well as a release-specific cache key.
-const release="03233";
+const release="03234";
 const groups={
- engine:["game","resident-dialogue","npc-day","npc-market","npc-social","npc-world","brzezina-day","brzezina-life","brzezina-market","brzezina-residents","character-artwork"],
- ui:["inventory","trade","item-art","item-drag","item-layout","crafting","character-sheet"],
+ engine:["game","resident-dialogue","npc-day","npc-market","npc-social","npc-world","brzezina-day","brzezina-life","brzezina-market","brzezina-residents","character-artwork","estate"],
+ ui:["inventory","trade","item-art","item-drag","item-layout","crafting","character-sheet","estate","estate-workshop"],
  save:["storage"],
- systems:["brzezina-crafting","crafting-catalog","interactions"]
+ systems:["brzezina-crafting","crafting-catalog","interactions","estate-production"]
 };
 const alias=name=>name+"-r"+release+".js";
 const check=process.argv.includes("--check");

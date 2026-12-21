@@ -80,8 +80,8 @@ try{
    return {title:document.title,version,hasIron:catalog.includes('"iron-bar":'),save:localStorage.getItem("kingdoms-test-preserve")};
   });
   console.log("HOT WORKER UPGRADE",JSON.stringify(upgraded));
-  assert.match(upgraded.title,/0\.3\.233/);
-  assert.equal(upgraded.version,"kingdoms-alpha-03233-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
+  assert.match(upgraded.title,/0\.3\.234/);
+  assert.equal(upgraded.version,"kingdoms-alpha-03234-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
  }
  console.log("SPAWN",JSON.stringify(await read()),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-10)));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/spawn.png"});
@@ -275,6 +275,49 @@ try{
  assert.ok(crafted.state.clock.hour>=10);
  await page.setViewportSize({width:853,height:394});
  assert.deepEqual(errors,[]);console.log("WORKSHOP BROWSER PASS",mode);
+ // Live estate: install a real station on an owned plot, contract a worker,
+ // reserve inputs/pay, close the panel, reload at a later game-clock time.
+ const estateFixture=structuredClone(data);
+ const estatePlot=await page.evaluate(async()=>{
+  const {loadBrzezinaDev}=await import("./engine/mfs/brzezina-dev.js"),{estateManager,grant}=await import("./engine/estate-r03234.js?v=03234");
+  const {bundle}=await loadBrzezinaDev(new URL("./maps/",document.baseURI).href);
+  const manager=estateManager(bundle,{player:bundle.spawn,buildingEdits:{}}),p=manager.plots.get(grant);
+  return {id:grant,front:p.fronts[0],plan:manager.suggest(p,0,2)};
+ });
+ estateFixture.state.buildingEdits={estatesV1:{[estatePlot.id]:{owner:"gracz",name:"Warsztat QA",wood:0,plank:0,logs:0,boards:0,building:{...estatePlot.plan,roof:0,stage:3}}}};
+ Object.assign(estateFixture.state.player,{map:"brzezina_001",floor:0,x:estatePlot.front.x,y:estatePlot.front.y,z:0});
+ estateFixture.state.camera={x:estatePlot.front.x+.5,y:estatePlot.front.y+.5,zoom:1};estateFixture.state.clock={day:1,hour:8,minute:0};estateFixture.state.paused=false;
+ estateFixture.state.inventory=[{itemId:"plank",quantity:5},{itemId:"iron-bar",quantity:5},{itemId:"wood",quantity:4},{itemId:"coins",quantity:100}].map(r=>({...r,owner:"gracz",legal:"legal"}));estateFixture.state.equipment={};
+ await page.evaluate(p=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(p)),estateFixture);
+ await startup();
+ await page.evaluate(()=>document.querySelector("#villageBookEstate").click());
+ const estate=page.locator("#estatePanel");await estate.waitFor({state:"visible"});
+ await estate.getByLabel("Rodzaj warsztatu").selectOption("smith");
+ await estate.getByRole("button",{name:"Wnętrze 1",exact:true}).click();
+ const stationPanel=estate.locator('[data-workshop-position="0"]');await stationPanel.waitFor({state:"visible"});
+ await stationPanel.getByRole("button",{name:"Zatrudnij na zlecenia",exact:true}).click();
+ await stationPanel.getByLabel("Liczba partii warsztatu").fill("2");
+ assert.ok(await stationPanel.getByRole("button",{name:"Dodaj zlecenie",exact:true}).isEnabled());
+ await stationPanel.getByRole("button",{name:"Dodaj zlecenie",exact:true}).click();
+ assert.match(await stationPanel.textContent(),/Kolejka · 1\/6/);
+ await stationPanel.scrollIntoViewIfNeeded();
+ await page.screenshot({path:"qa-artifacts/brzezina-npc/estate-production.png"});
+ await page.setViewportSize({width:390,height:844});await stationPanel.locator('[data-order="1"]').scrollIntoViewIfNeeded();
+ await page.screenshot({path:"qa-artifacts/brzezina-npc/estate-production-portrait.png"});
+ await estate.getByRole("button",{name:"Zamknij",exact:true}).click();await estate.waitFor({state:"detached"});
+ const ordered=await save(),order=ordered.state.buildingEdits.estatesV1[estatePlot.id].building.workshops["0"];
+ assert.equal(order.queue.length,1);assert.equal(order.queue[0].batches,2);assert.ok(order.queue[0].remaining<=80&&order.queue[0].remaining>=77);assert.equal(order.queue[0].wage,3);
+ assert.equal(ordered.state.inventory.find(r=>r.itemId==="coins").quantity,97);
+ // Advance the game's saved clock without making an offline/wall-clock assumption.
+ ordered.state.clock={day:1,hour:12,minute:0};await page.evaluate(p=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(p)),ordered);
+ await page.setViewportSize({width:853,height:394});await startup();const worked=await save();
+ const done=worked.state.buildingEdits.estatesV1[estatePlot.id].building.workshops["0"];
+ assert.equal(done.queue.length,0);assert.equal(done.stock.filter(r=>r.itemId==="dagger").length,2);assert.equal(done.wages,3);assert.equal(done.tool,96);
+ await page.evaluate(()=>document.querySelector("#villageBookEstate").click());await estate.waitFor({state:"visible"});await estate.getByRole("button",{name:"Wnętrze 1 · warsztat",exact:true}).click();
+ await estate.locator('[data-workshop-position="0"]').getByRole("button",{name:"Zabierz",exact:true}).first().click();
+ await estate.getByRole("button",{name:"Zamknij",exact:true}).click();
+ const collected=await save();assert.equal(collected.state.inventory.filter(r=>r.itemId==="dagger").length,1);assert.equal(collected.state.buildingEdits.estatesV1[estatePlot.id].building.workshops["0"].stock.length,1);
+ assert.deepEqual(errors,[]);console.log("ESTATE PRODUCTION BROWSER PASS",mode);
  // Old public release saved the village map, but had no NPC population/routines.
  // The upgrade must reconstruct residents without deleting inventory or moving the hero.
  const prior=structuredClone(data);

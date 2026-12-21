@@ -1,3 +1,4 @@
+import {syncEstateProduction} from "../systems/estate-production.js?v=1.0.0";
 import {openTradeWindow,closeTradeWindow} from "../ui/trade.js?v=1.0.0";
 import {itemIconPath,itemIcon} from "../ui/item-art.js?v=1.0.0";
 import {residentWelcome,residentWork,residentWorkDifficulty,residentAbout,residentActivity,residentNeeds,residentLocal,residentTradeIntro,villageQuestBrief,questResponse} from "./resident-dialogue.js?v=1.0.0";
@@ -380,6 +381,7 @@ function refreshCityNpcNeeds(){
  const available=new Set(supplies.map(x=>x.uid));for(const btn of block.querySelectorAll("button[data-npc-supply]"))btn.disabled=Boolean(state.cityTask)||!canSupplyCityNpc({...state,worldMode:Boolean(strategic?.active())},n)||combatActive(state)||!available.has(btn.dataset.npcSupply);
 }
 function hud(){
+ syncEstateProduction(state);
  state.worldMode=Boolean(strategic?.active());
  syncCityNeeds();refreshCityNpcNeeds();refreshMarketStation();updateJournalHud();encounterHud();
  const p=state.player,weather=environmentWeather();$("location").textContent=mapName(p.map,p.floor);
@@ -1169,7 +1171,7 @@ $("plotReserveBtn").addEventListener("click",()=>{
  refreshPlotPanel();draw();notify(current==="reserved"?"Zwolniono działkę":"Zarezerwowano działkę");
 });
 $("zoomIn").addEventListener("click",()=>zoom(1));$("zoomOut").addEventListener("click",()=>zoom(-1));$("centerCamera").addEventListener("click",()=>{if(state.player.map==="prologue_001"){state.camera.zoom=1;state.camera.x=state.player.x+.5;state.camera.y=state.player.y+.5;}visual.manualPan=false;visual.recenter=false;visual.cameraTargetX=state.player.x+.5;visual.cameraTargetY=state.player.y+.5;draw();refreshMinimap(true);});
-function captureCampaign(){syncCityNeeds();state.npcPopulations=npcWorld.save();localExploration();state.worldMode=strategic.active();refreshQuests(false);state.ambientState=exportAmbientState(ambient,performance.now());if(cityBundle){state.cityBackgroundState=exportCityBackground(cityBundle,cityBackground);if(state.cityTask)state.cityBackgroundState.playerTask={...state.cityTask};}return serializeGame({...state,camera:dialogueView?.camera||state.camera});}
+function captureCampaign(){syncEstateProduction(state);syncCityNeeds();state.npcPopulations=npcWorld.save();localExploration();state.worldMode=strategic.active();refreshQuests(false);state.ambientState=exportAmbientState(ambient,performance.now());if(cityBundle){state.cityBackgroundState=exportCityBackground(cityBundle,cityBackground);if(state.cityTask)state.cityBackgroundState.playerTask={...state.cityTask};}return serializeGame({...state,camera:dialogueView?.camera||state.camera});}
 function saveCurrent(quiet=false){
  try{
   if(activeCampaignId){if(isBrzezinaDevMap(state.player.map)||isAgesDevMap(state.player.map))throw Error("Nie można zapisać mapy roboczej do kampanii.");const payload=captureCampaign();const prior=registry.get(activeCampaignId);if(!cityBundle&&prior?.payload?.state?.player?.map?.startsWith("city_001"))throw Error("Brak zgodnej mapy — istniejący zapis jest chroniony.");registry.save(activeCampaignId,payload);}

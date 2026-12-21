@@ -11,7 +11,7 @@ import {RECIPES,CRAFT_SKILLS,METHODS,batchSpec,missingMaterial,recipeById} from 
 export {RECIPES,METHODS,CRAFT_SKILLS};
 export function craftingRows(player){return Object.entries(CRAFT_SKILLS).map(([id,label])=>{const r=player?.craftingSkills?.[id],level=Number.isSafeInteger(r?.level)?Math.max(0,Math.min(100,r.level)):0,next=skillThreshold(level),xp=next&&Number.isSafeInteger(r?.xp)?Math.max(0,Math.min(next-1,r.xp)):0;return {id,label,level,xp,next};});}
 export function normalizeCraftingSkills(player){return Object.fromEntries(craftingRows(player).map(({id,level,xp})=>[id,{level,xp}]));}
-function practice(player,id,batches){const all=normalizeCraftingSkills(player),s=all[id];for(let i=0;i<batches&&s.level<100;i++){s.xp++;if(s.xp>=skillThreshold(s.level)){s.level++;s.xp=0;}}player.craftingSkills=all;}
+export function practiceCrafting(player,id,batches){const all=normalizeCraftingSkills(player),s=all[id];for(let i=0;i<batches&&s.level<100;i++){s.xp++;if(s.xp>=skillThreshold(s.level)){s.level++;s.xp=0;}}player.craftingSkills=all;}
 const fail=message=>({ok:false,message});
 export function craftingRecipes(o){
  if(typeof o?.id!=="string")return [];
@@ -36,25 +36,30 @@ const usable=(state,row,id)=>row.itemId===id&&row.condition>0&&row.legal==="lega
 const available=(state,id)=>(state.inventory||[]).filter(row=>usable(state,row,id)).reduce((n,r)=>n+r.quantity,0);
 function plan(rows,count){let left=count;const result=[];for(const row of rows){if(!left)break;const qty=Math.min(left,row.quantity);result.push({row,qty});left-=qty;}return left?null:result;}
 const qualityScores={poor:10,normal:30,good:50,excellent:70,masterwork:87.5,legendary:97.5};
+export function craftMaterials(state,inputs){
+ const materials=Object.entries(inputs).map(([itemId,need])=>({itemId,need,have:available(state,itemId)}));
+ const rows=materials.flatMap(v=>plan((state.inventory||[]).filter(row=>usable(state,row,v.itemId)),v.need)||[]);
+ const count=Object.values(inputs).reduce((n,q)=>n+q,0);
+ const score=count?rows.reduce((n,v)=>n+(qualityScores[v.row.quality]??30)*Math.max(0,Math.min(100,v.row.condition))/100*v.qty,0)/count:0;
+ return {materials,rows,score,complete:materials.every(v=>v.have>=v.need)};
+}
 export function craftQuality(level,materials,tool=100,station=100,accuracy=50,bonus=0){const q=Math.min(100,Math.max(0,.4*level+.25*materials+.15*tool+.1*station+.1*accuracy+bonus));return {score:q,quality:q<20?"poor":q<40?"normal":q<60?"good":q<80?"excellent":"masterwork"};}
 export function craftPreview(state,o,id,batches=1,method="standard"){
  const r=recipeById(id),spec=batchSpec(r,batches),m=METHODS[method];
  if(!spec||!Object.hasOwn(METHODS,method)||!craftingRecipes(o).includes(r))return fail("Nieznana receptura lub nieprawidłowa partia.");
  const minutes=Math.ceil(r.minutes*batches*m.time),energy=r.energy*batches,skill=craftingRows(state.player).find(s=>s.id===r.skill);
  const a=craftAccess(state,o,r,minutes),fee=(a.ok?a.fee:r.fee)*batches;
- const materials=Object.entries(spec.inputs).map(([itemId,need])=>({itemId,need,have:available(state,itemId)}));
- const inputs=materials.flatMap(v=>plan((state.inventory||[]).filter(row=>usable(state,row,v.itemId)),v.need)||[]);
- const payment=plan((state.inventory||[]).filter(row=>usable(state,row,"coins")),fee),materialCount=Object.values(spec.inputs).reduce((n,q)=>n+q,0);
- const materialQuality=inputs.reduce((n,v)=>n+(qualityScores[v.row.quality]??30)*Math.max(0,Math.min(100,v.row.condition))/100*v.qty,0)/materialCount;
- const complete=materials.every(v=>v.have>=v.need),quality=complete?craftQuality(skill.level,materialQuality,100,100,50,m.bonus):null;
+ const selected=craftMaterials(state,spec.inputs),{materials,rows:inputs,complete,score:materialQuality}=selected;
+ const payment=plan((state.inventory||[]).filter(row=>usable(state,row,"coins")),fee);
+ const quality=complete?craftQuality(skill.level,materialQuality,100,100,50,m.bonus):null;
  const missing=missingMaterial(spec.inputs,k=>available(state,k)),now=campaignMinute(state.clock);
  let message=!a.ok?a.message:skill.level<r.minLevel?"Wymagany poziom "+r.minLevel+": "+skill.label+".":skill.level<m.level?"Metoda wymaga poziomu "+m.level+".":missing?"Brakuje surowca: "+definition(missing[0]).name+".":!payment?"Brakuje monet na użycie stanowiska.":normalizeVitals(state.player.vitals,state.player).energy<Math.max(10,energy)?"Za mało energii do pracy.":now===null||!Number.isSafeInteger(now+minutes)?"Nieprawidłowy zegar kampanii.":"";
  return {ok:!message,message,recipe:r,batches,method,minutes,energy,fee,skill,materials,quantity:spec.quantity,quality,inputs,payment,availableCoins:available(state,"coins")};
 }
 export function craftingNotice(state,o){return craftingRecipes(o).length?"Stanowisko rzemieślnicze · "+craftingRecipes(o).length+" receptur.":"";}
 export function craftActions(state,o){return craftingRecipes(o).map(r=>({id:"craft_"+r.id,label:r.label}));}
-function addOutput(inv,r,quantity,quality,origin){
- const item={itemId:r.output,quantity:1,quality,creator:"gracz"},meta={owner:"gracz",origin,legal:"legal"};
+export function addCraftOutput(inv,r,quantity,quality,origin,creator="gracz"){
+ const item={itemId:r.output,quantity:1,quality,creator},meta={owner:"gracz",origin,legal:"legal"};
  if(definition(r.output).stackable)addItems(inv,[{...item,quantity}],meta);
  else addItems(inv,Array.from({length:quantity},()=>({...item})),meta);
 }
@@ -68,13 +73,13 @@ export function craftBatch(state,o,id,batches=1,method="standard",str=10){
  consume(preview.inputs);consume(preview.payment);
  const paid=preview.payment.map(({row,qty})=>({...row,quantity:qty,owner:"brzezina.workshop.service",origin:o.id,legal:"legal"}));
  sim.inventory=sim.inventory.filter(row=>row.quantity>0);
- addOutput(sim.inventory,r,quantity,quality.quality,o.id);
+ addCraftOutput(sim.inventory,r,quantity,quality.quality,o.id);
  if(!advanceEncounterClock(sim,minutes,"normal",minutes*60))return fail("Nie można przesunąć zegara.");
  const after=normalizeVitals(sim.player.vitals,sim.player);if(after.hp<=0)return fail("Praca byłaby przerwana przez krytyczny stan zdrowia.");
  after.energy=Math.max(0,after.energy-energy);sim.player.vitals=after;
  const burden=inventorySummary(sim.inventory,str),before=inventorySummary(state.inventory,str);
  if(!burden.movable&&burden.mass>=before.mass)return fail("Za duży ciężar produktów. Zwolnij miejsce w plecaku.");
- practice(sim.player,r.skill,batches);
+ practiceCrafting(sim.player,r.skill,batches);
  state.inventory.splice(0,state.inventory.length,...sim.inventory);Object.assign(state.clock,sim.clock);state.player.vitals=sim.player.vitals;state.player.craftingSkills=sim.player.craftingSkills;
  if(state.encounter)state.encounter=sim.encounter;
  if(fee){

@@ -1,3 +1,4 @@
+import {validWorkshop,workshopChange,syncEstateProduction,WORKSHOP_LIMIT} from "../systems/estate-production.js?v=1.0.0";
 import {addItems} from "../systems/inventory.js?v=1.2.0";
 import {advanceEncounterClock,restParty,combatActive} from "../systems/party-combat.js?v=1.8.30";
 
@@ -78,12 +79,17 @@ export function estateManager(bundle,state,actors=()=>[]){
    const {W,H}=shape(b);
    for(const pos of [b.bed,b.chest])if(pos!=null)check(b.stage===3&&integer(pos,W*H*4-1));
    check(b.bed==null||b.bed!==b.chest);
+   if(b.workshops!=null){
+    check(b.stage===3&&typeof b.workshops==="object"&&!Array.isArray(b.workshops)&&Object.keys(b.workshops).length<=WORKSHOP_LIMIT);
+    for(const [pos,workshop] of Object.entries(b.workshops))check(String(Number(pos))===pos&&integer(Number(pos),W*H*4-1)&&Number(pos)!==b.bed&&Number(pos)!==b.chest&&validWorkshop(workshop),"Nieprawidłowy zapis stanowiska warsztatu.");
+   }
    if(b.stage)for(const k of p.cells)if(fits(b,k%w,Math.floor(k/w)))walls.push(k);
   }
   for(const [k,t] of base)s.tiles[k]=t;
   for(const k of walls)s.tiles[k]="wall";
  }
  function change(id,op,args={}){
+  syncEstateProduction(state);
   const p=plots.get(id),old=get()[id],r=structuredClone(old),b=r?.building;
   check(p&&state.player.map===s.id&&!state.paused&&!combatActive(state)&&!state.brzezina?.fight,"Wróć na zewnątrz, zakończ walkę i wznów grę.");
   if(op==="buy"){
@@ -110,15 +116,19 @@ export function estateManager(bundle,state,actors=()=>[]){
     cost=plans[b.type].steps[b.stage++];
    }else if(op==="roof"){check(integer(args.roof,2));b.roof=args.roof;}
    else if(op==="remove"){
-    check(args.confirm===true&&!(r.wood+r.plank),"Opróżnij magazyn i potwierdź rozbiórkę.");
+    check(args.confirm===true&&!(r.wood+r.plank)&&!Object.keys(b.workshops||{}).length,"Opróżnij magazyn, usuń stanowiska i potwierdź rozbiórkę.");
     if(b.stage)cost=[0,0,30];
     delete r.building;
    }else{
     check(b.stage===3,"Najpierw ukończ budowę.");
     const {item,pos}=args;
-    if(op==="furnish"){
+    if(op.startsWith("workshop_")){
+     near();const {W,H}=shape(b);
+     check(integer(args.pos,W*H*4-1)&&args.pos!==b.bed&&args.pos!==b.chest,"Wybierz wolne pole wnętrza.");
+     workshopChange(state,b,id,op,args);
+    }else if(op==="furnish"){
      const {W,H}=shape(b);
-     check(["bed","chest"].includes(item)&&integer(pos,W*H*4-1)&&pos!==b.bed&&pos!==b.chest,"Wybierz wolne pole.");
+     check(["bed","chest"].includes(item)&&integer(pos,W*H*4-1)&&pos!==b.bed&&pos!==b.chest&&!b.workshops?.[pos],"Wybierz wolne pole.");
      if(b[item]==null)cost=[0,item==="bed"?2:1,15];
      b[item]=pos;
     }else if(op==="rest"){
@@ -136,7 +146,7 @@ export function estateManager(bundle,state,actors=()=>[]){
   if(minutes)check(advanceEncounterClock(state,minutes,"normal",minutes*60),"Zegar jest zatrzymany.");
   if(wood)pay(state,"wood",wood);if(plank)pay(state,"plank",plank);
   r.logs-=logs-wood;r.boards-=boards-plank;
-  get()[id]=r;sync();
+  get()[id]=r;sync();syncEstateProduction(state);
  }
  return {get,plots,sync,change,suggest,legal,key};
 }

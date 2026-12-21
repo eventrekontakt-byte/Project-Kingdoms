@@ -15,6 +15,7 @@ jobs:
       - run: node tests/brzezina-day.mjs && node tests/brzezina-day.mjs 250
       - run: node tests/brzezina-market.mjs
       - run: node tests/crafting.mjs
+      - run: node tests/estate-production.mjs
       - run: node tests/item-trade.mjs
       - run: node tests/item-layout.mjs
       - run: node tests/npc-errands.mjs
