@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 // Publish immutable physical paths as well as a release-specific cache key.
 // GitHub Pages/CDN can return a cached old .js body for a new query string.
 // The canonical files remain the only editable sources; these are generated.
-const release="03229";
+const release="03230";
 const modules=["game","resident-dialogue","npc-day","npc-market","npc-social","npc-world","brzezina-day","brzezina-life","brzezina-market","brzezina-residents","character-artwork"];
 const root=new URL("../engine/",import.meta.url);
 const alias=name=>name+"-r"+release+".js";

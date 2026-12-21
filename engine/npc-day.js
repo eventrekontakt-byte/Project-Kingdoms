@@ -42,13 +42,23 @@ function destination(a,phase){
  if(phase==="rest")return a.seat;
  return a.table;
 }
+export function residentFurniturePose(a,phase=a.phase){
+ const target=destination(a,phase);
+ if(!target||a.waiting||!same(a,target))return null;
+ if(phase==="sleep"&&a.bedFurniture?.objectId)return a.bedFurniture;
+ if(phase==="rest")return a.seatFurniture||null;
+ if(["breakfast","lunch","supper"].includes(phase))return a.mealFurniture||null;
+ return null;
+}
 function describe(a,phase,now=Infinity){
  a.phase=phase;
  const arrived=same(a,destination(a,phase))&&!(a.started>=0&&now<a.started+a.duration);
  const label=phase==="errand"?(a.errandKind==="delivery"?"dostawa":a.errandKind==="purchase"?"zakup zapasów":"zaopatrzenie")+(a.errandLabel?" · "+a.errandLabel:""):status[phase];
  a.activity=a.waiting?"czeka na przejście":arrived?label:"w drodze · "+label;
- a.sleeping=arrived&&phase==="sleep";
- a.working=arrived&&phase==="work";
+ a.arrived=arrived&&!a.waiting;
+ a.sleeping=a.arrived&&phase==="sleep";
+ a.furniturePose=a.arrived?residentFurniturePose(a,phase):null;
+ a.working=arrived&&!a.waiting&&phase==="work";
 }
 function point(scene,k){return {map:scene.id,x:k%scene.width,y:Math.floor(k/scene.width)};}
 export function startSchedule(v,bundle,q,p,clock,profiles){
@@ -87,18 +97,44 @@ export function startSchedule(v,bundle,q,p,clock,profiles){
   }
   return true;
  }
- function spot(map,types,origin){
+ function spot(map,types,origin,avoid=null){
   const s=scenes.get(map),objects=[...s.records.values()];
   const refs=types.flatMap(type=>objects.filter(o=>o.type===type).map(o=>o.stations?.[0]?.approach||o.geometry));
   const ref=refs[0]||origin,options=[];
   for(let y=Math.max(0,ref.y-6);y<=Math.min(ref.y+6,s.height-1);y++)
   for(let x=Math.max(0,ref.x-6);x<=Math.min(ref.x+6,s.width-1);x++){
    const t={map,x,y},d=Math.abs(ref.x-x)+Math.abs(ref.y-y);
-   if(d<=6&&!claimed.has(cell(t))&&free(t))options.push({...t,d});
+   if(d<=6&&!claimed.has(cell(t))&&(!avoid||!same(t,avoid))&&free(t))options.push({...t,d});
   }
   const pick=options.sort((a,b)=>a.d-b.d).find(t=>!cutsRoom(t))||options[0];
   if(!pick)throw Error("Brak miejsca w "+map);
   claimed.add(cell(pick));return pos(pick);
+ }
+ // Use the authored seating approach, just like player seating. A bench can
+ // have multiple independent stations. Never assign the same physical seat twice.
+ function seatAt(map,origin){
+  const scene=scenes.get(map),options=[];
+  for(const o of scene.records.values()){
+   if(!["chair","farm_bench","bench","stool","rocking_chair"].includes(o.type)||o.geometry?.type!=="rect")continue;
+   const g=o.geometry,related=scene.records.get(o.relatedObjectId)?.geometry;
+   for(const station of o.stations||[]){
+    if(!["sit","rest"].includes(station.action)||!station.approach)continue;
+    const t=onMap(map,station.approach),x=Math.max(g.x,Math.min(g.x+g.w-1,t.x)),y=Math.max(g.y,Math.min(g.y+g.h-1,t.y));
+    if(Math.abs(t.x-x)+Math.abs(t.y-y)!==1)continue;
+    // If the authored approach would isolate part of the room, use another
+    // legal adjacent tile for the same seat instead of blocking the passage.
+    const approaches=[t,...[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({map,x:x+dx,y:y+dy}))];
+    const approach=approaches.find(p=>free(p)&&!claimed.has(cell(p))&&!cutsRoom(p));
+    if(!approach)continue;
+    if(claimed.has(cell({map,x,y})))continue;
+    const dx=related?related.x+related.w/2-x-.5:t.x-x,dy=related?related.y+related.h/2-y-.5:t.y-y;
+    const direction=Math.abs(dx)>Math.abs(dy)?dx>0?"east":"west":dy<0?"north":"south";
+    options.push({target:approach,pose:{clip:"sit",map,objectId:o.id,stationId:station.id,dining:!!related||["farm_bench","bench"].includes(o.type),x:x+.5,y:y+.5,depth:g.y+g.h+.02,direction},d:Math.abs(approach.x-origin.x)+Math.abs(approach.y-origin.y)});
+   }
+  }
+  const best=options.sort((a,b)=>a.d-b.d)[0];
+  if(best){claimed.add(cell(best.target));claimed.add(cell({map,x:Math.floor(best.pose.x),y:Math.floor(best.pose.y)}));}
+  return best;
  }
  for(const a of v.actors){
   if(!profiles.has(a.id))taken.add(cell(a));
@@ -120,22 +156,34 @@ export function startSchedule(v,bundle,q,p,clock,profiles){
   const bed=[...scenes.get(map).records.values()].filter(o=>o.type==="bed_single")[index];
   if(!bed?.stations?.[0]?.approach)throw Error("Brak łóżka "+a.id);
   if(claimed.has(cell(onMap(map,bed.stations[0].approach))))throw Error("Zajęte łóżko "+a.id);
-  a.bedFurniture=bed.geometry;
+  const g=bed.geometry;
+  // CTL sleep is horizontal (head to the right); furniture rotation uses
+  // the source bed facing north, so align the head to its actual pillow.
+  a.bedFurniture={...g,objectId:bed.id,map,clip:"sleep",x:g.x+g.w/2,y:g.y+g.h/2,depth:g.y+g.h+.02,direction:"south",rotation:((bed.rotation||0)-90)*Math.PI/180};
   a.bed=onMap(map,bed.stations[0].approach);claimed.add(cell(a.bed));
  }
  const previous=q.routines||{};
  q.routines={};
  residents.forEach((a,i)=>{
   const {job,station,offset}=profiles.get(a.id),map=a.bed.map;
-  a.offset=offset??i*13%46;
-  a.table=spot(map,["farm_table","table_small","table_large","stove"],a.bed);
-  a.seat=spot(map,["chair","farm_bench","bench"],a.table);
+  a.offset=offset??i*13%46;a.outside=outside;
+  const seat=seatAt(map,a.bed);
+  a.seatFurniture=seat?.pose||null;
+  a.seat=seat?.target||spot(map,[],a.bed);
+  // Meals take place at home, using a reserved chair/bench when available.
+  // Without a free chair the resident stands at a real table; no phantom seats.
+  a.table=seat?.pose.dining?seat.target:spot(map,["farm_table","table_small","table_large","stove"],a.bed);
+  a.mealFurniture=seat?.pose.dining?seat.pose:null;
   const targetMap=job.map||outside;
   if(targetMap!==outside&&!entries.has(targetMap))throw Error("Nieznana praca "+a.id);
   const origin=Number.isInteger(job.x)?job:entries.get(targetMap)?.inside;
   if(!origin)throw Error("Brak stanowiska "+a.id);
   a.job=a.important&&same(a,onMap(targetMap,origin))&&free(a)?pos(a):spot(targetMap,station?[station]:[],origin);
-  a.breakSpot=spot(a.job.map,[],a.job);
+  if(same(a.table,a.job)){
+   a.table=spot(map,["farm_table","table_small","table_large","stove"],a.bed,a.job);
+   a.mealFurniture=null;
+  }
+  a.breakSpot=a.table;
  });
  const byId=new Map(residents.map(a=>[a.id,a]));
  for(const a of residents){

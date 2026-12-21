@@ -16,7 +16,7 @@ const save=async()=>{
  await page.evaluate(()=>document.querySelector("#saveBtn").click());
  return page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")));
 };
-async function startup(){
+async function startup(interior=false){
  await page.goto(gameUrl,{waitUntil:"domcontentloaded"});
  await page.locator("#bootContinueButton").click({timeout:120000});
  await page.locator("#narrativeScreen").waitFor({state:"visible"});
@@ -24,7 +24,7 @@ async function startup(){
  await page.waitForFunction(()=>document.body.dataset.startup==="menu"&&!document.querySelector("#mainNew").disabled,{},{timeout:60000});
  await page.locator("#mainDevMenu").click();await page.locator("#brzezinaRenderer").selectOption(mode);
  await page.locator("#mainBrzezina").click();
- await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&document.querySelector("#world").dataset.brzezinaArt==="ready",{},{timeout:120000});
+ await page.waitForFunction(interior=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&(interior?document.querySelector("#world").dataset.interiorArt==="ready":document.querySelector("#world").dataset.brzezinaArt==="ready"),interior,{timeout:120000});
 }
 try{
  await mkdir("qa-artifacts/brzezina-npc",{recursive:true});
@@ -60,8 +60,8 @@ try{
    return {title:document.title,version,hasIron:catalog.includes('"iron-bar":'),save:localStorage.getItem("kingdoms-test-preserve")};
   });
   console.log("HOT WORKER UPGRADE",JSON.stringify(upgraded));
-  assert.match(upgraded.title,/0\.3\.229/);
-  assert.equal(upgraded.version,"kingdoms-alpha-03229-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
+  assert.match(upgraded.title,/0\.3\.230/);
+  assert.equal(upgraded.version,"kingdoms-alpha-03230-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
  }
  console.log("SPAWN",JSON.stringify(await read()),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-10)));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/spawn.png"});
@@ -190,6 +190,25 @@ try{
  }
  assert.deepEqual(errors,[]);
  console.log("OLD SAVE AND PWA PASS",mode);
+ // Recreate the reported bedroom and Wera meal using disposable saves. The
+ // canvas reports the actual rendered CTL clip, furniture and visual anchor.
+ async function furnitureScene(map,x,y,hour,minute,expected,file){
+  const fixture=structuredClone(data);delete fixture.state.npcPopulations;delete fixture.state.brzezina;
+  Object.assign(fixture.state.player,{map,x,y,floor:0});
+  fixture.state.camera={x:x+.5,y:y+.5,zoom:1};fixture.state.clock={day:1,hour,minute};fixture.state.paused=true;
+  await page.evaluate(p=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(p)),fixture);
+  await startup(true);
+  await page.waitForFunction(expected=>{
+   const rows=(document.querySelector("#world").dataset.npcFurniturePoses||"").split(";").map(r=>r.split("|"));
+   return expected.every(([id,clip,object,x,y])=>rows.some(r=>r[0]===id&&r[1]===clip&&r[2]===object&&Number(r[3])===x&&Number(r[4])===y&&r[5]==="ctl"));
+  },expected,{timeout:30000});
+  console.log("FURNITURE POSES",file,await page.locator("#world").getAttribute("data-npc-furniture-poses"));
+  await page.screenshot({path:"qa-artifacts/brzezina-npc/"+file+".png"});
+ }
+ await furnitureScene("brzezina_001.b030.f0",6,3,2,0,[["saw","sleep","brzezina_001.b030.f0.o1",1.5,2],["local2","sleep","brzezina_001.b030.f0.o2",7.5,2]],"sleep-in-beds");
+ await furnitureScene("brzezina_001.b031.f0",5,4,12,50,[["inn","sit","brzezina_001.b031.f0.o4",7.5,3.5]],"lunch-on-chair");
+ assert.deepEqual(errors,[]);
+ console.log("FURNITURE BROWSER PASS",mode);
 }catch(e){
  console.log("FAIL DIAG",JSON.stringify(await read().catch(()=>({}))),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-25)));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/failure.png"}).catch(()=>{});

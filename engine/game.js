@@ -535,6 +535,7 @@ function draw(animationOnly=false){
  drawNPCs(cx,cy,w,h,size,ambient.actors,depth,()=>drawnNPCs++,fog);}
 
  delete canvas.dataset.npcStationClip;
+ canvas.dataset.npcFurniturePoses="";
  const localActors=npcWorld.actors(state);
  const localInFrame=drawNPCs(cx,cy,w,h,size,localActors,depth,n=>{drawnNPCs++;if(n.appearanceId)cityDrawnProfiles.add(n.appearanceId);},fog);
  if(isBrzezinaDevMap(p.map)){
@@ -594,25 +595,32 @@ function drawNPCs(cx,cy,w,h,size,actors=npcs,depth=[],onSprite=()=>{},fog=null){
   const t=walking?stepProgress(n.started,n.duration,now):1;
   const x=walking?n.fromX+(n.x-n.fromX)*t:n.x;
   const y=walking?n.fromY+(n.y-n.fromY)*t:n.y;
-  const sx=(x+.5-cx)*size+w/2,sy=(y+.5-cy)*size+h/2;
+  const furniture=!walking&&n.furniturePose?.map===n.map?n.furniturePose:null;
+  const sx=((furniture?.x??x+.5)-cx)*size+w/2,sy=((furniture?.y??y+.5)-cy)*size+h/2;
   if(sx<-size||sy<-size||sx>w+size||sy>h+size)continue;
   inFrame++;
-  depth.push({id:n.id,depth:y+.88,priority:0,draw:()=>{
-  const pose=!walking&&n.phase==="errand"&&n.errandStarted!=null?{clip:"work",direction:n.direction,dx:0,dy:0}:!walking&&(n.sleeping||n.working||["śniadanie","obiad","kolacja","odpoczynek"].includes(n.activity))&&n.bedFurniture?{clip:n.sleeping?"sleep":n.working?"work":"sit",direction:n.direction,dx:n.sleeping?n.bedFurniture.x+(n.bedFurniture.w-1)/2-n.x:0,dy:n.sleeping?n.bedFurniture.y+(n.bedFurniture.h-1)/2-n.y:0}:!walking&&n.work?.phase==="perform"?{clip:"work",direction:n.direction,dx:0,dy:0}:!walking&&n.indoor&&!n.work&&!n.home.sleep.walk&&n.home.sleep.minutes<480?{clip:"sleep",direction:n.direction,dx:0,dy:0}:!walking&&n.routine&&marketGraph?stationPose(marketGraph,n,n.routine):null;
-  const rendered=characterArt.draw(ctx,appearance(n),pose?.direction||n.direction,walking,sx+(pose?.dx||0)*size,sy+(pose?.dy||0)*size,size,now,(n.id?.length||0)*137+(n.index??0)*31,pose?.clip);
-  if(rendered){if(pose)canvas.dataset.npcStationClip=rendered.clip;characterVisible=true;onSprite(n,rendered);if(n.important){ctx.strokeStyle="#f5d692";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(sx,sy+size*.38,size*.32,size*.12,0,0,Math.PI*2);ctx.stroke();}}
+  depth.push({id:n.id,depth:furniture?.depth??y+.88,priority:furniture?2:0,draw:()=>{
+  const pose=furniture||(!walking&&n.phase==="errand"&&n.errandStarted!=null?{clip:"work",direction:n.direction,dx:0,dy:0}:!walking&&n.working&&n.bedFurniture?{clip:"work",direction:n.direction,dx:0,dy:0}:!walking&&n.work?.phase==="perform"?{clip:"work",direction:n.direction,dx:0,dy:0}:!walking&&n.indoor&&!n.work&&!n.home?.sleep?.walk&&n.home?.sleep?.minutes<480?{clip:"sleep",direction:n.direction,dx:0,dy:0}:!walking&&n.routine&&marketGraph?stationPose(marketGraph,n,n.routine):null);
+  const sleeping=furniture?.clip==="sleep",sitting=furniture?.clip==="sit";
+  let rendered;
+  if(sleeping){
+   ctx.save();ctx.translate(sx,sy);ctx.rotate(furniture.rotation);
+   rendered=characterArt.draw(ctx,appearance(n),furniture.direction,false,0,0,size*1.55,now,(n.index??0)*31,"sleep");ctx.restore();
+  }else rendered=characterArt.draw(ctx,appearance(n),pose?.direction||n.direction,walking,sx+(pose?.dx||0)*size,sy+(pose?.dy||0)*size,size,now,(n.id?.length||0)*137+(n.index??0)*31,pose?.clip);
+  if(furniture)canvas.dataset.npcFurniturePoses+=(canvas.dataset.npcFurniturePoses?";":"")+[n.id,furniture.clip,furniture.objectId,furniture.x,furniture.y,rendered?.clip===furniture.clip?"ctl":"fallback"].join("|");
+  if(rendered){if(pose)canvas.dataset.npcStationClip=rendered.clip;characterVisible=true;onSprite(n,rendered);if(n.important&&!furniture){ctx.strokeStyle="#f5d692";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(sx,sy+size*.38,size*.32,size*.12,0,0,Math.PI*2);ctx.stroke();}}
   else{
   const bob=walking?Math.abs(Math.sin(t*Math.PI*2))*1.25:0;
   const stride=walking?Math.sin(t*Math.PI*2)*2.6:0;
-  const scale=Math.max(state.player.map==="city_001"?1.5:7,Math.min(size*.88,30))/24;
+  const scale=sleeping?size*1.42/24:Math.max(state.player.map==="city_001"?1.5:7,Math.min(size*.88,30))/24;
   const f=n.visualProfile?.fallback,bodyScale=f?({slender:.87,balanced:1,broad:1.13}[f.build]||1):1;
-  ctx.save();ctx.translate(sx,sy);ctx.scale(scale*bodyScale,scale);ctx.lineCap="round";
+  ctx.save();ctx.translate(sx,sy);if(sleeping)ctx.rotate(furniture.rotation+Math.PI/2);ctx.scale(scale*bodyScale,scale*(sitting?.78:1));if(sitting)ctx.translate(0,3);ctx.lineCap="round";
   // Ground shadow beneath the moving feet.
-  ctx.fillStyle="#07141b80";ctx.beginPath();ctx.ellipse(0,10,8,2.6,0,0,Math.PI*2);ctx.fill();
-  const facing=n.direction||"down",faceDown=facing==="down",faceUp=facing==="up";
+  if(!furniture){ctx.fillStyle="#07141b80";ctx.beginPath();ctx.ellipse(0,10,8,2.6,0,0,Math.PI*2);ctx.fill();}
+  const facing=sleeping?"down":({north:"up",south:"down",east:"right",west:"left"}[furniture?.direction]||n.direction||"down"),faceDown=facing==="down",faceUp=facing==="up";
   const side=facing==="right"?1:facing==="left"?-1:0;
   ctx.strokeStyle="#332b29";ctx.lineWidth=3.6;
-  ctx.beginPath();ctx.moveTo(-3,6-bob);ctx.lineTo(-3-stride,10);ctx.moveTo(3,6-bob);ctx.lineTo(3+stride,10);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-3,6-bob);ctx.lineTo(-3-stride,sitting?8:10);ctx.moveTo(3,6-bob);ctx.lineTo(3+stride,sitting?8:10);ctx.stroke();
   ctx.fillStyle=n.color;ctx.strokeStyle="#29333b";ctx.lineWidth=1;
   ctx.fillRect(-6,-2-bob,12,10);ctx.strokeRect(-6,-2-bob,12,10);
   // Arms shift opposite to the stepping leg.
@@ -632,9 +640,9 @@ function drawNPCs(cx,cy,w,h,size,actors=npcs,depth=[],onSprite=()=>{},fog=null){
   ctx.fillStyle="#1d2429";
   if(!faceUp){
    if(side!==0){ctx.fillRect(side*4-1,-7-bob,1.5,1.5);}
-   else{ctx.fillRect(-3,-7-bob,1.3,1.3);ctx.fillRect(2,-7-bob,1.3,1.3);}
+   else{ctx.fillRect(-3,-7-bob,sleeping?2:1.3,sleeping?.7:1.3);ctx.fillRect(2,-7-bob,sleeping?2:1.3,sleeping?.7:1.3);}
   }else{ctx.fillStyle="#322b2b";ctx.fillRect(-3,-9-bob,6,1);}
-  if(n.important){ctx.strokeStyle="#f5d692";ctx.lineWidth=.85;ctx.strokeRect(-7,-14-bob,14,24);}
+  if(n.important&&!furniture){ctx.strokeStyle="#f5d692";ctx.lineWidth=.85;ctx.strokeRect(-7,-14-bob,14,24);}
   ctx.restore();
   }
   if(isBrzezinaDevMap(n.map)&&size<12){
@@ -1114,7 +1122,7 @@ canvas.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return
 canvas.addEventListener("pointerup",e=>{if(combatActive(state)){drag=null;return;}if(!drag||drag.id!==e.pointerId)return;
  if(!drag.moved){
   const goal=toTile(e);
-  const resident=npcWorld.at(state,state.player,goal.x,goal.y);
+  const resident=npcWorld.at(state,state.player,goal.x,goal.y)||npcWorld.actors(state).find(a=>a.map===state.player.map&&a.furniturePose&& (a.furniturePose.clip==="sleep"?Math.abs(goal.x+.5-a.furniturePose.x)<a.furniturePose.w/2+.01&&Math.abs(goal.y+.5-a.furniturePose.y)<a.furniturePose.h/2+.01:goal.x===Math.floor(a.furniturePose.x)&&goal.y===Math.floor(a.furniturePose.y)));
   if(resident&&!state.plotMode){drag=null;openResident(resident);return;}
   const animal=nearbyObjects(state.player,state).find(o=>(o.kind==="hunt"||o.id.startsWith("fauna.")&&o.type==="corpse")&&o.geometry.x===goal.x&&o.geometry.y===goal.y);if(animal&&!state.plotMode){drag=null;showObjectPanel(animal);return;}
   const passerby=!state.player.floor&&ambient.actors.find(n=>n.map===state.player.map&&n.x===goal.x&&n.y===goal.y);

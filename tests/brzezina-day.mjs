@@ -18,6 +18,22 @@ const list=v.day.residents;
 assert.equal(list.length,19);
 assert.equal(new Set(list.map(a=>key(a.bed))).size,19);
 assert.ok(list.every(a=>a.sleeping&&!choices(a,q).actions.length));
+// Every resident has a physical bed and a unique seat, including benches,
+// stools and rocking chairs. Logical positions stay on walkable approaches.
+const seatIds=new Set(),bedIds=new Set();
+for(const a of list){
+ const bed=bundle.scenes.get(a.bed.map).records.get(a.furniturePose.objectId),g=bed.geometry;
+ assert.equal(bed.type,"bed_single");assert.equal(a.furniturePose.clip,"sleep");
+ assert.equal(a.furniturePose.x,g.x+g.w/2);assert.equal(a.furniturePose.y,g.y+g.h/2);
+ assert.ok(a.furniturePose.depth>g.y+g.h);assert.ok(!bedIds.has(bed.id));bedIds.add(bed.id);
+ assert.ok(a.seatFurniture,"no furniture for "+a.id);
+ const seat=a.seatFurniture,object=bundle.scenes.get(seat.map).records.get(seat.objectId),r=object.geometry;
+ assert.ok(seat.x>r.x&&seat.x<r.x+r.w&&seat.y>r.y&&seat.y<r.y+r.h);
+ assert.ok(seat.depth>r.y+r.h);assert.ok(!seatIds.has(key(seat)));seatIds.add(key(seat));
+ assert.notEqual(key(a.breakSpot),key(a.job),a.id+" lunch at work");
+ assert.equal(a.breakSpot.map,a.bed.map);
+}
+const lunchTravel=new Set(),lunchArrival=new Set(),restSeats=new Set();
 const activities=new Map(list.map(a=>[a.id,new Set()]));
 let transitions=0;
 const interval=Number(process.argv[2]||220);
@@ -42,6 +58,16 @@ for(let i=0;i*interval<1440000;i++){
    assert.equal(Math.max(Math.abs(gate.x-old.x),Math.abs(gate.y-old.y)),1);
    assert.equal(key(src.portals.get(gate.y*src.width+gate.x)),key(a));transitions++;
   }
+  if(a.phase==="lunch"&&a.activity.startsWith("w drodze"))lunchTravel.add(a.id);
+  if(a.phase==="lunch"&&a.activity==="obiad"){
+   assert.equal(key(a),key(a.breakSpot));assert.ok(a.arrived);
+   if(a.mealFurniture)assert.deepEqual(a.furniturePose,a.mealFurniture);
+   lunchArrival.add(a.id);
+  }
+  if(a.phase==="rest"&&a.activity==="odpoczynek"){
+   assert.deepEqual(a.furniturePose,a.seatFurniture);restSeats.add(a.id);
+  }
+  if(a.furniturePose)assert.ok(a.arrived&&!a.waiting);
   activities.get(a.id).add(a.activity);
  });
  if([420,546,1091,1380].some(m=>i===Math.ceil(m*1000/interval))){
@@ -58,6 +84,8 @@ for(const a of list){
  assert.equal(key(a),key(a.bed),a.id);
 }
 assert.ok(transitions>50);
+assert.equal(lunchTravel.size,19);assert.equal(lunchArrival.size,19);assert.equal(restSeats.size,19);
+console.log("PASS 19 occupied beds, 19 distinct seats, 19 physical lunch journeys and arrivals");
 console.log("PASS full day · 19 residents, ",Math.ceil(1440000/interval),"ticks,",transitions,"portal crossings, 4 reloads");
 const lena=list[0],entry=v.day.entries.get(lena.map),locked={[entry.door]:"closed"};
 assert.ok(whereabouts(v,lena).includes("Dom przy starym trakcie"));

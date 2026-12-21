@@ -93,7 +93,7 @@ function settle(m,residents,clock,focus){
  m.day=day;
  for(const a of residents){
   const r=m.people[a.id];
-  if(!r||a.id===focus||a.waiting||a.activity?.startsWith("w drodze"))continue;
+  if(!r||a.id===focus||a.arrived===false||a.waiting||a.activity?.startsWith("w drodze"))continue;
   const phase=a.phase,work=phase==="work",errand=phase==="errand";
   const k=work?phase+(clock.hour*60+clock.minute-a.offset<720?0:1):errand?errandWindow(a,clock):phase;
   if(!k||!Object.hasOwn(r.marks,k)||r.marks[k]>=day)continue;
