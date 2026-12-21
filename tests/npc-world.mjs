@@ -131,7 +131,7 @@ function element(tag){
  },remove(){this.isConnected=false;delete dom[this.id];}};
 }
 dom.gameShell=element("section");
-const noop=()=>{},ui={conversationPanel,conversation,state,npcWorld:w,residentOptions,residentInfo,contact,isNewCity:()=>false,isBrzezinaDevMap:()=>false,
+const noop=()=>{},ui={openTradeWindow:config=>{ui.currentTrade=config;},closeTradeWindow:noop,conversationPanel,conversation,state,npcWorld:w,residentOptions,residentInfo,contact,isNewCity:()=>false,isBrzezinaDevMap:()=>false,
  $:id=>dom[id],menuActive:(ignoreObjectPanel=false)=>!ignoreObjectPanel&&!!dom.objectPanel,strategic:{active:()=>false},document:{createElement:element},
  interfaceUI:{closeOnOverlay:noop},closeObjectPanel:()=>dom.objectPanel?.remove(),nearbyInteractionSelector:noop,
  playerAttributes:()=>({STR:10}),syncPlayerGear:noop,draw:noop};
@@ -147,7 +147,10 @@ ui.openResident(merchant);
 assert.equal(merchant.playerMemory.visits,1);assert.ok(dialogue.choices().some(c=>c.startsWith("Witaj")));assert.ok(!dialogue.choices().includes("Handluj"));
 dialogue.button("Witaj")();dialogue.button("Porozmawiaj")();dialogue.button("Czym się zajmujesz")();assert.match(dialogue.text(),/Pracuję przy piecu/);dialogue.button("Co jest najtrudniejsze")();assert.match(dialogue.text(),/ile mąki/);
 dialogue.button("Wróć do rozmowy")();dialogue.button("Handluj")();
-const buy=dialogue.button("Kup · Chleb");
-buy();buy();
-assert.equal(w.save().maps.outpost.data.market.shops.marta.stock.bread,3);
-console.log("PASS data-driven dialogue and shop handlers (DOM double)");
+const panel=ui.currentTrade;
+assert.equal(panel.merchant,merchant);
+const buy=panel.info().offers.find(o=>o.buy&&o.k==="bread");
+assert.ok(panel.commit([{...buy,quantity:2}]).ok);
+assert.equal(w.save().maps.outpost.data.market.shops.marta.stock.bread,2);
+panel.onClose();assert.ok(dialogue.choices().includes("Handluj"));
+console.log("PASS data-driven dialogue and shared basket shop handlers (DOM double)");
