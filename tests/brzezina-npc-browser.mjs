@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
-import {mkdir,unlink,symlink} from "node:fs/promises";
+import {mkdir,unlink,symlink,utimes} from "node:fs/promises";
 const mode=process.env.BRZEZINA_RENDERER||"ages";
 const gameUrl=process.env.KINGDOMS_GAME_URL||"http://127.0.0.1:8000/";
 const browser=await chromium.launch({headless:true});
@@ -30,7 +30,7 @@ try{
  await mkdir("qa-artifacts/brzezina-npc",{recursive:true});
  await page.addInitScript(()=>localStorage.setItem("kingdoms-tutorial-v1",JSON.stringify({enabled:false,seen:[]})));
  if(process.env.KINGDOMS_UPGRADE_LINK){
-  await page.goto(gameUrl,{waitUntil:"domcontentloaded"});
+  await page.goto(gameUrl+"?prior-release=195",{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:120000});
   const before=await page.evaluate(async()=>{
    localStorage.setItem("kingdoms-test-preserve","preserved");
@@ -41,6 +41,10 @@ try{
   console.log("OLD WORKER ACTIVE",JSON.stringify(before));
   // Switch the served site behind the real old controlling worker, like Pages.
   const link=process.env.KINGDOMS_UPGRADE_LINK;
+  // The earlier checkout of the new release can have an older mtime than the
+  // second checkout. Make the static server's Last-Modified reflect deployment.
+  await utimes("index.html",new Date(),new Date());
+  await utimes("service-worker.js",new Date(),new Date());
   await unlink(link);await symlink(process.cwd(),link,"dir");
   errors.length=0;logs.length=0;
  }
@@ -56,6 +60,7 @@ try{
    return {title:document.title,version,hasIron:catalog.includes('"iron-bar":'),save:localStorage.getItem("kingdoms-test-preserve")};
   });
   console.log("HOT WORKER UPGRADE",JSON.stringify(upgraded));
+  assert.match(upgraded.title,/0\.3\.223/);
   assert.equal(upgraded.version,"kingdoms-alpha-03223-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
  }
  console.log("SPAWN",JSON.stringify(await read()),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-10)));
