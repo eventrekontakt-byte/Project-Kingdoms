@@ -33,7 +33,7 @@ async function mouseDrag(from,to,root,valid=true){
  await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y,{steps:10});
  await root.locator(".item-drag-ghost").waitFor({state:"visible"});
  if(valid)assert.ok(await root.locator(".item-drop-target").count(),"Drop target must highlight");
- await page.mouse.up();assert.equal(await root.locator(".item-drag-ghost").count(),0);
+ await page.mouse.up();await root.locator(".item-drag-ghost").waitFor({state:"detached"});
 }
 async function touchDrag(from,to,root){
  await from.scrollIntoViewIfNeeded();await to.scrollIntoViewIfNeeded();const a=await point(from),b=await point(to);
@@ -42,8 +42,8 @@ async function touchDrag(from,to,root){
  try{
   await send("touchStart",[{...a,id:1}]);await root.locator(".item-drag-ghost").waitFor({state:"visible",timeout:3000});
   for(let i=1;i<=5;i++)await send("touchMove",[{x:Math.round(a.x+(b.x-a.x)*i/5),y:Math.round(a.y+(b.y-a.y)*i/5),id:1}]);
-  assert.ok(await root.locator(".item-drop-target").count(),"Touch drop target must highlight");
-  await send("touchEnd",[]);assert.equal(await root.locator(".item-drag-ghost").count(),0);
+  await page.waitForFunction(el=>Boolean(el.closest(".item-drop-target")),await to.elementHandle(),{timeout:3000});
+  await send("touchEnd",[]);await root.locator(".item-drag-ghost").waitFor({state:"detached"});
  }finally{await cdp.detach();}
 }
 try{
