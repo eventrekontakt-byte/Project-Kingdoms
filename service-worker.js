@@ -1,9 +1,9 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03222-v1";
+const CACHE_VERSION="kingdoms-alpha-03223-v1";
 const ASSETS=[
  "./engine/estate.js?v=1.0.0",
  "./ui/estate.js?v=1.0.0",
- "./engine/game.js?v=0.3.222",
+ "./engine/game.js?v=0.3.223",
  "./engine/brzezina-market.js?v=1.2.0",
  "./engine/city-player.js?v=1.3.0",
  "./engine/city-npc-needs.js?v=1.1.0",
@@ -1028,7 +1028,10 @@ function packPaths(data){
 }
 let packBusy=false;
 self.addEventListener("message",event=>{
- const port=event.ports?.[0],type=event.data?.type;if(!port||!["PACK_STATUS","PREPARE_PACK"].includes(type))return;
+ const port=event.ports?.[0],type=event.data?.type;
+ if(type==="BOOT_VERSION"){port?.postMessage({version:CACHE_VERSION});return;}
+ if(type==="ACTIVATE_BOOT"&&event.data.version===CACHE_VERSION){event.waitUntil(self.skipWaiting());return;}
+ if(!port||!["PACK_STATUS","PREPARE_PACK"].includes(type))return;
  const post=data=>port.postMessage(data);
  event.waitUntil((async()=>{
   const cache=await caches.open(CACHE_VERSION);

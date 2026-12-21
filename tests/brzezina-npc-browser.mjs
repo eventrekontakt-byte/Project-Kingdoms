@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
-import {mkdir} from "node:fs/promises";
+import {mkdir,unlink,symlink} from "node:fs/promises";
 const mode=process.env.BRZEZINA_RENDERER||"ages";
 const gameUrl=process.env.KINGDOMS_GAME_URL||"http://127.0.0.1:8000/";
 const browser=await chromium.launch({headless:true});
@@ -29,7 +29,35 @@ async function startup(){
 try{
  await mkdir("qa-artifacts/brzezina-npc",{recursive:true});
  await page.addInitScript(()=>localStorage.setItem("kingdoms-tutorial-v1",JSON.stringify({enabled:false,seen:[]})));
+ if(process.env.KINGDOMS_UPGRADE_LINK){
+  await page.goto(gameUrl,{waitUntil:"domcontentloaded"});
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:120000});
+  const before=await page.evaluate(async()=>{
+   localStorage.setItem("kingdoms-test-preserve","preserved");
+   const catalog=await fetch("./assets/catalogs/items/item-catalog.js?v=1.3.1").then(r=>r.text());
+   return {title:document.title,hasIron:catalog.includes('"iron-bar":')};
+  });
+  assert.match(before.title,/0\.3\.195/);assert.equal(before.hasIron,false);
+  console.log("OLD WORKER ACTIVE",JSON.stringify(before));
+  // Switch the served site behind the real old controlling worker, like Pages.
+  const link=process.env.KINGDOMS_UPGRADE_LINK;
+  await unlink(link);await symlink(process.cwd(),link,"dir");
+  errors.length=0;logs.length=0;
+ }
  await startup();
+ if(process.env.KINGDOMS_UPGRADE_LINK){
+  const upgraded=await page.evaluate(async()=>{
+   const channel=new MessageChannel(),version=await new Promise(resolve=>{
+    const timeout=setTimeout(()=>resolve(null),5000);
+    channel.port1.onmessage=e=>{clearTimeout(timeout);resolve(e.data?.version);};
+    navigator.serviceWorker.controller.postMessage({type:"BOOT_VERSION"},[channel.port2]);
+   });
+   const catalog=await fetch("./assets/catalogs/items/item-catalog.js?v=1.3.1").then(r=>r.text());
+   return {title:document.title,version,hasIron:catalog.includes('"iron-bar":'),save:localStorage.getItem("kingdoms-test-preserve")};
+  });
+  console.log("HOT WORKER UPGRADE",JSON.stringify(upgraded));
+  assert.equal(upgraded.version,"kingdoms-alpha-03223-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
+ }
  console.log("SPAWN",JSON.stringify(await read()),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-10)));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/spawn.png"});
  const fresh=await read();

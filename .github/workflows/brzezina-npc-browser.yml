@@ -21,9 +21,14 @@ jobs:
     env:
       KINGDOMS_GAME_URL: http://127.0.0.1:8000/Project-Kingdoms/
       KINGDOMS_LIVE_SW: "1"
+      KINGDOMS_UPGRADE_LINK: /tmp/kingdoms-pages-root/Project-Kingdoms
       BRZEZINA_RENDERER: ${{ matrix.renderer }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 00224c52799f096d9f0e9f080cdf69a8b24c643f
+          path: _prior_release
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -31,7 +36,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: |
           mkdir -p /tmp/kingdoms-pages-root
-          ln -s "$PWD" /tmp/kingdoms-pages-root/Project-Kingdoms
+          ln -s "$PWD/_prior_release" /tmp/kingdoms-pages-root/Project-Kingdoms
           python3 -m http.server 8000 --directory /tmp/kingdoms-pages-root > /tmp/kingdoms-npc-http.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/Project-Kingdoms/ > /dev/null && break; sleep 1; done
           node tests/brzezina-npc-browser.mjs
