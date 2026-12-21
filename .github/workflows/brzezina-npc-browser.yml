@@ -19,6 +19,8 @@ jobs:
       matrix:
         renderer: [ages, legacy]
     env:
+      KINGDOMS_GAME_URL: http://127.0.0.1:8000/Project-Kingdoms/
+      KINGDOMS_LIVE_SW: "1"
       BRZEZINA_RENDERER: ${{ matrix.renderer }}
     steps:
       - uses: actions/checkout@v4
@@ -28,8 +30,10 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright
       - run: npx playwright install --with-deps chromium
       - run: |
-          python3 -m http.server 8000 > /tmp/kingdoms-npc-http.log 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/ > /dev/null && break; sleep 1; done
+          mkdir -p /tmp/kingdoms-pages-root
+          ln -s "$PWD" /tmp/kingdoms-pages-root/Project-Kingdoms
+          python3 -m http.server 8000 --directory /tmp/kingdoms-pages-root > /tmp/kingdoms-npc-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/Project-Kingdoms/ > /dev/null && break; sleep 1; done
           node tests/brzezina-npc-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()

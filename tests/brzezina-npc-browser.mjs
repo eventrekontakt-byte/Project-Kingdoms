@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import {chromium} from "playwright";
 import {mkdir} from "node:fs/promises";
 const mode=process.env.BRZEZINA_RENDERER||"ages";
+const gameUrl=process.env.KINGDOMS_GAME_URL||"http://127.0.0.1:8000/";
 const browser=await chromium.launch({headless:true});
 const errors=[],logs=[];
-const page=await browser.newPage({viewport:{width:853,height:394},isMobile:true,hasTouch:true,serviceWorkers:"block"});
+const page=await browser.newPage({viewport:{width:853,height:394},isMobile:true,hasTouch:true,serviceWorkers:process.env.KINGDOMS_LIVE_SW==="1"?"allow":"block"});
 page.on("pageerror",e=>errors.push(String(e)));
 page.on("console",m=>{if(m.type()==="error")logs.push(m.text());});
 const read=()=>page.evaluate(()=>{
@@ -16,7 +17,7 @@ const save=async()=>{
  return page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")));
 };
 async function startup(){
- await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});
+ await page.goto(gameUrl,{waitUntil:"domcontentloaded"});
  await page.locator("#bootContinueButton").click({timeout:120000});
  await page.locator("#narrativeScreen").waitFor({state:"visible"});
  await page.locator("#narrativeSkip").click();
@@ -55,6 +56,26 @@ try{
  await page.screenshot({path:"qa-artifacts/brzezina-npc/contact.png"});
  assert.deepEqual(errors,[]);
  console.log("NPC real browser PASS",mode);
+ // Old public release saved the village map, but had no NPC population/routines.
+ // The upgrade must reconstruct residents without deleting inventory or moving the hero.
+ const prior=structuredClone(data);
+ delete prior.state.npcPopulations;delete prior.state.brzezina;
+ prior.state.clock={day:2,hour:10,minute:0};prior.state.paused=false;
+ await page.evaluate(p=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(p)),prior);
+ await startup();
+ const upgraded=await read();console.log("OLD SAVE UPGRADE",JSON.stringify(upgraded));
+ assert.equal(upgraded.runtime,"19");assert.ok(Number(upgraded.local)>=12);
+ assert.ok(Number(upgraded.rendered)>0);assert.equal(upgraded.error,"");
+ const recovered=await save();
+ assert.deepEqual(recovered.state.inventory,prior.state.inventory);
+ assert.deepEqual([recovered.state.player.map,recovered.state.player.x,recovered.state.player.y],["brzezina_001",29,55]);
+ assert.equal(recovered.state.clock.day,2);
+ assert.equal(Object.keys(recovered.state.brzezina.routines).length,19);
+ if(process.env.KINGDOMS_LIVE_SW==="1"){
+  assert.ok(await page.evaluate(()=>Boolean(navigator.serviceWorker.controller)),"Pages-style PWA must have an active service worker");
+ }
+ assert.deepEqual(errors,[]);
+ console.log("OLD SAVE AND PWA PASS",mode);
 }catch(e){
  console.log("FAIL DIAG",JSON.stringify(await read().catch(()=>({}))),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-25)));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/failure.png"}).catch(()=>{});
