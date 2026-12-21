@@ -13,6 +13,9 @@ const cache=new Set([...manifest[1].matchAll(/"([^"]+)"/g)].map(m=>new URL(m[1],
 const html=await read(new URL("index.html",root));
 const queue=[new URL("./",root),new URL("index.html",root)];
 for(const m of html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="(\.\/[^"]+)"[^>]*>/g))queue.push(new URL(m[1],root));
+// The startup gate imports the game and three shell modules only after the user continues.
+// These literal dynamic imports are mandatory boot dependencies, too.
+for(const m of html.matchAll(/\bimport\(\s*["'](\.\/[^"']+)["']\s*\)/g))queue.push(new URL(m[1],root));
 const seen=new Set(),missing=[];
 while(queue.length){
  const u=queue.shift();

@@ -22,7 +22,12 @@ export function openEstate(m,state,save,close,route){
   el("style",`
  #estatePanel{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(94vw,630px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;color:#efe9d4;background:#152523;border:1px solid #b69a61;border-radius:14px;padding:14px;font:15px/1.45 system-ui;text-align:left;touch-action:pan-y}
  #estatePanel::backdrop{background:#020a10bb}
- #estatePanel header{position:sticky;top:-14px;background:#152523;z-index:2;padding:8px 0}
+ #estatePanel header{position:sticky;top:-14px;background:#152523;z-index:2;padding:7px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:center;justify-content:stretch;min-width:0;width:100%;height:auto}
+ #estatePanel header>strong{grid-column:1;grid-row:1;min-width:0;font:700 18px/1.2 Georgia,serif;overflow-wrap:anywhere}
+ #estatePanel header>button:first-child{grid-column:2;grid-row:1;justify-self:end;float:none!important;margin:0;padding:5px 8px;min-height:32px;font-size:13px}
+ #estatePanel header>div{grid-column:1/-1;min-width:0;font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+ #estatePanel header>button:not(:first-child){grid-column:1/-1;justify-self:start}
+ #estatePanel header::before,#estatePanel header::after{display:none}
  #estatePanel strong{color:#f3cd85;font-size:18px}
  #estatePanel p{margin:8px 0}
  #estatePanel :is(button,input,select){box-sizing:border-box;min-height:38px;padding:7px;margin:2px;border:1px solid #658276;background:#233c36;color:inherit;font:inherit;width:auto;border-radius:6px;cursor:pointer;max-width:98%}
