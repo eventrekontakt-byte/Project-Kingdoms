@@ -1,9 +1,9 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03223-v1";
+const CACHE_VERSION="kingdoms-alpha-03224-v1";
 const ASSETS=[
  "./engine/estate.js?v=1.0.0",
  "./ui/estate.js?v=1.0.0",
- "./engine/game.js?v=0.3.223",
+ "./engine/game.js?v=0.3.224",
  "./engine/brzezina-market.js?v=1.2.0",
  "./engine/city-player.js?v=1.3.0",
  "./engine/city-npc-needs.js?v=1.1.0",
@@ -987,12 +987,18 @@ const ASSETS=[
 
 const root=self.registration.scope,url=p=>new URL(p,root).href;
 const PACK_MARKER=url("assets/catalogs/.offline-pack-status");
+const SHELL_MARKER=url("assets/catalogs/.offline-shell-status");
 const CATALOGS=["furniture/FTL_1.0.json","architecture/ATL_1.0.json","objects/OTL_1.0.json","nature/NTL_1.0.json","characters/CTL_1.0.json","asset-overrides-v1.json"].map(p=>"assets/catalogs/"+p);
 const sprite=p=>typeof p==="string"&&/^assets\/sprites\/[a-zA-Z0-9_./-]+\.(svg|png)$/.test(p)&&!p.includes("..");
 self.addEventListener("install",event=>{
+ // Installing almost a thousand optional historical files used to block the
+ // whole release on a slow connection or a single missing asset. Only the
+ // small entry shell is fetched here; all other assets are cached on demand
+ // and then warmed in a separate message after the online game has booted.
  event.waitUntil((async()=>{const cache=await caches.open(CACHE_VERSION);
-  for(let i=0;i<ASSETS.length;i+=12)await cache.addAll(ASSETS.slice(i,i+12).map(p=>new Request(url(p),{cache:"reload"})));
-  // Updates wait for existing clients to close; first install activates normally.
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+  try{await Promise.allSettled(["./","./index.html","./manifest.json"].map(p=>cache.add(new Request(url(p),{cache:"reload",signal:controller.signal}))));}
+  finally{clearTimeout(timer);}
  })());
 });
 self.addEventListener("activate",event=>{
@@ -1026,11 +1032,29 @@ function packPaths(data){
  for(const e of Object.values(data[5]?.assets||{}))for(const v of e.variants||[])if(sprite(v.sprite))set.add(v.sprite);
  return [...set].sort();
 }
-let packBusy=false;
+let packBusy=false,shellBusy=false;
+async function warmShell(){
+ if(shellBusy)return;
+ shellBusy=true;
+ try{
+  const cache=await caches.open(CACHE_VERSION);
+  if(await cache.match(SHELL_MARKER))return;
+  const paths=[...new Set(ASSETS)],keys=new Set((await cache.keys()).map(req=>req.url));
+  let failed=0;
+  for(let i=0;i<paths.length;i+=8){
+   await Promise.all(paths.slice(i,i+8).map(async p=>{
+    const href=url(p);if(keys.has(href))return;
+    try{await cache.add(new Request(href,{cache:"reload"}));keys.add(href);}catch{failed++;}
+   }));
+  }
+  if(!failed)await cache.put(SHELL_MARKER,new Response(JSON.stringify({version:CACHE_VERSION,total:paths.length})));
+ }finally{shellBusy=false;}
+}
 self.addEventListener("message",event=>{
  const port=event.ports?.[0],type=event.data?.type;
  if(type==="BOOT_VERSION"){port?.postMessage({version:CACHE_VERSION});return;}
  if(type==="ACTIVATE_BOOT"&&event.data.version===CACHE_VERSION){event.waitUntil(self.skipWaiting());return;}
+ if(type==="WARM_SHELL"&&event.data.version===CACHE_VERSION){event.waitUntil(warmShell().catch(error=>console.warn("Offline shell",error)));return;}
  if(!port||!["PACK_STATUS","PREPARE_PACK"].includes(type))return;
  const post=data=>port.postMessage(data);
  event.waitUntil((async()=>{

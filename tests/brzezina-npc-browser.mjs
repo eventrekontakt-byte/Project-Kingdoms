@@ -60,8 +60,8 @@ try{
    return {title:document.title,version,hasIron:catalog.includes('"iron-bar":'),save:localStorage.getItem("kingdoms-test-preserve")};
   });
   console.log("HOT WORKER UPGRADE",JSON.stringify(upgraded));
-  assert.match(upgraded.title,/0\.3\.223/);
-  assert.equal(upgraded.version,"kingdoms-alpha-03223-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
+  assert.match(upgraded.title,/0\.3\.224/);
+  assert.equal(upgraded.version,"kingdoms-alpha-03224-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
  }
  console.log("SPAWN",JSON.stringify(await read()),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-10)));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/spawn.png"});
