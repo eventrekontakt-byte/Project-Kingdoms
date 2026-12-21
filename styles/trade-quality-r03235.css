@@ -1,0 +1,28 @@
+/* Quality and wear are readable at a glance without changing the draggable ledger. */
+#tradePanel .trade-slot{grid-template-rows:minmax(0,1fr) auto auto auto;height:103px;gap:2px}
+#tradePanel .trade-slot-visual{height:46px}
+#tradePanel .trade-slot-visual .trade-art{width:46px}
+#tradePanel .trade-quality{font-size:10px;line-height:1.05;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c3bda5}
+#tradePanel [data-quality="poor"] .trade-quality,#tradePanel [data-quality="poor"] .trade-basket-quality{color:#d8aa94}
+#tradePanel [data-quality="good"] .trade-quality,#tradePanel [data-quality="good"] .trade-basket-quality{color:#aedb91}
+#tradePanel [data-quality="excellent"] .trade-quality,#tradePanel [data-quality="excellent"] .trade-basket-quality{color:#9ed0e5}
+#tradePanel [data-quality="masterwork"] .trade-quality,#tradePanel [data-quality="masterwork"] .trade-basket-quality{color:#e6bcf0}
+#tradePanel [data-quality="legendary"] .trade-quality,#tradePanel [data-quality="legendary"] .trade-basket-quality{color:#f3d16f}
+#tradePanel .trade-basket-quality{font-size:9px;color:#c3bda5}
+#tradePanel .trade-basket-item{flex-basis:133px;min-height:74px}
+#tradePanel .trade-basket-list{min-height:80px}
+@media(max-height:500px){
+ #tradePanel .trade-slot{height:77px;gap:1px}
+ #tradePanel .trade-slot-visual{height:33px}
+ #tradePanel .trade-slot-visual .trade-art{width:33px}
+ #tradePanel .trade-quality{font-size:9px}
+ #tradePanel .trade-basket-item{flex-basis:122px;min-height:64px}
+ #tradePanel .trade-basket-list{min-height:70px}
+}
+@media(max-width:540px){
+ #tradePanel .trade-slot{height:84px;gap:1px}
+ #tradePanel .trade-grid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+ #tradePanel .trade-slot-visual{height:35px}
+ #tradePanel .trade-slot-visual .trade-art{width:35px}
+ #tradePanel .trade-quality{font-size:9px}
+}

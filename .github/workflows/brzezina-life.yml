@@ -17,6 +17,7 @@ jobs:
       - run: node tests/crafting.mjs
       - run: node tests/estate-production.mjs
       - run: node tests/item-trade.mjs
+      - run: node tests/quality-trade.mjs
       - run: node tests/item-layout.mjs
       - run: node tests/npc-errands.mjs
       - run: node tests/resident-dialogue.mjs

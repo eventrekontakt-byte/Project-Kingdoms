@@ -28,14 +28,14 @@ export function canRob(state,n,stock=null){
  return !n.sleeping&&!n.indoor&&!!n.reputation&&canGreet(state,n)&&distance(n,state.player)===1&&Number.isSafeInteger(count)&&count>0&&
   !n.reputation?.thefts?.some(e=>e.victim===n.id&&now-e.at<1440);
 }
-export function robBread(state,actors,n,scene,stock=null){
+export function robBread(state,actors,n,scene,stock=null,lot=null){
  const p=state.player,now=gameMinute(state.clock);
  if(!actors.includes(n)||!canRob(state,n,stock)||scene?.id!==p.map||!clearView(scene,p,n,state.doors))
   return {ok:false,message:"Nie można teraz zabrać chleba."};
  const range=state.clock.hour>=20||state.clock.hour<6?3:6;
  const seen=actors.filter(a=>a.map===p.map&&a.vitals?.hp>0&&a.reputation&&!a.indoor&&!a.home?.sleep&&!a.sleeping&&
   (a===n||distance(a,p)<=range&&clearView(scene,a,p,state.doors)&&clearView(scene,a,n,state.doors)));
- if(!addItems(state.inventory,[{itemId:"bread",quantity:1,legal:"stolen",owner:n.id,origin:scene.id+".theft"}]).length)return {ok:false,message:"Brak miejsca na chleb."};
+ if(!addItems(state.inventory,[{...lot,itemId:"bread",quantity:1,legal:"stolen",owner:n.id,origin:lot?.origin??scene.id+".theft",...(lot?.uid?{theftOrigin:scene.id+".theft"}:{})}]).length)return {ok:false,message:"Brak miejsca na chleb."};
  if(stock)stock.bread--;else n.home.food--;
  let fleeing=0;
  for(const a of seen){

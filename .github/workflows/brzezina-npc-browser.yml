@@ -6,6 +6,8 @@ on:
       - 'tests/brzezina-npc-browser.mjs'
       - 'engine/game.js'
       - 'ui/trade*.js'
+      - 'systems/market-goods*.js'
+      - 'engine/city-crime*.js'
       - 'ui/crafting*.js'
       - 'ui/estate*.js'
       - 'engine/estate*.js'

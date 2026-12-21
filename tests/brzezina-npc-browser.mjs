@@ -80,8 +80,8 @@ try{
    return {title:document.title,version,hasIron:catalog.includes('"iron-bar":'),save:localStorage.getItem("kingdoms-test-preserve")};
   });
   console.log("HOT WORKER UPGRADE",JSON.stringify(upgraded));
-  assert.match(upgraded.title,/0\.3\.234/);
-  assert.equal(upgraded.version,"kingdoms-alpha-03234-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
+  assert.match(upgraded.title,/0\.3\.235/);
+  assert.equal(upgraded.version,"kingdoms-alpha-03235-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
  }
  console.log("SPAWN",JSON.stringify(await read()),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-10)));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/spawn.png"});
@@ -168,7 +168,7 @@ try{
  Object.assign(tradeData.state.player,stand);tradeData.state.camera={x:stand.x+.5,y:stand.y+.5,zoom:1};
  await page.evaluate(async payload=>{
   const {normalizeInventory}=await import("./systems/inventory.js?v=1.2.0");
-  payload.state.inventory=normalizeInventory([{itemId:"coins",quantity:100},{itemId:"cheese",quantity:3},{itemId:"sword"}]);delete payload.state.inventoryLayout;payload.state.equipment={};
+  payload.state.inventory=normalizeInventory([{itemId:"coins",quantity:100},{itemId:"cheese",quantity:3},{itemId:"sword"},{itemId:"cheese",quantity:2,quality:"masterwork",condition:83,creator:"Bohater",origin:"estate.dairy",customName:"Ser z posiadłości"}]);delete payload.state.inventoryLayout;payload.state.equipment={};
   localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(payload));
  },tradeData);
  await startup();
@@ -232,6 +232,23 @@ try{
  assert.match(await trade.locator("#tradeStatus").textContent(),/Kupiono/);
  assert.ok(await trade.locator("#tradeConfirm").isDisabled());
  await trade.locator("#tradeConfirm").evaluate(b=>b.click());
+ // One specific crafted lot travels through the draggable trade UI and save.
+ const craftedShelf=trade.locator('[data-action="sell"][data-item-id="cheese"][data-quality="masterwork"]');
+ assert.equal(await craftedShelf.count(),1);
+ assert.equal(await craftedShelf.getAttribute("data-condition"),"83");
+ assert.match(await craftedShelf.getAttribute("aria-label"),/Mistrzowska.*83%.*Bohater.*estate.dairy/);
+ await mouseDrag(craftedShelf,trade.locator('[data-trade-basket="sell"]'),trade);
+ assert.match(await trade.locator('[data-quality="masterwork"] .trade-basket-quality').textContent(),/Mistrzowska.*83%/);
+ await trade.locator("#tradeConfirm").click();
+ assert.match(await trade.locator("#tradeStatus").textContent(),/Sprzedano/);
+ const ownedLot=trade.locator('[data-action="buy"][data-item-id="cheese"][data-quality="masterwork"]');
+ assert.equal(await ownedLot.count(),1);
+ assert.equal(await ownedLot.getAttribute("data-creator"),"Bohater");
+ await ownedLot.click();
+ await page.screenshot({path:"qa-artifacts/brzezina-npc/trade-quality.png"});
+ await trade.locator("#tradeConfirm").click();
+ assert.match(await trade.locator("#tradeStatus").textContent(),/Kupiono/);
+ console.log("QUALITY-SPECIFIC ITEM DRAG AND BUYBACK PASS",mode);
  await bread.click(); // Choosing, then closing must not spend any additional coins.
  await page.keyboard.press("Escape");await trade.waitFor({state:"detached"});
  await dialogue.waitFor({state:"visible"});
@@ -240,6 +257,9 @@ try{
  assert.equal(traded.state.inventory.filter(r=>r.itemId==="bread").reduce((n,r)=>n+r.quantity,0),2);
  assert.equal(traded.state.brzezina.market.shops.inn.stock.bread,beforeTrade.state.brzezina.market.shops.inn.stock.bread-2);
  assert.equal(traded.state.inventory.find(r=>r.itemId==="cheese").quantity,3);
+ const craftedBack=traded.state.inventory.filter(r=>r.customName==="Ser z posiadłości");
+ assert.equal(craftedBack.reduce((n,r)=>n+r.quantity,0),2);
+ assert.ok(craftedBack.every(r=>r.quality==="masterwork"&&r.condition===83&&r.creator==="Bohater"&&r.origin==="estate.dairy"));
  assert.deepEqual(errors,[]);
  console.log("SHARED TRADE PASS",mode);
  // Live workshop: locked recipe, quantity, method, materials and save/reload.
@@ -279,7 +299,7 @@ try{
  // reserve inputs/pay, close the panel, reload at a later game-clock time.
  const estateFixture=structuredClone(data);
  const estatePlot=await page.evaluate(async()=>{
-  const {loadBrzezinaDev}=await import("./engine/mfs/brzezina-dev.js"),{estateManager,grant}=await import("./engine/estate-r03234.js?v=03234");
+  const {loadBrzezinaDev}=await import("./engine/mfs/brzezina-dev.js"),{estateManager,grant}=await import("./engine/estate-r03235.js?v=03235");
   const {bundle}=await loadBrzezinaDev(new URL("./maps/",document.baseURI).href);
   const manager=estateManager(bundle,{player:bundle.spawn,buildingEdits:{}}),p=manager.plots.get(grant);
   return {id:grant,front:p.fronts[0],plan:manager.suggest(p,0,2)};
