@@ -80,8 +80,8 @@ try{
    return {title:document.title,version,hasIron:catalog.includes('"iron-bar":'),save:localStorage.getItem("kingdoms-test-preserve")};
   });
   console.log("HOT WORKER UPGRADE",JSON.stringify(upgraded));
-  assert.match(upgraded.title,/0\.3\.232/);
-  assert.equal(upgraded.version,"kingdoms-alpha-03232-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
+  assert.match(upgraded.title,/0\.3\.233/);
+  assert.equal(upgraded.version,"kingdoms-alpha-03233-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
  }
  console.log("SPAWN",JSON.stringify(await read()),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-10)));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/spawn.png"});
@@ -242,6 +242,39 @@ try{
  assert.equal(traded.state.inventory.find(r=>r.itemId==="cheese").quantity,3);
  assert.deepEqual(errors,[]);
  console.log("SHARED TRADE PASS",mode);
+ // Live workshop: locked recipe, quantity, method, materials and save/reload.
+ const craftFixture=structuredClone(data);
+ const station=await page.evaluate(async()=>{const {mfsScene}=await import("./engine/mfs/core.js?v=0.3.29");const map="brzezina_001.b005.f0",o=mfsScene(map).records.get(map+".o2");return {map,...o.stations.find(s=>s.action==="smith").approach};});
+ Object.assign(craftFixture.state.player,{...station,floor:0,z:0});
+ craftFixture.state.player.craftingSkills={};craftFixture.state.clock={day:1,hour:8,minute:0};craftFixture.state.paused=false;
+ Object.assign(craftFixture.state.player.vitals,{hp:100,energy:100,satiety:100,hydration:100,rest:100});
+ craftFixture.state.camera={x:station.x+.5,y:station.y+.5,zoom:1};
+ craftFixture.state.inventory=[{itemId:"iron-bar",quantity:2},{itemId:"plank",quantity:2},{itemId:"coins",quantity:100}].map(r=>({...r,owner:"gracz",legal:"legal"}));craftFixture.state.equipment={};
+ await page.evaluate(p=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(p)),craftFixture);
+ await startup(true);
+ await page.evaluate(()=>document.querySelector("#interactBtn").click());
+ await page.locator("#objectPanel").getByRole("button",{name:"Otwórz warsztat",exact:true}).click();
+ const workshop=page.locator("#craftPanel");await workshop.waitFor({state:"visible"});
+ await workshop.locator('[data-recipe="sword"]').click();assert.ok(await workshop.locator("#craftConfirm").isDisabled());
+ await workshop.locator('[data-recipe="dagger"]').click();
+ await workshop.locator("#craftQuantity").fill("21");assert.ok(await workshop.locator("#craftConfirm").isDisabled());
+ await workshop.locator("#craftQuantity").fill("2");await workshop.locator("#craftMethod").selectOption("precise");
+ assert.match(await workshop.textContent(),/120 min/);assert.match(await workshop.textContent(),/Dobra/);
+ assert.ok(await workshop.locator("#craftConfirm").isEnabled());
+ await page.screenshot({path:"qa-artifacts/brzezina-npc/crafting.png"});
+ await page.setViewportSize({width:390,height:844});await page.screenshot({path:"qa-artifacts/brzezina-npc/crafting-portrait.png"});
+ await workshop.locator("#craftConfirm").click();
+ assert.match(await workshop.locator("#craftStatus").textContent(),/Wytworzono/);
+ assert.ok(await workshop.locator("#craftConfirm").isDisabled());
+ await workshop.getByRole("button",{name:"Wróć",exact:true}).click();
+ await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ const crafted=await save(),daggers=crafted.state.inventory.filter(r=>r.itemId==="dagger");
+ assert.equal(daggers.length,2);assert.equal(new Set(daggers.map(r=>r.uid)).size,2);assert.ok(daggers.every(r=>r.quality==="good"&&r.creator==="gracz"));
+ assert.equal(crafted.state.inventory.find(r=>r.itemId==="coins").quantity,94);
+ assert.equal(crafted.state.player.craftingSkills.smithing.xp,2);
+ assert.ok(crafted.state.clock.hour>=10);
+ await page.setViewportSize({width:853,height:394});
+ assert.deepEqual(errors,[]);console.log("WORKSHOP BROWSER PASS",mode);
  // Old public release saved the village map, but had no NPC population/routines.
  // The upgrade must reconstruct residents without deleting inventory or moving the hero.
  const prior=structuredClone(data);

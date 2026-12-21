@@ -1,3 +1,4 @@
+import {marketRecipe,missingMaterial} from "../systems/crafting-catalog.js?v=1.0.0";
 import {canRob,robBread} from "./city-crime.js?v=1.1.0";
 import {terms} from "./npc-social.js?v=1.1.0";
 import {onDuty,errandWindow} from "./npc-day.js?v=1.2.0";
@@ -5,6 +6,7 @@ import {definition,addItems,inventorySummary} from "../systems/inventory.js?v=1.
 
 // Configured once per settlement. Item definitions and inventory transactions stay global.
 export function createMarket({shops,recipes={},routes={},purchases={},ids,kitchen,origin,ledger}){
+ recipes=Object.fromEntries(Object.entries(recipes).map(([id,raw])=>{const r=marketRecipe(raw);if(!r)throw Error("Nieznana receptura "+id);return [id,r];}));
  const units=n=>Number.isInteger(n)&&n>=1&&n<=99;
  for(const [id,[label,stock]] of Object.entries(shops)){
   if(!ids.includes(id)||!label||!Object.keys(stock).length)throw Error("Niepoprawny sklep "+id);
@@ -49,8 +51,8 @@ function manufacture(m,id){
  const recipe=recipes[id];if(!recipe)return;
  const [inputs,out,n,max,runs=1]=recipe,stock=m.shops[id].stock;
  for(let i=0;i<runs&&stock[out]+n<=max;i++){
-  const missing=Object.keys(inputs).find(k=>stock[k]<inputs[k]);
-  if(missing){note(m,shops[id][0]+" · brakuje surowca („"+name(missing)+"”)");break;}
+  const missing=missingMaterial(inputs,k=>stock[k]);
+  if(missing){note(m,shops[id][0]+" · brakuje surowca („"+name(missing[0])+"”)");break;}
   for(const [k,c] of Object.entries(inputs))stock[k]-=c;
   stock[out]+=n;
  }
