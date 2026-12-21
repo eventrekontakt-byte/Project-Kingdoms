@@ -1,22 +1,26 @@
+import {craftQuality,materialScore} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {marketRecipe,missingMaterial} from "../systems/crafting-catalog.js?v=1.0.0";
 import {canRob,robBread} from "./city-crime.js?v=1.1.0";
 import {terms} from "./npc-social.js?v=1.1.0";
 import {onDuty,errandWindow} from "./npc-day.js?v=1.2.0";
-import {definition,addItems,inventorySummary,itemName} from "../systems/inventory.js?v=1.2.0";
+import {definition,addItems,inventorySummary,itemName,normalizeInventory} from "../systems/inventory.js?v=1.2.0";
 
 import {bulkQuantity,itemTradable,coinTradable,inventoryTradeGroups,lotOfferId,restoreLots,firstStock,takeStock,putStock,quoteModel,unitPrice,pricedBasket,tradeIdentity,quoteToken,tradeDetails} from "../systems/market-goods.js?v=1.0.0";
 
 // Configured once per settlement. Item definitions and inventory transactions stay global.
 export function createMarket({shops,recipes={},routes={},purchases={},ids,kitchen,origin,ledger}){
- recipes=Object.fromEntries(Object.entries(recipes).map(([id,raw])=>{const r=marketRecipe(raw);if(!r)throw Error("Nieznana receptura "+id);return [id,r];}));
+ recipes=Object.fromEntries(Object.entries(recipes).map(([id,raw])=>{
+  const steps=raw?.steps??[raw];if(!Array.isArray(steps)||!steps.length||steps.length>12)throw Error("Nieprawidłowa produkcja "+id);
+  return [id,steps.map(step=>{const spec=marketRecipe(step),level=step?.level??null;if(!spec||level!==null&&(!Number.isInteger(level)||level<0||level>100))throw Error("Nieznana receptura "+id);return {spec,level};})];
+ }));
  const units=n=>Number.isInteger(n)&&n>=1&&n<=99;
  for(const [id,[label,stock]] of Object.entries(shops)){
   if(!ids.includes(id)||!label||!Object.keys(stock).length)throw Error("Niepoprawny sklep "+id);
   for(const [k,n] of Object.entries(stock)){
    if(!definition(k)||k==="coins"||!units(n)||definition(k).waterCapacity)throw Error("Niepoprawny towar "+k);
   }
-  if(recipes[id]){
-   const [inputs,out,n,max,runs=1]=recipes[id];
+  for(const {spec} of recipes[id]||[]){
+   const [inputs,out,n,max,runs=1]=spec;
    if(!stock[out]||!units(n)||!units(max)||!units(runs)||Object.entries(inputs).some(([k,q])=>!stock[k]||!units(q)))
     throw Error("Niepoprawna receptura "+id);
   }
@@ -51,13 +55,22 @@ function marketState(raw){
 const name=k=>definition(k).name;
 function note(m,msg){m.log.unshift("Dzień "+m.day+" · "+msg);m.log.length=Math.min(8,m.log.length);}
 function manufacture(m,id){
- const recipe=recipes[id];if(!recipe)return;
- const [inputs,out,n,max,runs=1]=recipe,stock=m.shops[id].stock;
- for(let i=0;i<runs&&stock[out]+n<=max;i++){
-  const missing=missingMaterial(inputs,k=>stock[k]);
-  if(missing){note(m,shops[id][0]+" · brakuje surowca („"+name(missing[0])+"”)");break;}
-  for(const [k,c] of Object.entries(inputs))takeStock(m.shops[id],k,c);
-  stock[out]+=n;
+ const shop=m.shops[id];if(!shop)return;
+ const stock=shop.stock;
+ for(const {spec,level} of recipes[id]||[]){
+  const [inputs,out,n,max,runs=1]=spec;
+  for(let i=0;i<runs&&stock[out]+n<=max;i++){
+   const missing=missingMaterial(inputs,k=>stock[k]);
+   if(missing){note(m,shops[id][0]+" · brakuje surowca („"+name(missing[0])+"”)");break;}
+   let score=0,materials=0;
+   for(const [k,c] of Object.entries(inputs)){
+    const goods=takeStock(shop,k,c);materials+=c;score+=goods.bulk*30+goods.lots.reduce((sum,row)=>sum+materialScore(row)*row.quantity,0);
+   }
+   if(level===null){stock[out]+=n;continue;}
+   const quality=craftQuality(level,materials?score/materials:30).quality,creator=origin+"."+id;
+   const lots=normalizeInventory([{itemId:out,quantity:n,quality,condition:100,creator,origin:creator+".production",owner:creator,legal:"legal"}]);
+   putStock(shop,out,{lots},creator);
+  }
  }
 }
 function dispatch(m,id,r){
@@ -245,7 +258,7 @@ function marketPanel(panel,make,button,state,v,a,trade){
   const people=Object.values(m.people);
   panel.append(make("h4","Gospodarka wsi"),make("p","Wypłaty dziś · "+people.filter(r=>r.paid===state.clock.day).length+"/"+ids.length+" · Pominięte posiłki od początku · "+people.reduce((s,r)=>s+r.missed,0)));
   const missing=[];
-  for(const [id,[inputs,output,,max]] of Object.entries(recipes)){
+  for(const [id,steps] of Object.entries(recipes))for(const {spec:[inputs,output,,max]} of steps){
    const stock=m.shops[id].stock;
    if(stock[output]>=max)continue;
    for(const [k,n] of Object.entries(inputs))if(stock[k]<n)missing.push(shops[id][0]+" · "+name(k)+" ×"+(n-stock[k]));
@@ -271,9 +284,7 @@ function marketPanel(panel,make,button,state,v,a,trade){
  panel.append(make("h4",shops[a.id][0]+" · handel"),make("p","Twoje monety · "+amount(state)+" | Kasa · "+s.cash),
   make("p","Skup legalnych, niezałożonych i niezniszczonych towarów. Cena zależy od jakości, stanu i podaży."));
  for(const o of offers(state,a))panel.append(button((o.buy?"Kup":"Sprzedaj")+" · "+o.name+" · "+tradeDetails(o)+" · "+o.price+" monet (×"+o.n+" dostępnych)",()=>trade(o)));
- const recipe=recipes[a.id];
- if(recipe&&Object.keys(recipe[0]).length){
-  const [inputs,out,n]=recipe;
+ for(const {spec:[inputs,out,n]} of recipes[a.id]||[])if(Object.keys(inputs).length){
   panel.append(make("p","Produkcja · "+Object.entries(inputs).map(([k,c])=>name(k)+" ×"+c).join(" + ")+" → "+name(out)+" ×"+n));
  }
  const empty=Object.keys(s.stock).filter(k=>!s.stock[k]);
@@ -291,7 +302,8 @@ export function marketFor(rows,kitchen,origin,ledger){
  }
  for(const r of rows)if(r.shop){
   shops[r.id]=[r.shop.name||r.name,r.shop.stock];
-  if(r.shop.recipe)recipes[r.id]=r.shop.recipe;
+  if(r.shop.recipes)recipes[r.id]={steps:r.shop.recipes};
+  else if(r.shop.recipe)recipes[r.id]=r.shop.recipe;
   if(r.shop.delivery){
    if(!r.errand)throw Error("Dostawa bez trasy "+r.id);
    routes[r.id]=r.shop.delivery;

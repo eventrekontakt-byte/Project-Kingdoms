@@ -1,3 +1,4 @@
+import {nearbyDeposits,miningActions,mineOre} from "./mining.js?v=1.0.0";
 import {craftActions,useCraft} from "./brzezina-crafting.js?v=1.0.0";
 import {farmActions,useFarm} from "./brzezina-farming.js?v=1.0.1";
 import {forestryActions,fellTree} from "./brzezina-forestry.js?v=1.0.2";
@@ -31,6 +32,7 @@ export function interactionActorMarker(state,o,explicit=false){
 function faunaCorpse(state,id){return faunaActors(state).find(a=>a.hp===0&&a.id+".body"===id)||null;}
 export function nearbyObjects(player,state=null){
  const {w,h}=mapSize(player.map),seen=new Set(),out=[];
+ for(const node of nearbyDeposits(player)){out.push(node);seen.add(node.id);}
  if(state&&player.map===MAP&&player.floor===0&&player.prologue?.awakening==="complete"&&Math.abs(player.x-81)+Math.abs(player.y-55)<=1&&!state.encounter?.actors?.[RESCUE_SURVIVOR]&&RESCUE_HOSTAGES.every(id=>state.encounter?.actors?.[id]?.vitals.hp>0)){out.push({id:RESCUE_SURVIVOR+".escort",kind:"rescue_survivor",type:"actor_marker",name:"Ranny podróżny — eskorta",geometry:{x:81,y:55},description:"Zabierz rannego do grupy ocalałych."});}
  for(const a of faunaActors(state)){if(a.hp!==0||Math.abs(player.x-a.x)+Math.abs(player.y-a.y)>1)continue;const id=a.id+".body";out.push({id,name:"Tusza: "+FAUNA_SPECIES[a.species].name,type:"corpse",kind:"container",description:"Zasoby upolowanego zwierzęcia.",geometry:{x:a.x,y:a.y},blocking:false});seen.add(id);}
  if(state)for(const a of huntingTargets(state)){const id=a.id+".hunt",def=FAUNA_SPECIES[a.species];out.push({id,actorId:a.id,name:def.name,kind:"hunt",type:"animal",description:"Dzikie zwierzę · "+a.hp+"/"+def.hp+" HP.",geometry:{x:a.x,y:a.y},blocking:false});seen.add(id);}
@@ -129,7 +131,7 @@ export function objectActions(object,state){
  const seats=state.player?seatOptions(mfsScene(state.player.map),object):[];
  if(activeSeat(state)?.objectId===object.id)actions.push({id:"stand",label:"Wstań"});
  else if(object.kind==="sit"||seats.some(s=>s.approach.x===state.player.x&&s.approach.y===state.player.y))actions.push({id:"sit",label:"Usiądź"});
- actions.push(...mealActions(state,object),...forestryActions(state,object),...farmActions(state,object),...craftActions(state,object));
+ actions.push(...mealActions(state,object),...forestryActions(state,object),...farmActions(state,object),...miningActions(state,object),...craftActions(state,object));
  if(isBrzezinaFire(object))actions.push(...fireActions(state,object));
  else if(object.kind==="fireplace")actions.push({id:"light",label:rec.lit?"Zgaś":"Rozpal"});
  return actions;
@@ -140,6 +142,7 @@ export function useObject(state,object,action){
  object=actual;
  if(typeof action==="string"&&action.startsWith("craft_"))return useCraft(state,object,action);
  if(typeof action==="string"&&action.startsWith("farm_"))return useFarm(state,object,action);
+ if(action==="mine_ore")return mineOre(state,object).message;
  if(action==="forestry_fell")return fellTree(state,object);
  if(typeof action==="string"&&action.startsWith("meal_"))return useMeal(state,object,action);
  if(typeof action==="string"&&action.startsWith("fire_"))return useFire(state,object,action);

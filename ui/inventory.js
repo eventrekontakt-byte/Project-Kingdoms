@@ -4,7 +4,7 @@ import {itemIcon} from "./item-art.js?v=1.0.0";
 import {WEAPON_PROFILES} from "../systems/combat-rules.js?v=1.0.4";
 import {RANGED_PROFILES} from "../systems/ranged-combat.js?v=1.0.1";
 import {JASON,companionInventoryView,transferCompanionItem,equipCompanionItem,unequipCompanionItem,consumeForCompanion} from "../systems/party-combat.js?v=1.8.26";
-import {CATEGORIES,SLOTS,QUALITY_LABELS,RARITY_LABELS,QUALITY,DEV_KIT} from "../assets/catalogs/items/item-catalog.js?v=1.3.1";
+import {CATEGORIES,SLOTS,QUALITY_LABELS,RARITY_LABELS,QUALITY,DEV_KIT} from "../assets/catalogs/items/item-catalog.js?v=1.3.2";
 import {definition,itemName,inventorySummary,conditionMultiplier,equipItem,unequip,addItems,itemUnitMass,waterPortions} from "../systems/inventory.js?v=1.2.0";
 import {VITAL_LABELS,vitalLimits,normalizeVitals,consumableEffects,consumeItem,nearFreshWater,fillFlask,drinkAtStream,conditionEffects,conditionSummary} from "../systems/vitals.js?v=1.3.3";
 export function setupInventory({getState,attributes,canOpen,isDev,onOpen,onClose,onChange,onDrop=()=>({ok:false,message:"Niedostępne."}),drawHero=async()=>false,drawCompanion=async()=>false}){

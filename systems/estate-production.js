@@ -12,6 +12,7 @@ export const FACILITIES=Object.freeze({
  mill:{name:"Żarna",recipes:["mill"],cost:{wood:2,plank:1},minutes:30},
  oven:{name:"Piec kuchenny",recipes:["inn","bakery"],cost:{wood:3,plank:2,"iron-bar":1},minutes:60,heated:true},
  carpenter:{name:"Stół stolarski",recipes:["carpenter"],cost:{plank:2,"iron-bar":1},minutes:45},
+ smelter:{name:"Piec hutniczy",recipes:["smelter"],cost:{wood:4,plank:3,"iron-bar":2},minutes:90},
  smith:{name:"Kuźnia",recipes:["smith"],cost:{plank:3,"iron-bar":3},minutes:90,heated:true},
  herbs:{name:"Stół zielarski",recipes:["herbs"],cost:{plank:2,bowl:1},minutes:30},
  sewing:{name:"Stół krawiecki",recipes:["sewing"],cost:{plank:2,"iron-bar":1},minutes:30},

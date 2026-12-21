@@ -1,4 +1,5 @@
 // BRZEZINA-INTERACTION R1A: renderer-independent, public-land harvest nodes.
+import {BRZEZINA_DEPOSITS} from "./brzezina-mining.js?v=1.0.0";
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {readManagedCatalog,chooseVariant,validSprite} from "./asset-overrides.js?v=0.3.50";
 import {definition} from "../systems/inventory.js?v=1.2.0";
@@ -22,6 +23,7 @@ export function planBrzezinaResources(bundle,data,ntl){
  for(const k of [...s.portals.keys(),...s.doors.keys()])reserve(k%w,Math.floor(k/w),1);
  for(const p of [...s.places,...(s.worldExits||[])])reserve(p.x,p.y,1);
  reserve(spawn.x,spawn.y,2);
+ for(const n of BRZEZINA_DEPOSITS)reserve(n.x,n.y,1);
  const start=at(spawn.x,spawn.y),queue=[start];reachable.add(start);
  for(let i=0;i<queue.length;i++){const k=queue[i],x=k%w,y=Math.floor(k/w);for(const [dx,dy] of dirs){const nx=x+dx,ny=y+dy,n=at(nx,ny);if(!inside(nx,ny)||reachable.has(n)||s.blocked(nx,ny)||s.portals.has(n)||s.doors.has(n))continue;reachable.add(n);queue.push(n);}}
  const byId=new Map((ntl?.entries||[]).map(e=>[e.id,e]));

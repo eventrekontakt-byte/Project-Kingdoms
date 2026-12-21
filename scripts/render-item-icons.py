@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Original hand-authored raster game icons. Re-run to reproduce the 73 individual PNGs."""
+"""Original hand-authored raster game icons. Re-run to reproduce the individual PNGs."""
 from PIL import Image, ImageDraw
 from pathlib import Path
-import math, random, json, subprocess
+import math, random, json, subprocess, sys
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'assets/sprites/items/icons-r03231'; OUT.mkdir(parents=True,exist_ok=True)
 N=96; S=3; O='#34271e'; LIGHT='#e4cf9a'; RNG=random.Random(23)
@@ -120,6 +120,24 @@ def other(a,id):
  a.shadow()
  if id=='salve':
   a.r((22,35,74,76),'#a78354',O,2,8);a.e((21,27,75,47),'#d6b77c');a.e((27,31,69,42),'#e7d7a2');a.r((23,25,73,35),'#5f7c4c',O,1.5,3);a.r((31,50,65,65),'#e2cb94',O,1,2);flower(a,48,57,'#fff0c7','#cda42f',6)
+ elif id=='iron-ore':
+  a.p([(12,62),(19,35),(38,23),(61,28),(83,43),(86,65),(65,80),(29,77)],'#675e56')
+  a.p([(19,35),(38,23),(61,28),(70,43),(48,55),(27,48)],'#aaa092')
+  a.p([(48,55),(70,43),(83,43),(86,65),(65,80),(48,72)],'#52534e')
+  a.p([(25,39),(39,30),(48,36),(38,46)],'#ba7652','#704830')
+  a.p([(51,57),(68,44),(79,50),(71,66),(59,70)],'#a86647','#633e32')
+  a.p([(18,60),(30,51),(41,60),(34,70)],'#d2915c','#76503c')
+  a.l([(30,26),(40,21),(59,26)],'#e0c1a0',1.8)
+ elif id=='charcoal':
+  for x,y,z in [(13,50,24),(40,49,26),(58,38,25),(29,30,27),(52,59,25)]:
+   a.p([(x,y),(x+z*.55,y-9),(x+z,y+4),(x+z*.8,y+18),(x+5,y+20)],'#333937','#171b19')
+   a.p([(x,y),(x+z*.55,y-9),(x+z,y+4),(x+z*.38,y+7)],'#5a625d',None)
+   a.l([(x+5,y+3),(x+12,y+7),(x+9,y+13)],'#92928a',1)
+ elif id=='pickaxe':
+  a.l([(22,84),(66,28)],O,10);a.l([(22,84),(66,28)],'#93643c',7);a.l([(21,81),(64,30)],'#d1a26d',2)
+  a.p([(36,15),(49,12),(67,18),(83,34),(88,49),(78,39),(65,30),(51,25),(39,27),(27,36)],'#8b9b9b','#394445',2)
+  a.l([(35,18),(49,15),(65,21),(78,33)],'#d1d9cf',2)
+  a.p([(60,24),(67,27),(63,34),(56,31)],'#51473c')
  elif id=='iron-bar':
   a.p([(15,42),(55,19),(83,32),(82,53),(41,77),(15,64)],'#5c6e71');a.p([(15,42),(55,19),(83,32),(42,56)],'#b9c3c0');a.p([(42,56),(83,32),(82,53),(41,77)],'#829497');a.l([(24,43),(55,25),(72,33)],'#e4e6d9',2)
  elif id=='fishing-rod':
@@ -201,6 +219,7 @@ def gather(a,id):
  raise ValueError(id)
 
 ids=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {ITEMS} from './assets/catalogs/items/item-catalog.js'; console.log(JSON.stringify(Object.keys(ITEMS)));"],cwd=ROOT))
+if len(sys.argv)>1:ids=[i for i in ids if i in sys.argv[1:]]
 for id in ids:
  a=Art();rot=0
  if id in ['sword','greatsword','mace','warhammer','dagger','axe','greataxe','spear','halberd','shortbow','longbow','crossbow','bolt','arrow']:rot=weapons(a,id)

@@ -20,6 +20,9 @@ import {homeView,provisionOptions,giveProvision} from "./city-home.js?v=1.5.0";
 import {openCraftWindow,closeCraftWindow} from "../ui/crafting.js?v=1.0.0";
 import {craftingNotice,craftActions,normalizeCraftingSkills,craftingRecipes,craftBatch} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {registerFishing,fishingSpot,fishStock,fishAt} from "../systems/brzezina-fishing.js?v=1.0.0";
+import {registerBrzezinaMining,depositCells} from "./brzezina-mining.js?v=1.0.0";
+import {miningNotice} from "../systems/mining.js?v=1.0.0";
+import {enqueueMining} from "./mining-art.js?v=1.0.0";
 import {registerFarming,farmNotice} from "../systems/brzezina-farming.js?v=1.0.1";
 import {registerForestry,forestryNotice} from "../systems/brzezina-forestry.js?v=1.0.2";
 import {loadBrzezinaDev,isBrzezinaDevMap} from "./mfs/brzezina-dev.js?v=1.0.0";
@@ -535,6 +538,7 @@ function draw(animationOnly=false){
  if(p.map==="city_001"&&cityBundle){if(state.plotMode)drawPlotOverlay(cx,cy,w,h,size);depth.push(...cityDepthItems(ctx,cityBundle,natureArt,cx,cy,w,h,size));}
  if(p.map==="prologue_001"){const fauna=enqueueFauna(ctx,faunaActors(state).filter(a=>isObserved(fog,a)),{cx,cy,w,h,size,left,right,top,bottom,overview:prologueOverview},depth,prologueFXTime);canvas.dataset.faunaVisible=String(fauna);canvas.dataset.faunaArt=String(faunaArtReady());if(fauna&&!prologueOverview)characterVisible=true;}else{delete canvas.dataset.faunaVisible;delete canvas.dataset.faunaArt;}
  if(!prologueOverview)drawWorldItems(cx,cy,w,h,size,left,right,top,bottom,depth,fog);else canvas.dataset.nearbyResources="0";
+ canvas.dataset.miningNodes=String(prologueOverview?0:enqueueMining(ctx,state,mfsInterior,{cx,cy,w,h,size,left,right,top,bottom},depth));
  drawBrzezinaFires(mfsInterior,cx,cy,w,h,size,left,right,top,bottom,depth);
  if(!prologueOverview){drawNPCs(cx,cy,w,h,size,npcs,depth,()=>drawnNPCs++,fog);
  drawNPCs(cx,cy,w,h,size,ambient.actors,depth,()=>drawnNPCs++,fog);}
@@ -1129,7 +1133,7 @@ canvas.addEventListener("pointerup",e=>{if(combatActive(state)){drag=null;return
   const goal=toTile(e);
   const resident=npcWorld.at(state,state.player,goal.x,goal.y)||npcWorld.actors(state).find(a=>a.map===state.player.map&&a.furniturePose&& (a.furniturePose.clip==="sleep"?Math.abs(goal.x+.5-a.furniturePose.x)<a.furniturePose.w/2+.01&&Math.abs(goal.y+.5-a.furniturePose.y)<a.furniturePose.h/2+.01:goal.x===Math.floor(a.furniturePose.x)&&goal.y===Math.floor(a.furniturePose.y)));
   if(resident&&!state.plotMode){drag=null;openResident(resident);return;}
-  const animal=nearbyObjects(state.player,state).find(o=>(o.kind==="hunt"||o.id.startsWith("fauna.")&&o.type==="corpse")&&o.geometry.x===goal.x&&o.geometry.y===goal.y);if(animal&&!state.plotMode){drag=null;showObjectPanel(animal);return;}
+  const animal=nearbyObjects(state.player,state).find(o=>(o.kind==="mining"||o.kind==="hunt"||o.id.startsWith("fauna.")&&o.type==="corpse")&&o.geometry.x===goal.x&&o.geometry.y===goal.y);if(animal&&!state.plotMode){drag=null;showObjectPanel(animal);return;}
   const passerby=!state.player.floor&&ambient.actors.find(n=>n.map===state.player.map&&n.x===goal.x&&n.y===goal.y);
   if(passerby&&!state.plotMode){
    const watching=focusAmbient(ambient,passerby.id);
@@ -1215,7 +1219,7 @@ async function ensureBrzezinaDev(){
   const input=brzezinaInput||await loadBrzezinaDev(mapsBase),{bundle,data}=input,base=new URL("../",import.meta.url);
   $("campaignLoadingDetail").textContent=mode==="ages"?"Brzezina · AGES: generowanie otoczenia":"Brzezina · renderer klasyczny";
   const resources=brzezinaResources||await prepareBrzezinaResources(input,base);
-  const resourceCells=resources.plan.cells;
+  const resourceCells=new Set([...resources.plan.cells,...depositCells(bundle.scenes.get("brzezina_001"))]);
   const art=mode==="ages"?await prepareBrzezinaAges(input,base,resourceCells):await prepareBrzezinaArtwork(data,bundle.manifest.width,bundle.manifest.height,base,{resourceCells});
   if(!brzezinaBundle){registerMfs(bundle);
    estates=estateManager(bundle,state,()=>[...villageActors(),...Object.values(state.encounter?.actors||{})]);
@@ -1224,7 +1228,7 @@ async function ensureBrzezinaDev(){
     return {scheduled:true,localMeals:true,available:s=>!s.brzezina?.fight,actors:villageActors,residents:()=>villageRuntime.day.residents,
      tick:({brzezina,player,clock,doors},now,focus,path)=>walk(villageRuntime,brzezina,player,clock,now,focus,path,doors)};
    });
-   registerForestry(bundle,data);registerFarming(bundle,data);registerFishing(bundle,data);
+   registerBrzezinaMining(bundle,data);registerForestry(bundle,data);registerFarming(bundle,data);registerFishing(bundle,data);
    for(const building of bundle.buildings.values())for(const id of building.floorIds)interiorTypes.set(id,building.type);}
   brzezinaInput=input;brzezinaBundle=bundle;brzezinaArt=art;brzezinaResources=resources;brzezinaRenderer=mode;brzezinaFXTime=0;
   try{localStorage.setItem(BRZEZINA_RENDERER_KEY,mode);}catch{}
@@ -1630,11 +1634,11 @@ function showObjectPanel(object,message=""){
  panel.replaceChildren();panel.setAttribute("aria-label",object.name);
  const heading=make("div",undefined,"object-heading");heading.append(make("h3",object.name),button("Zamknij ×",closeObjectPanel));panel.append(heading);
  nearbyInteractionSelector(panel,object.id);
- panel.append(make("p",object.description||object.name));const equipment=equipmentNotice(state,object);if(equipment)panel.append(make("p",equipment,"object-status"));const fire=fireNotice(state,object);if(fire)panel.append(make("p",fire,"object-status"));const meal=mealNotice(state,object);if(meal)panel.append(make("p",meal,"object-status"));const forestry=forestryNotice(state,object);if(forestry)panel.append(make("p",forestry,"object-status"));const farm=farmNotice(state,object);if(farm)panel.append(make("p",farm,"object-status"));const craft=craftingNotice(state,object);if(craft)panel.append(make("p",craft,"object-status"));
+ panel.append(make("p",object.description||object.name));const equipment=equipmentNotice(state,object);if(equipment)panel.append(make("p",equipment,"object-status"));const fire=fireNotice(state,object);if(fire)panel.append(make("p",fire,"object-status"));const meal=mealNotice(state,object);if(meal)panel.append(make("p",meal,"object-status"));const forestry=forestryNotice(state,object);if(forestry)panel.append(make("p",forestry,"object-status"));const mineral=miningNotice(state,object);if(mineral)panel.append(make("p",mineral,"object-status"));const farm=farmNotice(state,object);if(farm)panel.append(make("p",farm,"object-status"));const craft=craftingNotice(state,object);if(craft)panel.append(make("p",craft,"object-status"));
  const observation=observationFor(state,object.id);if(observation){const note=make("div",undefined,"object-observation");note.dataset.source=observation.id;note.append(make("h4","Odkryta obserwacja"),make("p",observation.basic));if(observation.detail)note.append(make("p","Szczegół: "+observation.detail));if(observation.firstSeen)note.append(make("small","Pierwsze badanie: dzień "+observation.firstSeen.day+", "+String(observation.firstSeen.hour).padStart(2,"0")+":"+String(observation.firstSeen.minute).padStart(2,"0")));panel.append(note);}
  const actions=make("div",undefined,"object-actions");
  if(craftingRecipes(object).length)actions.append(button("Otwórz warsztat",()=>openCraftWindow({state,object,commit:(id,n,method)=>{const r=craftBatch(state,object,id,n,method,playerAttributes().STR);if(r.ok){syncPlayerGear();refreshQuests();draw();}return r;},onClose:()=>showObjectPanel(object)})));
- for(const action of objectActions(object,state).filter(a=>!a.id.startsWith("craft_"))){actions.append(button(action.label,()=>{if(action.id==="hunt_light"||action.id==="hunt_heavy"){const r=huntAction(state,mfsScene(state.player.map),object.actorId,action.id==="hunt_heavy"?"heavy":"light");if(r.ok){acceptCombatFeedback(r.feedback);playerFacing=r.direction;syncPlayerGear();closeObjectPanel();draw();encounterHud();notify(r.message);}else showObjectPanel(object,r.message);return;}if(action.id==="talk_captive"){const n=captiveDialogueActor(state,object.actorId);if(!n){notify("Rozmowa jest teraz niedostępna.");return;}closeObjectPanel();showNPCDialogue(n,n.dialogue.start);return;}const result=useObject(state,object,action.id);if(action.id==="sit"&&activeSeat(state)){const seat=activeSeat(state);playerFacing=seat.direction;characterArt.prepareFrame(playerAppearance,seat.direction,"sit").then(()=>{characterRedraw=true;});closeObjectPanel();notify(result);draw();return;}if(action.id==="stand"){closeObjectPanel();notify(result);draw();return;}refreshQuests();draw();showObjectPanel(object,result);}));}
+ for(const action of objectActions(object,state).filter(a=>!a.id.startsWith("craft_"))){actions.append(button(action.label,()=>{if(action.id==="hunt_light"||action.id==="hunt_heavy"){const r=huntAction(state,mfsScene(state.player.map),object.actorId,action.id==="hunt_heavy"?"heavy":"light");if(r.ok){acceptCombatFeedback(r.feedback);playerFacing=r.direction;syncPlayerGear();closeObjectPanel();draw();encounterHud();notify(r.message);}else showObjectPanel(object,r.message);return;}if(action.id==="talk_captive"){const n=captiveDialogueActor(state,object.actorId);if(!n){notify("Rozmowa jest teraz niedostępna.");return;}closeObjectPanel();showNPCDialogue(n,n.dialogue.start);return;}const result=useObject(state,object,action.id);if(action.id==="mine_ore")syncPlayerGear();if(action.id==="sit"&&activeSeat(state)){const seat=activeSeat(state);playerFacing=seat.direction;characterArt.prepareFrame(playerAppearance,seat.direction,"sit").then(()=>{characterRedraw=true;});closeObjectPanel();notify(result);draw();return;}if(action.id==="stand"){closeObjectPanel();notify(result);draw();return;}refreshQuests();draw();showObjectPanel(object,result);}));}
  panel.append(actions);
  const storage=isBrzezinaStorage(object)?equipmentAccess(state,object,"storage"):null;
  if(isContainer(object)&&state.objects[object.id]?.opened&&(!storage||storage.ok)){
@@ -1899,6 +1903,7 @@ function performInteraction(){if(menuActive()||activeNpc)return;if(activeSeat(st
  const brzezinaDoor=nearbyBrzezinaDoors(state).find(d=>d.status!=="open")||nearbyBrzezinaDoors(state)[0];if(brzezinaDoor){showDoorPanel(brzezinaDoor.id);return;}
  const rescue=nearbyObjects(state.player,state).find(o=>o.kind==="rescue_survivor"||o.id==="prologue_001.obj.cage"&&objectActions(o,state).some(a=>a.id==="free_hostages"));if(rescue){showObjectPanel(rescue);return;}
  const surrendered=nearbyObjects(state.player,state).find(o=>o.kind==="surrendered");if(surrendered){showObjectPanel(surrendered);return;}
+ const deposit=nearbyObjects(state.player,state).find(o=>o.kind==="mining");if(deposit){showObjectPanel(deposit);return;}
  const worldNearby=nearbyWorldItems(state,activeNature(),mapSize(state.player.map));if(worldNearby.some(e=>e.items.length)||isBrzezinaDevMap(state.player.map)&&worldNearby.some(e=>e.resource)){showWorldItems();return;}
  const well=nearbyObjects(state.player,state).find(o=>isBrzezinaWell(o)&&wellAccess(state,o.id).ok);if(well){showWaterPanel("",well.id);return;}
  const workshop=nearbyObjects(state.player,state).find(o=>craftActions(state,o).length);if(workshop){showObjectPanel(workshop);return;}

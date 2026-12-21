@@ -36,11 +36,12 @@ const usable=(state,row,id)=>row.itemId===id&&row.condition>0&&row.legal==="lega
 const available=(state,id)=>(state.inventory||[]).filter(row=>usable(state,row,id)).reduce((n,r)=>n+r.quantity,0);
 function plan(rows,count){let left=count;const result=[];for(const row of rows){if(!left)break;const qty=Math.min(left,row.quantity);result.push({row,qty});left-=qty;}return left?null:result;}
 const qualityScores={poor:10,normal:30,good:50,excellent:70,masterwork:87.5,legendary:97.5};
+export const materialScore=row=>(qualityScores[row.quality]??30)*Math.max(0,Math.min(100,row.condition??100))/100;
 export function craftMaterials(state,inputs){
  const materials=Object.entries(inputs).map(([itemId,need])=>({itemId,need,have:available(state,itemId)}));
  const rows=materials.flatMap(v=>plan((state.inventory||[]).filter(row=>usable(state,row,v.itemId)),v.need)||[]);
  const count=Object.values(inputs).reduce((n,q)=>n+q,0);
- const score=count?rows.reduce((n,v)=>n+(qualityScores[v.row.quality]??30)*Math.max(0,Math.min(100,v.row.condition))/100*v.qty,0)/count:0;
+ const score=count?rows.reduce((n,v)=>n+materialScore(v.row)*v.qty,0)/count:0;
  return {materials,rows,score,complete:materials.every(v=>v.have>=v.need)};
 }
 export function craftQuality(level,materials,tool=100,station=100,accuracy=50,bonus=0){const q=Math.min(100,Math.max(0,.4*level+.25*materials+.15*tool+.1*station+.1*accuracy+bonus));return {score:q,quality:q<20?"poor":q<40?"normal":q<60?"good":q<80?"excellent":"masterwork"};}

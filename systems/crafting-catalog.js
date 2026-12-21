@@ -1,7 +1,7 @@
 // M17: recipe data shared by player production and settlement markets.
 // Station types/actions describe facilities, service IDs describe access only.
 import {definition} from "./inventory.js?v=1.2.0";
-export const CRAFT_SKILLS=Object.freeze({carpentry:"Stolarstwo",milling:"Młynarstwo",cooking:"Gotowanie",smithing:"Kowalstwo",herbalism:"Zielarstwo",tailoring:"Krawiectwo i kaletnictwo"});
+export const CRAFT_SKILLS=Object.freeze({carpentry:"Stolarstwo",milling:"Młynarstwo",cooking:"Gotowanie",smithing:"Kowalstwo",smelting:"Hutnictwo",herbalism:"Zielarstwo",tailoring:"Krawiectwo i kaletnictwo"});
 export const METHODS=Object.freeze({
  quick:Object.freeze({label:"Pospieszna",time:.65,bonus:-15,level:0}),
  standard:Object.freeze({label:"Standardowa",time:1,bonus:0,level:0}),
@@ -14,6 +14,7 @@ const stations={
  inn:{type:"stove",station:"cook",pilot:"brzezina_001.b001.f0.o2",vendor:"inn",label:"Piec karczmy"},
  bakery:{type:"stove",station:"cook",pilot:"brzezina_001.b003.f0.o1",vendor:"local4",label:"Piec piekarni"},
  carpenter:{type:"carpentry_bench",station:"craft",pilot:"brzezina_001.b006.f0.o1",vendor:"local2",label:"Stół stolarski"},
+ smelter:{type:"forge",station:"heat_metal",pilot:"brzezina_001.b005.f0.o1",vendor:"smith",label:"Palenisko kuźnicze · wytop"},
  smith:{type:"anvil",station:"smith",pilot:"brzezina_001.b005.f0.o2",vendor:"smith",label:"Kowadło i rozgrzana kuźnia"},
  herbs:{type:"alchemy",station:"alchemy",pilot:"brzezina_001.b010.f0.o1",vendor:"local10",label:"Stół zielarski"},
  sewing:{type:"workbench",station:"craft",pilot:"brzezina_001.b006.f0.o2",vendor:"local2",label:"Stół roboczy"}
@@ -29,6 +30,9 @@ const rows=[
  ["arrow","carpenter","carpentry",{wood:1,"fauna.raven-feather":1},"arrow",4,20,1,3,0],
  ["fishing-rod","carpenter","carpentry",{plank:1,rope:1},"fishing-rod",1,30,1,4,0],
  ["shortbow","carpenter","carpentry",{plank:2,rope:1},"shortbow",1,60,2,8,5],
+ ["charcoal","smelter","smelting",{wood:2},"charcoal",2,30,1,4,0],
+ ["smelt-iron","smelter","smelting",{"iron-ore":2,charcoal:1},"iron-bar",1,50,2,6,0],
+ ["pickaxe","smith","smithing",{"iron-bar":1,plank:1},"pickaxe",1,45,2,6,0],
  ["dagger","smith","smithing",{"iron-bar":1,plank:1},"dagger",1,40,3,6,0],
  ["axe","smith","smithing",{"iron-bar":2,plank:1},"axe",1,60,4,8,5],
  ["sword","smith","smithing",{"iron-bar":2,plank:1},"sword",1,75,5,10,8],

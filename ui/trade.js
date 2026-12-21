@@ -1,5 +1,5 @@
 import {createItemDrag} from "./item-drag.js?v=1.0.0";
-import {CATEGORIES,QUALITY_LABELS} from "../assets/catalogs/items/item-catalog.js?v=1.3.1";
+import {CATEGORIES,QUALITY_LABELS} from "../assets/catalogs/items/item-catalog.js?v=1.3.2";
 import {definition} from "../systems/inventory.js?v=1.2.0";
 import {itemIcon} from "./item-art.js?v=1.0.0";
 

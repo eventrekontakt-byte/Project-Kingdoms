@@ -80,8 +80,8 @@ try{
    return {title:document.title,version,hasIron:catalog.includes('"iron-bar":'),save:localStorage.getItem("kingdoms-test-preserve")};
   });
   console.log("HOT WORKER UPGRADE",JSON.stringify(upgraded));
-  assert.match(upgraded.title,/0\.3\.235/);
-  assert.equal(upgraded.version,"kingdoms-alpha-03235-v2");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
+  assert.match(upgraded.title,/0\.3\.236/);
+  assert.equal(upgraded.version,"kingdoms-alpha-03236-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
  }
  console.log("SPAWN",JSON.stringify(await read()),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-10)));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/spawn.png"});
@@ -266,6 +266,52 @@ try{
  assert.ok(craftedBack.every(r=>r.quality==="masterwork"&&r.condition===83&&r.creator==="Bohater"&&r.origin==="estate.dairy"));
  assert.deepEqual(errors,[]);
  console.log("SHARED TRADE PASS",mode);
+ // Finite mineral deposit, actual tool work, save and public forge fuel.
+ const mineFixture=structuredClone(data);
+ Object.assign(mineFixture.state.player,{map:"brzezina_001",x:15,y:51,floor:0,z:2});
+ mineFixture.state.clock={day:1,hour:8,minute:0};mineFixture.state.paused=false;
+ Object.assign(mineFixture.state.player.vitals,{hp:100,energy:100,satiety:100,hydration:100,rest:100});
+ mineFixture.state.player.gatheringSkills={};mineFixture.state.camera={x:15.5,y:51.5,zoom:1};
+ await page.evaluate(async p=>{
+  const {normalizeInventory}=await import("./systems/inventory.js?v=1.2.0");
+  p.state.inventory=normalizeInventory([{itemId:"pickaxe"},{itemId:"coins",quantity:100},{itemId:"wood",quantity:2}]);p.state.equipment={mainHand:p.state.inventory[0].uid};delete p.state.inventoryLayout;
+  localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(p));
+ },mineFixture);
+ await startup();
+ assert.ok(Number(await page.locator("#world").getAttribute("data-mining-nodes"))>0);
+ await page.evaluate(()=>document.querySelector("#interactBtn").click());
+ const depositPanel=page.locator("#objectPanel");await depositPanel.waitFor({state:"visible"});assert.match(await depositPanel.textContent(),/18\/18/);
+ await page.screenshot({path:"qa-artifacts/brzezina-npc/mining-before.png"});
+ await depositPanel.getByRole("button",{name:"Wydobywaj rudę (25 min)",exact:true}).click();
+ assert.match(await depositPanel.textContent(),/16\/18/);
+ assert.match(await depositPanel.textContent(),/Kilof: 96%/);
+ await page.screenshot({path:"qa-artifacts/brzezina-npc/mining-after.png"});
+ await depositPanel.getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ const mined=await save();
+ assert.equal(mined.state.inventory.find(r=>r.itemId==="iron-ore").quantity,2);
+ assert.equal(mined.state.inventory.find(r=>r.itemId==="pickaxe").condition,96);
+ assert.equal(mined.state.player.gatheringSkills.mining.xp,1);
+ assert.equal(mined.state.objects["brzezina_001.deposit.iron1"].miningRemaining,16);
+ await startup();await page.evaluate(()=>document.querySelector("#interactBtn").click());await depositPanel.waitFor({state:"visible"});
+ assert.match(await depositPanel.textContent(),/16\/18/);
+ await depositPanel.getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ const forgeFixture=await save(),forgeStation=await page.evaluate(async()=>{const {mfsScene}=await import("./engine/mfs/core.js?v=0.3.29");const map="brzezina_001.b005.f0",o=mfsScene(map).records.get(map+".o1");return {map,...o.stations.find(s=>s.action==="heat_metal").approach};});
+ Object.assign(forgeFixture.state.player,{...forgeStation,floor:0,z:0});forgeFixture.state.camera={x:forgeStation.x+.5,y:forgeStation.y+.5,zoom:1};
+ await page.evaluate(p=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(p)),forgeFixture);
+ await startup(true);await page.evaluate(()=>document.querySelector("#interactBtn").click());
+ await depositPanel.getByRole("button",{name:"Otwórz warsztat",exact:true}).click();
+ const furnace=page.locator("#craftPanel");await furnace.waitFor({state:"visible"});
+ await furnace.locator('[data-recipe="smelt-iron"]').click();assert.ok(await furnace.locator("#craftConfirm").isDisabled());
+ await furnace.locator('[data-recipe="charcoal"]').click();await furnace.locator("#craftConfirm").click();
+ assert.match(await furnace.locator("#craftStatus").textContent(),/Wytworzono/);
+ await furnace.locator('[data-recipe="smelt-iron"]').click();assert.ok(await furnace.locator("#craftConfirm").isEnabled());
+ await page.screenshot({path:"qa-artifacts/brzezina-npc/smelting.png"});
+ await furnace.locator("#craftConfirm").click();assert.match(await furnace.locator("#craftStatus").textContent(),/Wytworzono/);
+ await furnace.getByRole("button",{name:"Wróć",exact:true}).click();await depositPanel.getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ const metal=await save();assert.equal(metal.state.inventory.find(r=>r.itemId==="iron-bar").quantity,1);
+ assert.equal(metal.state.inventory.find(r=>r.itemId==="charcoal").quantity,1);assert.ok(!metal.state.inventory.some(r=>r.itemId==="iron-ore"));
+ assert.equal(metal.state.player.craftingSkills.smelting.xp,2);
+ assert.deepEqual(errors,[]);console.log("MINING AND SMELTING BROWSER PASS",mode);
  // Live workshop: locked recipe, quantity, method, materials and save/reload.
  const craftFixture=structuredClone(data);
  const station=await page.evaluate(async()=>{const {mfsScene}=await import("./engine/mfs/core.js?v=0.3.29");const map="brzezina_001.b005.f0",o=mfsScene(map).records.get(map+".o2");return {map,...o.stations.find(s=>s.action==="smith").approach};});
@@ -303,7 +349,7 @@ try{
  // reserve inputs/pay, close the panel, reload at a later game-clock time.
  const estateFixture=structuredClone(data);
  const estatePlot=await page.evaluate(async()=>{
-  const {loadBrzezinaDev}=await import("./engine/mfs/brzezina-dev.js"),{estateManager,grant}=await import("./engine/estate-r03235.js?v=03235");
+  const {loadBrzezinaDev}=await import("./engine/mfs/brzezina-dev.js"),{estateManager,grant}=await import("./engine/estate-r03236.js?v=03236");
   const {bundle}=await loadBrzezinaDev(new URL("./maps/",document.baseURI).href);
   const manager=estateManager(bundle,{player:bundle.spawn,buildingEdits:{}}),p=manager.plots.get(grant);
   return {id:grant,front:p.fronts[0],plan:manager.suggest(p,0,2)};

@@ -78,6 +78,12 @@ export function renderAnimationFrame(lib,body,direction,source,selection,palette
      const blade=shape==="dagger"?'<path d="M '+(x-2.6*k)+' '+(y-2*k)+' L '+x+' '+top+' L '+(x+2.6*k)+' '+(y-2*k)+' Z" fill="#b9c3c4" stroke="#424c50" stroke-width="'+(.8*k)+'"/><path d="M '+(x-5*k)+' '+(y-2*k)+' h '+(10*k)+'" stroke="#997b43" stroke-width="'+(1.6*k)+'"/>':'<path d="M '+x+' '+top+' Q '+(x+7*k)+' '+(top-5*k)+' '+(x+(big?12:9)*k)+' '+(top-3*k)+' Q '+(x+(big?14:11)*k)+' '+(top+4*k)+' '+(x+(big?10:7)*k)+' '+(top+9*k)+' L '+x+' '+(top+3*k)+' Z" fill="#a5afb0" stroke="#424c50" stroke-width="'+k+'"/>';
      return '<g data-ctl-hand="main" data-ctl-item="'+shape+'">'+group(shaft+blade,armR)+'</g>';
     }
+    if(shape==="pickaxe"){
+     const x=r.handX,y=r.handY,top=y-19*k;
+     const shaft='<path d="M '+x+' '+(y+8*k)+' V '+top+'" stroke="#745139" stroke-width="'+(2.4*k)+'" stroke-linecap="round"/>';
+     const head='<path d="M '+(x-12*k)+' '+(top+6*k)+' Q '+(x-10*k)+' '+(top-5*k)+' '+x+' '+(top-5*k)+' Q '+(x+10*k)+' '+(top-5*k)+' '+(x+12*k)+' '+(top+6*k)+' L '+(x+5*k)+' '+top+' Q '+x+' '+(top-1*k)+' '+(x-5*k)+' '+top+' Z" fill="#a5afb0" stroke="#424c50" stroke-width="'+(.8*k)+'"/>';
+     return '<g data-ctl-hand="main" data-ctl-item="pickaxe">'+group(shaft+head,armR)+'</g>';
+    }
     if(shape==="mace"||shape==="warhammer"){
      const x=r.handX,y=r.handY,hammer=shape==="warhammer",length=(hammer?23:15)*k,top=y-length;
      const shaft='<path d="M '+x+' '+(y+5*k)+' L '+x+' '+top+'" stroke="#745139" stroke-width="'+(2.5*k)+'" stroke-linecap="round"/>';

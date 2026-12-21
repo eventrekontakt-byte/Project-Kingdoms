@@ -3,7 +3,7 @@ export const roster=[
  {"id":"scout","name":"Lena","role":"Strażniczka","anchor":{"x":31,"y":55},"home":"brzezina_001.b026.f0","bed":0},
  {"id":"elder","name":"Dobromir","role":"Sołtys","anchor":{"x":49,"y":31},"home":"brzezina_001.b028.f0","bed":0},
  {"id":"inn","name":"Wera","role":"Karczmarka","anchor":{"x":58,"y":64},"home":"brzezina_001.b031.f0","bed":0,"shop":{"name":"Karczma","stock":{"bread":22,"river-fish":4,"cooked-fish":5,"cheese":4},"recipe":{"id":"fish","max":8,"runs":2}}},
- {"id":"smith","name":"Jaromir","role":"Kowal","anchor":{"x":90,"y":78},"home":"brzezina_001.b033.f0","bed":0,"shop":{"name":"Kuźnia","stock":{"plank":5,"iron-bar":4,"axe":1,"dagger":1,"sword":1,"spear":1},"recipe":{"id":"axe","max":3}}},
+ {"id":"smith","name":"Jaromir","role":"Kowal","anchor":{"x":90,"y":78},"home":"brzezina_001.b033.f0","bed":0,"shop":{"name":"Kuźnia","stock":{"plank":5,"wood":6,"iron-ore":8,"charcoal":4,"iron-bar":4,"pickaxe":2,"axe":1,"dagger":1,"sword":1,"spear":1},"recipes":[{"id":"charcoal","max":8,"level":45},{"id":"smelt-iron","max":8,"runs":2,"level":45},{"id":"axe","max":3,"level":45},{"id":"pickaxe","max":2,"level":45}]}},
  {"id":"herbal","name":"Nadzieja","role":"Zielarka","anchor":{"x":44,"y":72},"home":"brzezina_001.b032.f0","bed":0,"shop":{"name":"Izba uzdrowiciela","stock":{"nature.herb_chamomile":5,"nature.gather_wild_flax":5,"bandage":4,"salve":3},"recipe":{"id":"salve","max":8}}},
  {"id":"guard","name":"Radek","role":"Strażnik","anchor":{"x":56,"y":31},"home":"brzezina_001.b026.f0","bed":1},
  {"id":"saw","name":"Olek","role":"Tracz","anchor":{"x":105,"y":58},"home":"brzezina_001.b030.f0","bed":0,"shop":{"name":"Tartak","stock":{"wood":10,"plank":6},"recipe":{"id":"plank","max":12,"runs":2}}},

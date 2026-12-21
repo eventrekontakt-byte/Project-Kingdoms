@@ -1,6 +1,6 @@
 import {CRAFT_SKILLS,METHODS,craftingRecipes,craftPreview} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {definition} from "../systems/inventory.js?v=1.2.0";
-import {QUALITY_LABELS} from "../assets/catalogs/items/item-catalog.js?v=1.3.1";
+import {QUALITY_LABELS} from "../assets/catalogs/items/item-catalog.js?v=1.3.2";
 import {itemIcon} from "./item-art.js?v=1.0.0";
 export function closeCraftWindow(){const d=document.getElementById("craftPanel");if(d){if(d.open)d.close();d.remove();}}
 export function openCraftWindow({state,object,commit,onClose}){
@@ -31,7 +31,7 @@ export function openCraftWindow({state,object,commit,onClose}){
   materials.replaceChildren(make("h4","","Surowce"),...(preview.materials||Object.entries(recipe.inputs).map(([itemId,need])=>({itemId,need,have:0}))).map(r=>{const row=make("div","craft-material");row.dataset.itemId=r.itemId;row.dataset.enough=String(r.have>=r.need);row.append(art(r.itemId),make("span","",definition(r.itemId).name),make("strong","",r.have+" / "+r.need));return row;}));
   const data=[["Czas",preview.minutes===undefined?"—":preview.minutes+" min"],["Energia",preview.energy??"—"],["Opłata",preview.fee===undefined?"—":preview.fee+" m / "+preview.availableCoins+" m"],["Przewidywana jakość",preview.quality?QUALITY_LABELS[preview.quality.quality]+" ("+Math.round(preview.quality.score)+")":"—"]];
   stats.replaceChildren(...data.map(([label,value])=>{const row=make("div","");row.append(make("span","",label),make("strong","",String(value)));return row;}));
-  status.textContent=message||preview.message||(recipe.fire?"Piec musi pozostać rozpalony podczas całej partii.":"Narzędzia stanowiska są dostępne w ramach usługi.");
+  status.textContent=message||preview.message||(recipe.fire?"Piec musi pozostać rozpalony podczas całej partii.":recipe.id==="smelt-iron"?"Węgiel drzewny jest zużywany jako paliwo każdej partii.":"Narzędzia stanowiska są dostępne w ramach usługi.");
   status.dataset.error=String(!preview.ok&&!message);action.disabled=busy||!preview.ok;action.textContent="Wytwórz "+(preview.quantity??recipe.quantity)+" szt.";
  }
  function produce(){
