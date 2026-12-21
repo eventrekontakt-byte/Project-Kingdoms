@@ -33,3 +33,21 @@
 .object-item-icon{width:30px;height:30px;object-fit:contain;vertical-align:middle;flex-shrink:0}
 @media(max-height:500px){.trade-window{padding:6px;gap:5px;max-height:97dvh;height:97dvh;width:97vw;max-width:97vw;border-radius:7px}.trade-header{padding:1px 4px 3px}.trade-title{font-size:17px}.trade-subtitle{font-size:10px}.trade-window .trade-exit{padding:5px 7px!important;font-size:11px}.trade-shelves{gap:6px}.trade-shelf{padding:5px;gap:4px}.trade-shelf-head h3{font-size:14px}.trade-window .trade-filter{padding:3px 4px;font-size:11px}.trade-grid{grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:3px}.trade-window .trade-slot{height:69px;padding:2px;gap:1px}.trade-slot-visual{height:37px}.trade-art{width:37px}.trade-item-name{font-size:9px}.trade-price{font-size:10px}.trade-selection{padding:5px;gap:5px;min-height:88px}.trade-basket{gap:3px}.trade-basket-list{min-height:55px}.trade-basket-item{flex-basis:108px;padding:3px}.trade-basket-item .trade-art{width:26px}.trade-quantity{height:22px}.trade-balance{font-size:17px}.trade-window .trade-confirm{padding:5px}.trade-window .trade-clear{padding:3px}.trade-footer{min-height:17px;padding:0 2px}.trade-status{font-size:10px}.trade-window .trade-theft{padding:3px;font-size:10px}}
 @media(max-width:540px){.trade-window{padding:6px;gap:7px;width:97vw;max-width:97vw;max-height:96dvh;height:96dvh}.trade-header{padding:2px 2px 5px}.trade-title{font-size:17px}.trade-subtitle{font-size:10px}.trade-shelves{gap:5px}.trade-shelf{padding:5px;gap:4px}.trade-shelf-head{flex-wrap:wrap;gap:2px}.trade-shelf-head h3{font-size:13px}.trade-wallet{font-size:10px}.trade-grid{grid-template-columns:repeat(auto-fill,minmax(53px,1fr));gap:3px}.trade-window .trade-slot{height:73px;padding:2px}.trade-slot-visual{height:40px}.trade-art{width:40px}.trade-selection{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:6px}.trade-checkout{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:auto auto 1fr;justify-items:center;gap:3px;border:0;border-top:1px solid #80745265;padding:5px 0 0}.trade-checkout-actions{grid-template-columns:auto 1fr;margin-left:4px}.trade-balance{font-size:16px}.trade-basket-list{min-height:65px}.trade-status{font-size:11px}.trade-exit{font-size:10px}}
+/* Isolate the ledger from global game header/dialog and 42px control rules. */
+#tradePanel.trade-window{background:linear-gradient(145deg,#2c2823,#1b201d 68%);color:#f1e7d0;border:1px solid #aa9565;border-radius:10px;box-shadow:0 12px 50px #000b}
+#tradePanel .trade-header{background:transparent;min-height:0;border-bottom:1px solid #a48b594d}
+#tradePanel button,#tradePanel select,#tradePanel input{min-height:0;margin:0}
+#tradePanel .trade-quantity button,#tradePanel .trade-quantity input{height:100%;min-height:0;line-height:1}
+#tradePanel .trade-filter{margin-left:0}
+#tradePanel .trade-basket-list{overflow-y:hidden;align-items:flex-start}
+#tradePanel .trade-basket-item{height:auto;min-height:62px}
+#tradePanel .trade-basket-placeholder{min-height:62px;align-self:stretch}
+@media(max-height:500px){
+ #tradePanel[open]{gap:5px;border-radius:7px}
+ #tradePanel .trade-basket-item{min-height:51px}
+ #tradePanel .trade-basket-placeholder{min-height:51px}
+ #tradePanel .trade-basket-list{min-height:60px}
+ #tradePanel .trade-selection{min-height:92px}
+ #tradePanel .trade-quantity button{font-size:15px}
+}
+@media(max-width:540px){#tradePanel[open]{gap:7px}}

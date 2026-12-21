@@ -19,7 +19,7 @@ export function openTradeWindow({state,merchant,info,commit,valid,onClose,steal}
  const cart=new Map(),d=make("dialog","trade-window");d.id="tradePanel";d.setAttribute("aria-labelledby","tradeTitle");
  let dead=false,processing=false,stealArmed=false;
  function finish(){if(dead)return;dead=true;closeTradeWindow();onClose?.();}
- const header=make("header","trade-header"),heading=make("div","trade-title-wrap"),title=make("h2","trade-title","Handel z "+merchant.name);title.id="tradeTitle";
+ const header=make("header","trade-header"),heading=make("div","trade-title-wrap"),title=make("h2","trade-title","Handel · "+merchant.name);title.id="tradeTitle";
  const subtitle=make("span","trade-subtitle");heading.append(title,subtitle);
  const exit=button("Wróć do rozmowy","trade-exit",finish);header.append(heading,exit);
  const shelves=make("div","trade-shelves");

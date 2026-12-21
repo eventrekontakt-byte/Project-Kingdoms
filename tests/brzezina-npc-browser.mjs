@@ -166,9 +166,14 @@ try{
  assert.match(await bread.locator("img").getAttribute("src"),/icons-r03231\/bread\.png$/);
  await bread.click();await bread.click();
  assert.equal(await trade.locator('[data-line="buy:bread"] input').inputValue(),"2");
+ const visibleInScroll=el=>{const r=el.getBoundingClientRect(),g=el.closest('.trade-grid,.trade-basket-list').getBoundingClientRect();return r.top>=g.top-1&&r.bottom<=g.bottom+1;};
+ assert.ok(await bread.evaluate(visibleInScroll),"Landscape: selected item must be fully visible inside its shelf");
+ assert.ok(await trade.locator('[data-line="buy:bread"] input').evaluate(visibleInScroll),"Landscape: quantity field must not be clipped");
  await page.screenshot({path:"qa-artifacts/brzezina-npc/trade.png"});
  await page.setViewportSize({width:390,height:844});
  assert.ok(await trade.evaluate(d=>d.scrollWidth<=d.clientWidth+1&&d.scrollHeight<=d.clientHeight+1));
+ assert.ok(await bread.evaluate(visibleInScroll));
+ assert.ok(await trade.locator('[data-line="buy:bread"] input').evaluate(visibleInScroll));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/trade-portrait.png"});
  await page.setViewportSize({width:853,height:394});
  await trade.locator("#tradeConfirm").click();
