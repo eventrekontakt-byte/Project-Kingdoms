@@ -205,7 +205,7 @@ try{
   console.log("FURNITURE POSES",file,await page.locator("#world").getAttribute("data-npc-furniture-poses"));
   await page.screenshot({path:"qa-artifacts/brzezina-npc/"+file+".png"});
  }
- await furnitureScene("brzezina_001.b030.f0",6,3,2,0,[["saw","sleep","brzezina_001.b030.f0.o1",1.5,2],["local2","sleep","brzezina_001.b030.f0.o2",7.5,2]],"sleep-in-beds");
+ await furnitureScene("brzezina_001.b030.f0",5,3,2,0,[["saw","sleep","brzezina_001.b030.f0.o1",1.5,2],["local2","sleep","brzezina_001.b030.f0.o2",7.5,2]],"sleep-in-beds");
  await furnitureScene("brzezina_001.b031.f0",5,4,12,50,[["inn","sit","brzezina_001.b031.f0.o4",7.5,3.5]],"lunch-on-chair");
  assert.deepEqual(errors,[]);
  console.log("FURNITURE BROWSER PASS",mode);

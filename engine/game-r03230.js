@@ -652,7 +652,7 @@ function drawNPCs(cx,cy,w,h,size,actors=npcs,depth=[],onSprite=()=>{},fog=null){
   }
   if((isBrzezinaDevMap(n.map)||n.bedFurniture)&&(n.important||n.activity)&&size>=12){
    ctx.save();ctx.font="bold 12px system-ui";ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle="#181411";ctx.fillStyle=["thug","chief"].includes(n.id)?"#ff9881":"#ffe6a5";
-   const label=n.name+(n.activity&&size>=24?" · "+n.activity:"");ctx.strokeText(label,sx,sy-size);ctx.fillText(label,sx,sy-size);ctx.restore();
+   const label=n.name+(n.activity&&size>=24?" · "+n.activity:"");const labelY=sy-size*(sleeping?1.12:1);ctx.strokeText(label,sx,labelY);ctx.fillText(label,sx,labelY);ctx.restore();
   }
   if(n.talk&&size>=12){
    const r=Math.min(10,Math.max(6,size*.29)),cy=sy-size*.74-r;
@@ -666,7 +666,7 @@ function drawNPCs(cx,cy,w,h,size,actors=npcs,depth=[],onSprite=()=>{},fog=null){
    ctx.strokeStyle=n.simulationLevel===2?"#ffda72":"#8ce5ed";
    ctx.lineWidth=Math.max(1.5,size*.09);ctx.beginPath();ctx.arc(sx,sy,Math.max(8,size*.43),0,Math.PI*2);ctx.stroke();
  }
- if((n.simulationClass!=="ambient"||ambient.focusId===n.id)&&size>=21&&(n.important||ambient.focusId===n.id||Math.abs(n.x-state.player.x)+Math.abs(n.y-state.player.y)<=3)){
+ if(!furniture&&(n.simulationClass!=="ambient"||ambient.focusId===n.id)&&size>=21&&(n.important||ambient.focusId===n.id||Math.abs(n.x-state.player.x)+Math.abs(n.y-state.player.y)<=3)){
    const font=Math.max(9,Math.min(12,size*.34));
    ctx.textAlign="center";ctx.textBaseline="bottom";ctx.font="bold "+font+"px system-ui";
    const label=n.name,width=ctx.measureText(label).width+8;
