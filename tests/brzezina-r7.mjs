@@ -298,12 +298,12 @@ artisan.objects[GUEST_ROOM.bed]={lodgingUntil:craftStart+240};assert.match(useOb
 artisan.objects[cookStove.id]={fireUntil:craftStart+120};assert.match(useObject(artisan,cookStove,"craft_fish"),/Wytworzono/);
 assert.equal(artisan.inventory.find(r=>r.itemId==="cooked-fish").quantity,1);assert.equal(artisan.inventory.some(r=>r.itemId==="river-fish"),false);
 assert.equal(campaignMinute(artisan.clock),craftStart+65);assert.equal(artisan.objects[cookStove.id].fireUntil,craftStart+120);
-assert.deepEqual(normalizeCraftingSkills(artisan.player),{carpentry:{level:0,xp:1},milling:{level:0,xp:1},cooking:{level:0,xp:1},smithing:{level:0,xp:0},herbalism:{level:0,xp:0},tailoring:{level:0,xp:0}});assert.equal(artisan.player.gatheringSkills.fishing.xp,3);
+assert.deepEqual(normalizeCraftingSkills(artisan.player),{carpentry:{level:0,xp:1},milling:{level:0,xp:1},cooking:{level:0,xp:1},smithing:{level:0,xp:0},smelting:{level:0,xp:0},herbalism:{level:0,xp:0},tailoring:{level:0,xp:0}});assert.equal(artisan.player.gatheringSkills.fishing.xp,3);
 assert.equal(craftQuality(0,30).quality,"normal");assert.equal(craftQuality(100,100,100,100,100).quality,"masterwork");
 assert.equal(serializeGame(artisan).state.player.craftingSkills.cooking.xp,1);
 console.log("Brzezina R3D crafting PASS: saw, mill, cook, material/payment/heat, time and skills");
 
-// R3E: r7 has no authored mining site. A catalog graphic, stone paving,
+// Authored mining is a separate registered resource layer. A catalog graphic, stone paving,
 // storage container or wall prop is not authority to generate ore.
 const miningAssetIds=new Set(ntl.entries.filter(e=>e.category==="rocks"&&e.interactionType==="resource").map(e=>e.id));
 assert.ok(miningAssetIds.has("ore_iron_surface")&&miningAssetIds.has("ore_copper_surface")&&miningAssetIds.has("ore_coal_surface"));
@@ -324,4 +324,10 @@ assert.ok(objectActions(oreCrate,miner).every(a=>a.id!=="take"&&a.id!=="open"&&!
 assert.deepEqual(containerItems(miner,oreCrate),[]);
 assert.equal(useObject(miner,oreCrate,"mine"),"Nieznana czynność.");
 assert.deepEqual(miner,minerBefore);
-console.log("Brzezina R3E audit PASS: no authored mining site, stone plaza and smithy props do not generate ore");
+const {registerBrzezinaMining}=await import("../engine/brzezina-mining.js?v=1.0.0");
+const {miningNodes}=await import("../systems/mining.js?v=1.0.0");
+assert.equal(registerBrzezinaMining(bundle,d),8);
+assert.equal(miningNodes(bundle.scenes.get("brzezina_001")).length,8);
+assert.equal(miningNodes(smithScene).length,0);
+console.log("Brzezina mining audit PASS: eight registered deposits; stone plaza and smithy props do not generate ore");
+

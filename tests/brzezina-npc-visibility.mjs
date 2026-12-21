@@ -12,7 +12,7 @@ const code=await readFile("engine/game.js","utf8");
 const state={player:{map:"overworld",floor:0,x:12,y:12},clock:{day:1,hour:8,minute:0},inventory:[],equipment:{},doors:{}};
 const world=createNpcWorld(),runtime={brzezinaBundle:bundle,bundle,state,villageState,populate,present,walk,villageRuntime:null,npcWorld:world};
 runInNewContext(code.slice(code.indexOf("function villageActors()"),code.indexOf("function villageDistanceFrom(")),runtime);
-const registration=code.slice(code.indexOf("npcWorld.register(bundle,()=>{"),code.indexOf("registerForestry(bundle,data)"));
+const registration=code.slice(code.indexOf("npcWorld.register(bundle,()=>{"),code.indexOf("registerBrzezinaMining(bundle,data)"));
 runInNewContext(registration,runtime);
 assert.equal(world.actors(state,village).length,19,"first registry query before entering");
 assert.equal(world.error(village),undefined);
