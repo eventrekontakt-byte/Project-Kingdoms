@@ -67,9 +67,27 @@ try{
  for(const s of [...harvest.steps].reverse()){await page.keyboard.press(s.back);await at(s.px,s.py);}
  console.log("Brzezina gathering via interaction panel PASS",harvest.itemId,harvest.x,harvest.y);
  // Pan only the camera toward the river; no teleportation or gameplay state injection.
- const worldBox=await page.locator("#world").boundingBox(),px=worldBox.x+worldBox.width*.16,py=worldBox.y+worldBox.height*.48;
- await page.mouse.move(px,py);await page.mouse.down();await page.mouse.move(px+worldBox.width*.68,py,{steps:10});await page.mouse.up();
+ // The old fixed start at 16% lay under the village quest card; a real
+ // pointer gesture must start AND finish on exposed canvas, not HUD buttons.
+ const dragPair=await page.evaluate(()=>{
+  const canvas=document.querySelector("#world"),r=canvas.getBoundingClientRect();
+  for(const fy of [.60,.55,.68,.48,.42]){
+   const y=r.top+r.height*fy;
+   for(const [a,b] of [[.35,.84],[.37,.82],[.40,.85],[.34,.80]]){
+    const from={x:r.left+r.width*a,y},to={x:r.left+r.width*b,y};
+    if(document.elementFromPoint(from.x,from.y)===canvas&&document.elementFromPoint(to.x,to.y)===canvas)return {from,to};
+   }
+  }
+  return null;
+ });
+ assert.ok(dragPair,"Need an uncovered camera drag lane");
+ const beforePan=await save();
+ const pan=async(from,to)=>{await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(to.x,to.y,{steps:10});await page.mouse.up();};
+ await pan(dragPair.from,dragPair.to);
  await page.waitForFunction(()=>Number(document.querySelector("#world").dataset.brzezinaWater)>0,{},{timeout:10000});
+ const afterPan=await save();
+ assert.equal(afterPan.state.player.x,beforePan.state.player.x);assert.equal(afterPan.state.player.y,beforePan.state.player.y);
+ assert.ok(afterPan.state.camera.x<beforePan.state.camera.x-3,"Player must not move; camera must pan west");
  const phase=await page.locator("#world").getAttribute("data-brzezina-fx");
  await page.waitForFunction(old=>document.querySelector("#world").dataset.brzezinaFX!==old,phase);
  await page.evaluate(()=>document.querySelector("#pauseBtn").click());
@@ -77,7 +95,7 @@ try{
  await page.waitForTimeout(350);assert.equal(await page.locator("#world").getAttribute("data-brzezina-fx"),paused);
  await page.screenshot({path:"qa-artifacts/brzezina/river-dressing.png"});
  await page.evaluate(()=>document.querySelector("#pauseBtn").click());
- await page.mouse.move(px+worldBox.width*.68,py);await page.mouse.down();await page.mouse.move(px,py,{steps:10});await page.mouse.up();
+ await pan(dragPair.to,dragPair.from);
  await at(29,55);
  console.log("Brzezina P2F2: river ripples, pause, NTL dressing and camera pan PASS");
 
