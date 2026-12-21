@@ -1,9 +1,9 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03224-v1";
+const CACHE_VERSION="kingdoms-alpha-03225-v1";
 const ASSETS=[
  "./engine/estate.js?v=1.0.0",
  "./ui/estate.js?v=1.0.0",
- "./engine/game.js?v=0.3.224",
+ "./engine/game.js?v=0.3.225",
  "./engine/brzezina-market.js?v=1.2.0",
  "./engine/city-player.js?v=1.3.0",
  "./engine/city-npc-needs.js?v=1.1.0",
@@ -1013,7 +1013,9 @@ self.addEventListener("fetch",event=>{
   const cache=await caches.open(CACHE_VERSION);
   const immutable=u.pathname.includes("/assets/sprites/custom/")||(u.searchParams.has("v")&&/\.(?:m?js|css)$/.test(u.pathname));
   if(immutable){const old=await cache.match(req);if(old)return old;}
-  try{const response=await fetch(req,{cache:"no-cache"});if(response.ok)try{await cache.put(req,response.clone());}catch{}return response;}
+  // A cache miss in a new release must not revalidate a response from the
+  // previous release (some servers return 304 for equal Last-Modified times).
+  try{const response=await fetch(req,{cache:immutable?"reload":"no-cache"});if(response.ok)try{await cache.put(req,response.clone());}catch{}return response;}
   catch(error){const cached=await cache.match(req);if(cached)return cached;throw error;}
  })());
 });
