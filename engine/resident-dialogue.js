@@ -92,9 +92,14 @@ export function residentLocal(n,q){
  const perspective={
   scout:"Najważniejsze dla mnie jest bezpieczeństwo podróżnych.",elder:"Słucham meldunków mieszkańców i staram się rozwiązywać wspólne sprawy.",inn:"W karczmie najłatwiej usłyszeć, jak kłopoty na drodze wpływają na dostawy.",smith:"Nie lubię pogłosek; skupiam się na tym, co możemy sprawdzić.",guard:"Patrzę na sprawę z perspektywy warty.",saw:"Dla tartaku szczególnie ważne są wolne drogi i dostawy drewna.",local1:"Dla mnie najważniejsze, żeby zboże dotarło do młyna.",local4:"Jeśli drogi są niebezpieczne, trudniej zaplanować wypieki.",local9:"Najbardziej zależy mi na bezpiecznej drodze z lasu do tartaku.",local11:"Na łowisku jest spokojniej, ale karczma zależy od bezpiecznych dostaw."
  }[n.id];
- const road=q.stage>=4?"Trakt znów jest przejezdny. Dobrze, że mieszkańcy mogą wrócić do swoich dostaw bez obawy o nielegalne myto.":q.stage>=2?"Sołtys wie już o poborcach. Straż potrzebuje jednak dowodów, a nie tylko zasłyszanych skarg.":"Niepokoją nas wieści ze wschodniego traktu. Lena zbiera meldunki; to ją warto zapytać, jeśli chcesz wiedzieć, co naprawdę się stało.";
- const meal=q.fish===2?"Wera nakarmiła wartę, więc przynajmniej o posiłki nie trzeba się martwić.":"Wera próbuje zadbać o posiłek dla straży. Karczma, młyn i piekarnia zależą od regularnych dostaw.";
- const seal=q.letter===3?"Zostało też wyjaśnione, że pieczęć na rozkazie była fałszywa.":"Jaromir ma wątpliwości co do rozkazu straży; najlepiej nie zgadywać i zapytać jego samego.";
+ const road=q.stage>=4?"Trakt znów jest przejezdny. Dobrze, że mieszkańcy mogą wrócić do swoich dostaw bez obawy o nielegalne myto.":
+  q.stage>=2?(n.id==="elder"?"Wiem już o poborcach. Potrzebuję dowodów, a nie tylko zasłyszanych skarg.":"Sołtys wie już o poborcach. Straż potrzebuje jednak dowodów, a nie tylko zasłyszanych skarg."):
+  n.id==="scout"?"Niepokoją mnie meldunki ze wschodniego traktu. Sama zbieram informacje od kupców; mogę ci opowiedzieć dokładniej, co ustaliłam.":
+  "Niepokoją nas wieści ze wschodniego traktu. Lena zbiera meldunki; to ją warto zapytać, jeśli chcesz wiedzieć, co naprawdę się stało.";
+ const meal=n.id==="inn"?(q.fish===2?"Udało mi się nakarmić wartę. Teraz mogę zająć się pozostałymi gośćmi i przygotować zapasy na kolejny posiłek.":"Próbuję zadbać o posiłek dla straży. Byłoby łatwiej, gdybym dostała jeszcze rybę; chleb sam nie wystarcza na cały dzień służby."):
+  q.fish===2?"Wera nakarmiła wartę, więc przynajmniej o posiłki nie trzeba się martwić.":"Wera próbuje zadbać o posiłek dla straży. Karczma, młyn i piekarnia zależą od regularnych dostaw.";
+ const seal=n.id==="smith"?(q.letter===3?"Porównaliśmy odciski pieczęci i mamy dowód fałszerstwa. Teraz nikt nie powinien powoływać się na ten rozkaz.":"Mam wątpliwości co do pieczęci na rozkazie straży. Jeśli chcesz, opowiem ci, co zwróciło moją uwagę."):
+  q.letter===3?"Zostało też wyjaśnione, że pieczęć na rozkazie była fałszywa.":"Jaromir ma wątpliwości co do rozkazu straży; najlepiej nie zgadywać i zapytać jego samego.";
  return [perspective?perspective+" "+road:road,meal,seal].join("\n\n");
 }
 export function residentTradeIntro(n,village){
@@ -108,7 +113,9 @@ export function villageQuestBrief(n,q,fallback=""){
  switch(n.id){
  case "scout":
   if(!q.stage)set("Kupcy wrócili z wiadomością, że na wschodnim trakcie ktoś zatrzymał wóz i zażądał myta. Nie rozpoznali tych ludzi, a nasza straż nie dostała żadnego rozkazu o pobieraniu opłat.\n\nNie mogę zostawić mojego posterunku. Potrzebuję kogoś, kto przekaże meldunek sołtysowi Dobromirowi, zanim kolejny kupiec padnie ofiarą tego samego procederu.","Dlaczego sama nie pójdziesz do sołtysa?","Gdy odejdę, zachodnia droga zostanie bez strażnika. Dobromir powinien dowiedzieć się o sprawie ode mnie, ale przez ciebie mogę wysłać ostrzeżenie szybciej. Zacznij od meldunku, nie od walki.");
-  else if(q.stage<4)set("Dobromir musi wiedzieć, że to nie są zwykłe skargi kupców. Ktoś podszywa się pod władzę i wykorzystuje niepewność podróżnych.\n\nJeśli chcesz pomóc, trzymaj się ustalonej kolejności: najpierw sołtys, potem ludzie stojący na trakcie.","Gdzie mam szukać dalszych informacji?","Dobromir wie, kogo szukać. Gdy trafisz na kłopot z rozkazem straży, porozmawiaj także z Jaromirem oraz Radkiem.");
+  else if(q.stage===1)set("Dobromir musi wiedzieć, że to nie są zwykłe skargi kupców. Ktoś podszywa się pod władzę i wykorzystuje niepewność podróżnych.\n\nPrzekaż sołtysowi nasze ostrzeżenie, a on zdecyduje, gdzie szukać poborców.","Gdzie mam szukać dalszych informacji?","Dobromir wie, kogo szukać. Jeśli pojawi się wątek rozkazu straży, porozmawiaj także z Jaromirem oraz Radkiem.");
+  else if(q.stage===2)set("Skoro Dobromir zlecił ci zbadanie poborców, mamy wreszcie szansę powstrzymać ten proceder. Kruk musi odpowiedzieć za zatrzymywanie wozów.\n\nJa zostałam przy zachodniej drodze. Niech sołtys dowie się od ciebie, kto wydaje tam rozkazy.","Czy straż może pomóc?","Kiedy dowiemy się, kto stoi za poborcami, będziemy mogli skoordynować działanie. Porozmawiaj z Radkiem, jeżeli trafisz na wątpliwy rozkaz.");
+  else if(q.stage===3)set("Kruk nie jest już przeszkodą. Pozostał Sęk, a to, co z nim zrobimy, zadecyduje o bezpieczeństwie traktu.\n\nDowód fałszerstwa i gotowa warta mogą przekonać go do ustąpienia.","Gdzie uzyskam wsparcie?","Jaromir i Radek mogą pomóc przy pieczęci. Wera dba o posiłki dla warty, a Olek zna ścieżki za tartakiem.");
   else set("Na drodze wreszcie zrobiło się spokojniej. "+(q.ending==="peace"?"Dobrze, że udało się rozwiązać sprawę bez dalszego przelewu krwi.":"Nie każdy ustępuje po dobroci, ale najważniejsze, że kupcy mogą znów przejeżdżać."),"Czy sprawa jest już zamknięta?","W meldunku najważniejsze jest to, że nielegalne myto zostało powstrzymane. Jeśli jeszcze nie rozmawiałeś z Dobromirem po powrocie, znajdź go.");
   break;
  case "elder":
@@ -134,7 +141,7 @@ export function villageQuestBrief(n,q,fallback=""){
   else set(q.letter>=2?"Odcisk już dostałeś. Jeśli ktoś znów spróbuje użyć takiego rozkazu, pamiętaj o trzech liściach i pokaż dowód Jaromirowi.":"Na razie nie mam w ręku żadnego podejrzanego rozkazu. Jeśli Jaromir przekazał ci list, pokaż mi go, a porównam pieczęcie.","Na czym polega twoja pomoc?","Mogę potwierdzić, jaki znak rzeczywiście należy do straży. Bez dokumentu nie będę jednak oskarżał nikogo o fałszowanie rozkazów.");
   break;
  case "herbal":set("Jeżeli wracasz z drogi z ranami, nie udawaj, że nic się nie stało. Zobaczę, co mogę dla ciebie zrobić. Mam tu opatrunki i przygotowane zioła.\n\nPóźniej warto mieć własne zapasy przy sobie, bo nie zawsze będę tak blisko.","Czy masz też zapasy na drogę?","Jeśli chcesz zabrać opatrunki albo maść, zapytaj mnie osobno o handel. Możesz zobaczyć aktualny stan zapasów, zanim wydasz monety.");break;
- case "saw":set("Sęk zna boczne ścieżki za tartakiem. Nie szukaj go po całym lesie, jeśli możesz najpierw sprawdzić, co już wiadomo o rozkazie i straży.\n\nJeżeli udowodnisz fałszerstwo i zapewnisz gotową, nakarmioną wartę, może jeszcze posłuchać rozsądku.","Jak uniknąć walki z Sękiem?","Porozmawiaj z Jaromirem o rozkazie i pomóż Werze w przygotowaniu posiłku dla warty. Jeżeli obie sprawy zostaną zakończone, będziesz mieć podstawy do negocjacji.");break;
+ case "saw":if(q.stage>=4)set("Na bocznych ścieżkach wreszcie zrobiło się spokojniej. Zdarzenie z Sękiem nie powinno już zatrzymywać dostaw do tartaku. Dobrze, że ludzie mogą wrócić do pracy.","Czy można już bezpiecznie dowozić drewno?","Tak, sprawa nielegalnego myta została rozwiązana. Jeśli jeszcze nie rozliczyłeś zadania, Dobromir powinien dowiedzieć się o twoim powrocie.");else set("Sęk zna boczne ścieżki za tartakiem. Nie szukaj go po całym lesie, jeśli możesz najpierw sprawdzić, co już wiadomo o rozkazie i straży.\n\nJeżeli udowodnisz fałszerstwo i zapewnisz gotową, nakarmioną wartę, może jeszcze posłuchać rozsądku.","Jak uniknąć walki z Sękiem?","Porozmawiaj z Jaromirem o rozkazie i pomóż Werze w przygotowaniu posiłku dla warty. Jeżeli obie sprawy zostaną zakończone, będziesz mieć podstawy do negocjacji.");break;
  case "thug":set("Trzy monety od koła, a jeśli idziesz pieszo — podwójnie. Takie są zasady, które mam egzekwować. Nie patrz tak na mnie; nie przychodzę tu, żeby dyskutować o uczciwości.\n\nJeśli chcesz mi przeszkodzić, to powiedz wprost.","Kto ci pozwolił pobierać myto?","Dostałem rozkaz i tego się trzymam. Nie będę zdradzał ci więcej, tylko dlatego, że zapytałeś. Jeśli zamierzasz się sprzeciwić, sam wiesz, do czego to doprowadzi.");break;
  case "chief":set(q.letter===3&&q.fish===2?"Słyszałem, że Kruk miał z tobą kłopoty. Masz dowód dotyczący rozkazu i gotową wartę? To zmienia sytuację.\n\nJeżeli faktycznie wykażesz fałszerstwo, nie będę ryzykował dalszego starcia. Pokaż, co przyniosłeś.":"Kruk nie powstrzymał cię na trakcie. Nadal mam rozkaz pobierania myta i nie zamierzam go porzucić na samo twoje słowo.\n\nJeśli chcesz, żebym ustąpił, potrzebuję konkretnego dowodu i pewności, że straż rzeczywiście stoi po twojej stronie.","Co mogłoby cię przekonać?","Prawdziwy dowód, że rozkaz jest fałszywy, oraz warta gotowa do interwencji. Bez tych dwóch rzeczy trudno będzie rozstrzygnąć tę sprawę samymi słowami.");break;
  default:text=fallback||residentLocal(n,q);
@@ -144,17 +151,17 @@ export function villageQuestBrief(n,q,fallback=""){
 export function questResponse(id,result,n){
  // Preserve original action results verbatim, but NPCs speak to the player.
  const success={
- start:["Lena podaje","Dobrze. Przekaż Dobromirowi dokładnie to, co ci powiedziałam. Nie obiecuj kupcom bezpieczeństwa, dopóki sołtys nie rozstrzygnie tej sprawy."],
+ start:["Lena podaje","Dobrze. Sołtys nazywa się Dobromir. Przekaż mu dokładnie to, co ci powiedziałam. Nie obiecuj kupcom bezpieczeństwa, dopóki sołtys nie rozstrzygnie tej sprawy."],
  accept:["Kruk czeka","Uważaj, kiedy zaczniesz z nim rozmawiać. Wróć z wiadomością, kto stoi za pobieraniem myta."],
- finish:["ukończono","Przyjmij te zapasy. Nie zapominaj, że dla ludzi tutaj twój powrót z dobrą wieścią znaczy więcej niż kilka monet."],
- rod:["Wędka i ziarno","Proszę, oto wędka i przynęta. Gdy wrócisz z połowu, przygotuję rybę. Nie musisz zabierać ze sobą całego kosza."],
- fish:["Wera odkłada","Wspaniale, jedna sprawa mniej na dziś. Ode mnie dostaniesz pieczone ryby, a część połowu przygotuję dla warty."],
+ finish:["ukończono","Przyjmij trzy chleby i dwa bandaże. Nie zapominaj, że dla ludzi tutaj twój powrót z dobrą wieścią znaczy więcej niż kilka monet."],
+ rod:["Wędka i ziarno","Proszę, oto wędka i trzy ziarna na przynętę. Gdy wrócisz z połowu, przygotuję rybę. Nie musisz zabierać ze sobą całego kosza."],
+ fish:["Wera odkłada","Wspaniale, jedna sprawa mniej na dziś. Ode mnie dostaniesz dwie pieczone ryby, a część połowu przygotuję dla warty."],
  letter:["List od kowala","Zabierz list ostrożnie, żeby nie zgubił się po drodze. Pokaż go Radkowi i poproś o odcisk prawdziwej pieczęci."],
  seal:["Masz odcisk","Oto właściwy znak. Jaromir będzie mógł zestawić go z rozkazem. Niech nikt więcej nie powołuje się na naszą straż bez podstaw."],
- verify:["Masz dowód","Teraz mamy konkretny dowód. Zachowaj go i pokaż tym, którzy wciąż powołują się na sfałszowany rozkaz."],
+ verify:["Masz dowód","Teraz mamy konkretny dowód. Weź też dwa bandaże. Zachowaj dowód i pokaż tym, którzy wciąż powołują się na sfałszowany rozkaz."],
  heal:["Rany opatrzone","Gotowe. Daj sobie chwilę i nie spiesz się z kolejną wyprawą. Jeżeli znów będziesz potrzebować pomocy, wiesz, gdzie mnie znaleźć."],
  peace:["Sęk rzuca","Dobrze. Skoro rozkaz jest fałszywy, a straż czeka, nie mam zamiaru dłużej się o to spierać."],
  };
  const row=success[id];
- return row&&result.includes(row[0])?row[1]+"\n\n"+result:result==="Potrzebujesz surowej ryby."?"Jeszcze nie widzę u ciebie ryby, którą mogłabym przygotować. Wróć, gdy będziesz mieć surową rybę z łowiska. Bez niej nie mogę wydać obiecanych porcji.":result;
+ return row&&result.includes(row[0])?row[1]:result==="Potrzebujesz surowej ryby."?"Jeszcze nie widzę u ciebie ryby, którą mogłabym przygotować. Wróć, gdy będziesz mieć surową rybę z łowiska. Bez niej nie mogę wydać obiecanych porcji.":result;
 }

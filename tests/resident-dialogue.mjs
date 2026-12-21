@@ -34,6 +34,12 @@ assert.match(villageQuestBrief(wera,villageState({fish:1})).text,/Wędkę już m
 assert.match(villageQuestBrief(wera,villageState({fish:2})).text,/dostała porządny posiłek/);
 assert.match(residentLocal(wera,villageState({stage:4,fish:2,letter:3})),/Trakt znów jest przejezdny/);
 assert.match(residentLocal(wera,villageState()),/wschodniego traktu/);
+for(const [id,self] of [["scout",/Lena zbiera/],["inn",/Wera próbuje|Wera nakarmiła/],["smith",/Jaromir ma wątpliwości/],["elder",/Sołtys wie już/]]){
+ const n=roster.find(a=>a.id===id);
+ for(const stage of [0,2,4])assert.doesNotMatch(residentLocal(n,villageState({stage,fish:2,letter:0})),self,id);
+}
+assert.match(questResponse("start","Lena podaje ci nazwisko sołtysa.",lena),/Sołtys nazywa się Dobromir/);
+assert.doesNotMatch(questResponse("start","Lena podaje ci nazwisko sołtysa.",lena),/Lena podaje/);
 assert.match(residentActivity({phase:"errand",errandKind:"delivery",errandLabel:"Tartak"}),/Tartak/);
 assert.match(residentNeeds({vitals:{hydration:20,satiety:90,rest:90}}),/wody/);
 assert.match(questResponse("fish","Potrzebujesz surowej ryby.",wera),/surową rybę/);

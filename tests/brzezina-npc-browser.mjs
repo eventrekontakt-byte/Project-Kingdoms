@@ -60,8 +60,8 @@ try{
    return {title:document.title,version,hasIron:catalog.includes('"iron-bar":'),save:localStorage.getItem("kingdoms-test-preserve")};
   });
   console.log("HOT WORKER UPGRADE",JSON.stringify(upgraded));
-  assert.match(upgraded.title,/0\.3\.228/);
-  assert.equal(upgraded.version,"kingdoms-alpha-03228-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
+  assert.match(upgraded.title,/0\.3\.229/);
+  assert.equal(upgraded.version,"kingdoms-alpha-03229-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
  }
  console.log("SPAWN",JSON.stringify(await read()),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-10)));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/spawn.png"});
@@ -114,7 +114,7 @@ try{
  await dialogue.locator('[data-dialogue-choice="quest-detail"]').click();
  assert.match(await dialogue.locator("#dialogueSpeech").textContent(),/zachodnia droga/);
  await dialogue.getByRole("button",{name:"Przekażę ostrzeżenie",exact:true}).click();
- assert.match(await dialogue.locator("#dialogueSpeech").textContent(),/nazwisko sołtysa/);
+ assert.match(await dialogue.locator("#dialogueSpeech").textContent(),/Sołtys nazywa się Dobromir/);
  await dialogue.getByRole("button",{name:"Wróć do rozmowy",exact:true}).click();
  await dialogue.getByRole("button",{name:"Porozmawiaj",exact:true}).click();
  await dialogue.getByRole("button",{name:"Czym się zajmujesz?",exact:true}).click();

@@ -1,6 +1,17 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03228-v1";
+const CACHE_VERSION="kingdoms-alpha-03229-v1";
 const ASSETS=[
+ "./engine/game-r03229.js?v=03229",
+ "./engine/resident-dialogue-r03229.js?v=03229",
+ "./engine/npc-day-r03229.js?v=03229",
+ "./engine/npc-market-r03229.js?v=03229",
+ "./engine/npc-social-r03229.js?v=03229",
+ "./engine/npc-world-r03229.js?v=03229",
+ "./engine/brzezina-day-r03229.js?v=03229",
+ "./engine/brzezina-life-r03229.js?v=03229",
+ "./engine/brzezina-market-r03229.js?v=03229",
+ "./engine/brzezina-residents-r03229.js?v=03229",
+ "./engine/character-artwork-r03229.js?v=03229",
  "./engine/game-r03228.js?v=03228",
  "./engine/resident-dialogue-r03228.js?v=03228",
  "./engine/npc-day-r03228.js?v=03228",
