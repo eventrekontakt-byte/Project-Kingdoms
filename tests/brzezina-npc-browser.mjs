@@ -60,8 +60,8 @@ try{
    return {title:document.title,version,hasIron:catalog.includes('"iron-bar":'),save:localStorage.getItem("kingdoms-test-preserve")};
   });
   console.log("HOT WORKER UPGRADE",JSON.stringify(upgraded));
-  assert.match(upgraded.title,/0\.3\.227/);
-  assert.equal(upgraded.version,"kingdoms-alpha-03227-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
+  assert.match(upgraded.title,/0\.3\.228/);
+  assert.equal(upgraded.version,"kingdoms-alpha-03228-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
  }
  console.log("SPAWN",JSON.stringify(await read()),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-10)));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/spawn.png"});
@@ -73,16 +73,24 @@ try{
  const data=await save();
  assert.equal(Object.keys(data.state.brzezina.routines).length,19);
  console.log("LIVE SAVE",JSON.stringify({clock:data.state.clock,lena:data.state.brzezina.routines.scout,npcRecords:Object.keys(data.state.npcPopulations.maps.brzezina_001.people).length}));
- await page.evaluate(()=>document.querySelector("#villageBook").click());
- await page.locator("#objectPanel").waitFor({state:"visible",timeout:10000});
- const lena=page.locator("#objectPanel button").filter({hasText:/^Lena ·/});
- assert.equal(await lena.count(),1);
- await lena.click();
- await page.waitForFunction(()=>!document.querySelector("#objectPanel")||document.querySelector("#objectPanel").dataset.villager==="scout");
- // The route brings the hero beside Lena; actual conversation uses the
- // same portrait, camera and numbered answers as the prologue.
- await page.waitForFunction(()=>document.querySelector("#world").dataset.routeLength==="0");
- if(await page.locator("#npcDialoguePanel").count()===0)await page.evaluate(()=>document.querySelector("#interactBtn").click());
+ // Click an actual distant character on the map: a route, never an old
+ // panel, and no automatic conversation when the route reaches the NPC.
+ const canvas=await page.locator("#world").boundingBox(),camera=data.state.camera,lena=data.state.brzezina.routines.scout;
+ assert.equal(Math.abs(lena.x-data.state.player.x)+Math.abs(lena.y-data.state.player.y),2);
+ await page.mouse.click(canvas.x+canvas.width/2+(lena.x+.5-camera.x)*32*camera.zoom,canvas.y+canvas.height/2+(lena.y+.5-camera.y)*32*camera.zoom);
+ await page.waitForFunction(()=>document.querySelector("#world").dataset.routeLength==="0"&&document.querySelector("#world").dataset.playerMoving==="false");
+ assert.equal(await page.locator("#objectPanel").count(),0);
+ assert.equal(await page.locator("#npcDialoguePanel").count(),0);
+ const adjacent=await save();
+ assert.equal(Math.abs(lena.x-adjacent.state.player.x)+Math.abs(lena.y-adjacent.state.player.y),1);
+ // Attempt to move onto an occupied tile using the same controller path.
+ const dx=lena.x-adjacent.state.player.x,dy=lena.y-adjacent.state.player.y;
+ await page.keyboard.press(dx===1?"ArrowRight":dx===-1?"ArrowLeft":dy===1?"ArrowDown":"ArrowUp");
+ assert.equal(await page.locator("#npcDialoguePanel").count(),0);
+ assert.equal(await page.locator("#objectPanel").count(),0);
+ const afterCollision=await save();
+ assert.deepEqual([afterCollision.state.player.x,afterCollision.state.player.y],[adjacent.state.player.x,adjacent.state.player.y]);
+ await page.evaluate(()=>document.querySelector("#interactBtn").click());
  const dialogue=page.locator("#npcDialoguePanel");
  await dialogue.waitFor({state:"visible"});
  assert.equal(await dialogue.getAttribute("class"),"kingdoms-dialogue");
@@ -93,14 +101,36 @@ try{
  assert.ok(await dialogue.locator(".dialogue-choice-number").count()>0);
  console.log("CONTACT", (await dialogue.textContent()).slice(0,600));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/contact.png"});
+ assert.equal(await dialogue.getByRole("button",{name:"Przekażę ostrzeżenie",exact:true}).count(),0);
+ assert.equal(await dialogue.getByRole("button",{name:"Handluj",exact:true}).count(),0);
+ await dialogue.locator('[data-dialogue-choice="greeting"]').click();
+ await dialogue.getByRole("button",{name:"Co dzieje się we wsi?",exact:true}).click();
+ assert.match(await dialogue.locator("#dialogueSpeech").textContent(),/wschodniego traktu/);
+ assert.equal(await page.locator("#objectPanel").count(),0);
+ await dialogue.getByRole("button",{name:"Wróć do rozmowy",exact:true}).click();
+ await dialogue.locator('[data-dialogue-choice="quest"]').click();
+ assert.match(await dialogue.locator("#dialogueSpeech").textContent(),/Kupcy wrócili/);
+ assert.ok((await dialogue.locator("#dialogueSpeech").textContent()).length>180);
+ await dialogue.locator('[data-dialogue-choice="quest-detail"]').click();
+ assert.match(await dialogue.locator("#dialogueSpeech").textContent(),/zachodnia droga/);
  await dialogue.getByRole("button",{name:"Przekażę ostrzeżenie",exact:true}).click();
  assert.match(await dialogue.locator("#dialogueSpeech").textContent(),/nazwisko sołtysa/);
+ await dialogue.getByRole("button",{name:"Wróć do rozmowy",exact:true}).click();
  await dialogue.getByRole("button",{name:"Porozmawiaj",exact:true}).click();
+ await dialogue.getByRole("button",{name:"Czym się zajmujesz?",exact:true}).click();
+ assert.match(await dialogue.locator("#dialogueSpeech").textContent(),/zachodnim trakcie/);
+ await dialogue.locator('[data-dialogue-choice="difficulty"]').click();
+ assert.match(await dialogue.locator("#dialogueSpeech").textContent(),/ostrzeżenie/);
  await dialogue.getByRole("button",{name:"Co o mnie myślisz?",exact:true}).click();
  assert.ok((await dialogue.locator("#dialogueSpeech").textContent()).trim().length>0);
  await dialogue.getByRole("button",{name:"Wróć do rozmowy",exact:true}).click();
  await page.keyboard.press("Escape");
  await dialogue.waitFor({state:"detached"});
+ await page.evaluate(()=>document.querySelector("#interactBtn").click());
+ await dialogue.waitFor({state:"visible"});
+ assert.match(await dialogue.locator("#dialogueSpeech").textContent(),/znowu się spotykamy|Pamiętam/);
+ assert.equal(await dialogue.locator('[data-dialogue-choice="quest"]').count(),0);
+ await page.keyboard.press("Escape");await dialogue.waitFor({state:"detached"});
  const afterDialogue=await save();
  assert.equal(afterDialogue.state.brzezina.stage,1);
  console.log("NPC real browser and shared dialogue PASS",mode);
@@ -126,6 +156,8 @@ try{
  await page.evaluate(()=>document.querySelector("#interactBtn").click());
  await dialogue.waitFor({state:"visible"});
  assert.match(await dialogue.textContent(),/Wera/);
+ assert.match(await dialogue.locator("#dialogueSpeech").textContent(),/Witaj, gościu/);
+ await dialogue.locator('[data-dialogue-choice="greeting"]').click();
  await dialogue.getByRole("button",{name:"Handluj",exact:true}).click();
  const bread=dialogue.locator(".dialogue-choice").filter({hasText:/Kup · Chleb ·/});
  assert.equal(await bread.count(),1);

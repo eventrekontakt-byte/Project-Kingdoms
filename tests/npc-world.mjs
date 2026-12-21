@@ -22,7 +22,7 @@ const p=state.player;
 w.tick(state,0);
 let [marta,jan]=w.actors(state);
 assert.equal(w.error(p.map),undefined);
-assert.equal(marta.name,"Marta");assert.ok(marta.working);
+assert.equal(marta.name,"Marta");assert.equal(marta.dialogueProfile.welcome,"Witaj w przystani. Jestem Marta.");assert.ok(marta.working);
 Object.assign(p,{x:marta.x-1,y:marta.y});
 assert.equal(w.at(state,p,marta.x,marta.y),marta);
 assert.ok(w.adjacent(state).includes(marta));
@@ -135,7 +135,7 @@ const noop=()=>{},ui={conversationPanel,conversation,state,npcWorld:w,residentOp
  $:id=>dom[id],menuActive:(ignoreObjectPanel=false)=>!ignoreObjectPanel&&!!dom.objectPanel,strategic:{active:()=>false},document:{createElement:element},
  interfaceUI:{closeOnOverlay:noop},closeObjectPanel:()=>dom.objectPanel?.remove(),nearbyInteractionSelector:noop,
  playerAttributes:()=>({STR:10}),syncPlayerGear:noop,draw:noop};
-runInNewContext(code.slice(code.indexOf("function openResident("),code.indexOf("function villageActors(")),ui);
+runInNewContext(code.slice(code.indexOf("function approachResident("),code.indexOf("function villageActors(")),ui);
 runInNewContext(code.slice(code.indexOf("function renderResidentDialogue("),code.indexOf("function showNPCDialogue(")),ui);
 const dialogue=dialogueHarness(ui);
 w.restore(null);state.clock=clockAtWork();
@@ -144,7 +144,8 @@ w.tick(state,300000);
 const merchant=w.actors(state)[0];
 Object.assign(p,{x:merchant.x-1,y:merchant.y});
 ui.openResident(merchant);
-dialogue.button("Porozmawiaj")();assert.equal(merchant.playerMemory.visits,1);
+assert.equal(merchant.playerMemory.visits,1);assert.ok(dialogue.choices().some(c=>c.startsWith("Witaj")));assert.ok(!dialogue.choices().includes("Handluj"));
+dialogue.button("Witaj")();dialogue.button("Porozmawiaj")();dialogue.button("Czym się zajmujesz")();assert.match(dialogue.text(),/Pracuję przy piecu/);dialogue.button("Co jest najtrudniejsze")();assert.match(dialogue.text(),/ile mąki/);
 dialogue.button("Wróć do rozmowy")();dialogue.button("Handluj")();
 const buy=dialogue.button("Kup · Chleb");
 buy();buy();

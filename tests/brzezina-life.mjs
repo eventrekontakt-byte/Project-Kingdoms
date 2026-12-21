@@ -105,15 +105,22 @@ const ui={socialButtons:noop,marketPanel,exchange,whereabouts,threshold,isBrzezi
  document:{createElement:element},$:id=>dom[id],menuActive:(ignoreObjectPanel=false)=>!ignoreObjectPanel&&!!dom.objectPanel,strategic:{active:()=>false},pressedMoveKeys:new Set(),
  clearInterval,keyboardTimer:null,controls:{stop:noop},interfaceUI:{closeOnOverlay:noop},nearbyInteractionSelector:noop,
  planLocalRoute:g=>({path:route(g)}),syncPlayerGear:noop,draw:noop,notify:msg=>assert.fail(msg)};
-runInNewContext(code.slice(code.indexOf("function villageActors()"),code.indexOf("function showCompanionInventory()")),ui);
+runInNewContext(code.slice(code.indexOf("function approachResident("),code.indexOf("function showCompanionInventory()")),ui);
 ui.npcWorld={actors:()=>ui.villageActors(),error:()=>undefined,adjacent:()=>ui.villageActors().filter(n=>n.map===p.map&&Math.abs(n.x-p.x)+Math.abs(n.y-p.y)===1),trade:()=>null};
 Object.assign(ui,{residentOptions,residentInfo,contact,conversationPanel,conversation,cityBackground:[],notify:noop});
 runInNewContext(code.slice(code.indexOf("function renderResidentDialogue("),code.indexOf("function showNPCDialogue(")),ui);
 const dialogue=dialogueHarness(ui);
 const click=label=>dom.objectPanel.children.find(el=>el.tag==="button"&&el.textContent.startsWith(label)).onclick;
+ui.openResident(ui.villageActors().find(a=>a.id==="scout"));assert.ok(ui.path.length);assert.equal(dom.objectPanel,undefined);assert.equal(dialogue.choices().length,0);
 dom.villageBook.onclick();click("Lena")();
 assert.ok(ui.path.length);const last=ui.path.at(-1);Object.assign(p,{x:last.x,y:last.y});
 dom.villageDevBook.onclick();click("Lena")();
+assert.equal(dom.objectPanel,undefined);assert.equal(dialogue.choices().length,0,"Selecting nearby NPC in board only navigates");
+ui.openResident(ui.villageRuntime.actors.find(a=>a.id==="scout"));
+assert.ok(dialogue.choices().every(c=>/Witaj|Do widzenia/.test(c)));assert.equal(state.brzezina.stage,0);
+dialogue.button("Witaj")();dialogue.button("Co dzieje się we wsi")();assert.match(dialogue.text(),/wschodniego traktu/);assert.equal(dom.objectPanel,undefined);
+dialogue.button("Wróć do rozmowy")();dialogue.button("Chcę zapytać")();assert.match(dialogue.text(),/Kupcy wrócili/);
+dialogue.button("Dlaczego sama")();assert.match(dialogue.text(),/zachodnia droga/);assert.equal(state.brzezina.stage,0);
 const start=dialogue.button("Przekażę");start();assert.equal(state.brzezina.stage,1);
 state.brzezina.stage=0;start();assert.equal(state.brzezina.stage,0);
 console.log("PASS village board route, shared dialogue action and stale handler");
@@ -123,8 +130,8 @@ ui.playerAttributes=()=>({STR:10});
 const shopkeeper=ui.villageRuntime.actors.find(a=>a.id==="inn");
 Object.assign(p,{x:shopkeeper.x-1,y:shopkeeper.y});
 addItems(state.inventory,[{itemId:"coins",quantity:20}],{owner:"gracz",legal:"legal"});
-ui.villagePanel(shopkeeper);
-dialogue.button("Handluj")();
+ui.closeNPCDialogue();ui.openResident(shopkeeper);
+assert.equal(dialogue.choices().some(c=>c==="Handluj"),false);dialogue.button("Witaj")();dialogue.button("Handluj")();
 const buy=dialogue.button("Kup · Chleb"),stock=state.brzezina.market.shops.inn.stock,n=stock.bread;
 buy();buy();assert.equal(stock.bread,n-1);
 dialogue.button("Sprzedaj · Chleb")();assert.equal(stock.bread,n);

@@ -1,8 +1,12 @@
+import * as residentText from "../../engine/resident-dialogue.js";
+import {gameMinute} from "../../engine/city-npc-needs.js";
+import {pledgeOption,promiseLabel} from "../../engine/city-reputation.js";
 // A small DOM adapter for the actual shared resident dialogue content.
 // Handlers remain valid only while their rendered choice generation exists,
 // matching showNPCDialogue's connected-button guard in the browser.
 export function dialogueHarness(ui){
  let generation=0,buttons=[],speech;
+ Object.assign(ui,residentText,{gameMinute,pledgeOption,promiseLabel,activeNpc:null});
  function el(tag,label){
   return {tag,tagName:tag.toUpperCase(),children:[],dataset:{},textContent:label||"",
    append(...nodes){this.children.push(...nodes);},
@@ -14,6 +18,7 @@ export function dialogueHarness(ui){
  ui.document.createDocumentFragment=()=>el("fragment");
  ui.showNPCDialogue=(n,topic="hello",page=0,message="")=>{
   ui.closeObjectPanel?.();
+  if(ui.activeNpc!==n){topic="hello";message="";n.met=(n.met||0)+1;}
   ui.activeNpc=n;const serial=++generation;buttons=[];speech=el("speech");
   ui.document.createElement=tag=>el(tag);
   try{ui.renderResidentDialogue(n,topic,message,speech,(label,fn,id)=>buttons.push({label,id,click:()=>{if(serial===generation&&ui.activeNpc===n)fn();}}));}

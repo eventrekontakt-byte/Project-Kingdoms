@@ -62,6 +62,7 @@ try{
  await page.waitForFunction(id=>(document.querySelector("#world").dataset.cityNpcRendered||"").split(",").includes(id),fixture.npc.appearanceId,{timeout:60000});
  const box=await page.locator("#world").boundingBox();assert.ok(box);
  await page.mouse.click(box.x+box.width/2+(fixture.npc.x-fixture.x)*32,box.y+box.height/2+(fixture.npc.y-fixture.y)*32);
+ await page.locator("#npcDialoguePanel").waitFor({state:"visible"});await page.locator('#npcDialoguePanel [data-dialogue-choice="inspect"]').click();
  const portrait=page.locator("#cityNpcPortrait");await portrait.waitFor({state:"visible"});assert.equal(await portrait.getAttribute("data-appearance-id"),fixture.npc.appearanceId);
  await page.waitForFunction(()=>document.querySelector("#cityNpcPortrait")?.dataset.ready==="true",{},{timeout:20000});
  assert.ok(await portrait.evaluate(c=>c.getContext("2d").getImageData(0,0,c.width,c.height).data.some((n,i)=>i%4===3&&n>0)));
@@ -83,6 +84,7 @@ try{
  const shared=page.locator("#npcDialoguePanel"),speech=shared.locator("#dialogueSpeech");
  await shared.waitFor({state:"visible"});
  assert.equal(await portrait.count(),0);
+ await shared.locator('[data-dialogue-choice="greeting"]').click();await shared.locator('[data-dialogue-choice="social"]').click();await shared.locator('[data-dialogue-choice="plans"]').click();
  assert.match(await speech.textContent(),/dojść do siebie|zdecyduję|plany|awansować|odłożyć|ładunek|zajęcie|utrzymać/i);
  for(const [key,expected] of [
   ["reputation",/pomoc|za mało/],["family",/bliskimi znajomymi/],
@@ -112,6 +114,7 @@ try{
  await page.waitForFunction(f=>document.querySelector("#coordinates").textContent.startsWith("Pozycja: "+f.x+", "+f.y+" •"),waterFixture);
  await page.waitForFunction(id=>(document.querySelector("#world").dataset.cityNpcRendered||"").split(",").includes(id),waterFixture.npc.appearanceId,{timeout:60000});
  const wellBox=await page.locator("#world").boundingBox();await page.mouse.click(wellBox.x+wellBox.width/2+(waterFixture.npc.x-waterFixture.x)*32,wellBox.y+wellBox.height/2+(waterFixture.npc.y-waterFixture.y)*32);
+ await page.locator("#npcDialoguePanel").waitFor({state:"visible"});await page.locator('#npcDialoguePanel [data-dialogue-choice="inspect"]').click();
  const dayPlan=page.locator("#cityNpcDayPlan");await dayPlan.waitFor({state:"visible"});assert.equal(await dayPlan.getAttribute("data-activity"),"drink");assert.equal(await dayPlan.getAttribute("data-stage"),"perform");assert.equal(await dayPlan.getAttribute("data-remaining"),"1");assert.match(await dayPlan.textContent(),/Studnia rynku/);
  await page.screenshot({path:"qa-artifacts/ui/city-npc-r4.png"});await page.locator("#objectPanel button").first().click();await dayPlan.waitFor({state:"detached"});
  await page.evaluate(()=>document.querySelector("#pauseBtn").click());const wellTime=await page.locator("#clock").textContent();await page.waitForFunction(t=>document.querySelector("#clock").textContent!==t,wellTime,{timeout:10000});

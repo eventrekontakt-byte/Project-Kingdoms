@@ -46,7 +46,8 @@ function fromData(bundle,rows,saved,state){
   if(typeof r.job!=="object")throw Error("Niepoprawne stanowisko "+r.id);
   profiles.set(r.id,r);
   const visualProfile=cityNpcProfile("city-bg-"+(seedFor(r.id)%24));
-  return {id:r.id,index,name:r.name,role:r.role,line:typeof r.line==="string"?r.line:"",visualProfile,
+  const dialogueProfile=Object.fromEntries(["welcome","work","about","local","difficulty"].filter(k=>typeof r.dialogueProfile?.[k]==="string"&&r.dialogueProfile[k].trim()).map(k=>[k,r.dialogueProfile[k].trim().slice(0,2000)]));
+  return {id:r.id,index,name:r.name,role:r.role,line:typeof r.line==="string"?r.line:"",dialogueProfile,visualProfile,
    color:visualProfile.fallback.color,skin:visualProfile.fallback.skin,direction:"down",map:outside,floor:0};
  });
  const v={actors},q={routines:saved?.positions};

@@ -5,6 +5,7 @@
       "name": "Marta",
       "role": "Piekarka",
       "line": "Chleb wyjmuję z pieca o świcie.",
+      "dialogueProfile": {"welcome": "Witaj w przystani. Jestem Marta.", "work": "Pracuję przy piecu i przygotowuję chleb dla gospody.", "difficulty": "Najtrudniej przewidzieć, ile mąki będzie w zapasie."},
       "home": {"x": 4, "y": 4},
       "job": {"x": 12, "y": 9},
       "errand": {"x": 17, "y": 12},
