@@ -142,40 +142,76 @@ function offers(state,a){
  for(const [k,n] of Object.entries(s.stock)){
   if(n)rows.push({k,buy:true,price:Math.ceil(quote(m,a.id,k,true)*rate/100),n});
   const owned=amount(state,k);
-  if(owned&&n<99)rows.push({k,buy:false,price:quote(m,a.id,k,false),n:owned});
+  if(owned&&n<99)rows.push({k,buy:false,price:quote(m,a.id,k,false),n:Math.min(owned,99-n)});
  }
  return rows;
 }
-function exchange(state,v,a,offer,str=10){
+function tradeInfo(state,a){
+ const m=ledger(state)?.market,s=m?.shops[a.id],{rate,label}=terms(a,state.clock);
+ const open=!!s&&openShop(a,state.clock),allowed=open&&rate>0;
+ return {shop:shops[a.id]?.[0]||a.name,wallet:amount(state,"coins"),cash:s?.cash||0,allowed,
+  message:!open?"Sklep jest zamknięty. Handel jest dostępny podczas pracy kupca.":label||"",
+  offers:allowed?offers(state,a):[],canSteal:open&&canRob(state,a,s.stock)};
+}
+function available(state,v,a){
  const p=state.player,q=ledger(state);
- if(!q?.market||!v.day.residents.includes(a)||p.map!==a.map||p.floor!==0||Math.abs(p.x-a.x)+Math.abs(p.y-a.y)!==1||
-  state.paused||state.worldMode||state.encounter?.active||q.fight||!(p.vitals?.hp>0)||p.vitals.statusEffects?.stun||p.vitals.statusEffects?.knockdown)
-  return "Handel niedostępny.";
+ return !!q?.market&&v.day.residents.includes(a)&&p.map===a.map&&p.floor===0&&Math.abs(p.x-a.x)+Math.abs(p.y-a.y)===1&&
+  !state.paused&&!state.worldMode&&!state.encounter?.active&&!q.fight&&p.vitals?.hp>0&&!p.vitals.statusEffects?.stun&&!p.vitals.statusEffects?.knockdown;
+}
+// All lines use the live unit quotes. Simulate the complete barter on copies,
+// then commit once; a stale quote, unavailable item or insolvent party changes nothing.
+function exchangeBasket(state,v,a,lines,str=10){
+ const reject=message=>({ok:false,message});
+ if(!available(state,v,a))return reject("Handel niedostępny.");
+ if(!Array.isArray(lines)||!lines.length||lines.length>100)return reject("Wybierz towary do wymiany.");
+ const m=ledger(state).market,s=m.shops[a.id],fresh=offers(state,a),selected=[],seen=new Set();
+ if(!s||!fresh.length)return reject("Sklep jest zamknięty lub kupiec odmówił handlu.");
+ let buyTotal=0,sellTotal=0;
+ for(const line of lines){
+  if(!line||typeof line.buy!=="boolean"||!units(line.quantity)||seen.has(line.k))return reject("Nieprawidłowa lub powtórzona pozycja oferty.");
+  seen.add(line.k);
+  const row=fresh.find(o=>o.buy===line.buy&&o.k===line.k&&o.price===line.price);
+  if(!row||line.quantity>row.n)return reject("Oferta wygasła. Sprawdź dostępność i cenę.");
+  const qty=line.quantity,total=row.price*qty;
+  if(row.buy)buyTotal+=total;else sellTotal+=total;
+  selected.push({...row,quantity:qty});
+ }
+ const balance=buyTotal-sellTotal;
+ if(balance>amount(state,"coins"))return reject("Brakuje monet.");
+ if(-balance>s.cash)return reject("Kupiec nie ma tylu monet.");
+ const inv=structuredClone(state.inventory),stock={...s.stock};
+ function take(k,n){
+  for(const row of inv)if(usable(state,row,k)){
+   const count=Math.min(n,row.quantity);row.quantity-=count;n-=count;if(!n)break;
+  }
+  return !n;
+ }
+ for(const row of selected)if(!row.buy){if(!take(row.k,row.quantity))return reject("Brakuje legalnego towaru do sprzedaży.");stock[row.k]+=row.quantity;}
+ if(balance>0&&!take("coins",balance))return reject("Brakuje monet.");
+ const next=inv.filter(r=>r.quantity!==0),meta={origin,owner:"gracz",legal:"legal"};
+ for(const row of selected)if(row.buy){
+  stock[row.k]-=row.quantity;
+  if(definition(row.k).stackable)addItems(next,[{itemId:row.k,quantity:row.quantity}],meta);
+  else addItems(next,Array.from({length:row.quantity},()=>({itemId:row.k,quantity:1})),meta);
+ }
+ if(balance<0)addItems(next,[{itemId:"coins",quantity:-balance}],meta);
+ if(Object.values(stock).some(n=>!Number.isInteger(n)||n<0||n>99))return reject("Brak miejsca na towar w magazynie kupca.");
+ const after=inventorySummary(next,str);
+ if(!after.movable&&after.mass>=inventorySummary(state.inventory,str).mass)return reject("Za duży ciężar. Odłóż część ekwipunku.");
+ state.inventory.splice(0,state.inventory.length,...next);Object.assign(s.stock,stock);s.cash+=balance;
+ m.day=Math.max(m.day,count(state.clock.day));
+ const message=selected.length===1?(selected[0].buy?"Kupiono":"Sprzedano")+" · "+name(selected[0].k)+" ×"+selected[0].quantity+" za "+(buyTotal||sellTotal)+" monet.":"Wymiana zakończona · zakup "+buyTotal+" · sprzedaż "+sellTotal+" monet.";
+ note(m,message);return {ok:true,message,balance,buyTotal,sellTotal};
+}
+function exchange(state,v,a,offer,str=10){
+ if(!available(state,v,a))return "Handel niedostępny.";
  if(offer?.action==="stealBread"){
-  const stock=q.market.shops[a.id]?.stock;
+  const stock=ledger(state).market.shops[a.id]?.stock;
   if(!stock||!openShop(a,state.clock))return "Sklep jest zamknięty.";
   const result=robBread(state,v.day.residents,a,v.day.scenes.get(a.map),stock);
   return result.ok?result.message+" Świadkowie · "+result.witnesses:result.message;
  }
- const row=offers(state,a).find(o=>o.buy===offer?.buy&&o.k===offer.k&&o.price===offer.price);
- if(!row)return "Oferta wygasła. Sprawdź dostępność i cenę.";
- const {buy,k,price}=row,m=q.market,s=m.shops[a.id];
- if(!buy&&s.cash<price)return "Kupiec nie ma tylu monet.";
- const from=buy?"coins":k,to=buy?k:"coins",inv=structuredClone(state.inventory);
- let need=buy?price:1;
- for(const r of inv)if(usable(state,r,from)){
-  const n=Math.min(need,r.quantity);r.quantity-=n;need-=n;if(!need)break;
- }
- if(need)return "Brakuje monet lub towaru.";
- const next=inv.filter(r=>r.quantity!==0);
- addItems(next,[{itemId:to,quantity:buy?1:price}],{origin,owner:"gracz",legal:"legal"});
- const after=inventorySummary(next,str);
- if(!after.movable&&after.mass>=inventorySummary(state.inventory,str).mass)return "Za duży ciężar. Odłóż część ekwipunku.";
- state.inventory.splice(0,state.inventory.length,...next);
- s.cash+=buy?price:-price;s.stock[k]+=buy?-1:1;
- m.day=Math.max(m.day,count(state.clock.day));
- const msg=(buy?"Kupiono":"Sprzedano")+" · "+name(k)+" ×1 za "+price+" monet.";
- note(m,msg);return msg;
+ return exchangeBasket(state,v,a,[{...offer,quantity:1}],str).message;
 }
 function marketPanel(panel,make,button,state,v,a,trade){
  const m=ledger(state).market;
@@ -219,7 +255,7 @@ function marketPanel(panel,make,button,state,v,a,trade){
  if(empty.length)panel.append(make("p","Braki · "+empty.map(name).join(", ")));
 }
 
- return {marketState,settle,quote,openShop,offers,exchange,marketPanel};
+ return {marketState,settle,quote,openShop,offers,exchange,exchangeBasket,tradeInfo,marketPanel};
 }
 
 export function marketFor(rows,kitchen,origin,ledger){

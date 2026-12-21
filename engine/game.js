@@ -1,10 +1,12 @@
+import {openTradeWindow,closeTradeWindow} from "../ui/trade.js?v=1.0.0";
+import {itemIconPath,itemIcon} from "../ui/item-art.js?v=1.0.0";
 import {residentWelcome,residentWork,residentWorkDifficulty,residentAbout,residentActivity,residentNeeds,residentLocal,residentTradeIntro,villageQuestBrief,questResponse} from "./resident-dialogue.js?v=1.0.0";
 import {estateManager} from "./estate.js?v=1.0.0";
 import {drawEstate,openEstate} from "../ui/estate.js?v=1.0.0";
 let estates=null;
 import {conversation} from "./npc-social.js?v=1.1.0";
 import {createNpcWorld,residentOptions,contact} from "./npc-world.js?v=1.3.0";
-import {marketPanel,exchange} from "./brzezina-market.js?v=1.3.0";
+import {marketPanel,exchange,exchangeBasket,tradeInfo} from "./brzezina-market.js?v=1.3.0";
 import {threshold,whereabouts} from "./brzezina-day.js?v=1.4.0";
 import {village,villageState,populate,present,walk,tasks,choices,act} from "./brzezina-life.js?v=1.5.0";
 import {goalView} from "./city-goals.js?v=1.0.0";
@@ -439,7 +441,7 @@ function warmNearbyInterior(now){
 }
 function activeNature(){return state.player.map==="prologue_001"?prologueArt?.nature:state.player.map==="city_001"?natureArt:state.player.map==="brzezina_001"?brzezinaResources:null;}
 const groundImages=new Map();
-function groundImage(row){const src=itemDefinition(row.itemId)?.sprite;if(!src)return null;if(!groundImages.has(src)){if(groundImages.size>=48)groundImages.delete(groundImages.keys().next().value);const im=new Image();im.onload=()=>{characterRedraw=true;};im.src=new URL("../"+src,import.meta.url).href;groundImages.set(src,im);}const im=groundImages.get(src);return im.complete&&im.naturalWidth?im:null;}
+function groundImage(row){const def=itemDefinition(row.itemId),src=def?.sprite||itemIconPath(def);if(!src)return null;if(!groundImages.has(src)){if(groundImages.size>=48)groundImages.delete(groundImages.keys().next().value);const im=new Image();im.onload=()=>{characterRedraw=true;};im.src=new URL("../"+src,import.meta.url).href;groundImages.set(src,im);}const im=groundImages.get(src);return im.complete&&im.naturalWidth?im:null;}
 function drawWorldItems(cx,cy,w,h,size,left,right,top,bottom,depth,fog=null){
  canvas.dataset.nearbyResources="0";if(size<12||(right-left+1)*(bottom-top+1)>2400)return;
  let highlights=0;
@@ -1482,7 +1484,7 @@ function showWorldItems(){
  const head=make("div",undefined,"object-heading");head.append(make("h3","Przedmioty w otoczeniu"),button("Zamknij ×",closeObjectPanel));panel.append(head);nearbyInteractionSelector(panel,"world-items");
  for(const entry of near){const {pos,items,resource}=entry;const title=make("h4","Pole "+pos.x+", "+pos.y);panel.append(title);
   if(resource){const name=itemDefinition("nature."+resource.assetId).name;panel.append(button("Zbierz: "+name,()=>{const r=gatherResource(state,pos,activeNature());notify(r.message);draw();showWorldItems();}));}
-  for(const row of items){const line=make("div",undefined,"object-transfer");line.append(make("span",inventoryItemName(row)+" ×"+row.quantity));const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.value=String(row.quantity);amount.setAttribute("aria-label","Ilość: "+inventoryItemName(row));line.append(amount,button("Podnieś",()=>{const r=pickupItem(state,pos,row.uid,Number(amount.value));notify(r.message);draw();showWorldItems();}));panel.append(line);}
+  for(const row of items){const line=make("div",undefined,"object-transfer");const src=itemIcon(itemDefinition(row.itemId));if(src){const img=make("img",undefined,"object-item-icon");img.src=src;img.alt="";line.append(img);}line.append(make("span",inventoryItemName(row)+" ×"+row.quantity));const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.value=String(row.quantity);amount.setAttribute("aria-label","Ilość: "+inventoryItemName(row));line.append(amount,button("Podnieś",()=>{const r=pickupItem(state,pos,row.uid,Number(amount.value));notify(r.message);draw();showWorldItems();}));panel.append(line);}
  }
 }
 function showFishingPanel(message=""){
@@ -1633,7 +1635,7 @@ function showObjectPanel(object,message=""){
  const storage=isBrzezinaStorage(object)?equipmentAccess(state,object,"storage"):null;
  if(isContainer(object)&&state.objects[object.id]?.opened&&(!storage||storage.ok)){
   const list=make("div",undefined,"object-loot");list.append(make("h4","Zawartość"));
-  const transfer=(row,direction)=>{const line=make("div",undefined,"object-transfer");line.dataset.direction=direction;line.append(make("span",inventoryItemName(row)+" ×"+row.quantity));const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.step="1";amount.value="1";amount.setAttribute("aria-label","Ilość: "+inventoryItemName(row));const take=button(direction==="take"?"Zabierz":"Odłóż",()=>{const result=transferObjectItem(state,object,direction,row.uid,Number(amount.value));refreshQuests();showObjectPanel(object,result.message);});line.append(amount,take);return line;};
+  const transfer=(row,direction)=>{const line=make("div",undefined,"object-transfer");line.dataset.direction=direction;const src=itemIcon(itemDefinition(row.itemId));if(src){const img=make("img",undefined,"object-item-icon");img.src=src;img.alt="";line.append(img);}line.append(make("span",inventoryItemName(row)+" ×"+row.quantity));const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.step="1";amount.value="1";amount.setAttribute("aria-label","Ilość: "+inventoryItemName(row));const take=button(direction==="take"?"Zabierz":"Odłóż",()=>{const result=transferObjectItem(state,object,direction,row.uid,Number(amount.value));refreshQuests();showObjectPanel(object,result.message);});line.append(amount,take);return line;};
   const items=containerItems(state,object);if(!items.length)list.append(make("p",object.type==="corpse"?"Brak dostępnego wyposażenia.":"Pojemnik jest pusty."));
   for(const row of items)list.append(transfer(row,"take"));
   if(object.type!=="corpse"&&(!storage||storage.put)){list.append(make("h4","Odłóż z ekwipunku"));const rows=state.inventory.filter(r=>!Object.values(state.equipment||{}).includes(r.uid));if(!rows.length)list.append(make("p","Brak przedmiotów do odłożenia."));for(const row of rows)list.append(transfer(row,"put"));}
@@ -1661,7 +1663,7 @@ function closeNPCDialogue(immediate=false,completed=false){
  }
  if(activeNpc){activeNpc.talking=false;delete activeNpc.reactionDialogue;}
  activeNpc=null;activeDialogueMemory=null;document.body.dataset.dialogue="false";
- $("npcDialoguePanel")?.remove();
+ closeTradeWindow();$("npcDialoguePanel")?.remove();
  if(dialogueView){if(immediate===true)restoreDialogueView();else dialogueMotion={from:{...state.camera},to:{...dialogueView.camera},started:performance.now(),returning:true};}
 }
 function renderResidentDialogue(n,topic,message,speech,add){
@@ -1716,13 +1718,16 @@ function renderResidentDialogue(n,topic,message,speech,add){
  }
  if(message)say(message);
  const store=npcWorld.trade?.(state),hasTrade=villageNpc?Boolean(q.market?.shops[n.id]):Boolean(store?.offers(state,n)?.length);
- const onTrade=offer=>{
-  const reply=villageNpc?exchange(state,villageRuntime,n,offer,playerAttributes().STR):store?.exchange(state,n,offer,playerAttributes().STR);
-  syncPlayerGear();draw();go("trade",reply||"Handel niedostępny.");
- };
  if(topic==="trade"&&hasTrade){
   if(!message)say(residentTradeIntro(n,villageNpc));
-  section((panel,make,button)=>villageNpc?marketPanel(panel,make,button,state,villageRuntime,n,onTrade):store?.panel(panel,make,button,state,n,onTrade));
+  const info=()=>villageNpc?tradeInfo(state,n):store.info(state,n);
+  const commit=lines=>{
+   const result=villageNpc?exchangeBasket(state,villageRuntime,n,lines,playerAttributes().STR):store.basket(state,n,lines,playerAttributes().STR);
+   syncPlayerGear();draw();return result;
+  };
+  openTradeWindow({state,merchant:n,valid,info,commit,onClose:()=>{if(valid())go();else closeNPCDialogue();},steal:()=>{
+   const reply=villageNpc?exchange(state,villageRuntime,n,{action:"stealBread"},playerAttributes().STR):store.exchange(state,n,{action:"stealBread"},playerAttributes().STR);syncPlayerGear();draw();return reply;
+  }});
   back();goodbye();return;
  }
  if((topic==="quest"||topic==="quest-result")&&villageNpc){
@@ -1791,6 +1796,7 @@ function renderResidentDialogue(n,topic,message,speech,add){
  devInspect();goodbye();
 }
 function showNPCDialogue(n,topic="hello",page=0,message=""){
+ if(topic!=="trade")closeTradeWindow();
  standUp(state);
  if(!n)return;
  const resident=npcWorld.actors(state).includes(n);
@@ -1979,6 +1985,7 @@ async function runAwakening(){
 }
 const mainMenuUI=setupCampaignMenu({registry,onIntro:playWorldIntro,onNarrative:runPendingPrologue,onPrepare:prepareCampaignFrame,onEnter:runAwakening,onAbort:resetAwakening,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onBrzezina:startBrzezinaPreview,onAges:()=>startAgesPreview(false),onAgesSame:()=>startAgesPreview(true),onAgesResume:()=>startAgesPreview(true,true),onPreview:startProloguePreview,onResetPreview:resetProloguePreview,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
 window.addEventListener("keydown",e=>{
+ if($("tradePanel"))return;
  if($("estatePanel"))return;
  if(tutorialActive())return;
  if(awakeningLocked){if(awakeningDialogue){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeNPCDialogue();return;}if(!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-9]$/.test(e.key)){e.preventDefault();$("npcDialoguePanel")?.querySelectorAll(".dialogue-choice")[Number(e.key)-1]?.click();return;}if(["Tab","Enter","Space"].includes(e.code))return;if(e.target?.closest?.(".dialogue-speech,.dialogue-choices")&&["ArrowUp","ArrowDown","PageUp","PageDown","Home","End"].includes(e.code))return;}e.preventDefault();return;}

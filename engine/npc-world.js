@@ -56,7 +56,7 @@ function fromData(bundle,rows,saved,state){
  if(market)q.market=market.marketState(saved?.market);
  startSchedule(v,bundle,q,state.player,state.clock,profiles);
  return {scheduled:true,actors:()=>actors,save:()=>({positions:q.routines,market:q.market}),localMeals:!!kitchen,
-  trade:market&&{offers:(state,a)=>market.offers(state,a),panel:(panel,make,button,state,a,trade)=>market.marketPanel(panel,make,button,state,v,a,trade),
+  trade:market&&{info:(state,a)=>market.tradeInfo(state,a),basket:(state,a,lines,str)=>market.exchangeBasket(state,v,a,lines,str),offers:(state,a)=>market.offers(state,a),panel:(panel,make,button,state,a,trade)=>market.marketPanel(panel,make,button,state,v,a,trade),
    exchange:(state,a,o,str)=>market.exchange(state,v,a,o,str)},
   tick:({player,clock,doors},now,focus,path)=>{
    const moved=stepDay(v,q,player,clock,now,focus,path,doors);

@@ -1,4 +1,4 @@
-// ITEM catalog v1; alpha data, not final balance. Icons reference existing OTL assets.
+// ITEM catalog v1; alpha data, not final balance. Unique inventory icon and separate world sprite.
 export const CATEGORIES=Object.freeze({
   "weapon": "Broń",
   "armor": "Pancerze",
@@ -34,7 +34,7 @@ export const SLOTS=Object.freeze({
 export const QUALITY=Object.freeze({poor:.7,normal:1,good:1.1,excellent:1.2,masterwork:1.35,legendary:1.5});
 export const QUALITY_LABELS=Object.freeze({poor:"Kiepska",normal:"Zwykła",good:"Dobra",excellent:"Doskonała",masterwork:"Mistrzowska",legendary:"Legendarna"});
 export const RARITY_LABELS=Object.freeze({common:"Pospolita",uncommon:"Niepospolita",rare:"Rzadka",epic:"Epicka",legendary:"Legendarna",unique:"Unikatowa"});
-export const ITEMS=Object.freeze({
+export const ITEMS=Object.freeze(Object.fromEntries(Object.entries({
   "salve":{"id":"salve","name":"Maść rumiankowa","category":"medicine","material":"rumianek i len","weightKg":0.1,"baseValue":6,"stackable":true,"slots":[],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[{"stat":"hp","amount":12}],"legality":"legal"},
   "iron-bar":{"id":"iron-bar","name":"Sztabka żelaza","category":"intermediate","material":"żelazo","weightKg":0.8,"baseValue":12,"stackable":true,"slots":[],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"legal"},
   "flour":{"id":"flour","name":"Mąka","category":"intermediate","material":"zboże","weightKg":0.8,"baseValue":4,"stackable":true,"slots":[],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"legal","assetId":"otl.prop_flour_bowl.v1","sprite":"assets/sprites/objects/prop_flour_bowl/v1/plain.svg"},
@@ -967,7 +967,7 @@ export const ITEMS=Object.freeze({
     "assetId": "gather_moss",
     "sprite": "assets/sprites/nature/gatherables/gather_moss/ready.a.svg"
   }
-});
+}).map(([id,def])=>[id,{...def,icon:"assets/sprites/items/icons-r03231/"+id+".png"}])));
 const legacyNames=new Map(Object.values(ITEMS).map(d=>[d.name.toLocaleLowerCase("pl"),d.id]));
 export const legacyItemId=name=>typeof name==="string"?legacyNames.get(name.trim().toLocaleLowerCase("pl")):undefined;
 export const DEV_KIT=Object.freeze([{itemId:"bread",quantity:3},{itemId:"water-flask",waterPortions:3},{itemId:"clothes"},{itemId:"sword"},{itemId:"greatsword"},{itemId:"shield"},{itemId:"ring"},{itemId:"bandage",quantity:2},{itemId:"rope"}]);

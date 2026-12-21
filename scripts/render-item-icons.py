@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""Original hand-authored raster game icons. Re-run to reproduce the 73 individual PNGs."""
+from PIL import Image, ImageDraw
+from pathlib import Path
+import math, random, json, subprocess
+ROOT=Path(__file__).resolve().parents[1]
+OUT=ROOT/'assets/sprites/items/icons-r03231'; OUT.mkdir(parents=True,exist_ok=True)
+N=96; S=3; O='#34271e'; LIGHT='#e4cf9a'; RNG=random.Random(23)
+class Art:
+ def __init__(self):self.im=Image.new('RGBA',(N*S,N*S));self.d=ImageDraw.Draw(self.im)
+ def p(self,pts,fill,outline=O,w=1.5):
+  q=[(round(x*S),round(y*S)) for x,y in pts];self.d.polygon(q,fill=fill)
+  if outline:self.d.line(q+[q[0]],fill=outline,width=max(1,round(w*S)),joint='curve')
+ def l(self,pts,fill,w=2):self.d.line([(round(x*S),round(y*S)) for x,y in pts],fill=fill,width=max(1,round(w*S)),joint='curve')
+ def e(self,b,fill,outline=O,w=1.5):self.d.ellipse(tuple(round(x*S) for x in b),fill=fill,outline=outline,width=max(1,round(w*S)))
+ def r(self,b,fill,outline=O,w=1.5,rad=3):self.d.rounded_rectangle(tuple(round(x*S) for x in b),radius=round(rad*S),fill=fill,outline=outline,width=max(1,round(w*S)))
+ def arc(self,b,a,z,fill,w=2):self.d.arc(tuple(round(x*S) for x in b),a,z,fill=fill,width=round(w*S))
+ def shadow(self,x=48,y=80,rx=29):self.e((x-rx,y-4,x+rx,y+4),'#120e0c65',None)
+ def save(self,id,rot=0):
+  if rot:self.im=self.im.rotate(rot,resample=Image.Resampling.BICUBIC)
+  self.im.resize((N,N),Image.Resampling.LANCZOS).save(OUT/(id+'.png'),optimize=True)
+
+def leaf(a,x,y,dx,dy,color='#648849',width=7):
+ L=math.hypot(dx,dy);u,v=-dy/L*width,dx/L*width
+ a.p([(x,y),(x+dx*.42+u,y+dy*.42+v),(x+dx,y+dy),(x+dx*.52-u,y+dy*.52-v)],color,'#35452a',1)
+ a.l([(x,y),(x+dx*.8,y+dy*.8)],'#b6bc78',.7)
+def flower(a,x,y,col,center='#e4b549',rad=5,petals=5):
+ for i in range(petals):
+  t=i*math.tau/petals;u=x+math.cos(t)*rad*.72;v=y+math.sin(t)*rad*.72;a.e((u-rad*.56,v-rad*.56,u+rad*.56,v+rad*.56),col,'#574936',.6)
+ a.e((x-rad*.43,y-rad*.43,x+rad*.43,y+rad*.43),center,'#6c4a26',.7)
+def fish(a,cooked=False):
+ a.shadow(48,72,32);col='#a16c38' if cooked else '#8ca7a1';light='#e8b86e' if cooked else '#c6d9ce';dark='#654136' if cooked else '#455f61'
+ a.p([(14,49),(28,33),(51,29),(73,42),(80,38),(91,29),(88,50),(91,67),(74,57),(51,68),(28,65)],col)
+ a.p([(18,50),(32,39),(51,37),(70,47),(50,56),(31,57)],light,None);a.p([(45,30),(53,18),(65,34)],dark);a.p([(49,65),(61,75),(66,61)],dark);a.e((24,42,30,48),'#141d1b',None);a.arc((30,36,49,61),80,280,dark,2)
+ for x in [46,54,62]:a.l([(x,42),(x-4,56)],dark if cooked else '#72918c',2 if cooked else 1)
+ if cooked:a.p([(18,74),(37,71),(39,75),(20,79)],'#6b8d49','#3b5526',1)
+def meat(a,kind):
+ colors={'rabbit':('#bc746d','#edb2a1'),'roe':('#873b38','#d28372'),'raven':('#753d3b','#b87572'),'dried':('#6d3e2d','#ba7752')};c,h=colors[kind];a.shadow()
+ if kind=='dried':
+  for x,y in [(15,26),(30,14),(42,35)]:a.p([(x,y+11),(x+28,y),(x+36,y+10),(x+29,y+39),(x+3,y+49),(x-3,y+33)],c);a.l([(x+5,y+18),(x+26,y+7)],h,3)
+ else:
+  a.p([(18,41),(32,25),(54,22),(77,35),(78,56),(59,71),(35,73),(15,59)],c)
+  a.p([(24,43),(37,32),(55,29),(69,39),(65,53),(48,62),(30,60)],h,None);a.l([(33,39),(48,47),(41,58)],'#f2c9b2',2)
+  if kind=='rabbit':a.r((64,49,84,59),'#e7d8b7',O,1,4);a.e((78,44,90,64),'#f4dfbb')
+  elif kind=='roe':a.e((50,39,65,56),'#e5c4a1',O,1);a.e((54,43,61,52),'#ac6b50',None)
+  else:a.p([(18,42),(29,19),(38,37)],'#915a50');a.l([(32,33),(23,29)],h,2)
+def hide(a,rabbit):
+ a.shadow();c='#b5aaa0' if rabbit else '#a77b51';h='#e0d1b9' if rabbit else '#d5b17b'
+ pts=[(35,12),(48,20),(60,12),(69,31),(84,38),(70,52),(76,77),(54,69),(45,84),(34,69),(15,76),(22,49),(11,36),(29,30)]
+ a.p(pts,c);a.p([(38,24),(49,29),(60,23),(66,45),(57,66),(45,72),(32,64),(30,43)],h,None)
+ for i in range(10):x=28+i*4;y=30+(i*19)%31;a.l([(x,y),(x+3,y+6)],'#807367' if rabbit else '#886744',1.2)
+ if rabbit:a.p([(34,16),(34,5),(42,4),(48,20)],c);a.p([(50,20),(55,4),(63,6),(62,17)],c)
+def bottle(a,col,shape='flask'):
+ a.shadow(48,80,22);a.r((40,10,57,25),'#917249',O,1.7,2);a.r((37,20,60,29),'#b3aea2',O,1.5,2)
+ a.p([(39,28),(58,28),(59,37),(71,45),(74,67),(62,80),(33,80),(23,67),(25,47),(37,37)],col);a.p([(34,46),(39,36),(44,38),(39,58),(39,69),(31,66)],'#dce4bf66',None);a.l([(50,30),(50,37)],'#e5ddac',2)
+ if shape=='wine':a.r((29,48,68,67),'#d0b884',O,1.3,1);a.l([(35,53),(63,53),(63,62),(35,62),(35,53)],'#875537',1.5)
+def vessel(a,kind):
+ a.shadow();c={'cup':'#8e6241','bowl':'#b67e4a','flour':'#b98a53','grain':'#a17a43'}[kind]
+ if kind=='cup':
+  a.arc((61,31,86,62),-90,90,O,10);a.arc((61,31,86,62),-90,90,'#ac8158',6);a.p([(24,29),(69,29),(64,78),(30,78)],c);a.e((23,20,70,37),'#b88d61');a.e((29,24,64,32),'#48352a',None);a.l([(33,43),(37,70)],'#d2a16b',3)
+ else:
+  a.p([(15,40),(81,40),(72,69),(59,78),(37,78),(23,67)],c);a.e((14,28,82,52),'#d0a16b');a.e((20,32,76,48),'#4d3626',None)
+  if kind=='flour':a.e((21,35,74,49),'#eee0ba',None);a.p([(24,39),(37,28),(52,24),(70,39),(64,47),(32,48)],'#f6e8cd',None);a.l([(30,36),(45,31)],'#fff8e4',2)
+  if kind=='grain':
+   for i in range(35):x=25+i*17%47;y=34+i*7%12;a.e((x,y,x+6,y+3),'#d4ad61','#8b6538',.5)
+  a.l([(29,59),(39,69),(56,71)],'#dfb37d',2)
+def weapons(a,id):
+ steel='#aab8bc';hi='#e5e8df';dark='#55676a';gold='#bd9855';wood='#8f603a';leather='#694330'
+ # each object drawn in a vertical weapon plane, rotated into the slot diagonally
+ def shaft(y1=17,y2=80,w=6):a.r((48-w/2,y1,48+w/2,y2),wood,O,1.5,2);a.l([(47,y1+4),(47,y2-5)],'#d6a66f',1.5)
+ def grip(y1,y2):a.r((43,y1,53,y2),leather,O,1.3,3);[a.l([(44,y),(52,y-2)],'#ba8a54',1) for y in range(y1+4,y2,5)]
+ def blade(top,bottom,w):a.p([(48,top),(48+w,top+14),(48+w-2,bottom),(48-w+2,bottom),(48-w,top+14)],steel);a.p([(48,top+3),(48, bottom-1),(48+w-2,bottom-1),(48+w-1,top+14)],dark,None);a.l([(48,top+3),(48,bottom-2)],hi,1.4)
+ if id in ['sword','greatsword','dagger']:
+  top,bottom,w=(7,61,8) if id=='sword' else (3,55,10) if id=='greatsword' else (23,58,8)
+  blade(top,bottom,w);a.r((31 if id=='greatsword' else 36,bottom-2,65 if id=='greatsword' else 60,bottom+4),gold,O,1.4,2);grip(bottom+4,85 if id=='greatsword' else 79);a.e((43,80 if id=='greatsword' else 76,53,89 if id=='greatsword' else 85),gold);return 40
+ if id in ['spear','halberd','arrow','bolt']:
+  shaft(16,87 if id!='bolt' else 76,4 if id in ['arrow','bolt'] else 6)
+  if id=='halberd':a.p([(47,6),(52,26),(72,16),(70,35),(54,43),(46,37),(37,46),(36,29),(44,25)],steel);a.l([(53,29),(68,20)],hi,2)
+  else:a.p([(48,5 if id=='spear' else 11),(57 if id=='spear' else 54,25),(48,36 if id=='spear' else 29),(39 if id=='spear' else 42,25)],steel);a.l([(48,9),(48,29)],hi,1.3)
+  if id in ['arrow','bolt']:a.p([(46,56),(37,68),(37,81),(46,77)],'#bba885' if id=='arrow' else '#7c8f89');a.p([(50,56),(59,68),(59,81),(50,77)],'#dfccb0' if id=='arrow' else '#95a9a1');
+  return 43
+ if id in ['axe','greataxe','mace','warhammer']:
+  shaft(21,85,8);grip(65,85)
+  if id in ['axe','greataxe']:
+   a.p([(44,18),(64,10),(77,15),(82,41),(68,47),(45,37)],steel);a.p([(69,12),(77,15),(82,41),(68,47),(71,34)],hi,None)
+   if id=='greataxe':a.p([(45,18),(27,9),(15,17),(12,42),(25,47),(45,37)],steel);a.l([(18,19),(16,39)],hi,3)
+   a.r((42,16,54,39),dark)
+  elif id=='mace':
+   a.e((33,11,63,40),dark);a.p([(48,4),(54,14),(65,12),(62,22),(71,27),(61,32),(62,42),(50,40),(42,47),(38,37),(27,38),(34,27),(29,18),(41,16)],steel);a.e((43,21,53,31),hi,None)
+  else:a.r((26,14,70,39),steel,O,2,2);a.p([(28,14),(39,9),(39,43),(28,38)],dark);a.p([(58,14),(69,14),(69,38),(58,38)],hi,None);a.l([(41,18),(56,18)],hi,2)
+  return 38
+ if id in ['shortbow','longbow','crossbow']:
+  if id=='crossbow':
+   shaft(15,86,11);a.r((41,42,55,70),'#876345');a.l([(44,23),(22,19),(9,35),(26,47),(48,44),(70,47),(87,35),(74,19),(52,23)],O,7);a.l([(44,23),(22,19),(9,35),(26,47),(48,44),(70,47),(87,35),(74,19),(52,23)],'#ad8351',4);a.l([(9,35),(48,53),(87,35)],'#d5cbad',1.4);a.r((42,37,54,47),steel);return 36
+  lim=8 if id=='longbow' else 17;pts=[(57,lim),(43,lim+10),(29,32),(26,48),(29,64),(43,86-lim+8),(57,96-lim)]
+  a.l(pts,O,8);a.l(pts,'#b78349',5);a.l([(57,lim),(57,96-lim)],'#dfceaa',1.5);a.l([(26,41),(26,55)],'#57392a',7);return -37
+ raise ValueError(id)
+
+def herb(a,id):
+ # distinct botanical silhouettes, not reused world vegetation sprites
+ name=id.split('.')[-1].removeprefix('herb_');a.shadow(49,81,23)
+ configs={'chamomile':('#eef1d9','#d6ae38',5,'daisy'),'mint':('#648a47',None,0,'broad'),'sage':('#839b79','#a78dbb',3,'broad'),'plantain':('#7a9252','#9d8353',3,'long'),'nettle':('#4e8444',None,0,'serrated'),'yarrow':('#aec28a','#e9dfba',5,'fine'),'comfrey':('#446b4c','#9180b1',4,'broad'),'valerian':('#659151','#e8b3c2',5,'fine'),'lavender':('#717e73','#9a7cbb',4,'spike'),'thyme':('#8b9860','#c18cae',4,'little'),'wormwood':('#91a28a',None,0,'fine'),'st_john':('#678d46','#efd267',5,'little'),'horsetail':('#618949',None,0,'horsetail'),'lemonbalm':('#8aaa60',None,0,'broad')}
+ green,fl,n,shape=configs[name]
+ for j,dx in enumerate([-20,-6,9,23]):
+  x=47+dx*.18;top=25+(j*9)%17;tx=48+dx;a.l([(x,79),(x+dx*.35,58),(tx,top)],'#44643a',3)
+  if shape=='horsetail':
+   for k in range(4):y=top+8+k*10;xx=tx+(x-tx)*(y-top)/(79-top);a.l([(xx-12,y+5),(xx,y),(xx+12,y+5)],green,2)
+  else:
+   for k in range(3):y=top+12+k*12;xx=tx+(x-tx)*(y-top)/(79-top);span=15 if shape in ['broad','serrated'] else 8 if shape in ['little','fine','spike'] else 13;w=7 if shape=='broad' else 5 if shape=='serrated' else 3
+   # each stem carries spaced pairs of leaves
+   for k in range(3):
+    y=top+12+k*12;xx=tx+(x-tx)*(y-top)/(79-top);leaf(a,xx,y,-span,-8,green,w);leaf(a,xx,y+4,span,-9,green,w)
+   if fl:
+    if shape=='spike' or name=='plantain':
+     for k in range(5):a.e((tx-5+(k%2)*2,top-13+k*4,tx+5,top-7+k*4),fl,'#514739',.6)
+    else:flower(a,tx,top,fl,'#e1b543' if shape=='daisy' else '#b28b49',5 if n>3 else 4,n)
+ a.r((42,68,55,73),'#c5a06a',O,1,1)
+
+def other(a,id):
+ a.shadow()
+ if id=='salve':
+  a.r((22,35,74,76),'#a78354',O,2,8);a.e((21,27,75,47),'#d6b77c');a.e((27,31,69,42),'#e7d7a2');a.r((23,25,73,35),'#5f7c4c',O,1.5,3);a.r((31,50,65,65),'#e2cb94',O,1,2);flower(a,48,57,'#fff0c7','#cda42f',6)
+ elif id=='iron-bar':
+  a.p([(15,42),(55,19),(83,32),(82,53),(41,77),(15,64)],'#5c6e71');a.p([(15,42),(55,19),(83,32),(42,56)],'#b9c3c0');a.p([(42,56),(83,32),(82,53),(41,77)],'#829497');a.l([(24,43),(55,25),(72,33)],'#e4e6d9',2)
+ elif id=='fishing-rod':
+  a.l([(15,82),(35,57),(59,31),(81,12)],O,7);a.l([(15,82),(35,57),(59,31),(81,12)],'#ad7846',4);a.l([(81,12),(85,56),(78,69)],'#cab993',1.5);a.arc((70,58,84,75),0,260,'#cad0c8',2);a.e((29,59,45,75),'#867758');a.e((34,64,40,70),'#d5bb84');
+ elif id=='fauna.raven-feather':
+  a.p([(23,77),(27,49),(43,25),(67,9),(79,12),(76,36),(64,55),(45,70)],'#39484c');a.p([(31,64),(46,36),(73,15),(63,44),(48,60)],'#64757a',None);a.l([(20,85),(71,16)],'#a5a9a0',2);[a.l([(32+i*5,65-i*7),(25+i*5,55-i*7)],'#a0aba8',1) for i in range(5)]
+ elif id=='bread':
+  a.e((11,28,85,77),'#8f582e');a.e((14,24,82,70),'#c38b48');a.arc((20,30,77,64),190,345,'#e6b96f',3);[a.arc((x,29,x+18,59),90,270,'#f1cb85',4) for x in (24,39,54)]
+ elif id=='cheese':
+  a.p([(16,45),(65,24),(85,52),(85,71),(16,76)],'#d7a44b');a.p([(16,45),(65,24),(85,52),(17,56)],'#f5d47a');a.p([(17,56),(85,52),(85,71),(16,76)],'#dca845');[a.e((x,y,x+r,y+r),'#9f7434','#cf9d45',.7) for x,y,r in [(36,61,7),(61,57,9),(23,67,5),(53,40,6),(70,43,5)]]
+ elif id=='water-flask':
+  a.p([(39,19),(55,17),(58,37),(71,46),(75,64),(65,78),(34,80),(21,66),(24,49),(36,37)],'#9b7045');a.r((39,11,56,23),'#c4a372');a.arc((25,14,71,55),180,360,'#a99163',3);a.l([(36,43),(30,62),(38,72)],'#dab27d',3);a.l([(63,44),(67,66),(62,72)],'#715035',2)
+ elif id=='candle':
+  a.e((22,70,76,83),'#a18a62');a.r((35,30,62,76),'#dfd2ad',O,2,4);a.e((35,25,62,37),'#f7e9c4');a.p([(39,29),(39,51),(43,54),(46,33)],'#f0e2bd',None);a.l([(48,29),(48,20)],'#3b2e25',2);a.p([(48,7),(56,17),(53,26),(45,27),(40,20)],'#e7a744','#8e5a32',1);a.e((46,17,51,24),'#fff4bf',None)
+ elif id=='rope':
+  for j in range(3):a.e((12+j*4,22+j*7,84-j*4,74-j*2),'#a78551',O,2);a.e((24+j*4,34+j*7,72-j*4,63-j*2),'#00000000',O,1)
+  for j in range(12):x=16+j*5;y=29+(j*7)%34;a.l([(x,y),(x+3,y+4)],'#d5b579',2)
+  a.l([(60,62),(79,75),(84,64)],O,8);a.l([(60,62),(79,75),(84,64)],'#b99a65',5)
+ elif id=='documents':
+  a.p([(24,16),(62,10),(77,61),(38,77)],'#aa956e');a.p([(18,26),(64,20),(77,74),(29,83)],'#e1cca0');[a.l([(30,34+i*7),(60+i%2*4,32+i*7)],'#867457',1.6) for i in range(5)];a.e((51,60,72,81),'#a14638');a.e((57,65,66,74),'#d17a56')
+ elif id=='clothes':
+  a.p([(33,15),(63,15),(85,29),(74,47),(65,41),(69,78),(27,78),(31,41),(22,47),(11,29)],'#7e8d70');a.p([(33,15),(48,27),(63,15),(60,39),(36,39)],'#b8b293');a.l([(35,37),(34,66),(59,71)],'#c4c5a2',2);a.r((29,54,66,61),'#674c37');a.r((44,53,53,62),'#c59f61')
+ elif id=='coins':
+  for x,y in [(28,57),(56,62),(43,40),(25,32),(64,37)]:a.e((x-13,y-13,x+13,y+13),'#bd9347',O,1.6);a.e((x-9,y-9,x+9,y+9),'#e1bc6c','#886835',1);a.l([(x,y-5),(x,y+5)],'#9e7134',2);a.arc((x-10,y-10,x+10,y+10),205,330,'#f7d58a',1.6)
+ elif id=='book':
+  a.p([(22,17),(64,13),(78,28),(76,76),(29,82),(17,72)],'#694d36');a.p([(24,70),(75,65),(75,76),(29,82)],'#d9c49d');a.p([(22,17),(64,13),(77,25),(72,66),(24,72)],'#81513d');a.l([(29,23),(32,65)],'#b48051',3);a.r((39,31,63,53),'#a88151','#dfbe83',1,2);a.l([(45,42),(57,42)],'#e2c996',2)
+ elif id in ['wood','plank']:
+  if id=='wood':a.p([(16,33),(55,17),(80,35),(81,64),(42,81),(16,65)],'#8d5f3d');a.p([(16,33),(55,17),(80,35),(42,52)],'#c49965');a.p([(42,52),(80,35),(81,64),(42,81)],'#a77b49');a.e((25,32,50,45),'#b28a5a','#785237',1);a.e((31,35,44,42),'#d1a26d','#886344',1)
+  else:a.p([(12,62),(71,11),(85,22),(26,76),(12,73)],'#bd9361');a.p([(26,76),(85,22),(85,34),(27,87)],'#805b3b');a.l([(24,65),(73,22)],'#e2bd84',2);a.l([(33,60),(70,28)],'#936c47',1.4)
+ elif id=='shield':
+  a.p([(48,11),(79,24),(76,55),(62,72),(48,83),(34,72),(20,55),(17,24)],'#9e9c85',O,2);a.p([(48,18),(72,29),(69,53),(48,75),(27,53),(24,29)],'#537e7f');a.l([(48,20),(48,72)],'#839d95',3);a.e((38,39,58,59),'#d2bd85',O,2);a.e((43,43,54,54),'#eed5a1',None)
+ elif id=='ring':
+  a.e((24,28,73,77),'#c09b54',O,2);a.e((34,37,63,68),'#00000000',O,1);a.arc((27,30,70,74),200,330,'#f8d994',3);a.p([(39,28),(48,19),(57,28),(48,38)],'#dae0c7','#786139',1.5)
+ elif id=='purse':
+  a.p([(35,18),(61,18),(56,32),(73,47),(77,66),(66,79),(30,79),(19,65),(24,45),(39,32)],'#9b7149');a.l([(31,31),(65,31)],'#e1bb75',4);a.l([(39,38),(34,68)],'#d5a570',2);a.l([(61,37),(65,64)],'#654831',2);a.e((57,34,65,42),'#e9c781')
+ elif id=='bandage':
+  a.r((20,23,58,67),'#d9ccb0',O,2,9);a.e((19,21,59,42),'#f0e5c9');a.e((30,26,48,37),'#a79a7f');a.p([(56,42),(76,49),(77,77),(46,73),(40,56)],'#ede1c5');a.l([(46,56),(73,62)],'#b6a78a',2);a.l([(48,65),(74,69)],'#b6a78a',1.5)
+ elif id=='wine':bottle(a,'#70454c','wine')
+ else:raise ValueError(id)
+
+def gather(a,id):
+ name=id.split('.')[-1];a.shadow(48,80,23)
+ if name=='rock_small':a.p([(15,57),(24,31),(51,22),(75,34),(83,58),(65,75),(34,76)],'#7f8680');a.p([(24,31),(51,22),(75,34),(54,49),(30,46)],'#adb3a7');a.p([(54,49),(75,34),(83,58),(65,75)],'#5e6b66');a.l([(30,37),(48,31)],'#d2d3bb',2);return
+ if 'berry_bush' in name:
+  red='raspberry' in name
+  for i in range(9):x=22+i*6;y=26+(i*13)%31;a.l([(48,81),(x,y)],'#6f5636',2);leaf(a,x,y,-10,-14,'#5d8247',8);leaf(a,x,y,13,-8,'#86a45d',7)
+  for i in range(12):x=22+i*17%53;y=24+i*11%38;a.e((x-4,y-4,x+5,y+5),'#b94b4a' if red else '#526694','#422f38',1);a.e((x-1,y-2,x+1,y),'#e5b3a5' if red else '#a6b0d2',None)
+  return
+ if name in ['gather_blueberries','gather_raspberries']:
+  red='raspberries' in name
+  for x,y in [(25,55),(45,38),(64,54),(44,66),(61,34),(28,31)]:
+   if red:
+    for i in range(7):t=i*math.tau/6;a.e((x+math.cos(t)*6-5,y+math.sin(t)*6-5,x+math.cos(t)*6+5,y+math.sin(t)*6+5),'#b64748','#74363b',.8)
+   else:a.e((x-12,y-11,x+12,y+11),'#536f9e','#293a53',1.5);a.e((x-6,y-5,x-1,y-1),'#a7b8d0',None);a.p([(x-3,y-9),(x+1,y-6),(x+5,y-9),(x+4,y-4),(x,y-2)],'#34466e',None)
+  leaf(a,48,26,12,-13,'#6d984f',6);return
+ if name=='gather_mushrooms':
+  for x,y,sz,c in [(30,43,1,'#915f3d'),(61,56,.82,'#a67b4c'),(52,29,.7,'#c18a57')]:a.r((x-5*sz,y,x+6*sz,y+31*sz),'#e6d4ad',O,1.2,2);a.e((x-20*sz,y-13*sz,x+20*sz,y+9*sz),c);a.arc((x-16*sz,y-10*sz,x+16*sz,y+5*sz),188,323,'#dfba80',2)
+  return
+ if name in ['gather_wild_garlic','gather_onion_wild']:
+  white='garlic' in name
+  for i in range(5):leaf(a,47,63,(i-2)*12,-46+(i%2)*5,'#658b4d' if white else '#6e9a61',6 if white else 3)
+  if white:
+   for x in (34,48,62):a.e((x-10,52,x+10,79),'#e8dfc7','#a58d79',1.4);a.l([(x,59),(x-2,73)],'#f7eed7',2)
+  else:a.e((28,51,69,80),'#ae8250');a.arc((33,54,64,78),90,290,'#e5c18b',2)
+  return
+ if name in ['gather_branches','gather_sticks','gather_reed','gather_wild_flax']:
+  for i in range(5):x=24+i*11;y=15+i*11%12;start=(49+(i-2)*3,80);a.l([start,(x,y+18),(x-3,y)],O,5 if name=='gather_branches' else 3);a.l([start,(x,y+18),(x-3,y)],'#a77a4b' if 'gather_branches'==name or 'sticks' in name else '#8c9b58',3 if 'branches' in name else 1.8)
+   # specialized tips
+  if name=='gather_branches':a.l([(41,54),(25,43),(20,31)],'#a77a4b',4);a.l([(63,48),(78,35)],'#a77a4b',4)
+  if name=='gather_reed':
+   for i in range(4):x=24+i*14;y=15+i*11%12;a.r((x-5,y-3,x+4,y+14),'#906a3f',O,1,3)
+  if name=='gather_wild_flax':
+   for i in range(5):x=21+i*11;y=15+i*11%12;flower(a,x,y,'#85a5d1','#dfc56b',5);leaf(a,47+(i-2)*3,60,(i-2)*9,-16,'#739b61',3)
+  a.r((35,65,62,71),'#c5a16b',O,1,1);return
+ if name=='gather_moss':
+  a.p([(14,57),(24,38),(42,34),(56,28),(76,39),(84,63),(68,79),(27,78)],'#55764c')
+  for i in range(39):x=21+i*19%55;y=42+i*7%28;a.e((x-5,y-4,x+6,y+5),['#6d8d45','#92a75e','#476c3d'][i%3],'#4b653a',.6)
+  return
+ raise ValueError(id)
+
+ids=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {ITEMS} from './assets/catalogs/items/item-catalog.js'; console.log(JSON.stringify(Object.keys(ITEMS)));"],cwd=ROOT))
+for id in ids:
+ a=Art();rot=0
+ if id in ['sword','greatsword','mace','warhammer','dagger','axe','greataxe','spear','halberd','shortbow','longbow','crossbow','bolt','arrow']:rot=weapons(a,id)
+ elif id in ['river-fish','cooked-fish']:fish(a,id=='cooked-fish')
+ elif id in ['fauna.rabbit-meat','fauna.roe-meat','fauna.raven-meat','dried-meat']:meat(a,id.split('.')[-1].split('-')[0])
+ elif id in ['fauna.rabbit-hide','fauna.roe-hide']:hide(a,id=='fauna.rabbit-hide')
+ elif id in ['cup','bowl','flour','grain']:vessel(a,id)
+ elif id.startswith('nature.herb_'):herb(a,id)
+ elif id.startswith('nature.'):gather(a,id)
+ else:other(a,id)
+ a.save(id,rot)
+print(f'Generated {len(ids)} unique original PNG icons')

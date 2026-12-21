@@ -60,8 +60,8 @@ try{
    return {title:document.title,version,hasIron:catalog.includes('"iron-bar":'),save:localStorage.getItem("kingdoms-test-preserve")};
   });
   console.log("HOT WORKER UPGRADE",JSON.stringify(upgraded));
-  assert.match(upgraded.title,/0\.3\.230/);
-  assert.equal(upgraded.version,"kingdoms-alpha-03230-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
+  assert.match(upgraded.title,/0\.3\.231/);
+  assert.equal(upgraded.version,"kingdoms-alpha-03231-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
  }
  console.log("SPAWN",JSON.stringify(await read()),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-10)));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/spawn.png"});
@@ -159,15 +159,29 @@ try{
  assert.match(await dialogue.locator("#dialogueSpeech").textContent(),/Witaj, gościu/);
  await dialogue.locator('[data-dialogue-choice="greeting"]').click();
  await dialogue.getByRole("button",{name:"Handluj",exact:true}).click();
- const bread=dialogue.locator(".dialogue-choice").filter({hasText:/Kup · Chleb ·/});
+ const trade=page.locator("#tradePanel");await trade.waitFor({state:"visible"});
+ const bread=trade.locator('[data-trade-item="buy:bread"]');
  assert.equal(await bread.count(),1);
- await bread.click();
- assert.match(await dialogue.locator("#dialogueSpeech").textContent(),/Kupiono/);
+ await bread.locator("img").evaluate(img=>img.decode());
+ assert.match(await bread.locator("img").getAttribute("src"),/icons-r03231\/bread\.png$/);
+ await bread.click();await bread.click();
+ assert.equal(await trade.locator('[data-line="buy:bread"] input').inputValue(),"2");
  await page.screenshot({path:"qa-artifacts/brzezina-npc/trade.png"});
+ await page.setViewportSize({width:390,height:844});
+ assert.ok(await trade.evaluate(d=>d.scrollWidth<=d.clientWidth+1&&d.scrollHeight<=d.clientHeight+1));
+ await page.screenshot({path:"qa-artifacts/brzezina-npc/trade-portrait.png"});
+ await page.setViewportSize({width:853,height:394});
+ await trade.locator("#tradeConfirm").click();
+ assert.match(await trade.locator("#tradeStatus").textContent(),/Kupiono/);
+ assert.ok(await trade.locator("#tradeConfirm").isDisabled());
+ await trade.locator("#tradeConfirm").evaluate(b=>b.click());
+ await bread.click(); // Choosing, then closing must not spend any additional coins.
+ await page.keyboard.press("Escape");await trade.waitFor({state:"detached"});
+ await dialogue.waitFor({state:"visible"});
  await page.keyboard.press("Escape");await dialogue.waitFor({state:"detached"});
  const traded=await save();
- assert.ok(traded.state.inventory.some(r=>r.itemId==="bread"));
- assert.equal(traded.state.brzezina.market.shops.inn.stock.bread,beforeTrade.state.brzezina.market.shops.inn.stock.bread-1);
+ assert.equal(traded.state.inventory.filter(r=>r.itemId==="bread").reduce((n,r)=>n+r.quantity,0),2);
+ assert.equal(traded.state.brzezina.market.shops.inn.stock.bread,beforeTrade.state.brzezina.market.shops.inn.stock.bread-2);
  assert.deepEqual(errors,[]);
  console.log("SHARED TRADE PASS",mode);
  // Old public release saved the village map, but had no NPC population/routines.

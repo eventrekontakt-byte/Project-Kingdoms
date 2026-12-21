@@ -100,8 +100,8 @@ const noop=()=>{};
 Object.assign(p,bundle.spawn);Object.assign(q,villageState());
 import {whereabouts,threshold} from "../engine/brzezina-day.js";
 import {isBrzezinaDevMap} from "../engine/mfs/brzezina-dev.js";
-import {marketPanel,exchange} from "../engine/brzezina-market.js";
-const ui={socialButtons:noop,marketPanel,exchange,whereabouts,threshold,isBrzezinaDevMap,state,village,villageState,populate,present,walk,tasks,choices,act,brzezinaBundle:bundle,villageRuntime:null,
+import {marketPanel,exchange,tradeInfo,exchangeBasket} from "../engine/brzezina-market.js";
+const ui={socialButtons:noop,openTradeWindow:config=>{ui.currentTrade=config;},closeTradeWindow:noop,marketPanel,exchange,tradeInfo,exchangeBasket,whereabouts,threshold,isBrzezinaDevMap,state,village,villageState,populate,present,walk,tasks,choices,act,brzezinaBundle:bundle,villageRuntime:null,
  document:{createElement:element},$:id=>dom[id],menuActive:(ignoreObjectPanel=false)=>!ignoreObjectPanel&&!!dom.objectPanel,strategic:{active:()=>false},pressedMoveKeys:new Set(),
  clearInterval,keyboardTimer:null,controls:{stop:noop},interfaceUI:{closeOnOverlay:noop},nearbyInteractionSelector:noop,
  planLocalRoute:g=>({path:route(g)}),syncPlayerGear:noop,draw:noop,notify:msg=>assert.fail(msg)};
@@ -132,7 +132,11 @@ Object.assign(p,{x:shopkeeper.x-1,y:shopkeeper.y});
 addItems(state.inventory,[{itemId:"coins",quantity:20}],{owner:"gracz",legal:"legal"});
 ui.closeNPCDialogue();ui.openResident(shopkeeper);
 assert.equal(dialogue.choices().some(c=>c==="Handluj"),false);dialogue.button("Witaj")();dialogue.button("Handluj")();
-const buy=dialogue.button("Kup · Chleb"),stock=state.brzezina.market.shops.inn.stock,n=stock.bread;
-buy();buy();assert.equal(stock.bread,n-1);
-dialogue.button("Sprzedaj · Chleb")();assert.equal(stock.bread,n);
-console.log("PASS shared trade dialogue buttons, double click and resale (DOM double)");
+const trade=ui.currentTrade,stock=state.brzezina.market.shops.inn.stock,n=stock.bread;
+assert.equal(trade.merchant,shopkeeper);
+const buy=trade.info().offers.find(o=>o.buy&&o.k==="bread");
+assert.ok(trade.commit([{...buy,quantity:2}]).ok);assert.equal(stock.bread,n-2);
+const sell=trade.info().offers.find(o=>!o.buy&&o.k==="bread");
+assert.ok(trade.commit([{...sell,quantity:2}]).ok);assert.equal(stock.bread,n);
+trade.onClose();assert.ok(dialogue.choices().includes("Handluj"));
+console.log("PASS shared trade window, multi-item purchase, resale and return to dialogue");

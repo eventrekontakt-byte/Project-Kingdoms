@@ -1,3 +1,4 @@
+import {itemIcon} from "./item-art.js?v=1.0.0";
 import {WEAPON_PROFILES} from "../systems/combat-rules.js?v=1.0.4";
 import {RANGED_PROFILES} from "../systems/ranged-combat.js?v=1.0.1";
 import {JASON,companionInventoryView,transferCompanionItem,equipCompanionItem,unequipCompanionItem,consumeForCompanion} from "../systems/party-combat.js?v=1.8.26";
@@ -17,7 +18,7 @@ export function setupInventory({getState,attributes,canOpen,isDev,onOpen,onClose
  const make=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;};
  const button=(label,fn)=>{const b=make("button",label);b.type="button";b.onclick=fn;return b;};
  const glyphs={head:"GŁ",neck:"SZ",body:"TU",hands:"DŁ",legs:"NO",feet:"ST",back:"PL",belt:"PA",mainHand:"I",offHand:"II",ring1:"P1",ring2:"P2"};
- function icon(row){const def=definition(row?.itemId);if(def?.sprite){const img=make("img");img.src=new URL("../"+def.sprite,import.meta.url).href;img.alt="";img.loading="lazy";return img;}return make("span",row?itemName(row).split(/\s+/).slice(0,2).map(s=>s[0]).join("").toUpperCase():"—");}
+ function icon(row){const def=definition(row?.itemId);const src=itemIcon(def);if(src){const img=make("img");img.src=src;img.alt="";img.loading="lazy";return img;}return make("span",row?itemName(row).split(/\s+/).slice(0,2).map(s=>s[0]).join("").toUpperCase():"—");}
  async function preview(){const rev=++previewRevision,c=$("inventoryHero");c.dataset.ready="false";$("inventoryHeroStatus").textContent="Podgląd postaci…";try{const ok=await (source==="companion"?drawCompanion:drawHero)(c,()=>rev===previewRevision&&panel.open);if(rev===previewRevision&&panel.open){c.dataset.ready=String(Boolean(ok));$("inventoryHeroStatus").textContent=ok?"Sylwetka CTL":"Podgląd niedostępny";}}catch{if(rev===previewRevision&&panel.open)$("inventoryHeroStatus").textContent="Podgląd niedostępny";}}
  filter.replaceChildren(new Option("Wszystkie kategorie","all"),...Object.entries(CATEGORIES).map(([id,label])=>new Option(label,id)));
  function render(){
