@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./styles/main.css?v=0.3.28.1">
 <link rel="stylesheet" href="./styles/interface.css?v=1.3.16">
 <link rel="stylesheet" href="./styles/trade-r03231.css?v=03231">
-<link rel="stylesheet" href="./styles/trade-quality-r03235.css?v=03235">
+<link rel="stylesheet" href="./styles/trade-quality-r03235b.css?v=03235b">
 <link rel="stylesheet" href="./styles/item-drag-r03232.css?v=03232">
 <link rel="stylesheet" href="./styles/crafting-r03233.css?v=03233">
 </head>
@@ -104,7 +104,7 @@ setTimeout(()=>{if(!document.getElementById("bootLoading").hidden){if(!document.
 // The HTML is network-first even with an older installed worker. Hold back the
 // complete module graph until the worker serving it has the matching release.
 // On a fresh browser without a controller, ordinary network imports are safe.
-const release="kingdoms-alpha-03235-v1";
+const release="kingdoms-alpha-03235-v2";
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function workerVersion(worker){
  if(!worker)return Promise.resolve(null);

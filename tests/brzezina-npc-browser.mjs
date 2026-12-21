@@ -81,7 +81,7 @@ try{
   });
   console.log("HOT WORKER UPGRADE",JSON.stringify(upgraded));
   assert.match(upgraded.title,/0\.3\.235/);
-  assert.equal(upgraded.version,"kingdoms-alpha-03235-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
+  assert.equal(upgraded.version,"kingdoms-alpha-03235-v2");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
  }
  console.log("SPAWN",JSON.stringify(await read()),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-10)));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/spawn.png"});
@@ -245,6 +245,10 @@ try{
  assert.equal(await ownedLot.count(),1);
  assert.equal(await ownedLot.getAttribute("data-creator"),"Bohater");
  await ownedLot.click();
+ const readable=el=>el.scrollWidth<=el.clientWidth+1;
+ assert.ok(await bread.locator(".trade-quality").evaluate(readable));
+ assert.ok(await ownedLot.locator(".trade-quality").evaluate(readable));
+ assert.ok(await trade.locator('[data-quality="masterwork"] .trade-basket-quality').evaluate(readable));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/trade-quality.png"});
  await trade.locator("#tradeConfirm").click();
  assert.match(await trade.locator("#tradeStatus").textContent(),/Kupiono/);

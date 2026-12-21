@@ -1,5 +1,5 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-03235-v1";
+const CACHE_VERSION="kingdoms-alpha-03235-v2";
 const ASSETS=[
  "./engine/game-r03235.js?v=03235",
  "./engine/resident-dialogue-r03235.js?v=03235",
@@ -30,6 +30,7 @@ const ASSETS=[
  "./engine/city-crime-r03235.js?v=03235",
  "./systems/market-goods-r03235.js?v=03235",
  "./systems/market-goods.js?v=1.0.0",
+ "./styles/trade-quality-r03235b.css?v=03235b",
  "./styles/trade-quality-r03235.css?v=03235",
  "./engine/game-r03234.js?v=03234",
  "./engine/resident-dialogue-r03234.js?v=03234",
