@@ -1,0 +1,26 @@
+/* Shared draggable item cards; native touch scrolling remains available from
+   empty space and quick swipes, while holding an item initiates the drag. */
+#inventoryPanel [data-item-drag],#tradePanel [data-item-drag]{
+ touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+#inventoryPanel [data-item-drag] img,#tradePanel [data-item-drag] img{pointer-events:none;-webkit-user-drag:none;}
+#tradePanel .trade-quantity,#tradePanel .trade-quantity button,#tradePanel .trade-quantity input{touch-action:manipulation;cursor:auto;}
+#inventoryPanel.item-drag-active,#tradePanel.item-drag-active,#inventoryPanel.item-drag-active *,#tradePanel.item-drag-active *{cursor:grabbing!important;}
+#inventoryPanel .item-drag-origin,#tradePanel .item-drag-origin{opacity:.42!important;}
+#inventoryPanel .item-drop-target,#tradePanel .item-drop-target{outline:2px solid #b5d49a!important;outline-offset:-2px!important;box-shadow:inset 0 0 0 2px #51774d, inset 0 0 18px #76ad5b42!important;}
+#inventoryPanel .inventory-empty-cell.item-drop-target{background:#374c30;}
+#inventoryPanel [data-slot][aria-disabled=true]{opacity:.64;}
+#inventoryPanel [data-slot].item-drop-target{opacity:1;}
+#inventoryPanel .item-drag-help{margin:3px 0 5px;line-height:1.2;font-size:10px;}
+.item-drag-ghost{
+ position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:grid;place-items:stretch;
+ border:1px solid #e6ce93!important;border-radius:5px;background:linear-gradient(145deg,#494538,#252b23)!important;
+ box-shadow:0 6px 16px #000b;opacity:.94;overflow:hidden;padding:0!important;margin:0!important;transform:none!important;
+}
+.item-drag-ghost *{pointer-events:none!important;user-select:none!important;}
+.item-drag-ghost button,.item-drag-ghost div{border-color:transparent!important;}
+.item-drag-ghost .inventory-item{justify-content:center;align-items:center;}
+.item-drag-ghost .inventory-item-art{height:60%;}
+.item-drag-ghost .inventory-item-art img{height:100%;width:100%;object-fit:contain;}
+.item-drag-ghost [data-slot]{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;}
+.item-drag-ghost [data-slot] img{max-width:100%;max-height:40px;object-fit:contain;}

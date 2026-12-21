@@ -5,7 +5,7 @@ import {dropItem,pickupItem,gatherResource,resourceAt,groundItems,nearbyWorldIte
 import {serializeGame} from "../save/storage.js";
 import {normalizeVitals,vitalLimits,advanceNeeds,regenerateEnergy,consumeItem,restPlayer,fillFlask,needLevel,conditionEffects,conditionAttributes,conditionSummary} from "../systems/vitals.js";
 assert.equal(Object.keys(CATEGORIES).length,16);assert.equal(Object.keys(SLOTS).length,12);
-assert.equal(Object.keys(ITEMS).length,71);for(const [id,item] of Object.entries(ITEMS).filter(([id])=>id.startsWith("fauna."))){assert.equal(item.id,id);assert.equal(item.category,"raw");assert.ok(item.stackable&&item.weightKg>0);assert.deepEqual(item.effects,[]);}assert.equal(Object.keys(ITEMS).filter(id=>id.startsWith("fauna.")).length,6);assert.ok(ITEMS.shortbow.twoHanded);assert.ok(ITEMS.arrow.stackable);assert.equal(ITEMS['fishing-rod'].category,'tools');assert.equal(ITEMS['fishing-rod'].stackable,false);assert.equal(ITEMS['river-fish'].category,'raw');assert.equal(ITEMS.flour.category,'intermediate');assert.equal(ITEMS['cooked-fish'].category,'food');assert.deepEqual(ITEMS['river-fish'].effects,[]);
+assert.equal(Object.keys(ITEMS).length,73);for(const [id,item] of Object.entries(ITEMS).filter(([id])=>id.startsWith("fauna."))){assert.equal(item.id,id);assert.equal(item.category,"raw");assert.ok(item.stackable&&item.weightKg>0);assert.deepEqual(item.effects,[]);}assert.equal(Object.keys(ITEMS).filter(id=>id.startsWith("fauna.")).length,6);assert.ok(ITEMS.shortbow.twoHanded);assert.ok(ITEMS.arrow.stackable);assert.equal(ITEMS['fishing-rod'].category,'tools');assert.equal(ITEMS['fishing-rod'].stackable,false);assert.equal(ITEMS['river-fish'].category,'raw');assert.equal(ITEMS.flour.category,'intermediate');assert.equal(ITEMS['cooked-fish'].category,'food');assert.deepEqual(ITEMS['river-fish'].effects,[]);
 const inventory=normalizeInventory(["Chleb","legacy",{foo:1}]),equipment={};
 assert.equal(inventory[0].itemId,"bread");assert.equal(inventory[1].legacy,"legacy");assert.deepEqual(inventory[2].legacy,{foo:1});
 assert.equal(normalizeInventory(["Chleb","Chleb"])[0].quantity,2);
@@ -207,3 +207,4 @@ console.log("COMBAT-002A R3: all eight effects, disarm, panic, knockdown and exp
  assert.equal(characterSheet({player:p}).combatSkills.length,8);
 }
 console.log("M05 combat practice: eight skills, exact thresholds, caps, safe normalization, sheet");
+

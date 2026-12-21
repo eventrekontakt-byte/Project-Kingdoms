@@ -26,6 +26,26 @@ async function startup(interior=false){
  await page.locator("#mainBrzezina").click();
  await page.waitForFunction(interior=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&(interior?document.querySelector("#world").dataset.interiorArt==="ready":document.querySelector("#world").dataset.brzezinaArt==="ready"),interior,{timeout:120000});
 }
+const point=async loc=>{const box=await loc.boundingBox();assert.ok(box,"Drag source and target must be rendered");return {x:Math.round(box.x+box.width/2),y:Math.round(box.y+box.height/2)};};
+async function mouseDrag(from,to,root,valid=true){
+ await from.scrollIntoViewIfNeeded();await to.scrollIntoViewIfNeeded();
+ const a=await point(from),b=await point(to);
+ await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y,{steps:10});
+ await root.locator(".item-drag-ghost").waitFor({state:"visible"});
+ if(valid)assert.ok(await root.locator(".item-drop-target").count(),"Drop target must highlight");
+ await page.mouse.up();assert.equal(await root.locator(".item-drag-ghost").count(),0);
+}
+async function touchDrag(from,to,root){
+ await from.scrollIntoViewIfNeeded();await to.scrollIntoViewIfNeeded();const a=await point(from),b=await point(to);
+ const cdp=await page.context().newCDPSession(page);
+ const send=(type,points)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:points});
+ try{
+  await send("touchStart",[{...a,id:1}]);await root.locator(".item-drag-ghost").waitFor({state:"visible",timeout:3000});
+  for(let i=1;i<=5;i++)await send("touchMove",[{x:Math.round(a.x+(b.x-a.x)*i/5),y:Math.round(a.y+(b.y-a.y)*i/5),id:1}]);
+  assert.ok(await root.locator(".item-drop-target").count(),"Touch drop target must highlight");
+  await send("touchEnd",[]);assert.equal(await root.locator(".item-drag-ghost").count(),0);
+ }finally{await cdp.detach();}
+}
 try{
  await mkdir("qa-artifacts/brzezina-npc",{recursive:true});
  await page.addInitScript(()=>localStorage.setItem("kingdoms-tutorial-v1",JSON.stringify({enabled:false,seen:[]})));
@@ -60,8 +80,8 @@ try{
    return {title:document.title,version,hasIron:catalog.includes('"iron-bar":'),save:localStorage.getItem("kingdoms-test-preserve")};
   });
   console.log("HOT WORKER UPGRADE",JSON.stringify(upgraded));
-  assert.match(upgraded.title,/0\.3\.231/);
-  assert.equal(upgraded.version,"kingdoms-alpha-03231-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
+  assert.match(upgraded.title,/0\.3\.232/);
+  assert.equal(upgraded.version,"kingdoms-alpha-03232-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
  }
  console.log("SPAWN",JSON.stringify(await read()),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-10)));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/spawn.png"});
@@ -148,10 +168,32 @@ try{
  Object.assign(tradeData.state.player,stand);tradeData.state.camera={x:stand.x+.5,y:stand.y+.5,zoom:1};
  await page.evaluate(async payload=>{
   const {normalizeInventory}=await import("./systems/inventory.js?v=1.2.0");
-  payload.state.inventory=normalizeInventory([{itemId:"coins",quantity:100}]);
+  payload.state.inventory=normalizeInventory([{itemId:"coins",quantity:100},{itemId:"cheese",quantity:3},{itemId:"sword"}]);delete payload.state.inventoryLayout;payload.state.equipment={};
   localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(payload));
  },tradeData);
  await startup();
+ // Move whole inventory cards using real mouse and touchscreen gestures.
+ const initialInv=await save(),coinUid=initialInv.state.inventory.find(r=>r.itemId==="coins").uid,cheeseUid=initialInv.state.inventory.find(r=>r.itemId==="cheese").uid,swordUid=initialInv.state.inventory.find(r=>r.itemId==="sword").uid;
+ const pack=page.locator("#inventoryPanel"),card=uid=>pack.locator('#inventoryList [data-uid="'+uid+'"]'),cell=i=>pack.locator('#inventoryList [data-inventory-position="'+i+'"]');
+ const openPack=async()=>{await page.evaluate(()=>document.querySelector("#openInventory").click());await pack.waitFor({state:"visible"});};
+ const closePack=async()=>{await pack.locator("#inventoryClose").click();await pack.waitFor({state:"hidden"});};
+ await page.setViewportSize({width:1100,height:760});await openPack();
+ assert.equal(await pack.locator("#inventorySort").inputValue(),"manual");assert.equal(await card(coinUid).getAttribute("data-inventory-position"),"0");
+ await mouseDrag(card(coinUid),cell(4),pack);assert.equal(await card(coinUid).getAttribute("data-inventory-position"),"4");
+ assert.equal(await cell(0).getAttribute("data-uid"),null,"Slot left behind must be empty");
+ await mouseDrag(card(swordUid),pack.locator('[data-slot="mainHand"]'),pack);assert.equal(await pack.locator('[data-slot="mainHand"]').getAttribute("data-uid"),swordUid);
+ await mouseDrag(pack.locator('[data-slot="mainHand"]'),cell(5),pack);assert.equal(await pack.locator('[data-slot="mainHand"]').getAttribute("data-filled"),"false");assert.equal(await card(swordUid).getAttribute("data-inventory-position"),"5");
+ await closePack();
+ await page.setViewportSize({width:390,height:844});await openPack();
+ await touchDrag(card(coinUid),card(cheeseUid),pack);assert.equal(await card(coinUid).getAttribute("data-inventory-position"),"1");
+ assert.equal(await card(cheeseUid).getAttribute("data-inventory-position"),"4");
+ await page.screenshot({path:"qa-artifacts/brzezina-npc/inventory-drag.png"});await closePack();
+ const laidOut=await save();assert.deepEqual(laidOut.state.inventory,initialInv.state.inventory);assert.deepEqual(laidOut.state.equipment,initialInv.state.equipment);
+ assert.equal(laidOut.state.inventoryLayout.player[4].uid,cheeseUid);
+ await page.setViewportSize({width:853,height:394});await startup();await openPack();
+ assert.equal(await card(coinUid).getAttribute("data-inventory-position"),"1");assert.equal(await card(cheeseUid).getAttribute("data-inventory-position"),"4");
+ await closePack();
+ console.log("INVENTORY DRAG, SWAP, EQUIP, UNEQUIP, TOUCH AND SAVE PASS",mode);
  const beforeTrade=await save();
  await page.evaluate(()=>document.querySelector("#interactBtn").click());
  await dialogue.waitFor({state:"visible"});
@@ -164,13 +206,23 @@ try{
  assert.equal(await bread.count(),1);
  await bread.locator("img").evaluate(img=>img.decode());
  assert.match(await bread.locator("img").getAttribute("src"),/icons-r03231\/bread\.png$/);
- await bread.click();await bread.click();
+ // Wrong basket cancels the gesture without selecting or purchasing any item.
+ await mouseDrag(bread,trade.locator('[data-trade-basket="sell"]'),trade,false);
+ assert.equal(await trade.locator('[data-line="buy:bread"]').count(),0);
+ await mouseDrag(bread,trade.locator('[data-trade-basket="buy"]'),trade);
+ assert.equal(await trade.locator('[data-line="buy:bread"] input').inputValue(),"1");
+ await bread.click();
  assert.equal(await trade.locator('[data-line="buy:bread"] input').inputValue(),"2");
  const visibleInScroll=el=>{const r=el.getBoundingClientRect(),g=el.closest('.trade-grid,.trade-basket-list').getBoundingClientRect();return r.top>=g.top-1&&r.bottom<=g.bottom+1;};
  assert.ok(await bread.evaluate(visibleInScroll),"Landscape: selected item must be fully visible inside its shelf");
  assert.ok(await trade.locator('[data-line="buy:bread"] input').evaluate(visibleInScroll),"Landscape: quantity field must not be clipped");
  await page.screenshot({path:"qa-artifacts/brzezina-npc/trade.png"});
  await page.setViewportSize({width:390,height:844});
+ const cheese=trade.locator('[data-trade-item="sell:cheese"]');
+ await touchDrag(cheese,trade.locator('[data-trade-basket="sell"]'),trade);
+ assert.equal(await trade.locator('[data-line="sell:cheese"] input').inputValue(),"1");
+ await touchDrag(trade.locator('[data-line="sell:cheese"] .trade-art'),trade.locator('[data-trade-shelf="sell"] .trade-grid'),trade);
+ assert.equal(await trade.locator('[data-line="sell:cheese"]').count(),0);
  assert.ok(await trade.evaluate(d=>d.scrollWidth<=d.clientWidth+1&&d.scrollHeight<=d.clientHeight+1));
  assert.ok(await bread.evaluate(visibleInScroll));
  assert.ok(await trade.locator('[data-line="buy:bread"] input').evaluate(visibleInScroll));
@@ -187,6 +239,7 @@ try{
  const traded=await save();
  assert.equal(traded.state.inventory.filter(r=>r.itemId==="bread").reduce((n,r)=>n+r.quantity,0),2);
  assert.equal(traded.state.brzezina.market.shops.inn.stock.bread,beforeTrade.state.brzezina.market.shops.inn.stock.bread-2);
+ assert.equal(traded.state.inventory.find(r=>r.itemId==="cheese").quantity,3);
  assert.deepEqual(errors,[]);
  console.log("SHARED TRADE PASS",mode);
  // Old public release saved the village map, but had no NPC population/routines.

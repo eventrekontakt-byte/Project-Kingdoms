@@ -1,3 +1,5 @@
+import {createItemDrag} from "./item-drag.js?v=1.0.0";
+import {reconcileItemSlots,itemSlotCount,moveItemSlot} from "./item-layout.js?v=1.0.0";
 import {itemIcon} from "./item-art.js?v=1.0.0";
 import {WEAPON_PROFILES} from "../systems/combat-rules.js?v=1.0.4";
 import {RANGED_PROFILES} from "../systems/ranged-combat.js?v=1.0.1";
@@ -18,7 +20,7 @@ export function setupInventory({getState,attributes,canOpen,isDev,onOpen,onClose
  const make=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;};
  const button=(label,fn)=>{const b=make("button",label);b.type="button";b.onclick=fn;return b;};
  const glyphs={head:"GŁ",neck:"SZ",body:"TU",hands:"DŁ",legs:"NO",feet:"ST",back:"PL",belt:"PA",mainHand:"I",offHand:"II",ring1:"P1",ring2:"P2"};
- function icon(row){const def=definition(row?.itemId);const src=itemIcon(def);if(src){const img=make("img");img.src=src;img.alt="";img.loading="lazy";return img;}return make("span",row?itemName(row).split(/\s+/).slice(0,2).map(s=>s[0]).join("").toUpperCase():"—");}
+ function icon(row){const def=definition(row?.itemId);const src=itemIcon(def);if(src){const img=make("img");img.src=src;img.alt="";img.loading="lazy";img.draggable=false;return img;}return make("span",row?itemName(row).split(/\s+/).slice(0,2).map(s=>s[0]).join("").toUpperCase():"—");}
  async function preview(){const rev=++previewRevision,c=$("inventoryHero");c.dataset.ready="false";$("inventoryHeroStatus").textContent="Podgląd postaci…";try{const ok=await (source==="companion"?drawCompanion:drawHero)(c,()=>rev===previewRevision&&panel.open);if(rev===previewRevision&&panel.open){c.dataset.ready=String(Boolean(ok));$("inventoryHeroStatus").textContent=ok?"Sylwetka CTL":"Podgląd niedostępny";}}catch{if(rev===previewRevision&&panel.open)$("inventoryHeroStatus").textContent="Podgląd niedostępny";}}
  filter.replaceChildren(new Option("Wszystkie kategorie","all"),...Object.entries(CATEGORIES).map(([id,label])=>new Option(label,id)));
  function render(){
@@ -35,13 +37,20 @@ export function setupInventory({getState,attributes,canOpen,isDev,onOpen,onClose
   $("inventoryBurden").textContent=(summary.speed===0?"Przeciążenie — brak ruchu":summary.speed===1?"Brak kar obciążenia":"Próg M07: prędkość "+Math.round(summary.speed*100)+"%")+"";
   $("inventoryMeter").value=Math.min(125,summary.ratio*100);$("inventoryMeter").max=125;
   $("inventoryDevKit").hidden=mode!=="player"||!isDev();$("inventoryDevKit").disabled=s.inventory.some(r=>r.origin==="dev.test-kit");$("inventoryDevBow").hidden=mode!=="player"||!isDev();$("inventoryDevBow").disabled=!!s.objects?.["dev.ranged-kit"]?.taken;
-  const slotButton=id=>{const label=SLOTS[id],r=s.inventory.find(x=>x.uid===eq[id]),b=button("",()=>{if(r){selected=r.uid;expanded=false;render();return;}const choice=s.inventory.find(x=>x.uid===selected);if(choice){const result=equip(s,choice.uid,id,a);if(result.ok){selected=result.uid;changed();render();}else $("inventoryMessage").textContent=result.reason;}});b.dataset.slot=id;b.dataset.filled=String(Boolean(r));b.title=label+" · "+(r?itemName(r):"puste");b.setAttribute("aria-label",b.title);b.disabled=!r&&!definition(s.inventory.find(x=>x.uid===selected)?.itemId)?.slots.includes(id);const art=make("span");art.className="inventory-slot-art";art.append(r?icon(r):make("span",glyphs[id]));b.append(art,make("span",label),make("small",r?itemName(r):"—"));return b;};
+  const slotButton=id=>{const label=SLOTS[id],r=s.inventory.find(x=>x.uid===eq[id]),b=button("",()=>{if(r){selected=r.uid;expanded=false;render();return;}const choice=s.inventory.find(x=>x.uid===selected);if(choice){const result=equip(s,choice.uid,id,a);if(result.ok){selected=result.uid;changed();render();}else $("inventoryMessage").textContent=result.reason;}});b.dataset.slot=id;b.dataset.filled=String(Boolean(r));if(r){b.dataset.itemDrag="gear";b.dataset.uid=r.uid;}b.title=label+" · "+(r?itemName(r):"puste");b.setAttribute("aria-label",b.title);b.setAttribute("aria-disabled",String(!r&&!definition(s.inventory.find(x=>x.uid===selected)?.itemId)?.slots.includes(id)));const art=make("span");art.className="inventory-slot-art";art.append(r?icon(r):make("span",glyphs[id]));b.append(art,make("span",label),make("small",r?itemName(r):"—"));return b;};
   $("inventorySlotsLeft").replaceChildren(...left.map(slotButton));$("inventorySlotsRight").replaceChildren(...right.map(slotButton));
-  const term=search.value.toLocaleLowerCase("pl").trim();
-  const shown=s.inventory.filter(r=>(filter.value==="all"||((definition(r.itemId)?.category||"special")===filter.value))&&(!term||itemName(r).toLocaleLowerCase("pl").includes(term))).sort((a,b)=>sort.value==="mass"?(itemUnitMass(b)*b.quantity-itemUnitMass(a)*a.quantity):sort.value==="quantity"?b.quantity-a.quantity:itemName(a).localeCompare(itemName(b),"pl"));
-  list.replaceChildren(...shown.map(row=>{const b=button("",()=>{selected=row.uid;expanded=false;render();});b.className="inventory-item";b.dataset.uid=row.uid;b.setAttribute("aria-pressed",String(selected===row.uid));b.dataset.equipped=String(Object.values(eq).includes(row.uid));b.title=itemName(row)+" ×"+row.quantity;b.setAttribute("aria-label",b.title);const art=make("span");art.className="inventory-item-art";art.append(icon(row));const name=make("span",itemName(row)+" ×"+row.quantity);name.className="inventory-item-name";const qty=make("span",String(row.quantity));qty.className="inventory-item-qty";qty.setAttribute("aria-hidden","true");b.append(art,name,qty);return b;}));
-  const blanks=Math.max(0,Math.max(18,Math.ceil(shown.length/6)*6)-shown.length);for(let n=0;n<blanks;n++){const cell=make("span");cell.className="inventory-empty-cell";cell.setAttribute("aria-hidden","true");list.append(cell);}
-  $("inventoryEmpty").textContent=shown.length?"":s.inventory.length?"Brak wyników.":"Ekwipunek jest pusty."
+  const term=search.value.toLocaleLowerCase("pl").trim(),matches=r=>(filter.value==="all"||((definition(r.itemId)?.category||"special")===filter.value))&&(!term||itemName(r).toLocaleLowerCase("pl").includes(term));
+  const root=getState();root.inventoryLayout??={};const layout=reconcileItemSlots(root.inventoryLayout[source],s.inventory);root.inventoryLayout[source]=layout;
+  const byUid=new Map(s.inventory.map(r=>[r.uid,r])),position=new Map(layout.flatMap((e,i)=>e?[[e.uid,i]]:[]));
+  const matching=s.inventory.filter(matches),manual=sort.value==="manual",unfiltered=filter.value==="all"&&!term;
+  const shown=manual?layout.flatMap((e,i)=>e&&matches(byUid.get(e.uid))?[{row:byUid.get(e.uid),index:i}]:[]):matching.sort((a,b)=>sort.value==="mass"?(itemUnitMass(b)*b.quantity-itemUnitMass(a)*a.quantity):sort.value==="quantity"?b.quantity-a.quantity:itemName(a).localeCompare(itemName(b),"pl")).map(row=>({row,index:position.get(row.uid)}));
+  const cell=(row,index)=>{const b=button("",()=>{selected=row.uid;expanded=false;render();});b.className="inventory-item";b.dataset.uid=row.uid;b.dataset.itemDrag="pack";b.dataset.inventoryPosition=String(index);b.setAttribute("aria-pressed",String(selected===row.uid));b.dataset.equipped=String(Object.values(eq).includes(row.uid));b.title=itemName(row)+" ×"+row.quantity;b.setAttribute("aria-label",b.title);const art=make("span");art.className="inventory-item-art";art.append(icon(row));const name=make("span",itemName(row)+" ×"+row.quantity);name.className="inventory-item-name";const qty=make("span",String(row.quantity));qty.className="inventory-item-qty";qty.setAttribute("aria-hidden","true");b.append(art,name,qty);return b;};
+  const blank=index=>{const el=make("span");el.className="inventory-empty-cell";el.setAttribute("aria-hidden","true");if(Number.isInteger(index))el.dataset.inventoryPosition=String(index);return el;};
+  const scroll=list.scrollTop;
+  if(manual&&unfiltered)list.replaceChildren(...Array.from({length:itemSlotCount(layout)},(_,i)=>layout[i]?cell(byUid.get(layout[i].uid),i):blank(i)));
+  else list.replaceChildren(...shown.map(({row,index})=>cell(row,index)),...Array.from({length:Math.max(0,Math.max(18,Math.ceil(shown.length/6)*6)-shown.length)},()=>blank()));
+  list.scrollTop=scroll;
+  $("inventoryEmpty").textContent=matching.length?"":s.inventory.length?"Brak wyników.":"Ekwipunek jest pusty.";
   detail.replaceChildren();const row=s.inventory.find(r=>r.uid===selected);
   if(!row){detail.append(make("p","Wybierz przedmiot, aby zobaczyć szczegóły."));return;}
   const def=definition(row.itemId);detail.append(make("h3",itemName(row)));
@@ -59,11 +68,38 @@ export function setupInventory({getState,attributes,canOpen,isDev,onOpen,onClose
   if(mode==="companion"&&!Object.values(eq).includes(row.uid)){const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.value="1";amount.setAttribute("aria-label","Ilość do przekazania");const label=source==="player"?"Przekaż Jasonowi":"Odbierz od Jasona",line=make("div");line.className="object-transfer";line.append(make("span",label),amount,button(label,()=>{const r=transferCompanionItem(getState(),JASON,source==="player"?"give":"take",row.uid,Number(amount.value));if(r.ok){changed();render();}$("inventoryMessage").textContent=r.message;}));detail.append(line);}
   if(mode==="player"&&!Object.values(eq).includes(row.uid)){const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.value="1";amount.setAttribute("aria-label","Ilość do odłożenia");const drop=button("Odłóż na ziemię",()=>{const result=onDrop(row.uid,Number(amount.value));if(result.ok){changed();render();}$("inventoryMessage").textContent=result.message;});const line=make("div");line.className="object-transfer";line.append(make("span","Na ziemię"),amount,drop);detail.append(line);}
  }
- function close(){if(panel.open)panel.close();}
+ // The same drag controller is used by trade. Moving deck positions never mutates
+ // quantities or item UIDs; gear transfers continue to use existing rule checks.
+ const drag=createItemDrag(panel,{
+  readSource(el){const s=view(),row=s.inventory.find(r=>r.uid===el.dataset.uid);if(!row||source==="companion"&&!companion())return null;
+   return {kind:el.dataset.itemDrag,uid:row.uid,itemId:row.itemId,owner:source,slot:el.dataset.slot};},
+  readTarget(payload,el){
+   if(payload.owner!==source)return null;
+   const gear=el.closest("[data-slot]");
+   if(gear&&slots.contains(gear))return payload.slot!==gear.dataset.slot&&definition(payload.itemId)?.slots.includes(gear.dataset.slot)?{el:gear,kind:"gear",slot:gear.dataset.slot}:null;
+   const cell=el.closest("[data-inventory-position]");
+   if(cell&&list.contains(cell))return {el:cell,kind:"pack",index:Number(cell.dataset.inventoryPosition)};
+   if(payload.kind==="gear"&&list.contains(el))return {el:list,kind:"pack"};
+   return null;
+  },
+  onDrop(payload,target){
+   if(!panel.open||payload.owner!==source||source==="companion"&&!companion())return;
+   const s=view(),row=s.inventory.find(r=>r.uid===payload.uid&&r.itemId===payload.itemId);if(!row||payload.kind==="gear"&&s.equipment[payload.slot]!==row.uid)return;
+   if(target.kind==="gear"){const result=equip(s,row.uid,target.slot,viewAttrs());if(!result.ok){$("inventoryMessage").textContent=result.reason;return;}
+    selected=result.uid;expanded=false;changed();render();$("inventoryMessage").textContent="Założono: "+itemName(row);return;}
+   const root=getState();root.inventoryLayout??={};const next=Number.isInteger(target.index)?moveItemSlot(root.inventoryLayout[source],s.inventory,row.uid,target.index):null;
+   if(Number.isInteger(target.index)&&!next)return;
+   if(payload.kind==="gear"){const result=remove(s,payload.slot);if(result===false||result?.ok===false){$("inventoryMessage").textContent=result?.message||"Nie można zdjąć przedmiotu.";return;}changed();}
+   if(next){root.inventoryLayout[source]=next;sort.value="manual";}
+   selected=row.uid;expanded=false;render();$("inventoryMessage").textContent=payload.kind==="gear"?"Zdjęto: "+itemName(row):"Przeniesiono: "+itemName(row);
+  },
+  onInvalid(){if(panel.open)$("inventoryMessage").textContent="Upuść przedmiot na pole plecaka lub pasujący slot wyposażenia.";}
+ });
+ function close(){drag.cancel();if(panel.open)panel.close();}
  function open(which="player"){if(panel.open||!canOpen())return;mode=which==="companion"?"companion":"player";source=mode;if(mode==="companion"&&!companion())return;selected=null;expanded=false;$("inventoryMessage").textContent="";onOpen();render();panel.showModal();preview();}
- $("openInventory").onclick=()=>open();$("inventoryOwnerPlayer").onclick=()=>{source="player";selected=null;expanded=false;search.value="";filter.value="all";render();preview();};$("inventoryOwnerJason").onclick=()=>{source="companion";selected=null;expanded=false;search.value="";filter.value="all";render();preview();};$("inventoryClose").onclick=close;
+ $("openInventory").onclick=()=>open();$("inventoryOwnerPlayer").onclick=()=>{drag.cancel();source="player";selected=null;expanded=false;search.value="";filter.value="all";render();preview();};$("inventoryOwnerJason").onclick=()=>{drag.cancel();source="companion";selected=null;expanded=false;search.value="";filter.value="all";render();preview();};$("inventoryClose").onclick=close;
  for(const input of [filter,sort,search])input.addEventListener(input===search?"input":"change",render);
- panel.addEventListener("close",()=>{previewRevision++;mode=source="player";onClose();});
+ panel.addEventListener("close",()=>{drag.cancel();previewRevision++;mode=source="player";onClose();});
  $("inventoryDevBow").onclick=()=>{const s=getState();if(!isDev()||s.objects?.["dev.ranged-kit"]?.taken)return;addItems(s.inventory,[{itemId:"shortbow"},{itemId:"arrow",quantity:20}],{owner:"gracz",origin:"dev.ranged-kit",legal:"legal"});s.objects||={};s.objects["dev.ranged-kit"]={taken:true};changed();render();};
  $("inventoryDevKit").onclick=()=>{const s=getState();if(!isDev()||s.inventory.some(r=>r.origin==="dev.test-kit"))return;addItems(s.inventory,DEV_KIT,{owner:"gracz",origin:"dev.test-kit"});changed();render();};
  return {open,close,active:()=>panel.open,render};

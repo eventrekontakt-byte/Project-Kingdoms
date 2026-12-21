@@ -1,3 +1,4 @@
+import {createItemDrag} from "./item-drag.js?v=1.0.0";
 import {CATEGORIES} from "../assets/catalogs/items/item-catalog.js?v=1.3.1";
 import {definition,itemName} from "../systems/inventory.js?v=1.2.0";
 import {itemIcon} from "./item-art.js?v=1.0.0";
@@ -10,7 +11,7 @@ export function changeTradeCart(cart,offer,delta){
  const old=cart.get(key)?.quantity||0;const quantity=Math.min(offer.n??old,99,Math.max(0,old+delta));
  if(quantity)cart.set(key,{k:offer.k,buy:offer.buy,price:offer.price,quantity});else cart.delete(key);
 }
-export function closeTradeWindow(){const d=document.getElementById("tradePanel");if(d){if(d.open)d.close();d.remove();}}
+export function closeTradeWindow(){const d=document.getElementById("tradePanel");if(d){d.itemDragController?.destroy();if(d.open)d.close();d.remove();}}
 export function openTradeWindow({state,merchant,info,commit,valid,onClose,steal}){
  closeTradeWindow();
  const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
@@ -23,17 +24,17 @@ export function openTradeWindow({state,merchant,info,commit,valid,onClose,steal}
  const exit=button("Wróć do rozmowy","trade-exit",finish);header.append(heading,exit);
  const shelves=make("div","trade-shelves");
  function shelf(buy){
-  const pane=make("section","trade-shelf "+(buy?"merchant-shelf":"player-shelf")),head=make("div","trade-shelf-head"),name=make("h3","",buy?"Towary kupca":"Twój ekwipunek"),wallet=make("span","trade-wallet");wallet.dataset.wallet=buy?"merchant":"player";head.append(name,wallet);
+  const pane=make("section","trade-shelf "+(buy?"merchant-shelf":"player-shelf"));pane.dataset.tradeShelf=buy?"buy":"sell";const head=make("div","trade-shelf-head"),name=make("h3","",buy?"Towary kupca":"Twój ekwipunek"),wallet=make("span","trade-wallet");wallet.dataset.wallet=buy?"merchant":"player";head.append(name,wallet);
   const filter=make("select","trade-filter");filter.setAttribute("aria-label",buy?"Kategoria towarów kupca":"Kategoria ekwipunku");filter.append(new Option("Wszystkie kategorie","all"),...Object.entries(CATEGORIES).map(([id,label])=>new Option(label,id)));
   const grid=make("div","trade-grid");grid.dataset.side=buy?"buy":"sell";grid.setAttribute("aria-label",buy?"Towary do kupienia":"Przedmioty gracza");const empty=make("p","trade-empty");
   pane.append(head,filter,grid,empty);shelves.append(pane);filter.onchange=()=>render();return {buy,pane,wallet,filter,grid,empty};
  }
  const left=shelf(true),right=shelf(false);
  const selection=make("section","trade-selection");selection.setAttribute("aria-label","Koszyk transakcji");
- function basket(buy){const p=make("div","trade-basket"),head=make("div","trade-basket-head"),name=make("h3","",buy?"Otrzymasz":"Oddasz"),sum=make("span","trade-basket-sum");head.append(name,sum);const list=make("div","trade-basket-list");list.dataset.basket=buy?"buy":"sell";p.append(head,list);return {p,list,sum,buy};}
+ function basket(buy){const p=make("div","trade-basket");p.dataset.tradeBasket=buy?"buy":"sell";const head=make("div","trade-basket-head"),name=make("h3","",buy?"Otrzymasz":"Oddasz"),sum=make("span","trade-basket-sum");head.append(name,sum);const list=make("div","trade-basket-list");list.dataset.basket=buy?"buy":"sell";p.append(head,list);return {p,list,sum,buy};}
  const bBuy=basket(true),bSell=basket(false),checkout=make("div","trade-checkout"),balance=make("strong","trade-balance"),balanceLabel=make("span","trade-balance-label"),actions=make("div","trade-checkout-actions");
  const clear=button("Wyczyść","trade-clear",()=>{if(dead)return;cart.clear();status.textContent="Koszyk wyczyszczony.";render();});const confirm=button("Handluj","trade-confirm",transact);confirm.id="tradeConfirm";actions.append(clear,confirm);checkout.append(balanceLabel,balance,actions);selection.append(bBuy.p,checkout,bSell.p);
- const footer=make("footer","trade-footer"),status=make("p","trade-status","Wybierz przedmiot, aby dodać jedną sztukę do koszyka.");status.id="tradeStatus";status.setAttribute("role","status");status.setAttribute("aria-live","polite");
+ const footer=make("footer","trade-footer"),status=make("p","trade-status","Kliknij lub przytrzymaj i przeciągnij przedmiot do właściwego koszyka.");status.id="tradeStatus";status.setAttribute("role","status");status.setAttribute("aria-live","polite");
  const theft=button("Kradzież…","trade-theft",()=>{
   if(dead||!d.isConnected||!d.open||!valid())return;
   if(!stealArmed){stealArmed=true;status.textContent="Ryzykujesz utratę zaufania i rozpoznanie przez świadków. Kliknij ponownie, aby ukraść chleb.";theft.textContent="Potwierdź kradzież";return;}
@@ -55,7 +56,7 @@ export function openTradeWindow({state,merchant,info,commit,valid,onClose,steal}
   const rows=items.filter(r=>filter==="all"||definition(r.k)?.category===filter).sort((a,b)=>a.name.localeCompare(b.name,"pl"));
   s.grid.replaceChildren();let focus;
   for(const r of rows){const o=r.offer,q=o?cart.get(tradeKey(o))?.quantity||0:0,available=o?o.n-q:0,id=(s.buy?"buy:":"sell:")+r.k;
-   const b=button("","trade-slot",()=>add(o));b.dataset.tradeItem=id;b.dataset.itemId=r.k;b.dataset.action=s.buy?"buy":"sell";b.dataset.available=String(available);b.dataset.selected=String(q);
+   const b=button("","trade-slot",()=>add(o));b.dataset.tradeItem=id;b.dataset.itemId=r.k;b.dataset.action=s.buy?"buy":"sell";b.dataset.available=String(available);b.dataset.selected=String(q);if(o&&available>0){b.dataset.itemDrag="trade-shelf";b.dataset.price=String(o.price);}
    b.setAttribute("aria-label",(s.buy?"Kup ":"Sprzedaj ")+r.name+"; "+r.n+" szt."+(o?"; "+o.price+" monet za sztukę":"; niedostępne do sprzedaży"));b.title=b.getAttribute("aria-label");b.setAttribute("aria-disabled",String(!o||available<=0));
    if(!o)b.classList.add("trade-unavailable");if(q)b.classList.add("trade-chosen");
    const visual=make("span","trade-slot-visual");visual.append(art(r.k),make("span","trade-count",String(r.n)));if(q)visual.append(make("span","trade-reserved","−"+q));
@@ -65,7 +66,7 @@ export function openTradeWindow({state,merchant,info,commit,valid,onClose,steal}
  }
  function drawBasket(b,total,offers){
   const scroll=b.list.scrollLeft;b.list.replaceChildren();b.sum.textContent=total+" m";
-  for(const row of cart.values())if(row.buy===b.buy){const offer=offers.find(o=>tradeKey(o)===tradeKey(row)&&o.price===row.price),entry=make("div","trade-basket-item");entry.dataset.line=tradeKey(row);
+  for(const row of cart.values())if(row.buy===b.buy){const offer=offers.find(o=>tradeKey(o)===tradeKey(row)&&o.price===row.price),entry=make("div","trade-basket-item");entry.dataset.line=tradeKey(row);entry.dataset.itemDrag="trade-basket";
    const details=make("div","trade-basket-label");details.append(make("span","",label(row.k)),make("strong","",row.price*row.quantity+" m"));
    const controls=make("div","trade-quantity"),minus=button("−","",()=>{changeTradeCart(cart,row,-1);render();}),qty=make("input","");qty.type="number";qty.inputMode="numeric";qty.min="1";qty.max=String(Math.min(offer?.n||row.quantity,99));qty.value=String(row.quantity);qty.setAttribute("aria-label","Liczba sztuk: "+label(row.k));qty.onchange=()=>{const n=Math.max(0,Math.min(Number(qty.max),Math.floor(Number(qty.value)||0)));changeTradeCart(cart,offer||row,n-row.quantity);render();};
    const plus=button("+","",()=>{if(offer)add(offer);});plus.disabled=!offer||row.quantity>=Math.min(offer.n,99);minus.setAttribute("aria-label","Usuń jedną sztukę: "+label(row.k));plus.setAttribute("aria-label","Dodaj jedną sztukę: "+label(row.k));controls.append(minus,qty,plus);entry.append(art(row.k),details,controls);b.list.append(entry);
@@ -80,5 +81,25 @@ export function openTradeWindow({state,merchant,info,commit,valid,onClose,steal}
   if(cart.size&&!solvent)status.textContent=totals.balance>v.wallet?"Brakuje ci monet na tę wymianę.":"Kupiec nie ma wystarczającej liczby monet.";
  }
  function transact(){if(dead||!d.isConnected||!d.open||processing||!cart.size||!valid())return;processing=true;confirm.disabled=true;const lines=[...cart.values()].map(r=>({...r}));try{const result=commit(lines);cart.clear();status.textContent=result?.message||"Transakcja niedostępna.";}catch{status.textContent="Nie można zakończyć transakcji. Sprawdź ofertę.";cart.clear();}finally{processing=false;render();}}
+ // Dragging a shelf card reserves one unit; returning a basket card removes
+ // that whole offer line. Only Handluj can commit the actual exchange.
+ d.itemDragController=createItemDrag(d,{
+  readSource(el){
+   if(dead||processing||!valid())return null;
+   if(el.dataset.itemDrag==="trade-shelf")return {kind:"shelf",key:el.dataset.tradeItem,side:el.dataset.action,price:Number(el.dataset.price)};
+   const row=cart.get(el.dataset.line);return row?{kind:"basket",key:el.dataset.line,side:row.buy?"buy":"sell"}:null;
+  },
+  readTarget(payload,el){
+   if(payload.kind==="shelf"){const basket=el.closest("[data-trade-basket]");return basket?.dataset.tradeBasket===payload.side?{el:basket}:null;}
+   const shelf=el.closest("[data-trade-shelf]");return shelf?.dataset.tradeShelf===payload.side?{el:shelf}:null;
+  },
+  onDrop(payload){
+   if(dead||processing||!d.open||!valid())return;
+   if(payload.kind==="shelf"){const live=info().offers.find(o=>tradeKey(o)===payload.key&&o.price===payload.price);
+    if(live)add(live);else{status.textContent="Oferta się zmieniła. Sprawdź aktualną cenę.";render();}
+   }else if(cart.delete(payload.key)){status.textContent="Przedmiot został wycofany z koszyka.";render();}
+  },
+  onInvalid(payload){if(!dead&&d.open)status.textContent=payload.kind==="shelf"?"Przeciągnij towar do odpowiedniego koszyka (Otrzymasz / Oddasz).":"Przeciągnij pozycję z powrotem do jej siatki towarów.";}
+ });
  d.addEventListener("cancel",e=>{e.preventDefault();finish();});render();d.showModal();return d;
 }

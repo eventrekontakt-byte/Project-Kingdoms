@@ -1,9 +1,10 @@
+import {normalizeItemLayout} from "../ui/item-layout.js?v=1.0.0";
 import {normalizeExploration} from "../systems/environment.js?v=1.0.0";
 import {normalizeCombatSkills} from "../systems/combat-skills.js?v=1.0.0";
 import {normalizeVitals} from "../systems/vitals.js?v=1.3.3";
 import {normalizeQuests} from "../systems/quests.js?v=1.3.0";
 import {normalizeJournal} from "../systems/journal.js?v=1.2.0";
-import {normalizeEncounter} from "../systems/party-combat.js?v=1.8.30";
+import {JASON,normalizeEncounter} from "../systems/party-combat.js?v=1.8.30";
 import {normalizeInventory,normalizeEquipment} from "../systems/inventory.js?v=1.2.0";
 import {normalizeDialogueMemory} from "../systems/dialogue.js?v=1.4.0";
 import {normalizePrologue} from "../story/prologue.js?v=1.3.0";
@@ -17,7 +18,7 @@ export const SAVE_SCHEMA=10;
 export const LEGACY_BACKUP_KEY=SAVE_KEY+"-before-city-r2";
 function normalizeObjectLoot(objects){const result=structuredClone(objects||defaultObjects());for(const [id,rec] of Object.entries(result))if(rec&&Array.isArray(rec.loot)&&(rec.lootCanonical||id.startsWith("worlditem:drop:")))rec.loot=normalizeInventory(rec.loot);return result;}
 export function serializeGame(state){
- const inventory=normalizeInventory(state.inventory);
+ const inventory=normalizeInventory(state.inventory),encounter=normalizeEncounter(state.encounter);
  const payload={schema:SAVE_SCHEMA,app:"0.3.61-alpha",savedAt:new Date().toISOString(),state:{
   player:{...state.player,combatSkills:normalizeCombatSkills(state.player.combatSkills),vitals:normalizeVitals(state.player.vitals,state.player)},camera:{...state.camera},clock:{...state.clock},controlMode:state.controlMode,paused:state.paused,worldRegion:state.worldRegion||"pogranicze",worldPosition:{...state.worldPosition},worldMode:Boolean(state.worldMode),worldTravelMinutes:state.worldTravelMinutes||0,
   exploration:normalizeExploration(state.exploration),buildingEdits:structuredClone(state.buildingEdits||{}),plotEdits:structuredClone(state.plotEdits||{}),gateStates:structuredClone(state.gateStates||{}),
@@ -26,7 +27,7 @@ export function serializeGame(state){
   ...(state.npcPopulations?{npcPopulations:structuredClone(state.npcPopulations)}:{}),
   ...(state.brzezina?{brzezina:structuredClone(state.brzezina)}:{}),
   ...(state.cityBackgroundState?{cityBackgroundState:structuredClone(state.cityBackgroundState)}:{}),
-  dialogueMemory:normalizeDialogueMemory(state.dialogueMemory),quests:normalizeQuests(state.quests),journal:normalizeJournal(state.journal),encounter:normalizeEncounter(state.encounter),inventory,equipment:normalizeEquipment(state.equipment,inventory),crimes:state.crimes||0,reputation:state.reputation||0,
+  dialogueMemory:normalizeDialogueMemory(state.dialogueMemory),quests:normalizeQuests(state.quests),journal:normalizeJournal(state.journal),encounter,inventory,inventoryLayout:normalizeItemLayout(state.inventoryLayout,inventory,encounter.actors[JASON]?.inventory||[]),equipment:normalizeEquipment(state.equipment,inventory),crimes:state.crimes||0,reputation:state.reputation||0,
   objects:normalizeObjectLoot(state.objects),doors:structuredClone(state.doors||defaultDoors())
  }};
  return payload;
@@ -46,7 +47,7 @@ export function loadGame(rawOverride){
    p={...p,map:"city_001",floor:0,x:pos.x,y:pos.y,z:city.elevation[pos.y*city.width+pos.x]};data.state.player=p;cityMigrated=true;
   }
   if(!validLocation(p.map,p.floor)||!Number.isInteger(p.x)||!Number.isInteger(p.y)||blocked(p.map,p.floor,p.x,p.y))return null;
-  const inventory=normalizeInventory(data.state.inventory);const equipment=normalizeEquipment(data.state.equipment,inventory);
-  return {...data.state,exploration:normalizeExploration(data.state.exploration),inventory,equipment,dialogueMemory:normalizeDialogueMemory(data.state.dialogueMemory),quests:normalizeQuests(data.state.quests),journal:normalizeJournal(data.state.journal),encounter:normalizeEncounter(data.state.encounter),cityMigrated,npcState:Array.isArray(data.state.npcState)?data.state.npcState:[],gateStates:data.state.gateStates&&typeof data.state.gateStates==="object"?data.state.gateStates:{},plotEdits:data.schema>=8&&data.state.plotEdits&&typeof data.state.plotEdits==="object"?data.state.plotEdits:{},buildingEdits:data.schema>=7&&data.state.buildingEdits&&typeof data.state.buildingEdits==="object"?data.state.buildingEdits:{},worldRegion:data.schema>=4&&typeof data.state.worldRegion==="string"?data.state.worldRegion:"pogranicze",objects:normalizeObjectLoot(data.schema>=2&&data.state.objects&&typeof data.state.objects==="object"?data.state.objects:defaultObjects()),doors:data.schema>=3&&data.state.doors&&typeof data.state.doors==="object"?{...defaultDoors(),...data.state.doors}:defaultDoors()};
+  const inventory=normalizeInventory(data.state.inventory),encounter=normalizeEncounter(data.state.encounter);const equipment=normalizeEquipment(data.state.equipment,inventory);
+  return {...data.state,exploration:normalizeExploration(data.state.exploration),inventory,equipment,inventoryLayout:normalizeItemLayout(data.state.inventoryLayout,inventory,encounter.actors[JASON]?.inventory||[]),dialogueMemory:normalizeDialogueMemory(data.state.dialogueMemory),quests:normalizeQuests(data.state.quests),journal:normalizeJournal(data.state.journal),encounter,cityMigrated,npcState:Array.isArray(data.state.npcState)?data.state.npcState:[],gateStates:data.state.gateStates&&typeof data.state.gateStates==="object"?data.state.gateStates:{},plotEdits:data.schema>=8&&data.state.plotEdits&&typeof data.state.plotEdits==="object"?data.state.plotEdits:{},buildingEdits:data.schema>=7&&data.state.buildingEdits&&typeof data.state.buildingEdits==="object"?data.state.buildingEdits:{},worldRegion:data.schema>=4&&typeof data.state.worldRegion==="string"?data.state.worldRegion:"pogranicze",objects:normalizeObjectLoot(data.schema>=2&&data.state.objects&&typeof data.state.objects==="object"?data.state.objects:defaultObjects()),doors:data.schema>=3&&data.state.doors&&typeof data.state.doors==="object"?{...defaultDoors(),...data.state.doors}:defaultDoors()};
  }catch(e){console.error("Load failed",e);return null;}
 }
