@@ -54,7 +54,7 @@ state.clock.hour=9;
 for(let i=0;i<80;i++)w.tick(state,1000+i*500,"marta");
 assert.equal(marta.x,12);
 for(let i=0;i<80;i++)w.tick(state,41000+i*500);
-assert.equal(marta.activity,"zaopatrzenie");
+assert.equal(marta.activity,"praca","completed delivery returns immediately to work");
 assert.equal(w.save().maps.outpost.data.market.shops.jan.stock.bread,7);
 state.clock.hour=23;
 for(let i=0;i<120;i++)w.tick(state,90000+i*500);
@@ -110,6 +110,7 @@ assert.equal(w.actors(state)[0].playerMemory,null);
 assert.equal(w.save().maps.quay.revision,1);
 console.log("PASS malformed profiles isolated, incompatible save revision rejected");
 import {runInNewContext} from "node:vm";
+import {dialogueHarness} from "./fixtures/npc-dialogue-dom.mjs";
 import {residentInfo} from "../engine/npc-world.js";
 const code=await readFile("engine/game.js","utf8");
 const shell=await readFile("service-worker.js","utf8");
@@ -135,15 +136,17 @@ const noop=()=>{},ui={conversationPanel,conversation,state,npcWorld:w,residentOp
  interfaceUI:{closeOnOverlay:noop},closeObjectPanel:()=>dom.objectPanel?.remove(),nearbyInteractionSelector:noop,
  playerAttributes:()=>({STR:10}),syncPlayerGear:noop,draw:noop};
 runInNewContext(code.slice(code.indexOf("function openResident("),code.indexOf("function villageActors(")),ui);
+runInNewContext(code.slice(code.indexOf("function renderResidentDialogue("),code.indexOf("function showNPCDialogue(")),ui);
+const dialogue=dialogueHarness(ui);
 w.restore(null);state.clock=clockAtWork();
 function clockAtWork(){return {day:2,hour:8,minute:0};}
 w.tick(state,300000);
 const merchant=w.actors(state)[0];
 Object.assign(p,{x:merchant.x-1,y:merchant.y});
 ui.openResident(merchant);
-const click=label=>dom.objectPanel.children.find(el=>el.tag==="button"&&el.textContent.startsWith(label)).onclick;
-click("Porozmawiaj")();assert.equal(merchant.playerMemory.visits,1);
-const buy=click("Kup · Chleb");
+dialogue.button("Porozmawiaj")();assert.equal(merchant.playerMemory.visits,1);
+dialogue.button("Wróć do rozmowy")();dialogue.button("Handluj")();
+const buy=dialogue.button("Kup · Chleb");
 buy();buy();
 assert.equal(w.save().maps.outpost.data.market.shops.marta.stock.bread,3);
 console.log("PASS data-driven dialogue and shop handlers (DOM double)");

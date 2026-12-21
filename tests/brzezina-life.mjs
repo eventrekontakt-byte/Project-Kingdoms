@@ -81,6 +81,9 @@ console.log("PASS fishing, evidence, negotiated ending, journal");
 
 // Exercise the actual panel handlers with a minimal DOM and the registered r7 scene.
 import {runInNewContext} from "node:vm";
+import {dialogueHarness} from "./fixtures/npc-dialogue-dom.mjs";
+import {residentOptions,residentInfo,contact} from "../engine/npc-world.js";
+import {conversationPanel,conversation} from "../engine/npc-social.js";
 const code=await readFile("engine/game.js","utf8");
 const html=await readFile("index.html","utf8");
 const dom={};
@@ -103,14 +106,17 @@ const ui={socialButtons:noop,marketPanel,exchange,whereabouts,threshold,isBrzezi
  clearInterval,keyboardTimer:null,controls:{stop:noop},interfaceUI:{closeOnOverlay:noop},nearbyInteractionSelector:noop,
  planLocalRoute:g=>({path:route(g)}),syncPlayerGear:noop,draw:noop,notify:msg=>assert.fail(msg)};
 runInNewContext(code.slice(code.indexOf("function villageActors()"),code.indexOf("function showCompanionInventory()")),ui);
-ui.npcWorld={actors:()=>ui.villageActors(),error:()=>undefined};
+ui.npcWorld={actors:()=>ui.villageActors(),error:()=>undefined,adjacent:()=>ui.villageActors().filter(n=>n.map===p.map&&Math.abs(n.x-p.x)+Math.abs(n.y-p.y)===1),trade:()=>null};
+Object.assign(ui,{residentOptions,residentInfo,contact,conversationPanel,conversation,cityBackground:[],notify:noop});
+runInNewContext(code.slice(code.indexOf("function renderResidentDialogue("),code.indexOf("function showNPCDialogue(")),ui);
+const dialogue=dialogueHarness(ui);
 const click=label=>dom.objectPanel.children.find(el=>el.tag==="button"&&el.textContent.startsWith(label)).onclick;
 dom.villageBook.onclick();click("Lena")();
 assert.ok(ui.path.length);const last=ui.path.at(-1);Object.assign(p,{x:last.x,y:last.y});
 dom.villageDevBook.onclick();click("Lena")();
-const start=click("Przekażę");start();assert.equal(state.brzezina.stage,1);
+const start=dialogue.button("Przekażę");start();assert.equal(state.brzezina.stage,1);
 state.brzezina.stage=0;start();assert.equal(state.brzezina.stage,0);
-console.log("PASS village panel (DOM double), journal route, interaction and stale handler");
+console.log("PASS village board route, shared dialogue action and stale handler");
 
 import {addItems} from "../systems/inventory.js?v=1.2.0";
 ui.playerAttributes=()=>({STR:10});
@@ -118,7 +124,8 @@ const shopkeeper=ui.villageRuntime.actors.find(a=>a.id==="inn");
 Object.assign(p,{x:shopkeeper.x-1,y:shopkeeper.y});
 addItems(state.inventory,[{itemId:"coins",quantity:20}],{owner:"gracz",legal:"legal"});
 ui.villagePanel(shopkeeper);
-const buy=click("Kup · Chleb"),stock=state.brzezina.market.shops.inn.stock,n=stock.bread;
+dialogue.button("Handluj")();
+const buy=dialogue.button("Kup · Chleb"),stock=state.brzezina.market.shops.inn.stock,n=stock.bread;
 buy();buy();assert.equal(stock.bread,n-1);
-click("Sprzedaj · Chleb")();assert.equal(stock.bread,n);
-console.log("PASS shop buttons, double click and resale (DOM double)");
+dialogue.button("Sprzedaj · Chleb")();assert.equal(stock.bread,n);
+console.log("PASS shared trade dialogue buttons, double click and resale (DOM double)");

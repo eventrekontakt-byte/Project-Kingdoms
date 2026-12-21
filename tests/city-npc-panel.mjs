@@ -10,6 +10,8 @@ import {homeView,provisionOptions,giveProvision} from "../engine/city-home.js";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import vm from "node:vm";
+import {dialogueHarness} from "./fixtures/npc-dialogue-dom.mjs";
+import {residentInfo} from "../engine/npc-world.js";
 import {cityNpcVitals,cityNpcNeedsView,canSupplyCityNpc,cityNpcSupplies,gameMinute} from "../engine/city-npc-needs.js?v=1.0.0";
 import {cityNpcRoutineView} from "../engine/city-npc-routine.js?v=1.2.0";
 import {cityNpcProfile} from "../engine/city-npc-appearance.js?v=1.0.0";
@@ -43,7 +45,7 @@ const actor=(i,x)=>({id:"city-bg-"+i,name:i?"Mira":"Aldan",map:"city_001",x,y:2,
 const a=actor(0,2),b=actor(1,4),cityBackground=[a,b];
 const state={player:{map:a.map,x:3,y:2,floor:0,vitals:{hp:30}},clock:{day:1,hour:11,minute:0},inventory:normalizeInventory([{itemId:"water-flask",waterPortions:1}]),equipment:{}};
 const noop=()=>{};
-const context=vm.createContext({npcWorld:{actors:()=>cityBackground},canRob,robBread,laborStatus,goalView,promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline,familyView,career,homeView,provisionOptions,giveProvision,$,document,state,cityBackground,gameMinute,cityNpcNeedsView,cityNpcRoutineView,canSupplyCityNpc,cityNpcSupplies,canGreet,greetResident,offerSupply,playerMemoryView,QUESTIONS,askResident,socialView,relationshipView,
+const context=vm.createContext({npcWorld:{actors:()=>cityBackground,adjacent:()=>cityBackground.filter(n=>n.map===state.player.map&&Math.abs(n.x-state.player.x)+Math.abs(n.y-state.player.y)===1)},residentInfo,isBrzezinaDevMap:()=>false,menuActive:()=>false,canRob,robBread,laborStatus,goalView,promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline,familyView,career,homeView,provisionOptions,giveProvision,$,document,state,cityBackground,gameMinute,cityNpcNeedsView,cityNpcRoutineView,canSupplyCityNpc,cityNpcSupplies,canGreet,greetResident,offerSupply,playerMemoryView,QUESTIONS,askResident,socialView,relationshipView,
  path:[],drag:null,keyboardDirection:null,keyboardQueued:null,pressedMoveKeys:new Set(),clearInterval:noop,keyboardTimer:null,
  controls:{stop:noop},interfaceUI:{closeOnOverlay:noop},strategic:{active:()=>false},combatActive:()=>false,
  syncCityNeeds:noop,notify:noop,syncPlayerGear:noop,draw:noop,appearance:n=>n.visualProfile,characterArt:{drawPortrait:async()=>true},closeObjectPanel:()=>$("objectPanel")?.remove(),
@@ -52,6 +54,8 @@ const src=await readFile(new URL("../engine/game.js",import.meta.url),"utf8");
 const extract=(name,next)=>src.slice(src.indexOf("function "+name+"("),src.indexOf("function "+next+"("));
 const journal=new El("details");journal.id="cityPromises";journal.append(new El("summary"),new El("div"));shell.append(journal);
 vm.runInContext(extract("updateCityPromises","updateJournalHud")+extract("refreshCityNpcNeeds","hud")+extract("showCityNpcInspection","showObjectPanel"),context);
+vm.runInContext(extract("renderResidentDialogue","showNPCDialogue"),context);
+const dialogue=dialogueHarness(context);
 const topic=k=>$("objectPanel").querySelector("[data-city-topic="+k+"]");
 a.profession="Piekarz";a.account={parcel:{kind:3}};a.delivery="Piekarnia";
 context.showCityNpcInspection(a);
@@ -80,19 +84,21 @@ assert.match($("cityNpcDayPlan").textContent,/Wypiek chleba · pozostało 9 min/
 assert.equal($("cityNpcDayPlan").dataset.station,"oven");assert.equal($("cityNpcGreet").disabled,true);
 assert.equal($("cityNpcSupplyList").children.length,0);
 delete a.work;context.refreshCityNpcNeeds();
-$("cityNpcGreet").onclick();assert.equal(topic("rumors").hidden,false);
+$("cityNpcGreet").onclick();
+assert.equal($( "objectPanel"),null);
+assert.ok(dialogue.choices().includes(QUESTIONS.rumors));
 a.account={cash:8,practice:0,paid:0,parcel:null};a.home={nights:1,food:5,water:5};
-topic("work").onclick();assert.match($("cityNpcReply").textContent,/Roznoszę przesyłki/);
-assert.doesNotMatch($("cityNpcReply").textContent,/pieniędzmi|stopień/);
+dialogue.button(QUESTIONS.work)();assert.match(dialogue.text(),/Roznoszę przesyłki/);
+assert.doesNotMatch(dialogue.text(),/pieniędzmi|stopień/);
 a.account.goals={kind:"savings",target:120};a.account.cash=40;
-topic("plans").onclick();assert.match($("cityNpcReply").textContent,/dojść do siebie/);
-topic("family").onclick();assert.match($("cityNpcReply").textContent,/bliskimi znajomymi/);
-const button=$("cityNpcSupplyList").children[0];button.onclick();
-assert.equal(state.inventory[0].waterPortions,0);assert.equal($("cityNpcSupplyList").children.length,0);
-assert.match($("cityNpcReply").textContent,/Dziękuję za wodę/);
-topic("plans").onclick();assert.match($("cityNpcReply").textContent,/odłożyć/);assert.doesNotMatch($("cityNpcReply").textContent,/120/);
+dialogue.button(QUESTIONS.plans)();assert.match(dialogue.text(),/dojść do siebie/);
+dialogue.button(QUESTIONS.family)();assert.match(dialogue.text(),/bliskimi znajomymi/);
+dialogue.button("Podaj wodę")();assert.equal(state.inventory[0].waterPortions,0);
+assert.match(dialogue.text(),/Dziękuję za wodę/);
+dialogue.button(QUESTIONS.plans)();assert.match(dialogue.text(),/odłożyć/);assert.doesNotMatch(dialogue.text(),/120/);
 a.account.labor={applied:state.clock.day,closed:0,missed:0,permit:false};
-a.market={cash:56,food:12,water:12};context.refreshCityNpcNeeds();
+a.market={cash:56,food:12,water:12};
+dialogue.button("Informacje o mieszkańcu")();
 assert.doesNotMatch($("cityPlayerMemory").textContent,/Oczekuje na zlecenie/);
 document.body.dataset.interface="dev";context.refreshCityNpcNeeds();
 assert.match($("cityPlayerMemory").textContent,/Oczekuje na zlecenie/);
@@ -101,19 +107,20 @@ delete a.account;delete a.home;
 a.reputation={pledge:null,deeds:[],reports:[]};
 a.home={food:2,water:5,pantry:0,cistern:0,nights:0};a.vitals.satiety=100;
 state.inventory=normalizeInventory([{itemId:"bread",quantity:1}]);context.refreshCityNpcNeeds();
-const pledge=$("cityPledge");assert.match(pledge.textContent,/Obiecuję.*jedzenie/);
-pledge.onclick();assert.equal(journal.hidden,false);
+$("cityNpcGreet").onclick();
+dialogue.button("Obiecuję")();assert.equal(journal.hidden,false);
 assert.match(journal.querySelector("div").textContent,/Aldan · jedzenie · dzień 1, 13:00/);
-assert.equal(pledge.disabled,true);assert.match(pledge.textContent,/120 min/);
-const reserve=$("cityNpcSupplyList").children[0];assert.match(reserve.textContent,/na później/);reserve.onclick();
+assert.ok(!dialogue.choices().some(c=>c.startsWith("Obiecuję")));
+dialogue.button("Daj na później")();context.updateCityPromises();
 assert.equal(journal.hidden,true);assert.equal(a.home.food,3);assert.equal(a.reputation.pledge,null);
-topic("reputation").onclick();assert.match($("cityNpcReply").textContent,/dotrzymać słowa/);assert.equal(state.inventory.length,0);assert.equal($("cityNpcSupplyList").children.length,0);
+dialogue.button(QUESTIONS.reputation)();assert.match(dialogue.text(),/dotrzymać słowa/);assert.equal(state.inventory.length,0);
 a.rumors=[{kind:"rest",minute:650,heard:653,route:[b.id],confidence:80}];
-topic("rumors").onclick();assert.match($("cityNpcReply").textContent,/Podobno.*ławce/);assert.doesNotMatch($("cityNpcReply").textContent,/wiarygodność/);
-document.body.dataset.interface="dev";topic("rumors").onclick();assert.match($("cityNpcReply").textContent,/wiarygodność 80/);
-context.showCityNpcInspection(b);assert.equal($("objectPanel").dataset.speaker,undefined);assert.ok(topic("rumors").hidden);
+dialogue.button(QUESTIONS.rumors)();assert.match(dialogue.text(),/Podobno.*ławce/);assert.doesNotMatch(dialogue.text(),/wiarygodność/);
+document.body.dataset.interface="dev";dialogue.button(QUESTIONS.rumors)();assert.match(dialogue.text(),/wiarygodność 80/);
+dialogue.button("Informacje o mieszkańcu")();context.showCityNpcInspection(b);
+assert.equal($("objectPanel").dataset.speaker,undefined);assert.ok(topic("rumors").hidden);
 state.player.map="elsewhere";context.refreshCityNpcNeeds();assert.equal($("objectPanel"),null);
-console.log("NPC panel PASS (DOM double): live options, pause, greeting, real aid, rumors, privacy, switch and close");
+console.log("NPC shared dialogue PASS: city needs, greeting, real aid, rumors, privacy, switch and close");
 state.player.map="city_001";document.body.dataset.interface="player";
 context.marketGraph={scene:{id:"city_001",width:10,blocked:()=>false,doors:new Map()}};
 for(const n of [a,b]){

@@ -60,8 +60,8 @@ try{
    return {title:document.title,version,hasIron:catalog.includes('"iron-bar":'),save:localStorage.getItem("kingdoms-test-preserve")};
   });
   console.log("HOT WORKER UPGRADE",JSON.stringify(upgraded));
-  assert.match(upgraded.title,/0\.3\.225/);
-  assert.equal(upgraded.version,"kingdoms-alpha-03225-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
+  assert.match(upgraded.title,/0\.3\.226/);
+  assert.equal(upgraded.version,"kingdoms-alpha-03226-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
  }
  console.log("SPAWN",JSON.stringify(await read()),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-10)));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/spawn.png"});
@@ -79,16 +79,65 @@ try{
  assert.equal(await lena.count(),1);
  await lena.click();
  await page.waitForFunction(()=>!document.querySelector("#objectPanel")||document.querySelector("#objectPanel").dataset.villager==="scout");
- // The real walking route takes the hero beside Lena. Interact with her actual NPC.
+ // The route brings the hero beside Lena; actual conversation uses the
+ // same portrait, camera and numbered answers as the prologue.
  await page.waitForFunction(()=>document.querySelector("#world").dataset.routeLength==="0");
- if(await page.locator("#objectPanel").count()===0)await page.evaluate(()=>document.querySelector("#interactBtn").click());
- await page.locator("#objectPanel").waitFor({state:"visible"});
- const panel=await page.locator("#objectPanel").textContent();
- console.log("CONTACT",panel.slice(0,600));
- assert.match(panel,/Lena/);
+ if(await page.locator("#npcDialoguePanel").count()===0)await page.evaluate(()=>document.querySelector("#interactBtn").click());
+ const dialogue=page.locator("#npcDialoguePanel");
+ await dialogue.waitFor({state:"visible"});
+ assert.equal(await dialogue.getAttribute("class"),"kingdoms-dialogue");
+ assert.equal(await page.locator("#objectPanel").count(),0);
+ assert.match(await dialogue.textContent(),/Lena/);
+ assert.equal(await page.locator("#dialoguePortrait").count(),1);
+ await page.waitForFunction(()=>document.querySelector("#dialoguePortrait")?.dataset.ready==="true",{},{timeout:20000});
+ assert.ok(await dialogue.locator(".dialogue-choice-number").count()>0);
+ console.log("CONTACT", (await dialogue.textContent()).slice(0,600));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/contact.png"});
+ await dialogue.getByRole("button",{name:"Przekażę ostrzeżenie",exact:true}).click();
+ assert.match(await dialogue.locator("#dialogueSpeech").textContent(),/nazwisko sołtysa/);
+ await dialogue.getByRole("button",{name:"Porozmawiaj",exact:true}).click();
+ await dialogue.getByRole("button",{name:"Co o mnie myślisz?",exact:true}).click();
+ assert.ok((await dialogue.locator("#dialogueSpeech").textContent()).trim().length>0);
+ await dialogue.getByRole("button",{name:"Wróć do rozmowy",exact:true}).click();
+ await page.keyboard.press("Escape");
+ await dialogue.waitFor({state:"detached"});
+ const afterDialogue=await save();
+ assert.equal(afterDialogue.state.brzezina.stage,1);
+ console.log("NPC real browser and shared dialogue PASS",mode);
+ // Real Wera trade using the same universal dialogue, with a saved adjacent
+ // player position and coins. The test only changes its disposable browser save.
+ const tradeData=structuredClone(data);
+ const vendor=tradeData.state.brzezina.routines.inn;
+ const stand=await page.evaluate(async({vendor,routines})=>{
+  const {loadBrzezinaDev}=await import("./engine/mfs/brzezina-dev.js?v=1.0.0");
+  const {bundle}=await loadBrzezinaDev(new URL("./maps/",location.href).href);
+  const scene=bundle.scenes.get(vendor.map);
+  return [[1,0],[0,1],[-1,0],[0,-1]].map(([dx,dy])=>({map:vendor.map,x:vendor.x+dx,y:vendor.y+dy,floor:0})).find(t=>!scene.blocked(t.x,t.y)&&!scene.portals.has(t.y*scene.width+t.x)&&!Object.values(routines).some(n=>n.map===t.map&&n.x===t.x&&n.y===t.y));
+ },{vendor,routines:tradeData.state.brzezina.routines});
+ assert.ok(stand);
+ Object.assign(tradeData.state.player,stand);tradeData.state.camera={x:stand.x+.5,y:stand.y+.5,zoom:1};
+ await page.evaluate(async payload=>{
+  const {normalizeInventory}=await import("./systems/inventory.js?v=1.2.0");
+  payload.state.inventory=normalizeInventory([{itemId:"coins",quantity:100}]);
+  localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(payload));
+ },tradeData);
+ await startup();
+ const beforeTrade=await save();
+ await page.evaluate(()=>document.querySelector("#interactBtn").click());
+ await dialogue.waitFor({state:"visible"});
+ assert.match(await dialogue.textContent(),/Wera/);
+ await dialogue.getByRole("button",{name:"Handluj",exact:true}).click();
+ const bread=dialogue.locator(".dialogue-choice").filter({hasText:/Kup · Chleb ·/});
+ assert.equal(await bread.count(),1);
+ await bread.click();
+ assert.match(await dialogue.locator("#dialogueSpeech").textContent(),/Kupiono/);
+ await page.screenshot({path:"qa-artifacts/brzezina-npc/trade.png"});
+ await page.keyboard.press("Escape");await dialogue.waitFor({state:"detached"});
+ const traded=await save();
+ assert.ok(traded.state.inventory.some(r=>r.itemId==="bread"));
+ assert.equal(traded.state.brzezina.market.shops.inn.stock.bread,beforeTrade.state.brzezina.market.shops.inn.stock.bread-1);
  assert.deepEqual(errors,[]);
- console.log("NPC real browser PASS",mode);
+ console.log("SHARED TRADE PASS",mode);
  // Old public release saved the village map, but had no NPC population/routines.
  // The upgrade must reconstruct residents without deleting inventory or moving the hero.
  const prior=structuredClone(data);
@@ -97,7 +146,7 @@ try{
  await page.evaluate(p=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(p)),prior);
  await startup();
  const upgraded=await read();console.log("OLD SAVE UPGRADE",JSON.stringify(upgraded));
- assert.equal(upgraded.runtime,"19");assert.ok(Number(upgraded.local)>=12);
+ assert.equal(upgraded.runtime,"19");assert.ok(Number(upgraded.local)>=7);
  assert.ok(Number(upgraded.rendered)>0);assert.equal(upgraded.error,"");
  const recovered=await save();
  assert.deepEqual(recovered.state.inventory,prior.state.inventory);

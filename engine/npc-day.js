@@ -1,26 +1,39 @@
 import {rasterize} from "./mfs/core.js?v=0.3.29";
-import {findRoute} from "./pathfinding.js?v=0.3.31";
+import {findRoute,localDiagonalClear} from "./pathfinding.js?v=0.3.31";
+import {localStepDuration} from "./movement.js?v=1.1.0";
 
 const cell=p=>p.map+":"+p.x+","+p.y;
 const same=(a,b)=>a.map===b.map&&a.x===b.x&&a.y===b.y;
 const pos=({map,x,y})=>({map,x,y});
 const onMap=(map,p)=>({map,x:p.x,y:p.y});
 const status={errand:"zaopatrzenie",sleep:"sen",breakfast:"śniadanie",work:"praca",lunch:"obiad",rest:"odpoczynek",supper:"kolacja"};
-function timetable(a,clock){
+export function errandWindow(a,clock){
+ if(!a.errand)return null;
+ const t=clock.hour*60+clock.minute,index=a.index??0,start=495+(index*17)%125,second=790+(index*23)%130;
+ return t>=start&&t<start+85?"errand0":t>=second&&t<second+85?"errand1":null;
+}
+function errandPending(a,clock,market){
+ const slot=errandWindow(a,clock),r=market?.people?.[a.id];
+ if(!slot||a.errandDone===clock.day+":"+slot||r?.marks?.[slot]>=clock.day)return false;
+ if(a.errandKind==="delivery"&&r&&!r.cargo)return false;
+ if(a.errandKind==="purchase"&&r&&(r.provisions>=1||!r.cash))return false;
+ return true;
+}
+function timetable(a,clock,market){
  const t=clock.hour*60+clock.minute,offset=a.offset;
  if(t<345+offset||t>=1290+offset)return "sleep";
  if(t<405+offset)return "breakfast";
  if(t>=720+offset&&t<780+offset)return "lunch";
- if(a.errand){
-  const start=495+(a.index*17)%125,second=790+(a.index*23)%130;
-  if((t>=start&&t<start+85)||(t>=second&&t<second+85))return "errand";
- }
+ if(errandPending(a,clock,market))return "errand";
  if(t<1050+offset)return "work";
  if(t<1140+offset)return "rest";
  if(t<1200+offset)return "supper";
  return "rest";
 }
-export function onDuty(a,clock){return timetable(a,clock)==="work"&&same(a,a.job);}
+export function onDuty(a,clock){
+ const t=clock.hour*60+clock.minute,offset=a.offset||0;
+ return a.phase==="work"&&a.working&&same(a,a.job)&&t>=405+offset&&t<1050+offset&&!(t>=720+offset&&t<780+offset);
+}
 function destination(a,phase){
  if(phase==="sleep")return a.bed;
  if(phase==="work")return a.job;
@@ -29,11 +42,13 @@ function destination(a,phase){
  if(phase==="rest")return a.seat;
  return a.table;
 }
-function describe(a,phase){
+function describe(a,phase,now=Infinity){
  a.phase=phase;
- a.activity=a.waiting?"czeka na przejście":same(a,destination(a,phase))?status[phase]:"w drodze · "+status[phase];
- a.sleeping=a.activity==="sen";
- a.working=a.activity==="praca";
+ const arrived=same(a,destination(a,phase))&&!(a.started>=0&&now<a.started+a.duration);
+ const label=phase==="errand"?(a.errandKind==="delivery"?"dostawa":a.errandKind==="purchase"?"zakup zapasów":"zaopatrzenie")+(a.errandLabel?" · "+a.errandLabel:""):status[phase];
+ a.activity=a.waiting?"czeka na przejście":arrived?label:"w drodze · "+label;
+ a.sleeping=arrived&&phase==="sleep";
+ a.working=arrived&&phase==="work";
 }
 function point(scene,k){return {map:scene.id,x:k%scene.width,y:Math.floor(k/scene.width)};}
 export function startSchedule(v,bundle,q,p,clock,profiles){
@@ -111,7 +126,7 @@ export function startSchedule(v,bundle,q,p,clock,profiles){
  const previous=q.routines||{};
  q.routines={};
  residents.forEach((a,i)=>{
-  const {job,station,errand,offset}=profiles.get(a.id),map=a.bed.map;
+  const {job,station,offset}=profiles.get(a.id),map=a.bed.map;
   a.offset=offset??i*13%46;
   a.table=spot(map,["farm_table","table_small","table_large","stove"],a.bed);
   a.seat=spot(map,["chair","farm_bench","bench"],a.table);
@@ -120,9 +135,27 @@ export function startSchedule(v,bundle,q,p,clock,profiles){
   const origin=Number.isInteger(job.x)?job:entries.get(targetMap)?.inside;
   if(!origin)throw Error("Brak stanowiska "+a.id);
   a.job=a.important&&same(a,onMap(targetMap,origin))&&free(a)?pos(a):spot(targetMap,station?[station]:[],origin);
-  if(errand)a.errand=spot(outside,[],errand);
   a.breakSpot=spot(a.job.map,[],a.job);
-  const phase=timetable(a,clock),target=destination(a,phase),saved=previous[a.id];
+ });
+ const byId=new Map(residents.map(a=>[a.id,a]));
+ for(const a of residents){
+  const profile=profiles.get(a.id),recipientId=profile.shop?.delivery?.[0]||profile.errandShop;
+  if(!profile.errand)continue;
+  const recipient=byId.get(recipientId);
+  if(recipientId&&!recipient)throw Error("Nieznany odbiorca "+a.id);
+  if(recipient){
+   a.errand=spot(recipient.job.map,[],recipient.job);
+   a.errandKind=profile.shop?.delivery?"delivery":"purchase";
+   a.errandLabel=profiles.get(recipientId).shop?.name||recipient.name;
+   a.errandRecipient=recipient.id;
+   a.errandTargetJob=recipient.job;
+  }else{
+   a.errand=spot(outside,[],profile.errand);
+   a.errandKind="visit";
+  }
+ }
+ residents.forEach(a=>{
+  const phase=timetable(a,clock,q.market),target=destination(a,phase),saved=previous[a.id];
   const initial=[saved,target,a.bed,a.table,a.seat,a.job].find(t=>t&&(t.map===outside||entries.has(t.map))&&free(t)&&!taken.has(cell(t)));
   if(!initial)throw Error("Brak wolnego miejsca "+a.id);
   Object.assign(a,pos(initial),{floor:0,route:[],started:-1,wait:0});
@@ -138,9 +171,15 @@ export function threshold(v,from,to){
  if(from===to)return null;
  return from===v.day.outside?v.day.entries.get(to)?.front:v.day.entries.get(from)?.back;
 }
+// A visit is a short interaction at a real destination, rather than an 85-minute
+// idle pose. Economic settlement is performed by the market only when ready.
 export function stepDay(v,q,p,clock,now,focus,path=[],doors={}){
  const {residents,entries,scenes,outside}=v.day;
  const used=new Set(v.actors.map(cell));used.add(cell(p));
+ for(const a of residents)if(a.started>=0&&now<a.started+a.duration){
+  used.add(cell({map:a.map,x:a.fromX,y:a.fromY}));
+  if(a.fromX!==a.x&&a.fromY!==a.y){used.add(cell({map:a.map,x:a.fromX,y:a.y}));used.add(cell({map:a.map,x:a.x,y:a.fromY}));}
+ }
  let prev=p;
  for(const t of path.slice(0,6)){
   used.add(cell(onMap(p.map,t)));used.add(cell({map:p.map,x:t.x,y:prev.y}));used.add(cell({map:p.map,x:prev.x,y:t.y}));prev=t;
@@ -148,29 +187,51 @@ export function stepDay(v,q,p,clock,now,focus,path=[],doors={}){
  let changed=false;
  for(const a of residents){
   if(a.id===focus||a.talk||a.wait>now)continue;
-  const phase=timetable(a,clock),target=destination(a,phase);
-  if(phase!==a.phase){a.route=[];a.waiting=false;changed=true;}
-  describe(a,phase);
-  if(same(a,target)){a.waiting=false;continue;}
+  const phase=timetable(a,clock,q.market),target=destination(a,phase),oldActivity=a.activity;
+  if(phase!==a.phase){a.route=[];a.waiting=false;a.errandStarted=null;a.errandReady=false;changed=true;}
+  describe(a,phase,now);
+  if(same(a,target)){
+   a.waiting=false;describe(a,phase,now);
+   if(phase==="errand"){
+    if(a.errandStarted==null){
+     a.errandStarted=now;
+     const job=a.errandTargetJob;if(job)a.direction=job.x>a.x?"right":job.x<a.x?"left":job.y>a.y?"down":"up";
+     changed=true;
+    }
+    if(now-a.errandStarted>=1000&&!a.errandReady){
+     a.errandReady=true;
+     if(!q.market?.people?.[a.id])a.errandDone=clock.day+":"+errandWindow(a,clock);
+     changed=true;
+    }
+   }
+   if(a.activity!==oldActivity)changed=true;
+   continue;
+  }
+  a.errandStarted=null;a.errandReady=false;
   const door=threshold(v,a.map,target.map),goal=door||target;
   const entry=door&&entries.get(a.map===outside?target.map:a.map);
-  const delay=()=>{if(!a.waiting)changed=true;a.waiting=true;a.route=[];a.wait=now+1200;describe(a,phase);};
+  const delay=()=>{if(!a.waiting)changed=true;a.waiting=true;a.route=[];a.wait=now+400;describe(a,phase,now);};
   const closed=entry&&doors[entry.door]&&doors[entry.door]!=="open";
   if(closed&&Math.abs(goal.x-a.x)+Math.abs(goal.y-a.y)===1){delay();continue;}
+  const extraBlocked=(x,y)=>(x!==a.x||y!==a.y)&&used.has(cell({map:a.map,x,y}));
   if(!a.route.length){
-   const blocked=(x,y)=>used.has(cell({map:a.map,x,y}))&&(x!==a.x||y!==a.y);
-   const r=findRoute(a,goal,closed?{...doors,[entry.door]:"open"}:doors,{},{diagonals:false,extraBlocked:blocked,localOnly:true});
+   const r=findRoute(a,goal,closed?{...doors,[entry.door]:"open"}:doors,{},{extraBlocked,localOnly:true});
    const last=r.path.at(-1);
    if(!last||last.x!==goal.x||last.y!==goal.y){delay();continue;}
    a.route=r.path;
   }
-  const t=onMap(a.map,a.route[0]),s=scenes.get(a.map),k=t.y*s.width+t.x;
-  const portal=s.portals.get(k),next=portal?pos(portal):t;
-  if(used.has(cell(next))||used.has(cell(t))){delay();continue;}
-  a.route.shift();used.delete(cell(a));used.add(cell(next));
-  a.direction=t.x>a.x?"right":t.x<a.x?"left":t.y>a.y?"down":"up";
-  Object.assign(a,{fromX:a.x,fromY:a.y,started:portal?-1:now,duration:370,wait:now+390,waiting:false},next);
-  describe(a,phase);q.routines[a.id]=pos(a);changed=true;
+  const t=onMap(a.map,a.route[0]),s=scenes.get(a.map),k=t.y*s.width+t.x,dx=t.x-a.x,dy=t.y-a.y;
+  const portal=s.portals.get(k),next=portal?pos(portal):t,stepDoor=s.doors.get(k);
+  if((stepDoor&&(doors[stepDoor.id]||stepDoor.initial)!=="open")||s.blocked(t.x,t.y)||used.has(cell(next))||used.has(cell(t))||
+     dx&&dy&&!localDiagonalClear(a,dx,dy,doors,{},extraBlocked)){delay();continue;}
+  // Keep the same cadence and geometric diagonal speed as the player. A
+  // slight timer overshoot is absorbed rather than pausing each tile.
+  const duration=localStepDuration(dx,dy,a.needPace??1),started=a.started>=0&&a.wait<=now&&now-a.wait<=65?a.wait:now;
+  a.route.shift();used.add(cell(next));
+  if(dx&&dy){used.add(cell({map:a.map,x:t.x,y:a.y}));used.add(cell({map:a.map,x:a.x,y:t.y}));}
+  a.direction=dx>0?"right":dx<0?"left":dy>0?"down":"up";
+  Object.assign(a,{fromX:a.x,fromY:a.y,started:portal?-1:started,duration,wait:started+duration,waiting:false,...next});
+  describe(a,phase,now);q.routines[a.id]=pos(a);changed=true;
  }
  return changed;
 }

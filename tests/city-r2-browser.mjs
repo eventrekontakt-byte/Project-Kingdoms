@@ -74,58 +74,27 @@ try{
  assert.equal(afterNpc.playerMemory.hydration.count,1);
  assert.equal(afterNpc.playerMemory.visits,1);
  assert.match(await page.locator("#cityNpcReply").textContent(),/Dziękuję za wodę/);
- await page.locator("#objectPanel details summary").click();
+ await page.locator("#objectPanel details").filter({has:page.locator("#cityPlayerMemory")}).locator("summary").click();
  await page.locator("#cityPlayerMemory").waitFor({state:"visible"});
  assert.match(await page.locator("#cityPlayerMemory").textContent(),/Woda · porcje: 1/);
  await page.screenshot({path:"qa-artifacts/ui/city-npc-r8.png"});
  assert.equal(await page.locator("[data-city-topic]:disabled").count(),8);
- await page.evaluate(()=>{
-  document.querySelector("#pauseBtn").click();
-  document.querySelector("[data-city-topic=plans]").click();
-  document.querySelector("#pauseBtn").click();
- });
- assert.match(await page.locator("#cityNpcReply").textContent(),/dojść do siebie|zdecyduję|plany|awansować|odłożyć|ładunek|zajęcie|utrzymać/i);
- await page.evaluate(()=>{
-  document.querySelector("#pauseBtn").click();
-  document.querySelector("[data-city-topic=reputation]").click();
-  document.querySelector("#pauseBtn").click();
- });
- assert.match(await page.locator("#cityNpcReply").textContent(),/pomoc|za mało/);
- await page.evaluate(()=>{
-  document.querySelector("#pauseBtn").click();
-  document.querySelector("[data-city-topic=family]").click();
-  document.querySelector("#pauseBtn").click();
- });
- assert.match(await page.locator("#cityNpcReply").textContent(),/bliskimi znajomymi/);
- await page.evaluate(()=>{
-  document.querySelector("#pauseBtn").click();
-  const ask=document.querySelector("[data-city-topic=work]");
-  if(!ask||ask.hidden||ask.disabled)throw Error("Work topic unavailable beside resident");
-  ask.click();
-  document.querySelector("#pauseBtn").click();
- });
- assert.match(await page.locator("#cityNpcReply").textContent(),/Roznoszę|Wożę|Mielę|Piekę|Zaopatruję|Dowożę/);
- await page.screenshot({path:"qa-artifacts/ui/city-npc-r14.png"});
- await page.evaluate(()=>{
-  document.querySelector("#pauseBtn").click();
-  const ask=document.querySelector("[data-city-topic=news]");
-  if(!ask||ask.hidden||ask.disabled)throw Error("News unavailable beside resident");
-  ask.click();
-  document.querySelector("#pauseBtn").click();
- });
- assert.match(await page.locator("#cityNpcReply").textContent(),/Przed chwilą.*wodę/);
- await page.locator("#cityNpcReply").scrollIntoViewIfNeeded();
- await page.screenshot({path:"qa-artifacts/ui/city-npc-r9.png"});
- await page.evaluate(()=>{
-  document.querySelector("#pauseBtn").click();
-  const ask=document.querySelector("[data-city-topic=rumors]");
-  if(!ask||ask.hidden||ask.disabled)throw Error("Rumors unavailable beside resident");
-  ask.click();
-  document.querySelector("#pauseBtn").click();
- });
- assert.match(await page.locator("#cityNpcReply").textContent(),/dotarły do mnie|Podobno/);
- await page.screenshot({path:"qa-artifacts/ui/city-npc-r10.png"});
- await page.locator("#objectPanel button").first().click();await portrait.waitFor({state:"detached"});
+ await page.evaluate(()=>{document.querySelector("#pauseBtn").click();document.querySelector("[data-city-topic=plans]").click();});
+ const shared=page.locator("#npcDialoguePanel"),speech=shared.locator("#dialogueSpeech");
+ await shared.waitFor({state:"visible"});
+ assert.equal(await portrait.count(),0);
+ assert.match(await speech.textContent(),/dojść do siebie|zdecyduję|plany|awansować|odłożyć|ładunek|zajęcie|utrzymać/i);
+ for(const [key,expected] of [
+  ["reputation",/pomoc|za mało/],["family",/bliskimi znajomymi/],
+  ["work",/Roznoszę|Wożę|Mielę|Piekę|Zaopatruję|Dowożę/],
+  ["news",/Przed chwilą.*wodę/],["rumors",/dotarły do mnie|Podobno/]
+ ]){
+  await shared.locator('[data-dialogue-choice="'+key+'"]').click();
+  assert.match(await speech.textContent(),expected);
+ }
+ await page.screenshot({path:"qa-artifacts/ui/city-npc-shared-dialogue.png"});
+ await page.keyboard.press("Escape");await shared.waitFor({state:"detached"});
+ await page.evaluate(()=>document.querySelector("#pauseBtn").click());
  // An actual game-minute tick, not wall time while paused, must reduce needs.
  await page.evaluate(()=>document.querySelector("#pauseBtn").click());const time=await page.locator("#clock").textContent();await page.waitForFunction(t=>document.querySelector("#clock").textContent!==t,time,{timeout:10000});await page.evaluate(()=>{document.querySelector("#pauseBtn").click();document.querySelector("#saveBtn").click();});const ticked=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state.cityBackgroundState.actors);assert.ok(ticked.every(a=>a.vitals.satiety<afterSupply.cityBackgroundState.actors.find(p=>p.id===a.id).vitals.satiety));
  // Real station action saved mid-progress; the save fixture starts on the actual authored approach.
@@ -175,3 +144,4 @@ try{
  const filled=await readDev();assert.equal(filled.inventory.find(r=>r.itemId==="water-flask").waterPortions,3);assert.ok(!filled.cityBackgroundState.playerTask);
  assert.deepEqual(errors,[]);console.log("Mobile viewport browser smoke: startup, movement, tavern, return, save, MFS test");
 }finally{await browser.close();}
+

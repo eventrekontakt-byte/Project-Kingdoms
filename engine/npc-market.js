@@ -1,10 +1,10 @@
 import {canRob,robBread} from "./city-crime.js?v=1.1.0";
-import {terms} from "./npc-social.js?v=1.0.0";
-import {onDuty} from "./npc-day.js?v=1.1.0";
+import {terms} from "./npc-social.js?v=1.1.0";
+import {onDuty,errandWindow} from "./npc-day.js?v=1.2.0";
 import {definition,addItems,inventorySummary} from "../systems/inventory.js?v=1.2.0";
 
 // Configured once per settlement. Item definitions and inventory transactions stay global.
-export function createMarket({shops,recipes={},routes={},ids,kitchen,origin,ledger}){
+export function createMarket({shops,recipes={},routes={},purchases={},ids,kitchen,origin,ledger}){
  const units=n=>Number.isInteger(n)&&n>=1&&n<=99;
  for(const [id,[label,stock]] of Object.entries(shops)){
   if(!ids.includes(id)||!label||!Object.keys(stock).length)throw Error("Niepoprawny sklep "+id);
@@ -21,6 +21,8 @@ export function createMarket({shops,recipes={},routes={},ids,kitchen,origin,ledg
    if(buyer===id||!stock[k]||!shops[buyer]?.[1]?.[k]||!units(n)||!units(price))throw Error("Niepoprawna dostawa "+id);
   }
  }
+ for(const [id,buyer] of Object.entries(purchases))
+  if(!ids.includes(id)||id===buyer||!shops[buyer]?.[1]?.bread||routes[id])throw Error("Niepoprawne zaopatrzenie "+id);
  if(kitchen&&!shops[kitchen])throw Error("Nieznana kuchnia");
 const count=(n,max=1000000)=>Number.isSafeInteger(n)&&n>=0&&n<=max?n:0;
 const phases=["work0","work1","errand0","errand1","breakfast","lunch","supper"];
@@ -36,7 +38,7 @@ function marketState(raw){
   const r=raw?.people?.[id],marks={};
   for(const k of phases)marks[k]=count(r?.marks?.[k]);
   m.people[id]={cash:saved&&r?count(r.cash):10+i*3,marks,paid:count(r?.paid),missed:count(r?.missed),
-   cargo:routes[id]?count(r?.cargo,routes[id][2]):0};
+   cargo:routes[id]?count(r?.cargo,routes[id][2]):0,provisions:purchases[id]?count(r?.provisions,1):0};
  });
  if(saved&&Array.isArray(raw.log))m.log=raw.log.filter(t=>typeof t==="string"&&t.length<180).slice(0,8);
  return m;
@@ -63,11 +65,20 @@ function deliver(m,id,r){
  if(!r.cargo)return;
  const [buyer,k,,unit]=routes[id],s=m.shops[id],b=m.shops[buyer];
  const n=Math.min(r.cargo,Math.floor(b.cash/unit),99-b.stock[k]);
- if(!n)return;
+ if(!n){note(m,shops[id][0]+" · dostawa wstrzymana (brak miejsca lub monet)");return;}
  b.cash-=unit*n;s.cash+=unit*n;b.stock[k]+=n;r.cargo-=n;
  note(m,shops[id][0]+" → "+shops[buyer][0]+" · "+name(k)+" ×"+n+" za "+n*unit);
 }
+function purchase(m,id,r,a){
+ const seller=purchases[id],s=m.shops[seller];
+ if(!s||r.provisions>=1)return;
+ const price=quote(m,seller,"bread",true);
+ if(!price||r.cash<price){note(m,a.name+" · brak chleba lub monet w "+shops[seller][0]);return;}
+ s.stock.bread--;s.cash+=price;r.cash-=price;r.provisions++;
+ note(m,a.name+" ← "+shops[seller][0]+" · chleb ×1 za "+price);
+}
 function eat(m,r,a){
+ if(r.provisions){r.provisions--;a.justAte=true;return;}
  const inn=m.shops[kitchen];
  if(!inn)return;
  if(!m.portions&&r.cash){
@@ -84,8 +95,9 @@ function settle(m,residents,clock,focus){
   const r=m.people[a.id];
   if(!r||a.id===focus||a.waiting||a.activity?.startsWith("w drodze"))continue;
   const phase=a.phase,work=phase==="work",errand=phase==="errand";
-  const k=work?phase+(clock.hour*60+clock.minute-a.offset<720?0:1):errand?phase+(clock.hour<12?0:1):phase;
-  if(!Object.hasOwn(r.marks,k)||r.marks[k]>=day)continue;
+  const k=work?phase+(clock.hour*60+clock.minute-a.offset<720?0:1):errand?errandWindow(a,clock):phase;
+  if(!k||!Object.hasOwn(r.marks,k)||r.marks[k]>=day)continue;
+  if(errand&&(!a.errandReady||a.map!==a.errand?.map||a.x!==a.errand.x||a.y!==a.errand.y))continue;
   r.marks[k]=day;
   if(work){
    if(r.paid<day){
@@ -95,8 +107,10 @@ function settle(m,residents,clock,focus){
     else note(m,a.name+" · brak środków na wypłatę");
    }
    manufacture(m,a.id);dispatch(m,a.id,r);
-  }else if(errand)deliver(m,a.id,r);
-  else eat(m,r,a);
+  }else if(errand){
+   if(routes[a.id])deliver(m,a.id,r);
+   else if(purchases[a.id])purchase(m,a.id,r,a);
+  }else eat(m,r,a);
  }
 }
 function quote(m,id,k,buy){
@@ -181,7 +195,7 @@ function marketPanel(panel,make,button,state,v,a,trade){
  }
  const r=m.people[a.id],s=m.shops[a.id];
  if(!r||a.sleeping)return;
- panel.append(make("p","Oszczędności · "+r.cash+" monet"+(r.cargo?" · W drodze "+name(routes[a.id][1])+" ×"+r.cargo:"")));
+ panel.append(make("p","Oszczędności · "+r.cash+" monet"+(r.cargo?" · W drodze "+name(routes[a.id][1])+" ×"+r.cargo:"")+(r.provisions?" · Zapasy osobiste: chleb ×"+r.provisions:"")));
  if(!s)return;
  if(!openShop(a,state.clock)){panel.append(make("p",shops[a.id][0]+" · handel tylko przy pracy"));return;}
  if(canRob(state,a,s.stock)){
@@ -209,7 +223,11 @@ function marketPanel(panel,make,button,state,v,a,trade){
 }
 
 export function marketFor(rows,kitchen,origin,ledger){
- const shops={},recipes={},routes={};
+ const shops={},recipes={},routes={},purchases={};
+ for(const r of rows)if(r.errandShop){
+  if(!r.errand)throw Error("Zakup bez trasy "+r.id);
+  purchases[r.id]=r.errandShop;
+ }
  for(const r of rows)if(r.shop){
   shops[r.id]=[r.shop.name||r.name,r.shop.stock];
   if(r.shop.recipe)recipes[r.id]=r.shop.recipe;
@@ -219,5 +237,5 @@ export function marketFor(rows,kitchen,origin,ledger){
   }
  }
  if(!Object.keys(shops).length)return null;
- return createMarket({ids:rows.map(r=>r.id),shops,recipes,routes,kitchen,origin,ledger});
+ return createMarket({ids:rows.map(r=>r.id),shops,recipes,routes,purchases,kitchen,origin,ledger});
 }

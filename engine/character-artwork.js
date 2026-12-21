@@ -49,7 +49,7 @@ export function createCharacterArtwork({base,fetcher=fetch,loadImage=browserImag
   const wanted=request(a,d,clip);
   let entry=wanted?.state==="ready"?wanted:pose&&pose!=="combat"?null:[walking?"idle":"walk","idle","walk"].map(clip=>cache.get(key(a,d,clip))).find(e=>e?.state==="ready");
   // Retain a ready frame of the same hero while the requested direction decodes.
-  if(entry?.state!=="ready"&&(a.player||pose==="combat")&&(!pose||pose==="combat")){for(const dir of [d,"south","north","east","west"]){entry=["idle","walk"].map(clip=>cache.get(key(a,dir,clip))).find(e=>e?.state==="ready");if(entry)break;}}
+  if(entry?.state!=="ready"&&(!pose||pose==="combat")){for(const dir of [d,"south","north","east","west"]){entry=["idle","walk"].map(clip=>cache.get(key(a,dir,clip))).find(e=>e?.state==="ready");if(entry)break;}}
   if(entry?.state!=="ready"&&a.player&&a.held&&(a.held.main||a.held.off)){const empty={...a,held:{main:null,off:null}};for(const dir of [d,"south","north","east","west"]){entry=["idle","walk"].map(clip=>cache.get(key(empty,dir,clip))).find(e=>e?.state==="ready");if(entry)break;}if(!entry)request(empty,d,"idle");}
   if(entry?.state!=="ready")return null;
   const i=frameIndex(entry.spec,now,phase);c.drawImage(entry.frames[i],...actorRect(entry.body,sx,sy,tile));entry.used=++clock;

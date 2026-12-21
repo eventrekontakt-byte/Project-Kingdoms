@@ -44,7 +44,7 @@ export function createMeetings(actors,raw,clock){
   // Do not infer meetings while skipping time. One conversation per person.
   if(elapsed!==1)return;
   for(const a of actors){
-   if(a.talk||a.id===focus||!awake(a)||a.route?.length)continue;
+   if(a.talk||a.id===focus||!awake(a)||a.route?.length||a.phase==="errand"||a.activity?.startsWith("w drodze"))continue;
    for(const [x,y] of [[a.x-1,a.y],[a.x+1,a.y],[a.x,a.y-1],[a.x,a.y+1]]){
     const b=occupied.get(key(a.map,x,y));
     if(!b||b.talk||!pairReady(a,b,now))continue;

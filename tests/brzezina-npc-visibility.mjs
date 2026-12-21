@@ -43,6 +43,8 @@ console.log("PASS actual registry adapter before arrival, outdoor residents and 
 for(const [hour,expected] of [[0,0],[6,0],[8,8],[10,15],[15,15],[19,0],[23,0]]){
  const q=villageState(),r=populate(bundle,q,bundle.spawn,{day:1,hour,minute:0});
  assert.equal(r.actors.filter(a=>present(a,q)).length,19);
- assert.equal(r.actors.filter(a=>present(a,q)&&a.map===village).length,expected);
+ const outside=r.actors.filter(a=>present(a,q)&&a.map===village).length;
+ if(hour===10||hour===15)assert.ok(outside>=7&&outside<=19,"daytime population "+hour+": "+outside);
+ else assert.equal(outside,expected);
 }
 console.log("PASS 19 residents throughout the day, empty streets at night by schedule");

@@ -1,8 +1,8 @@
-import {createMeetings} from "./npc-social.js?v=1.0.0";
+import {createMeetings} from "./npc-social.js?v=1.1.0";
 import {canRob,robBread} from "./city-crime.js?v=1.1.0";
-import {marketFor} from "./npc-market.js?v=1.1.0";
+import {marketFor} from "./npc-market.js?v=1.2.0";
 // One runtime per MFS bundle, shared by its exterior and all its rooms.
-import {startSchedule,stepDay} from "./npc-day.js?v=1.1.0";
+import {startSchedule,stepDay} from "./npc-day.js?v=1.2.0";
 import {cityNpcVitals,createCityNeedsClock,gameMinute,cityNpcSupplies} from "./city-npc-needs.js?v=1.1.0";
 import {personalityFor} from "./city-relations.js?v=1.0.0";
 import {restorePlayerMemory,greetResident,offerSupply} from "./city-player.js?v=1.3.0";
@@ -54,7 +54,7 @@ function fromData(bundle,rows,saved,state){
  const market=marketFor(rows,kitchen,outside+".market",()=>q);
  if(market)q.market=market.marketState(saved?.market);
  startSchedule(v,bundle,q,state.player,state.clock,profiles);
- return {actors:()=>actors,save:()=>({positions:q.routines,market:q.market}),localMeals:!!kitchen,
+ return {scheduled:true,actors:()=>actors,save:()=>({positions:q.routines,market:q.market}),localMeals:!!kitchen,
   trade:market&&{offers:(state,a)=>market.offers(state,a),panel:(panel,make,button,state,a,trade)=>market.marketPanel(panel,make,button,state,v,a,trade),
    exchange:(state,a,o,str)=>market.exchange(state,v,a,o,str)},
   tick:({player,clock,doors},now,focus,path)=>{
@@ -120,7 +120,7 @@ export function createNpcWorld(){
   }catch(error){e.error=error;console.error("NPC",e.id,error);}
  }
  function actors(state,map=state.player.map){return get(state,map)?.api.actors()||[];}
- return {register,actors,crime:(state,a,confirm=false)=>get(state)?.api.crime?.(state,a,confirm),interrupt:(state,a)=>get(state)?.life?.meetings.interrupt(a),canContact:state=>get(state)?.api.available?.(state)??true,trade:state=>get(state)?.api.trade,error:map=>maps.get(map)?.error,
+ return {register,actors,cadence:state=>get(state)?.api.scheduled?40:220,crime:(state,a,confirm=false)=>get(state)?.api.crime?.(state,a,confirm),interrupt:(state,a)=>get(state)?.life?.meetings.interrupt(a),canContact:state=>get(state)?.api.available?.(state)??true,trade:state=>get(state)?.api.trade,error:map=>maps.get(map)?.error,
   at(state,p,x,y){return !p.floor&&actors(state,p.map).find(n=>n.map===p.map&&n.x===x&&n.y===y);},
   adjacent(state){return actors(state).filter(n=>near(state.player,n));},
   tick(state,now,focus,path=[]){

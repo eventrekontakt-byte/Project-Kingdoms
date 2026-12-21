@@ -1,11 +1,11 @@
 import {estateManager} from "./estate.js?v=1.0.0";
 import {drawEstate,openEstate} from "../ui/estate.js?v=1.0.0";
 let estates=null;
-import {conversationPanel,conversation} from "./npc-social.js?v=1.0.0";
-import {createNpcWorld,residentOptions,residentInfo,contact} from "./npc-world.js?v=1.1.0";
-import {marketPanel,exchange} from "./brzezina-market.js?v=1.2.0";
-import {threshold,whereabouts} from "./brzezina-day.js?v=1.3.0";
-import {village,villageState,populate,present,walk,tasks,choices,act} from "./brzezina-life.js?v=1.4.0";
+import {conversationPanel,conversation} from "./npc-social.js?v=1.1.0";
+import {createNpcWorld,residentOptions,residentInfo,contact} from "./npc-world.js?v=1.2.0";
+import {marketPanel,exchange} from "./brzezina-market.js?v=1.3.0";
+import {threshold,whereabouts} from "./brzezina-day.js?v=1.4.0";
+import {village,villageState,populate,present,walk,tasks,choices,act} from "./brzezina-life.js?v=1.5.0";
 import {goalView} from "./city-goals.js?v=1.0.0";
 import {promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline} from "./city-reputation.js?v=1.2.0";
 import {familyView} from "./city-family.js?v=1.1.0";
@@ -52,7 +52,7 @@ import {awakeningFrame,AWAKENING_MS,BLACK_OUT_MS,BLACK_IN_MS} from "../story/awa
 import {setupInterface} from "../ui/interface.js?v=1.0.0";
 import {drawCityArtwork,cityDepthItems,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.53";
 import {prepareNature} from "./nature-artwork.js?v=0.3.80";
-import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "./character-artwork.js?v=0.3.192";
+import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "./character-artwork.js?v=0.3.193";
 import {createInteriorArtwork,drawInteriorArtwork} from "./mfs/interior-assets.js?v=0.3.55";
 import {validateWorld} from "./mfs/validator.js?v=0.3.35";
 import {PROLOGUE_VIEWS,stagingAppearance} from "./prologue-composition.js?v=1.1.0";
@@ -590,16 +590,15 @@ function drawNPCs(cx,cy,w,h,size,actors=npcs,depth=[],onSprite=()=>{},fog=null){
   if(n.map!==state.player.map||(n.floor||0)!==(state.player.floor||0))continue;
   if(!isObserved(fog,n))continue;
   const walking=n.started>=0&&now<n.started+n.duration;
-  const t=walking?Math.min(1,(now-n.started)/n.duration):1;
-  const smooth=t*t*(3-2*t);
-  const x=walking?n.fromX+(n.x-n.fromX)*smooth:n.x;
-  const y=walking?n.fromY+(n.y-n.fromY)*smooth:n.y;
+  const t=walking?stepProgress(n.started,n.duration,now):1;
+  const x=walking?n.fromX+(n.x-n.fromX)*t:n.x;
+  const y=walking?n.fromY+(n.y-n.fromY)*t:n.y;
   const sx=(x+.5-cx)*size+w/2,sy=(y+.5-cy)*size+h/2;
   if(sx<-size||sy<-size||sx>w+size||sy>h+size)continue;
   inFrame++;
   depth.push({id:n.id,depth:y+.88,priority:0,draw:()=>{
-  const pose=!walking&&(n.sleeping||n.working||["śniadanie","obiad","kolacja","odpoczynek"].includes(n.activity))&&n.bedFurniture?{clip:n.sleeping?"sleep":n.working?"work":"sit",direction:n.direction,dx:n.sleeping?n.bedFurniture.x+(n.bedFurniture.w-1)/2-n.x:0,dy:n.sleeping?n.bedFurniture.y+(n.bedFurniture.h-1)/2-n.y:0}:!walking&&n.work?.phase==="perform"?{clip:"work",direction:n.direction,dx:0,dy:0}:!walking&&n.indoor&&!n.work&&!n.home.sleep.walk&&n.home.sleep.minutes<480?{clip:"sleep",direction:n.direction,dx:0,dy:0}:!walking&&n.routine&&marketGraph?stationPose(marketGraph,n,n.routine):null;
-  const rendered=characterArt.draw(ctx,appearance(n),pose?.direction||n.direction,walking,sx+(pose?.dx||0)*size,sy+(pose?.dy||0)*size,size,now,(n.id?.length||0)*137+(n.x%5)*31,pose?.clip);
+  const pose=!walking&&n.phase==="errand"&&n.errandStarted!=null?{clip:"work",direction:n.direction,dx:0,dy:0}:!walking&&(n.sleeping||n.working||["śniadanie","obiad","kolacja","odpoczynek"].includes(n.activity))&&n.bedFurniture?{clip:n.sleeping?"sleep":n.working?"work":"sit",direction:n.direction,dx:n.sleeping?n.bedFurniture.x+(n.bedFurniture.w-1)/2-n.x:0,dy:n.sleeping?n.bedFurniture.y+(n.bedFurniture.h-1)/2-n.y:0}:!walking&&n.work?.phase==="perform"?{clip:"work",direction:n.direction,dx:0,dy:0}:!walking&&n.indoor&&!n.work&&!n.home.sleep.walk&&n.home.sleep.minutes<480?{clip:"sleep",direction:n.direction,dx:0,dy:0}:!walking&&n.routine&&marketGraph?stationPose(marketGraph,n,n.routine):null;
+  const rendered=characterArt.draw(ctx,appearance(n),pose?.direction||n.direction,walking,sx+(pose?.dx||0)*size,sy+(pose?.dy||0)*size,size,now,(n.id?.length||0)*137+(n.index??0)*31,pose?.clip);
   if(rendered){if(pose)canvas.dataset.npcStationClip=rendered.clip;characterVisible=true;onSprite(n,rendered);if(n.important){ctx.strokeStyle="#f5d692";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(sx,sy+size*.38,size*.32,size*.12,0,0,Math.PI*2);ctx.stroke();}}
   else{
   const bob=walking?Math.abs(Math.sin(t*Math.PI*2))*1.25:0;
@@ -1208,7 +1207,7 @@ async function ensureBrzezinaDev(){
    estates=estateManager(bundle,state,()=>[...villageActors(),...Object.values(state.encounter?.actors||{})]);
    npcWorld.register(bundle,()=>{
     villageActors();
-    return {localMeals:true,available:s=>!s.brzezina?.fight,actors:villageActors,residents:()=>villageRuntime.day.residents,
+    return {scheduled:true,localMeals:true,available:s=>!s.brzezina?.fight,actors:villageActors,residents:()=>villageRuntime.day.residents,
      tick:({brzezina,player,clock,doors},now,focus,path)=>walk(villageRuntime,brzezina,player,clock,now,focus,path,doors)};
    });
    registerForestry(bundle,data);registerFarming(bundle,data);registerFishing(bundle,data);
@@ -1394,48 +1393,16 @@ document.querySelectorAll("[data-visit]").forEach(button=>button.addEventListene
  interfaceUI.closeOnOverlay();notify("Podejdź do żółtych drzwi, aby wejść.");
 }));
 function openResident(a,message=""){
- if(menuActive(true)||($("objectPanel")&&!$("objectPanel").dataset.villager)||strategic.active()||!npcWorld.actors(state).includes(a))return;
- if(isBrzezinaDevMap(a.map))return villagePanel(a,message);
- if(isNewCity(a.map))return showCityNpcInspection(a);
- path=[];closeObjectPanel();interfaceUI.closeOnOverlay();
- const panel=document.createElement("div");panel.id="objectPanel";panel.dataset.villager=a.id;
- const make=(tag,label)=>{const el=document.createElement(tag);el.textContent=label;return el;};
- const button=(label,fn)=>{const b=make("button",label);b.type="button";b.onclick=()=>{if(panel.isConnected&&$("objectPanel")===panel&&!menuActive(true)&&!strategic.active())fn();};return b;};
- panel.append(make("h3",a.name+" · "+a.role),button("Zamknij ×",closeObjectPanel));
- if(message)panel.append(make("p",message));
- if(!npcWorld.adjacent(state).includes(a))panel.append(make("p","Podejdź na sąsiednie pole i użyj E lub Zbadaj."));
- else if(a.sleeping||a.home?.sleep)panel.append(make("p","Teraz śpię. Wróć rano."));
- else{
-  if(a.line)panel.append(make("p",a.line));
-  if(a.activity)panel.append(make("p",a.activity));
-  socialButtons(panel,make,button,a);
-  if(npcWorld.crime(state,a)){
-   const warning=make("details","");
-   warning.append(make("summary","Wrogie działanie · kradzież"),make("p","Ofiara cię rozpozna. Świadkowie mogą ostrzec innych."),button("Kradnę 1 chleb",()=>{
-    const result=npcWorld.crime(state,a,true);syncPlayerGear();draw();openResident(a,result?.message||"Nie można teraz zabrać chleba.");
-   }));
-   panel.append(warning);
-  }
-  const store=npcWorld.trade(state);
-  store?.panel(panel,make,button,state,a,offer=>{
-   if(store!==npcWorld.trade(state))return;
-   const reply=store.exchange(state,a,offer,playerAttributes().STR);
-   syncPlayerGear();draw();openResident(a,reply);
-  });
+ if(menuActive(true)||strategic.active()||!npcWorld.actors(state).includes(a))return;
+ if(npcWorld.adjacent(state).includes(a)){
+  if(isNewCity(a.map)&&cityBackground.includes(a)&&!canGreet(state,a)){showCityNpcInspection(a);return;}
+  return showNPCDialogue(a,"hello",0,message);
  }
- if(npcWorld.adjacent(state).includes(a))nearbyInteractionSelector(panel,"village:"+a.id);
- $("gameShell").append(panel);
-}
-function socialButtons(panel,make,button,a){
- if(!a.vitals||a.sleeping)return;
- npcWorld.interrupt(state,a);
- panel.append(make("p",residentInfo(a,state.clock)));
- for(const option of residentOptions(state,a))panel.append(button(option.label,()=>{
-  const text=contact(npcWorld,state,a,option.uid);syncPlayerGear();draw();openResident(a,text);
- }));
- conversationPanel(npcWorld,state,a,panel,make,button,action=>{
-  const result=conversation(npcWorld,state,a,action);draw();openResident(a,result);
- });
+ if(isBrzezinaDevMap(a.map))return villagePanel(a,message);
+ if(isNewCity(a.map)&&cityBackground.includes(a))return showCityNpcInspection(a);
+ const routes=[[1,0],[0,1],[-1,0],[0,-1]].map(([dx,dy])=>planLocalRoute({x:a.x+dx,y:a.y+dy}).path).filter(r=>r?.length&&Math.abs(r.at(-1).x-a.x)+Math.abs(r.at(-1).y-a.y)===1);
+ if(!routes.length||state.paused){notify("Podejdź bliżej, żeby porozmawiać.");return;}
+ closeObjectPanel();path=routes.sort((a,b)=>a.length-b.length)[0];draw();
 }
 function villageActors(){
  if(!brzezinaBundle)return [];
@@ -1454,6 +1421,7 @@ function villagePanel(a=null,message=""){
  if(q.fight)a=actors.find(n=>n.id===q.fight.id&&villageDistance(n)===1);
  if(q.fight&&!a)q.fight=null;
  if(a&&!actors.includes(a))a=null;
+ if(a&&villageDistance(a)===1)return showNPCDialogue(a,"hello",0,message);
  closeObjectPanel();path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();
  const panel=document.createElement("div");panel.id="objectPanel";panel.dataset.villager=a?.id||"board";
  const title=a?a.name+" · "+a.role:"Brzezina · sprawy wsi";
@@ -1485,26 +1453,7 @@ function villagePanel(a=null,message=""){
   panel.append(make("p","Po przejściu przez drzwi wybierz mieszkańca ponownie. Śpiący wracają do rozmów między 5.45 a 6.30."));
   return;
  }
- if(villageDistance(a)!==1){
-  panel.append(make("p","Podejdź bliżej, żeby porozmawiać."),button("Podejdź",()=>travel(a)));
- }else{
-  if(a.activity)panel.append(make("p",whereabouts(villageRuntime,a)));
-  const {line,actions}=choices(a,q);
-  panel.append(make("p",line));
-  if(q.fight?.id===a.id)panel.append(make("p","Twoje zdrowie · "+state.player.vitals.hp+" PŻ"));
-  for(const [id,label] of actions)panel.append(button(label,()=>{
-   const result=act(state,villageRuntime,a,id);syncPlayerGear();draw();
-   villagePanel(present(a,q)?a:null,result);
-  }));
-  if(!q.fight){
-   socialButtons(panel,make,button,a);
-   marketPanel(panel,make,button,state,villageRuntime,a,offer=>{
-    const result=exchange(state,villageRuntime,a,offer,playerAttributes().STR);
-    syncPlayerGear();draw();villagePanel(a,result);
-   });
-   nearbyInteractionSelector(panel,"village:"+a.id);
-  }
- }
+ panel.append(make("p","Podejdź bliżej, żeby porozmawiać."),button("Podejdź",()=>travel(a)));
  if(!q.fight)panel.append(button("Sprawy wsi",()=>villagePanel()));
 }
 $("villageBook").onclick=()=>villagePanel();
@@ -1615,10 +1564,10 @@ function showCityNpcInspection(n){
   }else notify(result.message);
   refreshCityNpcNeeds();
  }
- greet.onclick=()=>converse(null);
+ greet.onclick=()=>{if(canGreet(state,n)){closeObjectPanel();showNPCDialogue(n,"hello");}else converse(null);};
  for(const [key,label] of Object.entries(QUESTIONS)){
   const button=make("button",label);button.type="button";button.dataset.cityTopic=key;
-  button.onclick=()=>converse(key);topics.append(button);
+  button.onclick=()=>{if(canGreet(state,n)){closeObjectPanel();showNPCDialogue(n,key);}else converse(key);};topics.append(button);
  }
  const pledge=make("button","");pledge.id="cityPledge";pledge.type="button";pledge.hidden=true;
  pledge.onclick=()=>{
@@ -1720,12 +1669,100 @@ function closeNPCDialogue(immediate=false,completed=false){
  $("npcDialoguePanel")?.remove();
  if(dialogueView){if(immediate===true)restoreDialogueView();else dialogueMotion={from:{...state.camera},to:{...dialogueView.camera},started:performance.now(),returning:true};}
 }
-function showNPCDialogue(n,topic="hello",page=0){
+function renderResidentDialogue(n,topic,message,speech,add){
+ const villageNpc=isBrzezinaDevMap(n.map),urban=cityBackground.includes(n)||Boolean(n.account&&n.visualProfile),q=villageNpc?state.brzezina:null;
+ const make=(tag,label)=>{const el=document.createElement(tag);if(label!==undefined)el.textContent=label;return el;};
+ const valid=()=>activeNpc===n&&npcWorld.adjacent(state).includes(n)&&!strategic.active()&&!menuActive(true);
+ const say=text=>{if(text){const line=make("p",text);line.className="dialogue-line";speech.append(line);}};
+ const guarded=fn=>()=>{if(valid())fn();else closeNPCDialogue();};
+ const go=(next="hello",reply="")=>showNPCDialogue(n,next,0,reply);
+ const choice=(label,fn,id)=>add(label,guarded(fn),id);
+ const section=build=>{
+  const fragment=document.createDocumentFragment(),button=(label,fn)=>{const b=make("button",label);b.onclick=fn;return b;};
+  build(fragment,make,button);
+  for(const el of [...fragment.children]){
+   if(el.tagName==="BUTTON")choice(el.textContent,el.onclick);
+   else if(el.tagName==="DETAILS"){
+    const summary=el.querySelector("summary")?.textContent;
+    if(summary)say(summary);
+    for(const text of el.querySelectorAll("p"))say(text.textContent);
+    for(const b of el.querySelectorAll("button"))choice(b.textContent,b.onclick);
+   }else speech.append(el);
+  }
+ };
+ if(message)say(message);
+ if(!valid()){say("Rozmowa jest niedostępna. Podejdź do rozmówcy.");add("Zakończ rozmowę",()=>closeNPCDialogue());return;}
+ const sleep=n.sleeping||n.home?.sleep;
+ if(sleep){say(n.name+" śpi. Wróć po przebudzeniu.");add("Do widzenia",()=>closeNPCDialogue());return;}
+ if(urban){
+  const minute=gameMinute(state.clock),people=npcWorld.actors(state);
+  if(!canGreet(state,n)){say("Postać jest zajęta. Wróć, gdy będzie wolna.");}
+  else{
+   const replyFor=result=>(result.message||result.reply)+(result.hearsay&&document.body.dataset.interface!=="player"?" [wiarygodność "+result.confidence+"/100, przekazania: "+result.hops+"]":"");
+   if(!n.listenUntil||minute>=n.listenUntil)n.listenUntil=minute+5;
+   if(!message){
+    const result=topic!=="hello"&&Object.hasOwn(QUESTIONS,topic)?askResident(state,n,people,topic):greetResident(state,n);
+    say(replyFor(result));
+   }
+   for(const [key,label] of Object.entries(QUESTIONS))choice(label,()=>{
+    const r=askResident(state,n,people,key);go(key,replyFor(r));
+   },key);
+   const pledge=pledgeOption(n,minute),label=promiseLabel(n,minute);
+   if(pledge&&label)choice(label,()=>{const text=promise(n,gameMinute(state.clock),pledge);updateCityPromises();go("hello",text||"Ta prośba nie jest już aktualna.");},"pledge");
+   else if(label)say(label);
+   for(const supply of [...cityNpcSupplies(state,n),...provisionOptions(state,n)])choice(supply.label,()=>{
+    const result=supply.bag?giveProvision(state,n,supply):offerSupply(state,n,supply.uid);syncPlayerGear();draw();go("hello",result.reply||result.message);
+   },"supply-"+supply.uid);
+   if(n.map==="city_001"&&canRob(state,n))choice("Kradzież · zabierz 1 chleb",()=>go("crime","Kupiec cię rozpozna. Świadkowie mogą ostrzec znajomych."),"crime");
+   if(topic==="crime")choice("Potwierdź kradzież",()=>{const result=robBread(state,people,n,marketGraph.scene);syncPlayerGear();draw();go("hello",result.message);},"steal");
+  }
+  say(residentInfo(n,state.clock));
+  if(cityBackground.includes(n))choice("Informacje o mieszkańcu",()=>{closeNPCDialogue(true);showCityNpcInspection(n);},"inspect");
+  add("Do widzenia",()=>closeNPCDialogue());return;
+ }
+ if(villageNpc&&(!q||!villageRuntime||!present(n,q))){add("Zakończ rozmowę",()=>closeNPCDialogue());return;}
+ const store=npcWorld.trade(state);
+ const onTrade=offer=>{
+  const reply=villageNpc?exchange(state,villageRuntime,n,offer,playerAttributes().STR):store?.exchange(state,n,offer,playerAttributes().STR);
+  syncPlayerGear();draw();go("trade",reply||"Handel niedostępny.");
+ };
+ const back=()=>choice("Wróć do rozmowy",()=>go(),"back");
+ if(topic==="trade"&&!q?.fight){
+  section((panel,make,button)=>villageNpc?marketPanel(panel,make,button,state,villageRuntime,n,onTrade):store?.panel(panel,make,button,state,n,onTrade));
+  back();add("Do widzenia",()=>closeNPCDialogue());return;
+ }
+ if(topic==="social"&&!q?.fight){
+  say(residentInfo(n,state.clock));
+  for(const option of residentOptions(state,n))choice(option.label,()=>{const text=contact(npcWorld,state,n,option.uid);syncPlayerGear();draw();go("social",text);},"contact-"+(option.uid||"greet"));
+  section((panel,make,button)=>conversationPanel(npcWorld,state,n,panel,make,button,action=>go("social",conversation(npcWorld,state,n,action))));
+  back();add("Do widzenia",()=>closeNPCDialogue());return;
+ }
+ if(villageNpc){
+  const {line,actions}=choices(n,q);if(!message)say(line);
+  if(n.activity)say(whereabouts(villageRuntime,n));
+  if(q.fight?.id===n.id)say("Twoje zdrowie · "+state.player.vitals.hp+" PŻ");
+  for(const [id,label] of actions)choice(label,()=>{
+   const result=act(state,villageRuntime,n,id);syncPlayerGear();draw();
+   if(!present(n,q)){closeNPCDialogue();notify(result);return;}
+   go("hello",result);
+  },"quest-"+id);
+ }else if(!message)say(n.line||npcGreeting(n,state.clock));
+ if(!q?.fight){
+  if(n.vitals)choice("Porozmawiaj",()=>{const reply=contact(npcWorld,state,n);go("social",reply);},"social");
+  if(villageNpc?q.market.shops[n.id]:store?.offers(state,n)?.length)choice("Handluj",()=>go("trade"),"trade");
+  if(!villageNpc&&npcWorld.crime(state,n))choice("Kradzież · zabierz 1 chleb",()=>{const result=npcWorld.crime(state,n,true);syncPlayerGear();draw();go("hello",result?.message||"Nie można teraz zabrać chleba.");},"steal");
+  if(villageNpc)choice("Sprawy wsi",()=>{closeNPCDialogue(true);villagePanel();},"village");
+ }
+ add("Do widzenia",()=>closeNPCDialogue());
+}
+function showNPCDialogue(n,topic="hello",page=0,message=""){
  standUp(state);
  if(!n)return;
+ const resident=npcWorld.actors(state).includes(n);
+ if(resident&&!npcWorld.adjacent(state).includes(n))return;
  if(!awakeningDialogue)enqueueTutorial("dialogue");
  if(n.captiveDialogue&&!captiveDialogueActor(state,n.id)){closeNPCDialogue();return;}
- if(activeNpc!==n){if(activeNpc)closeNPCDialogue(true);if(activeCampaignId&&n.id==="prologue_001.obj.survivor"&&state.player.prologue?.awakening==="complete"){n.dialogue=survivorDialogue;topic=n.dialogue.start;page=0;}if(!n.reactionDialogue&&!awakeningDialogue&&n.id===JASON&&activeCampaignId&&(state.player.prologue?.awakening==="complete"||state.encounter?.members?.includes(JASON))){n.dialogue=jasonFollowup(!!state.encounter?.members?.includes(JASON),questConditionMet(FINALE_READY,state));topic=n.dialogue.start;page=0;}activeNpc=n;activeDialogueMemory=beginDialogue(state.dialogueMemory,n.id,state.clock.day);dialogueCamera(n);n.talking=true;n.met=Math.min(999,(n.met||0)+1);if(n.simulationClass==="ambient")rememberAmbient(ambient,n,performance.now());}
+ if(activeNpc!==n){if(activeNpc)closeNPCDialogue(true);if(activeCampaignId&&n.id==="prologue_001.obj.survivor"&&state.player.prologue?.awakening==="complete"){n.dialogue=survivorDialogue;topic=n.dialogue.start;page=0;}if(!n.reactionDialogue&&!awakeningDialogue&&n.id===JASON&&activeCampaignId&&(state.player.prologue?.awakening==="complete"||state.encounter?.members?.includes(JASON))){n.dialogue=jasonFollowup(!!state.encounter?.members?.includes(JASON),questConditionMet(FINALE_READY,state));topic=n.dialogue.start;page=0;}activeNpc=n;activeDialogueMemory=resident?null:beginDialogue(state.dialogueMemory,n.id,state.clock.day);dialogueCamera(n);if(resident)npcWorld.interrupt(state,n);n.talking=true;n.met=Math.min(999,(n.met||0)+1);if(n.simulationClass==="ambient")rememberAmbient(ambient,n,performance.now());}
  const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
  let panel=$("npcDialoguePanel");
  if(!panel){
@@ -1742,13 +1779,14 @@ function showNPCDialogue(n,topic="hello",page=0){
  const content=$("dialogueContent");content.replaceChildren();
  const title=make("h3","dialogue-speaker",awakeningDialogue&&["wake","wake_pain","wake_alert","wake_wary","wake_ambush"].includes(topic)?"Nieznajomy":n.name+" — "+n.role);content.append(title);
  const profile=state.player.heroProfile,context={memory:activeDialogueMemory,race:state.player.hero?.raceId,attributes:profile?playerAttributes():{},reputation:state.reputation,profile};
- const node=n.dialogue?dialoguePresentation(n.dialogue,topic,context,page):null;
+ const node=!resident&&n.dialogue?dialoguePresentation(n.dialogue,topic,context,page):null;
  panel.dataset.topic=topic;panel.dataset.page=String(page+1);panel.dataset.pageCount=String(node?.pageCount||1);panel.dataset.opening=String(awakeningDialogue);
  const speech=make("div","dialogue-speech");speech.id="dialogueSpeech";speech.tabIndex=0;speech.setAttribute("role","region");speech.setAttribute("aria-label","Wypowiedź rozmówcy");
- const body=make("p","dialogue-line",node?node.text:topic==="hello"?npcGreeting(n,state.clock):npcDialogue(n,topic,state.clock));body.setAttribute("aria-live","polite");speech.append(body);content.append(speech);if(node?.pageCount>1){const progress=make("p","dialogue-page-status","Część "+(node.page+1)+" / "+node.pageCount);progress.setAttribute("aria-label","Część wypowiedzi "+(node.page+1)+" z "+node.pageCount);content.append(progress);}if(node&&!node.hasNext)recordHeard(state,n.id,!awakeningDialogue&&topic==="wake_identity"?"name":!awakeningDialogue&&topic==="wake_place"?"place":topic,node.fullText);
+ if(!resident){const body=make("p","dialogue-line",node?node.text:topic==="hello"?npcGreeting(n,state.clock):npcDialogue(n,topic,state.clock));body.setAttribute("aria-live","polite");speech.append(body);}else speech.setAttribute("aria-live","polite");content.append(speech);if(node?.pageCount>1){const progress=make("p","dialogue-page-status","Część "+(node.page+1)+" / "+node.pageCount);progress.setAttribute("aria-label","Część wypowiedzi "+(node.page+1)+" z "+node.pageCount);content.append(progress);}if(node&&!node.hasNext)recordHeard(state,n.id,!awakeningDialogue&&topic==="wake_identity"?"name":!awakeningDialogue&&topic==="wake_place"?"place":topic,node.fullText);
  const row=make("div","dialogue-choices");row.setAttribute("aria-label","Odpowiedzi");row.setAttribute("role","group");row.tabIndex=0;
- const add=(label,fn,id,discussed=false)=>{const btn=make("button","dialogue-choice");btn.type="button";if(id)btn.dataset.dialogueChoice=id;btn.dataset.discussed=String(discussed);btn.setAttribute("aria-label",label);if(discussed){btn.title="Już wybrano tę odpowiedź";btn.setAttribute("aria-description","Już wybrano tę odpowiedź");}const num=make("span","dialogue-choice-number",String(row.children.length+1)+".");num.setAttribute("aria-hidden","true");btn.append(num,make("span","dialogue-choice-label",label));btn.onclick=fn;row.append(btn);};
- if(node?.hasNext){add("Kontynuuj",()=>{showNPCDialogue(n,topic,page+1);$("dialogueContent")?.querySelector(".dialogue-choice")?.focus({preventScroll:true});},"continue");}
+ const add=(label,fn,id,discussed=false)=>{const btn=make("button","dialogue-choice");btn.type="button";if(id)btn.dataset.dialogueChoice=id;btn.dataset.discussed=String(discussed);btn.setAttribute("aria-label",label);if(discussed){btn.title="Już wybrano tę odpowiedź";btn.setAttribute("aria-description","Już wybrano tę odpowiedź");}const num=make("span","dialogue-choice-number",String(row.children.length+1)+".");num.setAttribute("aria-hidden","true");btn.append(num,make("span","dialogue-choice-label",label));btn.onclick=()=>{if(btn.isConnected&&activeNpc===n)fn();};row.append(btn);};
+ if(resident)renderResidentDialogue(n,topic,message,speech,add);
+ else if(node?.hasNext){add("Kontynuuj",()=>{showNPCDialogue(n,topic,page+1);$("dialogueContent")?.querySelector(".dialogue-choice")?.focus({preventScroll:true});},"continue");}
  else if(node){for(const choice of node.choices)add(choice.label,()=>{if(n.captiveDialogue&&!captiveDialogueActor(state,n.id)){closeNPCDialogue();return;}if(n.id===JASON&&choice.id==="recruit"&&!recruitJason(state,mfsScene(state.player.map))){notify("Jason nie może teraz dołączyć.");return;}if(choice.id==="confirm_departure"&&!questConditionMet(FINALE_READY,state)){notify("Najpierw zbierz całą grupę.");closeNPCDialogue();return;}const result=selectDialogueChoice(n.dialogue,topic,choice.id,context,page);if(!result.ok)return;if(choice.id==="recruit"){if(n.id===JASON&&activeCampaignId&&n.dialogue===jasonFollowup(false))n.dialogue=jasonFollowup(true);notify("Jason dołączył do drużyny.");encounterHud();}refreshQuests();if(result.next===null)closeNPCDialogue(false,true);else{showNPCDialogue(n,result.next);if(awakeningDialogue)$("dialogueContent")?.querySelector(".dialogue-choice")?.focus({preventScroll:true});}},choice.id,dialogueOptionUsed(n.dialogue,topic,choice,activeDialogueMemory));}
  else{
   for(const [id,label] of [["work","Czym się zajmujesz?"],["activity","Co teraz robisz?"],["city","Co słychać w mieście?"],["rumour","Słyszałeś jakieś wieści?"]]){
@@ -1938,10 +1976,14 @@ setInterval(()=>{if(!menuActive()&&!activeNpc&&!state.paused&&!document.hidden&&
  }},25);
 setInterval(()=>{if(!menuActive()&&!interiorLoading&&!state.paused&&!document.hidden){const minutes=encounterSecond(state);if(minutes)advanceEncounterClock(state,minutes,combatActive(state)?"high":"normal");syncPlayerGear();characterRedraw=true;refreshQuests();tryJasonReaction();hud();if(!interiorLoading&&++activeSeconds>=300){if(!saveCurrent(true))activeSeconds=240;}}},1000);
 setInterval(()=>{if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active()||document.hidden)return;const guardChanged=mouseGuardHeld&&combatActive(state)&&!state.encounter.blocking&&!state.encounter.guard&&!state.encounter.playerCooldown&&playerCombatAction(state,"block",mfsScene(state.player.map)).ok;const r=stepEncounter(state,mfsScene(state.player.map),{moveCompanion:false,storyCamp:!!activeCampaignId});acceptCombatFeedback(r.feedback);const faunaChanged=stepFauna(state,mfsScene(state.player.map));if(r.changed||guardChanged||faunaChanged){syncPlayerGear();if(r.events.length)notify(r.events.at(-1));if(!quietPrologueOverview()||r.events.length||guardChanged)draw();encounterHud();}},250);
+let lastNpcTick=-Infinity,lastNpcMap=null;
 setInterval(()=>{
- if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active()||document.hidden)return;
- const now=performance.now();
- const panel=$("objectPanel"),focus=panel?.dataset.villager||(panel?.querySelector("#cityNpcGreet")?panel.dataset.speaker:null);
+ if(menuActive()||interiorLoading||state.paused||strategic.active()||document.hidden)return;
+ if(activeNpc&&!npcWorld.actors(state).includes(activeNpc))return;
+ const now=performance.now(),cadence=npcWorld.cadence(state);
+ if(cadence>40&&lastNpcMap===state.player.map&&now-lastNpcTick<cadence)return;
+ lastNpcMap=state.player.map;lastNpcTick=now;
+ const panel=$("objectPanel"),focus=activeNpc?.id||panel?.dataset.villager||(panel?.querySelector("#cityNpcGreet")?panel.dataset.speaker:null);
  const changed=npcWorld.tick(state,now,focus,path);
  if(changed!==null){if(changed)draw();return;}
   const changedFixed=stepNPCs(npcs,state.player,state.clock,now,state.gateStates,ambient.actors);
@@ -1954,7 +1996,7 @@ setInterval(()=>{
   changedAmbient=created||observed||walked;
  }
  if(changedFixed||changedAmbient)draw();
-},220);
+},40);
 new ResizeObserver(resize).observe(canvas);
 setupTutorial({canAuto:()=>!!activeCampaignId&&!awakeningLocked&&!document.hidden&&document.body.dataset.mainMenu!=="true"&&$("campaignLoading").hidden&&$("narrativeScreen").hidden});
  document.addEventListener("click",e=>{if(e.target.closest?.("#minimapToggle,#minimapExpand,#minimapFind"))enqueueTutorial("map");});

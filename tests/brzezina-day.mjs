@@ -30,10 +30,16 @@ for(let i=0;i*interval<1440000;i++){
   const old=before[j],scene=bundle.scenes.get(a.map),k=a.y*scene.width+a.x;
   assert.ok(!scene.blocked(a.x,a.y)&&!scene.portals.has(k)&&!scene.doors.has(k));
   assert.equal(key(q.routines[a.id]),key(a));
-  if(old.map===a.map)assert.ok(Math.abs(a.x-old.x)+Math.abs(a.y-old.y)<=1);
-  else{
+  if(old.map===a.map){
+   const dx=Math.abs(a.x-old.x),dy=Math.abs(a.y-old.y);
+   assert.ok(Math.max(dx,dy)<=1);
+   if(dx&&dy){
+    assert.ok(!scene.blocked(old.x,a.y)&&!scene.blocked(a.x,old.y),"diagonal shoulders "+a.id);
+    assert.ok(!scene.portals.has(old.y*scene.width+a.x)&&!scene.portals.has(a.y*scene.width+old.x));
+   }
+  }else{
    const gate=threshold(v,old.map,a.map),src=bundle.scenes.get(old.map);
-   assert.equal(Math.abs(gate.x-old.x)+Math.abs(gate.y-old.y),1);
+   assert.equal(Math.max(Math.abs(gate.x-old.x),Math.abs(gate.y-old.y)),1);
    assert.equal(key(src.portals.get(gate.y*src.width+gate.x)),key(a));transitions++;
   }
   activities.get(a.id).add(a.activity);
@@ -46,8 +52,9 @@ for(let i=0;i*interval<1440000;i++){
  }
 }
 for(const a of list){
- for(const status of ["sen","śniadanie","praca","obiad","odpoczynek","kolacja",...a.important?[]:["zaopatrzenie"]])
+ for(const status of ["sen","śniadanie","praca","obiad","odpoczynek","kolacja"])
   assert.ok(activities.get(a.id).has(status),a.id+" missing "+status);
+ if(a.errand)assert.ok([...activities.get(a.id)].some(s=>s.startsWith(a.errandKind==="delivery"?"dostawa":a.errandKind==="purchase"?"zakup zapasów":"zaopatrzenie")),a.id+" missing real errand");
  assert.equal(key(a),key(a.bed),a.id);
 }
 assert.ok(transitions>50);

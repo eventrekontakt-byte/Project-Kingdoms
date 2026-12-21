@@ -101,7 +101,7 @@ const courier={...baker,activity:"czeka na przejście",phase:"errand",waiting:tr
 settle(halted,[courier],clock(610));assert.equal(r.cargo,parcel);
 assert.equal(halted.shops.inn.stock.bread,22);
 const loaded=marketState(halted);
-Object.assign(courier,{activity:"zaopatrzenie",waiting:false},baker.errand);
+Object.assign(courier,{activity:"dostawa",waiting:false,errandReady:true},baker.errand);
 settle(loaded,[courier],clock(620));settle(loaded,[courier],clock(620));
 assert.equal(loaded.shops.inn.stock.bread,22+parcel);assert.equal(loaded.people.local4.cargo,0);
 console.log("PASS empty treasury, meal shortage, delayed delivery and single settlement");

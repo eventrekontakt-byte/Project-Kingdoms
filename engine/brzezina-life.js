@@ -1,9 +1,9 @@
-import {marketState,settle} from "./brzezina-market.js?v=1.2.0";
-import {startDay,stepDay,whereabouts} from "./brzezina-day.js?v=1.3.0";
+import {marketState,settle} from "./brzezina-market.js?v=1.3.0";
+import {startDay,stepDay,whereabouts} from "./brzezina-day.js?v=1.4.0";
 import {addItems} from "../systems/inventory.js?v=1.2.0";
 import {vitalLimits} from "../systems/vitals.js?v=1.3.4";
 export const village="brzezina_001";
-import {roster} from "./brzezina-residents.js?v=1.0.0";
+import {roster} from "./brzezina-residents.js?v=1.1.0";
 const cast=roster.filter(r=>r.anchor).map(r=>[r.id,r.name,r.role,r.anchor.x,r.anchor.y]);
 const locals=roster.filter(r=>!r.anchor);
 const dirs=[[1,0,"right"],[-1,0,"left"],[0,1,"down"],[0,-1,"up"]];
