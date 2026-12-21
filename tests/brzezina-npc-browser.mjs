@@ -366,6 +366,7 @@ try{
  await estate.getByRole("button",{name:"Wnętrze 1",exact:true}).click();
  const stationPanel=estate.locator('[data-workshop-position="0"]');await stationPanel.waitFor({state:"visible"});
  await stationPanel.getByRole("button",{name:"Zatrudnij na zlecenia",exact:true}).click();
+ await stationPanel.getByLabel("Receptura warsztatu").selectOption("dagger");
  await stationPanel.getByLabel("Liczba partii warsztatu").fill("2");
  assert.ok(await stationPanel.getByRole("button",{name:"Dodaj zlecenie",exact:true}).isEnabled());
  const beforeOrder=await save();
@@ -378,7 +379,7 @@ try{
  await page.screenshot({path:"qa-artifacts/brzezina-npc/estate-production-portrait.png"});
  await estate.getByRole("button",{name:"Zamknij",exact:true}).click();await estate.waitFor({state:"detached"});
  const ordered=await save(),order=ordered.state.buildingEdits.estatesV1[estatePlot.id].building.workshops["0"];
- assert.equal(order.queue.length,1);assert.equal(order.queue[0].batches,2);const gameMinute=c=>(c.day-1)*1440+c.hour*60+c.minute;const elapsed=gameMinute(ordered.state.clock)-gameMinute(beforeOrder.state.clock);assert.ok(elapsed>=0&&order.queue[0].remaining<=80&&order.queue[0].remaining>=Math.max(1,80-elapsed),"Workshop must not consume more game minutes than elapsed");assert.equal(order.queue[0].wage,3);
+ assert.equal(order.queue.length,1);assert.equal(order.queue[0].batches,2);assert.equal(order.queue[0].recipe,"dagger");assert.equal(order.queue[0].minutes,80);const gameMinute=c=>(c.day-1)*1440+c.hour*60+c.minute;const elapsed=gameMinute(ordered.state.clock)-gameMinute(beforeOrder.state.clock);assert.ok(elapsed>=0&&order.queue[0].remaining<=80&&order.queue[0].remaining>=Math.max(1,80-elapsed),"Workshop must not consume more game minutes than elapsed");assert.equal(order.queue[0].wage,3);
  assert.equal(ordered.state.inventory.find(r=>r.itemId==="coins").quantity,97);
  // Advance the game's saved clock without making an offline/wall-clock assumption.
  ordered.state.clock={day:1,hour:12,minute:0};await page.evaluate(p=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(p)),ordered);

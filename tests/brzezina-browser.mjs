@@ -101,18 +101,32 @@ try{
 
 
  assert.match(await page.locator("#coordinates").textContent(),/Lokacja/);
- const route=await page.evaluate(async()=>{
-  const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),s=mfsScene("brzezina_001");
-  const start=55*s.width+29,target=64*s.width+44,seen=new Map([[start,null]]),queue=[start],dirs=[[1,0,"ArrowRight"],[-1,0,"ArrowLeft"],[0,1,"ArrowDown"],[0,-1,"ArrowUp"]];
-  for(let i=0;i<queue.length&&!seen.has(target);i++){
-   const k=queue[i],x=k%s.width,y=Math.floor(k/s.width);
-   for(const [dx,dy,key] of dirs){const nx=x+dx,ny=y+dy,n=ny*s.width+nx;if(s.blocked(nx,ny)||s.portals.has(n)||seen.has(n))continue;seen.set(n,{prev:k,x:nx,y:ny,key});queue.push(n);}
-  }
-  if(!seen.has(target))throw Error("No pedestrian route to b010");
-  const out=[];for(let k=target;k!==start;){const p=seen.get(k);out.push(p);k=p.prev;}return out.reverse();
- });
- assert.ok(route.length>=24);
- for(const step of route){await page.keyboard.press(step.key);await at(step.x,step.y);}
+ // Use a pedestrian route around the live residents. The old static route
+ // went straight through occupied tiles; NPC collision must remain enabled.
+ async function entranceRoute(){
+  const snap=await save();
+  return page.evaluate(async({player,routines})=>{
+   const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),s=mfsScene("brzezina_001");
+   const occupied=new Set(Object.values(routines||{}).filter(n=>n.map===s.id).map(n=>n.y*s.width+n.x));
+   const start=player.y*s.width+player.x,target=64*s.width+44,seen=new Map([[start,null]]),queue=[start],dirs=[[1,0,"ArrowRight"],[-1,0,"ArrowLeft"],[0,1,"ArrowDown"],[0,-1,"ArrowUp"]];
+   for(let i=0;i<queue.length&&!seen.has(target);i++){
+    const k=queue[i],x=k%s.width,y=Math.floor(k/s.width);
+    for(const [dx,dy,key] of dirs){const nx=x+dx,ny=y+dy,n=ny*s.width+nx;if(nx<0||ny<0||nx>=s.width||ny>=s.height||s.blocked(nx,ny)||s.portals.has(n)||s.doors.has(n)||occupied.has(n)||seen.has(n))continue;seen.set(n,{prev:k,x:nx,y:ny,key});queue.push(n);}
+   }
+   if(!seen.has(target))return null;
+   const out=[];for(let k=target;k!==start;){const p=seen.get(k);out.push(p);k=p.prev;}return out.reverse();
+  },{player:snap.state.player,routines:snap.state.brzezina?.routines});
+ }
+ let route=await entranceRoute();assert.ok(route?.length>=24,"Need a real route to the building with residents present");
+ for(let attempt=0;route?.length!==0&&attempt<160;attempt++){
+  if(!route){await page.waitForTimeout(500);route=await entranceRoute();continue;}
+  const step=route.shift();await page.keyboard.press(step.key);
+  try{
+   await page.waitForFunction(([x,y])=>document.querySelector("#coordinates").textContent.startsWith("Pozycja: "+x+", "+y+" •"),[step.x,step.y],{timeout:2000});
+   await at(step.x,step.y);
+  }catch(e){if(e.name!=="TimeoutError")throw e;route=await entranceRoute();}
+ }
+ assert.equal(route?.length,0,"Walk around residents to b010 without teleporting");
  const before=await save();assert.deepEqual([before.state.player.map,before.state.player.x,before.state.player.y],["brzezina_001",44,64]);
  await mkdir("qa-artifacts/brzezina",{recursive:true});
  assert.equal(await page.locator("#world").getAttribute("data-brzezina-shadows"),"89");assert.ok(Number(await page.locator("#world").getAttribute("data-brzezina-approaches"))>0);assert.ok(Number(await page.locator("#world").getAttribute("data-brzezina-thresholds"))>0);
