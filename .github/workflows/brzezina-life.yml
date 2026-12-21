@@ -16,3 +16,4 @@ jobs:
       - run: node tests/npc-world.mjs
       - run: node tests/npc-social.mjs
       - run: node tests/brzezina-estate.mjs
+      - run: node tests/brzezina-npc-visibility.mjs

@@ -131,7 +131,7 @@ function element(tag){
 }
 dom.gameShell=element("section");
 const noop=()=>{},ui={conversationPanel,conversation,state,npcWorld:w,residentOptions,residentInfo,contact,isNewCity:()=>false,isBrzezinaDevMap:()=>false,
- $:id=>dom[id],menuActive:()=>false,strategic:{active:()=>false},document:{createElement:element},
+ $:id=>dom[id],menuActive:(ignoreObjectPanel=false)=>!ignoreObjectPanel&&!!dom.objectPanel,strategic:{active:()=>false},document:{createElement:element},
  interfaceUI:{closeOnOverlay:noop},closeObjectPanel:()=>dom.objectPanel?.remove(),nearbyInteractionSelector:noop,
  playerAttributes:()=>({STR:10}),syncPlayerGear:noop,draw:noop};
 runInNewContext(code.slice(code.indexOf("function openResident("),code.indexOf("function villageActors(")),ui);

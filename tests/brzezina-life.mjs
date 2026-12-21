@@ -99,10 +99,11 @@ import {whereabouts,threshold} from "../engine/brzezina-day.js";
 import {isBrzezinaDevMap} from "../engine/mfs/brzezina-dev.js";
 import {marketPanel,exchange} from "../engine/brzezina-market.js";
 const ui={socialButtons:noop,marketPanel,exchange,whereabouts,threshold,isBrzezinaDevMap,state,village,villageState,populate,present,walk,tasks,choices,act,brzezinaBundle:bundle,villageRuntime:null,
- document:{createElement:element},$:id=>dom[id],menuActive:()=>false,strategic:{active:()=>false},pressedMoveKeys:new Set(),
+ document:{createElement:element},$:id=>dom[id],menuActive:(ignoreObjectPanel=false)=>!ignoreObjectPanel&&!!dom.objectPanel,strategic:{active:()=>false},pressedMoveKeys:new Set(),
  clearInterval,keyboardTimer:null,controls:{stop:noop},interfaceUI:{closeOnOverlay:noop},nearbyInteractionSelector:noop,
  planLocalRoute:g=>({path:route(g)}),syncPlayerGear:noop,draw:noop,notify:msg=>assert.fail(msg)};
 runInNewContext(code.slice(code.indexOf("function villageActors()"),code.indexOf("function showCompanionInventory()")),ui);
+ui.npcWorld={actors:()=>ui.villageActors(),error:()=>undefined};
 const click=label=>dom.objectPanel.children.find(el=>el.tag==="button"&&el.textContent.startsWith(label)).onclick;
 dom.villageBook.onclick();click("Lena")();
 assert.ok(ui.path.length);const last=ui.path.at(-1);Object.assign(p,{x:last.x,y:last.y});
