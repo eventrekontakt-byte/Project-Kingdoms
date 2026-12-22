@@ -530,3 +530,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 
 | 2026-12-22 | Alpha 0.4.1.5 | M05: 27 specjalizacji, 5 stopni, praktyka realnych działań, skutki tylko dla ataku/receptury, karta/zapis, lokalne testy PASS; CI/Android oczekują | docs/CHANGELOG.md |
 | 2026-12-22 | Alpha 0.4.1.5 cache v2 | Offline CI wykrył 2 nieujęte adresy kanonicznych modułów; dodano do ACTIVE_SHELL, zaktualizowano boot i testy, lokalny shell PASS | docs/CHANGELOG.md |
+
+| 2026-12-22 | Alpha 0.4.2.0 / CH1-001 WIP | Kampania: rzeczywisty transfer pięciu postaci do r7, Schronienie nad Nyrą i Młyn, który umilkł. Node realna mapa i zapis, story-camp, release/offline PASS; CI/Android otwarte. | ../story/CHAPTER_I.md |

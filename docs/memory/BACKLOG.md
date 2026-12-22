@@ -10,7 +10,9 @@ Szczegóły zamkniętych partii: DEVELOPMENT_LOG i historia Git (573b47b).
 | BRZEZINA-INTERACTION R4A | P0 po DNS-CITY | NPC i zajętość stanowisk, prawa dostępu do obiektów/pomieszczeń, rezerwacja/zwalnianie, wspólne akcje, handel i produkcja z rzeczywistych zapasów, dostawy rudy do kuźni, odroczone czynności/przerwania i zapis. Najpierw pilot, bez fikcyjnych NPC i zasobów. |
 | BRZEZINA-INTERACTION R5 | P0 po R4A | Audyt 442 stanowisk i pozostałych sensownych obiektów, PC/Android/offline, save, balans, animacje, ergonomia i odbiór. D025 przed transferem. |
 | MINING / M05 | Odłożone | Autorskie złoże/ID, właściciel/prawo, dostęp, narzędzie, zużycie, czas M28, skończona ilość i zapis. NTL grafiki nie tworzą złoża. |
-| STORY-001B R4B | P0 po odbiorze | R4A gotowość, main quest, Jason + ranny + 3 ocalonych; wspólny transfer do Brzeziny dopiero po wykonaniu prologu. Brak migracji kampanii. |
+| STORY-001B R4B | P0 odbiór | WIP 0.4.2.0: rzeczywisty transfer z prologu do Brzeziny i dwa questy, Node PASS; runtime/Android/CI oraz fizyczne odprowadzenie ocalonych do sprawdzenia. |
+| CH1-002 | P0 kolejna partia | Stary młyn — nowa mapa MDS/MFS; skrzynia, realne przebudzenie magii i weryfikacja zapisu. |
+| CH1-003–005 | P0 po CH1-002 | Miasto 1/Gogos i szkolenie magii, klasztor w górach, próby i powrót Jasona, wyprawa po kryształ Adanosa. Plan ../story/CHAPTER_I.md; nie oznaczać jako ukończone. |
 | BRZEZINA-001 P3–P7 | Po interakcjach | Transfer, gospodarka, 1 MQ/6 SQ, 12 generatorów, nadanie i budowa. R7 previewOnly; P2 zrealizowane do odbioru. |
 | PERF-001/QA-002 | P0 | Realny Android FPS/frametime, DPR, pamięć/cache, cold-load, offline oraz Pages; R2 według pomiarów, starsze zapisy. |
 | ENVIRONMENT-001 | P0 | R1 kalendarz/pogoda/minimapa; maska Przesmyku, mapa świata i wiedza; sezony/klimat, mechanika M28/AI/transport. |

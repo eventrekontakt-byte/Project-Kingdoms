@@ -73,3 +73,6 @@ Data 2026-11-25; użytkownik zaakceptował skorygowane podejście po wskazaniu p
 
 ## D026 — modernizacja NPC Miasta 1 przed Brzeziną R4A
 2026-12-16: autor polecił najpierw modernizować już istniejący system NPC dla Miasta 1. Wniosek wykonawczy: wznowienie DNS na MFS r2, etapowanie wg zatwierdzonego DNS 2.0, wspólny fundament dla kolejnych lokacji. Brzezina R4A czeka; D025 i D022 (transfer po odbiorze) bez zmian. Nie oznacza akceptacji końcowej mapy r2 ani rezygnacji z MDS/MFS. [DNS](../DNS-ARCHITECTURE.md).
+
+## D027 — Rozdział I, ograniczony transfer kampanii (WIP)
+2026-12-22: autor zatwierdził kierunek głównej fabuły (Brzezina, odkrycie magii, Gogos w Mieście 1, klasztor górski i wyprawa z Jasonem po kryształ Adanosa) i polecił wdrożenie z istniejącymi mapami/mechanikami. D022 zachowane. W ramach checkpointu testowego włączono kontrolowane przybycie do r7 po pełnym ratunku i potwierdzeniu, bez zmiany manifestu review/previewOnly, bez ogólnej akceptacji mapy i bez zastępowania roboczego odbioru D025. Dalsza podróż i nowe lokacje pozostają zamknięte do wdrożenia. Zachować dawny DEV oddzielnie. Szczegóły [Rozdział I](../story/CHAPTER_I.md).

@@ -84,8 +84,8 @@ const blank=()=>({version:1,members:[],actors:{},active:false,selectedTarget:nul
 const createActor=id=>{const spec=SPECS[id],inventory=normalizeInventory(spec.weapon?[{itemId:spec.weapon,quantity:1,owner:id,origin:id}]:[]);return {id,map:MAP,floor:0,x:spec.x,y:spec.y,direction:"south",order:"assist",roles:["warrior"],autoSupply:true,combatSkills:normalizeCombatSkills(undefined,{oneHanded:spec.skill}),loyalty:spec.loyalty||0,vitals:normalizeVitals(undefined,{heroProfile:actorProfile(id)}),inventory,equipment:inventory.length?{mainHand:inventory[0].uid}:{},cooldown:0};};
 export function normalizeEncounter(raw){
  const out=blank();if(raw?.version!==1)return out;
- for(const id of Object.keys(SPECS)){const r=raw.actors?.[id];if(!r||!Number.isInteger(r.x)||!Number.isInteger(r.y)||r.x<0||r.y<0||r.x>=96||r.y>=96)continue;
-  const a=createActor(id);a.x=r.x;a.y=r.y;a.direction=directions.some(d=>d[2]===r.direction)?r.direction:"south";a.order=PARTY_ORDERS.includes(r.order)?r.order:"assist";a.roles=normalizePartyRoles(r.roles);a.autoSupply=r.autoSupply!==false;a.combatSkills=normalizeCombatSkills(r.combatSkills,{oneHanded:SPECS[id].skill});a.loyalty=clamp(r.loyalty,0,100,a.loyalty);a.vitals=normalizeVitals(r.vitals,{heroProfile:actorProfile(id)});a.inventory=normalizeInventory(r.inventory??a.inventory);a.equipment=normalizeEquipment(r.equipment??a.equipment,a.inventory);a.cooldown=Math.trunc(clamp(r.cooldown,0,20,0));if(isHostileId(id)){a.combatStyle=normalizeHostileStyle(r.combatStyle);if(r.surrendered===true&&a.vitals.hp>0)a.surrendered=true;if(r.surrendered===true||r.released===true){if(r.disarmed===true)a.disarmed=true;if(r.released===true){a.released=true;if(a.vitals.hp>0)a.surrendered=true;}
+ for(const id of Object.keys(SPECS)){const r=raw.actors?.[id];const village=r?.map==="brzezina_001"&&(id===JASON||RESCUE_IDS.includes(id)),limit=village?120:96;if(!r||!Number.isInteger(r.x)||!Number.isInteger(r.y)||r.x<0||r.y<0||r.x>=limit||r.y>=limit)continue;
+  const a=createActor(id);a.x=r.x;a.y=r.y;if(village){a.map="brzezina_001";a.floor=0;}a.direction=directions.some(d=>d[2]===r.direction)?r.direction:"south";a.order=PARTY_ORDERS.includes(r.order)?r.order:"assist";a.roles=normalizePartyRoles(r.roles);a.autoSupply=r.autoSupply!==false;a.combatSkills=normalizeCombatSkills(r.combatSkills,{oneHanded:SPECS[id].skill});a.loyalty=clamp(r.loyalty,0,100,a.loyalty);a.vitals=normalizeVitals(r.vitals,{heroProfile:actorProfile(id)});a.inventory=normalizeInventory(r.inventory??a.inventory);a.equipment=normalizeEquipment(r.equipment??a.equipment,a.inventory);a.cooldown=Math.trunc(clamp(r.cooldown,0,20,0));if(isHostileId(id)){a.combatStyle=normalizeHostileStyle(r.combatStyle);if(r.surrendered===true&&a.vitals.hp>0)a.surrendered=true;if(r.surrendered===true||r.released===true){if(r.disarmed===true)a.disarmed=true;if(r.released===true){a.released=true;if(a.vitals.hp>0)a.surrendered=true;}
  if(r.escaped===true&&!a.released){a.escaped=true;if(a.vitals.hp>0)a.surrendered=true;}
  if(a.surrendered&&a.disarmed&&!a.released&&!a.escaped&&r.captive===true){a.captive=true;a.captiveOrder=r.captiveOrder==="hold"?"hold":"follow";a.unattendedTicks=Math.trunc(clamp(r.unattendedTicks,0,47,0));}}}if(RESCUE_IDS.includes(id)){a.escort=true;a.inventory=[];a.equipment={};a.roles=[];a.autoSupply=false;}out.actors[id]=a;
  }
@@ -162,7 +162,7 @@ export function stepCaptives(state,scene,events=[]){
  return changed;
 }
 function fightRadius(state){return Math.max(8,isBow(state)&&ammoCount(state)>0?holderGear(state).range:0,...hostileActors(state).map(a=>isBow(a)&&ammoCount(a)>0?holderGear(a).range:0));}
-function eligibleHostiles(state){return hostileActors(state).filter(a=>distance(state.player,a)<=fightRadius(state));}
+function eligibleHostiles(state){return hostileActors(state).filter(a=>a.map===state.player.map&&a.floor===state.player.floor&&distance(state.player,a)<=fightRadius(state));}
 function nearestEnemy(state,from=state.player){return eligibleHostiles(state).sort((a,b)=>distance(from,a)-distance(from,b)||a.id.localeCompare(b.id))[0]||null;}
 function selectedEnemy(state){const list=eligibleHostiles(state);return list.find(a=>a.id===state.encounter?.selectedTarget)||nearestEnemy(state);}
 export function selectNextEnemy(state){const list=eligibleHostiles(state);if(!combatActive(state)||list.length<2)return false;const i=list.findIndex(a=>a.id===selectedEnemy(state)?.id);state.encounter.selectedTarget=list[(i+1)%list.length].id;return true;}
@@ -343,20 +343,20 @@ function damageLabel(m){return (m.critical?" · KRYTYK":"")+(m.rear?" · OD TYŁ
 function armorWear(holder,events){if((holder.inventory||[]).some(r=>r.uid===holder.equipment?.body&&r.itemId==="clothes"&&r.condition>0))wearSlot(holder,"body",1,events);}
 function playerArmor(state){const r=(state.inventory||[]).find(r=>r.uid===state.equipment?.body&&r.itemId==="clothes"&&r.condition>0);return r?3*conditionMultiplier(r.condition):0;}
 function blockInfo(state){const shield=(state.inventory||[]).find(r=>r.uid===state.equipment?.offHand&&r.itemId==="shield"&&r.condition>0);return shield?{reduction:.7+.1*conditionMultiplier(shield.condition),cost:5,slot:"offHand"}:meleeReady(state)?{reduction:.3+.1*holderGear(state).condition,cost:5,slot:"mainHand"}:{reduction:.3,cost:5,slot:null};}
-function occupied(state,x,y,except){return state.player.x===x&&state.player.y===y||Object.values(state.encounter.actors).some(a=>a.id!==except&&a.x===x&&a.y===y&&a.vitals.hp>0);}
-export function actorBlocks(state,x,y){return state.player.map===MAP&&state.player.floor===0&&Object.values(state.encounter?.actors||{}).some(a=>a.x===x&&a.y===y&&a.vitals.hp>0);}
+function occupied(state,x,y,except){return state.player.x===x&&state.player.y===y||Object.values(state.encounter.actors).some(a=>a.id!==except&&a.map===state.player.map&&a.floor===state.player.floor&&a.x===x&&a.y===y&&a.vitals.hp>0);}
+export function actorBlocks(state,x,y){return Object.values(state.encounter?.actors||{}).some(a=>a.map===state.player.map&&a.floor===state.player.floor&&a.x===x&&a.y===y&&a.vitals.hp>0);}
 // Player priority: yield to a free side tile; in a one-tile corridor swap with the departing hero.
 // This is an atomic local move, not a teleport across obstacles. Hold remains hold.
 export function yieldCompanion(state,scene,nx,ny){
- const p=state.player,e=state.encounter,j=Object.values(e?.actors||{}).find(a=>a.x===nx&&a.y===ny&&a.vitals.hp>0&&(a.escort||a.id===JASON&&e.members.includes(JASON)));
- if(!j||!conditionEffects(asPlayer(j)).movable||p.map!==MAP||p.floor!==0||scene?.id!==MAP||Math.max(Math.abs(nx-p.x),Math.abs(ny-p.y))!==1||scene.blocked(nx,ny)||j.x!==nx||j.y!==ny)return false;
- const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!scene.blocked(x,y)&&!Object.values(e.actors).some(a=>a.id!==j.id&&a.vitals.hp>0&&a.x===x&&a.y===y);
+ const p=state.player,e=state.encounter,j=Object.values(e?.actors||{}).find(a=>a.map===p.map&&a.floor===p.floor&&a.x===nx&&a.y===ny&&a.vitals.hp>0&&(a.escort||a.id===JASON&&e.members.includes(JASON)));
+ if(!j||!conditionEffects(asPlayer(j)).movable||p.floor!==0||scene?.id!==p.map||![MAP,"brzezina_001"].includes(p.map)||Math.max(Math.abs(nx-p.x),Math.abs(ny-p.y))!==1||scene.blocked(nx,ny)||j.x!==nx||j.y!==ny)return false;
+ const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!scene.blocked(x,y)&&!Object.values(e.actors).some(a=>a.id!==j.id&&a.map===p.map&&a.floor===p.floor&&a.vitals.hp>0&&a.x===x&&a.y===y);
  // Prefer a perpendicular sidestep; never place an ally on the enemy or on an obstacle.
  const dx=nx-p.x,dy=ny-p.y;
  const candidates=directions.filter(([ax,ay])=>dx&&dy?ax*dx+ay*dy>0:ax*dx+ay*dy===0).map(([ax,ay,dir])=>({x:j.x+ax,y:j.y+ay,dir}));
  if(!dx||!dy||free(p.x+dx,p.y)&&free(p.x,p.y+dy))candidates.push({x:p.x,y:p.y,dir:directions.find(([ax,ay])=>dx?ax===-dx:ay===-dy)?.[2]});
  const next=candidates.find(q=>free(q.x,q.y));if(!next)return false;
- j.x=next.x;j.y=next.y;j.direction=next.dir;j.cooldown=Math.max(j.cooldown,2);return true;
+ j.x=next.x;j.y=next.y;j.direction=next.dir;j.cooldown=p.map===MAP?Math.max(j.cooldown,2):0;return true;
 }
 // BFS to a neighboring walkable tile. No jumps, no wall crossing; capped local search.
 function stepToward(state,scene,a,target,stopDistance=1){
@@ -599,7 +599,7 @@ export function playerCombatAction(state,action,scene){
 const followWait=new WeakMap();
 export function stepCompanionMovement(state,scene,elapsed=250){
  const p=state.player,e=state.encounter,j=e?.members.includes(JASON)?e.actors[JASON]:null,s=j?nearestEnemy(state,j):null;
- if(!j||j.vitals.hp<=0||(j.order==="hold"&&!(combatActive(state)&&j.vitals.statusEffects?.panic))||p.map!==MAP||p.floor!==0||scene?.id!==MAP||state.paused)return false;
+ if(!j||j.vitals.hp<=0||(j.order==="hold"&&!(combatActive(state)&&j.vitals.statusEffects?.panic))||j.map!==p.map||j.floor!==p.floor||p.floor!==0||scene?.id!==p.map||![MAP,"brzezina_001"].includes(p.map)||state.paused)return false;
  const wait=Math.max(0,(followWait.get(j)||0)-Math.max(0,elapsed));followWait.set(j,wait);
  if(wait>0||j.cooldown||!conditionEffects(asPlayer(j)).movable)return false;
  const tactic=companionTactic(state,j),assisting=e.active&&s?.vitals.hp>0&&tactic.order==="assist",bow=isBow(j),arrows=ammoCount(j),target=assisting&&(!bow||arrows>0)?s:p;

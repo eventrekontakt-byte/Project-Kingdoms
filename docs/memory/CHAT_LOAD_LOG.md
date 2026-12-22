@@ -491,3 +491,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-22 | Alpha 0.4.1.4 — odzyskano HEAD 98f9dee i konkretną niedokończoną mechanikę M05. Odczyt GMS właściwych rozdziałów, pobranie modułów/release i zależności w narzędziu, testy Node progression/hero-profile/inventory/offline-shell oraz release check 47 plików. 8 atutów zgodnych z istniejącymi systemami, zapis schema10. Kontekst umiarkowane; checkpoint aktualny, kolejne szkolenia/specjalizacje w tej samej lub świeżej rozmowie zależnie od obciążenia.
 
 2026-12-22 | Alpha 0.4.1.5 — M05 specjalizacje, sprawdzenie HEAD i poprzedniego CI, odczyt wymaganej sekcji GMS, lokalne testy Node 5 obszarów i 48 release aliases; kontrola transakcji i rzeczywistych ataków, uzupełnienie UI/offline testów. Kontekst wysokie po dwóch partiach; checkpoint aktualny, zalecany świeży chat przed szkoleniami.
+
+- 2026-12-22 — Rozdział I / CH1-001, 1 checkpoint WIP. Obciążenie wysokie (szacunek, liczne odczyty kodu i map); bez potwierdzonej awarii. Zalecany nowy czat przed obszerną budową mapy starego młyna; odbiór tej partii możliwy.

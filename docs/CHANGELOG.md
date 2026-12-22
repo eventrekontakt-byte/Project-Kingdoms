@@ -1,3 +1,11 @@
+## Alpha 0.4.2.0 — Rozdział I: Iskra pośród popiołów (partia 1, WIP)
+
+- Zachowany prolog i istniejące warunki ratunku. Po potwierdzeniu gotowości pięciu osób (Jason i cztery uratowane) dialog uruchamia czterogodzinną podróż do rzeczywistej Brzeziny r7; mapę ładuje sprawdzony loader, zapis kampanii dopiero po walidacji. Prolog kończy się rzeczywistym przybyciem, a nie samą deklaracją.
+- Nowe zadania M13: Schronienie nad Nyrą (Wera, Nadzieja, Dobromir), Młyn, który umilkł (Ida, Jason); istniejące zadania mieszkańców i harmonogramy bez zmian. Wątek zabranej skrzyni w relacji ocalałego. Lokalizacja starego młyna nie jest jeszcze dostępna; obecny młyn Idy funkcjonuje. Ocaleni pozostają fizycznie przy wejściu do osady, fabularnie uzgodniono opiekę. Jason porusza się w osadzie, czeka przy wnętrzach.
+- Zapis schema10 bez zmiany formatu; normalizacja pięciu postaci w Brzezinie, strażnik dostępu kampanii, DEV pozostaje oddzielny. Brzezina r7 nadal review/previewOnly, ograniczone przyjęcie fabularne na polecenie autora, bez ogólnej publikacji mapy. Podróż do kolejnych lokacji zostanie odblokowana później.
+- Node PASS: chapter-one (w tym walidacja całej mapy r7 i round-trip zapisu), story-camp, release-engine (48 aliasów), offline-shell (615 dokładnych URL i test cache). Bez odbioru przeglądarkowego lub fizycznego Androida. Cache 040020-v1.
+- Dalej: prawdziwa mapa starego młyna + odkrycie magii, system magii i nauczycieli, Miasto 1/Gogos, klasztor górski, finał szkolenia i wyprawa z Jasonem po kryształ Adanosa.
+
 ## Alpha 0.4.1.5 — M05: specjalizacje
 
 - 27 specjalizacji: 6 czynności bojowych i 21 istniejących receptur. Pięć stopni, wymagany poziom bazowy 20/40/60/80/100 oraz skumulowana skuteczna praktyka 10/25/50/100/150 (roboczy balans). Ręczny awans w Karcie postaci, +5–25% obrażeń danej akcji albo oceny jakości konkretnej receptury, bez punktów atutów i dodatkowego XP.
