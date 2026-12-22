@@ -1,0 +1,28 @@
+name: Offline readiness
+on:
+  push:
+    paths:
+      - 'service-worker.js'
+      - 'index.html'
+      - 'ui/offline-pack.js'
+      - 'scripts/offline-shell.mjs'
+      - 'tests/offline-shell.mjs'
+      - 'tests/offline-browser.mjs'
+      - '.github/workflows/offline-readiness.yml'
+  workflow_dispatch:
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/offline-shell.mjs --check && node tests/offline-shell.mjs
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8000 > /tmp/kingdoms-offline-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/ > /dev/null && break; sleep 1; done
+          node tests/offline-browser.mjs

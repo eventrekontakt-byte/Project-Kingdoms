@@ -104,7 +104,7 @@ setTimeout(()=>{if(!document.getElementById("bootLoading").hidden){if(!document.
 // The HTML is network-first even with an older installed worker. Hold back the
 // complete module graph until the worker serving it has the matching release.
 // On a fresh browser without a controller, ordinary network imports are safe.
-const release="kingdoms-alpha-03236-v1";
+const release="kingdoms-alpha-03236-v2";
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function workerVersion(worker){
  if(!worker)return Promise.resolve(null);
@@ -138,7 +138,7 @@ async function prepareRelease(){
 }
 try{
  await prepareRelease();
- await import("./ui/offline-pack.js?v=1.0.0");
+ await import("./ui/offline-pack.js?v=1.1.0");
  await import("./ui/menu-music.js?v=1.2.0");
  await import("./ui/startup-intro.js?v=1.2.2");
  await import("./engine/game-r03236.js?v=03236");
