@@ -442,6 +442,39 @@ try{
  await furnitureScene("brzezina_001.b031.f0",5,4,12,50,[["inn","sit","brzezina_001.b031.f0.o4",7.5,3.5]],"lunch-on-chair");
  assert.deepEqual(errors,[]);
  console.log("FURNITURE BROWSER PASS",mode);
+ // Campaign-only quest UI smoke. Reuse the proven adjacent Wera position;
+ // this disposable slot models arrival after the rescue, never alters DEV.
+ if(mode==="ages"&&!process.env.KINGDOMS_UPGRADE_LINK){
+  const payload=structuredClone(tradeData),fixtureId="qa-side-ch1",stamp={day:payload.state.clock.day,hour:payload.state.clock.hour,minute:payload.state.clock.minute};
+  payload.state.player.prologue={id:"prl-caravan-v1",intro:"complete",awakening:"complete"};
+  payload.state.quests={"prologue.crossroads.v1":{id:"prologue.crossroads.v1",version:1,status:"success",discoveredAt:stamp,acceptedAt:stamp,resolvedAt:stamp,goals:{}}};
+  payload.state.journal={tracked:null,statements:{}};payload.state.paused=false;
+  await page.evaluate(({payload,id})=>{const now=new Date().toISOString();localStorage.setItem("kingdoms-campaigns-v1",JSON.stringify({version:1,legacyImported:true,lastId:id,slots:[{id,name:"QA – Rozdział I",createdAt:now,updatedAt:now,mode:"standard",payload}]}));},{payload,id:fixtureId});
+  await page.setViewportSize({width:853,height:394});
+  await page.goto(gameUrl,{waitUntil:"domcontentloaded"});
+  await page.locator("#bootContinueButton").click({timeout:120000});
+  await page.locator("#narrativeScreen").waitFor({state:"visible"});await page.locator("#narrativeSkip").click();
+  await page.locator("#mainContinue").click({timeout:60000});
+  await page.waitForFunction(()=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&document.querySelector("#world").dataset.brzezinaArt==="ready",null,{timeout:120000});
+  await page.evaluate(()=>document.querySelector("#interactBtn").click());
+  await dialogue.waitFor({state:"visible"});assert.match(await dialogue.textContent(),/Wera/);
+  await dialogue.locator('[data-dialogue-choice="greeting"]').click();
+  const offer=dialogue.locator('[data-dialogue-choice="side-orchard_accept"]');
+  await offer.click();assert.match(await dialogue.locator("#dialogueSpeech").textContent(),/Ada z sadu/);
+  assert.equal(await offer.count(),0,"accepted quest must not be offered again");
+  await page.keyboard.press("Escape");await dialogue.waitFor({state:"detached"});
+  await page.evaluate(()=>document.querySelector("#openJournal").click());const journal=page.locator("#journalPanel");await journal.waitFor({state:"visible"});
+  const card=journal.locator('[data-quest-id="side.orchard.v1"]');assert.equal(await card.getAttribute("data-status"),"in_progress");assert.match(await card.textContent(),/Wieści z sadu/);
+  await card.locator('[data-track="side.orchard.v1"]').click();
+  assert.equal(await card.locator('[data-track="side.orchard.v1"]').getAttribute("aria-pressed"),"true");
+  await page.screenshot({path:"qa-artifacts/brzezina-npc/chapter-side-quest.png"});
+  await journal.locator("#journalClose").click();await journal.waitFor({state:"hidden"});
+  await page.evaluate(()=>document.querySelector("#saveBtn").click());
+  const saved=await page.evaluate(id=>JSON.parse(localStorage.getItem("kingdoms-campaigns-v1")).slots.find(s=>s.id===id).payload.state,fixtureId);
+  assert.equal(saved.quests["side.orchard.v1"].status,"in_progress");assert.equal(saved.journal.tracked,"side.orchard.v1");
+  assert.ok(saved.journal.statements["side.brzezina.inn:orchard_accept"]);
+  assert.deepEqual(errors,[]);console.log("CH1-SIDE-001 named campaign: real Wera dialogue, journal, tracking and save PASS");
+ }
 }catch(e){
  console.log("FAIL DIAG",JSON.stringify(await read().catch(()=>({}))),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-25)));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/failure.png"}).catch(()=>{});

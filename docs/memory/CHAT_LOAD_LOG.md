@@ -497,3 +497,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 - 2026-12-22 — CH1-002, kolejny checkpoint WIP. Obciążenie wysokie (wiele odczytów, logi CI, mapy, mechaniki); brak rozpoznanej awarii. Zalecany nowy czat przed Miastem 1 i treningiem, odbiór bieżącej partii możliwy.
 
 - 2026-12-22 – CH1-SIDE-001: partia zamknięta kodowo; obciążenie chat wysokie (kompaktowanie kontekstu), kolejny chat od checkpointu, bez wymuszania zmiany. QA CI i Android otwarte.
+
+- 2026-12-22 — CH1-SIDE-001 QA: CI 9/10, log M05, reprodukcja i test 5/5. Smoke realnego dialogu kampanii dodany; monitor umiarkowany, checkpoint.

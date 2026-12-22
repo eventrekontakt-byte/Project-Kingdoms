@@ -5,7 +5,7 @@ Szczegóły zamkniętych partii: DEVELOPMENT_LOG i historia Git (573b47b).
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
-| CH1-SIDE-001 | P0 odbiór | WIP 0.4.2.2: 7 zadań w aktualnych lokacjach; Node PASS, pełny CI/Android/PC, balans dostaw, odbiór narracji i markerów; przed transferem do Miasta 1. |
+| CH1-SIDE-001 | P0 odbiór | 0.4.2.2: 7 zadań, Node PASS; 9/10 CI, naprawiono niedeterministyczny fixture M05. Ponowny CI + smoke Wery, Android ręczny, balans i odbiór przed transferem do Miasta 1. |
 | M05 — rozwój | P0 aktywne | Alpha 0.4.1.5: 8 atutów, 27 specjalizacji i 5 stopni, skuteczna praktyka, premia konkretnej czynności; testy lokalne PASS, nowy CI i balans. Dalej szkolenia realnych NPC (czas/koszt/warunki), specjalizacje zbieractwa i obrony. |
 | DNS-CITY R4/R5 | P0 aktywne | R4: publiczny plan dnia, realne źródło wody/ława/kram, ograniczona ścieżka, zapis i QA. R5: prawdziwe stanowiska RRS, współdzielone prawa/rezerwacja, rzeczywiste zapasy/czas, animacje i praca bez fikcyjnych zawodów/domów. Następnie NPC–NPC, osobowość, dialog/pamięć, reakcje i integracja. |
 | BRZEZINA-INTERACTION R4A | P0 po DNS-CITY | NPC i zajętość stanowisk, prawa dostępu do obiektów/pomieszczeń, rezerwacja/zwalnianie, wspólne akcje, handel i produkcja z rzeczywistych zapasów, dostawy rudy do kuźni, odroczone czynności/przerwania i zapis. Najpierw pilot, bez fikcyjnych NPC i zasobów. |
