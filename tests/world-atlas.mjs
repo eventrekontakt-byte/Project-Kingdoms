@@ -41,3 +41,31 @@ cam.zoomAt(1e9);assert.equal(cam.zoom,8);cam.zoomAt(.0001);assert.equal(cam.zoom
 cam.resize(350,500);assert.equal(cam.zoom,1);assert.ok(cam.y>0);cam.zoomAt(2);cam.reset();assert.equal(cam.zoom,1);
 console.log("PASS Valden, banks of Nyra; camera focus, clamping, min/max zoom, resize");
 console.log("PASS six atlas locations, three proposed maps, seven connected tracts; shortest paths, crossing gate, duplicate/unregistered validation");
+
+const {validateWorldAreas,hitWorldArea,containsArea,areaBounds}=await import("../engine/atlas-areas.js");
+const areas=validateWorldAreas(await json("maps/atlas-world-regions-v1.json"));
+assert.equal(areas.layers.geographic.length,19);
+assert.equal(areas.layers.political.length,27);
+for(const [layer,rows] of Object.entries(areas.layers)){
+ assert.equal(new Set(rows.map(a=>a.id)).size,rows.length);
+ for(const a of rows){
+  assert.equal(hitWorldArea(rows,...a.anchor)?.id,a.id,layer+" / "+a.id);
+  const b=areaBounds(a);assert.ok(b.maxX>b.minX&&b.maxY>b.minY);
+  assert.ok(a.description.length>30);
+ }
+ assert.equal(hitWorldArea(rows,750,50),null,"open sea is not a land region");
+ assert.equal(hitWorldArea(rows,10,10),null,"outside the plate is not a region");
+}
+const geo=areas.layers.geographic,pol=areas.layers.political;
+assert.equal(hitWorldArea(geo,640,471)?.id,"crown-valley");
+assert.equal(hitWorldArea(geo,724,510)?.id,"crown-valley");
+assert.equal(hitWorldArea(geo,872,399)?.id,"crown-mountains");
+assert.equal(hitWorldArea(geo,127,474)?.id,"western-islands");
+assert.equal(hitWorldArea(geo,546,1025)?.id,"southern-islands");
+assert.equal(hitWorldArea(pol,583,531)?.id,"valden");
+assert.equal(hitWorldArea(pol,1153,439)?.id,"khargan");
+assert.equal(hitWorldArea(pol,111,470)?.id,"skeldar");
+assert.equal(hitWorldArea(geo,600,650),null);
+const badAreas=structuredClone(areas);badAreas.layers.geographic[0].rings[0][0]=[-1,-1];assert.throws(()=>validateWorldAreas(badAreas));
+const badIds=structuredClone(areas);badIds.layers.political[1].id=badIds.layers.political[0].id;assert.throws(()=>validateWorldAreas(badIds));
+console.log("PASS 46 independently selectable vector areas: all named anchors, both plates, multipart islands, open water, valley and Nyra, data validation");

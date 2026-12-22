@@ -41,7 +41,7 @@ await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await f
  // Download full art pack before ever entering the tavern.
  await page.evaluate(()=>document.querySelector("#offlinePrepare").click());
  try{await page.waitForFunction(()=>document.querySelector("#offlineStatus").dataset.ready==="true",{},{timeout:240000});}catch(e){console.error("Pack diagnostic",await page.locator("#offlineStatus").textContent());throw e;}
- const completeness=await page.evaluate(async()=>{const c=await caches.open("kingdoms-alpha-04001-v1");const required=["./","./index.html","./engine/game-r04001.js?v=04001","./maps/brzezina_001_r7/manifest.json","./maps/atlas-region-v1.json","./assets/maps/atlas/minarol-geographic.webp","./assets/maps/atlas/minarol-political.webp","./maps/brzezina_001_r7/interiors/b005/f0.json","./assets/sprites/items/icons-r03231/pickaxe.png"];return Promise.all(required.map(async p=>[p,!!await c.match(new URL(p,location.href).href)]));});assert.ok(completeness.every(([,ok])=>ok),JSON.stringify(completeness));
+ const completeness=await page.evaluate(async()=>{const c=await caches.open("kingdoms-alpha-040011-v1");const required=["./","./index.html","./engine/game-r040011.js?v=040011","./maps/brzezina_001_r7/manifest.json","./maps/atlas-region-v1.json","./maps/atlas-world-regions-v1.json","./assets/maps/atlas/minarol-geographic.webp","./assets/maps/atlas/minarol-political.webp","./maps/brzezina_001_r7/interiors/b005/f0.json","./assets/sprites/items/icons-r03231/pickaxe.png"];return Promise.all(required.map(async p=>[p,!!await c.match(new URL(p,location.href).href)]));});assert.ok(completeness.every(([,ok])=>ok),JSON.stringify(completeness));
  const result=await page.locator("#offlineStatus").textContent();const match=result.match(/(\d+)\/(\d+)/);assert.ok(match&&Number(match[1])>=1167&&match[1]===match[2]);
  await page.evaluate(()=>document.querySelector("#saveBtn").click());
  await context.setOffline(true);
@@ -71,9 +71,30 @@ await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await f
  const atlasCanvas=page.locator("#atlasCanvas");
  assert.equal(await atlasCanvas.getAttribute("data-view"),"world");
  assert.equal(await atlasCanvas.getAttribute("data-layer"),"geographic");
+ const selection=()=>atlasCanvas.getAttribute("data-selected-area");
+ const title=page.locator("#atlasAreaTitle"),selector=page.locator("#atlasAreaSelect");
+ const clickMap=async(x,y,touch=false)=>{
+  const box=await atlasCanvas.boundingBox(),[ox,oy]=JSON.parse(await atlasCanvas.getAttribute("data-camera")),zoom=Number(await atlasCanvas.getAttribute("data-zoom"))/100;
+  const scale=Math.min(box.width/1536,box.height/1152)*zoom;
+  const p={x:ox+x*scale,y:oy+y*scale};
+  assert.ok(p.x>=0&&p.x<box.width&&p.y>=0&&p.y<box.height,JSON.stringify(p));
+  if(touch)await page.touchscreen.tap(box.x+p.x,box.y+p.y);else await atlasCanvas.click({position:p});
+ };
+ assert.equal(await selection(),"");assert.equal(await selector.locator("option").count(),20);
+ assert.equal(await page.locator("#atlasRegional").isVisible(),false);
+ await clickMap(640,471);assert.equal(await selection(),"crown-valley");assert.equal(await title.textContent(),"Dolina Koronna");assert.equal(await atlasCanvas.getAttribute("data-view"),"world");
+ assert.match(await page.locator("#atlasWorldSelection").textContent(),/Brzezina.*Miasto 1/);
+ assert.equal(await page.locator("#atlasFocus").isVisible(),true);
  await mkdir("qa-artifacts/atlas",{recursive:true});await page.screenshot({path:"qa-artifacts/atlas/world-geographic.png"});
+ await clickMap(872,399);assert.equal(await selection(),"crown-mountains");assert.equal(await title.textContent(),"Góry Koronne");assert.equal(await page.locator("#atlasFocus").count(),0);
+ await clickMap(600,650);assert.equal(await selection(),"");
+ await clickMap(127,474);assert.equal(await selection(),"western-islands");
  await page.locator("#atlasPolitical").click();assert.equal(await atlasCanvas.getAttribute("data-layer"),"political");
+ assert.equal(await selector.locator("option").count(),28);await clickMap(583,531);
+ assert.equal(await selection(),"valden");assert.match(await page.locator("#atlasWorldSelection").textContent(),/Auregard/);
  await page.screenshot({path:"qa-artifacts/atlas/world-political.png"});
+ await selector.selectOption("khargan");assert.equal(await selection(),"khargan");assert.match(await title.textContent(),/Kharganu/);
+ await page.locator("#atlasReset").click();assert.equal(await atlasCanvas.getAttribute("data-zoom"),"100");
  await page.locator("#atlasIn").click();assert.equal(await atlasCanvas.getAttribute("data-zoom"),"150");
  await page.locator("#atlasIn").click();assert.equal(await atlasCanvas.getAttribute("data-zoom"),"225");
  await page.locator("#atlasOut").click();assert.equal(await atlasCanvas.getAttribute("data-zoom"),"150");
@@ -81,15 +102,20 @@ await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await f
  const box=await atlasCanvas.boundingBox();
  const beforePan=await atlasCanvas.getAttribute("data-camera");
  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2,box.y+box.height/2+30,{steps:5});await page.mouse.up();
- assert.notEqual(await atlasCanvas.getAttribute("data-camera"),beforePan);
+ assert.notEqual(await atlasCanvas.getAttribute("data-camera"),beforePan);assert.equal(await selection(),"khargan","drag does not select another area");
  await page.locator("#atlasReset").click();assert.equal(await atlasCanvas.getAttribute("data-zoom"),"100");
  // Genuine multi-touch pinch via Chromium DevTools protocol, no simulated DOM handlers.
  const cdp=await context.newCDPSession(page),cx=Math.round(box.x+box.width/2),cy=Math.round(box.y+box.height/2);
  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:cx-20,y:cy,id:1},{x:cx+20,y:cy,id:2}]});
  await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:cx-45,y:cy,id:1},{x:cx+45,y:cy,id:2}]});
  await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
- assert.ok(Number(await atlasCanvas.getAttribute("data-zoom"))>100,"pinch must zoom");
- await page.locator("#atlasGeographic").click();
+ assert.ok(Number(await atlasCanvas.getAttribute("data-zoom"))>100,"pinch must zoom");assert.equal(await selection(),"khargan","pinch does not select an area");
+ await page.locator("#atlasGeographic").click();assert.equal(await selection(),"western-islands","independent layer selection");
+ await page.setViewportSize({width:390,height:844});await page.waitForTimeout(200);await page.locator("#atlasReset").click();
+ await clickMap(640,471,true);assert.equal(await selection(),"crown-valley");
+ await selector.selectOption("crown-valley");await page.screenshot({path:"qa-artifacts/atlas/world-portrait-selected.png"});
+ await page.locator("#atlasFocus").click();assert.equal(await atlasCanvas.getAttribute("data-view"),"region");
+ await page.setViewportSize({width:853,height:394});await page.waitForTimeout(200);
  await page.locator('[data-loc="city"]').click();assert.equal(await atlasCanvas.getAttribute("data-view"),"region");
  assert.match(await page.locator("#atlasRoute").textContent(),/Brzezina.*Przeprawa pod Olszą.*Miasto 1/);
  await mkdir("qa-artifacts/atlas",{recursive:true});await page.screenshot({path:"qa-artifacts/atlas/landscape.png"});
@@ -97,7 +123,7 @@ await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await f
  assert.equal(await page.locator("#worldAtlas").evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
  await page.locator("#atlasOrigin").selectOption("city");await page.locator('[data-loc="city"]').click();assert.match(await page.locator("#atlasRoute").textContent(),/0 km · 0 h 0 min/);
  await page.locator("#worldAtlas .atlas-close").click();assert.equal(await page.locator("#worldAtlas").isVisible(),false);assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),savedBeforeAtlas);
- console.log("ATLAS browser offline: campaign access, layers, zoom/pan/pinch, route preview, no save mutation, both orientations PASS");
+ console.log("ATLAS browser offline: independent layer selections, polygon clicks, island labels, open water, touch, zoom/pan/pinch, regional entry, route preview, no save mutation PASS");
  await page.setViewportSize({width:853,height:394});
  await page.locator("#mainBrzezina").click();await page.waitForFunction(()=>document.querySelector("#world").dataset.brzezinaArt==="ready"&&document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden,{},{timeout:120000});
  assert.equal(await page.locator("#world").getAttribute("data-brzezina-npc-total"),"19");
