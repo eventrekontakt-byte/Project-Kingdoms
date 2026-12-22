@@ -69,3 +69,32 @@ assert.equal(hitWorldArea(geo,600,650),null);
 const badAreas=structuredClone(areas);badAreas.layers.geographic[0].rings[0][0]=[-1,-1];assert.throws(()=>validateWorldAreas(badAreas));
 const badIds=structuredClone(areas);badIds.layers.political[1].id=badIds.layers.political[0].id;assert.throws(()=>validateWorldAreas(badIds));
 console.log("PASS 46 independently selectable vector areas: all named anchors, both plates, multipart islands, open water, valley and Nyra, data validation");
+
+const {validateDetailView,projectRegional,lineXAtY,regionalPolyline,cameraPose,interpolatePose,screenProjection}=await import("../engine/atlas-projection.js");
+const detail=validateDetailView(data);
+assert.deepEqual(detail.source,[548,398,310,205]);assert.equal(detail.layer,"geographic");
+const projected=id=>{const l=loc(id);return projectRegional(data,l.x,l.y);};
+for(const l of data.locations){
+ const p=projectRegional(data,l.x,l.y),river=lineXAtY(detail.riverTrace,p.y);
+ assert.equal(Math.sign(p.x-river),Math.sign(l.x-riverX(l.y)),l.id+" bank");
+}
+assert.ok(projected("brzezina").x>projected("crossing").x);
+assert.equal(projected("crossing").x,lineXAtY(detail.riverTrace,projected("crossing").y));
+for(const e of data.connections){
+ const points=regionalPolyline(data,e.points);
+ assert.deepEqual(points[0],projectRegional(data,...e.points[0]));
+ assert.deepEqual(points.at(-1),projectRegional(data,...e.points.at(-1)));
+ for(const p of points)assert.ok(p.x>=detail.source[0]&&p.x<=detail.source[0]+detail.source[2]&&p.y>=detail.source[1]&&p.y<=detail.source[1]+detail.source[3]);
+}
+const worldCam=new AtlasCamera(1536,1152).resize(390,300).reset(),regionCam=new AtlasCamera(310,205).resize(390,300).reset();
+const fromPose=cameraPose(worldCam,"world",detail),toPose=cameraPose(regionCam,"region",detail),middle=interpolatePose(fromPose,toPose,.5);
+assert.ok(middle.scale>fromPose.scale&&middle.scale<toPose.scale);
+assert.ok(Math.abs(interpolatePose(fromPose,toPose,0).scale-fromPose.scale)<1e-10);
+assert.ok(Math.abs(interpolatePose(fromPose,toPose,1).scale-toPose.scale)<1e-10);
+assert.equal(interpolatePose(fromPose,toPose,1).cx,toPose.cx);
+assert.equal(interpolatePose(toPose,fromPose,1).cy,fromPose.cy);
+const regionScreen=screenProjection(toPose,390,300);
+assert.ok(Math.abs(regionScreen.x+detail.source[0]*regionScreen.scale-regionCam.x)<1e-10);
+assert.ok(Math.abs(regionScreen.y+detail.source[1]*regionScreen.scale-regionCam.y)<1e-10);
+const badView=structuredClone(data);badView.detailView.source[0]=1500;assert.throws(()=>validateDetailView(badView));
+console.log("PASS physical-plate crop, Nyra registration, all route geometry, continuous reversible camera projection");

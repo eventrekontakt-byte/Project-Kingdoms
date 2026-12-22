@@ -1,0 +1,69 @@
+.atlas-dialog{color:#e8dfc7;background:#272b24;border:1px solid #a48a61;border-radius:12px;width:min(1050px,96vw);max-height:92dvh;padding:0;box-shadow:0 12px 50px #000b;font-family:Georgia,serif;overflow:hidden}
+.atlas-dialog::backdrop{background:#0b0c0ad9}
+.atlas-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-bottom:1px solid #6f6045;background:#34362d}
+.atlas-header h2{margin:3px 0 0;color:#f2e3bc;font-size:clamp(19px,3vw,26px)}
+.atlas-era{color:#c3b38c;font:11px system-ui;letter-spacing:1px}
+.atlas-close,.atlas-dialog button,.atlas-select{font:inherit;color:#f2e7cb;background:#3d4135;border:1px solid #796c50;border-radius:6px;min-height:38px;cursor:pointer}
+.atlas-close{padding:7px 12px;flex-shrink:0}
+.atlas-content{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(230px,1fr);height:min(68dvh,590px);min-height:210px}
+.atlas-mapwrap{position:relative;display:flex;flex-direction:column;min-width:0;background:#d8c49a}
+.atlas-map{display:block;width:100%;height:0;min-height:0;flex:1;cursor:pointer}
+.atlas-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 15px;padding:6px;background:#d2bf92;color:#3f392c;border-top:1px solid #a38e5e;font:11px system-ui}
+.atlas-legend span{display:inline-flex;align-items:center;gap:5px}.atlas-legend i{width:9px;height:9px;display:inline-block;border-radius:50%}
+.atlas-details{overflow:auto;padding:12px 14px;min-width:0;background:#2c3028}
+.atlas-note{font:13px/1.45 system-ui;color:#c5c6b7;margin:5px 0 10px;overflow-wrap:anywhere}
+.atlas-label{display:grid;gap:5px;color:#dacaa7;font:13px system-ui;margin:12px 0}
+.atlas-select{width:100%;padding:5px 8px;box-sizing:border-box}
+.atlas-details h3{margin:10px 0 6px;font-size:16px;color:#e3cda0}
+.atlas-list{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.atlas-location{display:flex;flex-direction:column;gap:3px;text-align:left;padding:7px;min-width:0;overflow-wrap:anywhere}
+.atlas-location strong{font-size:13px}.atlas-location small{font:10px system-ui;color:#b8c2ad}
+.atlas-location[aria-pressed=true]{background:#4b604b;border-color:#c9bb83}
+.atlas-info{border-top:1px solid #71674e;margin-top:12px;padding-top:5px}
+.atlas-route-summary{padding:5px 10px;background:#d9c89e;color:#453623;text-align:center;border-top:1px solid #aa9565}
+.atlas-route-value{display:block;font:600 15px system-ui;color:#6b3f24}
+.atlas-route-path{font:11px/1.3 system-ui;margin:2px 0;overflow-wrap:anywhere}
+@media(max-width:600px) and (orientation:portrait){.atlas-dialog{max-height:95dvh}.atlas-content{display:flex;flex-direction:column;height:80dvh;overflow:auto}.atlas-mapwrap{height:39dvh;flex:none}.atlas-details{overflow:visible}.atlas-header{padding:10px 12px}}
+@media(max-height:440px) and (orientation:landscape){.atlas-header{padding:7px 12px}.atlas-content{height:73dvh}.atlas-details{padding:7px 9px}.atlas-note{font-size:11px}.atlas-location{min-height:31px;padding:4px}.atlas-location strong{font-size:11px}}
+.atlas-dialog{width:min(1280px,97vw);max-width:97vw;max-height:96dvh}
+.atlas-dialog [hidden]{display:none!important}
+.atlas-content{grid-template-columns:minmax(0,3fr) minmax(230px,1fr);height:min(78dvh,765px)}
+.atlas-mapwrap{min-height:0;background:#242d2b}
+.atlas-map{touch-action:none;cursor:grab;outline-offset:-3px}
+.atlas-map.dragging{cursor:grabbing}
+.atlas-tabs,.atlas-tools{display:flex;justify-content:center;align-items:center;gap:4px;padding:4px;background:#34362d;flex-wrap:wrap}
+.atlas-tabs button,.atlas-tools button{font:12px system-ui;min-height:32px;padding:4px 9px}
+.atlas-tabs button[aria-pressed=true]{background:#52614a;border-color:#c8b67e}
+.atlas-tools output{min-width:51px;text-align:center;font:12px system-ui}
+.atlas-tools button:disabled{opacity:.45;cursor:default}
+.atlas-world-info button{width:100%;padding:5px 8px}
+.atlas-world-info{border-bottom:1px solid #71674e;padding-bottom:7px}
+@media(max-width:600px) and (orientation:portrait){.atlas-dialog{width:97vw;max-height:96dvh}.atlas-content{height:80dvh;overflow:auto;display:flex;flex-direction:column}.atlas-mapwrap{height:48dvh;flex:none}.atlas-details{overflow:visible}.atlas-tabs button{font-size:11px;padding:3px 6px}.atlas-legend{font-size:10px}}
+@media(max-height:440px) and (orientation:landscape){.atlas-content{height:78dvh}.atlas-tabs button,.atlas-tools button{min-height:27px;padding:2px 6px}.atlas-dialog .atlas-header h2{font-size:19px}.atlas-legend{padding:3px}.atlas-route-summary{padding:3px}}
+.atlas-world-info{border:0;padding:0}
+.atlas-area-title{font-size:clamp(18px,2.4vw,25px)!important;margin:1px 0 4px!important;line-height:1.15}
+.atlas-area-kind{font:600 10px/1.3 system-ui;letter-spacing:.07em;color:#c5b07e;text-transform:uppercase;margin:0 0 8px}
+.atlas-area-description{color:#e0ddce}
+.atlas-area-facts{display:grid;grid-template-columns:minmax(64px,.75fr) minmax(0,1.25fr);gap:0 10px;font:12px/1.4 system-ui;margin:9px 0 10px;border-top:1px solid #6c654e}
+.atlas-area-facts dt,.atlas-area-facts dd{padding:5px 0;margin:0;border-bottom:1px solid #6c654e;overflow-wrap:anywhere}
+.atlas-area-facts dt{color:#b9ae92}
+.atlas-area-facts dd{color:#e5ddc9}
+.atlas-world-info #atlasFocus{margin:5px 0 8px;background:#514933;border-color:#bc9f62}
+.atlas-world-info #atlasAreaSelect{margin-top:7px;font:13px system-ui}
+.atlas-map.area-hover:not(.dragging){cursor:pointer}
+@media(max-width:600px) and (orientation:portrait){
+ .atlas-content{height:81dvh;overflow:hidden}
+ .atlas-mapwrap{height:47dvh;flex:none}
+ .atlas-details{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
+ .atlas-world-info #atlasAreaSelect{margin-bottom:6px}
+}
+/* The map viewport remains the same size during flight; route panels live in the details column. */
+.atlas-regional .atlas-route-summary{margin:0 0 7px;border:1px solid #827250;border-radius:6px;padding:7px;background:#3c382b;color:#eee0bc}
+.atlas-regional .atlas-route-value{color:#f5dc9e;font-size:15px}
+.atlas-regional .atlas-route-path{color:#dbcbb0}
+.atlas-regional .atlas-legend{justify-content:flex-start;background:transparent;color:#d4cbb2;border:0;padding:2px 0 6px;gap:4px 10px}
+.atlas-dialog[data-flight=true] .atlas-map{cursor:wait}
+.atlas-dialog[data-flight=true] .atlas-details{pointer-events:none}
+.atlas-tabs{min-height:40px;box-sizing:border-box}
+@media(max-height:440px) and (orientation:landscape){.atlas-tabs{min-height:35px}}
+@media(max-width:600px) and (orientation:portrait){.atlas-mapwrap{height:48dvh}}
