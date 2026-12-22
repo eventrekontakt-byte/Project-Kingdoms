@@ -1,3 +1,4 @@
+import {openAtlas} from "../ui/world-atlas.js?v=2.0.0";
 import {syncEstateProduction} from "../systems/estate-production.js?v=1.0.0";
 import {openTradeWindow,closeTradeWindow} from "../ui/trade.js?v=1.0.0";
 import {itemIconPath,itemIcon} from "../ui/item-art.js?v=1.0.0";
@@ -138,7 +139,7 @@ const explorer=createExplorer(),fogRenderer=createFogRenderer();
 const initialPayload=serializeGame(state),DEV_SAVE_KEY="kingdoms-dev-sandbox-v1",registry=createCampaignRegistry();
 let activeCampaignId=null,activeSeconds=0,inventoryUI=null,characterUI=null,journalUI=null;
 let awakeningScene=null,awakeningDialogue=false,awakeningLocked=false,awakeningArtPromise=null;
-const menuActive=(ignoreObjectPanel=false)=>!!$("estatePanel")||tutorialActive()||awakeningLocked||(!ignoreObjectPanel&&!!$("objectPanel"))||inventoryUI?.active()||characterUI?.active()||journalUI?.active()||document.body.dataset.mainMenu==="true"||!$("campaignLoading").hidden||!$("narrativeScreen").hidden;
+const menuActive=(ignoreObjectPanel=false)=>!!$("worldAtlas")?.open||!!$("estatePanel")||tutorialActive()||awakeningLocked||(!ignoreObjectPanel&&!!$("objectPanel"))||inventoryUI?.active()||characterUI?.active()||journalUI?.active()||document.body.dataset.mainMenu==="true"||!$("campaignLoading").hidden||!$("narrativeScreen").hidden;
 const characterArt=createCharacterArtwork({base:new URL("../",import.meta.url),onReady:()=>{characterRedraw=true;}});
 let characterRedraw=false,characterVisible=false,playerFacing="south",prologueFXTime=0,prologueFXVisible=false,lastPrologueFog=null,brzezinaFXTime=0,brzezinaWaterVisible=false;
 let playerAppearance={...actorAppearance(null,true),held:{main:null,off:null}};const npcAppearances=new WeakMap();
@@ -1939,7 +1940,14 @@ const strategic=setupWorldMap({
  onStep:minutes=>{updateClock(minutes);hud();}
 });
 $("openWorldMap").addEventListener("click",()=>interfaceUI.closeOnOverlay());
-$("worldMapMobile").addEventListener("click",()=>$("openWorldMap").click());
+function openGameAtlas(){
+ const canOpen=()=>!menuActive()&&!activeNpc&&!interiorLoading&&!combatActive(state)&&!strategic.active();
+ if(!canOpen()){notify("Atlas jest dostępny poza rozmową, walką i ekranami gry.");return;}
+ interfaceUI.closeOnOverlay();
+ openAtlas({mapId:state.player.map,canOpen,onOpen:()=>{path=[];drag=null;keyboardQueued=null;keyboardDirection=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();},onError:notify});
+}
+$("openWorldAtlas").addEventListener("click",openGameAtlas);
+$("worldMapMobile").addEventListener("click",()=>{if(strategic.active())strategic.close();else openGameAtlas();});
 const minimap=setupMinimap({getFrame:()=>({player:state.player,camera:state.camera,view:geometry(),fog:localExploration(),fixed:npcs,ambient:npcWorld.actors(state).length?npcWorld.actors(state):ambient.actors,focusId:ambient.focusId,gateStates:state.gateStates,route:path,questMarkers:activeQuestMarkers(lastPrologueFog),hidden:!$("worldMapOverlay").hidden}),onRoute:minimapRoute,onCancel:()=>{path=[];draw();},onCenterMain:()=>{visual.manualPan=false;visual.cameraTargetX=visual.x;visual.cameraTargetY=visual.y;draw();}});
 const controls=setupControls((dir,initial)=>{keyboardDirection=null;pressedMoveKeys.clear();
  if(menuActive()||activeNpc||interiorLoading||document.hidden||state.paused){keyboardQueued=null;return false;}
@@ -2010,7 +2018,7 @@ window.addEventListener("keydown",e=>{
  if(activeNpc){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeNPCDialogue();}else if(!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-9]$/.test(e.key)){const option=$("npcDialoguePanel")?.querySelectorAll(".dialogue-choice")[Number(e.key)-1];if(option){e.preventDefault();option.click();}}else if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS","KeyD","KeyM","KeyE"].includes(e.code)&&!(e.target?.closest?.(".dialogue-speech,.dialogue-choices")&&["ArrowUp","ArrowDown"].includes(e.code)))e.preventDefault();return;}
  if(e.code==="Escape"&&!e.repeat&&strategic.active()){e.preventDefault();strategic.close();return;}
  if(combatActive(state)&&["KeyF","KeyG","KeyB","KeyP","KeyQ","KeyR","Space"].includes(e.code)&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();if(e.code==="Space"){releaseMouseGuard();state.paused=!state.paused;draw();}else combatInput({KeyF:"light",KeyG:"heavy",KeyB:"block",KeyP:"parry",KeyQ:"dodge",KeyR:"counter"}[e.code]);return;}
- if(e.code==="KeyM"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();if(strategic.active())strategic.close();else strategic.open();return;}
+ if(e.code==="KeyM"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();if(strategic.active())strategic.close();else openGameAtlas();return;}
  if(e.code==="KeyE"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();performInteraction();return;}
  if(!KEY_DIRECTIONS[e.code]||e.target?.matches?.("input,select,textarea"))return;e.preventDefault();
  if(pressedMoveKeys.has(e.code))return;

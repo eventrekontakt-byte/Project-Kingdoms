@@ -1,38 +1,496 @@
 {
   "schemaVersion": 1,
-  "revision": 1,
+  "revision": 2,
   "status": "draft",
   "dimension": "Minarol",
-  "region": "Pogranicze",
+  "region": "Dolina Koronna",
   "era": "427 IV Ery",
   "width": 100,
   "height": 66,
   "metersPerUnit": 250,
   "terrain": [
-    {"type":"forests","points":[[0,16],[13,9],[26,15],[32,25],[28,38],[8,43],[0,36]]},
-    {"type":"forests","points":[[61,1],[84,3],[100,13],[100,35],[85,32],[77,21],[59,18]]},
-    {"type":"forests","points":[[5,54],[18,44],[31,47],[41,57],[34,66],[0,66]]},
-    {"type":"forests","points":[[83,50],[100,42],[100,66],[70,66],[74,58]]},
-    {"type":"mountains","points":[[0,0],[36,0],[40,9],[23,19],[15,14],[0,20]]},
-    {"type":"hills","points":[[36,0],[61,0],[59,16],[46,21],[36,14],[40,9]]},
-    {"type":"hills","points":[[70,0],[100,0],[100,8],[91,14],[79,9]]}
+    {
+      "type": "forests",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          19,
+          4
+        ],
+        [
+          32,
+          14
+        ],
+        [
+          32,
+          23
+        ],
+        [
+          16,
+          39
+        ],
+        [
+          0,
+          30
+        ]
+      ]
+    },
+    {
+      "type": "forests",
+      "points": [
+        [
+          62,
+          1
+        ],
+        [
+          76,
+          4
+        ],
+        [
+          73,
+          13
+        ],
+        [
+          61,
+          22
+        ],
+        [
+          54,
+          14
+        ]
+      ]
+    },
+    {
+      "type": "forests",
+      "points": [
+        [
+          0,
+          52
+        ],
+        [
+          10,
+          44
+        ],
+        [
+          22,
+          52
+        ],
+        [
+          29,
+          66
+        ],
+        [
+          0,
+          66
+        ]
+      ]
+    },
+    {
+      "type": "forests",
+      "points": [
+        [
+          51,
+          47
+        ],
+        [
+          65,
+          39
+        ],
+        [
+          77,
+          46
+        ],
+        [
+          72,
+          66
+        ],
+        [
+          43,
+          66
+        ]
+      ]
+    },
+    {
+      "type": "mountains",
+      "points": [
+        [
+          79,
+          0
+        ],
+        [
+          100,
+          0
+        ],
+        [
+          100,
+          66
+        ],
+        [
+          88,
+          66
+        ],
+        [
+          85,
+          54
+        ],
+        [
+          90,
+          42
+        ],
+        [
+          84,
+          29
+        ],
+        [
+          90,
+          16
+        ],
+        [
+          81,
+          9
+        ]
+      ]
+    },
+    {
+      "type": "hills",
+      "points": [
+        [
+          76,
+          0
+        ],
+        [
+          79,
+          0
+        ],
+        [
+          81,
+          9
+        ],
+        [
+          90,
+          16
+        ],
+        [
+          84,
+          29
+        ],
+        [
+          90,
+          42
+        ],
+        [
+          85,
+          54
+        ],
+        [
+          88,
+          66
+        ],
+        [
+          78,
+          66
+        ],
+        [
+          75,
+          51
+        ],
+        [
+          76,
+          33
+        ],
+        [
+          78,
+          19
+        ],
+        [
+          72,
+          8
+        ]
+      ]
+    }
   ],
-  "river": [[51,0],[49,8],[55,14],[53,20],[57,27],[56,36],[61,43],[58,49],[64,57],[62,66]],
+  "river": [
+    [
+      56,
+      0
+    ],
+    [
+      54,
+      8
+    ],
+    [
+      51,
+      16
+    ],
+    [
+      47,
+      25
+    ],
+    [
+      45,
+      36
+    ],
+    [
+      40,
+      47
+    ],
+    [
+      35,
+      56
+    ],
+    [
+      32,
+      66
+    ]
+  ],
   "locations": [
-    {"id":"rocky-pass","name":"Skalisty Przesmyk","mapId":"prologue_001","kind":"story","status":"campaign","x":20,"y":15,"manifest":"prologue_001/manifest.json","description":"Miejsce zasadzki na karawanę i spotkania z Jasonem. Początek kampanii."},
-    {"id":"brzezina","name":"Brzezina","mapId":"brzezina_001","kind":"village","status":"review","x":40,"y":34,"manifest":"brzezina_001_r7/manifest.json","description":"Pierwsza większa osada po prologu. Schronienie, handel, rzemiosło i lokalne konflikty."},
-    {"id":"farm","name":"Zagroda przy trakcie","mapId":"farm_001","kind":"farm","status":"planned","x":46,"y":23,"size":[36,36],"description":"Propozycja niewielkiego gospodarstwa; pomoc rodzinie i zaopatrzenie podróżnych."},
-    {"id":"crossing","name":"Przeprawa pod Olszą","mapId":"crossing_001","kind":"crossing","status":"planned","x":56,"y":36,"size":[48,48],"description":"Propozycja przeprawy przez rzekę. Handel, opłaty drogowe i wybory dotyczące podróży."},
-    {"id":"watchtower","name":"Stara strażnica","mapId":"watchtower_001","kind":"ruin","status":"planned","x":72,"y":17,"size":[48,48],"description":"Propozycja opuszczonej placówki. Eksploracja, ślady przeszłości i możliwy wątek poboczny."},
-    {"id":"city","name":"Miasto 1","mapId":"city_001","kind":"city","status":"review","x":78,"y":49,"manifest":"city_001_r2/manifest.json","description":"Rozbudowany prototyp miasta z własnym systemem gospodarki i mieszkańców; nazwa robocza."}
+    {
+      "id": "rocky-pass",
+      "name": "Skalisty Przesmyk",
+      "mapId": "prologue_001",
+      "kind": "story",
+      "status": "campaign",
+      "x": 80,
+      "y": 14,
+      "manifest": "prologue_001/manifest.json",
+      "description": "Początek kampanii w Valden, na wschód od Nyry, u podnóża Gór Koronnych. Miejsce zasadzki na karawanę i spotkania z Jasonem."
+    },
+    {
+      "id": "brzezina",
+      "name": "Brzezina",
+      "mapId": "brzezina_001",
+      "kind": "village",
+      "status": "review",
+      "x": 51,
+      "y": 36,
+      "manifest": "brzezina_001_r7/manifest.json",
+      "description": "Osada na wschodnim brzegu Nyry. Schronienie, handel, rzemiosło i lokalne konflikty."
+    },
+    {
+      "id": "farm",
+      "name": "Zagroda przy trakcie",
+      "mapId": "farm_001",
+      "kind": "farm",
+      "status": "planned",
+      "x": 69,
+      "y": 23,
+      "size": [
+        36,
+        36
+      ],
+      "description": "Propozycja niewielkiego gospodarstwa; pomoc rodzinie i zaopatrzenie podróżnych."
+    },
+    {
+      "id": "crossing",
+      "name": "Przeprawa pod Olszą",
+      "mapId": "crossing_001",
+      "kind": "crossing",
+      "status": "planned",
+      "x": 45,
+      "y": 36,
+      "size": [
+        48,
+        48
+      ],
+      "description": "Propozycja przeprawy przez rzekę. Handel, opłaty drogowe i wybory dotyczące podróży."
+    },
+    {
+      "id": "watchtower",
+      "name": "Stara strażnica",
+      "mapId": "watchtower_001",
+      "kind": "ruin",
+      "status": "planned",
+      "x": 24,
+      "y": 17,
+      "size": [
+        48,
+        48
+      ],
+      "description": "Propozycja opuszczonej placówki. Eksploracja, ślady przeszłości i możliwy wątek poboczny."
+    },
+    {
+      "id": "city",
+      "name": "Miasto 1",
+      "mapId": "city_001",
+      "kind": "city",
+      "status": "review",
+      "x": 22,
+      "y": 48,
+      "manifest": "city_001_r2/manifest.json",
+      "description": "Na zachód od Nyry. Rozbudowany prototyp miasta z własną gospodarką i mieszkańcami; nazwa robocza."
+    }
   ],
   "connections": [
-    {"from":"rocky-pass","to":"brzezina","kind":"dirt","points":[[20,15],[25,23],[30,30],[40,34]]},
-    {"from":"brzezina","to":"farm","kind":"dirt","points":[[40,34],[42,28],[46,23]]},
-    {"from":"brzezina","to":"crossing","kind":"dirt","points":[[40,34],[46,36],[56,36]]},
-    {"from":"farm","to":"crossing","kind":"trail","points":[[46,23],[47,30],[51,34],[56,36]]},
-    {"from":"crossing","to":"watchtower","kind":"trail","points":[[56,36],[62,31],[66,22],[72,17]]},
-    {"from":"crossing","to":"city","kind":"dirt","points":[[56,36],[64,40],[70,46],[78,49]]},
-    {"from":"watchtower","to":"city","kind":"dirt","points":[[72,17],[78,28],[80,40],[78,49]]}
-  ]
+    {
+      "from": "rocky-pass",
+      "to": "brzezina",
+      "kind": "dirt",
+      "points": [
+        [
+          80,
+          14
+        ],
+        [
+          69,
+          18
+        ],
+        [
+          62,
+          29
+        ],
+        [
+          51,
+          36
+        ]
+      ]
+    },
+    {
+      "from": "brzezina",
+      "to": "farm",
+      "kind": "dirt",
+      "points": [
+        [
+          51,
+          36
+        ],
+        [
+          59,
+          30
+        ],
+        [
+          69,
+          23
+        ]
+      ]
+    },
+    {
+      "from": "brzezina",
+      "to": "crossing",
+      "kind": "dirt",
+      "points": [
+        [
+          51,
+          36
+        ],
+        [
+          45,
+          36
+        ]
+      ]
+    },
+    {
+      "from": "farm",
+      "to": "crossing",
+      "kind": "trail",
+      "points": [
+        [
+          69,
+          23
+        ],
+        [
+          59,
+          26
+        ],
+        [
+          53,
+          32
+        ],
+        [
+          45,
+          36
+        ]
+      ]
+    },
+    {
+      "from": "crossing",
+      "to": "watchtower",
+      "kind": "trail",
+      "points": [
+        [
+          45,
+          36
+        ],
+        [
+          37,
+          32
+        ],
+        [
+          28,
+          22
+        ],
+        [
+          24,
+          17
+        ]
+      ]
+    },
+    {
+      "from": "crossing",
+      "to": "city",
+      "kind": "dirt",
+      "points": [
+        [
+          45,
+          36
+        ],
+        [
+          37,
+          39
+        ],
+        [
+          28,
+          44
+        ],
+        [
+          22,
+          48
+        ]
+      ]
+    },
+    {
+      "from": "watchtower",
+      "to": "city",
+      "kind": "dirt",
+      "points": [
+        [
+          24,
+          17
+        ],
+        [
+          19,
+          27
+        ],
+        [
+          20,
+          39
+        ],
+        [
+          22,
+          48
+        ]
+      ]
+    }
+  ],
+  "state": "Valden",
+  "riverName": "Nyra",
+  "mountainName": "Góry Koronne",
+  "worldViews": {
+    "geographic": {
+      "image": "assets/maps/atlas/minarol-geographic.webp",
+      "anchor": [
+        724,
+        510
+      ]
+    },
+    "political": {
+      "image": "assets/maps/atlas/minarol-political.webp",
+      "anchor": [
+        714,
+        566
+      ]
+    }
+  }
 }

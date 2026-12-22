@@ -22,6 +22,10 @@ export function validateAtlas(data){
  const point=p=>Array.isArray(p)&&p.length===2&&Number.isInteger(p[0])&&Number.isInteger(p[1])&&p[0]>=0&&p[0]<=data.width&&p[1]>=0&&p[1]<=data.height;
  if(!Array.isArray(data.terrain)||data.terrain.some(r=>!terrainTypes.has(r.type)||!Array.isArray(r.points)||r.points.length<3||!r.points.every(point)))fail("warstwa topografii");
  if(!Array.isArray(data.river)||data.river.length<2||!data.river.every(point))fail("rzeka");
+ if(data.revision>=2){
+  if(typeof data.state!=="string"||typeof data.riverName!=="string"||typeof data.mountainName!=="string")fail("brak geografii regionu");
+  for(const key of ["geographic","political"]){const v=data.worldViews?.[key];if(!v||!/^assets\/maps\/atlas\/[a-z-]+\.webp$/.test(v.image)||!Array.isArray(v.anchor)||v.anchor.length!==2||!v.anchor.every(Number.isFinite)||v.anchor[0]<0||v.anchor[0]>1536||v.anchor[1]<0||v.anchor[1]>1152)fail("warstwa mapy "+key);}
+ }
  const byId=new Map(),mapIds=new Set(),positions=new Set();
  if(!Array.isArray(data.locations)||!data.locations.length)fail("brak lokacji");
  for(const l of data.locations){

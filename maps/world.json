@@ -27,7 +27,7 @@
     }
   ],
   "atlas": {
-    "revision": 1,
+    "revision": 2,
     "status": "draft",
     "source": "atlas-region-v1.json"
   }

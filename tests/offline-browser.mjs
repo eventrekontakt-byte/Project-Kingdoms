@@ -41,7 +41,7 @@ await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await f
  // Download full art pack before ever entering the tavern.
  await page.evaluate(()=>document.querySelector("#offlinePrepare").click());
  try{await page.waitForFunction(()=>document.querySelector("#offlineStatus").dataset.ready==="true",{},{timeout:240000});}catch(e){console.error("Pack diagnostic",await page.locator("#offlineStatus").textContent());throw e;}
- const completeness=await page.evaluate(async()=>{const c=await caches.open("kingdoms-alpha-04000-v1");const required=["./","./index.html","./engine/game-r04000.js?v=04000","./maps/brzezina_001_r7/manifest.json","./maps/atlas-region-v1.json","./maps/brzezina_001_r7/interiors/b005/f0.json","./assets/sprites/items/icons-r03231/pickaxe.png"];return Promise.all(required.map(async p=>[p,!!await c.match(new URL(p,location.href).href)]));});assert.ok(completeness.every(([,ok])=>ok),JSON.stringify(completeness));
+ const completeness=await page.evaluate(async()=>{const c=await caches.open("kingdoms-alpha-04001-v1");const required=["./","./index.html","./engine/game-r04001.js?v=04001","./maps/brzezina_001_r7/manifest.json","./maps/atlas-region-v1.json","./assets/maps/atlas/minarol-geographic.webp","./assets/maps/atlas/minarol-political.webp","./maps/brzezina_001_r7/interiors/b005/f0.json","./assets/sprites/items/icons-r03231/pickaxe.png"];return Promise.all(required.map(async p=>[p,!!await c.match(new URL(p,location.href).href)]));});assert.ok(completeness.every(([,ok])=>ok),JSON.stringify(completeness));
  const result=await page.locator("#offlineStatus").textContent();const match=result.match(/(\d+)\/(\d+)/);assert.ok(match&&Number(match[1])>=1167&&match[1]===match[2]);
  await page.evaluate(()=>document.querySelector("#saveBtn").click());
  await context.setOffline(true);
@@ -58,17 +58,46 @@ await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await f
  await page.evaluate(()=>document.querySelector("#prologuePreviewBtn").click());await page.waitForFunction(()=>document.querySelector("#world").dataset.prologueArt==="ready"&&document.querySelector("#location").textContent.includes("Skalisty Przesmyk"),{},{timeout:60000});assert.equal(await page.locator("#world").getAttribute("data-nature-existing"),"123");await verifyContextMusic("mystery");await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());await page.waitForFunction(()=>document.querySelector("#location").textContent.includes("organiczny"));await verifyContextMusic("peaceful");
  await page.evaluate(()=>document.querySelector("#saveBtn").click());const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")));assert.equal(saved.schema,10);assert.equal(saved.state.player.map,"city_001");
  await page.evaluate(()=>document.querySelector("#mainMenuBtn").click());await page.click("#mainNew");await page.fill("#campaignName","Offline R4");await page.waitForFunction(()=>!document.querySelector("#heroNext").disabled);await page.click("#heroNext");await page.click("#choosePreset");await page.click("#presetNext");await page.click("#mainCreate");await page.locator("#narrativeScreen").waitFor({state:"visible"});assert.equal(await page.locator("#narrativeScreen").getAttribute("data-art"),"assets/cinematics/v2/journey.webp");await page.click("#narrativePause");for(const id of ["journey","silence","ambush","fall","stranger","darkness"]){const actual=await page.locator("#narrativeScreen").getAttribute("data-art");assert.equal(actual,"assets/cinematics/v2/"+id+".webp");const dims=await page.evaluate(async p=>{const r=await fetch(p);if(!r.ok)throw Error("Missing offline illustration "+p);const img=await createImageBitmap(await r.blob());const size=[img.width,img.height];img.close();return size;},actual);assert.deepEqual(dims,[1600,900]);if(id!=="darkness")await page.click("#narrativeNext");}await page.click("#narrativeSkip");await page.locator("#npcDialoguePanel").waitFor({state:"visible",timeout:60000});const opening=page.locator("#npcDialoguePanel");const choose=async(id)=>{for(let i=0;i<12&&await opening.locator('[data-dialogue-choice="continue"]').count();i++)await opening.locator('[data-dialogue-choice="continue"]').click();await opening.locator('[data-dialogue-choice="'+id+'"]').click();};await choose("wary");await choose("ask_ambush");await choose("next");await choose("next");await choose("next");await choose("agree");await choose("finish");await page.waitForFunction(()=>document.body.dataset.awakening==="off"&&document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&document.querySelector("#world").dataset.prologueArt==="ready",{},{timeout:60000});assert.match(await page.locator("#coordinates").textContent(),/81, 85/);await page.evaluate(()=>document.querySelector("#saveBtn").click());const named=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-campaigns-v1")));assert.equal(named.slots.find(s=>s.name==="Offline R4").payload.state.player.map,"prologue_001");assert.equal(named.slots.find(s=>s.name==="Offline R4").payload.state.player.prologue.awakening,"complete");assert.deepEqual(named.slots.find(s=>s.name==="Offline R4").payload.state.encounter.members,["prologue_001.obj.jason"]);assert.equal(named.slots.find(s=>s.name==="Offline R4").payload.state.quests["prologue.crossroads.v1"].status,"in_progress");assert.equal(await page.locator("#world").getAttribute("data-fog"),"active");assert.equal(named.slots.find(s=>s.name==="Offline R4").payload.state.exploration["prologue_001:0"].bits.length,2304);
+ // The playable campaign can open the same atlas during the prologue. No travel or saved-state change.
+ const campaignCoords=await page.locator("#coordinates").textContent();
+ await page.keyboard.press("m");await page.locator("#worldAtlas").waitFor({state:"visible"});
+ assert.equal(await page.locator("#atlasCanvas").getAttribute("data-view"),"world");
+ await page.keyboard.press("m");await page.locator("#worldAtlas").waitFor({state:"hidden"});
+ assert.equal(await page.locator("#coordinates").textContent(),campaignCoords);
  // Brzezina was never visited online. The full pack must include its real map.
  await page.evaluate(()=>document.querySelector("#mainMenuBtn").click());await page.locator("#mainDevMenu").click();
  const savedBeforeAtlas=await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1"));
- await page.locator("#mainAtlas").click();await page.locator("#worldAtlas").waitFor({state:"visible"});await page.locator('[data-loc="city"]').click();
+ await page.locator("#mainAtlas").click();await page.locator("#worldAtlas").waitFor({state:"visible"});
+ const atlasCanvas=page.locator("#atlasCanvas");
+ assert.equal(await atlasCanvas.getAttribute("data-view"),"world");
+ assert.equal(await atlasCanvas.getAttribute("data-layer"),"geographic");
+ await mkdir("qa-artifacts/atlas",{recursive:true});await page.screenshot({path:"qa-artifacts/atlas/world-geographic.png"});
+ await page.locator("#atlasPolitical").click();assert.equal(await atlasCanvas.getAttribute("data-layer"),"political");
+ await page.screenshot({path:"qa-artifacts/atlas/world-political.png"});
+ await page.locator("#atlasIn").click();assert.equal(await atlasCanvas.getAttribute("data-zoom"),"150");
+ await page.locator("#atlasIn").click();assert.equal(await atlasCanvas.getAttribute("data-zoom"),"225");
+ await page.locator("#atlasOut").click();assert.equal(await atlasCanvas.getAttribute("data-zoom"),"150");
+ await atlasCanvas.focus();await page.keyboard.press("+");assert.equal(await atlasCanvas.getAttribute("data-zoom"),"225");
+ const box=await atlasCanvas.boundingBox();
+ const beforePan=await atlasCanvas.getAttribute("data-camera");
+ await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2,box.y+box.height/2+30,{steps:5});await page.mouse.up();
+ assert.notEqual(await atlasCanvas.getAttribute("data-camera"),beforePan);
+ await page.locator("#atlasReset").click();assert.equal(await atlasCanvas.getAttribute("data-zoom"),"100");
+ // Genuine multi-touch pinch via Chromium DevTools protocol, no simulated DOM handlers.
+ const cdp=await context.newCDPSession(page),cx=Math.round(box.x+box.width/2),cy=Math.round(box.y+box.height/2);
+ await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:cx-20,y:cy,id:1},{x:cx+20,y:cy,id:2}]});
+ await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:cx-45,y:cy,id:1},{x:cx+45,y:cy,id:2}]});
+ await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+ assert.ok(Number(await atlasCanvas.getAttribute("data-zoom"))>100,"pinch must zoom");
+ await page.locator("#atlasGeographic").click();
+ await page.locator('[data-loc="city"]').click();assert.equal(await atlasCanvas.getAttribute("data-view"),"region");
  assert.match(await page.locator("#atlasRoute").textContent(),/Brzezina.*Przeprawa pod Olszą.*Miasto 1/);
  await mkdir("qa-artifacts/atlas",{recursive:true});await page.screenshot({path:"qa-artifacts/atlas/landscape.png"});
  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(200);await page.screenshot({path:"qa-artifacts/atlas/portrait.png"});
  assert.equal(await page.locator("#worldAtlas").evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
  await page.locator("#atlasOrigin").selectOption("city");await page.locator('[data-loc="city"]').click();assert.match(await page.locator("#atlasRoute").textContent(),/0 km · 0 h 0 min/);
  await page.locator("#worldAtlas .atlas-close").click();assert.equal(await page.locator("#worldAtlas").isVisible(),false);assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),savedBeforeAtlas);
- console.log("ATLAS browser offline, route preview, no save mutation, both orientations PASS");
+ console.log("ATLAS browser offline: campaign access, layers, zoom/pan/pinch, route preview, no save mutation, both orientations PASS");
  await page.setViewportSize({width:853,height:394});
  await page.locator("#mainBrzezina").click();await page.waitForFunction(()=>document.querySelector("#world").dataset.brzezinaArt==="ready"&&document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden,{},{timeout:120000});
  assert.equal(await page.locator("#world").getAttribute("data-brzezina-npc-total"),"19");
