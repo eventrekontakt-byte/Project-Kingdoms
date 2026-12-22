@@ -493,3 +493,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-22 | Alpha 0.4.1.5 — M05 specjalizacje, sprawdzenie HEAD i poprzedniego CI, odczyt wymaganej sekcji GMS, lokalne testy Node 5 obszarów i 48 release aliases; kontrola transakcji i rzeczywistych ataków, uzupełnienie UI/offline testów. Kontekst wysokie po dwóch partiach; checkpoint aktualny, zalecany świeży chat przed szkoleniami.
 
 - 2026-12-22 — Rozdział I / CH1-001, 1 checkpoint WIP. Obciążenie wysokie (szacunek, liczne odczyty kodu i map); bez potwierdzonej awarii. Zalecany nowy czat przed obszerną budową mapy starego młyna; odbiór tej partii możliwy.
+
+- 2026-12-22 — CH1-002, kolejny checkpoint WIP. Obciążenie wysokie (wiele odczytów, logi CI, mapy, mechaniki); brak rozpoznanej awarii. Zalecany nowy czat przed Miastem 1 i treningiem, odbiór bieżącej partii możliwy.

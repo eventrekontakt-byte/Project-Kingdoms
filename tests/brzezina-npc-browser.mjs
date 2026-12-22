@@ -81,7 +81,7 @@ try{
   });
   console.log("HOT WORKER UPGRADE",JSON.stringify(upgraded));
   assert.equal(upgraded.title,(await readFile("index.html","utf8")).match(/<title>([^<]+)<\/title>/)[1]);
-  assert.equal(upgraded.version,"kingdoms-alpha-040015-v2");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
+  assert.equal(upgraded.version,(await readFile("service-worker.js","utf8")).match(/const CACHE_VERSION="([^"]+)"/)[1]);assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
  }
  console.log("SPAWN",JSON.stringify(await read()),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-10)));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/spawn.png"});
@@ -359,12 +359,13 @@ try{
  // Live estate: install a real station on an owned plot, contract a worker,
  // reserve inputs/pay, close the panel, reload at a later game-clock time.
  const estateFixture=structuredClone(data);
- const estatePlot=await page.evaluate(async()=>{
-  const {loadBrzezinaDev}=await import("./engine/mfs/brzezina-dev.js"),{estateManager,grant}=await import("./engine/estate-r040015.js?v=040015");
+ const estateModule="./engine/estate-r"+(await readFile("index.html","utf8")).match(/engine\/game-r(\d+)\.js\?v=\1/)[1]+".js";
+ const estatePlot=await page.evaluate(async path=>{
+  const {loadBrzezinaDev}=await import("./engine/mfs/brzezina-dev.js"),{estateManager,grant}=await import(path+"?v="+path.match(/-r(\d+)\.js/)[1]);
   const {bundle}=await loadBrzezinaDev(new URL("./maps/",document.baseURI).href);
   const manager=estateManager(bundle,{player:bundle.spawn,buildingEdits:{}}),p=manager.plots.get(grant);
   return {id:grant,front:p.fronts[0],plan:manager.suggest(p,0,2)};
- });
+ },estateModule);
  estateFixture.state.buildingEdits={estatesV1:{[estatePlot.id]:{owner:"gracz",name:"Warsztat QA",wood:0,plank:0,logs:0,boards:0,building:{...estatePlot.plan,roof:0,stage:3}}}};
  Object.assign(estateFixture.state.player,{map:"brzezina_001",floor:0,x:estatePlot.front.x,y:estatePlot.front.y,z:0});
  estateFixture.state.camera={x:estatePlot.front.x+.5,y:estatePlot.front.y+.5,zoom:1};estateFixture.state.clock={day:1,hour:8,minute:0};estateFixture.state.paused=false;

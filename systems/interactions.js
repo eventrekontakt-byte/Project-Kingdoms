@@ -13,6 +13,7 @@ import {faunaActors} from "./fauna.js?v=1.2.0";
 import {FAUNA_SPECIES} from "../assets/catalogs/fauna/fauna-catalog.js?v=1.0.0";
 import {graphForCaptive} from "../story/dialogue-catalog.js?v=1.3.0";
 import {recordObservation} from "./observations.js?v=1.0.0";
+import {millActions,useMillAction} from "../story/chapter-mill.js?v=1.0.0";
 import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
 import {OBJECTS,objectAt,doorAt,mapSize} from "../engine/world.js?v=0.3.29";
 export function defaultObjects(){return Object.fromEntries(Object.values(OBJECTS).map(o=>[o.id,{opened:false,inspected:false}]));}
@@ -117,6 +118,7 @@ export function captiveDialogueActor(state,id){
  return {id:a.id,name:hostileName(a.id),role:"Jeniec",storyRole:"hostile",map:a.map,x:a.x,y:a.y,dialogue,captiveDialogue:true};
 }
 export function objectActions(object,state){
+ const story=millActions(state,object);if(story!==null)return story;
  if(object.kind==="rescue_survivor")return [{id:"escort_survivor",label:"Zabierz rannego"}];
  if(object.id==="prologue_001.obj.cage"&&state.player?.prologue?.awakening==="complete"&&!RESCUE_HOSTAGES.every(id=>state.encounter?.actors?.[id]))return [{id:"inspect",label:"Zbadaj"},{id:"free_hostages",label:"Uwolnij zakładników"}];
  if(object.kind==="hunt")return [{id:"hunt_light",label:"Atak lekki / strzał"},{id:"hunt_heavy",label:"Atak ciężki / celowany strzał"}];
@@ -140,6 +142,7 @@ export function useObject(state,object,action){
  const actual=nearbyObjects(state.player,state).find(o=>o.id===object?.id);
  if(!actual)return "Podejdź do obiektu.";
  object=actual;
+ if(millActions(state,object)!==null)return useMillAction(state,object,action,recordObservation);
  if(typeof action==="string"&&action.startsWith("craft_"))return useCraft(state,object,action);
  if(typeof action==="string"&&action.startsWith("farm_"))return useFarm(state,object,action);
  if(action==="mine_ore")return mineOre(state,object).message;

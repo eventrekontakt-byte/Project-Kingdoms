@@ -9,9 +9,11 @@ const prefix="prologue_001.obj.";
 const ACTORS={jason:"Jason Woolf",survivor:"Ranny podróżny",prisoner1:"Uprowadzony podróżny",prisoner2:"Uprowadzony podróżny",prisoner3:"Uprowadzony podróżny"};
 const names={tracks1:"Ślady na ziemi",tracks2:"Ślady na ziemi",tracks3:"Ślady na ziemi",wreck1:"Rozbity wóz karawany",wreck2:"Porzucony wóz karawany",weapon:"Porzucona broń",shelter:"Kryjówka",cage:"Klatka jeńców"};
 for(let i=1;i<=8;i++)names["corpse"+i]=[1,4,6].includes(i)?"Poległy ork":"Poległy podróżny";
+const VILLAGE_NAMES={"ch1.brzezina.inn":"Wera","ch1.brzezina.herbal":"Nadzieja","ch1.brzezina.elder":"Dobromir","ch1.brzezina.local7":"Ida"};
+const VILLAGE_TOPICS={"ch1.brzezina.inn":"shelter","ch1.brzezina.herbal":"aid","ch1.brzezina.elder":"report","ch1.brzezina.local7":"mill"};
 const CAPTIVE_NAMES=Object.freeze({"prologue_001.obj.scout":"Ork zwiadowca","prologue_001.dev.orc_a":"Ork testowy A","prologue_001.dev.orc_b":"Ork testowy B"});
-const actorName=id=>typeof id==="string"?(Object.hasOwn(CAPTIVE_NAMES,id)?CAPTIVE_NAMES[id]:id.startsWith(prefix)&&Object.hasOwn(ACTORS,id.slice(prefix.length))?ACTORS[id.slice(prefix.length)]:null):null;
-const validTopic=(actor,topic)=>Object.hasOwn(CAPTIVE_NAMES,actor)?["captive_role","captive_ambush","captive_intent"].includes(topic):(["name","place","wellbeing"].includes(topic)||actor===prefix+"survivor"&&topic==="survivor_account");
+const actorName=id=>typeof id==="string"?(Object.hasOwn(VILLAGE_NAMES,id)?VILLAGE_NAMES[id]:Object.hasOwn(CAPTIVE_NAMES,id)?CAPTIVE_NAMES[id]:id.startsWith(prefix)&&Object.hasOwn(ACTORS,id.slice(prefix.length))?ACTORS[id.slice(prefix.length)]:null):null;
+const validTopic=(actor,topic)=>Object.hasOwn(VILLAGE_TOPICS,actor)?VILLAGE_TOPICS[actor]===topic:actor===prefix+"jason"&&topic==="mill_revelation"?true:Object.hasOwn(CAPTIVE_NAMES,actor)?["captive_role","captive_ambush","captive_intent"].includes(topic):(["name","place","wellbeing"].includes(topic)||actor===prefix+"survivor"&&topic==="survivor_account");
 const trackable=s=>["discovered","accepted","in_progress","suspended"].includes(s);
 export function normalizeJournal(raw){
  const rows=raw?.statements&&typeof raw.statements==="object"&&!Array.isArray(raw.statements)?Object.entries(raw.statements):[];
@@ -37,7 +39,7 @@ export function setTrackedQuest(state,catalog,id){
 }
 export function journalView(state,catalog){
  const tasks=questPresentation(state,catalog).map(q=>{const r=state.quests[q.id],def=catalog.find(d=>d.id===q.id);return {...q,difficulty:def.difficulty,priority:def.priority,discoveredAt:stamp(r.discoveredAt),acceptedAt:stamp(r.acceptedAt),resolvedAt:stamp(r.resolvedAt),trackable:trackable(q.status)};});
- const knowledge=discoveredObservations(state).flatMap(o=>{const source=names[o.id.slice(prefix.length)]||"Obiekt",rows=[{id:o.id+":basic",kind:"observation",source,sourceId:o.id,text:o.basic,at:o.firstSeen,reliability:"Własna obserwacja; interpretacja może być niepełna"}];if(o.detail)rows.push({...rows[0],id:o.id+":detail",text:o.detail,at:o.detailSeen});return rows;});
+ const knowledge=discoveredObservations(state).flatMap(o=>{const source=o.id==="old_mill_001.b001.f0.sealed_crate"?"Karta przewozowa — stary młyn":names[o.id.slice(prefix.length)]||"Obiekt",rows=[{id:o.id+":basic",kind:"observation",source,sourceId:o.id,text:o.basic,at:o.firstSeen,reliability:"Własna obserwacja; interpretacja może być niepełna"}];if(o.detail)rows.push({...rows[0],id:o.id+":detail",text:o.detail,at:o.detailSeen});return rows;});
  const saved=normalizeJournal(state.journal);
  for(const [id,r] of Object.entries(saved.statements))knowledge.push({id,kind:"dialogue",source:actorName(r.actor),sourceId:r.actor,text:r.text,at:r.at,reliability:"Relacja rozmówcy – niezweryfikowana"});
  knowledge.sort((a,b)=>time(b.at)-time(a.at)||a.id.localeCompare(b.id));

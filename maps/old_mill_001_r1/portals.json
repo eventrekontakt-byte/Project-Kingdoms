@@ -1,0 +1,1 @@
+[{"id":"old_mill_001.b001.door","name":"Drzwi starego młyna","type":"door","direction":"both","a":{"sceneId":"old_mill_001","trigger":{"x":23,"y":21},"arrival":{"x":23,"y":22}},"b":{"sceneId":"old_mill_001.b001.f0","trigger":{"x":5,"y":15},"arrival":{"x":5,"y":14}}}]

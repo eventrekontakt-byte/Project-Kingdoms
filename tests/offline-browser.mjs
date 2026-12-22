@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
-import {mkdir} from "node:fs/promises";
+import {mkdir,readFile} from "node:fs/promises";
 async function finishStartup(page){
  await page.locator("#bootContinueButton").click({timeout:120000});
  await page.locator("#narrativeScreen").waitFor({state:"visible"});
@@ -41,7 +41,8 @@ await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await f
  // Download full art pack before ever entering the tavern.
  await page.evaluate(()=>document.querySelector("#offlinePrepare").click());
  try{await page.waitForFunction(()=>document.querySelector("#offlineStatus").dataset.ready==="true",{},{timeout:240000});}catch(e){console.error("Pack diagnostic",await page.locator("#offlineStatus").textContent());throw e;}
- const completeness=await page.evaluate(async()=>{const c=await caches.open("kingdoms-alpha-040015-v2");const required=["./","./index.html","./engine/game-r040015.js?v=040015","./maps/brzezina_001_r7/manifest.json","./maps/atlas-region-v1.json","./maps/atlas-world-regions-v1.json","./assets/maps/atlas/minarol-geographic.webp","./assets/maps/atlas/minarol-political.webp","./maps/brzezina_001_r7/interiors/b005/f0.json","./assets/sprites/items/icons-r03231/pickaxe.png"];return Promise.all(required.map(async p=>[p,!!await c.match(new URL(p,location.href).href)]));});assert.ok(completeness.every(([,ok])=>ok),JSON.stringify(completeness));
+ const release=(await readFile("index.html","utf8")).match(/engine\/game-r(\d+)\.js\?v=\1/)[1],cacheName=(await readFile("service-worker.js","utf8")).match(/const CACHE_VERSION="([^"]+)"/)[1];
+ const completeness=await page.evaluate(async({release,cacheName})=>{const c=await caches.open(cacheName);const required=["./","./index.html","./engine/game-r"+release+".js?v="+release,"./maps/old_mill_001_r1/manifest.json","./maps/old_mill_001_r1/interiors/b001/f0.json","./maps/brzezina_001_r7/manifest.json","./maps/atlas-region-v1.json","./maps/atlas-world-regions-v1.json","./assets/maps/atlas/minarol-geographic.webp","./assets/maps/atlas/minarol-political.webp","./maps/brzezina_001_r7/interiors/b005/f0.json","./assets/sprites/items/icons-r03231/pickaxe.png"];return Promise.all(required.map(async p=>[p,!!await c.match(new URL(p,location.href).href)]));},{release,cacheName});assert.ok(completeness.every(([,ok])=>ok),JSON.stringify(completeness));
  const result=await page.locator("#offlineStatus").textContent();const match=result.match(/(\d+)\/(\d+)/);assert.ok(match&&Number(match[1])>=1167&&match[1]===match[2]);
  await page.evaluate(()=>document.querySelector("#saveBtn").click());
  // In this isolated browser-only DEV fixture, simulate a level-5 legacy save.

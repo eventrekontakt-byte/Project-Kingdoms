@@ -9,8 +9,14 @@
 - Schronienie nad Nyrą: rozmowy z Werą (nocleg), Nadzieją (opatrunek), Dobromirem (zgłoszenie napadu). Ocaleni nadal stoją przy wejściu; fizyczne odprowadzenie ich do karczmy wymaga dalszej symulacji.
 - Młyn, który umilkł: Ida (czynny młyn, nie ruina) widziała ludzi ze skrzynią, wskazuje dawny młyn poza osadą; rozmowa z Jasonem. Stary młyn jest osobną przyszłą lokacją old_mill_001; quest pozostaje in_progress, nie przyznaje XP przed wykonaniem. Nie tworzyć fikcyjnej mechaniki magii w dialogu.
 
+## Partia 2 (Alpha 0.4.2.1)
+- Rzeczywista mapa old_mill_001 r1: 48×48, brzeg rzeki, trakt, 27 brzóz, budynek starego młyna 6×8, wnętrze 12×16. Wykorzystano istniejący model oraz meble z katalogów. MFS: 0 błędów, 1 ostrzeżenie o manualnym odbiorze. Review/previewOnly; dostęp wyłącznie fabularny. AGES forest-deciduous v9, seed 42721.
+- Opcja u Jasona po relacji Idy. Podróż 30 min w każdą stronę, czas roboczy. Ocaleni pozostają w Brzezinie; Jason czeka przy wejściu, gdy gracz wchodzi. Możliwość wcześniejszego powrotu i ponownego wyjścia.
+- Runiczna skrzynia: badanie, skupienie na pieczęci, błysk z dłoni, odskoczenie wieka (koszt 8 MP, rzeczywisty trwały stan obiektu), lektura karty przewozowej w dzienniku M12. Nie przyznaje kryształu ani nauczonego zaklęcia. Potencjał średni na podstawie GMS M09 (roboczy wybór dla ścieżki fabularnej), regeneracja many zgodna z M09. Quest kończy rozmowa z Jasonem: cel poszukiwań Kryształów Adanosa, skierowanie do Gogosa w Mieście 1. Powrót do Brzeziny i zadanie Droga do Gogosa; miejski transfer / NPC / szkolenie jeszcze niegotowe.
+- Node PASS w obu partiach (realne mapy, portal, dostęp, brak zdalnego/ponownego zaklęcia, zapis, mana, dziennik, powrót). AGES plan wiąże młyn i 27/27 drzew. Browser/Android i wizualny odbiór nowego młyna otwarte.
+
 ## Plan dalszych partii
-1. Zaprojektować osobny stary młyn wg MDS/MFS, zbadać skradziony ładunek, zdarzenie niekontrolowanego użycia magii; system magii musi realnie zapisywać odblokowane umiejętności.
+1. Wdrożone w partii 2: mapa starego młyna, skrzynia, pierwszy impuls i realna mana; odbiór przeglądarkowy/Android otwarty.
 2. Jason wyjaśnia swój cel — poszukiwanie Kryształów Adanosa. Kieruje bohatera do Gogosa w istniejącym Mieście 1 (nazwa do ustalenia). Zarejestrować rzeczywiste przejście kampanii na sprawdzoną mapę, nie do starego prototypu.
 3. Gogos przyjmuje bohatera ze względu na Jasona. Podstawy magii: nauka, trening, czas, zasoby i praktyczne zadania; powiązać z M05, M28 i zasadami GMS. Przekazuje skierowanie do klasztoru.
 4. Klasztor górski: odrębna mapa, mistrzowie, adepci, próby, zadania służące doskonaleniu magii i wybory moralne. Rywalizacja między adeptami, nie tylko powtarzalny grind. Nauka i próby muszą wynikać z realnych mechanik.

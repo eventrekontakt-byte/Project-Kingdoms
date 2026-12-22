@@ -1,3 +1,4 @@
+import {regenerateMana} from "./magic.js?v=1.0.0";
 import {specializationBonus,recordSpecializationPractice,combatSpecialization} from "./specializations.js?v=1.0.0";
 import {developedAttributes} from "./progression.js?v=1.0.0";
 import {normalizeCombatSkills,weaponSkill,combatSkillLevel,grantCombatPractice,combatSkillRows} from "./combat-skills.js?v=1.0.0";
@@ -84,8 +85,8 @@ const blank=()=>({version:1,members:[],actors:{},active:false,selectedTarget:nul
 const createActor=id=>{const spec=SPECS[id],inventory=normalizeInventory(spec.weapon?[{itemId:spec.weapon,quantity:1,owner:id,origin:id}]:[]);return {id,map:MAP,floor:0,x:spec.x,y:spec.y,direction:"south",order:"assist",roles:["warrior"],autoSupply:true,combatSkills:normalizeCombatSkills(undefined,{oneHanded:spec.skill}),loyalty:spec.loyalty||0,vitals:normalizeVitals(undefined,{heroProfile:actorProfile(id)}),inventory,equipment:inventory.length?{mainHand:inventory[0].uid}:{},cooldown:0};};
 export function normalizeEncounter(raw){
  const out=blank();if(raw?.version!==1)return out;
- for(const id of Object.keys(SPECS)){const r=raw.actors?.[id];const village=r?.map==="brzezina_001"&&(id===JASON||RESCUE_IDS.includes(id)),limit=village?120:96;if(!r||!Number.isInteger(r.x)||!Number.isInteger(r.y)||r.x<0||r.y<0||r.x>=limit||r.y>=limit)continue;
-  const a=createActor(id);a.x=r.x;a.y=r.y;if(village){a.map="brzezina_001";a.floor=0;}a.direction=directions.some(d=>d[2]===r.direction)?r.direction:"south";a.order=PARTY_ORDERS.includes(r.order)?r.order:"assist";a.roles=normalizePartyRoles(r.roles);a.autoSupply=r.autoSupply!==false;a.combatSkills=normalizeCombatSkills(r.combatSkills,{oneHanded:SPECS[id].skill});a.loyalty=clamp(r.loyalty,0,100,a.loyalty);a.vitals=normalizeVitals(r.vitals,{heroProfile:actorProfile(id)});a.inventory=normalizeInventory(r.inventory??a.inventory);a.equipment=normalizeEquipment(r.equipment??a.equipment,a.inventory);a.cooldown=Math.trunc(clamp(r.cooldown,0,20,0));if(isHostileId(id)){a.combatStyle=normalizeHostileStyle(r.combatStyle);if(r.surrendered===true&&a.vitals.hp>0)a.surrendered=true;if(r.surrendered===true||r.released===true){if(r.disarmed===true)a.disarmed=true;if(r.released===true){a.released=true;if(a.vitals.hp>0)a.surrendered=true;}
+ for(const id of Object.keys(SPECS)){const r=raw.actors?.[id];const village=r?.map==="brzezina_001"&&(id===JASON||RESCUE_IDS.includes(id)),mill=r?.map==="old_mill_001"&&id===JASON,limit=village?120:mill?48:96;if(!r||!Number.isInteger(r.x)||!Number.isInteger(r.y)||r.x<0||r.y<0||r.x>=limit||r.y>=limit)continue;
+  const a=createActor(id);a.x=r.x;a.y=r.y;if(village||mill){a.map=r.map;a.floor=0;}a.direction=directions.some(d=>d[2]===r.direction)?r.direction:"south";a.order=PARTY_ORDERS.includes(r.order)?r.order:"assist";a.roles=normalizePartyRoles(r.roles);a.autoSupply=r.autoSupply!==false;a.combatSkills=normalizeCombatSkills(r.combatSkills,{oneHanded:SPECS[id].skill});a.loyalty=clamp(r.loyalty,0,100,a.loyalty);a.vitals=normalizeVitals(r.vitals,{heroProfile:actorProfile(id)});a.inventory=normalizeInventory(r.inventory??a.inventory);a.equipment=normalizeEquipment(r.equipment??a.equipment,a.inventory);a.cooldown=Math.trunc(clamp(r.cooldown,0,20,0));if(isHostileId(id)){a.combatStyle=normalizeHostileStyle(r.combatStyle);if(r.surrendered===true&&a.vitals.hp>0)a.surrendered=true;if(r.surrendered===true||r.released===true){if(r.disarmed===true)a.disarmed=true;if(r.released===true){a.released=true;if(a.vitals.hp>0)a.surrendered=true;}
  if(r.escaped===true&&!a.released){a.escaped=true;if(a.vitals.hp>0)a.surrendered=true;}
  if(a.surrendered&&a.disarmed&&!a.released&&!a.escaped&&r.captive===true){a.captive=true;a.captiveOrder=r.captiveOrder==="hold"?"hold":"follow";a.unattendedTicks=Math.trunc(clamp(r.unattendedTicks,0,47,0));}}}if(RESCUE_IDS.includes(id)){a.escort=true;a.inventory=[];a.equipment={};a.roles=[];a.autoSupply=false;}out.actors[id]=a;
  }
@@ -349,7 +350,7 @@ export function actorBlocks(state,x,y){return Object.values(state.encounter?.act
 // This is an atomic local move, not a teleport across obstacles. Hold remains hold.
 export function yieldCompanion(state,scene,nx,ny){
  const p=state.player,e=state.encounter,j=Object.values(e?.actors||{}).find(a=>a.map===p.map&&a.floor===p.floor&&a.x===nx&&a.y===ny&&a.vitals.hp>0&&(a.escort||a.id===JASON&&e.members.includes(JASON)));
- if(!j||!conditionEffects(asPlayer(j)).movable||p.floor!==0||scene?.id!==p.map||![MAP,"brzezina_001"].includes(p.map)||Math.max(Math.abs(nx-p.x),Math.abs(ny-p.y))!==1||scene.blocked(nx,ny)||j.x!==nx||j.y!==ny)return false;
+ if(!j||!conditionEffects(asPlayer(j)).movable||p.floor!==0||scene?.id!==p.map||![MAP,"brzezina_001","old_mill_001"].includes(p.map)||Math.max(Math.abs(nx-p.x),Math.abs(ny-p.y))!==1||scene.blocked(nx,ny)||j.x!==nx||j.y!==ny)return false;
  const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!scene.blocked(x,y)&&!Object.values(e.actors).some(a=>a.id!==j.id&&a.map===p.map&&a.floor===p.floor&&a.vitals.hp>0&&a.x===x&&a.y===y);
  // Prefer a perpendicular sidestep; never place an ally on the enemy or on an obstacle.
  const dx=nx-p.x,dy=ny-p.y;
@@ -599,7 +600,7 @@ export function playerCombatAction(state,action,scene){
 const followWait=new WeakMap();
 export function stepCompanionMovement(state,scene,elapsed=250){
  const p=state.player,e=state.encounter,j=e?.members.includes(JASON)?e.actors[JASON]:null,s=j?nearestEnemy(state,j):null;
- if(!j||j.vitals.hp<=0||(j.order==="hold"&&!(combatActive(state)&&j.vitals.statusEffects?.panic))||j.map!==p.map||j.floor!==p.floor||p.floor!==0||scene?.id!==p.map||![MAP,"brzezina_001"].includes(p.map)||state.paused)return false;
+ if(!j||j.vitals.hp<=0||(j.order==="hold"&&!(combatActive(state)&&j.vitals.statusEffects?.panic))||j.map!==p.map||j.floor!==p.floor||p.floor!==0||scene?.id!==p.map||![MAP,"brzezina_001","old_mill_001"].includes(p.map)||state.paused)return false;
  const wait=Math.max(0,(followWait.get(j)||0)-Math.max(0,elapsed));followWait.set(j,wait);
  if(wait>0||j.cooldown||!conditionEffects(asPlayer(j)).movable)return false;
  const tactic=companionTactic(state,j),assisting=e.active&&s?.vitals.hp>0&&tactic.order==="assist",bow=isBow(j),arrows=ammoCount(j),target=assisting&&(!bow||arrows>0)?s:p;
@@ -764,12 +765,12 @@ export function advanceEncounterStatuses(state,seconds){
 }
 export function advanceEncounterClock(state,minutes,activity="normal",statusSeconds=0){
  if(state.paused||!advanceWorldClock(state,minutes,activity))return false;
- advanceEncounterNeeds(state,minutes,activity);if(statusSeconds)advanceEncounterStatuses(state,statusSeconds);consumeCompanionSupplies(state);return true;
+ advanceEncounterNeeds(state,minutes,activity);if(statusSeconds){advanceEncounterStatuses(state,statusSeconds);regenerateMana(state.player,statusSeconds,combatActive(state));}consumeCompanionSupplies(state);return true;
 }
 export function restParty(state,minutes,{restNearby=true}={}){
  if(combatActive(state))return failParty("Nie można odpoczywać podczas walki.");
  const result=restPlayer(state,minutes);if(!result.ok)return result;
- advanceEncounterNeeds(state,minutes,"low");advanceEncounterStatuses(state,minutes*60);
+ advanceEncounterNeeds(state,minutes,"low");advanceEncounterStatuses(state,minutes*60);regenerateMana(state.player,minutes*60,false);
  const e=state.encounter,p=state.player,rested=[];
  for(const id of restNearby?e?.members||[]:[]){
   const a=e.actors[id];if(!a||a.vitals.hp<=0||a.map!==p.map||a.floor!==p.floor||distance(a,p)>2)continue;
@@ -780,7 +781,7 @@ export function restParty(state,minutes,{restNearby=true}={}){
 export function encounterSecond(state){
  if(state.paused)return 0;
  advanceEncounterStatuses(state,1);
- const e=state.encounter||blank(),activeNow=combatActive(state);let minutes=1;
+ const e=state.encounter||blank(),activeNow=combatActive(state);regenerateMana(state.player,1,activeNow);let minutes=1;
  if(activeNow){e.clockSeconds++;minutes=e.clockSeconds>=60?1:0;if(minutes)e.clockSeconds=0;}
  const regen=(p,cooldown)=>{p.vitals=normalizeVitals(p.vitals,p);const v=p.vitals,max=vitalLimits(p).energy;if(v.hp>0&&(!activeNow||cooldown===0))v.energy=round(Math.min(max,v.energy+max*(activeNow?.02:.05)*conditionEffects(p).energy));};
  regen(state.player,e.playerCooldown||(e.blocking||e.guard?1:0));

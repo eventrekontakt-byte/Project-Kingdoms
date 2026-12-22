@@ -26,6 +26,7 @@ export function dialogueHarness(ui){
  };
  ui.closeNPCDialogue=()=>{ui.activeNpc=null;generation++;buttons=[];};
  ui.cityBackground??=[];
+ ui.activeCampaignId??=null;
  ui.npcGreeting??=n=>n.line||"Witaj";
 
  return {button(label){const b=buttons.find(b=>b.label.startsWith(label));if(!b)throw Error("Missing "+label+": "+buttons.map(b=>b.label));return b.click;},text:()=>speech?.children.map(c=>c.textContent).join(" "),choices:()=>buttons.map(b=>b.label)};

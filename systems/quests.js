@@ -15,6 +15,7 @@ export function validQuestCondition(c,depth=0){
  if(!c||typeof c!=="object"||depth>8)return false;
  switch(c.kind){
   case "all":case "any":return Array.isArray(c.conditions)&&c.conditions.length>0&&c.conditions.length<=32&&c.conditions.every(x=>validQuestCondition(x,depth+1));
+  case "object_flag":return key(c.id)&&["inspected","opened"].includes(c.flag);
   case "observation":return key(c.id)&&(c.detail===undefined||typeof c.detail==="boolean");
   case "dialogue":return key(c.actor)&&key(c.choice);
   case "item":return key(c.itemId)&&posInt(c.quantity);
@@ -32,6 +33,7 @@ export function questConditionMet(c,state){
  switch(c.kind){
   case "all":return c.conditions.every(x=>questConditionMet(x,state));
   case "any":return c.conditions.some(x=>questConditionMet(x,state));
+  case "object_flag":return state.objects?.[c.id]?.[c.flag]===true;
   case "observation":{const o=observationFor(state,c.id);return !!o&&(!c.detail||!!o.detail);}
   case "dialogue":return (state.dialogueMemory?.[c.actor]?.choices?.[c.choice]||0)>0;
   case "item":return (state.inventory||[]).filter(r=>r.itemId===c.itemId&&posInt(r.quantity)).reduce((n,r)=>n+r.quantity,0)>=c.quantity;

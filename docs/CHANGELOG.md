@@ -1,3 +1,11 @@
+## Alpha 0.4.2.1 — Rozdział I: Stary młyn i przebudzenie magii (CH1-002, WIP)
+
+- Stary młyn nad Nyrą: nowa autorska mapa MFS r1, 48×48, istniejące ATL/NTL/FTL, jedna rzeczywista izba 12×16, dwukierunkowe drzwi. Review/previewOnly, ograniczone przyjęcie fabularne, bez wpisu world.json; 0 ERROR, 1 WARNING (indywidualny program lokacji do manualnego odbioru). AGES profil las liściasty v9, seed 42721; plan wiąże model młyna i 27/27 drzew. Nie zmieniono czynnego młyna Idy.
+- Podróż z Jasonem po zebraniu informacji od Idy (30 min w każdą stronę, robocze); pozostali ocaleni w Brzezinie, możliwość powrotu wcześniej i ponownej wyprawy. Jason czeka przed wnętrzem. Zapis i odczyt named campaign, bez DEV transferu.
+- Skrzynia z runiczną pieczęcią: realna interakcja przy obiekcie, badanie → jednorazowe przełamanie → lektura karty przewozowej. Ujawnienie potencjału średniego M09, MP=(20+3×WIL+2×INT)×1, koszt 8 MP, regeneracja 2% / 0,25% maks. na sekundę; bez wyuczonego zaklęcia. Mana w HUD/Karcie postaci. Otwarta pieczęć, pamięć i MP trwale zapisane schema10; starsze postacie bez magicznego potencjału pozostają bez MP. Jason wyjaśnia cel Kryształów Adanosa i kieruje do Gogosa. Quest Droga do Gogosa pozostaje otwarty po powrocie do Brzeziny.
+- QA poprzedniej wersji: 51107261683 — test VM nie miał activeCampaignId, fixture DEV poprawiona; 51107261540/51107261838/51107261684 — sztywny cache/alias 040015 w testach, testy czytają aktualny release. Pozostałe pięć AGES/Brzezina DEV oraz DNS i Pages poprzednio PASS. Aktualna lokalna weryfikacja Node: story-camp + chapter-one (obydwa etapy, realne MFS i obiekt, koszt/regeneracja, zapis, powrót), brzezina-life, quest-feedback, AGES plan, release-engine (51 aliasów), offline-shell (630 URL i retry/eviction) PASS. Testy runtime w przeglądarce i fizyczny Android nadal niepotwierdzone. Cache 040021-v1.
+- Dalej Miasto 1 / Gogos: realny transfer, NPC i nauka podstaw M09. Stare mapy i wersje zachowane.
+
 ## Alpha 0.4.2.0 — Rozdział I: Iskra pośród popiołów (partia 1, WIP)
 
 - Zachowany prolog i istniejące warunki ratunku. Po potwierdzeniu gotowości pięciu osób (Jason i cztery uratowane) dialog uruchamia czterogodzinną podróż do rzeczywistej Brzeziny r7; mapę ładuje sprawdzony loader, zapis kampanii dopiero po walidacji. Prolog kończy się rzeczywistym przybyciem, a nie samą deklaracją.

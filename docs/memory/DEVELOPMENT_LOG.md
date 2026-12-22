@@ -532,3 +532,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 | 2026-12-22 | Alpha 0.4.1.5 cache v2 | Offline CI wykrył 2 nieujęte adresy kanonicznych modułów; dodano do ACTIVE_SHELL, zaktualizowano boot i testy, lokalny shell PASS | docs/CHANGELOG.md |
 
 | 2026-12-22 | Alpha 0.4.2.0 / CH1-001 WIP | Kampania: rzeczywisty transfer pięciu postaci do r7, Schronienie nad Nyrą i Młyn, który umilkł. Node realna mapa i zapis, story-camp, release/offline PASS; CI/Android otwarte. | ../story/CHAPTER_I.md |
+
+| 2026-12-22 | Alpha 0.4.2.1 / CH1-002 WIP | MFS r1, wyprawa do młyna, impuls i mana, karta przewozowa, Jason/Gogos, powrót; Node realne mapy/save/Brzezina/AGES plan/release/offline PASS. Naprawiono nieaktualne fixture/cache CI, browser/Android otwarte. | ../story/CHAPTER_I.md |

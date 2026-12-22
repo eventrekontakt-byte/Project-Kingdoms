@@ -21,3 +21,5 @@ assert.equal(hostileActors(state).length,0);
 const legacy={player:{...state.player,prologue:null},encounter:normalizeEncounter(null)};
 assert.equal(ensureCampHostiles(legacy,scene),false);
 console.log("STORY-001B R2 camp persistence and quest PASS");
+
+await import("./chapter-one.mjs");

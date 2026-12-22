@@ -2,8 +2,10 @@ import {developedAttributes} from "./progression.js?v=1.0.0";
 // M12/M13 foundation: directly observed evidence with stable source and first discovery time.
 // Basic observations are routine (no roll); PER >=12 is a provisional detail threshold.
 import {PROLOGUE_OBSERVATIONS} from "../story/prologue-observations.js?v=1.0.0";
+import {MILL_CRATE,MILL_NOTE} from "../story/chapter-mill.js?v=1.0.0";
+const CATALOG={...PROLOGUE_OBSERVATIONS,[MILL_CRATE]:MILL_NOTE};
 export const OBSERVATION_VERSION=1, DETAIL_PER=12;
-const source=(id)=>Object.hasOwn(PROLOGUE_OBSERVATIONS,id)?PROLOGUE_OBSERVATIONS[id]:null;
+const source=(id)=>Object.hasOwn(CATALOG,id)?CATALOG[id]:null;
 function timestamp(c){return Number.isSafeInteger(c?.day)&&c.day>0&&Number.isInteger(c.hour)&&c.hour>=0&&c.hour<24&&Number.isInteger(c.minute)&&c.minute>=0&&c.minute<60?{day:c.day,hour:c.hour,minute:c.minute}:null;}
 function perception(p){return developedAttributes(p).PER;}
 export function observationFor(state,id){
@@ -19,4 +21,4 @@ export function recordObservation(state,object,rec){
  else if(detail&&!old.detail)rec.observation={...rec.observation,detail:true,detailSeen:timestamp(state.clock)};
  return observationFor(state,object.id);
 }
-export function discoveredObservations(state){return Object.keys(PROLOGUE_OBSERVATIONS).map(id=>observationFor(state,id)).filter(Boolean);}
+export function discoveredObservations(state){return Object.keys(CATALOG).map(id=>observationFor(state,id)).filter(Boolean);}
