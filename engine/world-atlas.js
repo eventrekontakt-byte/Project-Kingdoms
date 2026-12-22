@@ -1,0 +1,84 @@
+// Strategic geography is independent of the metre-scale MFS locations.
+// Draft atlas never mutates the campaign or enables entry into review maps.
+const idOK=v=>typeof v==="string"&&/^[a-z0-9_-]+$/.test(v);
+const kinds=new Set(["story","village","city","farm","crossing","ruin"]);
+const states=new Set(["campaign","review","planned"]);
+const terrainTypes=new Set(["forests","mountains","hills"]);
+const walkSpeed={dirt:4000,trail:3250};
+const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+const on=(a,b,c)=>cross(a,b,c)===0&&c[0]>=Math.min(a[0],b[0])&&c[0]<=Math.max(a[0],b[0])&&c[1]>=Math.min(a[1],b[1])&&c[1]<=Math.max(a[1],b[1]);
+function intersection(a,b,c,d){
+ const u=cross(a,b,c),v=cross(a,b,d),w=cross(c,d,a),z=cross(c,d,b);
+ if(u*v<0&&w*z<0)return {interior:true};
+ const shared=[a,b].filter(p=>on(c,d,p)).concat([c,d].filter(p=>on(a,b,p)));
+ const points=shared.filter((p,i)=>shared.findIndex(q=>same(q,p))===i);
+ if(!points.length)return null;
+ return points.length===1?{point:points[0]}:{interior:true};
+}
+export function validateAtlas(data){
+ const fail=reason=>{throw Error("Atlas: "+reason);};
+ if(!data||data.schemaVersion!==1||!Number.isInteger(data.revision)||data.revision<1||data.status!=="draft"||data.dimension!=="Minarol"||typeof data.region!=="string"||!Number.isInteger(data.width)||!Number.isInteger(data.height)||data.width<20||data.width>2048||data.height<20||data.height>2048||!Number.isFinite(data.metersPerUnit)||data.metersPerUnit<=0)fail("nieprawidłowy nagłówek");
+ const point=p=>Array.isArray(p)&&p.length===2&&Number.isInteger(p[0])&&Number.isInteger(p[1])&&p[0]>=0&&p[0]<=data.width&&p[1]>=0&&p[1]<=data.height;
+ if(!Array.isArray(data.terrain)||data.terrain.some(r=>!terrainTypes.has(r.type)||!Array.isArray(r.points)||r.points.length<3||!r.points.every(point)))fail("warstwa topografii");
+ if(!Array.isArray(data.river)||data.river.length<2||!data.river.every(point))fail("rzeka");
+ const byId=new Map(),mapIds=new Set(),positions=new Set();
+ if(!Array.isArray(data.locations)||!data.locations.length)fail("brak lokacji");
+ for(const l of data.locations){
+  if(!idOK(l.id)||byId.has(l.id)||!idOK(l.mapId)||mapIds.has(l.mapId)||!kinds.has(l.kind)||!states.has(l.status)||typeof l.name!=="string"||!l.name||typeof l.description!=="string"||!point([l.x,l.y])||l.x===0||l.y===0||l.x===data.width||l.y===data.height||positions.has(l.x+","+l.y))fail("lokacja "+l.id);
+  if(l.status==="planned"?(!Array.isArray(l.size)||l.size.length!==2||l.size.some(n=>!Number.isInteger(n)||n<16||n>448)||l.manifest!==undefined):typeof l.manifest!=="string"||!/^[-a-z0-9_]+\/manifest\.json$/.test(l.manifest))fail("manifest / wymiary "+l.id);
+  byId.set(l.id,l);mapIds.add(l.mapId);positions.add(l.x+","+l.y);
+ }
+ const bridges=data.locations.filter(l=>l.kind==="crossing").map(l=>[l.x,l.y]);
+ const edges=new Set(),adj=new Map([...byId.keys()].map(id=>[id,[]]));
+ if(!Array.isArray(data.connections))fail("połączenia");
+ for(const c of data.connections){
+  const a=byId.get(c.from),b=byId.get(c.to),key=[c.from,c.to].sort().join(":");
+  if(!a||!b||a===b||edges.has(key)||!Object.hasOwn(walkSpeed,c.kind)||!Array.isArray(c.points)||c.points.length<2||!c.points.every(point)||!same(c.points[0],[a.x,a.y])||!same(c.points.at(-1),[b.x,b.y]))fail("trakt "+key);
+  if(c.points.some((p,i)=>i>0&&same(p,c.points[i-1])))fail("pusty odcinek "+key);
+  for(let i=1;i<c.points.length;i++)for(let j=1;j<data.river.length;j++){
+   const hit=intersection(c.points[i-1],c.points[i],data.river[j-1],data.river[j]);
+   if(hit&&(hit.interior||!bridges.some(p=>same(p,hit.point))))fail("nieoznaczona przeprawa "+key);
+  }
+  edges.add(key);adj.get(c.from).push(c.to);adj.get(c.to).push(c.from);
+ }
+ const queue=[data.locations[0].id],seen=new Set(queue);
+ for(let i=0;i<queue.length;i++)for(const id of adj.get(queue[i]))if(!seen.has(id)){seen.add(id);queue.push(id);}
+ if(seen.size!==byId.size)fail("niepołączony region");
+ return data;
+}
+export function connectionMetrics(data,c){
+ const meters=c.points.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p[0]-c.points[i][0],p[1]-c.points[i][1])*data.metersPerUnit,0);
+ return {meters,minutes:Math.ceil(meters*60/walkSpeed[c.kind])};
+}
+// Deterministic lowest walking-time route across explicit links. For preview
+// only; no teleportation, unlock, reward or world-clock change.
+export function atlasRoute(data,from,to){
+ if(!data.locations.some(l=>l.id===from)||!data.locations.some(l=>l.id===to))return null;
+ const best=new Map([[from,0]]),parents=new Map(),queue=[from];
+ while(queue.length){
+  queue.sort((a,b)=>best.get(a)-best.get(b)||a.localeCompare(b));const id=queue.shift(),cost=best.get(id);
+  if(id===to)break;
+  for(const c of data.connections){
+   if(c.from!==id&&c.to!==id)continue;
+   const next=c.from===id?c.to:c.from,m=connectionMetrics(data,c),total=cost+m.minutes;
+   if(total>=(best.get(next)??Infinity))continue;
+   best.set(next,total);parents.set(next,{previous:id,connection:c,...m});if(!queue.includes(next))queue.push(next);
+  }
+ }
+ if(!best.has(to))return null;
+ const legs=[];let cursor=to;while(cursor!==from){const leg=parents.get(cursor);legs.unshift({...leg,to:cursor});cursor=leg.previous;}
+ return {from,to,minutes:best.get(to),meters:legs.reduce((s,l)=>s+l.meters,0),legs};
+}
+export function validateAtlasRegistry(data,world,manifests={}){
+ validateAtlas(data);
+ if(world?.atlas?.revision!==data.revision||world.atlas.status!==data.status||world.atlas.source!=="atlas-region-v1.json")throw Error("Atlas niezgodny z rejestrem MFS");
+ for(const loc of data.locations){
+  const row=world.locations.find(r=>r.mapId===loc.mapId);
+  if(loc.status==="planned"&&row)throw Error("Planowana lokacja nie może być dostępna: "+loc.id);
+  if(row&&row.manifest!==loc.manifest)throw Error("Niezgodny manifest: "+loc.id);
+  if(loc.status==="campaign"&&!row)throw Error("Brak mapy kampanii: "+loc.id);
+  if(manifests[loc.id]&&manifests[loc.id].mapId!==loc.mapId)throw Error("Niezgodne ID mapy: "+loc.id);
+ }
+ return true;
+}

@@ -25,5 +25,10 @@
       "name": "Skalisty Przesmyk",
       "connections": []
     }
-  ]
+  ],
+  "atlas": {
+    "revision": 1,
+    "status": "draft",
+    "source": "atlas-region-v1.json"
+  }
 }
