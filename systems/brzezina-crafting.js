@@ -1,3 +1,4 @@
+import {specializationBonus,recordSpecializationPractice,craftingSpecialization} from "./specializations.js?v=1.0.0";
 import {awardGeneralXP,perkBonus} from "./progression.js?v=1.0.0";
 // Universal player workshop. One recipe catalog and one validated batch transaction.
 import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
@@ -45,7 +46,7 @@ export function craftMaterials(state,inputs){
  const score=count?rows.reduce((n,v)=>n+materialScore(v.row)*v.qty,0)/count:0;
  return {materials,rows,score,complete:materials.every(v=>v.have>=v.need)};
 }
-export function craftQuality(level,materials,tool=100,station=100,accuracy=50,bonus=0){const q=Math.min(100,Math.max(0,.4*level+.25*materials+.15*tool+.1*station+.1*accuracy+bonus));return {score:q,quality:q<20?"poor":q<40?"normal":q<60?"good":q<80?"excellent":"masterwork"};}
+export function craftQuality(level,materials,tool=100,station=100,accuracy=50,bonus=0,specialization=0){const q=Math.min(100,Math.max(0,(.4*level+.25*materials+.15*tool+.1*station+.1*accuracy+bonus)*(1+Math.min(.25,Math.max(0,specialization)))));return {score:q,quality:q<20?"poor":q<40?"normal":q<60?"good":q<80?"excellent":"masterwork"};}
 export function craftPreview(state,o,id,batches=1,method="standard"){
  const r=recipeById(id),spec=batchSpec(r,batches),m=METHODS[method];
  if(!spec||!Object.hasOwn(METHODS,method)||!craftingRecipes(o).includes(r))return fail("Nieznana receptura lub nieprawidłowa partia.");
@@ -53,7 +54,7 @@ export function craftPreview(state,o,id,batches=1,method="standard"){
  const a=craftAccess(state,o,r,minutes),fee=(a.ok?a.fee:r.fee)*batches;
  const selected=craftMaterials(state,spec.inputs),{materials,rows:inputs,complete,score:materialQuality}=selected;
  const payment=plan((state.inventory||[]).filter(row=>usable(state,row,"coins")),fee);
- const quality=complete?craftQuality(skill.level,materialQuality,100,100,50,m.bonus+perkBonus(state.player,"craftQuality")):null;
+ const quality=complete?craftQuality(skill.level,materialQuality,100,100,50,m.bonus+perkBonus(state.player,"craftQuality"),specializationBonus(state.player,craftingSpecialization(id))):null;
  const missing=missingMaterial(spec.inputs,k=>available(state,k)),now=campaignMinute(state.clock);
  let message=!a.ok?a.message:skill.level<r.minLevel?"Wymagany poziom "+r.minLevel+": "+skill.label+".":skill.level<m.level?"Metoda wymaga poziomu "+m.level+".":missing?"Brakuje surowca: "+definition(missing[0]).name+".":!payment?"Brakuje monet na użycie stanowiska.":normalizeVitals(state.player.vitals,state.player).energy<Math.max(10,energy)?"Za mało energii do pracy.":now===null||!Number.isSafeInteger(now+minutes)?"Nieprawidłowy zegar kampanii.":"";
  return {ok:!message,message,recipe:r,batches,method,minutes,energy,fee,skill,materials,quantity:spec.quantity,quality,inputs,payment,availableCoins:available(state,"coins")};
@@ -81,8 +82,8 @@ export function craftBatch(state,o,id,batches=1,method="standard",str=10){
  after.energy=Math.max(0,after.energy-energy);sim.player.vitals=after;
  const burden=inventorySummary(sim.inventory,str),before=inventorySummary(state.inventory,str);
  if(!burden.movable&&burden.mass>=before.mass)return fail("Za duży ciężar produktów. Zwolnij miejsce w plecaku.");
- practiceCrafting(sim.player,r.skill,batches);
- state.inventory.splice(0,state.inventory.length,...sim.inventory);Object.assign(state.clock,sim.clock);state.player.vitals=sim.player.vitals;state.player.craftingSkills=sim.player.craftingSkills;
+ practiceCrafting(sim.player,r.skill,batches);recordSpecializationPractice(sim.player,craftingSpecialization(id),batches);
+ state.inventory.splice(0,state.inventory.length,...sim.inventory);Object.assign(state.clock,sim.clock);state.player.vitals=sim.player.vitals;state.player.craftingSkills=sim.player.craftingSkills;state.player.specializations=sim.player.specializations;
  if(state.encounter)state.encounter=sim.encounter;
  if(fee){
   const market=o.id===r.pilot?state.brzezina?.market:null,account=market?.shops?.[r.vendor]||market?.people?.[r.vendor];

@@ -1,3 +1,4 @@
+import {specializationRows,advanceSpecialization} from "../systems/specializations.js?v=1.0.0";
 import {attributeCost,spendAttribute,perkRows,spendPerk} from "../systems/progression.js?v=1.0.0";
 import {craftingRows} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {gatheringRows} from "../systems/world-items.js?v=1.6.0";
@@ -11,6 +12,14 @@ export function setupCharacterSheet({getState,canOpen,onOpen,onClose,drawHero=as
  const signed=v=>v==null?"—":(v>0?"+":"")+num(v);
  const pct=v=>Math.round(v*100)+"%";
  function pairs(host,rows){host.replaceChildren(...rows.flatMap(([label,value])=>[make("dt",label),make("dd",value)]));}
+ function renderSpecializations(){
+  const group=$("characterSpecializationFilter").value,rows=specializationRows(getState().player).filter(s=>s.group===group);
+  $("characterSpecializations").replaceChildren(...rows.map(s=>{
+   const row=make("div");row.className="character-perk";row.dataset.specialization=s.id;
+   const content=make("div");content.append(make("strong",s.label+" · "+s.rank+"/5"),make("p","+"+s.bonus+"% · "+(s.effect==="damage"?"obrażenia tego ataku":"ocena jakości tej receptury")),make("small",s.rank===5?"Poziom maksymalny":s.skillLabel+": "+s.base+"/"+s.requiredLevel+" · Praktyka: "+s.practice+"/"+s.requiredPractice));
+   const b=make("button",s.rank===5?"MAX":"Rozwiń do "+(s.rank+1)+"/5");b.type="button";b.disabled=!s.available;b.onclick=()=>{if(advanceSpecialization(getState().player,s.id)){ $("characterSpecializationStatus").textContent="Rozwinięto: "+s.label+" · "+(s.rank+1)+"/5.";render();}};row.append(content,b);return row;
+  }));
+ }
  function render(){
   const s=characterSheet(getState()),p=s.progression;
   $("characterLevel").textContent="Poziom "+p.level+" / 100 · "+p.totalXP.toLocaleString("pl-PL")+" XP łącznie";
@@ -25,6 +34,7 @@ export function setupCharacterSheet({getState,canOpen,onOpen,onClose,drawHero=as
    text.append(name,description,req);if(!perk.owned&&!perk.available){const note=make("small","Brakuje: "+perk.missing.join(", "));note.className="character-note";text.append(note);}
    const b=make("button",perk.owned?"Nabyty":"Nabądź · "+perk.cost+" pkt");b.type="button";b.disabled=!perk.available;b.onclick=()=>{if(spendPerk(getState().player,perk.id)){ $("characterPerkStatus").textContent="Nabyto atut: "+perk.label+". Wybór jest trwały.";render();}};row.append(text,b);return row;
   }));
+  renderSpecializations();
   $("characterName").textContent=s.name;$("characterIdentity").textContent=s.race+" · "+s.build+" · "+s.mode;
   $("characterProfileNote").textContent=s.hasProfile?"Baza zawiera trwały rozwój; historia i kondycja modyfikują wynik.":"Starszy zapis / DEV: dostępne wartości robocze, brak pełnej historii.";
   $("characterAttributes").replaceChildren(...s.attributes.map(a=>{const tr=make("tr");tr.dataset.attribute=a.id;const th=make("th",a.label+" ("+a.id+")");th.scope="row";tr.append(th,make("td",num(a.base)),make("td",signed(a.lifepath)),make("td",signed(a.condition)),make("td",num(a.effective)));return tr;}));
@@ -41,7 +51,8 @@ export function setupCharacterSheet({getState,canOpen,onOpen,onClose,drawHero=as
  }
  function close(){if(panel.open)panel.close();}
  async function preview(){const rev=++revision,c=$("characterPortrait");c.dataset.ready="false";$("characterPortraitStatus").textContent="Podgląd sylwetki…";try{const ok=await drawHero(c,()=>rev===revision&&panel.open);if(rev===revision&&panel.open){c.dataset.ready=String(Boolean(ok));$("characterPortraitStatus").textContent=ok?"Sylwetka CTL":"Podgląd niedostępny";}}catch{if(rev===revision&&panel.open)$("characterPortraitStatus").textContent="Podgląd niedostępny";}}
- function open(){if(panel.open||!canOpen())return;onOpen();$("characterPerkStatus").textContent="";render();panel.showModal();panel.scrollTop=0;preview();}
+ function open(){if(panel.open||!canOpen())return;onOpen();$("characterPerkStatus").textContent="";$("characterSpecializationStatus").textContent="";render();panel.showModal();panel.scrollTop=0;preview();}
+ $("characterSpecializationFilter").onchange=renderSpecializations;
  $("openCharacter").onclick=open;$("characterClose").onclick=close;panel.addEventListener("close",()=>{revision++;onClose();});
  return {open,close,active:()=>panel.open,render};
 }

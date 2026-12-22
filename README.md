@@ -2,8 +2,8 @@
 
 Offline 2D fantasy RPG and kingdom simulation — projekt rozwijany etapami zgodnie z GDD 1.0.
 
-## Stan: Alpha 0.4.1.4 — rozwój bohatera / M05
-Działa eksploracja 2D, walka, kampanie i zapis lokalny, atlas Minarolu, praktyka umiejętności, podstawowy handel/rzemiosło oraz poziomy 1–100 i trwałe atuty. AGES i legacy zachowane. MFS/MTL, NPC, gospodarka i świat są rozwijane etapami.
+## Stan: Alpha 0.4.1.5 — rozwój bohatera / M05
+Działa eksploracja 2D, walka, kampanie i zapis lokalny, atlas Minarolu, praktyka umiejętności, podstawowy handel/rzemiosło oraz poziomy 1–100 i trwałe atuty oraz specjalizacje walki i receptur. AGES i legacy zachowane. MFS/MTL, NPC, gospodarka i świat są rozwijane etapami.
 
 **To nadal wersja rozwojowa.** Szczegóły bieżącego checkpointu: [CHAT_HANDOVER](docs/memory/CHAT_HANDOVER.md) i [CHANGELOG](docs/CHANGELOG.md).
 

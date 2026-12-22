@@ -61,3 +61,42 @@ registerMfs({scenes:new Map([["test-perk-workshop",{width:3,height:3,blocked:()=
 const work={player:{...fresh(5),map:"test-perk-workshop",floor:0,x:1,y:1},clock:{day:1,hour:8,minute:0},inventory:normalizeInventory([{itemId:"wood",quantity:2}]),equipment:{}};
 const ordinary=craftPreview(work,facility,"plank");assert.ok(ordinary.ok,ordinary.message);assert.ok(spendPerk(work.player,"careful-craft"));const improved=craftPreview(work,facility,"plank");assert.ok(improved.ok,improved.message);assert.equal(improved.quality.score,ordinary.quality.score+3);assert.equal(improved.minutes,ordinary.minutes);assert.equal(improved.energy,ordinary.energy);assert.deepEqual(improved.materials,ordinary.materials);
 console.log("PASS M05 perks: eight catalog IDs, level/attribute/prerequisite/cost gates, legacy normalization, no healing/reset, persisted purchases, HP/energy/needs and actual crafting preview");
+
+// M05: action-specific specialties, no free practice, manual rank increase.
+const {SPECIALIZATIONS,specializationRows,advanceSpecialization,recordSpecializationPractice,specializationBonus,normalizeSpecializations}=await import("../systems/specializations.js");
+assert.equal(SPECIALIZATIONS.length,27);assert.equal(new Set(SPECIALIZATIONS.map(s=>s.id)).size,27);
+const specHero=fresh(5),sid="combat.oneHanded.light",viewBefore=progressionView(specHero);
+specHero.combatSkills={oneHanded:{level:19,xp:7}};
+assert.ok(recordSpecializationPractice(specHero,sid,10));assert.equal(advanceSpecialization(specHero,sid),false);
+specHero.combatSkills.oneHanded.level=20;assert.ok(advanceSpecialization(specHero,sid));assert.equal(specializationBonus(specHero,sid),.05);assert.equal(specializationBonus(specHero,"combat.twoHanded.heavy"),0);assert.equal(advanceSpecialization(specHero,sid),false);
+assert.deepEqual(progressionView(specHero),viewBefore);assert.equal(specHero.combatSkills.oneHanded.xp,7);
+for(let i=0;i<7;i++)assert.ok(recordSpecializationPractice(specHero,sid,20));specHero.combatSkills.oneHanded.level=100;
+for(let rank=2;rank<=5;rank++){assert.ok(advanceSpecialization(specHero,sid));assert.equal(specializationRows(specHero).find(s=>s.id===sid).rank,rank);}
+assert.equal(specializationBonus(specHero,sid),.25);assert.equal(advanceSpecialization(specHero,sid),false);
+assert.deepEqual(normalizeSpecializations(undefined,specHero),{version:1,records:{}});
+assert.deepEqual(normalizeSpecializations({version:1,records:{[sid]:{rank:99,practice:-4},unknown:{rank:5,practice:150}}},specHero),{version:1,records:{}});
+const specSaved=serializeGame({player:specHero,clock:{day:1,hour:8,minute:0},inventory:[],equipment:{},camera:{}}).state.player;
+assert.equal(specializationBonus(JSON.parse(JSON.stringify(specSaved)),sid),.25);
+const {craftBatch}=await import("../systems/brzezina-crafting.js");
+work.player.craftingSkills={carpentry:{level:20,xp:0}};
+const plankID="craft.plank";const unspecialized=craftPreview(work,facility,"plank");assert.ok(unspecialized.ok);assert.equal(work.player.specializations,undefined);
+assert.equal(craftBatch(work,facility,"plank",2).ok,false);assert.equal(work.player.specializations,undefined);
+assert.ok(recordSpecializationPractice(work.player,plankID,10));assert.ok(advanceSpecialization(work.player,plankID));
+const specialized=craftPreview(work,facility,"plank");assert.equal(specialized.quality.score,unspecialized.quality.score*1.05);assert.equal(specializationBonus(work.player,"craft.shortbow"),0);
+const completed=craftBatch(work,facility,"plank");assert.ok(completed.ok,completed.message);assert.equal(work.player.specializations.records[plankID].practice,11);
+assert.equal(craftBatch(work,facility,"plank").ok,false);assert.equal(work.player.specializations.records[plankID].practice,11);
+const {meleeDamage}=await import("../systems/party-combat.js");
+const attack={base:20,str:10,skill:100};assert.equal(meleeDamage({...attack,specialization:specializationBonus(specHero,sid)}),31.25);assert.equal(meleeDamage(attack),25);
+console.log("PASS M05 specializations: unique catalog, five ranks, base/practice gating, no XP or points, save/corrupt data, actual craft transaction and scoped damage formula");
+const {MAP,SCOUT,normalizeEncounter,playerCombatAction}=await import("../systems/party-combat.js");
+const duel={player:{...fresh(5),map:MAP,floor:0,x:35,y:46,combatSkills:{oneHanded:{level:20,xp:0}}},inventory:normalizeInventory([{itemId:"sword"}]),equipment:{},encounter:normalizeEncounter({version:1,active:true,actors:{[SCOUT]:{x:36,y:46}},selectedTarget:SCOUT}),paused:false};
+duel.equipment.mainHand=duel.inventory[0].uid;
+const trained=structuredClone(duel);recordSpecializationPractice(trained.player,sid,10);assert.ok(advanceSpecialization(trained.player,sid));
+const plainLight=playerCombatAction(duel,"light",{id:MAP}),trainedLight=playerCombatAction(trained,"light",{id:MAP});
+assert.ok(plainLight.ok&&trainedLight.ok);assert.ok(Math.abs(trainedLight.damage-plainLight.damage*1.05)<.02);
+assert.equal(duel.player.specializations.records[sid].practice,1);assert.equal(trained.player.specializations.records[sid].practice,11);
+assert.equal(playerCombatAction(trained,"light",{id:MAP}).ok,false);assert.equal(trained.player.specializations.records[sid].practice,11);
+duel.encounter.playerCooldown=0;trained.encounter.playerCooldown=0;
+const plainHeavy=playerCombatAction(duel,"heavy",{id:MAP}),trainedHeavy=playerCombatAction(trained,"heavy",{id:MAP});
+assert.ok(plainHeavy.ok&&trainedHeavy.ok);assert.equal(plainHeavy.damage,trainedHeavy.damage);assert.equal(trained.player.specializations.records[sid].practice,11);
+console.log("PASS M05 real melee actions: scoped light bonus, no heavy bonus, no cooldown practice");

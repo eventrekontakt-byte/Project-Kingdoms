@@ -1,7 +1,7 @@
-# Stan produkcji — Project Kingdoms
+# PROJECT_STATE — CMS 1.0
 
-## Aktualny checkpoint — 2026-12-22, Alpha 0.4.1.4
-Główna gałąź przed partią: 98f9dee, Alpha 0.4.1.3 (M04 rozwój 1–100, atrybuty, XP i antyfarming, atlas Minarolu). M05: 8 trwałych atutów, punkty 1/5 poziomów, koszt 1–3, wymagania poziomu/atrybutu/poprzednika, realne modyfikatory HP/energii, wypoczęcia i jakości pracy przy stanowisku. Zapis schema10/v1 z progression.perks. Cache 040014; 47 wersjonowanych modułów, starsze zachowane. Lokalne Node: progression, hero-profile, inventory, offline-shell i release-check PASS; CI/Android/offline w przeglądarce do potwierdzenia. Następne: specjalizacje i szkolenia M05; główna fabuła pozostaje po stronie właściciela.
+## Aktualny checkpoint — 2026-12-22, Alpha 0.4.1.5
+Bazowy HEAD c2e5e16 (0.4.1.4: M04 poziomy/XP, 8 trwałych atutów). M05: 27 specjalizacji (6 ataków/21 receptur), stopnie 1–5, baza 20/40/60/80/100 i skuteczna praktyka 10/25/50/100/150 (balans), +5–25% tylko konkretnej czynności. Ręczny awans, bez punktów atutów/XP; zapis opcjonalny schema10/v1. Cache 040015; 48 modułów, starsze zachowane. Node progression/hero-profile/inventory/offline-shell/release-check PASS; dodano UI/offline testy i skorygowano test atlasu (poprzedni City r2 runtime nie przeszedł na ruchu 81,83). Poprzedni offline, DNS i mapy PASS; nowy CI/Android do potwierdzenia. Następne: szkolenia realnych NPC i zbieractwo/obrona; fabuła główna po stronie autora.
 
 ## Archiwalny stan map i DNS (18 grudnia; aktualny kod ma pierwszeństwo)
 DNS-CITY R4 31379ab: 24 NPC, dynamiczne publiczne zamiary, BFS, realne stanowiska wody/odpoczynku i cache 03194-v1. Odbiór map i pełna symulacja RRS były otwarte. Historia szczegółowa w Git (98f9dee i poprzednie), raportach DNS oraz DEVELOPMENT_LOG. Nie wracać do zamkniętych partii na podstawie starego checkpointu.

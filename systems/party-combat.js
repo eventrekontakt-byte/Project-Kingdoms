@@ -1,3 +1,4 @@
+import {specializationBonus,recordSpecializationPractice,combatSpecialization} from "./specializations.js?v=1.0.0";
 import {developedAttributes} from "./progression.js?v=1.0.0";
 import {normalizeCombatSkills,weaponSkill,combatSkillLevel,grantCombatPractice,combatSkillRows} from "./combat-skills.js?v=1.0.0";
 // PARTY-001A / COMBAT-001B. Local real-time actors, no plot flags or level scaling.
@@ -288,8 +289,8 @@ export function consumeCompanionSupplies(state){
  return events;
 }
 const round=v=>Math.round(v*100)/100;
-export function meleeDamage({base,quality=1,condition=1,str=10,skill=0,heavy=false,armor=0,block=0,counter=false,rear=false,critical=false}){
- return round(Math.max(0,base*quality*condition*(1+.025*(str-10))*(.75+.005*skill)*(heavy?1.5:1)*(counter?1.25:1)*(rear?1.25:1)*(critical?1.5:1)*100/(100+Math.max(0,armor))*(1-clamp(block,0,.95,0))));
+export function meleeDamage({base,quality=1,condition=1,str=10,skill=0,heavy=false,armor=0,block=0,counter=false,rear=false,critical=false,specialization=0}){
+ return round(Math.max(0,base*quality*condition*(1+.025*(str-10))*(.75+.005*skill)*(heavy?1.5:1)*(counter?1.25:1)*(rear?1.25:1)*(critical?1.5:1)*100/(100+Math.max(0,armor))*(1-clamp(block,0,.95,0))*(1+clamp(specialization,0,.25,0))));
 }
 function gear(inventory,equipment){const row=(inventory||[]).find(r=>r.uid===equipment?.mainHand),profile=Object.hasOwn(RANGED_PROFILES,row?.itemId)?RANGED_PROFILES[row.itemId]:Object.hasOwn(WEAPON_PROFILES,row?.itemId)?WEAPON_PROFILES[row.itemId]:null;return profile&&row.condition>0?{name:row.itemId,...profile,quality:QUALITY[row.quality]||1,condition:conditionMultiplier(row.condition)}:{name:"unarmed",...WEAPON_PROFILES.unarmed,quality:1,condition:1};}
 const holderGear=holder=>gear(holder.inventory,(holder.player||holder).vitals?.statusEffects?.disarm?{}:holder.equipment);
@@ -322,11 +323,12 @@ function fireBow(state,scene,holder,attacker,target,id,aimed,attrs,skill,feedbac
  const hero=target===state.player,targetId=hero?"player":target.id,defender=hero?state:target;
  let block=0;
  if(hero&&e.blocking){const b=blockInfo(state);if(hit&&b.slot==="offHand"&&target.vitals.energy>=b.cost){target.vitals.energy=round(target.vitals.energy-b.cost);block=b.reduction;feedback.push({kind:"block",target:"player"});practice(target,"shields",3,events);wearSlot(state,"offHand",1,events);events.push("Tarcza osłania przed pociskiem.");}e.blocking=false;}
- const damage=hit?meleeDamage({...weapon,quality:weapon.quality*(QUALITY[arrow.quality]||1),condition:weapon.condition*conditionMultiplier(arrow.condition),str:attrs.DEX,skill,armor:fauna?0:(hero?0:SPECS[target.id].armor)+playerArmor(defender),critical,block}):0;
+ const spec=id==="player"&&attacker===state.player?combatSpecialization(weapon.name,aimed?"heavy":"light"):null;
+ const damage=hit?meleeDamage({...weapon,specialization:spec?specializationBonus(attacker,spec):0,quality:weapon.quality*(QUALITY[arrow.quality]||1),condition:weapon.condition*conditionMultiplier(arrow.condition),str:attrs.DEX,skill,armor:fauna?0:(hero?0:SPECS[target.id].armor)+playerArmor(defender),critical,block}):0;
  feedback.push({kind:"attack",actor:id,target:targetId,action:"light",direction},{kind:"projectile",from:{x:attacker.x+.5,y:attacker.y+.5},to:{x:ray.x+.5,y:ray.y+.5},duration:Math.min(420,Math.max(120,distance*60))});
  if(hit){if(fauna){const actual=hitFauna(target,damage);feedback.push({kind:"hit",target:targetId,amount:actual,direction,critical,rear:false});if(target.hp===0)feedback.push({kind:"defeat",target:targetId});}else{hitActor(target,damage,feedback,targetId,direction,{critical,rear:false},"pierce");if(damage>0)armorWear(defender,events);}}else feedback.push({kind:"miss",target:targetId});
  if(nextCombatRoll(e)<.6)placeGroundItem(state,{map:MAP,floor:0,x:ray.x,y:ray.y},arrow);
- practice(attacker,weaponSkill(weapon.name),hit&&damage>0?4:1,events);
+ practice(attacker,weaponSkill(weapon.name),hit&&damage>0?4:1,events);if(spec&&hit&&damage>0)recordSpecializationPractice(attacker,spec);
  wearSlot(holder,"mainHand",1,events);
  const prefix=id===JASON?"Jason: ":"";
  return {ok:true,damage,critical,direction,message:prefix+(hit?(weapon.ammo==="bolt"?"Trafienie bełtem: ":"Trafienie strzałą: ")+damage+" HP"+(critical?" · KRYTYK":"")+".":ray.clear?"Strzał chybiony.":"Pocisk zatrzymany przez przeszkodę.")};
@@ -545,9 +547,9 @@ export function huntAction(state,scene,id,action="light"){
   const r=fireBow(state,scene,state,p,a,"player",heavy,attrs,skill,feedback,events,false,true);if(!r.ok)return r;damage=r.damage;direction=r.direction;message=r.message;
  }else{
   if(!meleeReach(state,scene,state,p,a,"player"))return {ok:false,message:"Zwierzę nie jest w zasięgu broni."};
-  const modifiers=strikeModifiers(e,p,a,a.direction,attrs,skill);damage=meleeDamage({...weapon,str:attrs.STR,skill,heavy,armor:0,...modifiers});
+  const modifiers=strikeModifiers(e,p,a,a.direction,attrs,skill),spec=combatSpecialization(weapon.name,action);damage=meleeDamage({...weapon,str:attrs.STR,skill,heavy,armor:0,...modifiers,specialization:specializationBonus(p,spec)});
   const actual=hitFauna(a,damage);feedback.push({kind:"attack",actor:"player",target:a.id,action,direction},{kind:"hit",target:a.id,amount:actual,direction,...modifiers});
-  if(a.hp===0)feedback.push({kind:"defeat",target:a.id});if(actual>0)practice(p,weaponSkill(weapon.name),4,events);
+  if(a.hp===0)feedback.push({kind:"defeat",target:a.id});if(actual>0){practice(p,weaponSkill(weapon.name),4,events);recordSpecializationPractice(p,spec);}
   if(weapon.name!=="unarmed")wearSlot(state,"mainHand",heavy?2:1,events);
   message="Trafienie: "+actual+" HP"+damageLabel(modifiers)+".";
  }
@@ -587,8 +589,8 @@ export function playerCombatAction(state,action,scene){
  const heavy=action==="heavy",counter=action==="counter",cost=actionCost(state,counter?8:heavy?12:5);if(p.vitals.energy<cost)return {ok:false,message:"Za mało energii."};
  const weapon=holderGear(state),attrs=playerAttributesForCombat(p),skill=skillFor(state),modifiers=strikeModifiers(e,p,s,s.direction,attrs,skill),events=[];
  p.vitals.energy=round(p.vitals.energy-cost);e.playerCooldown=heavy?weapon.heavyTicks:weapon.lightTicks;e.blocking=false;e.counterTicks=0;e.counterTarget=null;
- const damage=meleeDamage({...weapon,str:attrs.STR,skill,heavy,counter,armor:SPECS[s.id].armor+playerArmor(s),...modifiers});const direction=attackDirection(p,s);e.playerFacing=direction;feedback.push({kind:"attack",actor:"player",target:s.id,action,direction});hitActor(s,damage,feedback,s.id,direction,modifiers,weapon.type,heavy,counter);
- if(damage>0)practice(p,weaponSkill(weapon.name),4,events);
+ const spec=combatSpecialization(weapon.name,action),damage=meleeDamage({...weapon,str:attrs.STR,skill,heavy,counter,armor:SPECS[s.id].armor+playerArmor(s),...modifiers,specialization:specializationBonus(p,spec)});const direction=attackDirection(p,s);e.playerFacing=direction;feedback.push({kind:"attack",actor:"player",target:s.id,action,direction});hitActor(s,damage,feedback,s.id,direction,modifiers,weapon.type,heavy,counter);
+ if(damage>0){practice(p,weaponSkill(weapon.name),4,events);recordSpecializationPractice(p,spec);}
  if(weapon.name!=="unarmed")wearSlot(state,"mainHand",heavy?2:1,events);if(damage>0)armorWear(s,events);
  endIfNeeded(state,events);return success((counter?"Kontra: ":"Trafienie: ")+damage+" HP"+damageLabel(modifiers)+"."+(events.length?" "+events.join(" "):""),{damage,...modifiers});
 }
