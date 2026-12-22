@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
-import {mkdir,unlink,symlink,utimes} from "node:fs/promises";
+import {mkdir,unlink,symlink,utimes,readFile} from "node:fs/promises";
 const mode=process.env.BRZEZINA_RENDERER||"ages";
 const gameUrl=process.env.KINGDOMS_GAME_URL||"http://127.0.0.1:8000/";
 const browser=await chromium.launch({headless:true});
@@ -80,18 +80,24 @@ try{
    return {title:document.title,version,hasIron:catalog.includes('"iron-bar":'),save:localStorage.getItem("kingdoms-test-preserve")};
   });
   console.log("HOT WORKER UPGRADE",JSON.stringify(upgraded));
-  assert.match(upgraded.title,/0\.4\.1\.2/);
+  assert.equal(upgraded.title,(await readFile("index.html","utf8")).match(/<title>([^<]+)<\/title>/)[1]);
   assert.equal(upgraded.version,"kingdoms-alpha-040013-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
  }
  console.log("SPAWN",JSON.stringify(await read()),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-10)));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/spawn.png"});
+ await page.evaluate(()=>document.querySelector("#openCharacter").click());
+ await page.locator("#characterPanel").waitFor({state:"visible"});
+ assert.match(await page.locator("#characterLevel").textContent(),/Poziom 1 \/ 100/);
+ assert.equal(await page.locator("#characterDevelop button:disabled").count(),8);
+ await page.locator("#characterClose").click();
+ await page.locator("#characterPanel").waitFor({state:"hidden"});
  const fresh=await read();
  assert.equal(fresh.runtime,"19","All nineteen actual residents must be registered");
  assert.ok(Number(fresh.local)>=7,"At 8 AM at least seven NPCs on the street");
  assert.ok(Number(fresh.rendered)>0,"Lena must be drawn at spawn");
  assert.equal(fresh.error,"");
  const data=await save();
- assert.equal(Object.keys(data.state.brzezina.routines).length,19);
+ assert.equal(Object.keys(data.state.brzezina.routines).length,19);assert.equal(data.state.player.progression.totalXP,0);
  console.log("LIVE SAVE",JSON.stringify({clock:data.state.clock,lena:data.state.brzezina.routines.scout,npcRecords:Object.keys(data.state.npcPopulations.maps.brzezina_001.people).length}));
  // Click an actual distant character on the map: a route, never an old
  // panel, and no automatic conversation when the route reaches the NPC.
