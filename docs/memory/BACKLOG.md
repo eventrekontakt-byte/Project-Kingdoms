@@ -1,10 +1,11 @@
 # Aktywny backlog — CMS 1.0
 
-2026-12-18 | Alpha 0.3.194 | DNS-CITY R4 31379ab — R3.1 komplet sześciu CI PASS; R4 lokalny Node rzeczywistej mapy PASS, dedykowany 50304436822 Node+Chromium PASS, full 50304437101 w toku, pozostałe 1/4 PASS, reszta w toku. D026: najpierw DNS Miasta 1, potem Brzezina R4A.
+Archiwalny checkpoint 2026-12-18 | Alpha 0.3.194 | DNS-CITY R4 31379ab — R3.1 komplet sześciu CI PASS; R4 lokalny Node rzeczywistej mapy PASS, dedykowany 50304436822 Node+Chromium PASS, full 50304437101 w toku, pozostałe 1/4 PASS, reszta w toku. D026: najpierw DNS Miasta 1, potem Brzezina R4A.
 Szczegóły zamkniętych partii: DEVELOPMENT_LOG i historia Git (573b47b).
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
+| M05 — rozwój | P0 aktywne | Alpha 0.4.1.4: katalog 8 atutów gotowy w kodzie; CI i balans. Dalej specjalizacje 20/40/60/80/100, szkolenia realnych NPC z czasem/kosztem/warunkami, rozszerzenie katalogów kompetencji. |
 | DNS-CITY R4/R5 | P0 aktywne | R4: publiczny plan dnia, realne źródło wody/ława/kram, ograniczona ścieżka, zapis i QA. R5: prawdziwe stanowiska RRS, współdzielone prawa/rezerwacja, rzeczywiste zapasy/czas, animacje i praca bez fikcyjnych zawodów/domów. Następnie NPC–NPC, osobowość, dialog/pamięć, reakcje i integracja. |
 | BRZEZINA-INTERACTION R4A | P0 po DNS-CITY | NPC i zajętość stanowisk, prawa dostępu do obiektów/pomieszczeń, rezerwacja/zwalnianie, wspólne akcje, handel i produkcja z rzeczywistych zapasów, dostawy rudy do kuźni, odroczone czynności/przerwania i zapis. Najpierw pilot, bez fikcyjnych NPC i zasobów. |
 | BRZEZINA-INTERACTION R5 | P0 po R4A | Audyt 442 stanowisk i pozostałych sensownych obiektów, PC/Android/offline, save, balans, animacje, ergonomia i odbiór. D025 przed transferem. |

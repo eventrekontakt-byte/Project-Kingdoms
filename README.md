@@ -2,10 +2,10 @@
 
 Offline 2D fantasy RPG and kingdom simulation — projekt rozwijany etapami zgodnie z GDD 1.0.
 
-## Stan: Alpha 0.3.44 — audyt MTL, etap I
-Pierwszy uruchamialny etap: mapa 2D, ruch, kolizje, wnętrze warowni, trzy kondygnacje, dwie klatki schodowe, kamera, zoom, trasa automatyczna, sterowanie dotykowe i klawiaturą, podstawowy zegar oraz lokalny zapis.
+## Stan: Alpha 0.4.1.4 — rozwój bohatera / M05
+Działa eksploracja 2D, walka, kampanie i zapis lokalny, atlas Minarolu, praktyka umiejętności, podstawowy handel/rzemiosło oraz poziomy 1–100 i trwałe atuty. AGES i legacy zachowane. MFS/MTL, NPC, gospodarka i świat są rozwijane etapami.
 
-**To nadal wersja rozwojowa.** Seria 0.3.x rozszerza MFS, walidator, Map Viewer i bibliotekę ręcznych szablonów MTL. Galeria r14 (163 szablony, 229 kondygnacji wnętrz) pozostaje w odbiorze, nie jest mapą produkcyjną. Rozwój DNS jest wstrzymany do stabilizacji mapy referencyjnej; postać, walka, gospodarka i polityka pozostają do kolejnych etapów. Szczegóły: docs/CHANGELOG.md i docs/DNS-ARCHITECTURE.md.
+**To nadal wersja rozwojowa.** Szczegóły bieżącego checkpointu: [CHAT_HANDOVER](docs/memory/CHAT_HANDOVER.md) i [CHANGELOG](docs/CHANGELOG.md).
 
 ## Uruchomienie
 - GitHub Pages: Settings → Pages → Deploy from a branch → main → /(root). Po publikacji uruchom adres wskazany przez GitHub Pages.

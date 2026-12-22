@@ -81,7 +81,7 @@ try{
   });
   console.log("HOT WORKER UPGRADE",JSON.stringify(upgraded));
   assert.equal(upgraded.title,(await readFile("index.html","utf8")).match(/<title>([^<]+)<\/title>/)[1]);
-  assert.equal(upgraded.version,"kingdoms-alpha-040013-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
+  assert.equal(upgraded.version,"kingdoms-alpha-040014-v1");assert.equal(upgraded.hasIron,true);assert.equal(upgraded.save,"preserved");
  }
  console.log("SPAWN",JSON.stringify(await read()),"ERRORS",JSON.stringify(errors),"CONSOLE",JSON.stringify(logs.slice(-10)));
  await page.screenshot({path:"qa-artifacts/brzezina-npc/spawn.png"});
@@ -89,6 +89,9 @@ try{
  await page.locator("#characterPanel").waitFor({state:"visible"});
  assert.match(await page.locator("#characterLevel").textContent(),/Poziom 1 \/ 100/);
  assert.equal(await page.locator("#characterDevelop button:disabled").count(),8);
+ await page.locator("#characterPerkDetails summary").click();
+ assert.equal(await page.locator("#characterPerks [data-perk]").count(),8);
+ assert.equal(await page.locator("#characterPerks button:disabled").count(),8);
  await page.locator("#characterClose").click();
  await page.locator("#characterPanel").waitFor({state:"hidden"});
  const fresh=await read();
@@ -355,7 +358,7 @@ try{
  // reserve inputs/pay, close the panel, reload at a later game-clock time.
  const estateFixture=structuredClone(data);
  const estatePlot=await page.evaluate(async()=>{
-  const {loadBrzezinaDev}=await import("./engine/mfs/brzezina-dev.js"),{estateManager,grant}=await import("./engine/estate-r040013.js?v=040013");
+  const {loadBrzezinaDev}=await import("./engine/mfs/brzezina-dev.js"),{estateManager,grant}=await import("./engine/estate-r040014.js?v=040014");
   const {bundle}=await loadBrzezinaDev(new URL("./maps/",document.baseURI).href);
   const manager=estateManager(bundle,{player:bundle.spawn,buildingEdits:{}}),p=manager.plots.get(grant);
   return {id:grant,front:p.fronts[0],plan:manager.suggest(p,0,2)};

@@ -1,4 +1,4 @@
-import {attributeCost,spendAttribute} from "../systems/progression.js?v=1.0.0";
+import {attributeCost,spendAttribute,perkRows,spendPerk} from "../systems/progression.js?v=1.0.0";
 import {craftingRows} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {gatheringRows} from "../systems/world-items.js?v=1.6.0";
 import {characterSheet} from "../systems/character-sheet.js?v=1.2.0";
@@ -16,8 +16,15 @@ export function setupCharacterSheet({getState,canOpen,onOpen,onClose,drawHero=as
   $("characterLevel").textContent="Poziom "+p.level+" / 100 · "+p.totalXP.toLocaleString("pl-PL")+" XP łącznie";
   $("characterXP").max=p.next||1;$("characterXP").value=p.next?p.xp:1;
   $("characterXPText").textContent=p.next?p.xp+" / "+p.next+" XP do awansu":"Maksymalny poziom";
-  $("characterPoints").textContent="Punkty atrybutów: "+p.attributePoints+" · Punkty atutów: "+p.perkPoints+" (katalog atutów w przygotowaniu)";
+  $("characterPoints").textContent="Punkty atrybutów: "+p.attributePoints+" · Punkty atutów: "+p.perkPoints+" / "+p.perkPointsEarned+" (wydane: "+p.perkPointsSpent+")";
   $("characterDevelop").replaceChildren(...s.attributes.map(a=>{const b=make("button"),cost=attributeCost(a.base+1);b.type="button";b.textContent=a.label+" +1 · "+(cost?cost+" pkt":"MAX");b.disabled=!cost||p.attributePoints<cost;b.onclick=()=>{if(spendAttribute(getState().player,a.id))render();};return b;}));
+  const rows=perkRows(getState().player);
+  $("characterPerks").replaceChildren(...rows.map(perk=>{
+   const row=make("div");row.className="character-perk";row.dataset.perk=perk.id;
+   const text=make("div"),name=make("strong",perk.label+" · "+perk.group),description=make("p",perk.description),req=make("small", "Wymagania: "+perk.requirements.join(" · "));
+   text.append(name,description,req);if(!perk.owned&&!perk.available){const note=make("small","Brakuje: "+perk.missing.join(", "));note.className="character-note";text.append(note);}
+   const b=make("button",perk.owned?"Nabyty":"Nabądź · "+perk.cost+" pkt");b.type="button";b.disabled=!perk.available;b.onclick=()=>{if(spendPerk(getState().player,perk.id)){ $("characterPerkStatus").textContent="Nabyto atut: "+perk.label+". Wybór jest trwały.";render();}};row.append(text,b);return row;
+  }));
   $("characterName").textContent=s.name;$("characterIdentity").textContent=s.race+" · "+s.build+" · "+s.mode;
   $("characterProfileNote").textContent=s.hasProfile?"Baza zawiera trwały rozwój; historia i kondycja modyfikują wynik.":"Starszy zapis / DEV: dostępne wartości robocze, brak pełnej historii.";
   $("characterAttributes").replaceChildren(...s.attributes.map(a=>{const tr=make("tr");tr.dataset.attribute=a.id;const th=make("th",a.label+" ("+a.id+")");th.scope="row";tr.append(th,make("td",num(a.base)),make("td",signed(a.lifepath)),make("td",signed(a.condition)),make("td",num(a.effective)));return tr;}));
@@ -34,7 +41,7 @@ export function setupCharacterSheet({getState,canOpen,onOpen,onClose,drawHero=as
  }
  function close(){if(panel.open)panel.close();}
  async function preview(){const rev=++revision,c=$("characterPortrait");c.dataset.ready="false";$("characterPortraitStatus").textContent="Podgląd sylwetki…";try{const ok=await drawHero(c,()=>rev===revision&&panel.open);if(rev===revision&&panel.open){c.dataset.ready=String(Boolean(ok));$("characterPortraitStatus").textContent=ok?"Sylwetka CTL":"Podgląd niedostępny";}}catch{if(rev===revision&&panel.open)$("characterPortraitStatus").textContent="Podgląd niedostępny";}}
- function open(){if(panel.open||!canOpen())return;onOpen();render();panel.showModal();panel.scrollTop=0;preview();}
+ function open(){if(panel.open||!canOpen())return;onOpen();$("characterPerkStatus").textContent="";render();panel.showModal();panel.scrollTop=0;preview();}
  $("openCharacter").onclick=open;$("characterClose").onclick=close;panel.addEventListener("close",()=>{revision++;onClose();});
  return {open,close,active:()=>panel.open,render};
 }

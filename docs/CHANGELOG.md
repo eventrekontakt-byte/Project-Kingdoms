@@ -1,3 +1,11 @@
+## Alpha 0.4.1.4 — M05: atuty bohatera
+
+- Karta postaci: katalog 8 trwałych atutów w czterech ścieżkach (zdrowie, energia, przetrwanie, rzemiosło). Koszt 1–3 pkt, wymagania poziomu, stałego atrybutu (z historią, bez przejściowej kondycji) i poprzedniego atutu. Widoczne dostępne/wydane punkty oraz brakujące wymagania. Bez resetu i automatycznego leczenia.
+- Rzeczywiste efekty: +8/+12 HP lub energii, −10%/−25% zużycia wypoczęcia, +3/+5 punktów oceny jakości osobistego rzemiosła. Wartości robocze do balansu; bez premii do produkcji przedsiębiorstwa, XP, fabuły lub surowców.
+- Zapis kompatybilny ze schema10: pole progression.perks, normalizacja nieznanych/powtórzonych/niedostępnych identyfikatorów i budżetu; wersja 1 zachowana. Starszy zapis otrzymuje pustą listę i pełne należne punkty. Historia postaci pozostaje niezmieniona.
+- Lokalny Node: M04/M05 (w tym faktyczna ocena receptury testowego stanowiska), M02/M03, M07/M10, zgodność 47 modułów fizycznych wersji i symulacja cache. Skorygowano starsze asercje DEV (brak profilu od 0.4.1.3 oznacza bazową wartość 10, nie null). Rozszerzono testy obu rendererów i offline; CI oraz fizyczny Android do potwierdzenia po publikacji.
+- Następne: specyficzne specjalizacje M05, szkolenia u istniejących NPC z kosztami i czasem, oraz dalsza mechanika wg GMS. Bez projektowania głównej fabuły i zmiany map.
+
 ## Alpha 0.3.40 — MTL: budynki publiczne i administracyjne
 
 - 6 ręcznie przygotowanych parterowych wzorców: ratusz dzielnicowy, urząd podatkowy, sąd lokalny, sąd miejski, siedziba cechu kupców, dom cechu rzemieślników. Dwie strefy funkcjonalne na budynek; wykorzystano istniejący katalog wyposażenia i dekoracji. Duże obiekty publiczne nadal wymagają indywidualnego projektu (MDS §59).

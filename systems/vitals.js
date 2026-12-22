@@ -1,4 +1,4 @@
-import {developedAttributes} from "./progression.js?v=1.0.0";
+import {developedAttributes,perkBonus} from "./progression.js?v=1.0.0";
 // GMS 1.0 M03/M08/M10 — needs, basic consumables and temporary wound effects.
 import {definition,itemName,waterPortions} from "./inventory.js?v=1.2.0";
 import {tileAt} from "../engine/world.js?v=0.3.29";
@@ -8,7 +8,7 @@ const bound=(n,max)=>Math.min(max,Math.max(0,n));
 const finite=(n,d)=>Number.isFinite(n)?n:d;
 export function vitalLimits(player){
  const end=developedAttributes(player).END,maximum=60+4*end;
- return {hp:maximum,energy:maximum,satiety:100,hydration:100,rest:100,morale:100,comfort:100};
+ return {hp:maximum+perkBonus(player,"hp"),energy:maximum+perkBonus(player,"energy"),satiety:100,hydration:100,rest:100,morale:100,comfort:100};
 }
 // COMBAT-002A: provisional durations in action seconds; refresh, never stack.
 export const STATUS_RULES=Object.freeze({bleeding:Object.freeze({label:"Krwawienie",seconds:6,hpPerSecond:1}),slow:Object.freeze({label:"Spowolnienie",seconds:4,movement:.8}),stun:Object.freeze({label:"Ogłuszenie",seconds:2}),stagger:Object.freeze({label:"Zachwianie",seconds:1}),weakness:Object.freeze({label:"Osłabienie",seconds:5,physical:.9,energy:.75}),disarm:Object.freeze({label:"Rozbrojenie",seconds:4}),panic:Object.freeze({label:"Panika",seconds:5}),knockdown:Object.freeze({label:"Przewrócenie",seconds:3})});
@@ -87,7 +87,7 @@ export function conditionSummary(player){
 export function advanceNeeds(player,minutes,activity="normal"){
  if(!Number.isFinite(minutes)||minutes<=0)return;
  const v=normalizeVitals(player.vitals,player),factor=({low:.75,normal:1,high:1.5})[activity]??1,hours=minutes/60*factor;
- for(const [k,rate] of Object.entries({satiety:3,hydration:5,rest:4}))v[k]=Math.max(0,v[k]-rate*hours);
+ for(const [k,rate] of Object.entries({satiety:3,hydration:5,rest:4}))v[k]=Math.max(0,v[k]-rate*hours*(k==="rest"?1-perkBonus(player,"fatigue")/100:1));
  player.vitals=v;
 }
 export function advanceWorldClock(state,minutes,activity="normal"){

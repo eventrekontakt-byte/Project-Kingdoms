@@ -108,7 +108,7 @@ assert.equal(JSON.stringify(cardState),beforeCard);assert.equal(sheet.attributes
 assert.ok(sheet.attributes.find(a=>a.id==="STR").condition<0);assert.equal(sheet.attributes.find(a=>a.id==="INT").condition,0);assert.equal(sheet.load.capacity,10+3*sheet.attributes.find(a=>a.id==="STR").effective);
 assert.equal(sheet.limits.hp,vitalLimits(cardState.player).hp);assert.equal(sheet.regenPerSecond,sheet.limits.energy*.05*.5);
 cardState.objects[BAGGAGE_ID].loot=[];assert.equal(characterSheet(cardState).baggage.coins,0);assert.equal(characterSheet(cardState).baggage.count,0);
-const legacySheet=characterSheet({player:{},inventory:[],equipment:{},objects:{}});assert.equal(legacySheet.hasProfile,false);assert.equal(legacySheet.attributes.find(a=>a.id==="INT").effective,null);assert.equal(legacySheet.baggage.available,false);assert.equal(legacySheet.formula,null);
+const legacySheet=characterSheet({player:{},inventory:[],equipment:{},objects:{}});assert.equal(legacySheet.hasProfile,false);assert.equal(legacySheet.attributes.find(a=>a.id==="INT").effective,10);assert.equal(legacySheet.baggage.available,false);assert.equal(legacySheet.formula,null);
 console.log("001E read-only sheet: eight attributes, history, actual inventory/baggage, condition, legacy");
 
 {

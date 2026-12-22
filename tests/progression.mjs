@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {defaultProfile} from "../systems/hero-profile.js";
-import {MAX_XP,xpToNext,attributeCost,normalizeProgression,progressionView,developedAttributes,awardGeneralXP,spendAttribute} from "../systems/progression.js";
-import {vitalLimits} from "../systems/vitals.js";
+import {MAX_XP,xpToNext,attributeCost,normalizeProgression,progressionView,developedAttributes,awardGeneralXP,spendAttribute,PERKS,perkRows,perkBonus,spendPerk} from "../systems/progression.js";
+import {vitalLimits,advanceNeeds} from "../systems/vitals.js";
 import {updateQuests} from "../systems/quests.js";
 import {characterSheet} from "../systems/character-sheet.js";
 import {serializeGame} from "../save/storage.js";
@@ -37,3 +37,27 @@ updateQuests(questState,[quest]);assert.equal(questState.quests[quest.id].status
 updateQuests(questState,[quest]);assert.equal(progressionView(questState.player).totalXP,45);
 const loaded=JSON.parse(JSON.stringify(questState));updateQuests(loaded,[quest]);assert.equal(progressionView(loaded.player).totalXP,45);
 console.log("PASS M04: all 99 thresholds, exact anti-farming tiers/remainders, day reset, spending and cap, real END, immutable creation profile, quest transition once, serialization, corrupt data");
+
+// M05: catalog, permanent purchases, real effects and legacy/corrupt saves.
+const xpAt=level=>Array.from({length:level-1},(_,i)=>xpToNext(i+1)).reduce((a,b)=>a+b,0);
+const fresh=level=>({heroProfile:defaultProfile(),progression:{totalXP:xpAt(level)},vitals:{hp:30,energy:20,satiety:100,hydration:100,rest:100}});
+assert.equal(PERKS.length,8);assert.equal(new Set(PERKS.map(p=>p.id)).size,8);
+const newHero=fresh(1),snap=structuredClone(newHero);assert.equal(spendPerk(newHero,"resilient"),false);assert.deepEqual(newHero,snap);assert.ok(perkRows(newHero).every(p=>!p.available));
+const five=fresh(5),initial=vitalLimits(five),health=structuredClone(five.vitals),profile=structuredClone(five.heroProfile);
+assert.equal(spendPerk(five,"resilient"),true);assert.equal(vitalLimits(five).hp,initial.hp+8);assert.equal(vitalLimits(five).energy,initial.energy);assert.deepEqual(five.vitals,health);assert.deepEqual(five.heroProfile,profile);
+assert.equal(progressionView(five).perkPoints,0);assert.equal(progressionView(five).perkPointsSpent,1);assert.equal(spendPerk(five,"resilient"),false);assert.equal(spendPerk(five,"fit"),false);assert.equal(spendPerk(five,"__proto__"),false);
+const saved=serializeGame({player:five,clock:{day:1,hour:8,minute:0},inventory:[],equipment:{},camera:{}}).state.player;
+assert.equal(perkBonus(JSON.parse(JSON.stringify(saved)),"hp"),8);assert.equal(progressionView(saved).perkPoints,0);
+const high=fresh(100);assert.equal(spendPerk(high,"iron-resilience"),false);assert.equal(spendPerk(high,"resilient"),true);assert.equal(spendPerk(high,"iron-resilience"),false);assert.ok(spendAttribute(high,"END"));assert.ok(spendAttribute(high,"END"));assert.ok(spendPerk(high,"iron-resilience"));assert.equal(perkBonus(high,"hp"),20);
+assert.ok(spendPerk(high,"fit"));assert.ok(spendPerk(high,"enduring"));assert.equal(perkBonus(high,"energy"),20);
+assert.ok(spendPerk(high,"wanderer"));for(let i=0;i<4;i++)assert.ok(spendAttribute(high,"WIL"));assert.ok(spendPerk(high,"iron-discipline"));assert.equal(perkBonus(high,"fatigue"),25);advanceNeeds(high,60);assert.equal(high.vitals.rest,97);assert.equal(high.vitals.satiety,97);assert.equal(high.vitals.hydration,95);
+assert.ok(spendPerk(high,"careful-craft"));for(let i=0;i<2;i++)assert.ok(spendAttribute(high,"DEX"));assert.ok(spendPerk(high,"precise-craft"));assert.equal(perkBonus(high,"craftQuality"),8);assert.equal(progressionView(high).perkPointsSpent,13);assert.equal(progressionView(high).perkPoints,7);
+const malformed=normalizeProgression({totalXP:xpAt(5),perks:["iron-resilience","unknown","resilient","resilient","fit"]},fresh(5));assert.deepEqual(malformed.perks,["resilient"]);assert.equal(progressionView({progression:malformed}).perkPoints,0);
+assert.deepEqual(normalizeProgression({totalXP:xpAt(100),perks:["iron-resilience"]},fresh(100)).perks,[]);assert.deepEqual(normalizeProgression({totalXP:xpAt(20)},fresh(20)).perks,[]);
+// Check the actual personal-workshop transaction preview, not merely a formula.
+const {registerMfs}=await import("../engine/mfs/core.js?v=0.3.29"),{craftPreview}=await import("../systems/brzezina-crafting.js"),{normalizeInventory}=await import("../systems/inventory.js?v=1.2.0");
+const facility={id:"test.perk.saw",type:"saw_bench",owner:"gracz",stations:[{action:"saw",capacity:1,approach:{x:1,y:1}}]};
+registerMfs({scenes:new Map([["test-perk-workshop",{width:3,height:3,blocked:()=>false,records:new Map([[facility.id,facility]]),objects:new Map([[5,facility]])}]])});
+const work={player:{...fresh(5),map:"test-perk-workshop",floor:0,x:1,y:1},clock:{day:1,hour:8,minute:0},inventory:normalizeInventory([{itemId:"wood",quantity:2}]),equipment:{}};
+const ordinary=craftPreview(work,facility,"plank");assert.ok(ordinary.ok,ordinary.message);assert.ok(spendPerk(work.player,"careful-craft"));const improved=craftPreview(work,facility,"plank");assert.ok(improved.ok,improved.message);assert.equal(improved.quality.score,ordinary.quality.score+3);assert.equal(improved.minutes,ordinary.minutes);assert.equal(improved.energy,ordinary.energy);assert.deepEqual(improved.materials,ordinary.materials);
+console.log("PASS M05 perks: eight catalog IDs, level/attribute/prerequisite/cost gates, legacy normalization, no healing/reset, persisted purchases, HP/energy/needs and actual crafting preview");
