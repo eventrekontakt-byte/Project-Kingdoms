@@ -62,11 +62,11 @@ await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await f
  await page.evaluate(()=>document.querySelector("#mainMenuBtn").click());await page.locator("#mainDevMenu").click();
  const savedBeforeAtlas=await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1"));
  await page.locator("#mainAtlas").click();await page.locator("#worldAtlas").waitFor({state:"visible"});await page.locator('[data-loc="city"]').click();
- assert.match(await page.locator("#atlasInfo").textContent(),/Brzezina.*Przeprawa pod Olszą.*Miasto 1/);
+ assert.match(await page.locator("#atlasRoute").textContent(),/Brzezina.*Przeprawa pod Olszą.*Miasto 1/);
  await mkdir("qa-artifacts/atlas",{recursive:true});await page.screenshot({path:"qa-artifacts/atlas/landscape.png"});
  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(200);await page.screenshot({path:"qa-artifacts/atlas/portrait.png"});
  assert.equal(await page.locator("#worldAtlas").evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
- await page.locator("#atlasOrigin").selectOption("city");await page.locator('[data-loc="city"]').click();assert.match(await page.locator("#atlasInfo").textContent(),/0 km · 0 h 0 min/);
+ await page.locator("#atlasOrigin").selectOption("city");await page.locator('[data-loc="city"]').click();assert.match(await page.locator("#atlasRoute").textContent(),/0 km · 0 h 0 min/);
  await page.locator("#worldAtlas .atlas-close").click();assert.equal(await page.locator("#worldAtlas").isVisible(),false);assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-campaigns-v1")),savedBeforeAtlas);
  console.log("ATLAS browser offline, route preview, no save mutation, both orientations PASS");
  await page.setViewportSize({width:853,height:394});

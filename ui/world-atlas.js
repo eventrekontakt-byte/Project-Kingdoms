@@ -25,7 +25,7 @@ function build(){
  dialog=el("dialog","atlas-dialog");dialog.setAttribute("aria-label","Atlas Minarolu");dialog.id="worldAtlas";
  const header=el("header","atlas-header");const heading=el("div");heading.append(el("small","atlas-era",atlas.era+" · PROJEKT REGIONALNY"),el("h2","","Minarol — "+atlas.region));const close=el("button","atlas-close","Zamknij ×");close.type="button";close.onclick=()=>dialog.close();header.append(heading,close);dialog.append(header);
  const content=el("div","atlas-content");mapWrap=el("div","atlas-mapwrap");
- canvas=el("canvas","atlas-map");canvas.setAttribute("aria-label","Projekt mapy regionalnej Minarolu: sześć lokacji i siedem traktów");mapWrap.append(canvas);
+ canvas=el("canvas","atlas-map");canvas.setAttribute("aria-label","Projekt mapy regionalnej Minarolu: sześć lokacji i siedem traktów");mapWrap.append(canvas);const routeSummary=el("section","atlas-route-summary");routeSummary.id="atlasRoute";routeSummary.setAttribute("aria-live","polite");mapWrap.append(routeSummary);
  const legend=el("div","atlas-legend");for(const [state,label] of Object.entries(status)){const line=el("span");const dot=el("i");dot.style.background=color[state];line.append(dot,document.createTextNode(label));legend.append(line);}mapWrap.append(legend);
  const details=el("aside","atlas-details");details.append(el("p","atlas-note","Geografia robocza. Traktów i planowanych miejsc nie można jeszcze używać w kampanii."));
  const field=el("label","atlas-label","Początek trasy");const from=el("select","atlas-select");from.id="atlasOrigin";for(const l of atlas.locations){const o=el("option","",l.name);o.value=l.id;from.append(o);}from.value=origin;from.onchange=()=>{origin=from.value;render();};field.append(from);details.append(field,el("h3","","Cel trasy"));
@@ -39,9 +39,9 @@ function build(){
 function render(){
  const l=atlas.locations.find(l=>l.id===selected),route=atlasRoute(atlas,origin,selected),src=atlas.locations.find(l=>l.id===origin);
  for(const b of dialog.querySelectorAll("[data-loc]"))b.setAttribute("aria-pressed",String(b.dataset.loc===selected));
- const info=$("atlasInfo");info.replaceChildren(el("h3","",l.name),el("p","atlas-note",l.description));
+ const info=$("atlasInfo"),summary=$("atlasRoute");summary.replaceChildren();info.replaceChildren(el("h3","",l.name),el("p","atlas-note",l.description));
  if(l.size)info.append(el("p","atlas-note","Proponowana mapa lokalna: "+l.size.join(" × ")+" pól."));
- if(route){const via=route.legs.map(e=>atlas.locations.find(l=>l.id===e.to).name);info.append(el("strong","atlas-route-value",(route.meters/1000).toLocaleString("pl-PL",{maximumFractionDigits:1})+" km · "+Math.floor(route.minutes/60)+" h "+route.minutes%60+" min"),el("p","atlas-note",[src.name,...via].join(" → ")),el("small","atlas-note","Szacowany marsz po traktach · skala robocza."));}
+ if(route){const via=route.legs.map(e=>atlas.locations.find(l=>l.id===e.to).name);summary.append(el("strong","atlas-route-value",(route.meters/1000).toLocaleString("pl-PL",{maximumFractionDigits:1})+" km · "+Math.floor(route.minutes/60)+" h "+route.minutes%60+" min"),el("p","atlas-route-path",[src.name,...via].join(" → ")));}
  paint();
 }
 function paint(){
@@ -74,7 +74,7 @@ function paint(){
   if(l.id===selected||l.id===origin){c.strokeStyle=l.id===selected?"#9c4a26":"#355c4b";c.lineWidth=2;c.beginPath();c.arc(px,py,radius+5,0,Math.PI*2);c.stroke();}
   c.fillStyle=color[l.status];c.strokeStyle="#f3e5b9";c.lineWidth=1.5;
   c.beginPath();if(l.kind==="city"){c.rect(px-radius,py-radius,radius*2,radius*2);}else if(l.kind==="ruin"||l.kind==="story"){c.moveTo(px,py-radius-1);c.lineTo(px+radius+2,py+radius);c.lineTo(px-radius-2,py+radius);c.closePath();}else c.arc(px,py,radius,0,Math.PI*2);c.fill();c.stroke();
-  const fs=Math.max(10,Math.min(14,scale*2.3));c.font="bold "+fs+"px Georgia";c.fillStyle="#3d3326";c.strokeStyle="#e1cf9f";c.lineWidth=3;c.textAlign=l.id==="city"?"right":"left";const tx=px+(l.id==="city"?-10:10),ty=py-9;c.strokeText(l.name,tx,ty);c.fillText(l.name,tx,ty);
+  const fs=Math.max(10,Math.min(14,scale*2.3));c.font="bold "+fs+"px Georgia";c.fillStyle="#3d3326";c.strokeStyle="#e1cf9f";c.lineWidth=3;const left=l.id==="city"||l.id==="farm";c.textAlign=left?"right":"left";const tx=px+(left?-10:10),ty=py+(l.id==="farm"?14:-9);c.strokeText(l.name,tx,ty);c.fillText(l.name,tx,ty);
  }
  c.fillStyle="#665536";c.font="bold 12px Georgia";c.textAlign="center";c.fillText("N",ox+atlas.width*scale-15,oy+14);c.beginPath();c.moveTo(ox+atlas.width*scale-15,oy+19);c.lineTo(ox+atlas.width*scale-20,oy+31);c.lineTo(ox+atlas.width*scale-10,oy+31);c.closePath();c.fill();
  const length=5000/atlas.metersPerUnit*scale,bx=ox+8,by=oy+atlas.height*scale-12;c.strokeStyle="#665536";c.lineWidth=2;c.beginPath();c.moveTo(bx,by);c.lineTo(bx+length,by);c.stroke();c.font="10px Georgia";c.textAlign="left";c.fillText("5 km",bx,by-4);
