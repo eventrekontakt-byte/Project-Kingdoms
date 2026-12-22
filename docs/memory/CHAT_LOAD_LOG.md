@@ -499,3 +499,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 - 2026-12-22 – CH1-SIDE-001: partia zamknięta kodowo; obciążenie chat wysokie (kompaktowanie kontekstu), kolejny chat od checkpointu, bez wymuszania zmiany. QA CI i Android otwarte.
 
 - 2026-12-22 — CH1-SIDE-001 QA: CI 9/10, log M05, reprodukcja i test 5/5. Smoke realnego dialogu kampanii dodany; monitor umiarkowany, checkpoint.
+
+- 2026-12-22 — CH1-SIDE-001: następne CI cca4508 4/4 PASS; c067411 AGES+legacy, realna nazwana kampania Wera, zapis PASS. Dodatkowe lokalne DOM double 2 ścieżki PASS. Monitor umiarkowany, checkpoint zamknięty kodowo, fizyczny Android do ręcznego odbioru.

@@ -24,7 +24,7 @@ Zadania są opcjonalne, zapisują się w M13, obserwacje i rzeczywiście usłysz
 - **Ogień w kuźni** — Jaromir, 2 porcje węgla drzewnego, rzemiosło lub handel, 35 XP. Nie dodano fikcyjnego złoża w r7.
 - **Wieści z sadu** — Wera prosi o bezpieczniejszą porę dostawy; rozmowa z Adą i powrót do Wery, 45 XP.
 - **Młyn, który pamiętał** — znaki na żarnach i worku, powrót do Idy, historia jej rodziców (robocze imię ojca Maksym), 45 XP. U Jasona można wrócić do młyna po zakończeniu głównego zadania, bez ponownego odkrywania magii.
-- Dostawy przyjmują legalny i zdatny zapas; zużycie realnego ekwipunku dokładnie raz, nie symulujemy późniejszego wykorzystania materiałów przez NPC. Zachowano dawne misje Brzeziny. Odbiór PC/Android, CI oraz balans w kolejnej partii; Miasto 1 jeszcze nie otwierane.
+- Dostawy przyjmują legalny i zdatny zapas; zużycie realnego ekwipunku dokładnie raz, nie symulujemy późniejszego wykorzystania materiałów przez NPC. Zachowano dawne misje Brzeziny. CI: pełne 4/4 na cca4508; dedykowany Chromium AGES i legacy (51178499226) PASS. Rzeczywista nazwana kampania: Wera → przyjęcie zadania → dziennik → śledzenie → zapis; PASS. Ręczny odbiór na Androidzie i balans pozostają do sprawdzenia. Miasto 1 jeszcze nie otwierane.
 
 ## Plan dalszych partii
 1. Wdrożone w partii 2: mapa starego młyna, skrzynia, pierwszy impuls i realna mana; odbiór przeglądarkowy/Android otwarty.
