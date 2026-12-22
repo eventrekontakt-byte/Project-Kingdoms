@@ -1,3 +1,4 @@
+import {awardGeneralXP} from "./progression.js?v=1.0.0";
 // Universal player workshop. One recipe catalog and one validated batch transaction.
 import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
 import {definition,addItems,inventorySummary} from "./inventory.js?v=1.2.0";
@@ -88,6 +89,7 @@ export function craftBatch(state,o,id,batches=1,method="standard",str=10){
   if(account&&Number.isSafeInteger(account.cash)&&account.cash>=0)account.cash+=fee;
   else{state.objects||={};const rec=state.objects[o.id]||={};rec.craftReceipts||=[];addItems(rec.craftReceipts,paid);}
  }
+ awardGeneralXP(state,"craft:"+id,5,{count:batches});
  return {ok:true,message:"Wytworzono: "+definition(r.output).name+" ×"+quantity+". Czas: "+minutes+" min.",quantity,quality:quality.quality};
 }
 export function useCraft(state,o,action){return craftBatch(state,o,action.slice(6)).message;}

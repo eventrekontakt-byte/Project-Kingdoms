@@ -1,9 +1,9 @@
+import {developedAttributes} from "./progression.js?v=1.0.0";
 // M17 resource extraction. Location adapters register authored, finite deposits.
 // State is campaign-local; a renderer, click or reload never recreates ore.
 import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
 import {definition,addItems,inventorySummary,unequip} from "./inventory.js?v=1.2.0";
 import {normalizeVitals,conditionAttributes} from "./vitals.js?v=1.3.4";
-import {effectiveAttributes} from "./hero-profile.js?v=1.2.0";
 import {campaignMinute,grantGathering,gatheringRows} from "./world-items.js?v=1.6.0";
 import {advanceEncounterClock} from "./party-combat.js?v=1.8.30";
 export const MINING=Object.freeze({minutes:25,energy:8,minEnergy:15,wear:4,tool:"pickaxe"});
@@ -58,7 +58,7 @@ export function mineOre(state,object){
  const cp=sim.inventory.find(r=>r.uid===tool.uid);
  cp.condition=Math.max(0,cp.condition-MINING.wear);if(!cp.condition)unequip(sim.equipment,"mainHand");
  addItems(sim.inventory,[{itemId:a.node.itemId,quantity,quality}],{owner:"gracz",origin:a.node.id,legal:"legal"});
- const profile=p.heroProfile,attrs=conditionAttributes(profile?effectiveAttributes(profile.attributes,profile.modifiers):{STR:10,DEX:10,END:10},p);
+ const attrs=conditionAttributes(developedAttributes(p),p);
  if(!inventorySummary(sim.inventory,attrs.STR).movable)return fail("Za duży ciężar rudy. Zwolnij miejsce w plecaku.");
  if(!advanceEncounterClock(sim,MINING.minutes,"high",MINING.minutes*60))return fail("Nie można przesunąć zegara.");
  const after=normalizeVitals(sim.player.vitals,sim.player);if(after.hp<=0)return fail("Praca byłaby przerwana przez krytyczny stan zdrowia.");

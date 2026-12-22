@@ -1,10 +1,10 @@
+import {developedAttributes} from "./progression.js?v=1.0.0";
 // M17/M19: local production stations, paid order escrow and campaign-time shifts.
 // No offline production and no access to the owner's inventory after dispatch.
 import {RECIPES,recipeById,batchSpec,METHODS} from "./crafting-catalog.js?v=1.0.0";
 import {craftMaterials,craftQuality,practiceCrafting,craftingRows,addCraftOutput} from "./brzezina-crafting.js?v=1.0.0";
 import {definition,addItems,inventorySummary} from "./inventory.js?v=1.2.0";
 import {normalizeVitals,conditionAttributes} from "./vitals.js?v=1.3.4";
-import {effectiveAttributes} from "./hero-profile.js?v=1.2.0";
 import {campaignMinute} from "./world-items.js?v=1.6.0";
 import {advanceEncounterClock} from "./party-combat.js?v=1.8.30";
 export const FACILITIES=Object.freeze({
@@ -120,7 +120,7 @@ export function workshopChange(state,b,id,op,args={}){
  }else if(op==="workshop_take"){
   const row=w.stock.find(r=>r.uid===args.uid),n=args.quantity;check(row&&int(n,1,row.quantity),"Nieprawidłowa ilość towaru.");
   const inv=structuredClone(state.inventory);addItems(inv,Array.from({length:definition(row.itemId).stackable?1:n},()=>({...row,quantity:definition(row.itemId).stackable?n:1})));
-  const p=state.player.heroProfile,str=conditionAttributes(p?effectiveAttributes(p.attributes,p.modifiers):{STR:10},state.player).STR;check(inventorySummary(inv,str).movable,"Za duży ciężar ekwipunku.");
+  const str=conditionAttributes(developedAttributes(state.player),state.player).STR;check(inventorySummary(inv,str).movable,"Za duży ciężar ekwipunku.");
   row.quantity-=n;w.stock=w.stock.filter(r=>r.quantity>0);state.inventory=inv;
  }else throw Error("Nieznana czynność warsztatu.");
  check(validWorkshop(w),"Nieprawidłowy wynik operacji warsztatu.");

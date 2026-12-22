@@ -1,3 +1,4 @@
+import {developedAttributes} from "./progression.js?v=1.0.0";
 // GMS 1.0 M03/M08/M10 — needs, basic consumables and temporary wound effects.
 import {definition,itemName,waterPortions} from "./inventory.js?v=1.2.0";
 import {tileAt} from "../engine/world.js?v=0.3.29";
@@ -6,7 +7,7 @@ export const VITAL_LABELS=Object.freeze({hp:"Zdrowie",energy:"Energia",satiety:"
 const bound=(n,max)=>Math.min(max,Math.max(0,n));
 const finite=(n,d)=>Number.isFinite(n)?n:d;
 export function vitalLimits(player){
- const profile=player?.heroProfile,end=Math.min(30,Math.max(1,finite(profile?.attributes?.END,10)+finite(profile?.modifiers?.END,0))),maximum=60+4*end;
+ const end=developedAttributes(player).END,maximum=60+4*end;
  return {hp:maximum,energy:maximum,satiety:100,hydration:100,rest:100,morale:100,comfort:100};
 }
 // COMBAT-002A: provisional durations in action seconds; refresh, never stack.

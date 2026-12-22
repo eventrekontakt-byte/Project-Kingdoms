@@ -25,7 +25,7 @@ for(const r of RECIPES){
  const preview=craftPreview(state,o,r.id);
  assert.ok(preview.ok,r.id+": "+preview.message);
  const res=craftBatch(state,o,r.id);
- assert.ok(res.ok,r.id+": "+res.message);assert.equal(qty(state,r.output),r.quantity);
+ assert.ok(res.ok,r.id+": "+res.message);assert.equal(state.player.progression.totalXP,5);assert.equal(qty(state,r.output),r.quantity);
  assert.equal(qty(state,"coins"),100-r.fee);
  for(const id of Object.keys(r.inputs))assert.equal(qty(state,id),0);
 }

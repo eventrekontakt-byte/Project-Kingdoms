@@ -1,7 +1,7 @@
+import {developedAttributes} from "./progression.js?v=1.0.0";
 import {normalizeCombatSkills,weaponSkill,combatSkillLevel,grantCombatPractice,combatSkillRows} from "./combat-skills.js?v=1.0.0";
 // PARTY-001A / COMBAT-001B. Local real-time actors, no plot flags or level scaling.
 import {normalizeVitals,vitalLimits,conditionEffects,conditionAttributes,advanceNeeds,advanceWorldClock,restPlayer,conditionSummary,consumeItem,consumableEffects,applyCombatStatus,advanceStatuses,statusSummary,combatActionBlocked} from "./vitals.js?v=1.3.3";
-import {effectiveAttributes} from "./hero-profile.js?v=1.2.0";
 import {conditionMultiplier,normalizeInventory,normalizeEquipment,inventorySummary,addItems,itemName,definition,equipItem,unequip,waterPortions} from "./inventory.js?v=1.2.0";
 import {QUALITY} from "../assets/catalogs/items/item-catalog.js?v=1.3.1";
 import {WALK_STEP_MS,localStepDuration,diagonalClear} from "../engine/movement.js?v=1.1.0";
@@ -101,7 +101,7 @@ export function normalizeEncounter(raw){
  out.guard=out.pending?.target==="player"&&["parry","dodge"].includes(raw.guard)&&!(out.pending.ranged&&raw.guard==="parry")?raw.guard:null;focusPending(out);out.counterTicks=out.active?Math.trunc(clamp(raw.counterTicks,0,8,0)):0;out.counterTarget=out.counterTicks&&isHostileId(raw.counterTarget)&&isFightingHostile(out.actors[raw.counterTarget])?raw.counterTarget:null;
  return out;
 }
-export function partyLimit(player){return Math.max(2,Math.min(6,2+Math.floor(clamp(player?.heroProfile?.attributes?.LDR,1,20,10)/5)));}
+export function partyLimit(player){return Math.max(2,Math.min(6,2+Math.floor(clamp(developedAttributes(player).LDR,1,20,10)/5)));}
 export function actorAt(state,id){return state?.encounter?.actors?.[id]||null;}
 // Multiple living hostiles; independent windups with a legacy-compatible focused threat.
 export function isFightingHostile(a){return !!(a&&a.vitals?.hp>0&&a.surrendered!==true&&a.released!==true&&a.escaped!==true);}
@@ -214,7 +214,7 @@ export function actorMarker(state,o){
  const a=actorAt(state,o.id);if(!a)return o;
  return {...o,geometry:{...o.geometry,x:a.x,y:a.y},runtimeActor:a};
 }
-export function playerAttributesForCombat(p){const h=p.heroProfile;return conditionAttributes(h?effectiveAttributes(h.attributes,h.modifiers):{STR:10,DEX:10,END:10},p);}
+export function playerAttributesForCombat(p){return conditionAttributes(developedAttributes(p),p);}
 const asPlayer=a=>({heroProfile:actorProfile(a.id),vitals:a.vitals});
 // PARTY-001C: physical items, existing M07/M10 rules, proximity and combat checks.
 export function manageableCompanion(state,id=JASON){

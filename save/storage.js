@@ -1,3 +1,4 @@
+import {normalizeProgression} from "../systems/progression.js?v=1.0.0";
 import {normalizeItemLayout} from "../ui/item-layout.js?v=1.0.0";
 import {normalizeExploration} from "../systems/environment.js?v=1.0.0";
 import {normalizeCombatSkills} from "../systems/combat-skills.js?v=1.0.0";
@@ -20,7 +21,7 @@ function normalizeObjectLoot(objects){const result=structuredClone(objects||defa
 export function serializeGame(state){
  const inventory=normalizeInventory(state.inventory),encounter=normalizeEncounter(state.encounter);
  const payload={schema:SAVE_SCHEMA,app:"0.3.61-alpha",savedAt:new Date().toISOString(),state:{
-  player:{...state.player,combatSkills:normalizeCombatSkills(state.player.combatSkills),vitals:normalizeVitals(state.player.vitals,state.player)},camera:{...state.camera},clock:{...state.clock},controlMode:state.controlMode,paused:state.paused,worldRegion:state.worldRegion||"pogranicze",worldPosition:{...state.worldPosition},worldMode:Boolean(state.worldMode),worldTravelMinutes:state.worldTravelMinutes||0,
+  player:{...state.player,progression:normalizeProgression(state.player.progression,state.player),combatSkills:normalizeCombatSkills(state.player.combatSkills),vitals:normalizeVitals(state.player.vitals,state.player)},camera:{...state.camera},clock:{...state.clock},controlMode:state.controlMode,paused:state.paused,worldRegion:state.worldRegion||"pogranicze",worldPosition:{...state.worldPosition},worldMode:Boolean(state.worldMode),worldTravelMinutes:state.worldTravelMinutes||0,
   exploration:normalizeExploration(state.exploration),buildingEdits:structuredClone(state.buildingEdits||{}),plotEdits:structuredClone(state.plotEdits||{}),gateStates:structuredClone(state.gateStates||{}),
   npcState:(state.npcs||[]).map(n=>({id:n.id,map:n.map,x:n.x,y:n.y,direction:n.direction,indoors:Boolean(n.indoors),indoorActivity:n.indoorActivity||null,phase:n.phase||"",met:n.met||0})),
   ambientState:structuredClone(state.ambientState||{serial:0,remembered:[],active:[]}),
@@ -40,7 +41,7 @@ export function loadGame(rawOverride){
  try{
   const raw=rawOverride===undefined?localStorage.getItem(SAVE_KEY):rawOverride;if(!raw)return null;
   const data=JSON.parse(raw);if(![1,2,3,4,5,6,7,8,9,10].includes(data.schema)||!data.state?.player||!data.state?.clock)return null;
-  let p=data.state.player;if(Object.hasOwn(p,"prologue")){const prologue=normalizePrologue(p.prologue);if(!prologue)return null;p.prologue=prologue;}if(Object.hasOwn(p,"heroProfile")){const profile=normalizeProfile(p.heroProfile);if(!profile)return null;p.heroProfile=profile;}if(p.hero){const hero=normalizeHero(p.hero);if(hero)p.hero=hero;else delete p.hero;}p.combatSkills=normalizeCombatSkills(p.combatSkills);p.vitals=normalizeVitals(p.vitals,p);let cityMigrated=false;const city=mfsScene("city_001");
+  let p=data.state.player;if(Object.hasOwn(p,"prologue")){const prologue=normalizePrologue(p.prologue);if(!prologue)return null;p.prologue=prologue;}if(Object.hasOwn(p,"heroProfile")){const profile=normalizeProfile(p.heroProfile);if(!profile)return null;p.heroProfile=profile;}if(p.hero){const hero=normalizeHero(p.hero);if(hero)p.hero=hero;else delete p.hero;}p.progression=normalizeProgression(p.progression,p);p.combatSkills=normalizeCombatSkills(p.combatSkills);p.vitals=normalizeVitals(p.vitals,p);let cityMigrated=false;const city=mfsScene("city_001");
   if(city&&(p.map==="site-city1"||p.map.startsWith("interior-city1-"))){
    if(rawOverride===undefined&&!localStorage.getItem(LEGACY_BACKUP_KEY))localStorage.setItem(LEGACY_BACKUP_KEY,raw);
    const pos={x:6,y:75};

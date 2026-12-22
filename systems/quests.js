@@ -1,3 +1,4 @@
+import {awardGeneralXP} from "./progression.js?v=1.0.0";
 // QUEST-001A / GMS M13. Deterministic state predicates and bounded campaign-local progress.
 import {observationFor} from "./observations.js?v=1.0.0";
 export const QUEST_VERSION=1;
@@ -77,7 +78,7 @@ function goalsSatisfied(q,r){
  return [...groups].every(group=>q.goals.some(g=>g.role==="alternative"&&g.group===group&&r.goals[g.id]?.done));
 }
 // Called on real campaign state changes; returns transitions for notification.
-// No synthetic rewards or XP, no timers independent of the shared clock.
+// General XP only on a committed transition to success; no synthetic timers.
 export function updateQuests(state,list,{allowDiscovery=true}={}){
  state.quests||={};const events=[];
  for(const q of list){
@@ -91,7 +92,7 @@ export function updateQuests(state,list,{allowDiscovery=true}={}){
    if(met&&!r.goals[g.id]?.done){r.goals[g.id]={done:true,at:stamp(state.clock)};events.push({id:q.id,type:"goal",goal:g.id,title:q.title});}
    if(g.live&&!met&&r.goals[g.id])delete r.goals[g.id];
   }
-  if(!q.deferred&&goalsSatisfied(q,r)){r.status="success";r.resolvedAt=stamp(state.clock);events.push({id:q.id,type:"success",title:q.title});}
+  if(!q.deferred&&goalsSatisfied(q,r)){r.status="success";r.resolvedAt=stamp(state.clock);awardGeneralXP(state,"quest:"+q.id,q.difficulty>=5?100:25+10*q.difficulty,{repeatable:false});events.push({id:q.id,type:"success",title:q.title});}
   else r.status="in_progress";
  }
  return events;

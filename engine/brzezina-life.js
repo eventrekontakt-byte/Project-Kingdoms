@@ -1,3 +1,4 @@
+import {awardGeneralXP} from "../systems/progression.js?v=1.0.0";
 import {marketState,settle} from "./brzezina-market.js?v=1.3.0";
 import {startDay,stepDay,whereabouts} from "./brzezina-day.js?v=1.4.0";
 import {addItems} from "../systems/inventory.js?v=1.2.0";
@@ -148,17 +149,17 @@ export function act(state,v,a,id){
  switch(id){
  case "start":q.stage=1;return "Lena podaje ci nazwisko sołtysa.";
  case "accept":q.stage=2;return "Kruk czeka na trakcie.";
- case "finish":q.stage=5;give("bread",3);give("bandage",2);return "Myto na trakcie · ukończono.";
+ case "finish":q.stage=5;give("bread",3);give("bandage",2);awardGeneralXP(state,"quest:brzezina-toll",75,{repeatable:false});return "Myto na trakcie · ukończono.";
  case "rod":q.fish=1;give("fishing-rod");give("grain",3);return "Wędka i ziarno są w ekwipunku.";
  case "fish":{
   const row=state.inventory.find(r=>r.itemId==="river-fish"&&Number.isSafeInteger(r.quantity)&&r.quantity>0&&r.legal==="legal"&&r.condition>0&&!Object.values(state.equipment||{}).includes(r.uid));
   if(!row)return "Potrzebujesz surowej ryby.";
   if(!--row.quantity)state.inventory.splice(state.inventory.indexOf(row),1);
-  give("cooked-fish",2);q.fish=2;return "Wera odkłada porcję dla warty.";
+  give("cooked-fish",2);q.fish=2;awardGeneralXP(state,"quest:brzezina-fish",25,{repeatable:false});return "Wera odkłada porcję dla warty.";
  }
  case "letter":q.letter=1;return "List od kowala zapisano w dzienniku wsi.";
  case "seal":q.letter=2;return "Masz odcisk prawdziwej pieczęci.";
- case "verify":q.letter=3;give("bandage",2);return "Masz dowód fałszerstwa.";
+ case "verify":q.letter=3;give("bandage",2);awardGeneralXP(state,"quest:brzezina-seal",40,{repeatable:false});return "Masz dowód fałszerstwa.";
  case "heal":p.vitals.hp=vitalLimits(p).hp;return "Rany opatrzone.";
  case "peace":q.stage=4;q.ending="peace";return "Sęk rzuca rozkaz w błoto i odchodzi.";
  case "fight":q.fight={id:a.id,hp:a.id==="thug"?18:30,turn:0,guard:false};return "Starcie rozpoczęte.";

@@ -12,7 +12,13 @@ Stan: propozycja zakresu, 22.12.2026. Podstawy: GMS M13/M15/M28, MDS 1.0, MFS 1.
 - Zatwierdzony układ: Valden, początek w Skalistym Przesmyku między Nyrą i Górami Koronnymi; Brzezina na wschodnim brzegu, Miasto 1 na zachodnim. Położenie na ilustracjach i odległości lokalne są przybliżone, nazwy w warstwie fizycznej nadrzędne wobec różnic na mapie politycznej.
 - Atlas dostępny podczas kampanii (M / Świat) i z menu DEV; nie przenosi bohatera, nie zmienia zapisu ani zegara; wcześniejszy prototyp podróży pozostaje DEV. Obie ilustracje w pakiecie offline.
 
-## 0.4.2 — ciągłość głównej fabuły
+## 0.4.1.3 — M04: ogólne doświadczenie i rozwój
+- Poziom 1–100, oddzielne od praktyki umiejętności XP, krzywa i koszty zgodne z GMS. Ręczne wydawanie punktów atrybutu (maks. rozwijana baza 20), zachowanie profilu startowego; rzeczywiste nowe wartości stosowane w kondycji, walce, udźwigu, górnictwie i obserwacji.
+- Punkty atutów naliczane co pięć poziomów, katalog atutów odłożony. Progi i punkty nie zależą od mapy. Przywracanie danych w schemacie zapisu 10: starszy zapis zaczyna poziom 1, bez retrospektywnych nagród.
+- Pierwsze źródła: ukończone zadania M13 i trzy istniejące zadania Brzeziny, udane partie rzemiosła, rzeczywiste transakcje, pokonanie wroga z obsługiwanym zdarzeniem walki. Balans pilota: 5 XP za partię/handel, 25 za wroga, zadania zależnie od trudności. Dzienny anty-farming per identyczna receptura, kupiec lub wróg; procenty GMS z zachowaniem ułamkowej reszty XP. Nie zmieniono fabuły ani dialogów.
+- Do wykonania: odkrywanie w M15, szkolenia, atuty, dodatkowe źródła XP i automatyczny rozwój M00; walidacja balansu w dłuższej kampanii.
+
+## 0.4.2 — ciągłość głównej fabuły (wstrzymana do opracowania przez autora)
 Najważniejsza luka: `prologue.crossroads.v1` ma już finał rozmowy o Brzezinie, lecz jest odroczony; nie ma jeszcze rzeczywistego przejścia kampanii do tej mapy. Brzezina r7 jest rewizją w odbiorze. 
 1. Zatwierdzić miejsce wyjścia w Przesmyku i wejścia w Brzezinie oraz reguły podróży grupy. Zakończenie prologu wymaga faktycznego skompletowania grupy i finalnej rozmowy; żadnego sukcesu przy samym kliknięciu "idź".
 2. Przenieść kampanię, zachowując persystencję świata, członków drużyny, zdrowie, przedmioty, historię rozmów, obserwacje i zegar. Przy błędzie wczytania nie wycofywać ani nie usuwać zapisu.

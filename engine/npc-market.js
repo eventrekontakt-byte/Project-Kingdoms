@@ -1,3 +1,4 @@
+import {awardGeneralXP} from "../systems/progression.js?v=1.0.0";
 import {craftQuality,materialScore} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {marketRecipe,missingMaterial} from "../systems/crafting-catalog.js?v=1.0.0";
 import {canRob,robBread} from "./city-crime.js?v=1.1.0";
@@ -238,7 +239,7 @@ function exchangeBasket(state,v,a,lines,str=10){
  state.inventory.splice(0,state.inventory.length,...next);Object.assign(s.stock,shop.stock);s.lots=shop.lots;s.cash+=balance;
  m.day=Math.max(m.day,count(state.clock.day));
  const message=selected.length===1?(selected[0].buy?"Kupiono":"Sprzedano")+" · "+selected[0].name+" ×"+selected[0].quantity+" za "+(buyTotal||sellTotal)+" monet.":"Wymiana zakończona · zakup "+buyTotal+" · sprzedaż "+sellTotal+" monet.";
- note(m,message);return {ok:true,message,balance,buyTotal,sellTotal};
+ note(m,message);awardGeneralXP(state,"trade:"+state.player.map+":"+a.id,5);return {ok:true,message,balance,buyTotal,sellTotal};
 }
 function exchange(state,v,a,offer,str=10){
  if(!available(state,v,a))return "Handel niedostępny.";

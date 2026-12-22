@@ -1,3 +1,4 @@
+import {attributeCost,spendAttribute} from "../systems/progression.js?v=1.0.0";
 import {craftingRows} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {gatheringRows} from "../systems/world-items.js?v=1.6.0";
 import {characterSheet} from "../systems/character-sheet.js?v=1.2.0";
@@ -11,9 +12,14 @@ export function setupCharacterSheet({getState,canOpen,onOpen,onClose,drawHero=as
  const pct=v=>Math.round(v*100)+"%";
  function pairs(host,rows){host.replaceChildren(...rows.flatMap(([label,value])=>[make("dt",label),make("dd",value)]));}
  function render(){
-  const s=characterSheet(getState());
+  const s=characterSheet(getState()),p=s.progression;
+  $("characterLevel").textContent="Poziom "+p.level+" / 100 · "+p.totalXP.toLocaleString("pl-PL")+" XP łącznie";
+  $("characterXP").max=p.next||1;$("characterXP").value=p.next?p.xp:1;
+  $("characterXPText").textContent=p.next?p.xp+" / "+p.next+" XP do awansu":"Maksymalny poziom";
+  $("characterPoints").textContent="Punkty atrybutów: "+p.attributePoints+" · Punkty atutów: "+p.perkPoints+" (katalog atutów w przygotowaniu)";
+  $("characterDevelop").replaceChildren(...s.attributes.map(a=>{const b=make("button"),cost=attributeCost(a.base+1);b.type="button";b.textContent=a.label+" +1 · "+(cost?cost+" pkt":"MAX");b.disabled=!cost||p.attributePoints<cost;b.onclick=()=>{if(spendAttribute(getState().player,a.id))render();};return b;}));
   $("characterName").textContent=s.name;$("characterIdentity").textContent=s.race+" · "+s.build+" · "+s.mode;
-  $("characterProfileNote").textContent=s.hasProfile?"Baza + Lifepath + kondycja. Pozostałe źródła modyfikatorów jeszcze nieaktywne.":"Starszy zapis / DEV: dostępne wartości robocze, brak pełnej historii.";
+  $("characterProfileNote").textContent=s.hasProfile?"Baza zawiera trwały rozwój; historia i kondycja modyfikują wynik.":"Starszy zapis / DEV: dostępne wartości robocze, brak pełnej historii.";
   $("characterAttributes").replaceChildren(...s.attributes.map(a=>{const tr=make("tr");tr.dataset.attribute=a.id;const th=make("th",a.label+" ("+a.id+")");th.scope="row";tr.append(th,make("td",num(a.base)),make("td",signed(a.lifepath)),make("td",signed(a.condition)),make("td",num(a.effective)));return tr;}));
   $("characterVitals").replaceChildren(...s.vitalRows.map(v=>{const row=make("div");row.dataset.stat=v.id;const line=make("div"),value=make("strong",num(v.value)+" / "+num(v.max)),bar=make("progress");line.append(make("span",v.label),value);bar.max=v.max;bar.value=v.value;bar.setAttribute("aria-label",v.label);row.append(line,bar);return row;}));
   pairs($("characterCombatSkills"),s.combatSkills.map(v=>[v.label,v.level+"/100 · "+(v.next?v.xp+"/"+v.next+" XP":"MAX")]));

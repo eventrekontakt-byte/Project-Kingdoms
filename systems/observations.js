@@ -1,10 +1,11 @@
+import {developedAttributes} from "./progression.js?v=1.0.0";
 // M12/M13 foundation: directly observed evidence with stable source and first discovery time.
 // Basic observations are routine (no roll); PER >=12 is a provisional detail threshold.
 import {PROLOGUE_OBSERVATIONS} from "../story/prologue-observations.js?v=1.0.0";
 export const OBSERVATION_VERSION=1, DETAIL_PER=12;
 const source=(id)=>Object.hasOwn(PROLOGUE_OBSERVATIONS,id)?PROLOGUE_OBSERVATIONS[id]:null;
 function timestamp(c){return Number.isSafeInteger(c?.day)&&c.day>0&&Number.isInteger(c.hour)&&c.hour>=0&&c.hour<24&&Number.isInteger(c.minute)&&c.minute>=0&&c.minute<60?{day:c.day,hour:c.hour,minute:c.minute}:null;}
-function perception(p){const a=p?.heroProfile?.attributes?.PER,m=p?.heroProfile?.modifiers?.PER;return Math.min(30,Math.max(1,(Number.isFinite(a)?a:10)+(Number.isFinite(m)?m:0)));}
+function perception(p){return developedAttributes(p).PER;}
 export function observationFor(state,id){
  const def=source(id),r=state?.objects?.[id]?.observation;
  if(!def||r?.version!==OBSERVATION_VERSION||r.source!==id)return null;
