@@ -529,3 +529,4 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 | 2026-12-22 | Alpha 0.4.1.4 | M05: 8 trwałych atutów, wymagania, rzeczywiste efekty, zapis zgodny; lokalny Node i release-check PASS, CI/Android do potwierdzenia | docs/CHANGELOG.md |
 
 | 2026-12-22 | Alpha 0.4.1.5 | M05: 27 specjalizacji, 5 stopni, praktyka realnych działań, skutki tylko dla ataku/receptury, karta/zapis, lokalne testy PASS; CI/Android oczekują | docs/CHANGELOG.md |
+| 2026-12-22 | Alpha 0.4.1.5 cache v2 | Offline CI wykrył 2 nieujęte adresy kanonicznych modułów; dodano do ACTIVE_SHELL, zaktualizowano boot i testy, lokalny shell PASS | docs/CHANGELOG.md |

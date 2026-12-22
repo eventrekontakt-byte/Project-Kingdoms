@@ -1,8 +1,9 @@
 // Active game shell only. Historical maps/tools are available online and cached on demand.
-const CACHE_VERSION="kingdoms-alpha-040015-v1";
+const CACHE_VERSION="kingdoms-alpha-040015-v2";
 const ASSETS=[
  "./engine/game-r040015.js?v=040015",
  "./systems/specializations-r040015.js?v=040015",
+ "./systems/specializations.js?v=1.0.0",
  "./engine/resident-dialogue-r040015.js?v=040015",
  "./engine/npc-day-r040015.js?v=040015",
  "./engine/npc-market-r040015.js?v=040015",
@@ -2034,6 +2035,7 @@ const ACTIVE_SHELL=[
  "./systems/combat-rules.js?v=1.0.4",
  "./systems/combat-skills.js?v=1.0.0",
  "./systems/crafting-catalog-r040015.js?v=040015",
+ "./systems/crafting-catalog.js?v=1.0.0",
  "./systems/dialogue.js?v=1.4.0",
  "./systems/environment.js?v=1.0.0",
  "./systems/estate-production-r040015.js?v=040015",
@@ -2059,6 +2061,7 @@ const ACTIVE_SHELL=[
  "./systems/ranged-combat.js?v=1.0.1",
  "./systems/seating.js?v=1.0.1",
  "./systems/specializations-r040015.js?v=040015",
+ "./systems/specializations.js?v=1.0.0",
  "./systems/starting-baggage.js?v=1.0.0",
  "./systems/starting-baggage.js?v=1.2.0",
  "./systems/vitals-r040015.js?v=040015",

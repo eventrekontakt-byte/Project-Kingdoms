@@ -3,6 +3,7 @@
 - 27 specjalizacji: 6 czynności bojowych i 21 istniejących receptur. Pięć stopni, wymagany poziom bazowy 20/40/60/80/100 oraz skumulowana skuteczna praktyka 10/25/50/100/150 (roboczy balans). Ręczny awans w Karcie postaci, +5–25% obrażeń danej akcji albo oceny jakości konkretnej receptury, bez punktów atutów i dodatkowego XP.
 - Praktyka po rzeczywistym trafieniu lub zakończeniu produkcji osobistej; bez naliczania za podgląd, odrzuconą akcję czy pracę przedsiębiorstwa/NPC. Zapis schema10 z opcjonalnym player.specializations v1, bez utraty starych zapisów; brak retroaktywnej praktyki.
 - Lokalny Node: progression (realna walka i udana/odrzucona transakcja), hero-profile, inventory, offline-shell i 48 wersjonowanych modułów PASS. Test offline rozszerzony o awans specjalizacji i zapis, test DEV o katalog. Test kampanii wcześniej zatrzymał się na ruchu 81,83; skorygowano zamykanie nowego atlasu w teście, dodano diagnostykę; CI po publikacji ma potwierdzić wynik.
+- Hotfix offline: CI 51096657791 wykrył brak dwóch kanonicznych adresów JS (specjalizacje i katalog rzemiosła). ACTIVE_SHELL uzupełniony, cache 040015-v2, test lokalny PASS.
 - Następne: szkolenia u istniejących NPC (koszt, czas, kompetencje, dostęp), rozszerzenie specjalizacji zbieractwa i obrony. Bez zmiany fabuły głównej i map. Android i nowy CI wymagają odbioru.
 
 ## Alpha 0.4.1.4 — M05: atuty bohatera
