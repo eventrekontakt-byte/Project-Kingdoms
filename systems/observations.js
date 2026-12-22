@@ -3,7 +3,8 @@ import {developedAttributes} from "./progression.js?v=1.0.0";
 // Basic observations are routine (no roll); PER >=12 is a provisional detail threshold.
 import {PROLOGUE_OBSERVATIONS} from "../story/prologue-observations.js?v=1.0.0";
 import {MILL_CRATE,MILL_NOTE} from "../story/chapter-mill.js?v=1.0.0";
-const CATALOG={...PROLOGUE_OBSERVATIONS,[MILL_CRATE]:MILL_NOTE};
+import {SIDE_OBSERVATIONS} from "../story/chapter-sidequests.js?v=1.0.0";
+const CATALOG={...PROLOGUE_OBSERVATIONS,[MILL_CRATE]:MILL_NOTE,...SIDE_OBSERVATIONS};
 export const OBSERVATION_VERSION=1, DETAIL_PER=12;
 const source=(id)=>Object.hasOwn(CATALOG,id)?CATALOG[id]:null;
 function timestamp(c){return Number.isSafeInteger(c?.day)&&c.day>0&&Number.isInteger(c.hour)&&c.hour>=0&&c.hour<24&&Number.isInteger(c.minute)&&c.minute>=0&&c.minute<60?{day:c.day,hour:c.hour,minute:c.minute}:null;}

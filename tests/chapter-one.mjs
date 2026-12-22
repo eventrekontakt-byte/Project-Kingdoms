@@ -102,3 +102,54 @@ assert.equal(canMillTravel(back,OLD_MILL),false);
 assert.ok(recordHeard(back,"ch1.brzezina.local7","mill","Widziałam skrzynię."));assert.ok(normalizeJournal(back.journal).statements["ch1.brzezina.local7:mill"]);
 assert.equal(normalizeMagic({...back.player.magic,mp:99999},back.player).mp,maxMana(back.player));
 console.log("PASS CH1-002: validated MFS mill, real door, adjacent seal activation, mana cost/regeneration, journal, Gogos quest, return and save");
+
+// CH1-SIDE-001: all seven optional quests, no city/main dependency, legitimate
+// deliveries, actual MFS observations, irreversible departure and revisits.
+import {QUESTS as SIDE_CATALOG,SIDE_QUESTS,SUPPLIES,SIDE_MILLSTONE,SIDE_SACK,closePrologueSideQuests,canMillTravel as canRevisit,planMillTravel as planRevisit,villageJasonGraph as sideGraph} from "../story/chapter-sidequests.js";
+import {sideTopics,applySideTopic} from "../systems/chapter-sidequests.js";
+import {recordObservation} from "../systems/observations.js";
+import {addItems} from "../systems/inventory.js";
+import {journalView} from "../systems/journal.js";
+assert.equal(SIDE_QUESTS.length,7);assert.ok(validateQuestCatalog(SIDE_CATALOG));
+const sq=id=>"side."+id+".v1",observe=(s,id)=>{s.objects[id]||={};return recordObservation(s,{id},s.objects[id]);};
+const pr=structuredClone(state);
+assert.ok(observe(pr,obj("corpse2")));updateQuests(pr,SIDE_CATALOG);
+assert.equal(pr.quests[sq("fallen")].status,"in_progress");
+observe(pr,obj("corpse2"));updateQuests(pr,SIDE_CATALOG);assert.ok(!pr.quests[sq("fallen")].goals.bodies);
+observe(pr,obj("corpse3"));observe(pr,obj("shelter"));updateQuests(pr,SIDE_CATALOG);assert.equal(pr.quests[sq("fallen")].status,"success");
+observe(pr,obj("weapon"));updateQuests(pr,SIDE_CATALOG);assert.equal(pr.quests[sq("captivity")].status,"in_progress");
+const peaceful=structuredClone(pr);mark(peaceful,obj("scout"),"hello","ask_role");mark(peaceful,obj("scout"),"hello","ask_ambush");updateQuests(peaceful,SIDE_CATALOG);assert.equal(peaceful.quests[sq("captivity")].status,"success");
+const expire=structuredClone(pr);closePrologueSideQuests(expire);assert.equal(expire.quests[sq("captivity")].status,"expired");assert.equal(expire.quests[sq("fallen")].status,"success");
+observe(pr,obj("cage"));updateQuests(pr,SIDE_CATALOG);assert.equal(pr.quests[sq("captivity")].status,"success");
+const village=structuredClone(back),mainBefore=structuredClone(village.quests[GOGOS_ID]);
+const npc=id=>({...roster.find(n=>n.id===id),map:village.player.map,floor:village.player.floor,x:village.player.x+1,y:village.player.y,sleeping:false});
+const talk=(s,n,id)=>{const r=applySideTopic(s,n,id);if(r.ok)updateQuests(s,SIDE_CATALOG);return r;};
+for(const d of SUPPLIES){
+ const n=npc(d.npc);assert.ok(sideTopics(village,n).some(t=>t.id===d.id+"_accept"));
+ assert.equal(talk(village,{...n,x:n.x+8},d.id+"_accept").ok,false);
+ assert.equal(talk(village,n,d.id+"_accept").ok,true);assert.equal(village.quests[sq(d.id)].status,"in_progress");
+ village.inventory=[];addItems(village.inventory,[{itemId:d.item,quantity:d.quantity,legal:"stolen"}]);assert.equal(talk(village,n,d.id+"_deliver").ok,false);assert.equal(village.inventory[0].quantity,d.quantity);
+ addItems(village.inventory,[{itemId:d.item,quantity:d.quantity+1,legal:"legal"}]);assert.equal(talk(village,n,d.id+"_deliver").ok,true);assert.equal(village.quests[sq(d.id)].status,"success");
+ assert.equal(village.inventory.find(r=>r.legal==="legal").quantity,1);
+ const inv=structuredClone(village.inventory),xp=structuredClone(village.player.progression);
+ assert.equal(talk(village,n,d.id+"_deliver").ok,false);updateQuests(village,SIDE_CATALOG);assert.deepEqual(village.inventory,inv);assert.deepEqual(village.player.progression,xp);
+}
+assert.equal(talk(village,npc("local0"),"orchard_message").ok,false);
+assert.ok(talk(village,npc("inn"),"orchard_accept").ok);
+assert.equal(talk(village,npc("inn"),"orchard_return").ok,false);
+assert.ok(talk(village,npc("local0"),"orchard_message").ok);
+assert.ok(talk(village,npc("inn"),"orchard_return").ok);assert.equal(village.quests[sq("orchard")].status,"success");
+assert.deepEqual(village.quests[GOGOS_ID],mainBefore);
+assert.ok(canRevisit(village,OLD_MILL));assert.ok(sideGraph(village).nodes.gogos.choices.some(c=>c.id==="travel_mill"));
+const revisited=planRevisit(village,mill.bundle.spawn,mill.bundle.scenes.get(OLD_MILL));assert.equal(revisited.quests[MILL_ID].status,"success");assert.equal(village.player.map,"brzezina_001");
+Object.assign(revisited.player,{map:MILL_ROOM,floor:0,x:7,y:3});
+const actualStone=objectAt(MILL_ROOM,0,8,3),actualSack=objectAt(MILL_ROOM,0,9,12);
+assert.equal(actualStone.id,SIDE_MILLSTONE);assert.equal(actualSack.id,SIDE_SACK);
+assert.equal(useObject(revisited,actualSack,"inspect"),"Podejdź do obiektu.");
+assert.match(useObject(revisited,actualStone,"inspect"),/wyryto/);updateQuests(revisited,SIDE_CATALOG);assert.equal(revisited.quests[sq("mill-memory")].status,"in_progress");
+Object.assign(revisited.player,{x:8,y:12});assert.match(useObject(revisited,actualSack,"inspect"),/kłosa/);updateQuests(revisited,SIDE_CATALOG);
+Object.assign(revisited.player,{map:OLD_MILL,x:23,y:22});Object.assign(revisited.encounter.actors[GROUP_IDS[0]],{x:23,y:23});
+const afterRevisit=planRevisit(revisited,input.bundle.spawn,actual);assert.ok(talk(afterRevisit,{...npc("local7"),map:afterRevisit.player.map,floor:0,x:afterRevisit.player.x+1,y:afterRevisit.player.y},"mill_memory").ok);assert.equal(afterRevisit.quests[sq("mill-memory")].status,"success");
+const sideSaved=loadGame(JSON.stringify(serializeGame(afterRevisit)));assert.ok(sideSaved);assert.equal(sideSaved.quests[sq("mill-memory")].status,"success");assert.ok(journalView(sideSaved,SIDE_CATALOG).knowledge.some(k=>k.source==="Żarna — stary młyn"));assert.ok(journalView(sideSaved,SIDE_CATALOG).knowledge.some(k=>k.source==="Ida"&&k.text.includes("Maksym")));
+assert.equal(sideSaved.quests[GOGOS_ID].status,"in_progress");
+console.log("PASS CH1-SIDE-001: 7 optional quests, both captive paths, expiry, actual inventory consumption, adjacent NPC, quest XP once, MFS objects, revisit, journal/save");

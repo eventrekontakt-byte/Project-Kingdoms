@@ -93,10 +93,11 @@ import {isBrzezinaStorage,equipmentAccess,equipmentNotice} from "../systems/brze
 import {activeSeat,standUp} from "../systems/seating.js?v=1.0.1";
 import {observationFor} from "../systems/observations.js?v=1.0.0";
 import {questConditionMet,updateQuests,questPresentation,validateQuestCatalog} from "../systems/quests.js?v=1.3.0";
-import {QUESTS,MAIN_PROLOGUE_ID,FINALE_READY,SHELTER_ID,MILL_ID,GOGOS_ID,OLD_MILL,MILL_ROOM,MILL_CRATE,isOldMillMap,survivorDialogue,jasonFollowup,villageJasonGraph,millJasonGraph,villageTopic,admittedBrzezina,admittedMill,storyActors,canDepart,planArrival,canMillTravel,planMillTravel} from "../story/chapter-mill.js?v=1.0.0";
+import {QUESTS,MAIN_PROLOGUE_ID,FINALE_READY,SHELTER_ID,MILL_ID,GOGOS_ID,OLD_MILL,MILL_ROOM,MILL_CRATE,isOldMillMap,survivorDialogue,jasonFollowup,villageJasonGraph,millJasonGraph,villageTopic,admittedBrzezina,admittedMill,storyActors,canDepart,planArrival,canMillTravel,planMillTravel,closePrologueSideQuests,SIDE_TARGETS} from "../story/chapter-sidequests.js?v=1.0.0";
+import {sideTopics,applySideTopic} from "../systems/chapter-sidequests.js?v=1.0.0";
 import {loadOldMill} from "./mfs/old-mill.js?v=1.0.0";
 import {normalizeMagic,maxMana} from "../systems/magic.js?v=1.0.0";
-import {roster as brzezinaRoster} from "./brzezina-residents.js?v=1.0.0";
+import {roster as brzezinaRoster} from "./brzezina-residents.js?v=1.1.0";
 if(!validateQuestCatalog(QUESTS))throw Error("Nieprawidłowy katalog zadań.");
 import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.219";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
@@ -236,11 +237,11 @@ let pendingJasonReactions=[];
 function refreshQuests(announce=true){
  // Prologue pilot is a local personal goal; never activate in legacy/other maps.
  if((state.player.map!=="prologue_001"&&!(activeCampaignId&&admittedBrzezina(state)&&(isBrzezinaDevMap(state.player.map)||isOldMillMap(state.player.map))))||state.player.prologue?.intro==="pending")return [];
- const catalog=activeCampaignId?QUESTS:QUESTS.filter(q=>q.category!=="main");
+ const catalog=activeCampaignId?QUESTS:QUESTS.filter(q=>q.category!=="main"&&!q.id.startsWith("side."));
  const events=updateQuests(state,catalog);
  if(events.some(e=>e.id===MAIN_PROLOGUE_ID&&e.type==="discovered")&&!state.journal?.tracked){state.journal||=normalizeJournal();state.journal.tracked=MAIN_PROLOGUE_ID;}
  const next=events.find(e=>e.type==="discovered"&&[SHELTER_ID,MILL_ID,GOGOS_ID].includes(e.id));if(next){state.journal||=normalizeJournal();state.journal.tracked=next.id;}
- if(announce){const e=events.find(x=>x.type==="success")||events.find(x=>x.type==="discovered");if(e)notify((e.type==="success"?"Ukończono: ":[MAIN_PROLOGUE_ID,SHELTER_ID,MILL_ID,GOGOS_ID].includes(e.id)?"Zadanie główne: ":"Nowy cel osobisty: ")+e.title);}
+ if(announce){const e=events.find(x=>x.type==="success")||events.find(x=>x.type==="discovered");if(e)notify((e.type==="success"?"Ukończono: ":[MAIN_PROLOGUE_ID,SHELTER_ID,MILL_ID,GOGOS_ID].includes(e.id)?"Zadanie główne: ":e.id.startsWith("side.")?"Zadanie poboczne: ":"Nowy cel osobisty: ")+e.title);}
  if(announce&&activeCampaignId)for(const id of reactionIds(events))if(!alreadyReacted(state,id)&&!pendingJasonReactions.includes(id))pendingJasonReactions.push(id);
  if(events.length){updateJournalHud();characterRedraw=true;}
  return events;
@@ -294,7 +295,8 @@ function updateJournalHud(){updateCityPromises();
  }
  const task=selectedHudTask(),el=$("trackedQuestHud"),goal=currentGoal(task);el.hidden=false;const title=task?.title||"Brak aktywnego zadania",label=goal?.label||(task?.continuationPending?"Dalszy ciąg w przygotowaniu":task?"Nowe cele wkrótce":"Odkrywaj świat lub zajrzyj do dziennika."),progress=task?task.goals.filter(x=>x.role==="required"&&x.done).length+"/"+task.goals.filter(x=>x.role==="required").length:"";const sig=title+"|"+label+"|"+progress;if(el.dataset.signature!==sig){el.dataset.signature=sig;$("trackedQuestTitle").textContent=title;$("trackedQuestGoal").textContent=label;$("trackedQuestProgress").textContent=progress;}}
 function tryJasonReaction(){if(!pendingJasonReactions.length||!activeCampaignId||menuActive()||activeNpc||dialogueMotion||state.paused||document.hidden||interiorLoading||strategic?.active()||combatActive(state)||visual.active)return;const id=pendingJasonReactions[0];if(alreadyReacted(state,id)){pendingJasonReactions.shift();return;}const n=companionDialogue();if(!n)return;pendingJasonReactions.shift();n.reactionDialogue=reactionGraph(id);n.dialogue=n.reactionDialogue;showNPCDialogue(n,n.dialogue.start);}
-function activeQuestMarkers(fog){const task=selectedHudTask(),p=state.player;if(activeCampaignId&&admittedMill(state)&&isOldMillMap(p.map)){const g=currentGoal(task),scene=mfsScene(p.map);let a=null;if(p.map===OLD_MILL&&["seal","manifest","ledger"].includes(g?.id))a=scene?.places[0];else if(p.map===MILL_ROOM&&["seal","manifest","ledger"].includes(g?.id))a=scene?.records.get(MILL_CRATE)?.geometry;else if(p.map===MILL_ROOM&&g?.id==="explain")a=scene?.places[0];else if(p.map===OLD_MILL&&["explain","return"].includes(g?.id))a=state.encounter.actors[JASON];return a?[{id:"mill-goal",x:a.x,y:a.y,map:p.map,floor:0,color:"#f4cb65"}]:[];}if(activeCampaignId&&admittedBrzezina(state)&&isBrzezinaDevMap(p.map)){const goal=currentGoal(task),id={wera:"inn",nadzieja:"herbal",dobromir:"elder",ida:"local7",jason:JASON}[goal?.id];if(!id)return [];const actor=id===JASON?storyVillageActors().find(a=>a.id===id):npcWorld.actors(state).find(a=>a.id===id);return actor&&actor.map===p.map&&actor.floor===p.floor?[{id,x:actor.x,y:actor.y,map:p.map,floor:p.floor,color:"#f4cb65"}]:[];}return questMarkers(task,state,mfsScene(p.map),fog);}
+function activeQuestMarkers(fog){const task=selectedHudTask(),p=state.player;
+ if(task?.id.startsWith("side.")){const goal=currentGoal(task),scene=mfsScene(p.map),ids=SIDE_TARGETS[task.id]?.[goal?.id]||[],out=[];for(const id of ids){const actor=(state.encounter?.actors?.[id]||npcWorld.actors(state).find(a=>a.id===id)),record=scene?.records?.get(id),g=actor||record?.geometry;if(actor&&(actor.map!==p.map||actor.floor!==p.floor||actor.vitals?.hp===0)||!Number.isFinite(g?.x)||!Number.isFinite(g?.y)||fog&&fog.status(g.x,g.y)<(actor?2:1))continue;if(state.objects?.[id]?.observation)continue;out.push({id,x:g.x,y:g.y,map:p.map,floor:p.floor,color:"#a8d7f0"});}return out;}if(activeCampaignId&&admittedMill(state)&&isOldMillMap(p.map)){const g=currentGoal(task),scene=mfsScene(p.map);let a=null;if(p.map===OLD_MILL&&["seal","manifest","ledger"].includes(g?.id))a=scene?.places[0];else if(p.map===MILL_ROOM&&["seal","manifest","ledger"].includes(g?.id))a=scene?.records.get(MILL_CRATE)?.geometry;else if(p.map===MILL_ROOM&&g?.id==="explain")a=scene?.places[0];else if(p.map===OLD_MILL&&["explain","return"].includes(g?.id))a=state.encounter.actors[JASON];return a?[{id:"mill-goal",x:a.x,y:a.y,map:p.map,floor:0,color:"#f4cb65"}]:[];}if(activeCampaignId&&admittedBrzezina(state)&&isBrzezinaDevMap(p.map)){const goal=currentGoal(task),id={wera:"inn",nadzieja:"herbal",dobromir:"elder",ida:"local7",jason:JASON}[goal?.id];if(!id)return [];const actor=id===JASON?storyVillageActors().find(a=>a.id===id):npcWorld.actors(state).find(a=>a.id===id);return actor&&actor.map===p.map&&actor.floor===p.floor?[{id,x:actor.x,y:actor.y,map:p.map,floor:p.floor,color:"#f4cb65"}]:[];}return questMarkers(task,state,mfsScene(p.map),fog);}
 function companionScene(){const scene=mfsScene(state.player.map);return scene?.id==="brzezina_001"?{...scene,blocked:(x,y)=>scene.blocked(x,y)||Boolean(npcWorld.at(state,state.player,x,y))}:scene;}
 let partyPortraitPending=false,partyPortraitReady=false;
 function setPartyExpanded(open){if(open)enqueueTutorial("party");const dock=$("partyDock");dock.dataset.open=String(open);$("partyIcon").setAttribute("aria-expanded",String(open));$("partyFlyout").inert=!open;$("partyFlyout").setAttribute("aria-hidden",String(!open));}
@@ -1280,7 +1282,7 @@ async function departToBrzezina(){
   advanceEncounterClock(moved,240,"normal");
   if(!questConditionMet(FINALE_READY,moved))throw Error("Stan grupy nie pozwala dokończyć podróży. Odpocznij i spróbuj ponownie.");
   updateQuests(moved,QUESTS);if(!admittedBrzezina(moved))throw Error("Nie ukończono wszystkich wymaganych celów prologu.");
-  moved.journal=normalizeJournal(moved.journal);moved.journal.tracked=SHELTER_ID;
+  closePrologueSideQuests(moved);moved.journal=normalizeJournal(moved.journal);moved.journal.tracked=SHELTER_ID;
   const payload={...before,savedAt:new Date().toISOString(),state:moved},data=loadGame(JSON.stringify(payload));if(!data)throw Error("Nie udało się potwierdzić zgodności zapisu po podróży.");
   registry.save(id,payload);applyCampaign(data);$("saveStatus").textContent="Zapisano przybycie do Brzeziny";notify("Brzezina · Rozdział I: Iskra pośród popiołów");
  }catch(error){console.error("Chapter I travel",error);notify(error.message||"Nie udało się dotrzeć do Brzeziny. Zapis pozostał bez zmian.");}finally{overlay.hidden=true;storyTravelBusy=false;draw();}
@@ -1847,6 +1849,7 @@ function renderResidentDialogue(n,topic,message,speech,add){
  // Only after acknowledging the greeting does the actual business appear.
  if(!message)say(villageNpc&&["thug","chief"].includes(n.id)?"Dobrze. Mów, czego ode mnie chcesz.":"Jestem do twojej dyspozycji. Powiedz, co cię sprowadza.");
  if(villageNpc&&activeCampaignId&&admittedBrzezina(state)){const t=villageTopic(state,n.id);if(t)choice(t.label,()=>{const id="ch1.brzezina."+n.id,entry=beginDialogue(state.dialogueMemory,id,state.clock.day);rememberDialogueChoice(entry,"story",{id:t.id,remember:true});recordHeard(state,id,t.id,t.reply);refreshQuests();go("hub",t.reply);},"story-"+t.id);}
+ if(villageNpc&&activeCampaignId)for(const t of sideTopics(state,n))choice(t.label,()=>{const result=applySideTopic(state,n,t.id);if(result.ok){syncPlayerGear();refreshQuests();draw();}go("hub",result.reply);},"side-"+t.id);
  if(villageNpc&&n.important)choice("Chcę zapytać, czy masz do mnie sprawę.",()=>go("quest"),"quest");
  choice("Porozmawiaj",()=>go("social"),"social");
  if(villageNpc||!urban)choice(villageNpc?"Co dzieje się we wsi?":"Co słychać w okolicy?",()=>go("village"),"village");
