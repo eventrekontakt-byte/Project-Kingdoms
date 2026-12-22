@@ -444,7 +444,7 @@ try{
  console.log("FURNITURE BROWSER PASS",mode);
  // Campaign-only quest UI smoke. Reuse the proven adjacent Wera position;
  // this disposable slot models arrival after the rescue, never alters DEV.
- if(mode==="ages"&&!process.env.KINGDOMS_UPGRADE_LINK){
+ if(mode==="ages"){
   const payload=structuredClone(tradeData),fixtureId="qa-side-ch1",stamp={day:payload.state.clock.day,hour:payload.state.clock.hour,minute:payload.state.clock.minute};
   payload.state.player.prologue={id:"prl-caravan-v1",intro:"complete",awakening:"complete"};
   payload.state.quests={"prologue.crossroads.v1":{id:"prologue.crossroads.v1",version:1,status:"success",discoveredAt:stamp,acceptedAt:stamp,resolvedAt:stamp,goals:{}}};
