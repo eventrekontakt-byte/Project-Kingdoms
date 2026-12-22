@@ -25,11 +25,18 @@ export async function openAtlas({mapId=null,canOpen=()=>true,onOpen=()=>{},onErr
   loading=atlas?Promise.resolve({data:atlas,images}):getAtlas();const result=await loading;
   if(!canOpen())return false;atlas=result.data;images=result.images;
   origin=atlas.locations.find(l=>l.mapId===mapId)?.id||"rocky-pass";selected=origin==="brzezina"?"city":"brzezina";view="world";layer="geographic";
-  build();onOpen();dialog.showModal();resetCamera();render();return true;
+  build();onOpen();dialog.showModal();resetCamera();render();canvas.focus({preventScroll:true});return true;
  }catch(error){onError("Atlas: "+error.message);return false;}
  finally{loading=null;if(trigger?.tagName==="BUTTON")trigger.disabled=false;}
 }
 $("mainAtlas")?.addEventListener("click",()=>openAtlas());
+// Listen at capture phase: focus can be restored by the game while a modal is
+// opening, and closing with M must never propagate into the game's open action.
+window.addEventListener("keydown",event=>{
+ if(dialog?.open&&!event.repeat&&(event.code==="KeyM"||event.key?.toLowerCase()==="m")&&!event.target?.matches?.("input,select,textarea")){
+  event.preventDefault();event.stopImmediatePropagation();dialog.close();
+ }
+},true);
 function resetCamera(){
  const source=view==="world"?images[layer]:atlas;
  camera=new AtlasCamera(source.naturalWidth||source.width,source.naturalHeight||source.height,view==="world"?8:6);const r=canvas.getBoundingClientRect();camera.resize(r.width,r.height).reset();
@@ -62,7 +69,7 @@ function build(){
  bindGestures();
  observer=new ResizeObserver(()=>{if(dialog?.open&&camera)paint();});observer.observe(canvas);
  dialog.addEventListener("close",()=>{observer?.disconnect();trigger?.focus();});
- dialog.addEventListener("keydown",event=>{if(event.code==="KeyM"&&!event.target.matches("input,select,textarea")){event.preventDefault();dialog.close();}});
+
 }
 function render(){
  $("atlasWorld").setAttribute("aria-pressed",String(view==="world"));$("atlasRegion").setAttribute("aria-pressed",String(view==="region"));
@@ -122,7 +129,7 @@ function paint(){
  c.setLineDash([]);
  const route=atlasRoute(atlas,origin,selected);for(const leg of route?.legs||[]){stroke(leg.connection.points);c.strokeStyle="#f8e6ac";c.lineWidth=Math.max(5,scale*1.2);c.stroke();c.strokeStyle="#a05c31";c.lineWidth=Math.max(2,scale*.55);c.stroke();}
  c.restore();c.strokeStyle="#8c784c";c.lineWidth=1;c.strokeRect(ox,oy,atlas.width*scale,atlas.height*scale);
- c.font="italic "+Math.max(11,Math.min(16,scale*2.7))+"px Georgia";c.fillStyle="#655c40";c.textAlign="center";if(scale>=3){c.fillText("Góry Koronne",x(92),y(59));c.fillText("Dolina Koronna",x(37),y(9));c.fillStyle="#416a70";c.fillText("Nyra",x(44),y(54));}
+ c.font="italic "+Math.max(10,Math.min(16,scale*2.7))+"px Georgia";c.fillStyle="#655c40";c.textAlign="center";c.save();c.translate(x(93),y(42));c.rotate(-Math.PI/2);c.fillText("Góry Koronne",0,0);c.restore();c.fillText("Dolina Koronna",x(37),y(8));c.fillStyle="#416a70";c.fillText("Nyra",x(44),y(54));
  for(const l of atlas.locations){
   const px=x(l.x),py=y(l.y),radius=l.kind==="city"?8:6;
   if(l.id===selected||l.id===origin){c.strokeStyle=l.id===selected?"#9c4a26":"#355c4b";c.lineWidth=2;c.beginPath();c.arc(px,py,radius+5,0,Math.PI*2);c.stroke();}
