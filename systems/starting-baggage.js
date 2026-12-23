@@ -57,6 +57,11 @@ export const PRESET_BAGGAGE=Object.freeze({
     [
       "cheese",
       1
+    ],
+    [
+      "dagger",
+      1,
+      "poor"
     ]
   ],
   "farmer": [
@@ -76,6 +81,10 @@ export const PRESET_BAGGAGE=Object.freeze({
     [
       "cheese",
       2
+    ],
+    [
+      "dagger",
+      1
     ]
   ],
   "apprentice": [
@@ -96,6 +105,11 @@ export const PRESET_BAGGAGE=Object.freeze({
     [
       "iron-bar",
       1
+    ],
+    [
+      "dagger",
+      1,
+      "poor"
     ]
   ],
   "master_craftsman": [
@@ -111,6 +125,11 @@ export const PRESET_BAGGAGE=Object.freeze({
     [
       "charcoal",
       3
+    ],
+    [
+      "mace",
+      1,
+      "poor"
     ]
   ],
   "merchant": [
@@ -126,6 +145,10 @@ export const PRESET_BAGGAGE=Object.freeze({
     [
       "wine",
       2
+    ],
+    [
+      "dagger",
+      1
     ]
   ],
   "innkeeper": [
@@ -145,6 +168,10 @@ export const PRESET_BAGGAGE=Object.freeze({
     [
       "cup",
       2
+    ],
+    [
+      "dagger",
+      1
     ]
   ],
   "mercenary": [
@@ -196,6 +223,11 @@ export const PRESET_BAGGAGE=Object.freeze({
     [
       "salve",
       1
+    ],
+    [
+      "dagger",
+      1,
+      "poor"
     ]
   ],
   "magic_adept": [
@@ -215,6 +247,11 @@ export const PRESET_BAGGAGE=Object.freeze({
     [
       "documents",
       1
+    ],
+    [
+      "dagger",
+      1,
+      "poor"
     ]
   ],
   "criminal": [
@@ -271,6 +308,11 @@ export const PRESET_BAGGAGE=Object.freeze({
     [
       "purse",
       1
+    ],
+    [
+      "sword",
+      1,
+      "poor"
     ]
   ],
   "heir": [
@@ -289,6 +331,10 @@ export const PRESET_BAGGAGE=Object.freeze({
     ],
     [
       "wine",
+      1
+    ],
+    [
+      "sword",
       1
     ]
   ]
