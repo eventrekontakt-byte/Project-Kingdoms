@@ -38,7 +38,7 @@ import {prepareBrzezinaAges} from "./ages-brzezina.js?v=1.3.0";
 import {loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS} from "./mfs/ages-dev.js?v=1.9.0";
 import {prepareAgesArtwork,drawAges,newAgesSeed} from "./ages-visual.js?v=1.9.0";
 import {isBiomeId} from "./ages-biomes.js?v=1.2.0";
-import {setupTutorial,enqueueTutorial,pumpTutorial,tutorialActive,resetTutorialQueue} from "../ui/tutorial.js?v=1.0.0";
+import {setupTutorial,enqueueTutorial,pumpTutorial,tutorialActive,resetTutorialQueue} from "../ui/tutorial.js?v=1.0.1";
 import {chooseActiveTask} from "../systems/quest-feedback.js?v=1.1.0";
 import {reactionIds,reactionGraph,alreadyReacted,currentGoal,questMarkers} from "../systems/quest-feedback.js?v=1.1.0";
 import {heroStep,scanNPCs,resetSteps} from "./sfx.js?v=1.0.0";
@@ -47,7 +47,7 @@ import {weatherAt,outdoorMap,observationRadius,createExplorer,drawAtmosphere} fr
 import {getNarrative} from "../ui/narrative.js?v=1.2.2";
 import {startStartup,playWorldIntro} from "../ui/startup-intro.js?v=1.2.2";
 import {nearbyDialogueActor,dialoguePresentation,selectDialogueChoice,beginDialogue,markDialogueOption,dialogueOptionUsed,rememberDialogueChoice} from "../systems/dialogue.js?v=1.4.0";
-import {jasonAwakening} from "../story/jason-awakening.js?v=1.2.0";
+import {jasonAwakening} from "../story/jason-awakening.js?v=1.2.1";
 import {initializeStartingBaggage,BAGGAGE_ID} from "../systems/starting-baggage.js?v=1.2.0";
 import {setupInventory} from "../ui/inventory.js?v=1.8.25";
 import {setupCharacterSheet} from "../ui/character-sheet.js?v=1.7.0";
@@ -157,7 +157,7 @@ state.exploration={};
 const explorer=createExplorer(),fogRenderer=createFogRenderer();
 const initialPayload=serializeGame(state),DEV_SAVE_KEY="kingdoms-dev-sandbox-v1",registry=createCampaignRegistry();
 let activeCampaignId=null,activeSeconds=0,inventoryUI=null,characterUI=null,journalUI=null;
-let awakeningScene=null,awakeningDialogue=false,awakeningLocked=false,awakeningArtPromise=null;
+let awakeningScene=null,awakeningDialogue=false,awakeningLocked=false,awakeningArtPromise=null,openingTreatment=null;
 const heroDefeated=()=>Number.isFinite(state.player.vitals?.hp)&&state.player.vitals.hp<=0;
 const menuActive=(ignoreObjectPanel=false)=>heroDefeated()||!!$("deathMenu")?.open||!!$("pauseMenu")?.open||!!$("worldAtlas")?.open||!!$("estatePanel")||tutorialActive()||awakeningLocked||(!ignoreObjectPanel&&!!$("objectPanel"))||inventoryUI?.active()||characterUI?.active()||journalUI?.active()||document.body.dataset.mainMenu==="true"||!$("campaignLoading").hidden||!$("narrativeScreen").hidden;
 const characterArt=createCharacterArtwork({base:new URL("../",import.meta.url),onReady:()=>{characterRedraw=true;}});
@@ -355,7 +355,7 @@ function updateJournalHud(){updateCityPromises();
   return;
  }
  const task=selectedHudTask(),el=$("trackedQuestHud"),goal=currentGoal(task);el.hidden=!task;const title=task?.title||"Brak aktywnego zadania",label=goal?.label||(task?.continuationPending?"Dalszy ciąg w przygotowaniu":task?"Nowe cele wkrótce":"Odkrywaj świat lub zajrzyj do dziennika."),progress=task?task.goals.filter(x=>x.role==="required"&&x.done).length+"/"+task.goals.filter(x=>x.role==="required").length:"";const sig=title+"|"+label+"|"+progress;if(el.dataset.signature!==sig){el.dataset.signature=sig;$("trackedQuestTitle").textContent=title;$("trackedQuestGoal").textContent=label;$("trackedQuestProgress").textContent=progress;}}
-function tryJasonReaction(){if(!pendingJasonReactions.length||!activeCampaignId||menuActive()||activeNpc||dialogueMotion||state.paused||document.hidden||interiorLoading||strategic?.active()||combatActive(state)||visual.active)return;const id=pendingJasonReactions[0];if(alreadyReacted(state,id)){pendingJasonReactions.shift();return;}const n=companionDialogue();if(!n)return;pendingJasonReactions.shift();const graph=reactionGraph(id),node=graph?.nodes[graph.start];if(!node)return;rememberDialogueChoice(beginDialogue(state.dialogueMemory,JASON,state.clock.day),graph.start,{id:"ack",remember:true});recordHeard(state,JASON,graph.start,node.text);storySpeech("Jason Woolf",node.text);}
+function tryJasonReaction(){if(!pendingJasonReactions.length||!activeCampaignId||menuActive()||activeNpc||dialogueMotion||state.paused||document.hidden||interiorLoading||strategic?.active()||combatActive(state)||visual.active)return;const id=pendingJasonReactions[0];if(alreadyReacted(state,id)){pendingJasonReactions.shift();return;}const n=companionDialogue(),graph=reactionGraph(id);if(!n||!graph)return;pendingJasonReactions.shift();n.reactionDialogue=true;n.dialogue=graph;showNPCDialogue(n,graph.start);}
 let speechTimer;function storySpeech(name,line){const el=$("storySpeech");el.textContent=name+": "+line;el.hidden=false;clearTimeout(speechTimer);speechTimer=setTimeout(()=>el.hidden=true,6500);}
 
 function activeQuestMarkers(fog){const task=selectedHudTask(),p=state.player;
@@ -1322,6 +1322,7 @@ $("plotReserveBtn").addEventListener("click",()=>{
 $("zoomIn").addEventListener("click",()=>zoom(1));$("zoomOut").addEventListener("click",()=>zoom(-1));$("centerCamera").addEventListener("click",()=>{if(state.player.map==="prologue_001"){state.camera.zoom=1;state.camera.x=state.player.x+.5;state.camera.y=state.player.y+.5;}visual.manualPan=false;visual.recenter=false;visual.cameraTargetX=state.player.x+.5;visual.cameraTargetY=state.player.y+.5;draw();refreshMinimap(true);});
 function captureCampaign(){syncEstateProduction(state);syncCityNeeds();state.npcPopulations=npcWorld.save();localExploration();state.worldMode=strategic.active();refreshQuests(false);state.ambientState=exportAmbientState(ambient,performance.now());if(cityBundle){state.cityBackgroundState=exportCityBackground(cityBundle,cityBackground);if(state.cityTask)state.cityBackgroundState.playerTask={...state.cityTask};}return serializeGame({...state,camera:dialogueView?.camera||state.camera});}
 function saveCurrent(quiet=false){
+ if(openingTreatment){if(!quiet)notify("Najpierw zakończ ćwiczenie z bandażem.");return false;}
  if(heroDefeated()){if(!quiet)notify("Nie można zapisać gry po śmierci bohatera.");return false;}
  try{
   if(activeCampaignId){if(isAgesDevMap(state.player.map)||isBrzezinaDevMap(state.player.map)&&!admittedBrzezina(state)||isOldMillMap(state.player.map)&&!admittedMill(state))throw Error("Nie można zapisać mapy roboczej do kampanii.");const payload=captureCampaign();const prior=registry.get(activeCampaignId);if(!cityBundle&&prior?.payload?.state?.player?.map?.startsWith("city_001"))throw Error("Brak zgodnej mapy — istniejący zapis jest chroniony.");registry.save(activeCampaignId,payload);}
@@ -1859,6 +1860,7 @@ function showCityNpcInspection(n){
 }
 function showObjectPanel(object,message=""){
  const fresh=nearbyObjects(state.player,state).find(o=>o.id===object.id);if(!fresh){closeObjectPanel();if(message)notify(message);return;}object=fresh;
+ if(!message&&isContainer(object)&&(object.kind==="chest"||object.type==="chest")&&!state.objects[object.id]?.opened){const opened=useObjectResult(state,object,"open");message=opened.message;if(opened.ok){startObjectMotion("open",object);refreshQuests();}}
  const market=localStation(marketGraph,state.player,object.id);if(market&&!state.cityTask){showMarketStation(market);return;}
  if(isBrzezinaWell(object)){showWaterPanel(message,object.id);return;}
  enqueueTutorial("interaction");
@@ -1866,7 +1868,7 @@ function showObjectPanel(object,message=""){
  if(!panel){path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();panel=document.createElement("div");panel.id="objectPanel";panel.setAttribute("role","dialog");$("gameShell").appendChild(panel);}
  const make=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el;};
  const button=(label,fn)=>{const el=make("button",label);el.type="button";el.onclick=fn;return el;};
- panel.replaceChildren();panel.setAttribute("aria-label",object.name);
+ panel.replaceChildren();delete panel.dataset.container;panel.setAttribute("aria-label",object.name);
  const heading=make("div",undefined,"object-heading");heading.append(make("h3",object.name),button("Zamknij ×",closeObjectPanel));panel.append(heading);
  nearbyInteractionSelector(panel,object.id);
  panel.append(make("p",object.description||object.name));const equipment=equipmentNotice(state,object);if(equipment)panel.append(make("p",equipment,"object-status"));const fire=fireNotice(state,object);if(fire)panel.append(make("p",fire,"object-status"));const meal=mealNotice(state,object);if(meal)panel.append(make("p",meal,"object-status"));const forestry=forestryNotice(state,object);if(forestry)panel.append(make("p",forestry,"object-status"));const mineral=miningNotice(state,object);if(mineral){panel.append(make("p",mineral,"object-status"));panel.append(make("p","Wyposaż kilof, zamknij okno i uderz w złoże kliknięciem lub klawiszem F."));}const farm=farmNotice(state,object);if(farm)panel.append(make("p",farm,"object-status"));const craft=craftingNotice(state,object);if(craft)panel.append(make("p",craft,"object-status"));
@@ -1880,11 +1882,13 @@ function showObjectPanel(object,message=""){
  panel.append(actions);
  const storage=isBrzezinaStorage(object)?equipmentAccess(state,object,"storage"):null;
  if(isContainer(object)&&state.objects[object.id]?.opened&&(!storage||storage.ok)){
-  const list=make("div",undefined,"object-loot");list.append(make("h4","Zawartość"));
-  const transfer=(row,direction)=>{const line=make("div",undefined,"object-transfer");line.dataset.direction=direction;const src=itemIcon(itemDefinition(row.itemId));if(src){const img=make("img",undefined,"object-item-icon");img.src=src;img.alt="";line.append(img);}line.append(make("span",inventoryItemName(row)+" ×"+row.quantity));const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.step="1";amount.value="1";amount.setAttribute("aria-label","Ilość: "+inventoryItemName(row));const take=button(direction==="take"?"Zabierz":"Odłóż",()=>{const result=transferObjectItem(state,object,direction,row.uid,Number(amount.value));if(result.ok){startObjectMotion(direction,object);if(direction==="take"){enqueueTutorial("inventory");}}refreshQuests();showObjectPanel(object,result.message);});line.append(amount,take);return line;};
-  const items=containerItems(state,object);if(!items.length)list.append(make("p",object.type==="corpse"?"Brak dostępnego wyposażenia.":"Pojemnik jest pusty."));
-  for(const row of items)list.append(transfer(row,"take"));
-  if(object.type!=="corpse"&&(!storage||storage.put)){list.append(make("h4","Odłóż z ekwipunku"));const rows=state.inventory.filter(r=>!Object.values(state.equipment||{}).includes(r.uid));if(!rows.length)list.append(make("p","Brak przedmiotów do odłożenia."));for(const row of rows)list.append(transfer(row,"put"));}
+  const list=make("div",undefined,"object-loot");panel.dataset.container="true";
+  const left=make("section",undefined,"loot-column loot-source"),right=make("section",undefined,"loot-column loot-player"),leftGrid=make("div",undefined,"loot-grid"),rightGrid=make("div",undefined,"loot-grid");left.append(make("h4",object.name),button("Zabierz wszystko",()=>{const rows=containerItems(state,object).map(r=>({uid:r.uid,quantity:r.quantity}));let count=0,last="";for(const row of rows){const result=transferObjectItem(state,object,"take",row.uid,row.quantity);if(result.ok)count+=row.quantity;else last=result.message;}if(count){startObjectMotion("take",object);enqueueTutorial("inventory");syncPlayerGear();}refreshQuests();showObjectPanel(object,count?"Zabrano: "+count+" szt. "+last:last||"Pojemnik jest pusty.");}),leftGrid);
+  right.append(make("h4","Twój ekwipunek"),rightGrid);list.append(left,right);
+  const transfer=(row,direction)=>{const line=make("div",undefined,"object-transfer");line.dataset.direction=direction;const src=itemIcon(itemDefinition(row.itemId));if(src){const img=make("img",undefined,"object-item-icon");img.src=src;img.alt="";line.append(img);}line.append(make("span",inventoryItemName(row)+" ×"+row.quantity));const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.step="1";amount.value="1";amount.setAttribute("aria-label","Ilość: "+inventoryItemName(row));const take=button(direction==="take"?"Zabierz":"Odłóż",()=>{const result=transferObjectItem(state,object,direction,row.uid,Number(amount.value));if(result.ok){syncPlayerGear();startObjectMotion(direction,object);if(direction==="take"){enqueueTutorial("inventory");}}refreshQuests();showObjectPanel(object,result.message);});line.append(amount,take);return line;};
+  const items=containerItems(state,object);if(!items.length)leftGrid.append(make("p",object.type==="corpse"?"Brak dostępnego wyposażenia.":"Pojemnik jest pusty."));
+  for(const row of items)leftGrid.append(transfer(row,"take"));
+  const canPut=object.type!=="corpse"&&(!storage||storage.put);const rows=state.inventory;if(!rows.length)rightGrid.append(make("p","Ekwipunek jest pusty."));for(const row of rows){if(canPut&&!Object.values(state.equipment||{}).includes(row.uid))rightGrid.append(transfer(row,"put"));else{const card=make("div",undefined,"object-transfer loot-readonly");const src=itemIcon(itemDefinition(row.itemId));if(src){const img=make("img",undefined,"object-item-icon");img.src=src;img.alt="";card.append(img);}card.append(make("span",inventoryItemName(row)+" ×"+row.quantity));rightGrid.append(card);}}
   panel.append(list);
  }
  const tasks=questPresentation(state,QUESTS);if(observation&&tasks.length){for(const task of tasks){const line=make("p",task.title+" · "+(task.status==="success"?"Ukończono":task.goals.filter(o=>o.role==="required"&&o.done).length+"/"+task.goals.filter(o=>o.role==="required").length+" celów"),"object-status");line.dataset.questId=task.id;line.dataset.questStatus=task.status;panel.append(line);}}
@@ -2080,7 +2084,7 @@ function showNPCDialogue(n,topic="hello",page=0,message=""){
  const add=(label,fn,id,discussed=false)=>{const btn=make("button","dialogue-choice");btn.type="button";if(id)btn.dataset.dialogueChoice=id;btn.dataset.discussed=String(discussed);btn.setAttribute("aria-label",label);if(discussed){btn.title="Już wybrano tę odpowiedź";btn.setAttribute("aria-description","Już wybrano tę odpowiedź");}const num=make("span","dialogue-choice-number",String(row.children.length+1)+".");num.setAttribute("aria-hidden","true");btn.append(num,make("span","dialogue-choice-label",label));btn.onclick=()=>{if(btn.isConnected&&activeNpc===n)fn();};row.append(btn);};
  if(resident)renderResidentDialogue(n,topic,message,speech,add);
  else if(node?.hasNext){add("Kontynuuj",()=>{showNPCDialogue(n,topic,page+1);$("dialogueContent")?.querySelector(".dialogue-choice")?.focus({preventScroll:true});},"continue");}
- else if(node){for(const choice of node.choices)add(choice.label,()=>{if(n.captiveDialogue&&!captiveDialogueActor(state,n.id)){closeNPCDialogue();return;}if(n.id===JASON&&choice.id==="recruit"&&!recruitJason(state,mfsScene(state.player.map))){notify("Jason nie może teraz dołączyć.");return;}if(choice.id==="depart_now"){void departToBrzezina();return;}if(choice.id==="travel_city"){void travelCity(CITY_MAP);return;}if(choice.id==="travel_mill"||choice.id==="return_village"){void travelMill(choice.id==="travel_mill"?OLD_MILL:"brzezina_001");return;}if(choice.id==="confirm_departure"&&!questConditionMet(FINALE_READY,state)){notify("Najpierw zbierz całą grupę.");closeNPCDialogue();return;}const result=selectDialogueChoice(n.dialogue,topic,choice.id,context,page);if(!result.ok)return;if(choice.id==="recruit"){if(n.id===JASON&&activeCampaignId&&n.dialogue===jasonFollowup(false))n.dialogue=jasonFollowup(true);notify("Jason dołączył do drużyny.");encounterHud();}refreshQuests();if(result.next===null)closeNPCDialogue(false,true);else{showNPCDialogue(n,result.next);if(awakeningDialogue)$("dialogueContent")?.querySelector(".dialogue-choice")?.focus({preventScroll:true});}},choice.id,dialogueOptionUsed(n.dialogue,topic,choice,activeDialogueMemory));}
+ else if(node){for(const choice of node.choices)add(choice.label,()=>{if(n.captiveDialogue&&!captiveDialogueActor(state,n.id)){closeNPCDialogue();return;}if(n.id===JASON&&choice.id==="recruit"&&!recruitJason(state,mfsScene(state.player.map))){notify("Jason nie może teraz dołączyć.");return;}if(choice.id==="depart_now"){void departToBrzezina();return;}if(choice.id==="travel_city"){void travelCity(CITY_MAP);return;}if(choice.id==="travel_mill"||choice.id==="return_village"){void travelMill(choice.id==="travel_mill"?OLD_MILL:"brzezina_001");return;}if(choice.id==="confirm_departure"&&!questConditionMet(FINALE_READY,state)){notify("Najpierw zbierz całą grupę.");closeNPCDialogue();return;}const result=selectDialogueChoice(n.dialogue,topic,choice.id,context,page);if(!result.ok)return;if(awakeningDialogue&&topic==="wake"&&result.next){beginOpeningTreatment(n,result.next);return;}if(choice.id==="recruit"){if(n.id===JASON&&activeCampaignId&&n.dialogue===jasonFollowup(false))n.dialogue=jasonFollowup(true);notify("Jason dołączył do drużyny.");encounterHud();}refreshQuests();if(result.next===null)closeNPCDialogue(false,true);else{showNPCDialogue(n,result.next);if(awakeningDialogue)$("dialogueContent")?.querySelector(".dialogue-choice")?.focus({preventScroll:true});}},choice.id,dialogueOptionUsed(n.dialogue,topic,choice,activeDialogueMemory));}
  else if(topic==="hello"){add("Witaj. Masz chwilę na rozmowę?",()=>showNPCDialogue(n,"hub"),"greeting");add("Do widzenia",()=>closeNPCDialogue());}
  else{
   for(const [id,label] of [["work","Czym się zajmujesz?"],["about","Opowiedz coś o sobie."],["activity","Co teraz robisz?"],["city","Co słychać w mieście?"],["rumour","Słyszałeś jakieś wieści?"]]){
@@ -2205,7 +2209,7 @@ const controls=setupControls((dir,initial)=>{keyboardDirection=null;pressedMoveK
 const drawCharacterPreview=async(c,valid)=>{const a=playerAppearance;if(!await characterArt.prepareFrame(a)||!valid()||a!==playerAppearance)return false;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;const frame=characterArt.draw(ctx,a,"south",false,96,164,150,0);c.dataset.heldMain=frame?.held?.main||"";c.dataset.heldOff=frame?.held?.off||"";return Boolean(frame);};
 journalUI=setupJournal({getState:()=>state,catalog:QUESTS,canOpen:()=>!combatActive(state)&&!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),onOpen:()=>{path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;},onTrack:()=>{updateJournalHud();characterRedraw=true;refreshMinimap(true);}});
 characterUI=setupCharacterSheet({getState:()=>state,drawHero:drawCharacterPreview,canOpen:()=>!combatActive(state)&&!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),onOpen:()=>{path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;}});
-inventoryUI=setupInventory({getState:()=>state,drawHero:drawCharacterPreview,drawCompanion:async(c,valid)=>{const j=manageableCompanion(state);if(!j)return false;const a={...stagingAppearance({id:JASON,storyRole:"ally"}),held:heldArtwork(j.inventory,j.equipment)};if(!await characterArt.prepareFrame(a,"south","idle")||!valid())return false;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;const frame=characterArt.draw(ctx,a,"south",false,96,164,150,0);c.dataset.heldMain=frame?.held?.main||"";c.dataset.heldOff=frame?.held?.off||"";return !!frame;},attributes:playerAttributes,canOpen:()=>!combatActive(state)&&!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),isDev:()=>!activeCampaignId&&document.body.dataset.interface==="dev",onOpen:()=>{path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.setMode(state.controlMode);controls.stop();$("objectPanel")?.remove();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;},onDrop:(uid,amount)=>dropItem(state,uid,amount),onChange:()=>{characterRedraw=true;$("inventoryMessage").textContent="Zmieniono ekwipunek.";return syncPlayerGear();}});
+inventoryUI=setupInventory({getState:()=>state,drawHero:drawCharacterPreview,drawCompanion:async(c,valid)=>{const j=manageableCompanion(state);if(!j)return false;const a={...stagingAppearance({id:JASON,storyRole:"ally"}),held:heldArtwork(j.inventory,j.equipment)};if(!await characterArt.prepareFrame(a,"south","idle")||!valid())return false;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;const frame=characterArt.draw(ctx,a,"south",false,96,164,150,0);c.dataset.heldMain=frame?.held?.main||"";c.dataset.heldOff=frame?.held?.off||"";return !!frame;},attributes:playerAttributes,canOpen:()=>!!openingTreatment&&!heroDefeated()||!combatActive(state)&&!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),isDev:()=>!activeCampaignId&&document.body.dataset.interface==="dev",onOpen:()=>{path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.setMode(state.controlMode);controls.stop();$("objectPanel")?.remove();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;finishOpeningTreatment();},onConsume:(row)=>{if(openingTreatment&&row.itemId==="bandage"){openingTreatment.done=true;$("inventoryTraining").textContent="Opatrunek założony. Zamknij ekwipunek (I lub Esc), aby wrócić do Jasona.";}},onDrop:(uid,amount)=>openingTreatment?{ok:false,message:"Najpierw zakończ ćwiczenie z bandażem."}:dropItem(state,uid,amount),onChange:()=>{characterRedraw=true;$("inventoryMessage").textContent="Zmieniono ekwipunek.";return syncPlayerGear();}});
 async function prepareCampaignFrame(){
  const started=performance.now(),deadline=started+5000;
  let heroWarmDone=false;Promise.resolve(heroWarmPromise||characterArt.preparePlayer(playerAppearance)).finally(()=>{heroWarmDone=true;});
@@ -2215,7 +2219,7 @@ async function prepareCampaignFrame(){
 const narrative=getNarrative();
 function pendingAwakening(){return !!activeCampaignId&&state.player.map==="prologue_001"&&needsAwakening(state.player.prologue);}
 function setAwakeningMode(mode){awakeningLocked=mode!=="off";document.body.dataset.awakening=mode;for(const el of [$("gameHeader"),$("sidePanel"),$("touchControls"),$("interactMobile"),$("worldMapMobile"),$("minimapPanel"),...($("viewport")?.children||[])]){if(!el||el.id==="world"||el.id==="npcDialoguePanel")continue;if(awakeningLocked){if(!el.hasAttribute("data-awakening-inert")){el.dataset.awakeningInert=String(el.inert);el.inert=true;}}else if(el.hasAttribute("data-awakening-inert")){el.inert=el.dataset.awakeningInert==="true";delete el.dataset.awakeningInert;}}}
-function resetAwakening(){awakeningScene=null;awakeningDialogue=false;setAwakeningMode("off");$("awakeningShade")?.remove();}
+function resetAwakening(){openingTreatment=null;if($("awakeningHelp"))$("awakeningHelp").hidden=true;if($("inventoryTraining"))$("inventoryTraining").hidden=true;awakeningScene=null;awakeningDialogue=false;setAwakeningMode("off");$("awakeningShade")?.remove();}
 function shade(){let el=$("awakeningShade");if(!el){el=document.createElement("div");el.id="awakeningShade";el.setAttribute("aria-hidden","true");document.body.append(el);}return el;}
 function fade(el,from,to,ms){el.style.opacity=String(from);const duration=matchMedia("(prefers-reduced-motion: reduce)").matches?0:ms;if(!duration||typeof el.animate!=="function"){el.style.opacity=String(to);return Promise.resolve();}const a=el.animate([{opacity:from},{opacity:to}],{duration,fill:"forwards",easing:"ease-in-out"});return a.finished.catch(()=>{}).then(()=>{el.style.opacity=String(to);a.cancel();});}
 async function blackOut(){const el=shade();el.dataset.phase="out";await fade(el,0,1,BLACK_OUT_MS);el.dataset.phase="black";}
@@ -2228,6 +2232,23 @@ async function runPendingPrologue(){
  const old=state.player.prologue;state.player.prologue=completePrologue(old);
  try{registry.save(activeCampaignId,captureCampaign());}catch(e){state.player.prologue=old;resetAwakening();throw Error("Nie zapisano ukończenia prologu. Możesz wznowić kampanię.");}
  if(!waking)notify(state.player.map==="prologue_001"?"Odzyskujesz przytomność przy ognisku.":"Prolog narracyjny ukończony — zachowano miejsce startu wcześniejszej kampanii.");
+}
+function beginOpeningTreatment(n,next){
+ if(openingTreatment)return;
+ const p=state.player,limits=vitalLimits(p);p.vitals=normalizeVitals(p.vitals,p);p.vitals.hp=Math.max(1,Math.min(p.vitals.hp,limits.hp-10));
+ addItems(state.inventory,[{itemId:"bandage",quantity:1}],{owner:"gracz",origin:"jason.first-aid",legal:"legal"});
+ openingTreatment={npc:n,next,done:false,memory:activeDialogueMemory};closeNPCDialogue(true);awakeningDialogue=false;setAwakeningMode("treatment");syncPlayerGear();
+ $("awakeningHelp").hidden=false;$("inventoryTraining").hidden=false;$("inventoryTraining").textContent="Kliknij bandaż w plecaku, a następnie wybierz Użyj.";
+ draw();
+}
+function finishOpeningTreatment(){
+ const t=openingTreatment;if(!t?.done||inventoryUI?.active())return;
+ openingTreatment=null;$("awakeningHelp").hidden=true;$("inventoryTraining").hidden=true;awakeningDialogue=true;setAwakeningMode("dialogue");activeNpc=t.npc;activeDialogueMemory=t.memory;activeNpc.talking=true;dialogueCamera(activeNpc);showNPCDialogue(t.npc,t.next);$("dialogueContent")?.querySelector(".dialogue-choice")?.focus({preventScroll:true});
+}
+function characterTab(tab){
+ if(openingTreatment)return;
+ inventoryUI?.close();journalUI?.close();characterUI?.close();
+ if(tab==="inventory")inventoryUI?.open();else if(tab==="tasks")journalUI?.open();else if(tab==="skills")characterUI?.open();else if(tab==="map")openGameAtlas();
 }
 async function runAwakening(){
  if(!pendingAwakening())return;
@@ -2250,7 +2271,8 @@ async function runAwakening(){
 }
 const mainMenuUI=setupCampaignMenu({registry,onIntro:playWorldIntro,onNarrative:runPendingPrologue,onPrepare:prepareCampaignFrame,onEnter:runAwakening,onAbort:resetAwakening,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onBrzezina:startBrzezinaPreview,onAges:()=>startAgesPreview(false),onAgesSame:()=>startAgesPreview(true),onAgesResume:()=>startAgesPreview(true,true),onPreview:startProloguePreview,onResetPreview:resetProloguePreview,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
 $("movementPace").onclick=cycleMovementPace;
-$("quickInventory").onclick=()=>inventoryUI?.open();
+$("quickInventory").onclick=()=>inventoryUI?.open();$("awakeningInventory").onclick=()=>inventoryUI?.open();
+for(const b of document.querySelectorAll("[data-character-tab]"))b.onclick=()=>characterTab(b.dataset.characterTab);
  $("quickMenu").onclick=()=>togglePauseMenu();
  $("quickUse").onclick=()=>combatActive(state)?combatInput("light"):useEquippedAt();
  $("deathMenu").addEventListener("cancel",e=>e.preventDefault());
@@ -2258,12 +2280,13 @@ $("quickInventory").onclick=()=>inventoryUI?.open();
  $("deathMain").onclick=()=>returnToMenu("Load");
  $("deathNew").onclick=()=>returnToMenu("New");
  $("pauseMenu").addEventListener("cancel",e=>{e.preventDefault();togglePauseMenu();});
- $("pauseMenu").addEventListener("click",e=>{const action=e.target.closest("[data-pause]")?.dataset.pause;if(!action)return;if(action==="save"){if(saveCurrent())togglePauseMenu();return;}togglePauseMenu();if(action==="main")returnToMenu();else if(action==="load")returnToMenu("Load");else if(action==="new")returnToMenu("New");else if(action==="settings")returnToMenu("Settings");else if(action==="tools"){$("menuBtn").click();}else if(action==="mode"){$("interfaceMode").click();}});
+ $("pauseMenu").addEventListener("click",e=>{const action=e.target.closest("[data-pause]")?.dataset.pause;if(!action)return;if(action==="save"){if(saveCurrent())togglePauseMenu();return;}togglePauseMenu();if(action==="main")returnToMenu();else if(action==="load")returnToMenu("Load");else if(action==="new")returnToMenu("New");else if(action==="settings")returnToMenu("Settings");else if(action==="tools"){$("menuBtn").click();}else if(action==="mode"){$("interfaceMode").click();}else if(action==="pace"){cycleMovementPace();}});
  $("playerMana").onclick=()=>{$("objectPanel")?.dataset.magic?closeObjectPanel():showMagicPanel();};
 window.addEventListener("keydown",e=>{
  if($("tradePanel")||$("craftPanel"))return;
  if($("estatePanel"))return;
  if(tutorialActive())return;
+ if(openingTreatment){if(!e.repeat&&e.code==="KeyI"){e.preventDefault();inventoryUI.active()?inventoryUI.close():inventoryUI.open();}else if(!inventoryUI.active()){e.preventDefault();}return;}
  if(awakeningLocked){if(awakeningDialogue){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closeNPCDialogue();return;}if(!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-9]$/.test(e.key)){e.preventDefault();$("npcDialoguePanel")?.querySelectorAll(".dialogue-choice")[Number(e.key)-1]?.click();return;}if(["Tab","Enter","Space"].includes(e.code))return;if(e.target?.closest?.(".dialogue-speech,.dialogue-choices")&&["ArrowUp","ArrowDown","PageUp","PageDown","Home","End"].includes(e.code))return;}e.preventDefault();return;}
  if($("objectPanel")){if((e.code==="Escape"||e.code==="KeyK"&&$("objectPanel").dataset.magic)&&!e.repeat){e.preventDefault();closeObjectPanel();}return;}
  if(journalUI?.active()){if(e.code==="KeyJ"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();journalUI.close();}return;}

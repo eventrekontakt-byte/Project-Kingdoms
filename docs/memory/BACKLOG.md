@@ -1,3 +1,6 @@
+# POLISH-003 — odbiór
+- Przegląd pierwszej rozmowy (I, bandaż, wznowienie), panel skrzyni na PC/Android, nawigacja zakładek i zakup atutów, reakcje Jasona. Testy Node PASS, browser do potwierdzenia.
+
 # Aktualizacja POLISH-002
 - QA: realny most przy szerokim viewport, ekran porażki i powrót z żywego zapisu, balans Jasona w obozie. Node PASS; Chromium/Android do odbioru. Stary zapis martwego bohatera wymaga innego checkpointu lub nowej kampanii.
 - CI 260257e: wszystkie cztery Brzezina PASS; city runtime czeka na ponowny test po aktualizacji selektora Esc → DEV.

@@ -29,12 +29,14 @@ export function setupCharacterSheet({getState,canOpen,onOpen,onClose,drawHero=as
   $("characterPoints").textContent="Punkty atrybutów: "+p.attributePoints+" · Punkty atutów: "+p.perkPoints+" / "+p.perkPointsEarned+" (wydane: "+p.perkPointsSpent+")";
   $("characterDevelop").replaceChildren(...s.attributes.map(a=>{const b=make("button"),cost=attributeCost(a.base+1);b.type="button";b.textContent=a.label+" +1 · "+(cost?cost+" pkt":"MAX");b.disabled=!cost||p.attributePoints<cost;b.onclick=()=>{if(spendAttribute(getState().player,a.id))render();};return b;}));
   const rows=perkRows(getState().player);
-  $("characterPerks").replaceChildren(...rows.map(perk=>{
-   const row=make("div");row.className="character-perk";row.dataset.perk=perk.id;
+  const nodes=rows.map(perk=>{
+   const row=make("div");row.className="character-perk skill-node";row.dataset.perk=perk.id;row.dataset.state=perk.owned?"owned":perk.available?"available":"locked";
    const text=make("div"),name=make("strong",perk.label+" · "+perk.group),description=make("p",perk.description),req=make("small", "Wymagania: "+perk.requirements.join(" · "));
    text.append(name,description,req);if(!perk.owned&&!perk.available){const note=make("small","Brakuje: "+perk.missing.join(", "));note.className="character-note";text.append(note);}
-   const b=make("button",perk.owned?"Nabyty":"Nabądź · "+perk.cost+" pkt");b.type="button";b.disabled=!perk.available;b.onclick=()=>{if(spendPerk(getState().player,perk.id)){ $("characterPerkStatus").textContent="Nabyto atut: "+perk.label+". Wybór jest trwały.";render();}};row.append(text,b);return row;
-  }));
+   const b=make("button",perk.owned?"Nabyty":"Nabądź · "+perk.cost+" pkt");b.type="button";b.disabled=!perk.available;b.onclick=()=>{if(spendPerk(getState().player,perk.id)){ $("characterPerkStatus").textContent="Nabyto atut: "+perk.label+". Wybór jest trwały.";render();}};row.append(text,b);return {perk,row};
+  });
+  const groups=[...new Set(rows.map(p=>p.group))];
+  $("characterPerks").replaceChildren(...groups.map(group=>{const branch=make("section");branch.className="skill-branch";branch.append(make("h4",group));for(const {perk,row} of nodes.filter(n=>n.perk.group===group)){if(perk.requires){const link=make("span");link.className="skill-connection";link.setAttribute("aria-hidden","true");branch.append(link);}branch.append(row);}return branch;}));
   renderSpecializations();
   $("characterName").textContent=s.name;$("characterIdentity").textContent=s.race+" · "+s.build+" · "+s.mode;
   $("characterProfileNote").textContent=s.hasProfile?"Baza zawiera trwały rozwój; historia i kondycja modyfikują wynik.":"Starszy zapis / DEV: dostępne wartości robocze, brak pełnej historii.";

@@ -10,7 +10,7 @@ page.on("pageerror",e=>errors.push(String(e)));
 page.on("console",m=>{if(m.type()==="error")logs.push(m.text());});
 const read=()=>page.evaluate(()=>{
  const d=document.querySelector("#world").dataset;
- return {version:document.querySelector("#status").textContent,coordinates:document.querySelector("#coordinates").textContent,clock:document.querySelector("#clock").textContent,runtime:d.brzezinaNpcTotal,local:d.brzezinaNpcMap,rendered:d.brzezinaNpcInFrame,sprites:d.npcSprites,error:d.brzezinaNpcError,book:document.querySelector("#villageBook").textContent,stats:document.querySelector("#npcStats").textContent};
+ return {version:document.querySelector("#status").textContent,coordinates:document.querySelector("#coordinates").textContent,clock:document.querySelector("#clock").textContent,runtime:d.brzezinaNpcTotal,local:d.brzezinaNpcMap,rendered:d.brzezinaNpcInFrame,sprites:d.npcSprites,error:d.brzezinaNpcError,book:document.querySelector("#villageDevBook").textContent,stats:document.querySelector("#npcStats").textContent};
 });
 const save=async()=>{
  await page.evaluate(()=>document.querySelector("#saveBtn").click());

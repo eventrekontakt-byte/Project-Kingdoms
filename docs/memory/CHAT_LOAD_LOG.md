@@ -512,3 +512,4 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 
 2026-12-23 | 0.4.2.8 — POLISH-001. Wysokie obciążenie kontekstu: wielomodułowe poprawki, źródła z częściowego checkoutu, testy Node i checkpoint. Rekomendacja nowego czatu po odbiorze.
 | 2026-12-23 | POLISH-002 | 1 | 1 | Umiarkowane | Checkpoint 0.4.2.9; testy lokalne, odbiór przeglądarki/Android otwarty. |
+| 2026-12-23 | POLISH-003 | 1 | 1 | Wysokie | Checkpoint 0.4.2.10; Node PASS, browser/Android niepotwierdzone. |

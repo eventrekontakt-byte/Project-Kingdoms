@@ -1,3 +1,10 @@
+## Alpha 0.4.2.10 — POLISH-003
+- Pierwsza rozmowa: rzeczywisty bandaż, uraz do opatrzenia, I i Użyj, wznowienie tej samej rozmowy po zamknięciu plecaka. Blokada ruchu/zapisu w trakcie, gracz nie może zgubić opatrunku; stary ukończony prolog bez wymuszenia powtórki.
+- Reakcje zadaniowe Jasona w oknie dialogowym z potwierdzeniem (nie toast).
+- Automatyczne otwieranie skrzyni przy interakcji; dwie kolumny przedmiotów, ilości/take/put, Zabierz wszystko po walidacji każdego transferu. Nie zmieniono praw własności i depozytu.
+- Ukryty pasek nagłówka; I otwiera plecak, dotykowy I zachowany na urządzeniach bez klawiatury, V/tempo i DEV w menu pauzy. Zakładki Ekwipunek, Zadania, Umiejętności, Mapa. Drzewko 4 gałęzi / 8 rzeczywistych atutów z wymaganiami, pozostają specjalizacje, praktyka i statystyki. Dolne quicksloty i HP zachowano.
+- Node polish-003, polish-002, tutorial, progression, inventory PASS. Dostosowane wcześniejsze testy Chromium (stare selektory wsi, nazwa Koronogród, pasek zasłaniał rozkazy Jasona); rzeczywisty odbiór przeglądarkowy/Android niepotwierdzony. Schema10, 56 aliasów 040030, 645 URL.
+ 
 ## Alpha 0.4.2.9 — POLISH-002
 - Usunięto przyciski posiadłości i spraw wsi z trackera, zachowano oddzielne narzędzia DEV (tylko poza kampanią).
 - LOD liczy znane chunki przy mgle; przy budżetowym tle na normalnym zbliżeniu CTL bohatera i NPC pozostaje dynamiczny. Widok całej mapy DEV nadal tani.

@@ -17,7 +17,7 @@ const backgrounds=[
 const bioChoices=backgrounds.map(([id,label])=>c("life_"+id,label,"wake_life_"+id,true,life(id)));
 const bioNodes=Object.fromEntries(backgrounds.map(([id,,reply])=>["wake_life_"+id,n([reply,"Nie musisz opowiadać mi całego swojego życia. To, co zechcesz zrobić od tej chwili, będzie dla mnie równie ważne."],[hub()])]));
 export const jasonAwakening={start:"wake",nodes:{
- wake:n(["Spokojnie. Nie próbuj jeszcze gwałtownie wstawać. Oberwałeś podczas napadu. Kiedy cię znalazłem, nie było pewności, czy odzyskasz przytomność.","Rozpaliłem ogień z dala od traktu. Tutaj mamy odrobinę spokoju. Powiedz mi tylko jedno: czy czujesz się na siłach, żeby rozmawiać?"],[
+ wake:n(["Spokojnie. Nie próbuj jeszcze gwałtownie wstawać. Oberwałeś podczas napadu. Kiedy cię znalazłem, nie było pewności, czy odzyskasz przytomność.","Rozpaliłem ogień z dala od traktu. Tutaj mamy odrobinę spokoju. Masz świeże rany. Dam ci bandaż — opatrz się nim, zanim ruszymy dalej. Powiedz mi tylko jedno: czy czujesz się na siłach, żeby rozmawiać?"],[
  c("pain","Głowa mi pęka. Co się wydarzyło?","wake_pain",true),
  c("alert","Nic mi nie jest. Gdzie są pozostali?","wake_alert",true),
  c("wary","Najpierw powiedz, dlaczego mam ci ufać.","wake_wary",true)]),

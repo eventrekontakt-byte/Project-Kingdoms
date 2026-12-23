@@ -1,3 +1,6 @@
+# Aktualizacja Alpha 0.4.2.10 — POLISH-003
+Fabularny samouczek bandaża, dialogowe reakcje Jasona, skrzynia z dwoma panelami i realnym transferem, wspólne menu bohatera i drzewko istniejących atutów. Node PASS; odbiór Chromium/Android otwarty. Schema10.
+ 
 # Aktualizacja Alpha 0.4.2.9 — POLISH-002
 Tracker bez przycisków DEV, CTL dynamiczny przy LOD, modal porażki i blokada zapisu 0 HP; Jason 160 HP/E, statystyki i szybsza walka, migracja starych zapisów. Node polish-002, movement-combat, campaign-polish, brzezina-life PASS. Odbiór rzeczywistej przeglądarki/Android i CI otwarty. Schema10.
 

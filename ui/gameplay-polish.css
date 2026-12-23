@@ -20,3 +20,41 @@ body[data-combat=true] #combatControls{bottom:72px}
 
 #deathMenu{width:min(440px,86vw);box-sizing:border-box;border:1px solid #a68d5e;padding:30px 26px;color:#e8d8ae;text-align:center;background:radial-gradient(ellipse at top,#482722,#171b18 72%);box-shadow:0 0 0 4px #28271d,0 0 0 5px #7f6a43,0 20px 70px #000b;border-radius:5px}
 #deathMenu::backdrop{background:#1b090bd9;backdrop-filter:blur(3px)}#deathMenu .death-crest{font-size:38px;color:#c77760}#deathMenu h1{font:700 29px Georgia,serif;color:#e6c6a0;margin:6px 0}#deathMenu p{color:#cdbb9c;line-height:1.55}#deathMenu nav{display:grid;gap:8px;margin-top:22px}#deathMenu button{border:1px solid #7d6a43;background:linear-gradient(#39372a,#1e211b);min-height:44px;font:600 16px Georgia,serif;color:#e8d7af;border-radius:2px}#deathMenu button:disabled{opacity:.42}#deathMenu button:not(:disabled):hover,#deathMenu button:focus-visible{background:#615032;border-color:#e3c27b}
+/* Campaign character navigation: one consistent set of tabs, no permanent top toolbar. */
+#gameHeader .header-actions{display:none!important}
+#quickInventory{display:none}
+@media(pointer:coarse){#quickInventory{display:inline-block}}
+.character-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:6px 0 12px;border-bottom:1px solid #82724c;margin-bottom:12px}
+.character-tabs button{flex:1;min-width:85px;min-height:37px;border:1px solid #665b41;background:#242821;color:#dfcda0;font:600 15px Georgia,serif;border-radius:4px}
+.character-tabs button[aria-current=page]{background:#665333;color:#fff0c4;border-color:#c3a366}
+#awakeningHelp{position:fixed;top:max(20px,7vh);left:50%;transform:translateX(-50%);z-index:90;width:min(380px,90vw);box-sizing:border-box;padding:16px 20px;text-align:center;border:1px solid #ad8d58;background:#25271ef5;color:#f5e1b4;box-shadow:0 6px 24px #000a;border-radius:5px}
+#awakeningHelp p{margin:8px 0}#awakeningHelp kbd{display:inline-block;background:#52432b;padding:3px 8px;border-radius:4px;color:#fff1cf}#awakeningHelp[hidden],#inventoryTraining[hidden]{display:none!important}#awakeningInventory{display:none}@media(pointer:coarse){#awakeningInventory{display:inline-block}}
+#inventoryTraining{border:1px solid #be9a55;background:#473b24;padding:10px;color:#ffe9ad;border-radius:4px;margin:6px 0}
+body[data-awakening=treatment] #inventoryPanel .character-tabs{display:none}
+#characterPerks{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:10px!important}
+.skill-branch{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:9px 5px;background:#161c182e;border:1px solid #63563a;border-radius:5px}
+.skill-branch h4{text-align:center;margin:3px 0 12px;color:#e3c88a;font:600 16px Georgia,serif}
+#characterPerks .skill-node{display:flex;flex-direction:column;gap:8px;padding:10px;min-height:145px;border:1px solid #776746;background:#242a23;border-radius:5px;align-items:stretch}
+.skill-node[data-state=owned]{border-color:#b9a268!important;background:#3d4128!important}.skill-node[data-state=available]{border-color:#e6bd64!important;box-shadow:0 0 9px #dca35b55}.skill-node[data-state=locked]{opacity:.66}
+.skill-connection{display:block;width:2px;height:20px;align-self:center;background:#a18954;position:relative}.skill-connection::after{content:"";position:absolute;bottom:0;left:-3px;border:4px solid transparent;border-top-color:#a18954}
+@media(max-width:850px){#characterPerks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Inventory exchange panels, with a clear view of the world between them. */
+#objectPanel[data-container=true]{left:12px!important;right:12px!important;top:10px!important;bottom:calc(68px + env(safe-area-inset-bottom))!important;width:auto!important;max-height:none!important;height:auto!important;transform:none!important;display:flex;flex-direction:column;gap:5px;padding:0!important;overflow:hidden!important;background:transparent!important;border:0!important;box-shadow:none!important;pointer-events:none}
+#objectPanel[data-container=true]>.object-heading,#objectPanel[data-container=true]>.object-actions,#objectPanel[data-container=true]>p,#objectPanel[data-container=true]>.object-observation,#objectPanel[data-container=true]>select,#objectPanel[data-container=true]>label{pointer-events:auto;background:#20251eea;border:1px solid #81704c;padding:5px 9px;border-radius:3px;margin:0;align-self:center;max-width:90%;font-size:13px}
+#objectPanel[data-container=true]>.object-loot{display:grid;grid-template-columns:minmax(220px,32%) 1fr minmax(220px,32%);gap:10px;flex:1;min-height:0;margin:0;padding:0;border:0;background:transparent;overflow:visible}
+.loot-column{pointer-events:auto;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px;box-sizing:border-box;border:1px solid #b49b67;border-radius:6px;background:linear-gradient(145deg,#272b23f5,#181c18f8);box-shadow:0 5px 20px #0009;overflow:hidden}
+.loot-source{grid-column:1}.loot-player{grid-column:3}.loot-column h4{font:600 19px Georgia,serif;color:#e5c992;text-align:center;margin:0}
+.loot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));align-content:start;gap:6px;overflow:auto;min-height:0}
+#objectPanel[data-container=true] .object-transfer{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:6px;border:1px solid #736140;border-radius:4px;background:#353529;color:#ead8b0;text-align:center}
+#objectPanel[data-container=true] .object-item-icon{width:37px;height:37px;object-fit:contain}
+#objectPanel[data-container=true] .object-transfer span{font-size:12px;line-height:1.2}
+#objectPanel[data-container=true] .object-transfer input{width:60px;max-width:90%;box-sizing:border-box;text-align:center}
+#objectPanel[data-container=true] .object-transfer button{width:100%;font-size:12px;padding:4px}
+#objectPanel[data-container=true] .loot-readonly{opacity:.7}
+@media(max-width:720px){#objectPanel[data-container=true]{left:5px!important;right:5px!important;bottom:90px!important;top:5px!important}#objectPanel[data-container=true]>.object-loot{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.loot-source{grid-column:1}.loot-player{grid-column:2}.loot-column{padding:7px}.loot-grid{grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}#objectPanel[data-container=true]>.object-observation{display:none}}
+/* Avoid blocking the companion's orders on narrow viewports. */
+body:has(#partyDock[data-open=true]) #quickHud{visibility:hidden}
+#characterPanel .character-grid>section:has(#characterLevel){order:-3}
+#characterPanel .character-grid>section:has(#characterPerks){order:-2}
+#characterPanel .character-grid>section:has(#characterSpecializations){order:-1}
+#objectPanel[data-container=true]>.object-loot{max-height:none!important}

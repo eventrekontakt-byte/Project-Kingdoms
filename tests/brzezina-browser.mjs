@@ -270,7 +270,7 @@ try{
   if(!seen.has(goal))throw Error("No path in guest room");const steps=[];for(let k=goal;k!==start;k=seen.get(k).prev)steps.push(seen.get(k));return steps.reverse();
  });
  for(const s of depositRoute){await page.keyboard.press(s.key);await at(s.x,s.y);}
- await objectPanel(chestId);await page.locator("#objectPanel").getByRole("button",{name:"Otwórz",exact:true}).click();
+ await objectPanel(chestId);if(await page.locator("#objectPanel").getByRole("button",{name:"Otwórz",exact:true}).count())await page.locator("#objectPanel").getByRole("button",{name:"Otwórz",exact:true}).click();
  const row=page.locator('#objectPanel .object-transfer[data-direction="put"]').filter({hasText:harvest.name});await row.getByRole("button",{name:"Odłóż",exact:true}).click();
  await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
  const deposited=await save();assert.equal(quantity(deposited),quantity(rested)-1);assert.equal(deposited.state.objects[chestId].loot[0].quantity,1);

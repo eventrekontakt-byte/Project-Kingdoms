@@ -29,7 +29,7 @@ try{
   await page.click("#fitCity");assert.ok(parseInt(await page.locator("#zoomLabel").textContent())<20);
   const position=await page.locator("#coordinates").textContent();
   const oldWidth=await page.locator("#world").evaluate(c=>c.clientWidth);
-  await page.click("#interfaceMode");
+  await page.click("#panelClose");await page.click("#quickMenu");await page.click('[data-pause="mode"]');
   assert.equal(await page.locator("body").getAttribute("data-interface"),"player");
   assert.equal(await page.locator("#sidePanel").isVisible(),false);
   assert.ok(await page.locator("#playerHud").isVisible());assert.match(await page.locator("#gameHeader").evaluate(el=>getComputedStyle(el).backgroundImage),/repeating-linear-gradient/);await mkdir("qa-artifacts/ui",{recursive:true});await page.screenshot({path:"qa-artifacts/ui/player-"+name+".png"});
