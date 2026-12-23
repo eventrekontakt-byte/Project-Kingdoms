@@ -1,3 +1,9 @@
+## Alpha 0.4.2.6 — MOVEMENT-002 / COMBAT-003
+- Powoli (65%), chód (100%), trucht (145%), sprint (190%): przycisk, V i chwilowy Shift. Sprint 4 E/s, trucht 1,5 E/s przy bazowej wadze; brak regeneracji podczas biegu, ograniczenia kondycji i obciążenia. Tryb sesyjny, bez zmiany schema10.
+- Jason i eskortowani dobierają tempo do dystansu, energii i kondycji. Jeńcy (w tym w rozkazie stój) ustępują na wolne pole lub zamieniają miejsca w wąskim korytarzu; zachowują rozkaz. Ruch po skosie z ochroną narożników, przejść i wysokości.
+- Próg HP kapitulacji 65% wcześniejszego progu profilu, presja morale do 15 zamiast 25; warunki odwrotu i przewagi zachowane. Jedno pole bufora ostatnich 500 ms akcji walki w prologu; bez zmiany kosztów i obrażeń. Krótsza animacja lekkiego/kontry, dłuższa ciężkiego, interpolowany unik.
+- Node movement-combat, progression, inventory, tutorial, offline-shell i release PASS. Próg/balans roboczy, Android i pełny CI do potwierdzenia. Regionalne starcia nadal uproszczone. Alias 040026-v1.
+
 ## Alpha 0.4.2.5 — świat, przeciwnicy i interfejs
 
 - Brzezina, Stary Młyn i obie mapy AGES otrzymują lokalne populacje. Lis, dzik, wilk, szkielet i trzej bandyci. Prolog zachowuje autorskie spotkania. 10 znalezisk z ikonami zastępczymi, w tym jadalna racja. Łupy zapisane per mapa. Nowi wrogowie korzystają z uproszczonego pościgu, ataku wręcz i limitu do 1 HP do czasu wdrożenia porażki poza prologiem.

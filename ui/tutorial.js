@@ -6,7 +6,7 @@ export const TOPICS=Object.freeze({
  trading:{title:"Zakupy i sprzedaż",text:"Dotknij towaru lub przeciągnij go do koszyka. Sprawdź saldo po zmianie liczby sztuk. Przycisk Handluj zatwierdza całą wymianę."},
  wildlife:{title:"Spotkania na szlaku",text:"Podejdź z bronią lub wyposaż łuk i strzały. Dotknij celu i wybierz atak. Ciężki cios kosztuje więcej energii. Podejdź do pokonanego przeciwnika, aby przeszukać jego rzeczy."},
  hearth:{title:"Ogień i odpoczynek",text:"Rozpal dostępne palenisko drewnem. Jedna sztuka wystarcza na dwie godziny. Ogrzanie się zajmuje dziesięć minut. W karczmie najpierw opłać nocleg."},
- movement:{title:"Poruszanie się",text:"Użyj WASD, strzałek lub joysticka. Dotknij dostępnego pola na mapie, aby wyznaczyć trasę. Przesuwaj mapę, przeciągając palcem lub myszą."},
+ movement:{title:"Poruszanie się",text:"Użyj WASD, strzałek lub joysticka (także po skosie). Przycisk tempa lub V przełącza powolny chód, chód, trucht i sprint. Przytrzymaj Shift, aby przyspieszyć. Bieg zużywa energię. Dotknij pola na mapie, aby wyznaczyć trasę. Przesuwaj mapę, przeciągając palcem lub myszą."},
  interaction:{title:"Badanie otoczenia",text:"Podejdź do obiektu i wybierz Zbadaj lub naciśnij E. Dostępne czynności zależą od obiektu i odległości. Wybierz cel z listy, jeśli w pobliżu jest kilka obiektów."},
  inventory:{title:"Ekwipunek",text:"Otwórz plecak przyciskiem lub klawiszem I. Wybierz przedmiot, aby zobaczyć jego właściwości i dostępne czynności. Masa dobytku wpływa na sprawność poruszania się."},
  character:{title:"Karta postaci",text:"Klawisz C otwiera kartę bohatera. Sprawdzisz tu atrybuty, stan zdrowia i pochodzenie. Atrybuty i stan fizyczny wpływają na możliwości postaci."},

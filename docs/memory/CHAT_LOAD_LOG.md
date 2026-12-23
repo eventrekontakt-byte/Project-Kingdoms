@@ -505,3 +505,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-22 | Alpha 0.4.2.3 — INTERACTION-001: HEAD de3b243, 41 plików r7 audyt w narzędziu, 392 obiekty/743 dekoracje, selektywne odczyty, 56 aliasów i kompletna lista shell, Node i CTL test 348 klatek, browser oczekuje. Kontekst wysokie; checkpoint zapisany, świeża rozmowa zalecana przy kolejnej dużej partii.
 
 2026-12-23 | Alpha 0.4.2.3 — końcowe CTL: 25 nowych klipów, 612 klatek w czterech kierunkach, 21 receptur z gestem pracy; Node PASS, browser/Android do potwierdzenia.
+
+2026-12-23 | 0.4.2.6: odczyt selektywny GMS, kod ruchu/walki, test prologu 107 kB filtrowany; generacja aliasów, Node QA. Obciążenie wysokie, checkpoint po partii.

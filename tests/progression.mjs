@@ -104,3 +104,5 @@ console.log("PASS M05 real melee actions: scoped light bonus, no heavy bonus, no
 
 await import("./object-use.mjs");
 await import("./frontier.mjs");
+
+await import("./movement-combat.mjs");

@@ -20,7 +20,7 @@ Szczegóły zamkniętych partii: DEVELOPMENT_LOG i historia Git (573b47b).
 | ENVIRONMENT-001 | P0 | R1 kalendarz/pogoda/minimapa; maska Przesmyku, mapa świata i wiedza; sezony/klimat, mechanika M28/AI/transport. |
 | DIALOGUE-001B / QUEST | P0 wg zależności | Negocjacje/M05/wiedza, terminy M28, dynamiczne zadania i skutki. |
 | INVENTORY-001A/B | P0 | Fizyczne pojemniki/transfer/drop, quicksloty/zestawy/warstwy, skutki obciążenia, item Asset Manager, 001D po podstawach. |
-| PARTY/COMBAT/TUTORIAL | P1 wg D019 | Potrzeby/role/AI/gear, walka dystansowa/pozostałe akcje, fauna M05/dzik, odbiór, tutorial, media, połączenie świata. |
+| PARTY/COMBAT/TUTORIAL | P1 wg D019 | R26: odbiór paces/kapitulacji/bufora, NPC cywilne pace, rozbudowa walki regionalnej, Android. |
 | GAMEPLAY-001D/E | P1 | Realne kontakty/majątek nieprzenośny i warunki startowe; płeć/wiek/portrety, różnice rasowe, modyfikatory GMS. |
 | MAP-START-001 | Odbiór | 5 RDS WARNING, PROGRAM_TARGET, kanciaste drogi, zimne sektory, Android i final MFS, wyjścia. AGES w DEV, nie kampanii. |
 | QA-001/MTL-006 | P0 przed integracją MTL | Node tests/mtl-r14.mjs/r15, E01–E14/C01–C02 (D010), maska E04, wizualny i techniczny odbiór; r15 zamrożona, bez masowego audytu. |

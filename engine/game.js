@@ -51,7 +51,7 @@ import {setupInventory} from "../ui/inventory.js?v=1.8.25";
 import {setupCharacterSheet} from "../ui/character-sheet.js?v=1.7.0";
 import {setupJournal} from "../ui/journal.js?v=1.2.0";
 import {normalizeJournal,recordHeard,trackedQuest} from "../systems/journal.js?v=1.2.0";
-import {JASON,SCOUT,normalizeEncounter,recruitJason,recruitJasonAtAwakening,partyOrder,actorMarker,actorBlocks,yieldCompanion,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles,selectNextEnemy,spawnDevGroup,devHostileMarkers,isHostileId,huntAction} from "../systems/party-combat.js?v=1.8.30";
+import {JASON,SCOUT,normalizeEncounter,recruitJason,recruitJasonAtAwakening,partyOrder,actorMarker,actorBlocks,yieldCompanion,isYieldableActor,canQueueCombatAction,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles,selectNextEnemy,spawnDevGroup,devHostileMarkers,isHostileId,huntAction} from "../systems/party-combat.js?v=1.8.30";
 import {createCombatFeedback,drawCombatActor} from "./combat-feedback.js?v=1.2.0";
 import {createActorMotion} from "./actor-motion.js?v=1.2.0";
 import {normalizeVitals,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask,conditionEffects,conditionAttributes,conditionSummary,statusSummary,combatActionBlocked,isBrzezinaWell,wellAccess} from "../systems/vitals.js?v=1.3.4";
@@ -104,7 +104,7 @@ import {saveGame,loadGame,serializeGame} from "../save/storage.js?v=0.3.219";
 import {createCampaignRegistry} from "../save/campaigns.js?v=1.0.0";
 import {setupCampaignMenu} from "../ui/campaign-menu.js?v=1.5.11";
 import {setupControls} from "../ui/controls.js?v=1.3.1";
-import {MOVE_VECTORS,localStepDuration,stepProgress,WALK_STEP_MS,KEY_DIRECTIONS,keyboardMove} from "./movement.js?v=1.1.0";
+import {MOVE_VECTORS,localStepDuration,stepProgress,WALK_STEP_MS,KEY_DIRECTIONS,keyboardMove,MOVEMENT_PACES,resolveMovementPace,paceStepCost} from "./movement.js?v=1.1.0";
 import {findRoute,localDiagonalClear} from "./pathfinding.js?v=0.3.31";
 import {setupWorldMap} from "../ui/world-map.js?v=1.2.0";
 import {WORLD_START,siteAt,siteForMap} from "./world-map.js";
@@ -195,7 +195,7 @@ let activeNpc=null,activeDialogueMemory=null,dialogueView=null,dialogueMotion=nu
 function visibleHeld(vitals,inventory,equipment){const held=heldArtwork(inventory,equipment);return vitals?.statusEffects?.disarm?{main:null,off:held.off}:held;}
 function syncPlayerGear(force=false){const next={...actorAppearance(state.player,true),held:visibleHeld(state.player.vitals,state.inventory,state.equipment)};if(!force&&JSON.stringify(next)===JSON.stringify(playerAppearance))return false;playerAppearance=next;heroWarmPromise=characterArt.preparePlayer(next);characterRedraw=true;return true;}
 const DIALOGUE_CAMERA_MS=460;
-let path=[],toastTimeout=null,drag=null,keyboardTimer=null,keyboardDirection=null,keyboardQueued=null,nextKeyboardTry=0;const pressedMoveKeys=new Set();
+let path=[],toastTimeout=null,drag=null,keyboardTimer=null,keyboardDirection=null,keyboardQueued=null,nextKeyboardTry=0;const pressedMoveKeys=new Set();let selectedPace="walk",shiftSprint=false,queuedCombatAction=null,lastFastStep=-Infinity;
 // VIS 1.0: authoritative tile coordinates stay integer; visual coordinates interpolate.
 const visual={x:START.x+.5,y:START.y+.5,map:START.map,floor:START.floor,
  fromX:START.x+.5,fromY:START.y+.5,toX:START.x+.5,toY:START.y+.5,
@@ -212,9 +212,17 @@ function visualActorMarker(o,now,fog=null){const marker=actorMarker(state,o);if(
 function playerAttributes(){return conditionAttributes(developedAttributes(state.player),state.player);}
 function movementBurden(){const c=conditionEffects(state.player),burden=inventorySummary(state.inventory,playerAttributes().STR);return {...burden,speed:burden.speed*c.physical*c.movement,movable:burden.movable&&c.movable,critical:c.health==="critical",stunned:!!state.player.vitals?.statusEffects?.stun,knockedDown:!!state.player.vitals?.statusEffects?.knockdown};}
 function canTravel(){const b=movementBurden();if(b.movable)return true;path=[];notify(b.critical?"Stan krytyczny — ruch niedostępny.":b.knockedDown?"Przewrócenie — ruch niedostępny.":b.stunned?"Ogłuszenie — ruch niedostępny.":"Przeciążenie: odłóż część ekwipunku.");return false;}
-function repeatDelay(base=125){return Math.ceil(base/Math.max(.1,movementBurden().speed));}
+function currentPace(b=movementBurden()){return resolveMovementPace(shiftSprint?"sprint":selectedPace,b,state.player.vitals?.energy??0,combatActive(state)&&!!(state.encounter.playerCooldown||state.encounter.blocking||state.encounter.guard));}
+function refreshMovementPace(){
+ const button=$("movementPace"),actual=currentPace(),requested=shiftSprint?"sprint":selectedPace;
+ button.textContent=MOVEMENT_PACES[actual].label;button.dataset.pace=actual;button.hidden=!!strategic?.active();
+ button.title="Tempo: "+MOVEMENT_PACES[requested].label+(actual!==requested?" (ograniczone przez kondycję lub walkę)":"")+" · Zmień kliknięciem lub V · Shift: sprint";
+ button.setAttribute("aria-label",button.title);canvas.dataset.playerPace=actual;
+}
+function cycleMovementPace(){const list=Object.keys(MOVEMENT_PACES);selectedPace=list[(list.indexOf(selectedPace)+1)%list.length];refreshMovementPace();}
+function repeatDelay(base=125){const b=movementBurden();return Math.ceil(base/Math.max(.1,b.speed*MOVEMENT_PACES[currentPace(b)].speed));}
 let lastLocalStep=-Infinity,nextLocalStep=0,nextPathStep=0;
-function inputDelay(dir){const d=MOVE_VECTORS[dir]||[1,0],remaining=nextLocalStep-performance.now();return remaining>0?Math.ceil(remaining):localStepDuration(d[0],d[1],movementBurden().speed,VIS.stepMs);}
+function inputDelay(dir){const d=MOVE_VECTORS[dir]||[1,0],remaining=nextLocalStep-performance.now();return remaining>0?Math.ceil(remaining):localStepDuration(d[0],d[1],movementBurden().speed*MOVEMENT_PACES[currentPace()].speed,VIS.stepMs);}
 function advancePlayerVisual(now){if(!visual.active)return false;const t=stepProgress(visual.started,visual.duration,now);visual.x=visual.fromX+(visual.toX-visual.fromX)*t;visual.y=visual.fromY+(visual.toY-visual.fromY)*t;visual.z=visual.fromZ+(visual.toZ-visual.fromZ)*t;if(t>=1)visual.active=false;return true;}
 function snapVisual(){
  const p=state.player;actorMotion.reset();resetSteps();nextLocalStep=0;keyboardQueued=null;keyboardDirection=null;pressedMoveKeys.clear();nextKeyboardTry=0;visual.map=p.map;visual.floor=p.floor;
@@ -223,7 +231,7 @@ function snapVisual(){
  visual.active=false;visual.cameraTargetX=visual.x;visual.cameraTargetY=visual.y;
  visual.manualPan=false;visual.recenter=false;state.camera.x=visual.x;state.camera.y=visual.y;
 }
-function startVisualStep(previous,now=performance.now(),duration=VIS.stepMs){
+function startVisualStep(previous,now=performance.now(),duration=VIS.stepMs,pace="walk"){
  const p=state.player;
  if(previous.map!==p.map||previous.floor!==p.floor){snapVisual();return;}
  playerFacing=facingFromStep(p.x-previous.x,p.y-previous.y,playerFacing);if(state.encounter)state.encounter.playerFacing=playerFacing;
@@ -232,7 +240,7 @@ function startVisualStep(previous,now=performance.now(),duration=VIS.stepMs){
  visual.fromZ=Number.isFinite(visual.z)?visual.z:(previous.z??elevationAt(previous.map,previous.x,previous.y,previous.floor));
  visual.toZ=Number.isInteger(p.z)?p.z:elevationAt(p.map,p.x,p.y,p.floor);
  visual.toX=p.x+.5;visual.toY=p.y+.5;
- visual.started=now;visual.duration=duration;visual.active=true;
+ visual.started=now;visual.duration=duration;visual.active=true;visual.pace=pace;
  if(previous.x!==p.x||previous.y!==p.y)heroStep(tileAt(p.map,p.floor,p.x,p.y));
  visual.manualPan=false;
 }
@@ -298,7 +306,7 @@ function localExploration(){
 }
 function refreshMinimap(force=false){minimap.refresh(force);}
 function regionalBlock(x,y){return state.player.map!=="prologue_001"&&faunaActors(state).some(a=>a.hp>0&&a.x===x&&a.y===y&&FAUNA_SPECIES[a.species]?.damage);}
-function routeHostileAt(x,y){const p=state.player;return regionalBlock(x,y)||Boolean(npcWorld.at(state,p,x,y))||Object.values(state.encounter?.actors||{}).some(a=>a.map===p.map&&a.floor===p.floor&&a.id!==JASON&&a.vitals.hp>0&&a.x===x&&a.y===y);}
+function routeHostileAt(x,y){const p=state.player;return regionalBlock(x,y)||Boolean(npcWorld.at(state,p,x,y))||Object.values(state.encounter?.actors||{}).some(a=>a.map===p.map&&a.floor===p.floor&&a.vitals.hp>0&&a.x===x&&a.y===y&&!isYieldableActor(state,a));}
 function planLocalRoute(goal){return findRoute(state.player,goal,state.doors,state.gateStates,{localOnly:true,extraBlocked:routeHostileAt});}
 function minimapRoute(goal){
  if(menuActive()||activeNpc||combatActive(state))return;
@@ -340,7 +348,7 @@ function updateJournalHud(){updateCityPromises();
 function tryJasonReaction(){if(!pendingJasonReactions.length||!activeCampaignId||menuActive()||activeNpc||dialogueMotion||state.paused||document.hidden||interiorLoading||strategic?.active()||combatActive(state)||visual.active)return;const id=pendingJasonReactions[0];if(alreadyReacted(state,id)){pendingJasonReactions.shift();return;}const n=companionDialogue();if(!n)return;pendingJasonReactions.shift();n.reactionDialogue=reactionGraph(id);n.dialogue=n.reactionDialogue;showNPCDialogue(n,n.dialogue.start);}
 function activeQuestMarkers(fog){const task=selectedHudTask(),p=state.player;
  if(task?.id.startsWith("side.")){const goal=currentGoal(task),scene=mfsScene(p.map),ids=SIDE_TARGETS[task.id]?.[goal?.id]||[],out=[];for(const id of ids){const actor=(state.encounter?.actors?.[id]||npcWorld.actors(state).find(a=>a.id===id)),record=scene?.records?.get(id),g=actor||record?.geometry;if(actor&&(actor.map!==p.map||actor.floor!==p.floor||actor.vitals?.hp===0)||!Number.isFinite(g?.x)||!Number.isFinite(g?.y)||fog&&fog.status(g.x,g.y)<(actor?2:1))continue;if(state.objects?.[id]?.observation)continue;out.push({id,x:g.x,y:g.y,map:p.map,floor:p.floor,color:"#a8d7f0"});}return out;}if(activeCampaignId&&admittedMill(state)&&isOldMillMap(p.map)){const g=currentGoal(task),scene=mfsScene(p.map);let a=null;if(p.map===OLD_MILL&&["seal","manifest","ledger"].includes(g?.id))a=scene?.places[0];else if(p.map===MILL_ROOM&&["seal","manifest","ledger"].includes(g?.id))a=scene?.records.get(MILL_CRATE)?.geometry;else if(p.map===MILL_ROOM&&g?.id==="explain")a=scene?.places[0];else if(p.map===OLD_MILL&&["explain","return"].includes(g?.id))a=state.encounter.actors[JASON];return a?[{id:"mill-goal",x:a.x,y:a.y,map:p.map,floor:0,color:"#f4cb65"}]:[];}if(activeCampaignId&&admittedBrzezina(state)&&isBrzezinaDevMap(p.map)){const goal=currentGoal(task),id={wera:"inn",nadzieja:"herbal",dobromir:"elder",ida:"local7",jason:JASON}[goal?.id];if(!id)return [];const actor=id===JASON?storyVillageActors().find(a=>a.id===id):npcWorld.actors(state).find(a=>a.id===id);return actor&&actor.map===p.map&&actor.floor===p.floor?[{id,x:actor.x,y:actor.y,map:p.map,floor:p.floor,color:"#f4cb65"}]:[];}return questMarkers(task,state,mfsScene(p.map),fog);}
-function companionScene(){const scene=mfsScene(state.player.map);return scene?.id==="brzezina_001"?{...scene,blocked:(x,y)=>scene.blocked(x,y)||Boolean(npcWorld.at(state,state.player,x,y))}:scene;}
+function companionScene(){const scene=mfsScene(state.player.map);return scene?{...scene,blocked:(x,y)=>{const d=doorAt(state.player.map,state.player.floor,x,y);return scene.blocked(x,y)||Boolean(npcWorld.at(state,state.player,x,y))||Boolean(d&&(state.doors[d.id]||d.initial)!=="open");}}:scene;}
 let partyPortraitPending=false,partyPortraitReady=false;
 function setPartyExpanded(open){if(open)enqueueTutorial("party");const dock=$("partyDock");dock.dataset.open=String(open);$("partyIcon").setAttribute("aria-expanded",String(open));$("partyFlyout").inert=!open;$("partyFlyout").setAttribute("aria-hidden",String(!open));}
 function preparePartyPortrait(){if(partyPortraitReady||partyPortraitPending)return;partyPortraitPending=true;const a=stagingAppearance({id:JASON,storyRole:"ally"});characterArt.drawPortrait($("partyPortrait"),a).then(ok=>{partyPortraitReady=Boolean(ok);$("partyPortrait").hidden=!ok;$("partyPortraitFallback").hidden=!!ok;}).catch(()=>{}).finally(()=>{partyPortraitPending=false;});}
@@ -350,7 +358,7 @@ function encounterHud(){
  const v=combatView(state,mfsScene(state.player.map)),host=$("encounterHud"),local=state.player.map==="prologue_001"&&!strategic?.active();
  const fighting=local&&v.active,wasFighting=document.body.dataset.combat==="true";document.body.dataset.combat=String(fighting);
  const musicMap=strategic?.active()?"world":state.player.map;if(document.body.dataset.musicMap!==musicMap)document.body.dataset.musicMap=musicMap;
- if(fighting&&!wasFighting){path=[];drag=null;setPartyExpanded(false);warmCombatClips();}if(!fighting||v.paused||menuActive())releaseMouseGuard();
+ if(fighting&&!wasFighting){path=[];drag=null;setPartyExpanded(false);warmCombatClips();}if(!fighting||v.paused||menuActive()){releaseMouseGuard();queuedCombatAction=null;}
  host.hidden=!local||(!v.active&&!(v.enemy&&(v.enemy.hp===0||v.enemy.surrendered)&&v.enemy.range<=5));
  const ally=v.party[0],dock=$("partyDock");dock.hidden=(!local&&!(activeCampaignId&&admittedBrzezina(state)&&(isBrzezinaDevMap(state.player.map)||isOldMillMap(state.player.map))))||!ally;
  if(dock.hidden)setPartyExpanded(false);
@@ -365,14 +373,25 @@ function encounterHud(){
  $("combatNextTarget").hidden=!v.active||v.enemyCount<2;$("combatNextTarget").textContent="Zmień cel ("+v.enemyCount+")";
  const busy=!v.active||v.paused||v.cooldown>0||v.player.hp<=0,close=v.pendingRange!==null&&v.pendingRange<=1,aimed=v.pending?.target==="player";
  for(const [id,kind,label] of [["combatLight","light","Atak F"],["combatHeavy","heavy","Ciężki G"],["combatBlock","block","Blok B"],["combatParry","parry","Paruj P"],["combatDodge","dodge","Unik Q"],["combatCounter","counter","Kontra R"]]){
-  const b=$(id),shoot=v.ranged&&["light","heavy"].includes(kind);if(["light","heavy"].includes(kind)){const name=v.ranged?(kind==="light"?"Strzał":"Celowany"):(kind==="light"?"Atak":"Ciężki");b.querySelector("span").textContent=name;b.setAttribute("aria-label",name+" ("+(kind==="light"?"F":"G")+")");}b.querySelector(".combat-cost").textContent=v.costs[kind]+" E";b.title=(shoot?(kind==="light"?"Strzał":"Strzał celowany"):label)+" · "+v.costs[kind]+" E";b.disabled=busy||!!combatActionBlocked(v.player,kind)||v.player.energy<v.costs[kind]||!!v.guard||(shoot?(v.enemy.range<1||v.enemy.range>v.range||!v.ammo||v.shotAlly):(["light","heavy"].includes(kind)&&!v.meleeInReach||kind==="counter"&&!v.counterInReach||kind==="parry"&&!close))||(kind==="parry"&&(!aimed||!v.canParry||v.pending?.ranged))||(kind==="dodge"&&!aimed)||(kind==="counter"&&(!v.counterTicks||v.ranged));
+  const b=$(id),shoot=v.ranged&&["light","heavy"].includes(kind);if(["light","heavy"].includes(kind)){const name=v.ranged?(kind==="light"?"Strzał":"Celowany"):(kind==="light"?"Atak":"Ciężki");b.querySelector("span").textContent=name;b.setAttribute("aria-label",name+" ("+(kind==="light"?"F":"G")+")");}b.querySelector(".combat-cost").textContent=v.costs[kind]+" E";b.title=(shoot?(kind==="light"?"Strzał":"Strzał celowany"):label)+" · "+v.costs[kind]+" E";b.dataset.queued=String(queuedCombatAction===kind);b.disabled=(busy&&!canQueueCombatAction(state,kind))||!!combatActionBlocked(v.player,kind)||v.player.energy<v.costs[kind]||!!v.guard||(shoot?(v.enemy.range<1||v.enemy.range>v.range||!v.ammo||v.shotAlly):(["light","heavy"].includes(kind)&&!v.meleeInReach||kind==="counter"&&!v.counterInReach||kind==="parry"&&!close))||(kind==="parry"&&(!aimed||!v.canParry||v.pending?.ranged))||(kind==="dodge"&&!aimed)||(kind==="counter"&&(!v.counterTicks||v.ranged));
   if(kind==="block"&&v.blocking&&!busy&&!combatActionBlocked(v.player,kind))b.disabled=false;
  }
  const intent=$("combatIntent");intent.hidden=!v.active;intent.dataset.danger=String(v.threats.some(t=>t.target==="player"));intent.textContent=v.threats.length?v.threats.map(t=>(t.focused&&v.threats.length>1?"› ":"")+(v.threats.length>1?t.name+" · ":"")+(t.ranged?(t.heavy?"STRZAŁ CELOWANY":"Strzał"):t.heavy?"CIĘŻKI CIOS":"Cios")+" → "+(t.target==="player"?"Ty":"Jason")+" · "+(t.ticks*.25).toFixed(2)+" s"+(t.guard?" · "+(t.guard==="parry"?"Parowanie":"Unik"):"")).join(" / "):v.counterTicks?"OKNO KONTRY · "+(v.counterTicks*.25).toFixed(2)+" s":"Brak przygotowanego ciosu";
  $("combatLog").hidden=!v.active&&!v.enemy;const last=v.log.slice(-3).join(" • ");if($("combatLog").textContent!==last)$("combatLog").textContent=last;
 }
-$("combatNextTarget").onclick=()=>{if(selectNextEnemy(state)){encounterHud();draw();}};
-function combatInput(action){if(menuActive()||activeNpc||interiorLoading||strategic?.active())return;const r=playerCombatAction(state,action,mfsScene(state.player.map));acceptCombatFeedback(r.feedback);if(r.ok){enqueueTutorial("combat");playerFacing=state.encounter.playerFacing;syncPlayerGear();}if(r.moved){path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);playerFacing=r.direction;snapVisual();}notify(r.message);draw();encounterHud();}
+$("combatNextTarget").onclick=()=>{if(selectNextEnemy(state)){queuedCombatAction=null;encounterHud();draw();}};
+function applyCombatInputResult(r,accept=true){
+ if(!r)return;
+ if(accept)acceptCombatFeedback(r.feedback);
+ if(r.ok){enqueueTutorial("combat");playerFacing=state.encounter.playerFacing;syncPlayerGear();}
+ if(r.moved){path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);playerFacing=r.direction;if(r.from){const now=performance.now();startVisualStep(r.from,now,160,"jog");nextLocalStep=Math.max(nextLocalStep,now+160);}else snapVisual();}
+ notify(r.message);draw();encounterHud();
+}
+function combatInput(action){
+ if(menuActive()||activeNpc||interiorLoading||strategic?.active())return;
+ if(canQueueCombatAction(state,action)){queuedCombatAction=action;encounterHud();return;}
+ queuedCombatAction=null;applyCombatInputResult(playerCombatAction(state,action,mfsScene(state.player.map)));
+}
 // UI/menu stops the clock passively; explicit paid rest or other time-consuming actions still count.
 let cityDrill=null;
 function cityIncident(){
@@ -440,7 +459,7 @@ function hud(){
  syncEstateProduction(state);
  state.worldMode=Boolean(strategic?.active());
  syncCityNeeds();refreshCityNpcNeeds();refreshMarketStation();updateJournalHud();encounterHud();
- const p=state.player,weather=environmentWeather();const mana=normalizeMagic(p.magic,p),manaHud=$("playerMana");manaHud.hidden=!mana;if(mana)manaHud.textContent="Mana "+Math.ceil(mana.mp)+" / "+Math.ceil(maxMana(p));$("location").textContent=mapName(p.map,p.floor);
+ refreshMovementPace();const p=state.player,weather=environmentWeather();const mana=normalizeMagic(p.magic,p),manaHud=$("playerMana");manaHud.hidden=!mana;if(mana)manaHud.textContent="Mana "+Math.ceil(mana.mp)+" / "+Math.ceil(maxMana(p));$("location").textContent=mapName(p.map,p.floor);
  $("coordinates").textContent=strategic?.active()?`Świat: ${state.worldPosition.x}, ${state.worldPosition.y}`:`Pozycja: ${p.x}, ${p.y} • ${(siteForMap(p.map)||p.map==="prologue_001"||p.map==="brzezina_001"||p.map===OLD_MILL||isAgesExterior(p.map))?"Lokacja":"Wnętrze"}`;
  if(p.map==="prologue_001")$("coordinates").textContent+=` • wysokość ${(p.z*.5).toFixed(1)} m`;
  if(p.map==="city_001")$("coordinates").textContent+=` • wysokość ${(p.z*.5).toFixed(1)} m`;
@@ -564,7 +583,7 @@ function draw(animationOnly=false){
  else if(p.map===OLD_MILL&&millInput&&millArt){setInteriorLoading(false);drawAges(ctx,millArt,mfsInterior,{cx,cy,w,h,size,left,right,top,bottom},depth,state.doors,0);canvas.dataset.millArt=millArt.status;}
  else if(p.map==="brzezina_001"&&brzezinaBundle&&brzezinaArt){setInteriorLoading(false);const counts=drawBrzezina(ctx,brzezinaArt,mfsInterior,{cx,cy,w,h,size,left,right,top,bottom},depth,state.doors,brzezinaFXTime,state.objects,campaignMinute(state.clock));drawEstate(ctx,estates,cx,cy,w,h,size);brzezinaWaterVisible=counts.water>0;canvas.dataset.brzezinaDressing=String(counts.dressing);canvas.dataset.brzezinaApproaches=String(counts.approaches);canvas.dataset.brzezinaShadows=String(counts.shadows);canvas.dataset.brzezinaThresholds=String(counts.thresholds);canvas.dataset.brzezinaWater=String(counts.water);canvas.dataset.brzezinaFX=String(Math.floor(brzezinaFXTime));canvas.dataset.brzezinaArt=brzezinaArt.status;canvas.dataset.brzezinaResources=String(brzezinaResources?.plan.instances.length||0);canvas.dataset.brzezinaResourceArt=brzezinaResources?.status||"fallback";Object.assign(canvas.dataset,{brzezinaRenderer,brzezinaProfile:brzezinaArt.profileId||"legacy",brzezinaProfileVersion:String(brzezinaArt.profileVersion||0),brzezinaSeed:String(brzezinaArt.seed??""),brzezinaOccupational:String(brzezinaArt.plan.settlement.occupational?.details.length||0),brzezinaHydroAssets:String(brzezinaArt.plan.terrain.hydroAssets?.complete?brzezinaArt.plan.terrain.hydroAssets.paths.length:0)});canvas.dataset.brzezinaBuildings=String(counts.buildings);canvas.dataset.brzezinaTrees=String(counts.trees);canvas.dataset.brzezinaProps=String(counts.props);canvas.dataset.brzezinaCropTiles=String(counts.cropTiles);canvas.dataset.brzezinaTerrain=brzezinaArt.terrain?.status||"fallback";canvas.dataset.brzezinaTerrainLod=counts.terrain?.lod||"fallback";canvas.dataset.brzezinaTerrainChunks=String(counts.terrain?.chunks||0);canvas.dataset.brzezinaTerrainCache=String(counts.terrain?.cache||0);}
  else if(p.map==="city_001"&&cityBundle){setInteriorLoading(false);drawCityArtwork(ctx,cityBundle,cx,cy,w,h,size,state.doors,left,right,top,bottom,natureArt);canvas.dataset.natureArt=natureArt?.status||"loading";canvas.dataset.natureExisting=String(natureArt?.existing||0);canvas.dataset.natureDetails=String(natureArt?.details||0);}
- else if(p.map==="prologue_001"&&prologueBundle){setInteriorLoading(false);if(!prologueArtPromise||prologueArtMode!==requestedPrologueRenderer())loadPrologueArt();const landscape=drawPrologue(ctx,mfsInterior,cx,cy,w,h,size,left,right,top,bottom,depth,prologueArt,(o,x,y,tile)=>{const appearance=stagingAppearance(o),a=o.runtimeActor,walking=!!o.visualMoving&&a?.vitals.hp>0;if(a){appearance.direction=a.direction;appearance.pose=a.vitals.hp<=0?"sit":null;appearance.held=a.surrendered?{main:null,off:null}:visibleHeld(a.vitals,a.inventory,a.equipment);}const fx=a?combatFeedback.sample(a.id,prologueFXTime,a.vitals.hp<=0):null;if(fx&&a.vitals.statusEffects?.knockdown){fx.fall=1;fx.pose=null;fx.offsetX=0;fx.offsetY=0;}const rendered=fx?drawCombatActor(ctx,(sx,sy)=>characterArt.draw(ctx,appearance,fx.direction||appearance.direction,walking,sx,sy,tile,fx.pose?fx.elapsed:now,0,fx.pose||(a.vitals.hp<=0?null:appearance.pose)),x,y,tile,fx):characterArt.draw(ctx,appearance,appearance.direction,walking,x,y,tile,now,0,appearance.pose);if(o.id.endsWith(".jason")&&rendered)canvas.dataset.prologueJason=rendered.clip;if(rendered){characterVisible=true;drawnNPCs++;}if(a&&a.vitals.hp<=0){ctx.fillStyle="#a9a197";ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.fillText("×",x,y-tile*.9);}else if(a?.surrendered){ctx.fillStyle="#ffffff";ctx.strokeStyle="#222222";ctx.lineWidth=2;ctx.font="bold 10px system-ui";ctx.textAlign="center";const label=a.released?"UWOLNIONY":a.escaped?"UCIEKINIER":a.captive?(a.captiveOrder==="hold"?"JENIEC · STÓJ":"JENIEC · IDŹ"):a.disarmed?"ROZBROJONY":"PODDANIE";ctx.strokeText(label,x,y-tile*.9);ctx.fillText(label,x,y-tile*.9);}return !!rendered;},prologueFXTime,o=>visualActorMarker(o,now,fog),devHostileMarkers(state),fog);prologueOverview=!!landscape.overview;if(prologueArt&&(!fog||prologueOverview))ensurePrologueOverview(prologueArt);prologueFXVisible=!prologueOverview&&landscape.fires+landscape.water>0;canvas.dataset.prologueSkippedChunks=String(landscape.skippedChunks||0);canvas.dataset.prologueCulledStatic=String(landscape.culledStatic||0);canvas.dataset.prologueDrawnChunks=String(landscape.chunks||0);canvas.dataset.prologueLod=landscape.lod;canvas.dataset.prologueOverviewBlits=String(landscape.overviewBlits);canvas.dataset.prologueOverviewReady=String(!!prologueArt?.overview);canvas.dataset.prologueTerrain=prologueArt?.terrainReady?"ready":"loading";canvas.dataset.prologueChunks=String(landscape.cacheSize);canvas.dataset.prologueFX=String(Math.floor(prologueFXTime));canvas.dataset.prologueFire=String(landscape.fires);canvas.dataset.prologueWater=String(landscape.water);canvas.dataset.prologueView=cx.toFixed(1)+","+cy.toFixed(1);canvas.dataset.prologueOverview=String(!!landscape.overview);canvas.dataset.prologueArt=prologueArt?.status||"loading";Object.assign(canvas.dataset,{prologueRenderer:prologueArt?.renderer||"loading",prologueRendererRequested:prologueArtMode||"legacy",prologueAgesProfile:prologueArt?.ages?.profile.profileId||"",prologueAgesSeed:String(prologueArt?.ages?.profile.seed??""),prologueAgesDetails:String(prologueArt?.ages?.dressing.details.length||0),prologueAgesHydroAssets:String(prologueArt?.ages?.terrain.hydroAssets.paths.length||0),prologueAgesFailure:prologueArt?.agesFailure||""});canvas.dataset.natureArt=prologueArt?.nature.status||"loading";canvas.dataset.natureExisting=String(prologueArt?.nature.existing||0);canvas.dataset.natureDetails=String(prologueArt?.nature.details||0);canvas.dataset.prologueProps=String(prologueArt?.loadedProps||0);canvas.dataset.prologueDressing=String(prologueArt?.loadedDecorations||0);canvas.dataset.prologueCliffs=String(prologueArt?.nature.cliffs||0);}
+ else if(p.map==="prologue_001"&&prologueBundle){setInteriorLoading(false);if(!prologueArtPromise||prologueArtMode!==requestedPrologueRenderer())loadPrologueArt();const landscape=drawPrologue(ctx,mfsInterior,cx,cy,w,h,size,left,right,top,bottom,depth,prologueArt,(o,x,y,tile)=>{const appearance=stagingAppearance(o),a=o.runtimeActor,walking=!!o.visualMoving&&a?.vitals.hp>0;if(a){appearance.direction=a.direction;appearance.pose=a.vitals.hp<=0?"sit":walking&&MOVEMENT_PACES[a.movePace]?.clip==="run"?"run":null;appearance.held=a.surrendered?{main:null,off:null}:visibleHeld(a.vitals,a.inventory,a.equipment);}const fx=a?combatFeedback.sample(a.id,prologueFXTime,a.vitals.hp<=0):null;if(fx&&a.vitals.statusEffects?.knockdown){fx.fall=1;fx.pose=null;fx.offsetX=0;fx.offsetY=0;}const rendered=fx?drawCombatActor(ctx,(sx,sy)=>characterArt.draw(ctx,appearance,fx.direction||appearance.direction,walking,sx,sy,tile,fx.pose?fx.elapsed:now,0,fx.pose||(a.vitals.hp<=0?null:appearance.pose)),x,y,tile,fx):characterArt.draw(ctx,appearance,appearance.direction,walking,x,y,tile,now,0,appearance.pose);if(o.id.endsWith(".jason")&&rendered)canvas.dataset.prologueJason=rendered.clip;if(rendered){characterVisible=true;drawnNPCs++;}if(a&&a.vitals.hp<=0){ctx.fillStyle="#a9a197";ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.fillText("×",x,y-tile*.9);}else if(a?.surrendered){ctx.fillStyle="#ffffff";ctx.strokeStyle="#222222";ctx.lineWidth=2;ctx.font="bold 10px system-ui";ctx.textAlign="center";const label=a.released?"UWOLNIONY":a.escaped?"UCIEKINIER":a.captive?(a.captiveOrder==="hold"?"JENIEC · STÓJ":"JENIEC · IDŹ"):a.disarmed?"ROZBROJONY":"PODDANIE";ctx.strokeText(label,x,y-tile*.9);ctx.fillText(label,x,y-tile*.9);}return !!rendered;},prologueFXTime,o=>visualActorMarker(o,now,fog),devHostileMarkers(state),fog);prologueOverview=!!landscape.overview;if(prologueArt&&(!fog||prologueOverview))ensurePrologueOverview(prologueArt);prologueFXVisible=!prologueOverview&&landscape.fires+landscape.water>0;canvas.dataset.prologueSkippedChunks=String(landscape.skippedChunks||0);canvas.dataset.prologueCulledStatic=String(landscape.culledStatic||0);canvas.dataset.prologueDrawnChunks=String(landscape.chunks||0);canvas.dataset.prologueLod=landscape.lod;canvas.dataset.prologueOverviewBlits=String(landscape.overviewBlits);canvas.dataset.prologueOverviewReady=String(!!prologueArt?.overview);canvas.dataset.prologueTerrain=prologueArt?.terrainReady?"ready":"loading";canvas.dataset.prologueChunks=String(landscape.cacheSize);canvas.dataset.prologueFX=String(Math.floor(prologueFXTime));canvas.dataset.prologueFire=String(landscape.fires);canvas.dataset.prologueWater=String(landscape.water);canvas.dataset.prologueView=cx.toFixed(1)+","+cy.toFixed(1);canvas.dataset.prologueOverview=String(!!landscape.overview);canvas.dataset.prologueArt=prologueArt?.status||"loading";Object.assign(canvas.dataset,{prologueRenderer:prologueArt?.renderer||"loading",prologueRendererRequested:prologueArtMode||"legacy",prologueAgesProfile:prologueArt?.ages?.profile.profileId||"",prologueAgesSeed:String(prologueArt?.ages?.profile.seed??""),prologueAgesDetails:String(prologueArt?.ages?.dressing.details.length||0),prologueAgesHydroAssets:String(prologueArt?.ages?.terrain.hydroAssets.paths.length||0),prologueAgesFailure:prologueArt?.agesFailure||""});canvas.dataset.natureArt=prologueArt?.nature.status||"loading";canvas.dataset.natureExisting=String(prologueArt?.nature.existing||0);canvas.dataset.natureDetails=String(prologueArt?.nature.details||0);canvas.dataset.prologueProps=String(prologueArt?.loadedProps||0);canvas.dataset.prologueDressing=String(prologueArt?.loadedDecorations||0);canvas.dataset.prologueCliffs=String(prologueArt?.nature.cliffs||0);}
  else {setInteriorLoading(false);for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
   const t=tileAt(p.map,p.floor,x,y),sx=Math.floor((x-cx)*size+w/2),sy=Math.floor((y-cy)*size+h/2);
   ctx.fillStyle=COLORS[t]||"#333";ctx.fillRect(sx,sy,Math.ceil(size)+1,Math.ceil(size)+1);
@@ -629,7 +648,7 @@ function draw(animationOnly=false){
  if(heroVisible)depth.push({id:"player",depth:awakeningScene?.depth??(useMotion?useMotion.space.y+.51:seated?seated.y+.51:visual.y+.38),priority:2,draw:()=>{
   if(awakeningScene){const a=awakeningScene;ctx.save();ctx.translate(px,sy);ctx.rotate(a.rotation);hero=characterArt.draw(ctx,playerAppearance,a.direction,a.clip==="walk",0,0,size,a.elapsed,0,a.clip);ctx.restore();return;}
   ctx.fillStyle="#071c2a80";ctx.beginPath();ctx.ellipse(px,sy+size*.36,Math.max(4,size*.30),Math.max(2,size*.12),0,0,Math.PI*2);ctx.fill();
-  const fx=p.map==="prologue_001"?combatFeedback.sample("player",prologueFXTime,p.vitals?.hp<=0):null;if(fx&&p.vitals?.statusEffects?.knockdown){fx.fall=1;fx.pose=null;fx.offsetX=0;fx.offsetY=0;}let motionRendered=null;if(useMotion&&!prologueOverview){ctx.save();ctx.translate(px,sy);ctx.rotate(useMotion.rotation||0);motionRendered=characterArt.draw(ctx,useMotion.appearance,useMotion.direction,false,0,0,size,useMotion.elapsed,0,useMotion.clip);ctx.restore();}const rendered=prologueOverview?null:motionRendered|| (seated?characterArt.draw(ctx,playerAppearance,seated.direction,false,px,sy,size,0,0,"sit"):stationVisual?characterArt.draw(ctx,{...playerAppearance,held:{main:null,off:null}},stationVisual.direction,false,px,sy,size,now%1000,0,state.cityTask?.kind==="fill"?"draw_water":"drink"):fx?drawCombatActor(ctx,(sx,sy)=>characterArt.draw(ctx,playerAppearance,fx.direction||playerFacing,visual.active,sx,sy,size,fx.pose?fx.elapsed:now,0,fx.pose),px,sy,size,fx):characterArt.draw(ctx,playerAppearance,playerFacing,visual.active,px,sy,size,now));
+  const fx=p.map==="prologue_001"?combatFeedback.sample("player",prologueFXTime,p.vitals?.hp<=0):null;if(fx&&p.vitals?.statusEffects?.knockdown){fx.fall=1;fx.pose=null;fx.offsetX=0;fx.offsetY=0;}let motionRendered=null;if(useMotion&&!prologueOverview){ctx.save();ctx.translate(px,sy);ctx.rotate(useMotion.rotation||0);motionRendered=characterArt.draw(ctx,useMotion.appearance,useMotion.direction,false,0,0,size,useMotion.elapsed,0,useMotion.clip);ctx.restore();}const rendered=prologueOverview?null:motionRendered|| (seated?characterArt.draw(ctx,playerAppearance,seated.direction,false,px,sy,size,0,0,"sit"):stationVisual?characterArt.draw(ctx,{...playerAppearance,held:{main:null,off:null}},stationVisual.direction,false,px,sy,size,now%1000,0,state.cityTask?.kind==="fill"?"draw_water":"drink"):fx?drawCombatActor(ctx,(sx,sy)=>characterArt.draw(ctx,playerAppearance,fx.direction||playerFacing,visual.active,sx,sy,size,fx.pose?fx.elapsed:now,0,fx.pose||(visual.active&&MOVEMENT_PACES[visual.pace]?.clip==="run"?"run":null)),px,sy,size,fx):characterArt.draw(ctx,playerAppearance,playerFacing,visual.active,px,sy,size,now,0,visual.active&&MOVEMENT_PACES[visual.pace]?.clip==="run"?"run":null));
   if(rendered){hero=rendered;characterVisible=characterVisible||heroVisible;ctx.strokeStyle="#91d9ff";ctx.lineWidth=Math.max(1,size*.035);ctx.beginPath();ctx.ellipse(px,sy+size*.38,size*.32,size*.12,0,0,Math.PI*2);ctx.stroke();}
   else{ctx.fillStyle=elevated?"#9be7ff":"#6dd4fc";ctx.beginPath();ctx.arc(px,sy,prologueOverview?Math.max(2.5,size*.24):Math.max(5,size*.32),0,Math.PI*2);ctx.fill();ctx.strokeStyle="#e9fbff";ctx.lineWidth=prologueOverview?1:2;ctx.stroke();}
  }});
@@ -1140,7 +1159,7 @@ function move(dir,fromPath=false){
  if(!fromPath)path=[];
  const d=MOVE_VECTORS[dir];if(!d)return false;
  const p=state.player,nx=p.x+d[0],ny=p.y+d[1],diagonal=!!(d[0]&&d[1]);
- if(diagonal&&!localDiagonalClear(p,d[0],d[1],state.doors,state.gateStates,routeHostileAt)){if(!fromPath)notify("Przejście po skosie zablokowane.");return false;}
+ if(diagonal&&!localDiagonalClear(p,d[0],d[1],state.doors,state.gateStates,(x,y)=>routeHostileAt(x,y)||((x!==nx||y!==ny)&&actorBlocks(state,x,y)))){if(!fromPath)notify("Przejście po skosie zablokowane.");return false;}
  const door=doorAt(p.map,p.floor,nx,ny);if(door&&(state.doors[door.id]||door.initial)!=="open"){if(!fromPath)notify(door.name+": użyj Zbadaj / Otwórz (E)");path=[];draw();return false;}
  if(p.map==="site-city1"){const gate=cityGateBarrierAt(nx,ny);if(gate&&state.gateStates[gate.id]==="closed"){if(!fromPath)notify(gate.name+": krata zamknięta — podejdź i użyj Zbadaj");path=[];draw();return false;}}
  const bounds=mapSize(p.map);
@@ -1155,19 +1174,22 @@ function move(dir,fromPath=false){
  if(p.map===village&&state.brzezina?.fight){state.brzezina.fight=null;notify("Wycofujesz się ze starcia.");}
  if($("objectPanel")?.dataset.villager)closeObjectPanel();
 
- if(actorBlocks(state,nx,ny)){yieldCompanion(state,companionScene(),nx,ny);if(actorBlocks(state,nx,ny)){if(!fromPath)notify("Droga zablokowana");draw();return false;}}
+ 
  if(visual.manualPan){visual.recenter=true;visual.cameraTargetX=visual.x;visual.cameraTargetY=visual.y;}
  const arrival=transitionAt(p.map,p.floor,nx,ny);
  if(arrival&&npcWorld.at(state,arrival,arrival.x,arrival.y)){path=[];notify("Zaczekaj, aż przejście się zwolni.");return false;}
  const previous={map:p.map,floor:p.floor,x:p.x,y:p.y,z:p.z};
  const heightChange=(p.map==="site-city1"||p.map==="city_001")?resolveSurfaceStep(p.map,p,{x:nx,y:ny},p.floor):null;
  if(heightChange&&!heightChange.allowed){if(!fromPath)notify("Potrzebne schody lub przejście na właściwym poziomie");path=[];return false;}
+ if(actorBlocks(state,nx,ny)&&!yieldCompanion(state,companionScene(),nx,ny)){if(!fromPath)notify("Droga zablokowana");return false;}
+ const pace=currentPace(burden);queuedCombatAction=null;
  state.cityTask=null;p.x=nx;p.y=ny;p.z=heightChange?heightChange.z:elevationAt(p.map,nx,ny,p.floor);
  if(p.map==="site-city1"&&heightChange&&heightChange.z===2&&previous.z!==2&&!fromPath)notify("Wejście na chodnik obronny");
  if(p.map==="site-city1"&&heightChange&&heightChange.z===0&&previous.z>0&&!fromPath)notify("Zejście z podwyższenia");
  const dest=arrival;
  if(dest){Object.assign(p,dest);p.z=elevationAt(p.map,p.x,p.y,p.floor);path=[];if(p.map===TAVERN_MAP){state.camera.zoom=clampZoom(state.camera.zoom);}notify(mapName(p.map,p.floor));}
- const duration=localStepDuration(d[0],d[1],burden.speed,VIS.stepMs);lastLocalStep=now;startVisualStep(previous,now,duration);nextLocalStep=now+duration;enqueueTutorial("movement");draw();return true;
+ const duration=localStepDuration(d[0],d[1],burden.speed*MOVEMENT_PACES[pace].speed,VIS.stepMs),cost=paceStepCost(pace,d[0],d[1],burden.energy,duration);if(cost){lastFastStep=now;p.vitals=normalizeVitals(p.vitals,p);p.vitals.energy=Math.max(0,Math.round((p.vitals.energy-cost)*100)/100);}
+ lastLocalStep=now;startVisualStep(previous,now,duration,pace);nextLocalStep=now+duration;enqueueTutorial("movement");draw();return true;
 }
 function findPath(goal){
  if(!$("worldMapOverlay").hidden)return [];
@@ -2106,6 +2128,7 @@ async function runAwakening(){
  showNPCDialogue(jason,jason.dialogue.start);$("npcDialoguePanel")?.querySelector(".dialogue-choice")?.focus({preventScroll:true});
 }
 const mainMenuUI=setupCampaignMenu({registry,onIntro:playWorldIntro,onNarrative:runPendingPrologue,onPrepare:prepareCampaignFrame,onEnter:runAwakening,onAbort:resetAwakening,onCreate:createNamed,onLoad:loadNamed,onDev:startDev,onBrzezina:startBrzezinaPreview,onAges:()=>startAgesPreview(false),onAgesSame:()=>startAgesPreview(true),onAgesResume:()=>startAgesPreview(true,true),onPreview:startProloguePreview,onResetPreview:resetProloguePreview,onResume:()=>draw(),onSettings:mode=>controls.setMode(mode)});
+$("movementPace").onclick=cycleMovementPace;
 window.addEventListener("keydown",e=>{
  if($("tradePanel")||$("craftPanel"))return;
  if($("estatePanel"))return;
@@ -2116,6 +2139,7 @@ window.addEventListener("keydown",e=>{
  if(characterUI?.active()){if(e.code==="KeyC"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();characterUI.close();}return;}
  if(inventoryUI?.active()){if(e.code==="KeyI"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();inventoryUI.close();}return;}
  if(menuActive())return;
+ if(!activeNpc&&!strategic?.active()&&!e.target?.matches?.("input,select,textarea")){if(e.code==="KeyV"&&!e.repeat){e.preventDefault();cycleMovementPace();return;}if(e.code==="ShiftLeft"||e.code==="ShiftRight"){shiftSprint=true;refreshMovementPace();}}
  if(e.code==="Escape"&&$("partyDock").dataset.open==="true"){e.preventDefault();setPartyExpanded(false);return;}
  if(e.code==="KeyI"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();inventoryUI?.open();return;}
  if(e.code==="KeyC"&&!e.repeat&&!e.target?.matches?.("input,select,textarea")){e.preventDefault();characterUI?.open();return;}
@@ -2132,15 +2156,15 @@ window.addEventListener("keydown",e=>{
  if(strategic.active()){move(dir);keyboardQueued=null;nextKeyboardTry=performance.now()+inputDelay(dir);return;}
  nextKeyboardTry=Math.max(performance.now()+32,nextLocalStep);
 });
-window.addEventListener("keyup",e=>{if(!KEY_DIRECTIONS[e.code])return;pressedMoveKeys.delete(e.code);keyboardDirection=keyboardMove(pressedMoveKeys);if(pressedMoveKeys.size&& !keyboardDirection)keyboardQueued=null;});
-window.addEventListener("blur",()=>{keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();});
+window.addEventListener("keyup",e=>{if(e.code==="ShiftLeft"||e.code==="ShiftRight"){shiftSprint=e.shiftKey;refreshMovementPace();}if(!KEY_DIRECTIONS[e.code])return;pressedMoveKeys.delete(e.code);keyboardDirection=keyboardMove(pressedMoveKeys);if(pressedMoveKeys.size&& !keyboardDirection)keyboardQueued=null;});
+window.addEventListener("blur",()=>{shiftSprint=false;queuedCombatAction=null;refreshMovementPace();keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();});
 let companionTick=performance.now();setInterval(()=>{const now=performance.now(),dt=Math.min(100,now-companionTick);companionTick=now;if(!menuActive()&&!activeNpc&&!state.paused&&!document.hidden&&!strategic.active()&&!interiorLoading&&stepCompanionMovement(state,companionScene(),dt)&&!quietPrologueOverview()){characterRedraw=true;draw();}},25);
 setInterval(()=>{if(!menuActive()&&!activeNpc&&!state.paused&&!document.hidden&&path.length&&!strategic.active()&&!interiorLoading&&performance.now()>=Math.max(nextPathStep,nextLocalStep)){nextPathStep=performance.now()+8;const step=path.shift(),p=state.player,dx=step.x-p.x,dy=step.y-p.y;
   const dir=Object.keys(MOVE_VECTORS).find(k=>MOVE_VECTORS[k][0]===dx&&MOVE_VECTORS[k][1]===dy);
   if(!dir||!move(dir,true)){path=[];notify("Trasa przerwana — wybierz ponownie cel.");draw();}
  }},25);
-setInterval(()=>{if(!menuActive()&&!interiorLoading&&!state.paused&&!document.hidden){const minutes=encounterSecond(state);if(minutes)advanceEncounterClock(state,minutes,combatActive(state)?"high":"normal");syncPlayerGear();characterRedraw=true;refreshQuests();tryJasonReaction();hud();if(!interiorLoading&&++activeSeconds>=300){if(!saveCurrent(true))activeSeconds=240;}}},1000);
-setInterval(()=>{if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active()||document.hidden)return;const guardChanged=mouseGuardHeld&&combatActive(state)&&!state.encounter.blocking&&!state.encounter.guard&&!state.encounter.playerCooldown&&playerCombatAction(state,"block",mfsScene(state.player.map)).ok;const r=stepEncounter(state,mfsScene(state.player.map),{moveCompanion:false,storyCamp:!!activeCampaignId});acceptCombatFeedback(r.feedback);const faunaChanged=stepFauna(state,mfsScene(state.player.map),(name,loss)=>notify(name+" · −"+loss+" HP"));if(r.changed||guardChanged||faunaChanged){syncPlayerGear();if(r.events.length)notify(r.events.at(-1));if(!quietPrologueOverview()||r.events.length||guardChanged)draw();encounterHud();}},250);
+setInterval(()=>{if(!menuActive()&&!interiorLoading&&!state.paused&&!document.hidden){const minutes=encounterSecond(state,{playerExerting:performance.now()-lastFastStep<1050});if(minutes)advanceEncounterClock(state,minutes,combatActive(state)?"high":"normal");syncPlayerGear();characterRedraw=true;refreshQuests();tryJasonReaction();hud();if(!interiorLoading&&++activeSeconds>=300){if(!saveCurrent(true))activeSeconds=240;}}},1000);
+setInterval(()=>{if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active()||document.hidden){queuedCombatAction=null;return;}const guardChanged=mouseGuardHeld&&combatActive(state)&&!state.encounter.blocking&&!state.encounter.guard&&!state.encounter.playerCooldown&&playerCombatAction(state,"block",mfsScene(state.player.map)).ok;const r=stepEncounter(state,mfsScene(state.player.map),{moveCompanion:false,storyCamp:!!activeCampaignId,queuedAction:queuedCombatAction});if(r.queuedResult||!combatActive(state))queuedCombatAction=null;acceptCombatFeedback(r.feedback);if(r.queuedResult)applyCombatInputResult(r.queuedResult,false);const faunaChanged=stepFauna(state,mfsScene(state.player.map),(name,loss)=>notify(name+" · −"+loss+" HP"));if(r.changed||guardChanged||faunaChanged){syncPlayerGear();if(r.events.length)notify(r.events.at(-1));if(!quietPrologueOverview()||r.events.length||guardChanged)draw();encounterHud();}},250);
 let lastNpcTick=-Infinity,lastNpcMap=null;
 setInterval(()=>{
  if(menuActive()||interiorLoading||state.paused||strategic.active()||document.hidden)return;

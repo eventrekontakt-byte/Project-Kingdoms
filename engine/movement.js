@@ -15,3 +15,22 @@ export function joystickDirection(dx,dy,previous=null){
 export function localStepDuration(dx,dy,speed=1,base=WALK_STEP_MS){return Math.ceil(base*Math.hypot(dx,dy)/Math.max(.1,Number.isFinite(speed)?speed:1));}
 export function diagonalClear(x,y,dx,dy,passable){return !dx||!dy||passable(x+dx,y)&&passable(x,y+dy)&&passable(x+dx,y+dy);}
 export function stepProgress(start,duration,now){return Math.max(0,Math.min(1,(now-start)/Math.max(1,duration)));}
+
+// Movement pace is session UI state; no change to the save schema.
+export const MOVEMENT_PACES=Object.freeze({
+ sneak:Object.freeze({label:"Powoli",speed:.65,cost:0,clip:"walk"}),
+ walk:Object.freeze({label:"Chód",speed:1,cost:0,clip:"walk"}),
+ jog:Object.freeze({label:"Trucht",speed:1.45,cost:1.5,clip:"run"}),
+ sprint:Object.freeze({label:"Sprint",speed:1.9,cost:4,clip:"run"})
+});
+export function resolveMovementPace(requested,burden,energy,combat=false){
+ const name=Object.hasOwn(MOVEMENT_PACES,requested)?requested:"walk";
+ if(name==="sneak"||name==="walk")return name;
+ if(!burden.sprint||burden.critical||energy<4)return "walk";
+ if(name==="sprint"&&(combat||energy<9||burden.speed<.65))return "jog";
+ return name;
+}
+export function paceStepCost(pace,dx,dy,energyFactor=1,duration=localStepDuration(dx,dy,MOVEMENT_PACES[pace].speed)){return MOVEMENT_PACES[pace].cost*duration/1000*energyFactor;}
+export function followerPace(distance,energy,burden,combat=false){
+ return resolveMovementPace(distance>=7?"sprint":distance>=4?"jog":"walk",burden,energy,combat);
+}
