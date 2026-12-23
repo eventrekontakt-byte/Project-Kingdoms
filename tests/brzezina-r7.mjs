@@ -96,7 +96,7 @@ assert.ok(objectActions(bed,guest).some(a=>a.id==="rest"));
 const t0=campaignMinute(guest.clock);
 assert.match(useObject(guest,bed,"rest"),/Brakuje/);assert.equal(campaignMinute(guest.clock),t0);
 addItems(guest.inventory,[{itemId:"coins",quantity:5,owner:"gracz",legal:"legal"},{itemId:"nature.herb_thyme",quantity:3,owner:"gracz",legal:"legal"}]);
-const prior=structuredClone(guest);guest.paused=true;assert.match(useObject(guest,bed,"rest"),/Podejdź/);guest.paused=false;
+const prior=structuredClone(guest);guest.paused=true;assert.equal(objectActions(bed,guest).length,0);assert.match(useObject(guest,bed,"rest"),/Podejdź/);guest.paused=false;
 assert.equal(campaignMinute(guest.clock),t0);assert.equal(guest.inventory.find(r=>r.itemId==="coins").quantity,5);
 assert.match(useObject(guest,bed,"rest"),/Przespano 8 godzin/);
 assert.equal(campaignMinute(guest.clock),t0+480);assert.equal(guest.inventory.find(r=>r.itemId==="coins").quantity,3);
