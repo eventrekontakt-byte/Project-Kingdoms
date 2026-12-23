@@ -550,3 +550,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 | 2026-12-22 | Alpha 0.4.2.3 | INTERACTION-001: indeks MFS, nowe czynności, 14 animacji CTL, 348 ramek testu, 56 aliasów, schema10, lokalny Node PASS, browser/Android do potwierdzenia | docs/CHANGELOG.md |
 
 2026-12-23 | Alpha 0.4.2.3 — końcowe CTL: 25 nowych klipów, 612 klatek w czterech kierunkach, 21 receptur z gestem pracy; Node PASS, browser/Android do potwierdzenia.
+
+2026-12-23 | 0.4.2.5, baza 0899c91. Regionalne spotkania i łupy, mgła osad, noc, audio i pomoc. Zob. CHANGELOG, tests/frontier.mjs. Balans roboczy, nowe wrogie grupy do 1 HP.

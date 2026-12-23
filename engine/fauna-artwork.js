@@ -1,6 +1,8 @@
 // R1B2 versioned directional atlases, R1A fallback during decode/error.
 import {FAUNA_SPECIES} from "../assets/catalogs/fauna/fauna-catalog.js?v=1.0.0";
 import {FAUNA_ART,faunaFrame} from "../assets/catalogs/fauna/fauna-art-v1.js?v=1.0.0";
+import {regional} from "../systems/frontier.js?v=1.0.0";
+import {drawRegional} from "./frontier-art.js?v=1.0.0";
 const atlasImages=new Map(),motion=new WeakMap();
 function imageFor(species){const entry=FAUNA_ART[species];if(!entry||typeof Image==="undefined")return null;if(!atlasImages.has(species)){const image=new Image();image.src=new URL("../"+entry.atlas,import.meta.url).href;atlasImages.set(species,image);}const image=atlasImages.get(species);return image.complete&&image.naturalWidth===256&&image.naturalHeight===1280?image:null;}
 export function faunaClip(a){return a.hp<=0?"death":a.hurtTicks>0?"hit":a.mode==="flight"||a.mode==="flee"?"flee":a.mode==="walk"?"walk":"idle";}
@@ -41,6 +43,7 @@ function drawFallback(c,a,x,y,tile,time){
  c.restore();return true;
 }
 export function drawFaunaActor(c,a,x,y,tile,time,anim=animation(a,time)){
+ if(regional[a.species])return drawRegional(c,a,x,y,tile,time,regional[a.species]);
  const entry=FAUNA_ART[a.species],def=FAUNA_SPECIES[a.species],image=imageFor(a.species);if(!image||!entry||!def)return drawFallback(c,a,x,y,tile,time);
  const frame=faunaFrame(anim.clip,a.direction,anim.elapsed),size=tile*def.scale*1.35;
  c.drawImage(image,frame.x,frame.y,frame.w,frame.h,x-size*entry.anchor.x/64,y-size*entry.anchor.y/64,size,size);return true;

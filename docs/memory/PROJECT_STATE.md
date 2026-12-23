@@ -28,3 +28,5 @@ Przesmyk 96×96 R4 spawn 81,85, MFS 0 ERROR/5 RDS WARNING; 12 chunk LOD/cache; w
 
 ## Źródła
 [BACKLOG](BACKLOG.md), [ROADMAP](ROADMAP.md), [DECISIONS](DECISIONS.md), [BRZEZINA_INTERACTIONS](../BRZEZINA_INTERACTIONS_1.0.md). Historia szczegółowa w DEVELOPMENT_LOG i Git (poprzedni pełny stan 573b47b). Nie powtarzać zamkniętych partii. Pages/fizyczny Android/offline i odbiór autora otwarte.
+
+2026-12-23 | 0.4.2.5, baza 0899c91. Regionalne spotkania i łupy, mgła osad, noc, audio i pomoc. Zob. CHANGELOG, tests/frontier.mjs. Balans roboczy, nowe wrogie grupy do 1 HP.

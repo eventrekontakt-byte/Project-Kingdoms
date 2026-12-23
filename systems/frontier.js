@@ -1,0 +1,30 @@
+// Regional populations. Position fractions are search origins, never forced spawns.
+const terrain=["grass","meadow","forest-floor","road","gravel","stone","earth","hill","sand","snow"];
+const profile=(name,hp,damage,color,loot,scale=1)=>({name,hp,damage,color,scale,temperament:damage?"hostile":"skittish",alert:damage?5:6,calmTicks:6,fleeTicks:2,homeRadius:12,habitats:terrain,loot:loot.map(([itemId,quantity=1])=>({itemId,quantity}))});
+export const regional={
+ fox:profile("Lis",18,0,"#bc592c",[["fox-pelt"]],.79),
+ boar:profile("Dzik",43,4,"#644334",[["boar-tusk",2],["boar-hide"]],1.08),
+ wolf:profile("Wilk",32,5,"#79818b",[["wolf-pelt"],["wolf-fang",2]]),
+ skeleton:profile("Szkielet strażnika",50,6,"#d6ccac",[["bone-shard",3],["ancient-seal"]]),
+ raider:profile("Bandyta z toporem",44,7,"#88392b",[["axe"],["coins",4],["road-ration"]]),
+ cutthroat:profile("Rzezimieszek",29,4,"#413e54",[["dagger"],["coins",2],["pilfered-letter"]]),
+ brigand:profile("Zbrojny rozbójnik",65,9,"#55626d",[["mace"],["shield"],["coins",7],["bronze-clasp"]])
+};
+const populations={
+ brzezina_001:"rabbit roe fox rabbit raven fox roe rabbit",
+ old_mill_001:"wolf fox cutthroat raven boar rabbit skeleton",
+ ages_test_001:"wolf raider rabbit fox boar roe cutthroat raven wolf",
+ ages_test_002:"skeleton wolf brigand fox roe boar wolf skeleton raider rabbit",
+ ruins_001:"skeleton skeleton brigand raven wolf"
+};
+export const regionalMap=id=>Object.hasOwn(populations,id);
+export function population(scene){
+ return populations[scene.id].split(" ").map((species,i)=>({id:"fauna."+scene.id+"."+species+"."+i,species,x:Math.floor(scene.width*(.1+((i*37+13)%80)/100)),y:Math.floor(scene.height*(.1+((i*51+7)%80)/100))}));
+}
+export const trophies=[
+ ["fox-pelt","Futro lisa","fauna.rabbit-hide",.45,8],["boar-tusk","Szabla dzika","fauna.raven-feather",.16,4],
+ ["boar-hide","Skóra dzika","fauna.roe-hide",2,12],["wolf-pelt","Wilcze futro","fauna.roe-hide",1.3,14],
+ ["wolf-fang","Wilczy kieł","fauna.raven-feather",.04,3],["bone-shard","Odłamek kości","nature.rock_small",.12,2],
+ ["ancient-seal","Pieczęć strażnika","ring",.1,25,"artifact"],["road-ration","Racja podróżna","dried-meat",.3,5,"food"],
+ ["pilfered-letter","Skradziony list","documents",.03,4,"documents"],["bronze-clasp","Brązowa zapinka","ring",.08,11,"jewelry"]
+];

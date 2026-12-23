@@ -18,12 +18,12 @@ export function weatherAt(clock,region="pogranicze"){
  const kind=day===1?"clear":choices[hash(key)%choices.length];
  return {...date,kind,label:names[kind],temperature:temp+hash(key+":temperature")%11-5,visibility:({clear:1,cloudy:.9,rain:.75,storm:.58,fog:.42,snow:.67})[kind]};
 }
-export function outdoorMap(map){return typeof map==="string"&&(/^(?:site-|region-|region_)/.test(map)||["city_001","prologue_001","overworld","ruins_001","old_mill_001"].includes(map));}
+export function outdoorMap(map){return typeof map==="string"&&(/^(?:site-|region-|region_)/.test(map)||["brzezina_001","ages_test_001","ages_test_002","city_001","prologue_001","overworld","ruins_001","old_mill_001"].includes(map));}
 export function observationRadius(clock,weather,outside=true){
  const hour=Number.isFinite(clock?.hour)?clock.hour:8;
  return outside?Math.max(3,Math.floor((hour<6||hour>=20?8:12)*(weather?.visibility??1))):7;
 }
-const MAX_DIM=512,MAX_RECORDS=64;
+const MAX_DIM=1024,MAX_RECORDS=64;
 function validDimensions(w,h){return Number.isInteger(w)&&Number.isInteger(h)&&w>0&&h>0&&w<=MAX_DIM&&h<=MAX_DIM;}
 export function explorationKey(map,floor){return String(map)+":"+String(floor);}
 function validRecord(v){return v&&validDimensions(v.w,v.h)&&typeof v.bits==="string"&&v.bits.length===Math.ceil(v.w*v.h/4)&&/^[0-9a-f]+$/.test(v.bits);}
@@ -59,22 +59,38 @@ export function createExplorer(){
   if(!memory||typeof memory!=="object")return null;
   const id=explorationKey(map,floor),k=[id,w,h,x,y,radius,revision].join("|");
   if(source===memory&&key===k)return prior;
-  source=memory;key=k;prior=observeMap(memory[id],w,h,x,y,radius,opaque);
+  source=memory;key=k;const settled=map==="brzezina_001"||map==="city_001"||map==="site-city1";
+  prior=observeMap(memory[id],w,h,x,y,radius,opaque);
+  if(prior&&settled){prior.seen.fill(1);prior.record.bits="f".repeat(Math.ceil(w*h/4));prior.settled=true;}
   if(prior&&(Object.hasOwn(memory,id)||Object.keys(memory).length<MAX_RECORDS))memory[id]=prior.record;
   return prior;
  }};
 }
 const seasonal={spring:null,summer:"rgba(220,169,74,.045)",autumn:"rgba(154,93,37,.11)",winter:"rgba(165,195,220,.15)"};
 const atmospheric={clear:null,cloudy:"rgba(95,110,129,.08)",rain:"rgba(69,91,116,.15)",storm:"rgba(38,54,76,.23)",fog:"rgba(191,203,201,.24)",snow:"rgba(218,231,242,.12)"};
-// Provisional atmosphere only, not a replacement for seasonal atlas variants.
-export function drawAtmosphere(ctx,w,h,weather,minute=0){
+export function nightLevel(minute,season){
+ const shift=({summer:-75,winter:75,autumn:30,spring:0})[season]||0;
+ return Math.min(1,Math.max(0,(420+shift-minute)/90,(minute-1110+shift)/90));
+}
+export function drawAtmosphere(ctx,w,h,weather,minute=0,elapsed=0,hero=null){
  if(!weather||!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0)return;
  ctx.save();
  for(const fill of [seasonal[weather.season],atmospheric[weather.kind]])if(fill){ctx.fillStyle=fill;ctx.fillRect(0,0,w,h);}
  if(["rain","storm","snow"].includes(weather.kind)){
-  const snow=weather.kind==="snow",n=Math.min(64,Math.max(16,Math.floor(w*h/16000))),phase=Math.floor(minute)||0;
+  const snow=weather.kind==="snow",n=Math.min(64,Math.max(16,Math.floor(w*h/16000))),phase=(Math.floor(minute)||0)+elapsed/(snow?165:48);
   ctx.strokeStyle=snow?"rgba(243,248,255,.52)":"rgba(190,213,233,.34)";ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=1;ctx.beginPath();
   for(let i=0;i<n;i++){const x=((i*193+phase*7)%Math.max(1,Math.floor(w))+w)%w,y=((i*109+phase*11)%Math.max(1,Math.floor(h))+h)%h;if(snow)ctx.fillRect(x,y,2,2);else{ctx.moveTo(x,y);ctx.lineTo(x-3,y+10);}}
   if(!snow)ctx.stroke();
- }ctx.restore();
+ }
+ const darkness=nightLevel(minute,weather.season);
+ if(darkness){
+  const level=darkness*.72;
+  ctx.fillStyle="rgba(5,12,34,"+level+")";
+  if(hero&&ctx.createRadialGradient){
+   const glow=ctx.createRadialGradient(hero.x,hero.y,0,hero.x,hero.y,Math.max(64,hero.size*5));
+   glow.addColorStop(0,"rgba(4,9,27,"+level*.24+")");glow.addColorStop(1,ctx.fillStyle);ctx.fillStyle=glow;
+  }
+  ctx.fillRect(0,0,w,h);
+ }
+ ctx.restore();
 }

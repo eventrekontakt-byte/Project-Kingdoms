@@ -67,7 +67,7 @@ import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "
 import {createInteriorArtwork,drawInteriorArtwork} from "./mfs/interior-assets.js?v=0.3.55";
 import {validateWorld} from "./mfs/validator.js?v=0.3.35";
 import {PROLOGUE_VIEWS,stagingAppearance} from "./prologue-composition.js?v=1.1.0";
-import {faunaActors,stepFauna} from "../systems/fauna.js?v=1.2.0";
+import {faunaActors,stepFauna,FAUNA_SPECIES} from "../systems/fauna.js?v=1.2.0";
 import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.9.1";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
@@ -159,7 +159,7 @@ function startObjectMotion(action,object={},seat=null){
  const target=interactionTarget(p,object);
  const g=object.geometry,bed=profile.bed&&g?.type==="rect"&&g.w>0&&g.h>0;
  const space=seat?{x:seat.x,y:seat.y}:bed?{x:g.x+g.w/2,y:g.y+g.h/2}:{x:p.x+.5,y:p.y+.5};
- const direction=seat?.direction||target.direction,appearance={...playerAppearance,held:{main:profile.tool&&playerAppearance.held?.main===profile.tool?profile.tool:null,off:null}};
+ const direction=seat?.direction||target.direction,appearance={...playerAppearance,held:{main:action==="hunt"?playerAppearance.held?.main:profile.tool&&playerAppearance.held?.main===profile.tool?profile.tool:null,off:null}};
  const motion={...profile,anchor,space,direction,appearance,action,started:null,rotation:bed&&g.h>g.w?Math.PI/2:0,objectId:object.id||""};
  if(seat)motion.seatTransition=true;objectMotion=motion;playerFacing=direction;characterRedraw=true;
  characterArt.prepareFrame(appearance,direction,profile.clip).then(ok=>{
@@ -283,15 +283,22 @@ function refreshQuests(announce=true){
  return events;
 }
 function updateClock(minutes){advanceEncounterClock(state,minutes,"normal",minutes*60);refreshQuests();}
-function environmentWeather(){return weatherAt(state.clock,state.worldRegion);}
+let cachedDay,cachedRegion,cachedWeather;
+function environmentWeather(){
+ if(!cachedWeather||cachedDay!==state.clock.day||cachedRegion!==state.worldRegion){
+  cachedDay=state.clock.day;cachedRegion=state.worldRegion;cachedWeather=weatherAt(state.clock,cachedRegion);
+ }
+ return cachedWeather;
+}
 function localExploration(){
- if(!activeCampaignId||strategic?.active())return null;
+ if(strategic?.active()||!activeCampaignId&&!outdoorMap(state.player.map))return null;
  const p=state.player,{w,h}=mapSize(p.map),weather=environmentWeather(),outside=outdoorMap(p.map);
  const opaque=(x,y)=>{const t=tileAt(p.map,p.floor,x,y);if(["wall","rock","rampart","void"].includes(t))return true;if(t==="door"){const d=doorAt(p.map,p.floor,x,y);return !!d&&(state.doors[d.id]||d.initial)!=="open";}return false;};
- return explorer.observe({memory:state.exploration,map:p.map,floor:p.floor,w,h,x:p.x,y:p.y,radius:observationRadius(state.clock,weather,outside),revision:p.map==="prologue_001"?[...mfsScene(p.map)?.doors?.values()||[]].map(d=>d.id+":"+(state.doors[d.id]||d.initial)).join("|"):state.clock.day+":"+state.clock.hour+":"+state.clock.minute,opaque});
+ return explorer.observe({memory:state.exploration??={},map:p.map,floor:p.floor,w,h,x:p.x,y:p.y,radius:observationRadius(state.clock,weather,outside),revision:JSON.stringify(state.doors||{}),opaque});
 }
 function refreshMinimap(force=false){minimap.refresh(force);}
-function routeHostileAt(x,y){const p=state.player;return Boolean(npcWorld.at(state,p,x,y))||Object.values(state.encounter?.actors||{}).some(a=>a.map===p.map&&a.floor===p.floor&&a.id!==JASON&&a.vitals.hp>0&&a.x===x&&a.y===y);}
+function regionalBlock(x,y){return state.player.map!=="prologue_001"&&faunaActors(state).some(a=>a.hp>0&&a.x===x&&a.y===y&&FAUNA_SPECIES[a.species]?.damage);}
+function routeHostileAt(x,y){const p=state.player;return regionalBlock(x,y)||Boolean(npcWorld.at(state,p,x,y))||Object.values(state.encounter?.actors||{}).some(a=>a.map===p.map&&a.floor===p.floor&&a.id!==JASON&&a.vitals.hp>0&&a.x===x&&a.y===y);}
 function planLocalRoute(goal){return findRoute(state.player,goal,state.doors,state.gateStates,{localOnly:true,extraBlocked:routeHostileAt});}
 function minimapRoute(goal){
  if(menuActive()||activeNpc||combatActive(state))return;
@@ -440,7 +447,7 @@ function hud(){
  if(p.map==="site-city1")$("coordinates").textContent+=` • poziom Z=${(p.z??elevationAt(p.map,p.x,p.y,p.floor))} (${((p.z??elevationAt(p.map,p.x,p.y,p.floor))*ELEVATION_UNIT_METERS).toFixed(1)} m)`;
  $("clock").textContent=`Dzień ${state.clock.day} • ${String(state.clock.hour).padStart(2,"0")}:${String(state.clock.minute).padStart(2,"0")}${state.paused?" • PAUZA":""}`;
  if(state.cityTask)$("clock").textContent+=" · "+stationLabel[state.cityTask.kind]+" · "+state.cityTask.remaining+" min";
- $("clock").title=weather.seasonLabel+" · "+weather.label+" · "+weather.temperature+"°C";if(activeCampaignId)$("clock").textContent+=" • "+weather.seasonLabel+" · "+weather.label;
+ $("clock").title=weather.seasonLabel+" · "+weather.label+" · "+weather.temperature+"°C";if(activeCampaignId||outdoorMap(p.map))$("clock").textContent+=" • "+weather.seasonLabel+" · "+weather.label;
  $("zoomLabel").textContent=Math.round(state.camera.zoom*100)+"%";$("fitCity").disabled=!["city_001","prologue_001","brzezina_001",...AGES_TEST_IDS].includes(p.map);$("fitCity").textContent=isAgesExterior(p.map)?"Cały Test AGES":p.map==="brzezina_001"?"Cała Brzezina":p.map==="prologue_001"?"Cały przesmyk":"Całe miasto";$("fitCity").title=p.map!=="city_001"?"Dopasuj całą lokację do okna":"Roboczy widok całego Miasta 1";$("prologueReviewFocus").disabled=p.map!=="prologue_001";$("prologueReviewAll").disabled=p.map!=="prologue_001";$("prologuePerf").textContent=p.map==="prologue_001"?"Renderer: "+(canvas.dataset.prologueLod||"—")+" · ostatnia klatka CPU "+(canvas.dataset.prologueFrameMs||"—")+" ms · cache "+(canvas.dataset.prologueChunks||"0")+"/12 · podgląd "+(canvas.dataset.prologueOverviewReady==="true"?"gotowy":"przygotowanie"):"Statystyki dostępne na mapie prologu.";
  const npcStats=$("npcStats");
  if(npcStats&&isBrzezinaDevMap(p.map)){npcStats.textContent="Brzezina · "+(canvas.dataset.brzezinaNpcMap||"0")+" postaci na tej mapie · "+(canvas.dataset.brzezinaNpcInFrame||"0")+" w kadrze · "+(canvas.dataset.brzezinaNpcTotal||"0")+" wszystkich"+(canvas.dataset.brzezinaNpcError?" · Błąd NPC: "+canvas.dataset.brzezinaNpcError:"");}else if(npcStats&&p.map==="prologue_001"){npcStats.textContent="Prolog R2: 11 statycznych znaczników postaci; symulacja jeszcze wyłączona.";}else if(npcStats&&cityBundle&&isNewCity(p.map)){const v=cityBackgroundSummary(cityBundle,cityBackground,p);npcStats.textContent="DNS · Miasto 1: "+v.total+" mieszkańców · "+cityBackground.filter(n=>n.home.sleep&&!n.home.sleep.walk&&n.home.sleep.minutes<480).length+" śpi · "+v.local+" lokalnie · "+v.routing+" w drodze · "+v.planned+" z celem · "+v.performing+" wykonuje czynność (L0) · "+cityBackground.filter(n=>n.danger).length+" w alarmie";
@@ -536,7 +543,7 @@ function draw(animationOnly=false){
  const {x:cx,y:cy}=state.camera,{w:mw,h:mh}=mapSize(p.map);
  const left=Math.max(0,Math.floor(cx-w/(2*size))-1),right=Math.min(mw-1,Math.ceil(cx+w/(2*size))+1);
  const top=Math.max(0,Math.floor(cy-h/(2*size))-1),bottom=Math.min(mh-1,Math.ceil(cy+h/(2*size))+1);
- const fog=p.map==="prologue_001"?localExploration():null;lastPrologueFog=fog;
+ const fog=outdoorMap(p.map)&&p.floor===0&&(activeCampaignId||p.map!=="prologue_001")?localExploration():null;lastPrologueFog=fog;
  const depth=[],now=performance.now(),cityDrawnProfiles=new Set();characterVisible=false;let drawnNPCs=0,prologueOverview=false;
  const mfsInterior=mfsScene(p.map),isInterior=!!mfsInterior?.floorTile;
  if(lastDrawMap!==p.map){lastDrawMap=p.map;clearTimeout(interiorTimer);interiorTransitionUntil=0;if(isInterior||p.map.startsWith("interior-")){interiorTransitionUntil=performance.now()+300;interiorTimer=setTimeout(()=>draw(),320);}}
@@ -583,7 +590,7 @@ function draw(animationOnly=false){
  }
  if(p.map==="site-city1"){drawCityElevation(cx,cy,w,h,size);drawRampartDetails(cx,cy,w,h,size);drawCityGates(cx,cy,w,h,size);if(state.plotMode)drawPlotOverlay(cx,cy,w,h,size);drawCityLabels(cx,cy,w,h,size);}
  if(p.map==="city_001"&&cityBundle){if(state.plotMode)drawPlotOverlay(cx,cy,w,h,size);depth.push(...cityDepthItems(ctx,cityBundle,natureArt,cx,cy,w,h,size));}
- if(p.map==="prologue_001"){const fauna=enqueueFauna(ctx,faunaActors(state).filter(a=>isObserved(fog,a)),{cx,cy,w,h,size,left,right,top,bottom,overview:prologueOverview},depth,prologueFXTime);canvas.dataset.faunaVisible=String(fauna);canvas.dataset.faunaArt=String(faunaArtReady());if(fauna&&!prologueOverview)characterVisible=true;}else{delete canvas.dataset.faunaVisible;delete canvas.dataset.faunaArt;}
+ const wildlife=faunaActors(state);if(p.map==="prologue_001"||wildlife.length){const fauna=enqueueFauna(ctx,wildlife.filter(a=>isObserved(fog,a)),{cx,cy,w,h,size,left,right,top,bottom,overview:prologueOverview},depth,p.map==="prologue_001"?prologueFXTime:now);canvas.dataset.faunaVisible=String(fauna);canvas.dataset.faunaArt=String(faunaArtReady());if(fauna&&!prologueOverview)characterVisible=true;}else{delete canvas.dataset.faunaVisible;delete canvas.dataset.faunaArt;}
  if(!prologueOverview)drawWorldItems(cx,cy,w,h,size,left,right,top,bottom,depth,fog);else canvas.dataset.nearbyResources="0";
  canvas.dataset.miningNodes=String(prologueOverview?0:enqueueMining(ctx,state,mfsInterior,{cx,cy,w,h,size,left,right,top,bottom},depth));
  drawBrzezinaFires(mfsInterior||mfsScene(p.map),cx,cy,w,h,size,left,right,top,bottom,depth);
@@ -634,7 +641,7 @@ function draw(animationOnly=false){
  if(!prologueOverview&&size>=10){ctx.save();ctx.textAlign="center";ctx.font="bold "+Math.max(10,Math.min(16,size*.42))+"px system-ui";ctx.lineWidth=3;ctx.strokeStyle="#151812";for(const [i,l] of fxLabels.entries()){const a=l.target==="player"?{x:visual.x,y:visual.y}:state.encounter?.actors?.[l.target];if(!a)continue;const pos=l.target==="player"?a:actorMotion.update(a,now),x=(pos.x+(l.target==="player"?0:.5)-cx)*size+w/2,y=(pos.y+(l.target==="player"?0:.5)-cy)*size+h/2-size*(.8+.65*l.t)-i%3*9;ctx.globalAlpha=1-l.t*.85;ctx.fillStyle=l.kind==="critical"?"#ffd35c":l.kind==="hit"?"#ffd2a3":"#d4e5e3";ctx.strokeText(l.text,x,y);ctx.fillText(l.text,x,y);}ctx.restore();}
  if(p.map===MILL_ROOM){const g=mfsInterior?.records.get(MILL_CRATE)?.geometry;if(g&&!(state.objects?.[MILL_CRATE]?.opened)){const x=(g.x+.5-cx)*size+w/2,y=(g.y+.5-cy)*size+h/2;if(isObserved(fog,g)){ctx.save();ctx.strokeStyle="#b7e5ff";ctx.lineWidth=Math.max(1,size*.04);ctx.beginPath();ctx.arc(x,y,size*.24,0,Math.PI*2);ctx.stroke();ctx.restore();}}}
  const weather=environmentWeather();canvas.dataset.season=weather.season;canvas.dataset.weather=weather.kind;
- if(activeCampaignId&&outdoorMap(p.map)&&!prologueOverview)drawAtmosphere(ctx,w,h,weather,state.clock.hour*60+state.clock.minute);
+ if(outdoorMap(p.map)&&p.floor===0)drawAtmosphere(ctx,w,h,weather,state.clock.hour*60+state.clock.minute,state.paused?0:now,{x:px,y:sy,size});
  const fogStats=fogRenderer.draw(ctx,fog,{cx,cy,w,h,size});
  const markers=activeQuestMarkers(fog);canvas.dataset.questMarkers=String(markers.length);ctx.save();for(const m of markers){const x=(m.x+.5-cx)*size+w/2,y=(m.y+.5-cy)*size+h/2-Math.max(9,size*.65),r=Math.max(5,Math.min(11,size*.27));if(x<0||y<0||x>w||y>h)continue;ctx.fillStyle=m.color;ctx.strokeStyle="#262017";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.closePath();ctx.fill();ctx.stroke();}ctx.restore();canvas.dataset.fog=fogStats?"active":"off";if(fogStats){canvas.dataset.fogVisible=String(fogStats.visible);canvas.dataset.fogExplored=String(fogStats.explored);canvas.dataset.fogBuilds=String(fogStats.builds);}else{delete canvas.dataset.fogVisible;delete canvas.dataset.fogExplored;delete canvas.dataset.fogBuilds;}
  canvas.dataset.combatFeedback=String(fxLabels.length);canvas.dataset.combatPlayerPose=combatFeedback.sample("player",prologueFXTime).pose||"idle";
@@ -1144,7 +1151,7 @@ function move(dir,fromPath=false){
  }
  if((p.map==="site-city1"&&!cityStepAllowed(p.x,p.y,nx,ny))||blocked(p.map,p.floor,nx,ny)){if(!fromPath)notify("Droga zablokowana");draw();return false;}
  const local=npcWorld.at(state,p,nx,ny);
- if(local){path=[];return false;}
+ if(local||regionalBlock(nx,ny)){path=[];return false;}
  if(p.map===village&&state.brzezina?.fight){state.brzezina.fight=null;notify("Wycofujesz się ze starcia.");}
  if($("objectPanel")?.dataset.villager)closeObjectPanel();
 
@@ -1184,8 +1191,8 @@ canvas.addEventListener("pointerup",e=>{if(combatActive(state)){drag=null;return
   const story=storyVillageActors().find(n=>n.id===JASON&&n.x===goal.x&&n.y===goal.y);if(story&&companionDialogue()){drag=null;showNPCDialogue(companionDialogue());return;}
    const resident=npcWorld.at(state,state.player,goal.x,goal.y)||npcWorld.actors(state).find(a=>a.map===state.player.map&&a.furniturePose&& (a.furniturePose.clip==="sleep"?Math.abs(goal.x+.5-a.furniturePose.x)<a.furniturePose.w/2+.01&&Math.abs(goal.y+.5-a.furniturePose.y)<a.furniturePose.h/2+.01:goal.x===Math.floor(a.furniturePose.x)&&goal.y===Math.floor(a.furniturePose.y)));
   if(resident&&!state.plotMode){drag=null;openResident(resident);return;}
-  const animal=nearbyObjects(state.player,state).find(o=>(o.kind==="mining"||o.kind==="hunt"||o.id.startsWith("fauna.")&&o.type==="corpse")&&o.geometry.x===goal.x&&o.geometry.y===goal.y);if(animal&&!state.plotMode){drag=null;showObjectPanel(animal);return;}
-  const picked=objectAtPointer(nearbyObjects(state.player,state),goal.x,goal.y);if(picked&&!state.plotMode){drag=null;showObjectPanel(picked);return;}
+  const nearbyTargets=nearbyObjects(state.player,state);const animal=nearbyTargets.find(o=>(o.kind==="mining"||o.kind==="hunt"||o.id.startsWith("fauna.")&&o.type==="corpse")&&o.geometry.x===goal.x&&o.geometry.y===goal.y);if(animal&&!state.plotMode){drag=null;showObjectPanel(animal);return;}
+  const picked=objectAtPointer(nearbyTargets,goal.x,goal.y);if(picked&&!state.plotMode){drag=null;showObjectPanel(picked);return;}
   const passerby=!state.player.floor&&ambient.actors.find(n=>n.map===state.player.map&&n.x===goal.x&&n.y===goal.y);
   if(passerby&&!state.plotMode){
    const watching=focusAmbient(ambient,passerby.id);
@@ -1729,7 +1736,7 @@ function showObjectPanel(object,message=""){
  const observation=observationFor(state,object.id);if(observation){const note=make("div",undefined,"object-observation");note.dataset.source=observation.id;note.append(make("h4","Odkryta obserwacja"),make("p",observation.basic));if(observation.detail)note.append(make("p","Szczegół: "+observation.detail));if(observation.firstSeen)note.append(make("small","Pierwsze badanie: dzień "+observation.firstSeen.day+", "+String(observation.firstSeen.hour).padStart(2,"0")+":"+String(observation.firstSeen.minute).padStart(2,"0")));panel.append(note);}
  const actions=make("div",undefined,"object-actions");
  if(craftingRecipes(object).length)actions.append(button("Otwórz warsztat",()=>openCraftWindow({state,object,commit:(id,n,method)=>{const r=craftBatch(state,object,id,n,method,playerAttributes().STR);if(r.ok){syncPlayerGear();startObjectMotion("craft_"+id,object);refreshQuests();draw();}return r;},onClose:()=>showObjectPanel(object)})));
- for(const action of objectActions(object,state).filter(a=>!a.id.startsWith("craft_"))){actions.append(button(action.label,()=>{if(action.id==="hunt_light"||action.id==="hunt_heavy"){const r=huntAction(state,mfsScene(state.player.map),object.actorId,action.id==="hunt_heavy"?"heavy":"light");if(r.ok){acceptCombatFeedback(r.feedback);playerFacing=r.direction;syncPlayerGear();closeObjectPanel();draw();encounterHud();notify(r.message);}else showObjectPanel(object,r.message);return;}if(action.id==="talk_captive"){const n=captiveDialogueActor(state,object.actorId);if(!n){notify("Rozmowa jest teraz niedostępna.");return;}closeObjectPanel();showNPCDialogue(n,n.dialogue.start);return;}const previousSeat=activeSeat(state);
+ for(const action of objectActions(object,state).filter(a=>!a.id.startsWith("craft_"))){actions.append(button(action.label,()=>{if(action.id==="hunt_light"||action.id==="hunt_heavy"){const r=huntAction(state,mfsScene(state.player.map),object.actorId,action.id==="hunt_heavy"?"heavy":"light");if(r.ok){acceptCombatFeedback(r.feedback);playerFacing=r.direction;syncPlayerGear();if(state.player.map!=="prologue_001")startObjectMotion("hunt",object);closeObjectPanel();draw();encounterHud();notify(r.message);}else showObjectPanel(object,r.message);return;}if(action.id==="talk_captive"){const n=captiveDialogueActor(state,object.actorId);if(!n){notify("Rozmowa jest teraz niedostępna.");return;}closeObjectPanel();showNPCDialogue(n,n.dialogue.start);return;}const previousSeat=activeSeat(state);
  if(action.id==="sit"){const seat=seatOptions(mfsScene(state.player.map),object).find(v=>v.approach.x===state.player.x&&v.approach.y===state.player.y);if(seat&&npcWorld.actors(state).some(n=>n.map===state.player.map&&n.furniturePose?.clip==="sit"&&Math.abs(n.furniturePose.x-seat.x)<.51&&Math.abs(n.furniturePose.y-seat.y)<.51)){showObjectPanel(object,"To miejsce jest zajęte.");return;}}
  const result=useObjectResult(state,object,action.id);if(result.ok){syncPlayerGear();const seat=action.id==="sit"?activeSeat(state):action.id==="stand"?previousSeat:null;startObjectMotion(action.id,object,seat);}
  if(action.id==="sit"&&activeSeat(state)){const seat=activeSeat(state);playerFacing=seat.direction;characterArt.prepareFrame(playerAppearance,seat.direction,"sit").then(()=>{characterRedraw=true;});closeObjectPanel();notify(result.message);draw();return;}if(action.id==="stand"&&result.ok){closeObjectPanel();notify(result.message);draw();return;}refreshQuests();draw();showObjectPanel(object,result.message);}));}
@@ -2133,7 +2140,7 @@ setInterval(()=>{if(!menuActive()&&!activeNpc&&!state.paused&&!document.hidden&&
   if(!dir||!move(dir,true)){path=[];notify("Trasa przerwana — wybierz ponownie cel.");draw();}
  }},25);
 setInterval(()=>{if(!menuActive()&&!interiorLoading&&!state.paused&&!document.hidden){const minutes=encounterSecond(state);if(minutes)advanceEncounterClock(state,minutes,combatActive(state)?"high":"normal");syncPlayerGear();characterRedraw=true;refreshQuests();tryJasonReaction();hud();if(!interiorLoading&&++activeSeconds>=300){if(!saveCurrent(true))activeSeconds=240;}}},1000);
-setInterval(()=>{if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active()||document.hidden)return;const guardChanged=mouseGuardHeld&&combatActive(state)&&!state.encounter.blocking&&!state.encounter.guard&&!state.encounter.playerCooldown&&playerCombatAction(state,"block",mfsScene(state.player.map)).ok;const r=stepEncounter(state,mfsScene(state.player.map),{moveCompanion:false,storyCamp:!!activeCampaignId});acceptCombatFeedback(r.feedback);const faunaChanged=stepFauna(state,mfsScene(state.player.map));if(r.changed||guardChanged||faunaChanged){syncPlayerGear();if(r.events.length)notify(r.events.at(-1));if(!quietPrologueOverview()||r.events.length||guardChanged)draw();encounterHud();}},250);
+setInterval(()=>{if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active()||document.hidden)return;const guardChanged=mouseGuardHeld&&combatActive(state)&&!state.encounter.blocking&&!state.encounter.guard&&!state.encounter.playerCooldown&&playerCombatAction(state,"block",mfsScene(state.player.map)).ok;const r=stepEncounter(state,mfsScene(state.player.map),{moveCompanion:false,storyCamp:!!activeCampaignId});acceptCombatFeedback(r.feedback);const faunaChanged=stepFauna(state,mfsScene(state.player.map),(name,loss)=>notify(name+" · −"+loss+" HP"));if(r.changed||guardChanged||faunaChanged){syncPlayerGear();if(r.events.length)notify(r.events.at(-1));if(!quietPrologueOverview()||r.events.length||guardChanged)draw();encounterHud();}},250);
 let lastNpcTick=-Infinity,lastNpcMap=null;
 setInterval(()=>{
  if(menuActive()||interiorLoading||state.paused||strategic.active()||document.hidden)return;

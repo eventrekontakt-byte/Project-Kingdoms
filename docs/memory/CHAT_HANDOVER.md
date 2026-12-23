@@ -6,3 +6,5 @@
 - Dalej zgodnie z poleceniem: rozbudowa interakcji brakujących funkcji (RRS stanowiska/prawa/zajętość, alchemia, krosna, stajnie, dokumenty, narzędzia/wyposażenie, odbiór wizualny produkcji); nie tworzyć zasobów z dekoracji. M09/Gogos i transfer Miasta 1 odłożone na żądanie.
 
 - 0.4.2.3 b5fa514: Pages PASS, map/prologue QA wykryło zmianę komunikatu pauzy i brak metadanych ciała bez gracza. 0.4.2.4 zachowuje kontrakt i reguły walki, ponowne QA.
+
+2026-12-23 | 0.4.2.5, baza 0899c91. Regionalne spotkania i łupy, mgła osad, noc, audio i pomoc. Zob. CHANGELOG, tests/frontier.mjs. Balans roboczy, nowe wrogie grupy do 1 HP.

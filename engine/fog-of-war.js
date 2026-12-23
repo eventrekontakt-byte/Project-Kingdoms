@@ -2,11 +2,11 @@
 export const FOG_COLOR=[14,20,24],FOG_MEMORY_ALPHA=180,FOG_SCALE=4;
 export function isObserved(fog,p){return !fog||Boolean(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&fog.status(Math.round(p.x),Math.round(p.y))===2);}
 export function createFogRenderer(makeCanvas=()=>document.createElement("canvas")){
- let source=null,mask=null,builds=0,counts={visible:0,explored:0};
+ let pixels=null,source=null,mask=null,builds=0,counts={visible:0,explored:0};
  function rebuild(fog){
-  const n=FOG_SCALE,w=fog.w*n,h=fog.h*n;
+  const n=fog.w*fog.h>65536?1:FOG_SCALE,w=fog.w*n,h=fog.h*n;
   if(!mask)mask=makeCanvas();if(mask.width!==w)mask.width=w;if(mask.height!==h)mask.height=h;
-  const g=mask.getContext("2d"),im=g.createImageData(w,h),a=im.data;
+  const g=mask.getContext("2d"),im=pixels?.width===w&&pixels?.height===h?pixels:g.createImageData(w,h),a=im.data;pixels=im;
   let visible=0,explored=0;
   // All unknown pixels are opaque. Feathering only darkens the interior of
   // visible tiles, never exposing the unknown side of an edge.
@@ -18,7 +18,7 @@ export function createFogRenderer(makeCanvas=()=>document.createElement("canvas"
    for(let v=0;v<n;v++)for(let u=0;u<n;u++){
     const at=((y*n+v)*w+x*n+u)*4;
     a[at]=FOG_COLOR[0];a[at+1]=FOG_COLOR[1];a[at+2]=FOG_COLOR[2];
-    a[at+3]=s===0?255:s===1?FOG_MEMORY_ALPHA:Math.max(left?Math.max(0,84-u*42):0,right?Math.max(0,84-(n-1-u)*42):0,top?Math.max(0,84-v*42):0,bottom?Math.max(0,84-(n-1-v)*42):0);
+    a[at+3]=s===0?255:s===1?(fog.settled?68:FOG_MEMORY_ALPHA):Math.max(left?Math.max(0,84-u*42):0,right?Math.max(0,84-(n-1-u)*42):0,top?Math.max(0,84-v*42):0,bottom?Math.max(0,84-(n-1-v)*42):0);
    }
   }
   g.putImageData(im,0,0);source=fog;builds++;counts={visible,explored};

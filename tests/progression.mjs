@@ -103,3 +103,4 @@ assert.ok(plainHeavy.ok&&trainedHeavy.ok);assert.equal(plainHeavy.critical,train
 console.log("PASS M05 real melee actions: scoped light bonus, no heavy bonus, no cooldown practice");
 
 await import("./object-use.mjs");
+await import("./frontier.mjs");

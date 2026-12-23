@@ -10,8 +10,7 @@ import {isBrzezinaObject,isBrzezinaStorage,isBrzezinaBed,equipmentAccess,sleepAt
 import {seatOptions,takeSeat,activeSeat,standUp} from "./seating.js?v=1.0.1";
 import {addItems,itemName,normalizeInventory,normalizeEquipment} from "./inventory.js?v=1.2.0";
 import {SCOUT,MAP,RESCUE_SURVIVOR,RESCUE_HOSTAGES,rescueAction,rescueCampSafe,hostileName,actorMarker,restParty,hostileActors,nearbySurrendered,surrenderedActorAction,huntingTargets} from "./party-combat.js?v=1.8.30";
-import {faunaActors} from "./fauna.js?v=1.2.0";
-import {FAUNA_SPECIES} from "../assets/catalogs/fauna/fauna-catalog.js?v=1.0.0";
+import {faunaActors,FAUNA_SPECIES} from "./fauna.js?v=1.2.0";
 import {graphForCaptive} from "../story/dialogue-catalog.js?v=1.3.0";
 import {recordObservation} from "./observations.js?v=1.0.0";
 import {millActions,useMillAction} from "../story/chapter-mill.js?v=1.0.0";
@@ -36,8 +35,8 @@ export function nearbyObjects(player,state=null){
  const {w,h}=mapSize(player.map),seen=new Set(),out=[];
  for(const node of nearbyDeposits(player)){out.push(node);seen.add(node.id);}
  if(state&&player.map===MAP&&player.floor===0&&player.prologue?.awakening==="complete"&&Math.abs(player.x-81)+Math.abs(player.y-55)<=1&&!state.encounter?.actors?.[RESCUE_SURVIVOR]&&RESCUE_HOSTAGES.every(id=>state.encounter?.actors?.[id]?.vitals.hp>0)){out.push({id:RESCUE_SURVIVOR+".escort",kind:"rescue_survivor",type:"actor_marker",name:"Ranny podróżny — eskorta",geometry:{x:81,y:55},description:"Zabierz rannego do grupy ocalałych."});}
- for(const a of faunaActors(state)){if(a.hp!==0||Math.abs(player.x-a.x)+Math.abs(player.y-a.y)>1)continue;const id=a.id+".body";out.push({id,name:"Tusza: "+FAUNA_SPECIES[a.species].name,type:"corpse",kind:"container",description:"Zasoby upolowanego zwierzęcia.",geometry:{x:a.x,y:a.y},blocking:false});seen.add(id);}
- if(state)for(const a of huntingTargets(state)){const id=a.id+".hunt",def=FAUNA_SPECIES[a.species];out.push({id,actorId:a.id,name:def.name,kind:"hunt",type:"animal",description:"Dzikie zwierzę · "+a.hp+"/"+def.hp+" HP.",geometry:{x:a.x,y:a.y},blocking:false});seen.add(id);}
+ for(const a of faunaActors(state)){if(a.hp!==0||Math.abs(player.x-a.x)+Math.abs(player.y-a.y)>1)continue;const id=a.id+".body";out.push({id,name:(FAUNA_SPECIES[a.species].damage?"Łup: ":"Tusza: ")+FAUNA_SPECIES[a.species].name,type:"corpse",kind:"container",description:"Pozostałe przedmioty.",geometry:{x:a.x,y:a.y},blocking:false});seen.add(id);}
+ if(state)for(const a of huntingTargets(state)){const id=a.id+".hunt",def=FAUNA_SPECIES[a.species];out.push({id,actorId:a.id,name:def.name,kind:"hunt",type:"animal",description:(def.damage?"Przeciwnik · ":"Dzikie zwierzę · ")+a.hp+"/"+def.hp+" HP.",geometry:{x:a.x,y:a.y},blocking:false});seen.add(id);}
  for(const a of nearbySurrendered(state)){const id=a.id+".surrender";out.push({id,actorId:a.id,name:(a.captive?"Jeniec — ":"Poddany ")+hostileName(a.id),type:"surrendered",kind:"surrendered",description:a.captive?"Jeniec — "+(a.captiveOrder==="hold"?"pozostaje na miejscu.":"podąża za bohaterem."):a.disarmed?"Żywy, rozbrojony przeciwnik.":"Żywy przeciwnik, który zaprzestał walki.",geometry:{x:a.x,y:a.y},blocking:true});seen.add(id);}
  for(const a of hostileActors(state||{},false)){const id=a.id+".body";if(defeatedScout(state,id)&&player.map===a.map&&player.floor===a.floor&&Math.abs(player.x-a.x)+Math.abs(player.y-a.y)<=1){out.push({id,name:a.id===SCOUT?"Ciało orka zwiadowcy":"Ciało — "+hostileName(a.id),type:"corpse",kind:"container",description:"Pokonany ork. Możesz przeszukać jego rzeczy.",geometry:{x:a.x,y:a.y},blocking:false});seen.add(id);}}
  for(const [x,y] of [[player.x,player.y],[player.x+1,player.y],[player.x-1,player.y],[player.x,player.y+1],[player.x,player.y-1]]){

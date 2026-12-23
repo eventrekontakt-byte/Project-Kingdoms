@@ -9,8 +9,7 @@ import {QUALITY} from "../assets/catalogs/items/item-catalog.js?v=1.3.1";
 import {WALK_STEP_MS,localStepDuration,diagonalClear} from "../engine/movement.js?v=1.1.0";
 import {WEAPON_PROFILES,validFacing,strikeModifiers,scoutHeavy,nextCombatRoll,criticalChance} from "./combat-rules.js?v=1.0.4";
 import {RANGED_PROFILES,shotRange,shotChance,traceShot,takeArrow,arrowCount} from "./ranged-combat.js?v=1.0.1";
-import {ensureFauna,faunaActors,hitFauna} from "./fauna.js?v=1.2.0";
-import {FAUNA_SPECIES} from "../assets/catalogs/fauna/fauna-catalog.js?v=1.0.0";
+import {ensureFauna,faunaActors,hitFauna,FAUNA_SPECIES} from "./fauna.js?v=1.2.0";
 import {placeGroundItem} from "./world-items.js?v=1.2.0";
 export const JASON="prologue_001.obj.jason",SCOUT="prologue_001.obj.scout",MAP="prologue_001";
 export const DEV_HOSTILES=Object.freeze(["prologue_001.dev.orc_a","prologue_001.dev.orc_b"]);
@@ -301,7 +300,7 @@ const skillFor=holder=>combatSkillLevel(holder.player||holder,weaponSkill(holder
 function practice(actor,id,xp,events){const r=grantCombatPractice(actor,id,xp);if(r&&r.level>r.before)events.push((actor.id?SPECS[actor.id].name+": ":"")+"Rozwój: "+r.label+" "+r.level+"/100.");}
 const meleeReady=holder=>holderGear(holder).name!=="unarmed"&&!isBow(holder);
 function shotTrace(state,scene,attacker,target,id){
- const actors=Object.values(state.encounter.actors).filter(a=>a.id!==attacker.id&&a.id!==target.id);
+ const actors=Object.values(state.encounter.actors).filter(a=>a.map===scene.id&&a.id!==attacker.id&&a.id!==target.id);
  if(id!=="player"&&target!==state.player)actors.push({...state.player,vitals:normalizeVitals(state.player.vitals,state.player)});
  return traceShot(scene,attacker,target,actors);
 }
@@ -310,7 +309,7 @@ export function meleeReach(state,scene,holder,attacker,target,id){
  if(!target)return false;const weapon=holderGear(holder),d=distance(attacker,target);
  if(weapon.ammo||d<1||d>(weapon.reach||1))return false;
  if(d===1)return true;
- return scene?.id===MAP&&shotTrace(state,scene,attacker,target,id).clear;
+ return !!scene&&scene.id===state.player.map&&shotTrace(state,scene,attacker,target,id).clear;
 }
 function fireBow(state,scene,holder,attacker,target,id,aimed,attrs,skill,feedback,events,evaded=false,fauna=false){
  const weapon=holderGear(holder),distance=shotRange(attacker,target);
@@ -533,7 +532,7 @@ export function huntingTargets(state){
 }
 export function huntAction(state,scene,id,action="light"){
  const p=state.player;
- if(scene?.id!==MAP||p.map!==MAP||p.floor!==0||state.paused||combatActive(state)||!["light","heavy"].includes(action))return {ok:false,message:"Polowanie jest teraz niedostępne."};
+ if(!scene||scene.id!==p.map||p.floor!==0||state.paused||combatActive(state)||!["light","heavy"].includes(action))return {ok:false,message:"Polowanie jest teraz niedostępne."};
  state.encounter||=blank();ensureFauna(state,scene);const e=state.encounter,a=huntingTargets(state).find(v=>v.id===id);
  if(!a)return {ok:false,message:"Zwierzę nie jest w zasięgu."};
  p.vitals=normalizeVitals(p.vitals,p);if(p.vitals.hp<=0)return {ok:false,message:"Stan krytyczny."};
@@ -555,7 +554,7 @@ export function huntAction(state,scene,id,action="light"){
   message="Trafienie: "+actual+" HP"+damageLabel(modifiers)+".";
  }
  p.vitals.energy=round(p.vitals.energy-cost);e.playerCooldown=heavy?weapon.heavyTicks:weapon.lightTicks;e.playerFacing=direction;e.blocking=false;e.counterTicks=0;e.counterTarget=null;
- message=FAUNA_SPECIES[a.species].name+": "+message+(a.hp===0?" Zwierzę zabite.":"")+(events.length?" "+events.join(" "):"");appendLog(e,[message]);
+ message=FAUNA_SPECIES[a.species].name+": "+message+(a.hp===0?" Cel pokonany.":"")+(events.length?" "+events.join(" "):"");appendLog(e,[message]);
  return {ok:true,message,damage,feedback,direction,dead:a.hp===0};
 }
 export function playerCombatAction(state,action,scene){

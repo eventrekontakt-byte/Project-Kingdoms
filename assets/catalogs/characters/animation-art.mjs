@@ -82,6 +82,14 @@ export function renderAnimationFrame(lib,body,direction,source,selection,palette
  }
  const layers=Object.fromEntries(selectedLayers(lib,body,direction,selection,paletteId).map(l=>[l.layer,overlayInner(l.svg)]));
  let figure=group(b.leftLeg,leg(leftHip,p.leftLeg))+group(b.rightLeg,leg(rightHip,p.rightLeg))+group(b.leftArm,armL)+group(b.torso,upper)+group(layers.clothing,upper)+group(layers.armor,upper)+group(b.rightArm,armR)+group(b.head,head)+group(layers.hair,head)+group(layers.beard,head)+group(layers.headgear,head)+group(layers.accessories,upper);
+ // Articulate trim and belt with the torso, preserving equipped layers and direction.
+ if(layers.clothing||layers.armor){
+  const half=waist*.48,y=hip-k,edge=layers.armor?"#c3cdd0":"#cfaf71";
+  const seam='<path d="M '+(c-half)+' '+shoulder+' L '+c+' '+(shoulder+3*k)+' L '+(c+half)+' '+shoulder+' M '+c+' '+(shoulder+3*k)+' V '+y+'" fill="none" stroke="'+edge+'" stroke-width="'+(.59*k)+'"/>';
+  const belt='<path d="M '+(c-half)+' '+y+' h '+(2*half)+'" stroke="#483222" stroke-width="'+(1.65*k)+'"/>';
+  const clasp=r.back?"":'<rect x="'+(c-.85*k)+'" y="'+(y-.78*k)+'" width="'+(1.7*k)+'" height="'+(1.56*k)+'" fill="#594329" stroke="#efc775" stroke-width="'+(.5*k)+'"/>';
+  figure+=group(seam+belt+clasp,upper);
+ }
  if(!p.rest){
   if(held===null)figure+=group(layers.heldEquipment,armR);
   else{

@@ -87,6 +87,7 @@ export function performExtraObjectAction(state,o,action){
 // advance the simulation themselves. New actions can reuse semantic clips.
 export function interactionProfile(action,object={}){
  let clip="inspect",duration=1000;
+ if(action==="hunt")return {clip:"combat",duration:600};
  if(action==="sit")return {clip:"sit_down",duration:850};
  if(action==="stand")return {clip:"stand_up",duration:650};
  if(action==="rest")return {clip:"sleep",duration:2000,bed:true};

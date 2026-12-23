@@ -1,5 +1,7 @@
 import {ITEMS,SLOTS,QUALITY,RARITY_LABELS,legacyItemId} from "../assets/catalogs/items/item-catalog.js?v=1.3.2";
-export const definition=id=>typeof id==="string"&&Object.hasOwn(ITEMS,id)?ITEMS[id]:null;
+import {trophies} from "./frontier.js?v=1.0.0";
+const finds=new Map(trophies.map(([id,name,art,weightKg,baseValue,category="raw"])=>[id,Object.freeze({...ITEMS[art],id,name,weightKg,baseValue,category,slots:[],stackable:true,effects:category==="food"?[{stat:"satiety",amount:19}]:[]})]));
+export const definition=id=>typeof id==="string"&&Object.hasOwn(ITEMS,id)?ITEMS[id]:finds.get(id)||null;
 const validUid=v=>typeof v==="string"&&/^item\.[1-9][0-9]*$/.test(v);
 const qty=v=>Number.isSafeInteger(v)&&v>0?v:1;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
