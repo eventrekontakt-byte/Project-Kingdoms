@@ -1,8 +1,8 @@
 ## Alpha 0.4.2.5 — świat, przeciwnicy i interfejs
 
 - Brzezina, Stary Młyn i obie mapy AGES otrzymują lokalne populacje. Lis, dzik, wilk, szkielet i trzej bandyci. Prolog zachowuje autorskie spotkania. 10 znalezisk z ikonami zastępczymi, w tym jadalna racja. Łupy zapisane per mapa. Nowi wrogowie korzystają z uproszczonego pościgu, ataku wręcz i limitu do 1 HP do czasu wdrożenia porażki poza prologiem.
-- Odkryty teren osad, mgła dziczy i minimapa, sezonowe godziny świtu i zmroku, ciemna noc, animowane opady. Bufor maski i pamięć pogody. Szwy i pasy postaci. Dźwięki przycisków i okien dynamicznych, 5 tematów pomocy, krótsze opisy.
-- Wersja 040025. Testy regionalne dołączone do progression. Bez zmiany schematu zapisu.
+- Odkryty teren osad, mgła dziczy i minimapa, sezonowe godziny świtu i zmroku, ciemna noc, animowane opady. Bufor maski i pamięć pogody. Szwy i pasy postaci. Dźwięki przycisków i okien dynamicznych, 6 tematów pomocy, krótsze opisy.
+- Wersja 040025-v2. Poprawiono rozmiar nagłówka posiadłości w pionie. Testy regionalne dołączone do progression. Bez zmiany schematu zapisu.
 
 ## Alpha 0.4.2.4 — INTERACTION-001 QA
 

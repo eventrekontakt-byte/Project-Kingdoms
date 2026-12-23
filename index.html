@@ -21,6 +21,7 @@ button.mechanic-help:focus-visible,button.mechanic-help:hover{outline:2px solid 
 :is(#objectPanel,#tradePanel,#craftPanel,#characterPanel,#inventoryPanel,#journalPanel) button:active:not(:disabled){filter:brightness(1.22)}
 #objectPanel .object-actions{display:flex;flex-wrap:wrap;gap:6px}
 #objectPanel .object-actions>button{flex:1 1 124px;min-height:40px}
+#estatePanel header>strong{position:relative;padding-right:30px;box-sizing:border-box}#estatePanel header>strong>.mechanic-help{position:absolute;right:0;top:50%;transform:translateY(-50%)}
 </style></head>
 <body data-interface="dev" data-main-menu="true" data-startup="loading">
 <section id="bootLoading" class="loading-screen boot-screen" role="status" aria-live="polite"><div class="loading-inner"><svg class="boot-logo" viewBox="-200 -200 400 400" aria-hidden="true"><g fill="none" stroke="currentColor"><circle r="190" opacity=".35" stroke-width="3"/><circle r="172" opacity=".5" stroke-width="2"/><path d="M-105 20L-124 -86-55 -40 0 -112 55 -40 124 -86 105 20ZM-100 35H100M-82 50H82" stroke-width="7"/></g></svg><h1 class="startup-wordmark"><span>Project</span> Kingdoms</h1><p class="boot-credit">Krzysztof Linde Production</p><progress id="bootProgress" max="4" value="0" aria-label="Ładowanie podstawowej zawartości"></progress><p id="bootDetail">Uruchamianie silnika gry…</p><button id="bootRetry" hidden type="button" onclick="window.kingdomsRetryBoot()">Spróbuj ponownie</button></div></section>
@@ -118,7 +119,7 @@ setTimeout(()=>{if(!document.getElementById("bootLoading").hidden){if(!document.
 // The HTML is network-first even with an older installed worker. Hold back the
 // complete module graph until the worker serving it has the matching release.
 // On a fresh browser without a controller, ordinary network imports are safe.
-const release="kingdoms-alpha-040025-v1";
+const release="kingdoms-alpha-040025-v2";
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function workerVersion(worker){
  if(!worker)return Promise.resolve(null);

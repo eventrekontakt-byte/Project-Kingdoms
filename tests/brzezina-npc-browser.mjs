@@ -387,6 +387,7 @@ try{
  await stationPanel.scrollIntoViewIfNeeded();
  await page.screenshot({path:"qa-artifacts/brzezina-npc/estate-production.png"});
  await page.setViewportSize({width:390,height:844});await stationPanel.locator('[data-order="1"]').scrollIntoViewIfNeeded();
+ assert.equal(await estate.locator("header strong [data-help-topic=estate]").count(),1);
  assert.ok(await estate.locator("header").evaluate(h=>h.scrollWidth<=h.clientWidth+1&&h.getBoundingClientRect().height<=110),"Portrait estate header must fit and leave space for controls");
  await page.screenshot({path:"qa-artifacts/brzezina-npc/estate-production-portrait.png"});
  await estate.getByRole("button",{name:"Zamknij",exact:true}).click();await estate.waitFor({state:"detached"});

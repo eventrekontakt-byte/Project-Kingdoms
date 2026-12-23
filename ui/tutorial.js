@@ -1,5 +1,6 @@
 // TUTORIAL-001 R1. Device-local help preferences, never changes campaign data.
 export const TOPICS=Object.freeze({
+ estate:{title:"Posiadłość",text:"Wybierz działkę i sprawdź zapas drewna, desek i monet. Po ustawieniu warsztatu wybierz recepturę i dodaj zlecenie do kolejki. Gotowe wyroby odbierzesz przy stanowisku."},
  weather:{title:"Widoczność i pory roku",text:"W osadzie znasz teren od początku. Ciemniejsze pola są poza zasięgiem wzroku. W dziczy odkrywasz je podczas wędrówki. Noc i opady skracają widoczność. Każda pora roku trwa 90 dni."},
  workshop:{title:"Pierwszy wyrób",text:"Wybierz recepturę i liczbę partii. Porównaj czas, koszt oraz jakość dla różnych metod. Przy piecu sprawdź, czy żaru wystarczy na całą pracę. Potwierdź przyciskiem Wytwórz."},
  trading:{title:"Zakupy i sprzedaż",text:"Dotknij towaru lub przeciągnij go do koszyka. Sprawdź saldo po zmianie liczby sztuk. Przycisk Handluj zatwierdza całą wymianę."},
@@ -29,9 +30,9 @@ function show(id,automatic=false){if(!Object.hasOwn(TOPICS,id)||tutorialActive()
 export function pumpTutorial(){if(!prefs.enabled||!eligible()||tutorialActive())return;while(pending.length){const id=pending.shift();if(!prefs.seen.includes(id)){show(id,true);return;}}}
 export function setupTutorial({canAuto=()=>false}={}){eligible=canAuto;card=document.createElement("dialog");card.id="tutorialCard";card.setAttribute("aria-labelledby","tutorialHeading");card.innerHTML='<small data-tutorial-mode></small><h2 id="tutorialHeading"></h2><p></p><div class="tutorial-actions"><button type="button" data-tutorial-ok>Rozumiem</button><button type="button" data-tutorial-disable>Wyłącz samouczki</button></div>';document.body.append(card);
 card.querySelector("[data-tutorial-ok]").onclick=()=>dismiss();card.querySelector("[data-tutorial-disable]").onclick=()=>{prefs.enabled=false;pending=[];save();dismiss();sync();};card.addEventListener("cancel",e=>{e.preventDefault();dismiss();});
-const guides={craftPanel:"workshop",tradePanel:"trading",objectPanel:"interaction",estatePanel:"interaction",worldAtlas:"travel"};
+const guides={craftPanel:"workshop",tradePanel:"trading",objectPanel:"interaction",estatePanel:"estate",worldAtlas:"travel"};
 function addHelp(panel){
- const title=panel.querySelector("h2,h3,header");if(!title||title.querySelector("[data-help-topic]"))return;
+ const title=panel.querySelector(panel.id==="estatePanel"?"header>strong":"h2,h3")||panel.querySelector("header");if(!title||title.querySelector("[data-help-topic]"))return;
  let topic=guides[panel.id];
  if(panel.id==="objectPanel"){
   const buttons=panel.querySelector(".object-actions")?.textContent||"";
