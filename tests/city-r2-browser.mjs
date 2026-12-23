@@ -116,7 +116,7 @@ try{
  const wellBox=await page.locator("#world").boundingBox();await page.mouse.click(wellBox.x+wellBox.width/2+(waterFixture.npc.x-waterFixture.x)*32,wellBox.y+wellBox.height/2+(waterFixture.npc.y-waterFixture.y)*32);
  await page.locator("#npcDialoguePanel").waitFor({state:"visible"});await page.locator('#npcDialoguePanel [data-dialogue-choice="inspect"]').click();
  const dayPlan=page.locator("#cityNpcDayPlan");await dayPlan.waitFor({state:"visible"});assert.equal(await dayPlan.getAttribute("data-activity"),"drink");assert.equal(await dayPlan.getAttribute("data-stage"),"perform");assert.equal(await dayPlan.getAttribute("data-remaining"),"1");assert.match(await dayPlan.textContent(),/Studnia rynku/);
- await page.screenshot({path:"qa-artifacts/ui/city-npc-r4.png"});await page.locator("#objectPanel button").first().click();await dayPlan.waitFor({state:"detached"});
+ await page.screenshot({path:"qa-artifacts/ui/city-npc-r4.png"});await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();await dayPlan.waitFor({state:"detached"});
  await page.evaluate(()=>document.querySelector("#pauseBtn").click());const wellTime=await page.locator("#clock").textContent();await page.waitForFunction(t=>document.querySelector("#clock").textContent!==t,wellTime,{timeout:10000});
  await page.evaluate(()=>{document.querySelector("#pauseBtn").click();document.querySelector("#saveBtn").click();});const stationAfter=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state);
  const served=stationAfter.cityBackgroundState.actors.find(a=>a.id===waterFixture.npc.id);assert.ok(served.vitals.hydration>44.5&&served.vitals.hydration<=45);assert.equal(served.dayPlan.task,null);assert.equal(stationAfter.inventory.find(r=>r.itemId==="water-flask").waterPortions,waterFixture.water);
@@ -147,4 +147,5 @@ try{
  const filled=await readDev();assert.equal(filled.inventory.find(r=>r.itemId==="water-flask").waterPortions,3);assert.ok(!filled.cityBackgroundState.playerTask);
  assert.deepEqual(errors,[]);console.log("Mobile viewport browser smoke: startup, movement, tavern, return, save, MFS test");
 }finally{await browser.close();}
+
 
