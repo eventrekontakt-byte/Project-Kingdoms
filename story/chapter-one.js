@@ -80,3 +80,11 @@ export function planArrival(snapshot,spawn,scene,reserved=[],met){
  }
  return out;
 }
+
+// Retain informational topics and their original memory keys after the prologue.
+export function withJasonHistory(graph){
+ const old=baseFollowup(true,false),hub=old.nodes.wake_hub;
+ const history={...hub,choices:[...hub.choices.filter(c=>!["recruit","rescue_finale","leave","plan","next"].includes(c.id)&&c.next!=="wake_plan"),choice("return_current","Wróć do bieżących spraw.",graph.start),leave]};
+ const start=graph.nodes[graph.start];
+ return {...graph,nodes:{...old.nodes,...graph.nodes,wake_hub:history,[graph.start]:{...start,choices:[...start.choices.filter(c=>c.id!=="leave"),choice("history","Chcę wrócić do wcześniejszej rozmowy.","wake_hub"),...start.choices.filter(c=>c.id==="leave")]}}};
+}

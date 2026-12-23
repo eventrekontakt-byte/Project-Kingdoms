@@ -85,7 +85,7 @@ const blank=()=>({version:1,members:[],actors:{},active:false,selectedTarget:nul
 const createActor=id=>{const spec=SPECS[id],inventory=normalizeInventory(spec.weapon?[{itemId:spec.weapon,quantity:1,owner:id,origin:id}]:[]);return {id,map:MAP,floor:0,x:spec.x,y:spec.y,direction:"south",order:"assist",roles:["warrior"],autoSupply:true,combatSkills:normalizeCombatSkills(undefined,{oneHanded:spec.skill}),loyalty:spec.loyalty||0,vitals:normalizeVitals(undefined,{heroProfile:actorProfile(id)}),inventory,equipment:inventory.length?{mainHand:inventory[0].uid}:{},cooldown:0};};
 export function normalizeEncounter(raw){
  const out=blank();if(raw?.version!==1)return out;
- for(const id of Object.keys(SPECS)){const r=raw.actors?.[id];const village=r?.map==="brzezina_001"&&(id===JASON||RESCUE_IDS.includes(id)),mill=r?.map==="old_mill_001"&&id===JASON,limit=village?120:mill?48:96;if(!r||!Number.isInteger(r.x)||!Number.isInteger(r.y)||r.x<0||r.y<0||r.x>=limit||r.y>=limit)continue;
+ for(const id of Object.keys(SPECS)){const r=raw.actors?.[id];const village=typeof r?.map==="string"&&(/^brzezina_001(?:\.b\d{3}\.f[0-9]+)?$/.test(r.map))&&(id===JASON||RESCUE_IDS.includes(id)),mill=r?.map==="old_mill_001"&&id===JASON,limit=village?120:mill?48:96;if(!r||!Number.isInteger(r.x)||!Number.isInteger(r.y)||r.x<0||r.y<0||r.x>=limit||r.y>=limit)continue;
   const a=createActor(id);a.x=r.x;a.y=r.y;if(village||mill){a.map=r.map;a.floor=0;}a.direction=directions.some(d=>d[2]===r.direction)?r.direction:"south";a.order=PARTY_ORDERS.includes(r.order)?r.order:"assist";a.roles=normalizePartyRoles(r.roles);a.autoSupply=r.autoSupply!==false;a.combatSkills=normalizeCombatSkills(r.combatSkills,{oneHanded:SPECS[id].skill});a.loyalty=clamp(r.loyalty,0,100,a.loyalty);a.vitals=normalizeVitals(r.vitals,{heroProfile:actorProfile(id)});a.inventory=normalizeInventory(r.inventory??a.inventory);a.equipment=normalizeEquipment(r.equipment??a.equipment,a.inventory);a.cooldown=Math.trunc(clamp(r.cooldown,0,20,0));if(isHostileId(id)){a.combatStyle=normalizeHostileStyle(r.combatStyle);if(r.surrendered===true&&a.vitals.hp>0)a.surrendered=true;if(r.surrendered===true||r.released===true){if(r.disarmed===true)a.disarmed=true;if(r.released===true){a.released=true;if(a.vitals.hp>0)a.surrendered=true;}
  if(r.escaped===true&&!a.released){a.escaped=true;if(a.vitals.hp>0)a.surrendered=true;}
  if(a.surrendered&&a.disarmed&&!a.released&&!a.escaped&&r.captive===true){a.captive=true;a.captiveOrder=r.captiveOrder==="hold"?"hold":"follow";a.unattendedTicks=Math.trunc(clamp(r.unattendedTicks,0,47,0));}}}if(RESCUE_IDS.includes(id)){a.escort=true;a.inventory=[];a.equipment={};a.roles=[];a.autoSupply=false;}out.actors[id]=a;
@@ -353,7 +353,7 @@ export function isYieldableActor(state,a){
 }
 export function yieldCompanion(state,scene,nx,ny){
  const p=state.player,e=state.encounter,j=Object.values(e?.actors||{}).find(a=>a.map===p.map&&a.floor===p.floor&&a.x===nx&&a.y===ny&&isYieldableActor(state,a));
- if(!j||p.floor!==0||scene?.id!==p.map||![MAP,"brzezina_001","old_mill_001"].includes(p.map)||Math.max(Math.abs(nx-p.x),Math.abs(ny-p.y))!==1||scene.blocked(nx,ny))return false;
+ if(!j||p.floor!==0||scene?.id!==p.map||!(p.map===MAP||p.map==="old_mill_001"||p.map.startsWith("brzezina_001"))||Math.max(Math.abs(nx-p.x),Math.abs(ny-p.y))!==1||scene.blocked(nx,ny))return false;
  const height=scene.elevation?.[ny*scene.width+nx];
  const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!scene.blocked(x,y)&&!scene.portals?.has(y*scene.width+x)&&(!scene.elevation||scene.elevation[y*scene.width+x]===height)&&!Object.values(e.actors).some(a=>a.id!==j.id&&a.map===p.map&&a.floor===p.floor&&a.vitals.hp>0&&a.x===x&&a.y===y);
  const dx=nx-p.x,dy=ny-p.y;
@@ -617,7 +617,7 @@ export function playerCombatAction(state,action,scene){
 const followWait=new WeakMap();
 export function stepCompanionMovement(state,scene,elapsed=250){
  const p=state.player,e=state.encounter,j=e?.members.includes(JASON)?e.actors[JASON]:null,s=j?nearestEnemy(state,j):null;
- if(!j||j.vitals.hp<=0||(j.order==="hold"&&!(combatActive(state)&&j.vitals.statusEffects?.panic))||j.map!==p.map||j.floor!==p.floor||p.floor!==0||scene?.id!==p.map||![MAP,"brzezina_001","old_mill_001"].includes(p.map)||state.paused){if(j&&!state.paused){followWait.delete(j);j.movePace="walk";}return false;}
+ if(!j||j.vitals.hp<=0||(j.order==="hold"&&!(combatActive(state)&&j.vitals.statusEffects?.panic))||j.map!==p.map||j.floor!==p.floor||p.floor!==0||scene?.id!==p.map||!(p.map===MAP||p.map==="old_mill_001"||p.map.startsWith("brzezina_001"))||state.paused){if(j&&!state.paused){followWait.delete(j);j.movePace="walk";}return false;}
  const wait=Math.max(0,(followWait.get(j)||0)-Math.max(0,elapsed));followWait.set(j,wait);
  if(wait>0||j.cooldown||!conditionEffects(asPlayer(j)).movable)return false;
  const tactic=companionTactic(state,j),assisting=e.active&&s?.vitals.hp>0&&tactic.order==="assist",bow=isBow(j),arrows=ammoCount(j),target=assisting&&(!bow||arrows>0)?s:p;

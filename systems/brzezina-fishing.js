@@ -39,7 +39,7 @@ export function fishAt(state,id){
  if(state.paused||state.worldMode||state.encounter?.active||p.vitals?.hp===0||p.vitals?.statusEffects?.stun||p.vitals?.statusEffects?.knockdown)return fail("Nie można teraz łowić.");
  const now=campaignMinute(state.clock);if(now===null||!Number.isSafeInteger(now+FISHING.minutes+FISHING.renew))return fail("Nieprawidłowy zegar kampanii.");
  if(!fishStock(state,id))return fail("Łowisko wyczerpane. Ryby muszą się odnowić.");
- const rod=state.inventory.find(r=>usable(state,r,FISHING.rod)&&r.quantity===1);if(!rod)return fail("Potrzebujesz sprawnej wędki.");
+ const rod=state.inventory.find(r=>r.uid===state.equipment?.mainHand&&r.itemId===FISHING.rod&&r.legal==="legal"&&r.condition>0&&r.quantity===1);if(!rod)return fail("Wyposaż sprawną wędkę w głównej ręce.");
  const bait=state.inventory.find(r=>usable(state,r,FISHING.bait));if(!bait)return fail("Potrzebujesz 1 ziarna jako przynęty.");
  if(normalizeVitals(p.vitals,p).energy<FISHING.minEnergy)return fail("Za mało energii do połowu.");
  if(!advanceEncounterClock(state,FISHING.minutes,"normal",FISHING.minutes*60))return fail("Nie można przesunąć zegara.");

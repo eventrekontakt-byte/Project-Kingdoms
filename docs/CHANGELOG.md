@@ -1,3 +1,9 @@
+## Alpha 0.4.2.8 — POLISH-001
+- Menu pauzy Esc (dotyk: ☰), pasek 1–8 i F/Użyj, wskaźniki HP/E/MP, panel interakcji dolny, usunięto kopię animacji i ukryto pusty tracker.
+- Jason: powrót do historycznych tematów, automatyczne wypowiedzi po celach prologu, interpolacja Brzeziny, ustępowanie i przejścia do wnętrz. Ocaleni wędrują do karczmy, komentują przybycie; pozycje zapisywane w schema10.
+- W nocy (22–06) zamykane dla gości domy zarejestrowanych mieszkańców, ciemniejsze wnętrza, karczma pozostaje oświetlona. Bez sztucznych kluczy; wyjście nie blokuje gracza. Narzędzia: kilof i wędka w mainHand, kliknięcie złoża/wody albo F.
+- Node: testy tutorial, inventory, movement-combat, object-use, city-chapter, offline-shell i campaign-polish; 56 aliasów 040028. Android i przeglądarka: odbiór otwarty (lokalny checkout nie zawiera pełnych map i grafik).
+
 ## Alpha 0.4.2.7 — CH1-003: Koronogród i Gogos
 - Miasto 1 otrzymuje nazwę Koronogród; zachowano mapę r2 i techniczne ID city_001, 192×192, 79 budynków, 128 scen. Podróż kampanii z Jasonem w Brzezinie po młynie (120 min), Jason pozostaje w Brzezinie, powrót zachodnią bramą.
 - 10 imiennych mieszkańców ze wspólnym systemem dnia Brzeziny: przypisane łóżka i stanowiska, osobowość, potrzeby, pamięć, relacje, handel i produkcja, zapisy. 24 istniejących NPC zachowanych. Dodatkowi przechodnie pojawiają się w nieobserwowanych publicznych strefach: do 18 za dnia, 5 nocą po naturalnym opuszczeniu widoku; ruch po skosie, ustępowanie, limit pracy. Nie pełna symulacja 400 osób.

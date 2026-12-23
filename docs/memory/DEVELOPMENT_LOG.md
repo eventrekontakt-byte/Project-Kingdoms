@@ -556,3 +556,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 2026-12-23 | 0.4.2.6 MOVEMENT-002/COMBAT-003, baza 2b390b8; 4 tempa, GMS sprint, diagonalna eskorta/yield, kapitulacja i bufor walki, Node PASS; CI/Android do potwierdzenia.
 
 2026-12-23 | 0.4.2.7 CH1-003, baza 7101d00; Koronogród, 10 imiennych NPC, tłum zależny od mgły, 6 zadań, Gogos i 2 czary, Node PASS; odbiór przeglądarkowy otwarty.
+
+2026-12-23 | 0.4.2.8 POLISH-001 — interfejs i zachowania drużyny, nocne wejścia, narzędzia. Regresje Node; pełny odbiór UI Android otwarty.

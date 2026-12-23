@@ -1,3 +1,7 @@
+# Aktualizacja Alpha 0.4.2.8 — POLISH-001
+
+Interfejs pauzy, pasek szybkiego dostępu i stan bohatera, ruch i dialogi Jasona, cywilne zachowania ocalałych, nocny dostęp i oświetlenie Brzeziny oraz akcje kilofa/wędki. Zachowany model zapisu schema10 i r7. Do odbioru: przeglądarka/Android, rzeczywiste mapy i grafiki.
+
 # PROJECT_STATE — CMS 1.0
 
 ## Aktualny checkpoint 2026-12-23 — Alpha 0.4.2.7

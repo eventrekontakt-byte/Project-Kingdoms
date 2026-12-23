@@ -1,3 +1,8 @@
+# Aktualizacja POLISH-001
+
+- QA: zrzut i test przeglądarkowy menu ESC, paska i panelu interakcji; sprawdzenie przejść Jasona i marszu czterech ocalałych do karczmy na rzeczywistej mapie r7, nocne drzwi i narzędzia.
+- Dalsze: fizyczne klucze/rozbudowana własność domów i indywidualne przypisania slotów.
+
 # Aktywny backlog — CMS 1.0
 
 Archiwalny checkpoint 2026-12-18 | Alpha 0.3.194 | DNS-CITY R4 31379ab — R3.1 komplet sześciu CI PASS; R4 lokalny Node rzeczywistej mapy PASS, dedykowany 50304436822 Node+Chromium PASS, full 50304437101 w toku, pozostałe 1/4 PASS, reszta w toku. D026: najpierw DNS Miasta 1, potem Brzezina R4A.

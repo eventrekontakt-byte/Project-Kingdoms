@@ -70,6 +70,7 @@ Object.assign(q,{stage:3,ending:""});
 doAction("inn","rod");doAction("inn","rod");doAction("inn","fish");assert.equal(q.fish,1);
 assert.equal(state.inventory.filter(r=>r.itemId==="fishing-rod").length,1);
 Object.assign(p,{x:15,y:53});
+assert.equal(fishAt(state,fishingSpot(state).id).ok,false);state.equipment.mainHand=state.inventory.find(r=>r.itemId==="fishing-rod").uid;
 const result=fishAt(state,fishingSpot(state).id);assert.ok(result.ok,result.message);
 doAction("inn","fish");assert.equal(q.fish,2);
 assert.ok(!state.inventory.some(r=>r.itemId==="river-fish"));

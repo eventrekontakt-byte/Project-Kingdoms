@@ -509,3 +509,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-23 | 0.4.2.6: odczyt selektywny GMS, kod ruchu/walki, test prologu 107 kB filtrowany; generacja aliasów, Node QA. Obciążenie wysokie, checkpoint po partii.
 
 2026-12-23 | 0.4.2.7: rzeczywiste mapy miasta i system Brzeziny, fabuła i szkolenie, testy Node oraz checkpoint. Obciążenie wysokie, zalecany osobny czat po odbiorze.
+
+2026-12-23 | 0.4.2.8 — POLISH-001. Wysokie obciążenie kontekstu: wielomodułowe poprawki, źródła z częściowego checkoutu, testy Node i checkpoint. Rekomendacja nowego czatu po odbiorze.
