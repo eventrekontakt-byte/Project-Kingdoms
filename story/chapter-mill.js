@@ -16,7 +16,7 @@ export const QUESTS=Object.freeze([...BASE.map(q=>q.id!==MILL_ID?q:{...q,deferre
  goal("explain","Wyjdź z młyna i porozmawiaj z Jasonem o tym, co się stało",said("mill_revelation:understand"),"talk",{kind:"observation",id:MILL_CRATE})
  ]}),{
  id:GOGOS_ID,title:"Droga do Gogosa",category:"main",giver:JASON,source:"Jason Woolf",priority:10,difficulty:2,location:VILLAGE,participants:[JASON],deadline:null,reward:null,consequences:null,dependencies:[MILL_ID],discover:done(MILL_ID),autoAccept:true,deferred:true,
- goals:[goal("return","Wróć z Jasonem do Brzeziny",visit(VILLAGE),"visit"),goal("gogos","Odnajdź Gogosa w Mieście 1 (dalsza droga w przygotowaniu)",{kind:"dialogue",actor:"city_001.gogos",choice:"training:introduction"},"talk",visit(VILLAGE))]
+ goals:[goal("return","Wróć z Jasonem do Brzeziny",visit(VILLAGE),"visit"),goal("gogos","Odnajdź Gogosa w Koronogrodzie (dalsza droga w przygotowaniu)",{kind:"dialogue",actor:"city_001.gogos",choice:"training:introduction"},"talk",visit(VILLAGE))]
 }]);
 const has=(s,key)=>(s.dialogueMemory?.[JASON]?.choices?.[key]||0)>0;
 const rec=s=>s.objects?.[MILL_CRATE]||{};
@@ -44,7 +44,7 @@ const leave=choice("leave","Zakończ rozmowę",null);
 const node=(text,choices)=>({text,choices});
 export function villageJasonGraph(s){
  const graph=baseVillageGraph(s);
- if(s.quests?.[MILL_ID]?.status==="success")return {start:"gogos",nodes:{gogos:node("Moja droga prowadzi do innych śladów Kryształów Adanosa. Gogos mieszka w Mieście 1. Powiedz mu, że przysyła cię Jason Woolf. Najpierw wracajmy do osady. Przygotuję wskazówki do drogi.",[leave])}};
+ if(s.quests?.[MILL_ID]?.status==="success")return {start:"gogos",nodes:{gogos:node("Moja droga prowadzi do innych śladów Kryształów Adanosa. Gogos mieszka w Koronogrodzie. Powiedz mu, że przysyła cię Jason Woolf. Najpierw wracajmy do osady. Przygotuję wskazówki do drogi.",[leave])}};
  if(!admittedMill(s))return graph;
  return {...graph,nodes:{...graph.nodes,village_start:{...graph.nodes.village_start,choices:[choice("travel_mill","Wyruszmy do starego młyna.",null),...graph.nodes.village_start.choices]}}};
 }
@@ -53,7 +53,7 @@ export function millJasonGraph(s){
  const read=revealed&&rec(s).observation?.source===MILL_CRATE;
  return {start:"mill_start",nodes:{
   mill_start:node(read?"Wyczuwam, że wydarzyło się coś niezwykłego. Co odkryłeś?":revealed?"Poczułem impuls energii. Wróć do skrzyni, zobacz, co skrywa.":"Młyn wygląda na opuszczony. Zostałem przy wejściu. Sprawdź środek — może pozostawiono ślad ładunku.",[...(read?[choice("explain","Pieczęć pękła, gdy jej dotknąłem. W skrzyni była karta przewozowa.","mill_revelation")]:[]),choice("return_village","Wróćmy do Brzeziny.",null),leave]),
-  mill_revelation:{text:"To, co opisujesz, nie jest zwyczajnym przypadkiem.",pages:["To, co opisujesz, nie jest zwyczajnym przypadkiem. Masz predyspozycje do magii. Nie próbuj jeszcze powtarzać tego na ludziach — bez nauki możesz zrobić krzywdę sobie albo komuś innemu.","Karta przewozowa wspomina o dostawie fragmentu kamienia i znaku równowagi. Szukam Kryształów Adanosa. Nie wiem jeszcze, czy przewożono jeden z nich, ale ślad jest ważny.","Nie mogę teraz zostać twoim nauczycielem. W Mieście 1 mieszka mój przyjaciel Gogos. Powiedz mu, że cię przysyłam. On nauczy cię podstaw. Spotkamy się ponownie, gdy będziesz gotów."],choices:[choice("understand","Znajdę Gogosa. Wróćmy najpierw do osady.",null,true),choice("back","Jeszcze chwilę zostańmy.","mill_start")]}
+  mill_revelation:{text:"To, co opisujesz, nie jest zwyczajnym przypadkiem.",pages:["To, co opisujesz, nie jest zwyczajnym przypadkiem. Masz predyspozycje do magii. Nie próbuj jeszcze powtarzać tego na ludziach — bez nauki możesz zrobić krzywdę sobie albo komuś innemu.","Karta przewozowa wspomina o dostawie fragmentu kamienia i znaku równowagi. Szukam Kryształów Adanosa. Nie wiem jeszcze, czy przewożono jeden z nich, ale ślad jest ważny.","Nie mogę teraz zostać twoim nauczycielem. W Koronogrodzie mieszka mój przyjaciel Gogos. Powiedz mu, że cię przysyłam. On nauczy cię podstaw. Spotkamy się ponownie, gdy będziesz gotów."],choices:[choice("understand","Znajdę Gogosa. Wróćmy najpierw do osady.",null,true),choice("back","Jeszcze chwilę zostańmy.","mill_start")]}
  }};
 }
 export function storyActors(s){return Object.values(s.encounter?.actors||{}).filter(a=>GROUP_IDS.includes(a.id)&&a.map===s.player.map&&a.vitals?.hp>0);}

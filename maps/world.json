@@ -14,7 +14,7 @@
       "manifest": "city_001_r2/manifest.json",
       "kind": "medium_city",
       "profile": "infrastructure",
-      "name": "Miasto 1 — organiczny układ",
+      "name": "Koronogród — organiczny układ",
       "connections": []
     },
     {
@@ -32,3 +32,4 @@
     "source": "atlas-region-v1.json"
   }
 }
+

@@ -1,3 +1,10 @@
+## Alpha 0.4.2.7 — CH1-003: Koronogród i Gogos
+- Miasto 1 otrzymuje nazwę Koronogród; zachowano mapę r2 i techniczne ID city_001, 192×192, 79 budynków, 128 scen. Podróż kampanii z Jasonem w Brzezinie po młynie (120 min), Jason pozostaje w Brzezinie, powrót zachodnią bramą.
+- 10 imiennych mieszkańców ze wspólnym systemem dnia Brzeziny: przypisane łóżka i stanowiska, osobowość, potrzeby, pamięć, relacje, handel i produkcja, zapisy. 24 istniejących NPC zachowanych. Dodatkowi przechodnie pojawiają się w nieobserwowanych publicznych strefach: do 18 za dnia, 5 nocą po naturalnym opuszczeniu widoku; ruch po skosie, ustępowanie, limit pracy. Nie pełna symulacja 400 osób.
+- Sześć nowych zadań: Mąka przed świtem, Zioła przed zmrokiem, Żar pod koroną, Pismo spod murów, Rachunek Pod Koroną, Zeszyt Linny. Nagrody jednokrotne, dostawy usuwają właściwe ilości, dziennik i znaczniki.
+- Gogos, krasnoludzki Formista: siedem etapów rozmowy i nauki, koszt many ćwiczeń; Iskra (8 MP, zasięg 4, wrogie stworzenia i przeszkody), Opatrzenie (8 MP, własne HP). Księga dostępna przyciskiem many lub K, efekt czaru, zapis known bez zmiany schema10. To pilot M09, pełne szkoły magii i dalszy rozdział pozostają otwarte.
+- Lokalna regresja progression z rzeczywistą mapą i nowym testem city-chapter PASS. 56 aliasów 040027, 642 URL offline; pełny odbiór przeglądarkowy/mobilny jeszcze potrzebny.
+
 ## Alpha 0.4.2.6 — MOVEMENT-002 / COMBAT-003
 - Powoli (65%), chód (100%), trucht (145%), sprint (190%): przycisk, V i chwilowy Shift. Sprint 4 E/s, trucht 1,5 E/s przy bazowej wadze; brak regeneracji podczas biegu, ograniczenia kondycji i obciążenia. Tryb sesyjny, bez zmiany schema10.
 - Jason i eskortowani dobierają tempo do dystansu, energii i kondycji. Jeńcy (w tym w rozkazie stój) ustępują na wolne pole lub zamieniają miejsca w wąskim korytarzu; zachowują rozkaz. Ruch po skosie z ochroną narożników, przejść i wysokości.

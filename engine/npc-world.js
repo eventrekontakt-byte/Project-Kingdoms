@@ -48,7 +48,7 @@ function fromData(bundle,rows,saved,state){
   const visualProfile=cityNpcProfile("city-bg-"+(seedFor(r.id)%24));
   const dialogueProfile=Object.fromEntries(["welcome","work","about","local","difficulty"].filter(k=>typeof r.dialogueProfile?.[k]==="string"&&r.dialogueProfile[k].trim()).map(k=>[k,r.dialogueProfile[k].trim().slice(0,2000)]));
   return {id:r.id,index,name:r.name,role:r.role,line:typeof r.line==="string"?r.line:"",dialogueProfile,visualProfile,
-   color:visualProfile.fallback.color,skin:visualProfile.fallback.skin,direction:"down",map:outside,floor:0};
+   color:visualProfile.fallback.color,skin:visualProfile.fallback.skin,direction:"down",map:outside,floor:0,...(r.race==="dwarf"?{visualProfile:{...visualProfile,appearance:{...visualProfile.appearance,bodyId:"ctl.body.dwarf.broad",preset:"scholar",palette:"earth"}}}:{})};
  });
  const v={actors},q={routines:saved?.positions};
  const kitchen=bundle.manifest.npcKitchen;
@@ -95,6 +95,11 @@ function personalLife(actors,saved,clock,localMeals,social){
   save:()=>Object.fromEntries(actors.map(a=>[a.id,{vitals:a.vitals,personality:a.personality,memory:a.playerMemory,reputation:a.reputation,lastMeal:a.lastMeal}]))
  };
 }
+export function createNamedPopulation(bundle,rows,saved,state){
+ const api=fromData(bundle,rows,saved?.data,state),life=personalLife(api.actors(),saved?.people,state.clock,!!api.localMeals,saved?.social);
+ for(const a of api.actors())a.important=true;
+ return {...api,reset:()=>life.reset(),interrupt:a=>life.meetings.interrupt(a),tick(s,now,focus,path,others=[]){const moved=api.tick(s,now,focus,path,others);life.tick(s,focus);return moved;},save:()=>({data:api.save(),people:life.save(),social:life.meetings.save()})};
+}
 export function createNpcWorld(){
  const maps=new Map(),entries=new Map();
  let previous=null,archive={};
@@ -114,14 +119,14 @@ export function createNpcWorld(){
      if(e.rows!=null||!Number.isInteger(e.count)||e.count<1||e.count>24)throw Error("Błędny profil miejski "+e.id);
     }else if(!Array.isArray(e.rows))throw Error("Błędna lista NPC "+e.id);
    }
-   const api=e.adapter?e.adapter(state):e.count?district(e.bundle,e.count,saved?.data,state):fromData(e.bundle,e.rows,saved?.data,state);
+   const api=e.adapter?e.adapter(state,saved?.data):e.count?district(e.bundle,e.count,saved?.data,state):fromData(e.bundle,e.rows,saved?.data,state);
    const life=!e.count&&!api.urban?personalLife(api.residents?.()||api.actors(),saved?.people,state.clock,!!api.localMeals,saved?.social):null;
    e.instance={api,life};
    return e.instance;
   }catch(error){e.error=error;console.error("NPC",e.id,error);}
  }
  function actors(state,map=state.player.map){return get(state,map)?.api.actors()||[];}
- return {register,actors,cadence:state=>get(state)?.api.scheduled?40:220,crime:(state,a,confirm=false)=>get(state)?.api.crime?.(state,a,confirm),interrupt:(state,a)=>get(state)?.life?.meetings.interrupt(a),canContact:state=>get(state)?.api.available?.(state)??true,trade:state=>get(state)?.api.trade,error:map=>maps.get(map)?.error,
+ return {register,actors,cadence:state=>get(state)?.api.scheduled?40:220,crime:(state,a,confirm=false)=>get(state)?.api.crime?.(state,a,confirm),interrupt:(state,a)=>get(state)?.life?.meetings.interrupt(a)??get(state)?.api.interrupt?.(a),canContact:state=>get(state)?.api.available?.(state)??true,trade:state=>get(state)?.api.trade,error:map=>maps.get(map)?.error,
   at(state,p,x,y){return !p.floor&&actors(state,p.map).find(n=>n.map===p.map&&n.x===x&&n.y===y);},
   adjacent(state){return actors(state).filter(n=>near(state.player,n));},
   tick(state,now,focus,path=[]){

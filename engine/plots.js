@@ -11,7 +11,7 @@ export function plotById(id){return CITY_PLOTS.find(p=>p.id===id)||null;}
 export function plotStatus(plot,edits={}){
  const edit=edits[plot.id]||{};
  return {id:plot.id,name:plot.name,bounds:[...plot.bounds],buildingId:edit.buildingId??plot.buildingId,
- status:edit.status||plot.status,owner:edit.owner||"Miasto 1",legacy:plot.legacy};
+ status:edit.status||plot.status,owner:edit.owner||"Koronogród",legacy:plot.legacy};
 }
 export function plotBufferValid(bounds,terrain=cityTile){
  const [x1,y1,x2,y2]=bounds;

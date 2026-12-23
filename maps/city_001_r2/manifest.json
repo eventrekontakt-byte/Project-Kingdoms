@@ -4,7 +4,7 @@
   "mapId": "city_001",
   "mapRevision": 2,
   "kind": "medium_city",
-  "name": "Miasto 1 — organiczny układ",
+  "name": "Koronogród — organiczny układ",
   "sourceType": "manual",
   "status": "approved",
   "width": 192,
@@ -204,3 +204,4 @@
     }
   ]
 }
+

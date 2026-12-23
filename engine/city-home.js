@@ -10,7 +10,7 @@ export function homesFor(city,g){
  if(cache.has(city))return cache.get(city);
  const homes=[],w=g.scene.width;
  for(const b of city.buildings.values()){
-  if(!["house","large_house","tenement","hut"].includes(b.type))continue;
+  if(city.namedHomeIds?.has(b.id)||!["house","large_house","tenement","hut"].includes(b.type))continue;
   const floor=city.scenes.get(b.floorIds[0]);
   const exit=[...floor.portals.values()].find(p=>p.map===g.scene.id);
   const beds=b.floorIds.flatMap(id=>[...city.scenes.get(id).records.values()]).flatMap(o=>o.stations||[]).filter(t=>t.action==="sleep"&&t.capacity>0).map(t=>t.id);

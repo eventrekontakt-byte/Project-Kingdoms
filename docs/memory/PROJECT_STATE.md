@@ -1,10 +1,10 @@
 # PROJECT_STATE — CMS 1.0
 
-## Aktualny checkpoint 2026-12-23 — Alpha 0.4.2.6
-MOVEMENT-002/COMBAT-003: cztery tempa (V/przycisk, Shift), sprint 4 E/s, trucht 1,5 E/s i brak regeneracji podczas biegu, korekta obciążenia. Jason i eskorta przyspieszają; jeńcy ustępują także przy stój, skosy/ochrona narożnika i wysokości. Rzadsza kapitulacja (65% progu HP profilu, morale <=15), bufor wejścia 500 ms, animacja zależna od rodzaju ciosu, interpolowany unik. Node QA PASS; CI/Android do potwierdzenia. 56 aliasów/636 URL, schema10 i mapy/fabuła bez zmian. 0.4.2.5: 10 znalezisk, nowi wrogowie regionalni (do 1 HP), mgła, noc, pogodę/audio/pomoc. 0.4.2.4: CTL 25 klipów, indeks MFS i 191 storage, realne siedzisko/odpoczynek, ogień/sen, mycie/modlitwa. CH1-SIDE-001 7 zadań, auto QA zamknięte. Android i odbiór nadal otwarte.
+## Aktualny checkpoint 2026-12-23 — Alpha 0.4.2.7
+CH1-003: Koronogród, r2 192×192 / 128 scen. 24 dotychczasowych NPC + 10 imiennych (w tym Gogos), do 18/5 lokalnych przechodniów zależnych od mgły i pory dnia. Stałe życie wg systemu Brzeziny. Kampania: 120 min z Brzeziny po młynie, powrót zachodnią bramą; Jason zostaje z własnym zadaniem. 6 zadań pobocznych, nauka dwóch czarów, panel many/K, stan znanych czarów zapisany. Node city-chapter i progression PASS. 56 aliasów / 642 URL, schema10. Odbiór PC/Android, pełne M09 i dalszy CH1 otwarte.
 
 ## CH1-002 — stan fabularny zachowany
-Stary młyn MFS r1 48×48, wnętrze 12×16, review/previewOnly, 0 ERROR/1 WARNING. Jason, wyjazd i powrót po 30 min, ocaleni w Brzezinie. Runiczna skrzynia: pierwszy impuls (8 MP), karta przewozowa, rozmowa o Kryształach Adanosa, skierowanie do Gogosa. Potencjał średni, mana z WIL/INT, regeneracja, bez wyuczonych zaklęć. Schema10/player.magic v1. Szczegóły: ../story/CHAPTER_I.md.
+Stary młyn MFS r1 48×48, wnętrze 12×16, review/previewOnly, 0 ERROR/1 WARNING. Jason, wyjazd i powrót po 30 min, ocaleni w Brzezinie. Runiczna skrzynia: pierwszy impuls (8 MP), karta przewozowa, rozmowa o Kryształach Adanosa, skierowanie do Gogosa. Potencjał średni, mana z WIL/INT, regeneracja, bez wyuczonych zaklęć do chwili nauki u Gogosa. Schema10/player.magic v1. Szczegóły: ../story/CHAPTER_I.md.
 
 ## DNS-CITY
 R4 31379ab: 24 NPC, dynamiczne publiczne zamiary, BFS i stanowiska wody/odpoczynku. Odbiór map i pełna symulacja RRS nadal w backlogu.

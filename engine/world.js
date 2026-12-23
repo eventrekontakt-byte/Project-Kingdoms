@@ -8,9 +8,9 @@ import {BUILDINGS,BUILDING_ENTRIES,roomWall} from "./buildings.js";
 // Data-driven locations, floors and explicit paired transitions.
 export const START={map:"site-city1",floor:0,x:96,y:132};
 export const LOCATIONS={
- ...Object.fromEntries(Object.entries(CITY_INTERIORS).filter(([id])=>id!==TAVERN_MAP).map(([id,l])=>[id,{name:"Miasto 1 — "+l.name,width:l.width,height:l.height,floors:1,base:"wood"}])),
- [TAVERN_MAP]:{name:"Miasto 1 — Karczma",...TAVERN_SIZE,base:"wood"},
- "site-city1":{name:"Miasto 1",width:CITY_WIDTH,height:CITY_HEIGHT,floors:1},
+ ...Object.fromEntries(Object.entries(CITY_INTERIORS).filter(([id])=>id!==TAVERN_MAP).map(([id,l])=>[id,{name:"Koronogród — "+l.name,width:l.width,height:l.height,floors:1,base:"wood"}])),
+ [TAVERN_MAP]:{name:"Koronogród — Karczma",...TAVERN_SIZE,base:"wood"},
+ "site-city1":{name:"Koronogród",width:CITY_WIDTH,height:CITY_HEIGHT,floors:1},
  ...Object.fromEntries(Object.entries(SITE_LAYOUTS).map(([id,l])=>[id,{name:l.name,width:l.width,height:l.height,floors:1}])),
  ...Object.fromEntries(Object.entries(REGION_LAYOUTS).map(([id,l])=>[id,{name:l.name,width:l.width,height:l.height,floors:1}])),
  overworld:{name:"Stara lokacja testowa",width:64,height:44,floors:1},

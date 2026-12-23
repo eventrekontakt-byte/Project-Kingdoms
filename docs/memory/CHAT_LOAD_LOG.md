@@ -507,3 +507,5 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 2026-12-23 | Alpha 0.4.2.3 — końcowe CTL: 25 nowych klipów, 612 klatek w czterech kierunkach, 21 receptur z gestem pracy; Node PASS, browser/Android do potwierdzenia.
 
 2026-12-23 | 0.4.2.6: odczyt selektywny GMS, kod ruchu/walki, test prologu 107 kB filtrowany; generacja aliasów, Node QA. Obciążenie wysokie, checkpoint po partii.
+
+2026-12-23 | 0.4.2.7: rzeczywiste mapy miasta i system Brzeziny, fabuła i szkolenie, testy Node oraz checkpoint. Obciążenie wysokie, zalecany osobny czat po odbiorze.

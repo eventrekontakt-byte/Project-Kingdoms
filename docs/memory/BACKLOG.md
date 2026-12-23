@@ -14,7 +14,8 @@ Szczegóły zamkniętych partii: DEVELOPMENT_LOG i historia Git (573b47b).
 | MINING / M05 | Odłożone | Autorskie złoże/ID, właściciel/prawo, dostęp, narzędzie, zużycie, czas M28, skończona ilość i zapis. NTL grafiki nie tworzą złoża. |
 | STORY-001B R4B | P0 odbiór | WIP 0.4.2.0: rzeczywisty transfer z prologu do Brzeziny i dwa questy, Node PASS; runtime/Android/CI oraz fizyczne odprowadzenie ocalonych do sprawdzenia. |
 | CH1-002 | P0 odbiór | WIP 0.4.2.1: MFS r1, skrzynia i M09 pilot, Jason/Gogos; Node PASS. Odbiór browser/Android/AGES i CI. |
-| CH1-003–005 | P0 kolejna partia | Miasto 1/Gogos i rzeczywista nauka M05/M09, klasztor górski, próby, powrót Jasona i kryształ. ../story/CHAPTER_I.md. |
+| CH1-003 | P0 odbiór | WIP 0.4.2.7 Koronogród, 10 imiennych NPC + tłum, 6 zadań, Gogos, 2 czary, Node PASS. Odbiór PC/Android, balans. |
+| CH1-004–005 | P0 kolejna partia | Pełne M09, klasztor górski, próby, powrót Jasona i kryształ. ../story/CHAPTER_I.md. |
 | BRZEZINA-001 P3–P7 | Po interakcjach | Transfer, gospodarka, 1 MQ/6 SQ, 12 generatorów, nadanie i budowa. R7 previewOnly; P2 zrealizowane do odbioru. |
 | PERF-001/QA-002 | P0 | Realny Android FPS/frametime, DPR, pamięć/cache, cold-load, offline oraz Pages; R2 według pomiarów, starsze zapisy. |
 | ENVIRONMENT-001 | P0 | R1 kalendarz/pogoda/minimapa; maska Przesmyku, mapa świata i wiedza; sezony/klimat, mechanika M28/AI/transport. |

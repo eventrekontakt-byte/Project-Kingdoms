@@ -1,7 +1,7 @@
 // Persistent strategic geography. All coordinates are tile coordinates.
 export const WORLD_WIDTH=120,WORLD_HEIGHT=84;
 export const SITES=[
-{id:"miasto-krolewskie",name:"Miasto 1",type:"city",faction:"Państwo 1",x:35,y:36,map:"site-city1",description:"Rozbudowane miasto z murami, twierdzą, targiem, warsztatami i farmami."},
+{id:"miasto-krolewskie",name:"Koronogród",type:"city",faction:"Państwo 1",x:35,y:36,map:"site-city1",description:"Rozbudowane miasto z murami, twierdzą, targiem, warsztatami i farmami."},
 {id:"miasto-poludniowe",name:"Miasto 2",type:"city",faction:"Państwo 2",x:88,y:58,map:"site-port",description:"Miasto handlowe nad zatoką."},
 {id:"zamek-polnocny",name:"Zamek 1",type:"castle",faction:"Państwo 1",x:53,y:15,map:"site-kruczy",description:"Twierdza strzegąca przełęczy."},
 {id:"zamek-poludniowy",name:"Zamek 2",type:"castle",faction:"Państwo 2",x:91,y:36,map:"site-straznica",description:"Forteca na południowym trakcie."},

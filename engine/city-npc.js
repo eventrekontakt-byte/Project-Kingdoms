@@ -168,9 +168,10 @@ export function advanceCityBackgroundRoutines(bundle,actors,elapsed,clock,incide
  advanceTalks(graph,actors,elapsed,clock);
  return advanceCityRoutineActions(graph,actors,elapsed,clock);
 }
-export function stepCityBackground(bundle,actors,player,doors,now,clock=null,speaker=null,incident=null){
+export function stepCityBackground(bundle,actors,player,doors,now,clock=null,speaker=null,incident=null,external=[]){
  if(!bundle||!player||!bundle.scenes.has(player.map)||player.floor||!Number.isFinite(now)||!actors.length)return false;
  const graph=cityPublicNavigation(bundle),s=graph.scene,used=new Set(actors.filter(a=>!a.home.sleep&&!a.work).map(a=>key(s,a.x,a.y)));
+ for(const a of external)if(a.map===s.id&&isPoint(s,a.x,a.y))used.add(key(s,a.x,a.y));
  const outdoors=player.map===s.id;
  if(outdoors&&isPoint(s,player.x,player.y))used.add(key(s,player.x,player.y));
  const reserved=new Set(actors.filter(a=>a.work).map(a=>key(s,a.indoor.x,a.indoor.y)));

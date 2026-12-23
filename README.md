@@ -2,10 +2,10 @@
 
 Offline 2D fantasy RPG and kingdom simulation — projekt rozwijany etapami zgodnie z GDD 1.0.
 
-## Stan: Alpha 0.4.2.6 — płynność walki i ruchu
+## Stan: Alpha 0.4.2.7 — Koronogród i pierwsze zaklęcia
 Działa eksploracja 2D, walka, kampanie i zapis lokalny, atlas Minarolu, praktyka umiejętności, podstawowy handel/rzemiosło oraz poziomy 1–100 i trwałe atuty oraz specjalizacje walki i receptur. AGES i legacy zachowane. MFS/MTL, NPC, gospodarka i świat są rozwijane etapami. Cztery tempa ruchu (V lub przycisk, Shift — sprint), pościg eskorty, ruch po skosie, rzadsza kapitulacja i bufor następnej akcji walki. Użytkowanie wyposażenia ma kontekstowe animacje, a autorskie dekoracje można oglądać i wybierać w pobliżu.
 
-Kampania może zakończyć prolog podróżą do Brzeziny, zbadać stary młyn, odkryć magię i otrzymać skierowanie do Gogosa. Siedem nowych zadań pobocznych w prologu, Brzezinie i starym młynie. Pierwszy rozdział jest w trakcie wdrażania; szczegóły w [CHAPTER I](docs/story/CHAPTER_I.md).
+Kampania może zakończyć prolog podróżą do Brzeziny, zbadać stary młyn, odkryć magię i otrzymać skierowanie do Gogosa. Siedem nowych zadań pobocznych w prologu, Brzezinie i starym młynie. Po młynie Jason kieruje bohatera do Koronogrodu: 10 imiennych mieszkańców, 24 dotychczasowych NPC i mgłozależni przechodnie, 6 nowych zadań pobocznych, szkolenie u Gogosa (Iskra i Opatrzenie, księga magii K). Powrót zachodnią bramą. Pierwszy rozdział jest w trakcie wdrażania; szczegóły w [CHAPTER I](docs/story/CHAPTER_I.md).
 
 **To nadal wersja rozwojowa.** Szczegóły bieżącego checkpointu: [CHAT_HANDOVER](docs/memory/CHAT_HANDOVER.md) i [CHANGELOG](docs/CHANGELOG.md).
 

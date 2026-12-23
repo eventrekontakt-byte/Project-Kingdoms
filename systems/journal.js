@@ -15,8 +15,15 @@ const SIDE_TOPICS={...Object.fromEntries(SUPPLIES.map(d=>["side.brzezina."+d.npc
 const VILLAGE_NAMES={"ch1.brzezina.inn":"Wera","ch1.brzezina.herbal":"Nadzieja","ch1.brzezina.elder":"Dobromir","ch1.brzezina.local7":"Ida"};
 const VILLAGE_TOPICS={"ch1.brzezina.inn":"shelter","ch1.brzezina.herbal":"aid","ch1.brzezina.elder":"report","ch1.brzezina.local7":"mill"};
 const CAPTIVE_NAMES=Object.freeze({"prologue_001.obj.scout":"Ork zwiadowca","prologue_001.dev.orc_a":"Ork testowy A","prologue_001.dev.orc_b":"Ork testowy B"});
-const actorName=id=>typeof id==="string"?(Object.hasOwn(SIDE_NAMES,id)?SIDE_NAMES[id]:Object.hasOwn(VILLAGE_NAMES,id)?VILLAGE_NAMES[id]:Object.hasOwn(CAPTIVE_NAMES,id)?CAPTIVE_NAMES[id]:id.startsWith(prefix)&&Object.hasOwn(ACTORS,id.slice(prefix.length))?ACTORS[id.slice(prefix.length)]:null):null;
-const validTopic=(actor,topic)=>Object.hasOwn(SIDE_TOPICS,actor)?SIDE_TOPICS[actor].includes(topic):Object.hasOwn(VILLAGE_TOPICS,actor)?VILLAGE_TOPICS[actor]===topic:actor===prefix+"jason"&&topic==="mill_revelation"?true:Object.hasOwn(CAPTIVE_NAMES,actor)?["captive_role","captive_ambush","captive_intent"].includes(topic):(["name","place","wellbeing"].includes(topic)||actor===prefix+"survivor"&&topic==="survivor_account");
+const CITY_NAMES=Object.freeze(Object.fromEntries(Object.entries({gogos:"Gogos",elwira:"Elwira Venn",dobromir:"Dobromir Wąs",hagan:"Hagan Młynarz",meria:"Meria",oskar:"Oskar z Bramy",iwo:"Iwo Srebrnopióry",neris:"Neris",radosz:"Radosz Żelaznoręki",linna:"Linna"}).map(([id,name])=>["city_001."+id,name])));
+const cityTopic=(actor,topic)=>{
+ const id=actor.slice("city_001.".length),training=["introduction","theory","spark","practice_spark","heal","practice_heal","finish"];
+ if(id==="gogos"&&training.some(x=>topic==="training:"+x))return true;
+ const allowed={dobromir:["city-flour_accept","city-flour_finish"],elwira:["city-herbs_accept","city-herbs_finish"],radosz:["city-coal_accept","city-coal_finish"],oskar:["city-letter_accept","city-letter_finish"],iwo:["city-letter_contact"],meria:["city-account_accept","city-account_finish"],neris:["city-account_contact"],linna:["city-notes_accept","city-notes_finish"],gogos:["city-notes_contact"]};
+ return (allowed[id]||[]).some(x=>topic==="city:"+x);
+};
+const actorName=id=>typeof id==="string"?(Object.hasOwn(CITY_NAMES,id)?CITY_NAMES[id]:Object.hasOwn(SIDE_NAMES,id)?SIDE_NAMES[id]:Object.hasOwn(VILLAGE_NAMES,id)?VILLAGE_NAMES[id]:Object.hasOwn(CAPTIVE_NAMES,id)?CAPTIVE_NAMES[id]:id.startsWith(prefix)&&Object.hasOwn(ACTORS,id.slice(prefix.length))?ACTORS[id.slice(prefix.length)]:null):null;
+const validTopic=(actor,topic)=>Object.hasOwn(CITY_NAMES,actor)?cityTopic(actor,topic):Object.hasOwn(SIDE_TOPICS,actor)?SIDE_TOPICS[actor].includes(topic):Object.hasOwn(VILLAGE_TOPICS,actor)?VILLAGE_TOPICS[actor]===topic:actor===prefix+"jason"&&topic==="mill_revelation"?true:Object.hasOwn(CAPTIVE_NAMES,actor)?["captive_role","captive_ambush","captive_intent"].includes(topic):(["name","place","wellbeing"].includes(topic)||actor===prefix+"survivor"&&topic==="survivor_account");
 const trackable=s=>["discovered","accepted","in_progress","suspended"].includes(s);
 export function normalizeJournal(raw){
  const rows=raw?.statements&&typeof raw.statements==="object"&&!Array.isArray(raw.statements)?Object.entries(raw.statements):[];

@@ -106,3 +106,5 @@ await import("./object-use.mjs");
 await import("./frontier.mjs");
 
 await import("./movement-combat.mjs");
+
+await import("./city-chapter.mjs");
