@@ -559,3 +559,4 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 
 2026-12-23 | 0.4.2.8 POLISH-001 — interfejs i zachowania drużyny, nocne wejścia, narzędzia. Regresje Node; pełny odbiór UI Android otwarty.
 - POLISH-001 QA: realna mapa r7/karczma (4 aktorów, test w ~23 s symulacji), brzezina-life i progression PASS. Offline readiness CI PASS. Zmienione stare asercje oraz browser scenariusze wydobycia i połowu na akcję narzędzia; ponowny CI wymagany.
+| 2026-12-23 | 0.4.2.9 POLISH-002 | Tracker, LOD CTL, ekran śmierci, Jason; Node PASS, browser/Android do odbioru | CHANGELOG |

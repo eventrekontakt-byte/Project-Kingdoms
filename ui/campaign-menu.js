@@ -22,7 +22,7 @@ export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onBrzezina,onA
   if(loading){$("campaignLoadingTitle").textContent=kind==="new"?"Rozpoczynasz podróż":kind==="dev"?"Środowisko testowe":kind==="preview"?"Skalisty Przesmyk · DEV":kind==="brzezina"?"Brzezina · DEV":kind==="ages"?"Test AGES 1 · generowanie":"Powrót do świata";$("campaignLoadingDetail").textContent="Przygotowywanie kampanii i bohatera…";overlay.hidden=false;await paint();}
   await fn();if(loading){await onNarrative();await onPrepare();}hasSession=true;close();if(loading)overlay.hidden=true;await onEnter();
  }catch(e){onAbort();say(e.message||"Nie udało się uruchomić kampanii.");if(!visible)show();}finally{overlay.hidden=true;busy=false;refresh();}}
- function show(which){visible=true;document.body.dataset.mainMenu="true";$("mainMenu").hidden=false;pane(which);if(which==="New")resetCreator();refresh();$("mainResume").focus();}
+ function show(which,discardSession=false){if(discardSession)hasSession=false;visible=true;document.body.dataset.mainMenu="true";$("mainMenu").hidden=false;pane(which);if(which==="New")resetCreator();refresh();$("mainResume").focus();}
  function close(){visible=false;document.body.dataset.mainMenu="false";$("mainMenu").hidden=true;}
  $("mainContinue").onclick=()=>run(()=>onLoad(registry.last()));
  $("mainNew").onclick=()=>{pane("New");resetCreator();$("campaignName").focus();};

@@ -1,3 +1,6 @@
+# Aktualizacja Alpha 0.4.2.9 — POLISH-002
+Tracker bez przycisków DEV, CTL dynamiczny przy LOD, modal porażki i blokada zapisu 0 HP; Jason 160 HP/E, statystyki i szybsza walka, migracja starych zapisów. Node polish-002, movement-combat, campaign-polish, brzezina-life PASS. Odbiór rzeczywistej przeglądarki/Android i CI otwarty. Schema10.
+
 # Aktualizacja Alpha 0.4.2.8 — POLISH-001
 
 Interfejs pauzy, pasek szybkiego dostępu i stan bohatera, ruch i dialogi Jasona, cywilne zachowania ocalałych, nocny dostęp i oświetlenie Brzeziny oraz akcje kilofa/wędki. Zachowany model zapisu schema10 i r7. Do odbioru: przeglądarka/Android, rzeczywiste mapy i grafiki.

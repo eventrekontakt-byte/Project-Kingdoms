@@ -1,7 +1,7 @@
 import {readFile,writeFile} from "node:fs/promises";
 import assert from "node:assert/strict";
 // Publish immutable physical paths as well as a release-specific cache key.
-const release="040028";
+const release="040029";
 const groups={
  engine:["game","world-atlas","atlas-camera","atlas-areas","atlas-projection","resident-dialogue","npc-day","npc-market","npc-social","npc-world","brzezina-day","brzezina-life","brzezina-market","brzezina-residents","character-artwork","estate","city-crime","brzezina-mining","mining-art","brzezina-resources"],
  ui:["world-atlas","inventory","trade","item-art","item-drag","item-layout","crafting","character-sheet","estate","estate-workshop","minimap","minimap-controls"],

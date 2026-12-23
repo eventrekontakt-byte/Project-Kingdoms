@@ -324,7 +324,7 @@ console.log('POLISH-001 R2: follow buffer, diagonal pacing, deliberate approach,
  assert.ok(advanceEncounterClock(party,60,"high"));assert.equal(j.vitals.satiety,92.5);assert.equal(j.vitals.hydration,87.5);assert.equal(j.vitals.rest,50);
  j.order="hold";assert.ok(advanceEncounterClock(party,60));assert.equal(j.vitals.satiety,90.25);assert.equal(j.vitals.rest,47);
  const saved=structuredClone(j.vitals);party.paused=true;assert.equal(advanceEncounterClock(party,60),false);assert.equal(encounterSecond(party),0);assert.deepEqual(j.vitals,saved);party.paused=false;
- assert.ok(restParty(party,60).ok);assert.equal(j.vitals.rest,56);assert.equal(j.vitals.satiety,88);assert.equal(j.vitals.energy,108);assert.equal(j.vitals.hp,saved.hp);
+ assert.ok(restParty(party,60).ok);assert.equal(j.vitals.rest,56);assert.equal(j.vitals.satiety,88);assert.equal(j.vitals.energy,160);assert.equal(j.vitals.hp,saved.hp);
  const view=combatView(party).party[0];assert.equal(view.needs.rest,56);assert.equal(view.needs.satiety,88);
  const loaded=loadGame(JSON.stringify(serializeGame(party)));assert.ok(loaded);assert.deepEqual(loaded.encounter.actors[JASON].vitals,j.vitals);
  party.player.x=10;assert.ok(restParty(party,60).ok);assert.equal(j.vitals.rest,53,"distant companion does not recover by player resting");
@@ -355,7 +355,7 @@ console.log("PARTY-002B: actual food/water consumption, threshold, toggle persis
  const guard=fixture(),j=guard.encounter.actors[JASON],enemy=guard.encounter.actors[SCOUT];assert.ok(partyOrder(guard,JASON,"guard"));assert.equal(stepCompanionMovement(guard,scene),false,"guard does not chase");assert.deepEqual([j.x,j.y],[41,40]);
  Object.assign(enemy,{x:42,y:40});const before=enemy.vitals.hp;stepEncounter(guard,scene,{moveCompanion:false});assert.ok(enemy.vitals.hp<before,"guard attacks within reach");
  const retreat=fixture(),a=retreat.encounter.actors[JASON],scout=retreat.encounter.actors[SCOUT];assert.ok(partyOrder(retreat,JASON,"retreat"));assert.ok(stepCompanionMovement(retreat,scene,500));assert.ok(Math.abs(a.x-scout.x)+Math.abs(a.y-scout.y)>=4);assert.equal(stepCompanionMovement(retreat,scene,500),false);assert.equal(normalizeEncounter(retreat.encounter).actors[JASON].order,"retreat");
- const hurt=fixture(),w=hurt.encounter.actors[JASON];w.vitals.hp=27;assert.equal(companionTactic(hurt,w).order,"retreat");assert.equal(w.order,"assist");assert.ok(stepCompanionMovement(hurt,scene,500));w.vitals.hp=28;assert.equal(companionTactic(hurt,w).order,"assist");assert.equal(w.order,"assist");w.vitals.hp=0;assert.equal(stepCompanionMovement(hurt,scene,500),false);
+ const hurt=fixture(),w=hurt.encounter.actors[JASON];w.vitals.hp=40;assert.equal(companionTactic(hurt,w).order,"retreat");assert.equal(w.order,"assist");assert.ok(stepCompanionMovement(hurt,scene,500));w.vitals.hp=41;assert.equal(companionTactic(hurt,w).order,"assist");assert.equal(w.order,"assist");w.vitals.hp=0;assert.equal(stepCompanionMovement(hurt,scene,500),false);
  const blocked=fixture(),b=blocked.encounter.actors[JASON];assert.ok(partyOrder(blocked,JASON,"retreat"));assert.equal(stepCompanionMovement(blocked,{...scene,blocked:()=>true},500),false);assert.deepEqual([b.x,b.y],[41,40]);assert.ok(partyOrder(blocked,JASON,"guard"));assert.equal(normalizeEncounter(blocked.encounter).actors[JASON].order,"guard");assert.equal(partyOrder(blocked,JASON,"unknown"),false);
 }
 console.log("PARTY-002C: guard without pursuit, guard attack, retreat, severe HP override, collision and persistence");
@@ -493,7 +493,7 @@ console.log("COMBAT-002B R5 QA: longbow engagement at maximum range, disengageme
  const f=defensiveFixture();f.player.combatSkills=normalizeCombatSkills({oneHanded:{level:0,xp:16}});assert.ok(playerCombatAction(f,"light").ok);assert.equal(f.player.combatSkills.oneHanded.level,1);assert.equal(f.player.combatSkills.oneHanded.xp,0);assert.equal(playerCombatAction(f,"light").ok,false);assert.equal(f.player.combatSkills.oneHanded.xp,0);
  const saved=loadGame(JSON.stringify(serializeGame(f)));assert.ok(saved);assert.deepEqual(saved.player.combatSkills,f.player.combatSkills);
  const legacy=defensiveFixture();assert.equal(legacy.encounter.actors[SCOUT].combatSkills.oneHanded.level,10);
- const party=structuredClone(partyTest);assert.equal(normalizeEncounter(party.encounter).actors[JASON].combatSkills.oneHanded.level,30);
+ const party=structuredClone(partyTest);assert.equal(normalizeEncounter(party.encounter).actors[JASON].combatSkills.oneHanded.level,75);
  const bow=defensiveFixture(),foe=bow.encounter.actors[SCOUT];bow.player.x=foe.x+3;bow.inventory=combatInventory([{itemId:"crossbow"},{itemId:"bolt",quantity:2}]);bow.equipment={mainHand:bow.inventory[0].uid,offHand:bow.inventory[0].uid};const result=playerCombatAction(bow,"light",{id:s.id,width:96,height:96,blocked:()=>false});assert.ok(result.ok);assert.equal(bow.player.combatSkills.crossbows.xp,result.damage>0?4:1);assert.equal(bow.player.combatSkills.archery.xp,0);
 }
 console.log("COMBAT-002C R1: actual attack practice, rejected action, crossbow specialization, migration and save");

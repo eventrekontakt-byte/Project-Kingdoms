@@ -1,3 +1,7 @@
+# Aktualizacja POLISH-002
+- QA: realny most przy szerokim viewport, ekran porażki i powrót z żywego zapisu, balans Jasona w obozie. Node PASS; Chromium/Android do odbioru. Stary zapis martwego bohatera wymaga innego checkpointu lub nowej kampanii.
+- CI 260257e: wszystkie cztery Brzezina PASS; city runtime czeka na ponowny test po aktualizacji selektora Esc → DEV.
+
 # Aktualizacja POLISH-001
 
 - QA: zrzut i test przeglądarkowy menu ESC, paska i panelu interakcji; sprawdzenie przejść Jasona i marszu czterech ocalałych do karczmy na rzeczywistej mapie r7, nocne drzwi i narzędzia.

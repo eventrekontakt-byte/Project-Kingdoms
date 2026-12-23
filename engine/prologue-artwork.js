@@ -1,7 +1,7 @@
 // MAP-START-001 R3: shared managed catalogs; geometry unchanged.
 import {fogCull} from "./fog-culling.js?v=1.0.0";
 import {planSetDressing} from "./prologue-composition.js?v=1.1.0";
-import {LANDSCAPE_MATERIALS,drawLandscape,castShadow,drawCampAtmosphere,landscapeLOD,landscapeCacheSize,bakeLandscape,drawFallbackLandscape,OVERVIEW_PIXELS} from "./prologue-landscape.js?v=1.4.0";
+import {LANDSCAPE_MATERIALS,drawLandscape,castShadow,drawCampAtmosphere,landscapeLOD,landscapeCacheSize,bakeLandscape,drawFallbackLandscape,OVERVIEW_PIXELS} from "./prologue-landscape.js?v=1.4.1";
 import {preparePrologueAges} from "./ages-prologue.js?v=1.0.1";
 import {prepareNature,paintNatureReplacement} from "./nature-artwork.js?v=0.3.80";
 import {readOverrides,mergeCatalog,chooseVariant,validSprite,visualRect} from "./asset-overrides.js?v=0.3.50";
@@ -80,13 +80,14 @@ export async function preparePrologueOverview(scene,art,options={}){
  for(const item of depth){item.draw();if(performance.now()-start>=(options.budgetMs??7)){await yieldWork();start=performance.now();}}
  return c;
 }
-export function drawPrologue(ctx,scene,cx,cy,w,h,size,l,r,t,b,depth,art,drawActor=null,time=0,resolveActor=o=>o,extraActors=[],fog=null){
- if(landscapeLOD(size,l,r,t,b)==="detail")return drawDetailed(ctx,scene,cx,cy,w,h,size,l,r,t,b,depth,art,drawActor,time,false,resolveActor,extraActors,fogCull(fog));
+export function drawPrologue(ctx,scene,cx,cy,w,h,size,l,r,t,b,depth,art,drawActor=null,time=0,resolveActor=o=>o,extraActors=[],fog=null,{liveActors=false}={}){
+ const cull=fogCull(fog);
+ if(landscapeLOD(size,l,r,t,b,cull)==="detail")return drawDetailed(ctx,scene,cx,cy,w,h,size,l,r,t,b,depth,art,drawActor,time,false,resolveActor,extraActors,fogCull(fog));
  const sx=x=>(x-cx)*size+w/2,sy=y=>(y-cy)*size+h/2;
  let overviewBlits=0;
  if(art?.overview){ctx.fillStyle="#17231f";ctx.fillRect(0,0,w,h);ctx.drawImage(art.overview,sx(0),sy(0),scene.width*size,scene.height*size);overviewBlits=1;}
  else drawFallbackLandscape(ctx,scene,cx,cy,w,h,size,l,r,t,b);
  // No CTL animation requests or per-tree sorting at this distance.
- for(const raw of [...uniqueObjects(scene),...extraActors]){if(raw.type!=="actor_marker")continue;const o=resolveActor(raw);if(!o)continue;const {x,y}=o.geometry;if(!knownProp(fogCull(fog),art,o)||x<l||x>r||y<t||y>b)continue;const radius=Math.max(1.5,Math.min(3.2,size*.18));ctx.fillStyle=o.storyRole==="hostile"?"#b87954":o.storyRole==="ally"?"#e6c77e":"#c3cabe";ctx.beginPath();ctx.arc(sx(x+.5),sy(y+.5),radius,0,Math.PI*2);ctx.fill();}
+ for(const raw of [...uniqueObjects(scene),...extraActors]){if(raw.type!=="actor_marker")continue;const o=resolveActor(raw);if(!o)continue;const {x,y}=o.geometry;if(!knownProp(fogCull(fog),art,o)||x<l||x>r||y<t||y>b)continue;const marker=()=>{const radius=Math.max(1.5,Math.min(3.2,size*.18));ctx.fillStyle=o.storyRole==="hostile"?"#b87954":o.storyRole==="ally"?"#e6c77e":"#c3cabe";ctx.beginPath();ctx.arc(sx(x+.5),sy(y+.5),radius,0,Math.PI*2);ctx.fill();};if(liveActors&&size>=10){depth.push({id:o.id,kind:"actor",depth:y+1,priority:1,draw:()=>{if(!drawActor?.(o,sx(x+.5),sy(y+.5),size))marker();}});}else marker();}
  return {chunks:0,cacheSize:landscapeCacheSize(art),water:0,fires:0,overview:true,lod:"overview",overviewBlits};
 }

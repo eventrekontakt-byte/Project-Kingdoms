@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node scripts/offline-shell.mjs --check && node tests/offline-shell.mjs && node tests/world-atlas.mjs
+      - run: node scripts/offline-shell.mjs --check && node tests/offline-shell.mjs && node tests/world-atlas.mjs && node tests/polish-002.mjs
       - run: npm install --no-save --no-package-lock playwright
       - run: npx playwright install --with-deps chromium
       - run: |

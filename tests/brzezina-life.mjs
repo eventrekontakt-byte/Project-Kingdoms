@@ -94,7 +94,7 @@ function element(tag){
   for(const node of nodes)if(node.id){dom[node.id]=node;node.isConnected=true;}
  },remove(){this.isConnected=false;delete dom[this.id];}};
 }
-for(const id of ["gameShell","villageBook","villageDevBook"]){
+for(const id of ["gameShell","villageDevBook"]){
  assert.ok(html.includes('id="'+id+'"'));dom[id]=element("div");
 }
 const noop=()=>{};
@@ -113,7 +113,7 @@ runInNewContext(code.slice(code.indexOf("function renderResidentDialogue("),code
 const dialogue=dialogueHarness(ui);
 const click=label=>dom.objectPanel.children.find(el=>el.tag==="button"&&el.textContent.startsWith(label)).onclick;
 ui.openResident(ui.villageActors().find(a=>a.id==="scout"));assert.ok(ui.path.length);assert.equal(dom.objectPanel,undefined);assert.equal(dialogue.choices().length,0);
-dom.villageBook.onclick();click("Lena")();
+dom.villageDevBook.onclick();click("Lena")();
 assert.ok(ui.path.length);const last=ui.path.at(-1);Object.assign(p,{x:last.x,y:last.y});
 dom.villageDevBook.onclick();click("Lena")();
 assert.equal(dom.objectPanel,undefined);assert.equal(dialogue.choices().length,0,"Selecting nearby NPC in board only navigates");

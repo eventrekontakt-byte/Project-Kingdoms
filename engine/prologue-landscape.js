@@ -50,7 +50,14 @@ function drawAgesRegion(c,s,x,y,w,h,px,art){
 // Bounded 16x16-tile cache, 24 pixels per tile, 12 chunks (~6.75 MiB of RGBA).
 const CHUNK=16,PIXELS=24,LIMIT=12,caches=new WeakMap(),fallbacks=new WeakMap();
 export const OVERVIEW_PIXELS=12;
-export function landscapeLOD(size,l,r,t,b){const chunks=l>r||t>b?0:(Math.floor(r/CHUNK)-Math.floor(l/CHUNK)+1)*(Math.floor(b/CHUNK)-Math.floor(t/CHUNK)+1);return size<16||chunks>LIMIT?"overview":"detail";}
+export function landscapeLOD(size,l,r,t,b,cull=null){
+ if(size<16)return "overview";let chunks=0;
+ for(let y=Math.floor(t/CHUNK)*CHUNK;y<=b&&t<=b;y+=CHUNK)for(let x=Math.floor(l/CHUNK)*CHUNK;x<=r&&l<=r;x+=CHUNK){
+  if(cull&&!cull.seenRect(Math.max(l,x),Math.max(t,y),Math.min(r+1,x+CHUNK)-Math.max(l,x),Math.min(b+1,y+CHUNK)-Math.max(t,y)))continue;
+  if(++chunks>LIMIT)return "overview";
+ }
+ return "detail";
+}
 const newCanvas=()=>globalThis.document?.createElement("canvas")||null;
 // Bake the terrain in short slices. Yield between slices to keep input responsive.
 export async function bakeLandscape(s,art,{createCanvas=newCanvas,yieldWork=()=>new Promise(r=>setTimeout(r,0)),budgetMs=7}={}){const c=createCanvas();if(!c)return null;c.width=s.width*OVERVIEW_PIXELS;c.height=s.height*OVERVIEW_PIXELS;const ctx=c.getContext("2d");if(!ctx)return null;let start=performance.now();if(art?.ages){for(let y=0;y<s.height;y+=CHUNK)for(let x=0;x<s.width;x+=CHUNK){const tw=Math.min(CHUNK,s.width-x),th=Math.min(CHUNK,s.height-y),tile=createCanvas();tile.width=tw*OVERVIEW_PIXELS;tile.height=th*OVERVIEW_PIXELS;drawAgesRegion(tile.getContext("2d"),s,x,y,tw,th,OVERVIEW_PIXELS,art);ctx.drawImage(tile,x*OVERVIEW_PIXELS,y*OVERVIEW_PIXELS);if(performance.now()-start>=budgetMs){await yieldWork();start=performance.now();}}}else for(let y=0;y<s.height;y++){for(let x=0;x<s.width;x++)drawTile(ctx,s,x,y,x*OVERVIEW_PIXELS,y*OVERVIEW_PIXELS,OVERVIEW_PIXELS,art);if(performance.now()-start>=budgetMs){await yieldWork();start=performance.now();}}return c;}
@@ -65,7 +72,7 @@ export function drawLandscape(c,s,cx,cy,w,h,size,l,r,t,b,art,time=0,cull=null){
  const sx=x=>(x-cx)*size+w/2,sy=y=>(y-cy)*size+h/2;
  c.fillStyle="#17231f";c.fillRect(0,0,w,h);let chunks=0,skippedChunks=0;
  const needed=(x,y)=>!cull||cull.seenRect(Math.max(l,x),Math.max(t,y),Math.min(r+1,x+CHUNK)-Math.max(l,x),Math.min(b+1,y+CHUNK)-Math.max(t,y));
- if(landscapeLOD(size,l,r,t,b)==="overview"){drawFallbackLandscape(c,s,cx,cy,w,h,size,l,r,t,b);return {chunks:0,cacheSize:landscapeCacheSize(art),water:0,overview:true};}
+ if(landscapeLOD(size,l,r,t,b,cull)==="overview"){drawFallbackLandscape(c,s,cx,cy,w,h,size,l,r,t,b);return {chunks:0,cacheSize:landscapeCacheSize(art),water:0,overview:true};}
  // Protect overlapping visible chunks before allocating any new ones, independent of pan direction.
  const cache=art&&caches.get(art);if(cache)for(let y=Math.floor(t/CHUNK)*CHUNK;y<=b;y+=CHUNK)for(let x=Math.floor(l/CHUNK)*CHUNK;x<=r;x+=CHUNK){if(!needed(x,y))continue;const key=x+":"+y,hit=cache.get(key);if(hit){cache.delete(key);cache.set(key,hit);}}
  for(let y=Math.floor(t/CHUNK)*CHUNK;y<=b;y+=CHUNK)for(let x=Math.floor(l/CHUNK)*CHUNK;x<=r;x+=CHUNK){if(!needed(x,y)){skippedChunks++;continue;}const chunk=chunkFor(s,art,x,y);if(chunk){const m=c.getTransform?.(),ax=m?.a||1,ay=m?.d||1,tx=m?.e||0,ty=m?.f||0;const x0=deviceEdge(sx(x),ax,tx),y0=deviceEdge(sy(y),ay,ty),x1=deviceEdge(sx(x+chunk.width/PIXELS),ax,tx),y1=deviceEdge(sy(y+chunk.height/PIXELS),ay,ty);c.drawImage(chunk,x0,y0,x1-x0,y1-y0);chunks++;}

@@ -377,7 +377,7 @@ try{
  estateFixture.state.inventory=[{itemId:"plank",quantity:5},{itemId:"iron-bar",quantity:5},{itemId:"wood",quantity:4},{itemId:"coins",quantity:100}].map(r=>({...r,owner:"gracz",legal:"legal"}));estateFixture.state.equipment={};
  await page.evaluate(p=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(p)),estateFixture);
  await startup();
- await page.evaluate(()=>document.querySelector("#villageBookEstate").click());
+ await page.evaluate(()=>document.querySelector("#villageDevBookEstate").click());
  const estate=page.locator("#estatePanel");await estate.waitFor({state:"visible"});
  await estate.getByLabel("Rodzaj warsztatu").selectOption("smith");
  await estate.getByRole("button",{name:"Wnętrze 1",exact:true}).click();
@@ -404,7 +404,7 @@ try{
  await page.setViewportSize({width:853,height:394});await startup();const worked=await save();
  const done=worked.state.buildingEdits.estatesV1[estatePlot.id].building.workshops["0"];
  assert.equal(done.queue.length,0);assert.equal(done.stock.filter(r=>r.itemId==="dagger").length,2);assert.equal(done.wages,3);assert.equal(done.tool,96);
- await page.evaluate(()=>document.querySelector("#villageBookEstate").click());await estate.waitFor({state:"visible"});await estate.getByRole("button",{name:"Wnętrze 1 · warsztat",exact:true}).click();
+ await page.evaluate(()=>document.querySelector("#villageDevBookEstate").click());await estate.waitFor({state:"visible"});await estate.getByRole("button",{name:"Wnętrze 1 · warsztat",exact:true}).click();
  await estate.locator('[data-workshop-position="0"]').getByRole("button",{name:"Zabierz",exact:true}).first().click();
  await estate.getByRole("button",{name:"Zamknij",exact:true}).click();
  const collected=await save();assert.equal(collected.state.inventory.filter(r=>r.itemId==="dagger").length,1);assert.equal(collected.state.buildingEdits.estatesV1[estatePlot.id].building.workshops["0"].stock.length,1);

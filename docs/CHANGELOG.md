@@ -1,3 +1,10 @@
+## Alpha 0.4.2.9 — POLISH-002
+- Usunięto przyciski posiadłości i spraw wsi z trackera, zachowano oddzielne narzędzia DEV (tylko poza kampanią).
+- LOD liczy znane chunki przy mgle; przy budżetowym tle na normalnym zbliżeniu CTL bohatera i NPC pozostaje dynamiczny. Widok całej mapy DEV nadal tani.
+- Ekran porażki 0 HP we wszystkich lokacjach, także w starym zapisie; czas i sterowanie zablokowane, nie zapisuje martwego bohatera. Wczytanie ostatniego żywego zapisu lub menu/nowa kampania.
+- Jason STR24/DEX22/END25, 160 HP/E, pancerz 80, broń jednoręczna min.75, szybsze ataki. Migracja jednorazowa proporcji HP/E (nie wskrzesza), zachowuje XP i przedmioty.
+- Lokalnie Node polish-002 (LOD, solo walka, migracja, przepływ death), movement-combat, campaign-polish i brzezina-life PASS. Test Chromium dodany do prologue-map-browser, nadal wymaga CI/Android. Schema10, 56 aliasów 040029.
+
 ## Alpha 0.4.2.8 — POLISH-001
 - Menu pauzy Esc (dotyk: ☰), pasek 1–8 i F/Użyj, wskaźniki HP/E/MP, panel interakcji dolny, usunięto kopię animacji i ukryto pusty tracker.
 - Jason: powrót do historycznych tematów, automatyczne wypowiedzi po celach prologu, interpolacja Brzeziny, ustępowanie i przejścia do wnętrz. Ocaleni wędrują do karczmy, komentują przybycie; pozycje zapisywane w schema10.
