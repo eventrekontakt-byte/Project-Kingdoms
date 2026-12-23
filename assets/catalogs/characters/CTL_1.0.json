@@ -134,7 +134,32 @@
     "combat",
     "sit",
     "sleep",
-    "rise"
+    "rise",
+    "inspect",
+    "reach",
+    "lift",
+    "read",
+    "drink",
+    "eat",
+    "wash",
+    "warm",
+    "light_fire",
+    "draw_water",
+    "fish",
+    "kneel",
+    "sit_down",
+    "stand_up",
+    "chop",
+    "mine",
+    "smith",
+    "saw",
+    "mill",
+    "cook",
+    "carve",
+    "sew",
+    "mix",
+    "farm",
+    "smelt"
   ],
   "portrait": "separate modular portrait",
   "rules": {
@@ -1191,7 +1216,7 @@
     ]
   },
   "animationCatalog": {
-    "version": "1.1.0",
+    "version": "1.3.0",
     "status": "review",
     "generator": "assets/catalogs/characters/animation-art.mjs",
     "clips": [
@@ -1250,11 +1275,186 @@
         "frames": 12,
         "fps": 8,
         "loop": false
+      },
+      {
+        "id": "inspect",
+        "name": "Oględziny",
+        "frames": 6,
+        "fps": 6,
+        "loop": false
+      },
+      {
+        "id": "reach",
+        "name": "Sięganie / otwieranie",
+        "frames": 6,
+        "fps": 6,
+        "loop": false
+      },
+      {
+        "id": "lift",
+        "name": "Podnoszenie / odkładanie",
+        "frames": 6,
+        "fps": 6,
+        "loop": false
+      },
+      {
+        "id": "read",
+        "name": "Czytanie",
+        "frames": 6,
+        "fps": 6,
+        "loop": false
+      },
+      {
+        "id": "drink",
+        "name": "Picie",
+        "frames": 6,
+        "fps": 6,
+        "loop": false
+      },
+      {
+        "id": "eat",
+        "name": "Jedzenie",
+        "frames": 6,
+        "fps": 6,
+        "loop": false
+      },
+      {
+        "id": "wash",
+        "name": "Mycie",
+        "frames": 6,
+        "fps": 6,
+        "loop": false
+      },
+      {
+        "id": "warm",
+        "name": "Ogrzewanie dłoni",
+        "frames": 6,
+        "fps": 6,
+        "loop": false
+      },
+      {
+        "id": "light_fire",
+        "name": "Rozpalanie / gaszenie",
+        "frames": 6,
+        "fps": 6,
+        "loop": false
+      },
+      {
+        "id": "draw_water",
+        "name": "Czerpanie wody",
+        "frames": 6,
+        "fps": 6,
+        "loop": false
+      },
+      {
+        "id": "fish",
+        "name": "Zarzucanie wędki",
+        "frames": 6,
+        "fps": 6,
+        "loop": false
+      },
+      {
+        "id": "kneel",
+        "name": "Klękanie / modlitwa",
+        "frames": 8,
+        "fps": 5,
+        "loop": false
+      },
+      {
+        "id": "sit_down",
+        "name": "Siadanie",
+        "frames": 7,
+        "fps": 8,
+        "loop": false
+      },
+      {
+        "id": "stand_up",
+        "name": "Wstawanie z siedzenia",
+        "frames": 6,
+        "fps": 8,
+        "loop": false
+      },
+      {
+        "id": "chop",
+        "name": "Rąbanie drewna",
+        "frames": 6,
+        "fps": 7,
+        "loop": true
+      },
+      {
+        "id": "mine",
+        "name": "Wydobywanie rudy",
+        "frames": 6,
+        "fps": 7,
+        "loop": true
+      },
+      {
+        "id": "smith",
+        "name": "Kucie metalu",
+        "frames": 6,
+        "fps": 7,
+        "loop": true
+      },
+      {
+        "id": "saw",
+        "name": "Piłowanie",
+        "frames": 6,
+        "fps": 7,
+        "loop": true
+      },
+      {
+        "id": "mill",
+        "name": "Mielenie",
+        "frames": 6,
+        "fps": 7,
+        "loop": true
+      },
+      {
+        "id": "cook",
+        "name": "Gotowanie",
+        "frames": 6,
+        "fps": 7,
+        "loop": true
+      },
+      {
+        "id": "carve",
+        "name": "Obróbka drewna",
+        "frames": 6,
+        "fps": 7,
+        "loop": true
+      },
+      {
+        "id": "sew",
+        "name": "Szycie",
+        "frames": 6,
+        "fps": 7,
+        "loop": true
+      },
+      {
+        "id": "mix",
+        "name": "Mieszanie ziół",
+        "frames": 6,
+        "fps": 7,
+        "loop": true
+      },
+      {
+        "id": "farm",
+        "name": "Praca na polu",
+        "frames": 6,
+        "fps": 7,
+        "loop": true
+      },
+      {
+        "id": "smelt",
+        "name": "Wytop metalu",
+        "frames": 6,
+        "fps": 7,
+        "loop": true
       }
     ],
     "frameFormat": "SVG generated at 32 or 64 px; PNG strip export",
     "timing": "visual only; no movement, work or combat mechanics",
     "rig": "split original body SVG into shadow, legs, arms, torso, head; shared pivots with overlays",
-    "restPolicy": "held equipment hidden in sleep preview; choices preserved"
+    "restPolicy": "held equipment hidden in rest preview and unarmed object gestures; choices preserved"
   }
 }

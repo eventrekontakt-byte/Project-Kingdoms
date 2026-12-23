@@ -172,7 +172,8 @@ try{
   await page.locator("#objectPanel").waitFor({state:"visible"});
   const select=page.locator("#nearbyInteractionTarget");if(await select.count())await select.selectOption(seat.objectId);
   await page.locator("#objectPanel").getByRole("button",{name:"Usiądź",exact:true}).click();
-  await page.waitForFunction(id=>{const d=document.querySelector("#world").dataset;return d.playerSeated==="true"&&d.seatStation===id&&d.playerClip==="sit";},seat.stationId,{timeout:30000});
+  await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.objectActionClip==="sit_down"&&d.playerClip==="sit_down"&&Number(d.objectActionFrame)>=1;},{},{timeout:20000});
+ await page.waitForFunction(id=>{const d=document.querySelector("#world").dataset;return d.playerSeated==="true"&&d.seatStation===id&&d.playerClip==="sit";},seat.stationId,{timeout:30000});
   assert.equal(await page.locator("#world").getAttribute("data-seat-visual"),seat.x+","+seat.y);
   const seatedSave=await save();assert.equal(seatedSave.state.seating,undefined);assert.deepEqual([seatedSave.state.player.map,seatedSave.state.player.x,seatedSave.state.player.y],[seat.map,seat.approach.x,seat.approach.y]);
   await page.screenshot({path:"qa-artifacts/brzezina/seated-"+seat.objectId.split(".").at(-1)+".png"});
@@ -260,6 +261,7 @@ try{
  await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",alternate,true);await at(16,17);
  await objectPanel(bedId);await page.locator("#objectPanel").getByRole("button",{name:"Śpij (8 godz.) — 2 monety",exact:true}).click();
  assert.match(await page.locator("#objectPanel").textContent(),/Przespano 8 godzin/);
+ await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.objectActionClip==="sleep"&&d.playerClip==="sleep"&&Number(d.objectActionFrame)>=1;},{},{timeout:20000});
  await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
  const rested=await save();assert.equal(money(rested),3);assert.ok(absolute(rested)-absolute(funded)>=480);assert.equal(rested.state.objects[bedId].receipts[0].quantity,2);
  const depositRoute=await page.evaluate(async()=>{
@@ -312,10 +314,14 @@ try{
  await objectPanel(fireId);
  await page.locator("#objectPanel").getByRole("button",{name:"Rozpal — 1 drewno",exact:true}).click();
  assert.match(await page.locator("#objectPanel").textContent(),/Potrzebujesz 1 szt. drewna/);
+ assert.notEqual(await page.locator("#world").getAttribute("data-object-action-clip"),"light_fire");
  await page.locator("#objectPanel").getByRole("button",{name:"Kup drewno — 2 monety",exact:true}).click();
  assert.match(await page.locator("#objectPanel").textContent(),/Kupiono 1 drewno/);
  await page.locator("#objectPanel").getByRole("button",{name:"Rozpal — 1 drewno",exact:true}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.objectActionClip==="light_fire"&&d.playerClip==="light_fire"&&Number(d.objectActionFrame)>=1;},{},{timeout:20000});
+ await page.screenshot({path:"qa-artifacts/brzezina/player-light-fire.png"});
  await page.locator("#objectPanel").getByRole("button",{name:"Ogrzej się (10 min)",exact:true}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.objectActionClip==="warm"&&d.playerClip==="warm"&&Number(d.objectActionFrame)>=1;},{},{timeout:20000});
  assert.match(await page.locator("#objectPanel").textContent(),/Ogrzewanie: 10 minut/);
  await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
  const burning=await save();assert.equal(money(burning),1);assert.equal(burning.state.objects[fireId].fireStock,11);
@@ -456,6 +462,7 @@ try{
   await page.locator("#objectPanel").getByRole("button",{name:"Otwórz warsztat",exact:true}).click();
   await page.locator("#craftConfirm").click();
   assert.match(await page.locator("#craftStatus").textContent(),/Wytworzono/);
+  await page.waitForFunction(clip=>{const d=document.querySelector("#world").dataset;return d.objectActionClip===clip&&d.playerClip===clip&&Number(d.objectActionFrame)>=1;},["saw","mill","cook"][i],{timeout:20000});
   await page.locator("#craftPanel").getByRole("button",{name:"Wróć",exact:true}).click();
   await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();craftSave=await save();
  }

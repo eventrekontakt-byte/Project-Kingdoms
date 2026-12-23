@@ -28,9 +28,33 @@ export function framePose(clip,index,rig){
  case "walk":p.bob=-.75*k*Math.abs(s);p.leftLeg=(rig.side?27:9)*s;p.rightLeg=-p.leftLeg;p.leftArm=-p.leftLeg*.65;p.rightArm=-p.leftArm;p.head=1.5*s;break;
  case "run":p.bob=-1.2*k*Math.abs(s);p.leftLeg=(rig.side?41:15)*s;p.rightLeg=-p.leftLeg;p.leftArm=-p.leftLeg*.85;p.rightArm=-p.leftArm;p.lean=rig.side?-6:0;p.head=2*s;break;
  case "work":p.rightArm=[0,-32,-65,-18,18,0][index];p.leftArm=[0,5,12,8,-5,0][index];p.bob=[0,-.5,-.9,.45,.6,0][index]*k;p.head=[0,-3,-5,4,3,0][index];break;
+ case "chop":p.rightArm=[0,55,125,-85,-40,0][index];p.leftArm=[0,30,65,-55,-25,0][index];p.lean=[0,-8,-14,18,10,0][index];break;
+ case "mine":p.rightArm=[0,70,145,-70,-40,0][index];p.leftArm=[0,40,90,-40,-18,0][index];p.bob=-k*Math.max(0,s);p.lean=[0,-6,-12,16,12,0][index];break;
+ case "smith":p.rightArm=[-35,40,105,-90,-55,-35][index];p.leftArm=42;p.lean=[5,-3,-5,13,9,5][index];break;
+ case "saw":p.rightArm=-62+30*s;p.leftArm=55-8*s;p.lean=10+8*s;p.head=9;break;
+ case "mill":p.rightArm=-55+24*s;p.leftArm=50+23*q;p.lean=6+5*q;p.bob=.6*k*s;break;
+ case "cook":p.rightArm=-58+24*s;p.leftArm=42+10*q;p.head=8+4*s;p.lean=5+3*q;break;
+ case "carve":p.rightArm=-62+17*s;p.leftArm=62;p.lean=10+5*s;p.head=12;break;
+ case "sew":p.rightArm=-76+18*s;p.leftArm=70-12*q;p.head=16+3*q;p.lean=4;break;
+ case "mix":p.rightArm=-60+18*s;p.leftArm=48+10*q;p.head=10;p.lean=7+4*s;break;
+ case "farm":p.rightArm=[0,-24,-70,-85,-45,0][index];p.leftArm=[0,15,50,68,35,0][index];p.legScale=[1,.85,.67,.67,.85,1][index];p.bob=(rig.f-rig.hip)*(1-p.legScale);p.lean=[0,6,18,20,7,0][index];break;
+ case "smelt":p.rightArm=-62+20*s;p.leftArm=55-18*s;p.lean=9+6*s;p.head=6;break;
  case "combat":p.rightArm=[0,40,65,-80,-30,0][index];p.leftArm=[0,-8,-15,12,5,0][index];p.lean=[0,4,7,-8,-4,0][index];p.bob=[0,-.3,-.6,.4,.3,0][index]*k;break;
  case "sit":p.legScale=.45;p.bob=(rig.f-rig.hip)*(1-p.legScale);p.leftLeg=rig.side?-26:-9;p.rightLeg=rig.side?-36:9;p.leftArm=-8;p.rightArm=8;break;
  case "sleep":p.rest=true;p.bob=.22*k*(1-q);break;
+ case "inspect":p.head=[0,-8,-14,-8,3,0][index];p.lean=[0,3,6,6,2,0][index];p.bob=[0,.3,.8,.8,.3,0][index]*k;break;
+ case "reach":p.rightArm=[0,-28,-68,-72,-24,0][index];p.lean=[0,3,8,7,3,0][index];break;
+ case "lift":p.rightArm=[0,-18,-38,-60,-36,0][index];p.leftArm=-p.rightArm*.55;p.legScale=[1,.86,.67,.72,.92,1][index];p.bob=(rig.f-rig.hip)*(1-p.legScale);p.lean=[0,8,16,10,3,0][index];break;
+ case "read":p.rightArm=[0,-34,-68,-68,-32,0][index];p.leftArm=[0,27,54,54,24,0][index];p.head=[0,6,13,13,6,0][index];break;
+ case "drink":p.rightArm=[0,-38,-128,-138,-60,0][index];p.head=[0,0,-12,-15,-4,0][index];break;
+ case "eat":p.rightArm=[0,-45,-117,-70,-117,0][index];p.head=[0,4,8,2,8,0][index];break;
+ case "wash":p.rightArm=[0,-50,-65,-43,-65,0][index];p.leftArm=[0,47,37,57,37,0][index];p.lean=[0,7,9,7,9,0][index];break;
+ case "warm":p.rightArm=[0,-55,-76,-76,-55,0][index];p.leftArm=[0,45,60,60,45,0][index];p.head=[0,4,8,8,4,0][index];break;
+ case "light_fire":p.rightArm=[0,-35,-65,-46,-26,0][index];p.leftArm=[0,7,22,18,6,0][index];p.legScale=[1,.72,.58,.63,.83,1][index];p.bob=(rig.f-rig.hip)*(1-p.legScale);p.lean=[0,8,18,12,4,0][index];break;
+ case "draw_water":p.rightArm=[0,-40,-80,-33,-65,0][index];p.leftArm=[0,30,62,20,45,0][index];p.bob=[0,1,2,-1,.5,0][index]*k;break;
+ case "fish":p.rightArm=[0,42,110,-95,-40,0][index];p.lean=[0,-4,-9,10,4,0][index];p.leftArm=[0,15,28,-20,-6,0][index];break;
+ case "kneel":{const a=[0,.3,.7,1,1,.7,.3,0][index];p.legScale=1-.48*a;p.bob=(rig.f-rig.hip)*(1-p.legScale);p.leftLeg=-22*a;p.rightLeg=25*a;p.leftArm=55*a;p.rightArm=-55*a;p.head=12*a;break;}
+ case "sit_down":case "stand_up":{const a=clip.id==="sit_down"?index/(clip.frames-1):1-index/(clip.frames-1);p.legScale=1-.55*a;p.bob=(rig.f-rig.hip)*(1-p.legScale);p.leftLeg=(rig.side?-26:-9)*a;p.rightLeg=(rig.side?-36:9)*a;p.leftArm=-8*a;p.rightArm=8*a;p.lean=-5*a*(1-a);break;}
  case "rise":{const a=index/(clip.frames-1),up=Math.min(1,a*2),stand=Math.max(0,a*2-1),bend=up*(1-stand);p.rest=true;p.restAngle=90*(1-up);p.legScale=1-.55*bend;p.bob=(rig.f-rig.hip)*(1-p.legScale);p.leftLeg=(rig.side?-26:-9)*bend;p.rightLeg=(rig.side?-36:9)*bend;p.leftArm=-8*bend;p.rightArm=8*bend;p.lean=-5*bend;break;}
  default:throw Error("Unknown CTL clip "+clip.id);
  }
@@ -53,7 +77,7 @@ export function renderAnimationFrame(lib,body,direction,source,selection,palette
  const armL=upper+" "+rotate(p.leftArm,leftShoulder,shoulder+k),armR=upper+" "+rotate(p.rightArm,rightShoulder,shoulder+k);
  function leg(x,angle){
   // Feet rise with the upper body during gait; sit shortens the leg span before offset.
-  const dy=clip.id==="sit"||clip.id==="rise"?p.bob: p.bob*.55;
+  const dy=["sit","rise","lift","light_fire","kneel","sit_down","stand_up","farm"].includes(clip.id)?p.bob: p.bob*.55;
   return trans(0,dy)+" "+rotate(angle,x,hip)+" "+scaleAt(x,hip,1,p.legScale);
  }
  const layers=Object.fromEntries(selectedLayers(lib,body,direction,selection,paletteId).map(l=>[l.layer,overlayInner(l.svg)]));

@@ -1,3 +1,4 @@
+import {interactionProfile,interactionTarget,sameInteractionPosition,objectAtPointer,canUseObjects} from "../systems/object-use.js?v=1.0.0";
 import {normalizeSpecializations} from "../systems/specializations.js?v=1.0.0";
 import {developedAttributes,awardGeneralXP,normalizeProgression} from "../systems/progression.js?v=1.0.0";
 import {openAtlas} from "../ui/world-atlas.js?v=2.0.0";
@@ -85,12 +86,12 @@ import {createAmbientPopulation,resetAmbientPopulation,syncAmbientPopulation,mov
 import {interiorFurniture} from "./city-interiors.js?v=0.3.13";
 import {TAVERN_MAP,tavernFurniture,tavernDecor} from "./interiors/templates.js?v=0.3.12";
 import {START as LEGACY_START,mapSize,tileAt,blocked,transitionAt,mapName,COLORS,objectAt,doorAt,defaultDoors} from "./world.js?v=0.3.29";
-import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObject,isRestObject,interactionActorMarker,captiveDialogueActor} from "../systems/interactions.js?v=0.3.190";
+import {defaultObjects,interact,interactionNear,nearbyObjects,isContainer,containerItems,transferObjectItem,objectActions,useObjectResult,isRestObject,interactionActorMarker,captiveDialogueActor} from "../systems/interactions.js?v=0.3.190";
 import {nearbyBrzezinaDoors,brzezinaDoorActions,useBrzezinaDoor} from "../systems/brzezina-doors.js?v=1.0.0";
 import {mealNotice,mealAccess,isDiningTable,isInnCounter} from "../systems/brzezina-meals.js?v=1.1.0";
 import {activeFires,fireNotice} from "../systems/brzezina-fire.js?v=1.0.0";
 import {isBrzezinaStorage,equipmentAccess,equipmentNotice} from "../systems/brzezina-equipment.js?v=1.0.1";
-import {activeSeat,standUp} from "../systems/seating.js?v=1.0.1";
+import {activeSeat,seatOptions,standUp} from "../systems/seating.js?v=1.0.1";
 import {observationFor} from "../systems/observations.js?v=1.0.0";
 import {questConditionMet,updateQuests,questPresentation,validateQuestCatalog} from "../systems/quests.js?v=1.3.0";
 import {QUESTS,MAIN_PROLOGUE_ID,FINALE_READY,SHELTER_ID,MILL_ID,GOGOS_ID,OLD_MILL,MILL_ROOM,MILL_CRATE,isOldMillMap,survivorDialogue,jasonFollowup,villageJasonGraph,millJasonGraph,villageTopic,admittedBrzezina,admittedMill,storyActors,canDepart,planArrival,canMillTravel,planMillTravel,closePrologueSideQuests,SIDE_TARGETS} from "../story/chapter-sidequests.js?v=1.0.0";
@@ -148,6 +149,41 @@ const menuActive=(ignoreObjectPanel=false)=>!!$("worldAtlas")?.open||!!$("estate
 const characterArt=createCharacterArtwork({base:new URL("../",import.meta.url),onReady:()=>{characterRedraw=true;}});
 let characterRedraw=false,characterVisible=false,playerFacing="south",prologueFXTime=0,prologueFXVisible=false,lastPrologueFog=null,brzezinaFXTime=0,brzezinaWaterVisible=false;
 let playerAppearance={...actorAppearance(null,true),held:{main:null,off:null}};const npcAppearances=new WeakMap();
+// Transient CTL animation, independent from campaign time and saved coordinates.
+let objectMotion=null;
+function cancelObjectMotion(){if(objectMotion){objectMotion=null;characterRedraw=true;}$("objectActionPreview")?.remove();}
+function startObjectMotion(action,object={},seat=null){
+ if(!canUseObjects(state))return;
+ const p=state.player,profile=interactionProfile(action,object),anchor={map:p.map,floor:p.floor,x:p.x,y:p.y};
+ if(!object.geometry&&action==="door"){for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=p.x+dx,y=p.y+dy;if(doorAt(p.map,p.floor,x,y)?.id===object.id){object={...object,geometry:{x,y}};break;}}}
+ const target=interactionTarget(p,object);
+ const g=object.geometry,bed=profile.bed&&g?.type==="rect"&&g.w>0&&g.h>0;
+ const space=seat?{x:seat.x,y:seat.y}:bed?{x:g.x+g.w/2,y:g.y+g.h/2}:{x:p.x+.5,y:p.y+.5};
+ const direction=seat?.direction||target.direction,appearance={...playerAppearance,held:{main:profile.tool&&playerAppearance.held?.main===profile.tool?profile.tool:null,off:null}};
+ const motion={...profile,anchor,space,direction,appearance,action,started:null,rotation:bed&&g.h>g.w?Math.PI/2:0,objectId:object.id||""};
+ if(seat)motion.seatTransition=true;objectMotion=motion;playerFacing=direction;characterRedraw=true;
+ characterArt.prepareFrame(appearance,direction,profile.clip).then(ok=>{
+  if(objectMotion!==motion)return;if(!ok||!sameInteractionPosition(anchor,state.player)||!canUseObjects(state)){cancelObjectMotion();return;}
+  motion.started=performance.now();characterRedraw=true;
+ }).catch(()=>{if(objectMotion===motion)cancelObjectMotion();});
+}
+function objectMotionAt(now){
+ const m=objectMotion;if(!m)return null;
+ if(!sameInteractionPosition(m.anchor,state.player)||!canUseObjects(state)||activeNpc||menuActive(true)||document.hidden||strategic?.active()||interiorLoading){cancelObjectMotion();return null;}
+ if(m.started===null)return null;
+ const elapsed=Math.max(0,now-m.started);if(elapsed>=m.duration){cancelObjectMotion();return null;}
+ if(m.seatTransition){const a=Math.max(0,Math.min(1,m.action==="sit"?elapsed/(m.duration*.55):1-(elapsed-m.duration*.45)/(m.duration*.55))),space={x:m.anchor.x+.5+(m.space.x-m.anchor.x-.5)*a,y:m.anchor.y+.5+(m.space.y-m.anchor.y-.5)*a};return {...m,space,elapsed};}
+ return {...m,elapsed};
+}
+function drawObjectMotionPreview(m){
+ const host=$("craftPanel")?.open?$("craftPanel"):$("objectPanel");
+ let el=$("objectActionPreview");
+ if(!m||!host){el?.remove();return;}
+ if(!el||el.parentElement!==host){el?.remove();el=document.createElement("canvas");el.id="objectActionPreview";el.width=112;el.height=112;el.setAttribute("role","img");el.setAttribute("aria-label","Animacja wykonywanej czynności");host.insertBefore(el,host.children[1]||null);}
+ const c=el.getContext("2d");c.clearRect(0,0,112,112);c.imageSmoothingEnabled=false;
+ characterArt.draw(c,m.appearance,m.direction,false,56,52,48,m.elapsed,0,m.clip);
+}
+
 function appearance(n){if(n.storyRole==="ally"&&n.id.startsWith("prologue_001."))return {...stagingAppearance(n),held:heldArtwork(n.inventory,n.equipment)};if(!npcAppearances.has(n))npcAppearances.set(n,actorAppearance(n));return npcAppearances.get(n);}
 const interiorArt=createInteriorArtwork({base:new URL("../",import.meta.url),onReady:scene=>{if(state.player.map===scene.id)draw();}});
 let interiorLoading=false,lastWarmKey="",lastWarmAt=0,lastDrawMap=null,interiorTransitionUntil=0,interiorTimer=0;
@@ -204,7 +240,7 @@ function quietPrologueOverview(){return !activeCampaignId&&state.player.map==="p
 function animateVisual(now){
  const dt=visual.lastFrame?Math.min(.05,(now-visual.lastFrame)/1000):1/60;
  visual.lastFrame=now;
- const p=state.player;
+ const p=state.player;if(objectMotion&&(menuActive(true)||activeNpc||!sameInteractionPosition(objectMotion.anchor,p)||document.hidden||state.paused||state.encounter?.active||strategic?.active()))cancelObjectMotion();
  if(visual.map!==p.map||visual.floor!==p.floor){snapVisual();}
  const heroWasMoving=advancePlayerVisual(now);
  scanNPCs(now,p,[...npcs,...ambient.actors,...cityBackground,...runtimeActors()],tileAt,!menuActive()&&!activeNpc&&!interiorLoading&&!document.hidden&&!state.paused&&!strategic?.active());
@@ -229,7 +265,7 @@ function animateVisual(now){
  warmNearbyInterior(now);
  const companionMoving=actorMotion.moving(runtimeActors().filter(a=>!activeCampaignId||isObserved(lastPrologueFog,a)),now),combatVisual=p.map==="prologue_001"&&combatFeedback.active(prologueFXTime),combatChanged=combatVisual||combatWasVisual;combatWasVisual=combatVisual;
  const moving=heroWasMoving||visual.active||cameraMoving||!quietPrologueOverview()&&(companionMoving||(!state.paused&&combatChanged)||npcMoving(npcs,p,now)||npcMoving(ambient.actors,p,now)||npcMoving(npcWorld.actors(state),p,now));
- if((!menuActive()||awakeningDialogue)&&!document.hidden&&!strategic?.active()&&(interiorLoading||characterRedraw||moving||(!state.paused&&(!quietPrologueOverview()&&characterVisible||p.map==="prologue_001"&&prologueFXVisible||p.map==="brzezina_001"&&brzezinaWaterVisible||isAgesExterior(p.map)&&agesWaterVisible)&&now-visual.lastPaint>=125))&&(!dialogueMotion&&dialogueMoving||heroWasMoving&&!visual.active||now-visual.lastPaint>=(heroWasMoving||visual.active||combatVisual?24:40))){draw(true);visual.lastPaint=now;characterRedraw=false;}
+ if((!menuActive()||awakeningDialogue||objectMotion&&!menuActive(true))&&!document.hidden&&!strategic?.active()&&(objectMotion||interiorLoading||characterRedraw||moving||(!state.paused&&(!quietPrologueOverview()&&characterVisible||p.map==="prologue_001"&&prologueFXVisible||p.map==="brzezina_001"&&brzezinaWaterVisible||isAgesExterior(p.map)&&agesWaterVisible)&&now-visual.lastPaint>=125))&&(!dialogueMotion&&dialogueMoving||heroWasMoving&&!visual.active||now-visual.lastPaint>=(heroWasMoving||visual.active||combatVisual?24:40))){draw(true);visual.lastPaint=now;characterRedraw=false;}
  requestAnimationFrame(animateVisual);
 }
 function notify(message){const el=$("toast");el.textContent=message;el.classList.add("visible");clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>el.classList.remove("visible"),2300);}
@@ -550,7 +586,7 @@ function draw(animationOnly=false){
  if(p.map==="prologue_001"){const fauna=enqueueFauna(ctx,faunaActors(state).filter(a=>isObserved(fog,a)),{cx,cy,w,h,size,left,right,top,bottom,overview:prologueOverview},depth,prologueFXTime);canvas.dataset.faunaVisible=String(fauna);canvas.dataset.faunaArt=String(faunaArtReady());if(fauna&&!prologueOverview)characterVisible=true;}else{delete canvas.dataset.faunaVisible;delete canvas.dataset.faunaArt;}
  if(!prologueOverview)drawWorldItems(cx,cy,w,h,size,left,right,top,bottom,depth,fog);else canvas.dataset.nearbyResources="0";
  canvas.dataset.miningNodes=String(prologueOverview?0:enqueueMining(ctx,state,mfsInterior,{cx,cy,w,h,size,left,right,top,bottom},depth));
- drawBrzezinaFires(mfsInterior,cx,cy,w,h,size,left,right,top,bottom,depth);
+ drawBrzezinaFires(mfsInterior||mfsScene(p.map),cx,cy,w,h,size,left,right,top,bottom,depth);
  if(!prologueOverview){drawNPCs(cx,cy,w,h,size,npcs,depth,()=>drawnNPCs++,fog);
  drawNPCs(cx,cy,w,h,size,ambient.actors,depth,()=>drawnNPCs++,fog);}
 
@@ -567,10 +603,11 @@ function draw(animationOnly=false){
  }else for(const k of ["brzezinaNpcMap","brzezinaNpcInFrame","brzezinaNpcTotal","brzezinaNpcError"])delete canvas.dataset[k];
  ctx.strokeStyle="#ffe69b";ctx.lineWidth=Math.max(2,size*.075);ctx.beginPath();
  let routeDrawing=false;for(const step of path){if(fog&&!fog.status(step.x,step.y)){routeDrawing=false;continue;}const sx=(step.x-cx)*size+w/2+size/2,sy=(step.y-cy)*size+h/2+size/2;routeDrawing?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);routeDrawing=true;}ctx.stroke();
+ const useMotion=objectMotionAt(now);
  const stationVisual=state.cityTask&&marketGraph?stationPose(marketGraph,p,state.cityTask):null;
  const seated=stationVisual?.clip==="sit"?{stationId:state.cityTask.stationId,x:p.x+.5+stationVisual.dx,y:p.y+.5+stationVisual.dy,direction:stationVisual.direction}:activeSeat(state);if(state.seating&&!seated)standUp(state);
  canvas.dataset.playerSeated=String(!!seated);canvas.dataset.seatStation=seated?.stationId||"";canvas.dataset.seatVisual=seated?seated.x+","+seated.y:"";
- const px=((awakeningScene?.x??seated?.x??visual.x)-cx)*size+w/2,py=((awakeningScene?.y??seated?.y??visual.y)-cy)*size+h/2;
+ const px=((awakeningScene?.x??useMotion?.space.x??seated?.x??visual.x)-cx)*size+w/2,py=((awakeningScene?.y??useMotion?.space.y??seated?.y??visual.y)-cy)*size+h/2;
  const visualZ=Number.isFinite(visual.z)?visual.z:(p.z??elevationAt(p.map,p.x,p.y,p.floor));
  const elevated=p.map==="site-city1"&&visualZ>0;
  if(elevated){
@@ -582,10 +619,10 @@ function draw(animationOnly=false){
  // Request the hero before NPCs so a busy street cannot starve the player clip.
  let hero=null;const heroVisible=px>=-size&&sy>=-size&&px<=w+size&&sy<=h+size;
  if(heroVisible&&!prologueOverview&&!awakeningScene&&!seated)characterArt.warm(playerAppearance,playerFacing,visual.active,size);
- if(heroVisible)depth.push({id:"player",depth:awakeningScene?.depth??(seated?seated.y+.51:visual.y+.38),priority:2,draw:()=>{
+ if(heroVisible)depth.push({id:"player",depth:awakeningScene?.depth??(useMotion?useMotion.space.y+.51:seated?seated.y+.51:visual.y+.38),priority:2,draw:()=>{
   if(awakeningScene){const a=awakeningScene;ctx.save();ctx.translate(px,sy);ctx.rotate(a.rotation);hero=characterArt.draw(ctx,playerAppearance,a.direction,a.clip==="walk",0,0,size,a.elapsed,0,a.clip);ctx.restore();return;}
   ctx.fillStyle="#071c2a80";ctx.beginPath();ctx.ellipse(px,sy+size*.36,Math.max(4,size*.30),Math.max(2,size*.12),0,0,Math.PI*2);ctx.fill();
-  const fx=p.map==="prologue_001"?combatFeedback.sample("player",prologueFXTime,p.vitals?.hp<=0):null;if(fx&&p.vitals?.statusEffects?.knockdown){fx.fall=1;fx.pose=null;fx.offsetX=0;fx.offsetY=0;}const rendered=prologueOverview?null:seated?characterArt.draw(ctx,playerAppearance,seated.direction,false,px,sy,size,0,0,"sit"):stationVisual?characterArt.draw(ctx,playerAppearance,stationVisual.direction,false,px,sy,size,now,0,"work"):fx?drawCombatActor(ctx,(sx,sy)=>characterArt.draw(ctx,playerAppearance,fx.direction||playerFacing,visual.active,sx,sy,size,fx.pose?fx.elapsed:now,0,fx.pose),px,sy,size,fx):characterArt.draw(ctx,playerAppearance,playerFacing,visual.active,px,sy,size,now);
+  const fx=p.map==="prologue_001"?combatFeedback.sample("player",prologueFXTime,p.vitals?.hp<=0):null;if(fx&&p.vitals?.statusEffects?.knockdown){fx.fall=1;fx.pose=null;fx.offsetX=0;fx.offsetY=0;}let motionRendered=null;if(useMotion&&!prologueOverview){ctx.save();ctx.translate(px,sy);ctx.rotate(useMotion.rotation||0);motionRendered=characterArt.draw(ctx,useMotion.appearance,useMotion.direction,false,0,0,size,useMotion.elapsed,0,useMotion.clip);ctx.restore();}const rendered=prologueOverview?null:motionRendered|| (seated?characterArt.draw(ctx,playerAppearance,seated.direction,false,px,sy,size,0,0,"sit"):stationVisual?characterArt.draw(ctx,{...playerAppearance,held:{main:null,off:null}},stationVisual.direction,false,px,sy,size,now,0,state.cityTask?.kind==="fill"?"draw_water":"drink"):fx?drawCombatActor(ctx,(sx,sy)=>characterArt.draw(ctx,playerAppearance,fx.direction||playerFacing,visual.active,sx,sy,size,fx.pose?fx.elapsed:now,0,fx.pose),px,sy,size,fx):characterArt.draw(ctx,playerAppearance,playerFacing,visual.active,px,sy,size,now));
   if(rendered){hero=rendered;characterVisible=characterVisible||heroVisible;ctx.strokeStyle="#91d9ff";ctx.lineWidth=Math.max(1,size*.035);ctx.beginPath();ctx.ellipse(px,sy+size*.38,size*.32,size*.12,0,0,Math.PI*2);ctx.stroke();}
   else{ctx.fillStyle=elevated?"#9be7ff":"#6dd4fc";ctx.beginPath();ctx.arc(px,sy,prologueOverview?Math.max(2.5,size*.24):Math.max(5,size*.32),0,Math.PI*2);ctx.fill();ctx.strokeStyle="#e9fbff";ctx.lineWidth=prologueOverview?1:2;ctx.stroke();}
  }});
@@ -602,7 +639,7 @@ function draw(animationOnly=false){
  const markers=activeQuestMarkers(fog);canvas.dataset.questMarkers=String(markers.length);ctx.save();for(const m of markers){const x=(m.x+.5-cx)*size+w/2,y=(m.y+.5-cy)*size+h/2-Math.max(9,size*.65),r=Math.max(5,Math.min(11,size*.27));if(x<0||y<0||x>w||y>h)continue;ctx.fillStyle=m.color;ctx.strokeStyle="#262017";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.closePath();ctx.fill();ctx.stroke();}ctx.restore();canvas.dataset.fog=fogStats?"active":"off";if(fogStats){canvas.dataset.fogVisible=String(fogStats.visible);canvas.dataset.fogExplored=String(fogStats.explored);canvas.dataset.fogBuilds=String(fogStats.builds);}else{delete canvas.dataset.fogVisible;delete canvas.dataset.fogExplored;delete canvas.dataset.fogBuilds;}
  canvas.dataset.combatFeedback=String(fxLabels.length);canvas.dataset.combatPlayerPose=combatFeedback.sample("player",prologueFXTime).pose||"idle";
  const companion=state.encounter?.actors?.[JASON];if(p.map==="prologue_001"&&companion){const m=actorMotion.update(companion,now);canvas.dataset.jasonPosition=companion.x+","+companion.y;canvas.dataset.jasonVisual=m.x.toFixed(3)+","+m.y.toFixed(3);canvas.dataset.jasonMoving=String(m.moving);}else{delete canvas.dataset.jasonPosition;delete canvas.dataset.jasonVisual;delete canvas.dataset.jasonMoving;}
- canvas.dataset.cameraRecenter=String(visual.recenter);canvas.dataset.walkStepMs=String(VIS.stepMs);canvas.dataset.routeLength=String(path.length);canvas.dataset.routeDiagonals=String(path.reduce((n,q,i)=>{const prev=i?path[i-1]:state.player;return n+(q.x!==prev.x&&q.y!==prev.y?1:0);},0));canvas.dataset.playerVisual=visual.x.toFixed(3)+","+visual.y.toFixed(3);canvas.dataset.playerMoving=String(visual.active);canvas.dataset.characterArt=characterArt.status();canvas.dataset.playerSprite=hero?"ctl":"fallback";canvas.dataset.playerDirection=seated?.direction||playerFacing;canvas.dataset.playerClip=hero?.clip||"fallback";canvas.dataset.playerFrame=String(hero?.frame??-1);canvas.dataset.heldMain=hero?.held?.main||"";canvas.dataset.heldOff=hero?.held?.off||"";canvas.dataset.npcSprites=String(drawnNPCs);canvas.dataset.characterCache=String(characterArt.stats().cache);canvas.dataset.depthTrees=String(depth.filter(e=>e.kind==="tree").length);canvas.dataset.depthObjects=String(depth.filter(e=>e.priority===1).length);
+ canvas.dataset.cameraRecenter=String(visual.recenter);canvas.dataset.walkStepMs=String(VIS.stepMs);canvas.dataset.routeLength=String(path.length);canvas.dataset.routeDiagonals=String(path.reduce((n,q,i)=>{const prev=i?path[i-1]:state.player;return n+(q.x!==prev.x&&q.y!==prev.y?1:0);},0));canvas.dataset.playerVisual=visual.x.toFixed(3)+","+visual.y.toFixed(3);canvas.dataset.playerMoving=String(visual.active);canvas.dataset.characterArt=characterArt.status();canvas.dataset.playerSprite=hero?"ctl":"fallback";canvas.dataset.playerDirection=useMotion?.direction||seated?.direction||playerFacing;canvas.dataset.objectAction=useMotion?.action||"";canvas.dataset.objectActionClip=useMotion?.clip||"";canvas.dataset.objectActionFrame=useMotion&&hero?.clip===useMotion.clip?String(hero.frame):"-1";drawObjectMotionPreview(useMotion);canvas.dataset.playerClip=hero?.clip||"fallback";canvas.dataset.playerFrame=String(hero?.frame??-1);canvas.dataset.heldMain=hero?.held?.main||"";canvas.dataset.heldOff=hero?.held?.off||"";canvas.dataset.npcSprites=String(drawnNPCs);canvas.dataset.characterCache=String(characterArt.stats().cache);canvas.dataset.depthTrees=String(depth.filter(e=>e.kind==="tree").length);canvas.dataset.depthObjects=String(depth.filter(e=>e.priority===1).length);
  if(!animationOnly||now-lastHudAt>=250){hud();lastHudAt=now;}
  if(p.map==="prologue_001"){canvas.dataset.prologueFrameMs=(performance.now()-now).toFixed(2);canvas.dataset.prologueFrameCount=String(Number(canvas.dataset.prologueFrameCount||0)+1);}
 }
@@ -1090,7 +1127,7 @@ function move(dir,fromPath=false){
  if(dialogueView)restoreDialogueView();
  if(strategic?.active()){const d=MOVE_VECTORS[dir];return strategic.move(d?.[0]&&d?.[1]?(d[1]<0?"up":"down"):dir);}
  if(interiorLoading)return false;
- if(standUp(state)){characterRedraw=true;draw();}
+ cancelObjectMotion();if(standUp(state)){characterRedraw=true;draw();}
  const burden=movementBurden(),now=performance.now();if(!burden.movable){canTravel();return false;}
  if(now<nextLocalStep)return false;
  if(!fromPath)path=[];
@@ -1148,6 +1185,7 @@ canvas.addEventListener("pointerup",e=>{if(combatActive(state)){drag=null;return
    const resident=npcWorld.at(state,state.player,goal.x,goal.y)||npcWorld.actors(state).find(a=>a.map===state.player.map&&a.furniturePose&& (a.furniturePose.clip==="sleep"?Math.abs(goal.x+.5-a.furniturePose.x)<a.furniturePose.w/2+.01&&Math.abs(goal.y+.5-a.furniturePose.y)<a.furniturePose.h/2+.01:goal.x===Math.floor(a.furniturePose.x)&&goal.y===Math.floor(a.furniturePose.y)));
   if(resident&&!state.plotMode){drag=null;openResident(resident);return;}
   const animal=nearbyObjects(state.player,state).find(o=>(o.kind==="mining"||o.kind==="hunt"||o.id.startsWith("fauna.")&&o.type==="corpse")&&o.geometry.x===goal.x&&o.geometry.y===goal.y);if(animal&&!state.plotMode){drag=null;showObjectPanel(animal);return;}
+  const picked=objectAtPointer(nearbyObjects(state.player,state),goal.x,goal.y);if(picked&&!state.plotMode){drag=null;showObjectPanel(picked);return;}
   const passerby=!state.player.floor&&ambient.actors.find(n=>n.map===state.player.map&&n.x===goal.x&&n.y===goal.y);
   if(passerby&&!state.plotMode){
    const watching=focusAmbient(ambient,passerby.id);
@@ -1200,7 +1238,7 @@ function saveCurrent(quiet=false){
 $("saveBtn").addEventListener("click",()=>saveCurrent());
 function applyCampaign(data){
  estates?.sync(data?.buildingEdits?.estatesV1||{});
- resetTutorialQueue();pendingJasonReactions=[];standUp(state);
+ resetTutorialQueue();pendingJasonReactions=[];cancelObjectMotion();standUp(state);
  if(!data||blocked(data.player.map,data.player.floor,data.player.x,data.player.y))throw Error("Brak zgodnego zapisu lub nieprawidłowa pozycja.");
  resetAwakening();awakeningArtPromise=null;releaseMouseGuard();combatFeedback.reset();warmedCombatKey="";combatWasVisual=false;inventoryUI?.close();characterUI?.close();journalUI?.close();setPartyExpanded(false);closeNPCDialogue(true);$("objectPanel")?.remove();minimap.resetTarget();resetAmbientPopulation(ambient);
  npcs.splice(0,npcs.length,...createNPCs());restoreNPCState(npcs,data.npcState);
@@ -1543,8 +1581,8 @@ function showWorldItems(){
  panel.replaceChildren();panel.setAttribute("aria-label","Przedmioty w otoczeniu");
  const head=make("div",undefined,"object-heading");head.append(make("h3","Przedmioty w otoczeniu"),button("Zamknij ×",closeObjectPanel));panel.append(head);nearbyInteractionSelector(panel,"world-items");
  for(const entry of near){const {pos,items,resource}=entry;const title=make("h4","Pole "+pos.x+", "+pos.y);panel.append(title);
-  if(resource){const name=itemDefinition("nature."+resource.assetId).name;panel.append(button("Zbierz: "+name,()=>{const r=gatherResource(state,pos,activeNature());notify(r.message);draw();showWorldItems();}));}
-  for(const row of items){const line=make("div",undefined,"object-transfer");const src=itemIcon(itemDefinition(row.itemId));if(src){const img=make("img",undefined,"object-item-icon");img.src=src;img.alt="";line.append(img);}line.append(make("span",inventoryItemName(row)+" ×"+row.quantity));const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.value=String(row.quantity);amount.setAttribute("aria-label","Ilość: "+inventoryItemName(row));line.append(amount,button("Podnieś",()=>{const r=pickupItem(state,pos,row.uid,Number(amount.value));notify(r.message);draw();showWorldItems();}));panel.append(line);}
+  if(resource){const name=itemDefinition("nature."+resource.assetId).name;panel.append(button("Zbierz: "+name,()=>{const r=gatherResource(state,pos,activeNature());if(r.ok)startObjectMotion("gather",{geometry:pos});notify(r.message);draw();showWorldItems();}));}
+  for(const row of items){const line=make("div",undefined,"object-transfer");const src=itemIcon(itemDefinition(row.itemId));if(src){const img=make("img",undefined,"object-item-icon");img.src=src;img.alt="";line.append(img);}line.append(make("span",inventoryItemName(row)+" ×"+row.quantity));const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.value=String(row.quantity);amount.setAttribute("aria-label","Ilość: "+inventoryItemName(row));line.append(amount,button("Podnieś",()=>{const r=pickupItem(state,pos,row.uid,Number(amount.value));if(r.ok)startObjectMotion("pickup",{geometry:pos});notify(r.message);draw();showWorldItems();}));panel.append(line);}
  }
 }
 function showFishingPanel(message=""){
@@ -1555,7 +1593,7 @@ function showFishingPanel(message=""){
  panel.replaceChildren();panel.setAttribute("aria-label","Łowisko rzeczne");
  const heading=make("div",undefined,"object-heading");heading.append(make("h3","Łowisko rzeczne"),button("Zamknij ×",closeObjectPanel));panel.append(heading);nearbyInteractionSelector(panel,"fishing:"+spot.id);
  panel.append(make("p","Ryby w odcinku rzeki: "+fishStock(state,spot.id)+"/3. Odnowa każdej ryby po 24 godz. gry. Wymagana wędka i 1 ziarno."));
- panel.append(button("Złów rybę (30 min)",()=>{const result=fishAt(state,spot.id);draw();showFishingPanel(result.message);}));
+ panel.append(button("Złów rybę (30 min)",()=>{const result=fishAt(state,spot.id);if(result.ok)startObjectMotion("fish",{geometry:{x:spot.waterX,y:spot.waterY}});draw();showFishingPanel(result.message);}));
  if(message)panel.append(make("p",message));
 }
 function showWaterPanel(message="",wellId=null){
@@ -1569,9 +1607,9 @@ function showWaterPanel(message="",wellId=null){
  const heading=make("div",undefined,"object-heading");heading.append(make("h3",name),button("Zamknij ×",closeObjectPanel));panel.append(heading);nearbyInteractionSelector(panel,wellId||"fresh-water");
  panel.append(make("p",access.message));
  if(access.ok){
-  panel.append(button(well?"Napij się ze studni":"Napij się z potoku",()=>{const r=drinkAtStream(state,wellId);draw();showWaterPanel(r.message,wellId);}));
+  panel.append(button(well?"Napij się ze studni":"Napij się z potoku",()=>{const r=drinkAtStream(state,wellId);if(r.ok)startObjectMotion("drink",well||{});draw();showWaterPanel(r.message,wellId);}));
   const flasks=state.inventory.filter(r=>itemDefinition(r.itemId)?.waterCapacity);
-  for(const row of flasks)panel.append(button("Napełnij bukłak ("+(row.waterPortions||0)+"/"+itemDefinition(row.itemId).waterCapacity+")",()=>{const r=fillFlask(state,row.uid,wellId);draw();showWaterPanel(r.message,wellId);}));
+  for(const row of flasks)panel.append(button("Napełnij bukłak ("+(row.waterPortions||0)+"/"+itemDefinition(row.itemId).waterCapacity+")",()=>{const r=fillFlask(state,row.uid,wellId);if(r.ok)startObjectMotion("fill",well||{});draw();showWaterPanel(r.message,wellId);}));
   if(well&&!flasks.length)panel.append(make("p","Nie masz bukłaka do napełnienia."));
  }
  if(message)panel.append(make("p",message));
@@ -1585,7 +1623,7 @@ function showDoorPanel(id,message=""){
  const heading=make("div",undefined,"object-heading");heading.append(make("h3",d.name),button("Zamknij ×",closeObjectPanel));panel.append(heading);nearbyInteractionSelector(panel,"door:"+id);
  panel.append(make("p","Stan: "+{open:"otwarte",closed:"zamknięte",locked:"zamknięte na klucz"}[d.status]));
  const actions=make("div",undefined,"object-actions");
- for(const a of brzezinaDoorActions(state,id))actions.append(button(a.label,()=>{const result=useBrzezinaDoor(state,id,a.id,[...ambient.actors,...villageActors()]);path=[];draw();showDoorPanel(id,result.message);}));
+ for(const a of brzezinaDoorActions(state,id))actions.append(button(a.label,()=>{const result=useBrzezinaDoor(state,id,a.id,[...ambient.actors,...villageActors()]);if(result.ok)startObjectMotion("door",d);path=[];draw();showDoorPanel(id,result.message);}));
  if(!actions.children.length)panel.append(make("p",d.status==="locked"?"Brak uprawnienia do zamka.":"Nie można teraz obsłużyć drzwi."));
  panel.append(actions);if(message)panel.append(make("p",message));
 }
@@ -1690,13 +1728,16 @@ function showObjectPanel(object,message=""){
  panel.append(make("p",object.description||object.name));const equipment=equipmentNotice(state,object);if(equipment)panel.append(make("p",equipment,"object-status"));const fire=fireNotice(state,object);if(fire)panel.append(make("p",fire,"object-status"));const meal=mealNotice(state,object);if(meal)panel.append(make("p",meal,"object-status"));const forestry=forestryNotice(state,object);if(forestry)panel.append(make("p",forestry,"object-status"));const mineral=miningNotice(state,object);if(mineral)panel.append(make("p",mineral,"object-status"));const farm=farmNotice(state,object);if(farm)panel.append(make("p",farm,"object-status"));const craft=craftingNotice(state,object);if(craft)panel.append(make("p",craft,"object-status"));
  const observation=observationFor(state,object.id);if(observation){const note=make("div",undefined,"object-observation");note.dataset.source=observation.id;note.append(make("h4","Odkryta obserwacja"),make("p",observation.basic));if(observation.detail)note.append(make("p","Szczegół: "+observation.detail));if(observation.firstSeen)note.append(make("small","Pierwsze badanie: dzień "+observation.firstSeen.day+", "+String(observation.firstSeen.hour).padStart(2,"0")+":"+String(observation.firstSeen.minute).padStart(2,"0")));panel.append(note);}
  const actions=make("div",undefined,"object-actions");
- if(craftingRecipes(object).length)actions.append(button("Otwórz warsztat",()=>openCraftWindow({state,object,commit:(id,n,method)=>{const r=craftBatch(state,object,id,n,method,playerAttributes().STR);if(r.ok){syncPlayerGear();refreshQuests();draw();}return r;},onClose:()=>showObjectPanel(object)})));
- for(const action of objectActions(object,state).filter(a=>!a.id.startsWith("craft_"))){actions.append(button(action.label,()=>{if(action.id==="hunt_light"||action.id==="hunt_heavy"){const r=huntAction(state,mfsScene(state.player.map),object.actorId,action.id==="hunt_heavy"?"heavy":"light");if(r.ok){acceptCombatFeedback(r.feedback);playerFacing=r.direction;syncPlayerGear();closeObjectPanel();draw();encounterHud();notify(r.message);}else showObjectPanel(object,r.message);return;}if(action.id==="talk_captive"){const n=captiveDialogueActor(state,object.actorId);if(!n){notify("Rozmowa jest teraz niedostępna.");return;}closeObjectPanel();showNPCDialogue(n,n.dialogue.start);return;}const result=useObject(state,object,action.id);if(action.id==="mine_ore")syncPlayerGear();if(action.id==="sit"&&activeSeat(state)){const seat=activeSeat(state);playerFacing=seat.direction;characterArt.prepareFrame(playerAppearance,seat.direction,"sit").then(()=>{characterRedraw=true;});closeObjectPanel();notify(result);draw();return;}if(action.id==="stand"){closeObjectPanel();notify(result);draw();return;}refreshQuests();draw();showObjectPanel(object,result);}));}
+ if(craftingRecipes(object).length)actions.append(button("Otwórz warsztat",()=>openCraftWindow({state,object,commit:(id,n,method)=>{const r=craftBatch(state,object,id,n,method,playerAttributes().STR);if(r.ok){syncPlayerGear();startObjectMotion("craft_"+id,object);refreshQuests();draw();}return r;},onClose:()=>showObjectPanel(object)})));
+ for(const action of objectActions(object,state).filter(a=>!a.id.startsWith("craft_"))){actions.append(button(action.label,()=>{if(action.id==="hunt_light"||action.id==="hunt_heavy"){const r=huntAction(state,mfsScene(state.player.map),object.actorId,action.id==="hunt_heavy"?"heavy":"light");if(r.ok){acceptCombatFeedback(r.feedback);playerFacing=r.direction;syncPlayerGear();closeObjectPanel();draw();encounterHud();notify(r.message);}else showObjectPanel(object,r.message);return;}if(action.id==="talk_captive"){const n=captiveDialogueActor(state,object.actorId);if(!n){notify("Rozmowa jest teraz niedostępna.");return;}closeObjectPanel();showNPCDialogue(n,n.dialogue.start);return;}const previousSeat=activeSeat(state);
+ if(action.id==="sit"){const seat=seatOptions(mfsScene(state.player.map),object).find(v=>v.approach.x===state.player.x&&v.approach.y===state.player.y);if(seat&&npcWorld.actors(state).some(n=>n.map===state.player.map&&n.furniturePose?.clip==="sit"&&Math.abs(n.furniturePose.x-seat.x)<.51&&Math.abs(n.furniturePose.y-seat.y)<.51)){showObjectPanel(object,"To miejsce jest zajęte.");return;}}
+ const result=useObjectResult(state,object,action.id);if(result.ok){syncPlayerGear();const seat=action.id==="sit"?activeSeat(state):action.id==="stand"?previousSeat:null;startObjectMotion(action.id,object,seat);}
+ if(action.id==="sit"&&activeSeat(state)){const seat=activeSeat(state);playerFacing=seat.direction;characterArt.prepareFrame(playerAppearance,seat.direction,"sit").then(()=>{characterRedraw=true;});closeObjectPanel();notify(result.message);draw();return;}if(action.id==="stand"&&result.ok){closeObjectPanel();notify(result.message);draw();return;}refreshQuests();draw();showObjectPanel(object,result.message);}));}
  panel.append(actions);
  const storage=isBrzezinaStorage(object)?equipmentAccess(state,object,"storage"):null;
  if(isContainer(object)&&state.objects[object.id]?.opened&&(!storage||storage.ok)){
   const list=make("div",undefined,"object-loot");list.append(make("h4","Zawartość"));
-  const transfer=(row,direction)=>{const line=make("div",undefined,"object-transfer");line.dataset.direction=direction;const src=itemIcon(itemDefinition(row.itemId));if(src){const img=make("img",undefined,"object-item-icon");img.src=src;img.alt="";line.append(img);}line.append(make("span",inventoryItemName(row)+" ×"+row.quantity));const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.step="1";amount.value="1";amount.setAttribute("aria-label","Ilość: "+inventoryItemName(row));const take=button(direction==="take"?"Zabierz":"Odłóż",()=>{const result=transferObjectItem(state,object,direction,row.uid,Number(amount.value));refreshQuests();showObjectPanel(object,result.message);});line.append(amount,take);return line;};
+  const transfer=(row,direction)=>{const line=make("div",undefined,"object-transfer");line.dataset.direction=direction;const src=itemIcon(itemDefinition(row.itemId));if(src){const img=make("img",undefined,"object-item-icon");img.src=src;img.alt="";line.append(img);}line.append(make("span",inventoryItemName(row)+" ×"+row.quantity));const amount=make("input");amount.type="number";amount.min="1";amount.max=String(row.quantity);amount.step="1";amount.value="1";amount.setAttribute("aria-label","Ilość: "+inventoryItemName(row));const take=button(direction==="take"?"Zabierz":"Odłóż",()=>{const result=transferObjectItem(state,object,direction,row.uid,Number(amount.value));if(result.ok)startObjectMotion(direction,object);refreshQuests();showObjectPanel(object,result.message);});line.append(amount,take);return line;};
   const items=containerItems(state,object);if(!items.length)list.append(make("p",object.type==="corpse"?"Brak dostępnego wyposażenia.":"Pojemnik jest pusty."));
   for(const row of items)list.append(transfer(row,"take"));
   if(object.type!=="corpse"&&(!storage||storage.put)){list.append(make("h4","Odłóż z ekwipunku"));const rows=state.inventory.filter(r=>!Object.values(state.equipment||{}).includes(r.uid));if(!rows.length)list.append(make("p","Brak przedmiotów do odłożenia."));for(const row of rows)list.append(transfer(row,"put"));}
@@ -1933,7 +1974,7 @@ function renderMarketOptions(panel,st){
   };panel.append(btn);
  }
 }
-function performInteraction(){if(menuActive()||activeNpc)return;if(activeSeat(state)){standUp(state);notify("Wstajesz.");draw();return;}if(combatActive(state)){notify("Najpierw zakończ starcie lub wycofaj się.");return;}if(interiorLoading&&!strategic.active())return;if(strategic.active()){if(!strategic.interact())notify("Podejdź do oznaczonej lokacji, aby wejść.");return;}
+function performInteraction(){if(menuActive()||activeNpc)return;if(activeSeat(state)){const seat=activeSeat(state);standUp(state);startObjectMotion("stand",{id:seat.objectId},seat);notify("Wstajesz.");draw();return;}if(combatActive(state)){notify("Najpierw zakończ starcie lub wycofaj się.");return;}if(interiorLoading&&!strategic.active())return;if(strategic.active()){if(!strategic.interact())notify("Podejdź do oznaczonej lokacji, aby wejść.");return;}
  if(state.cityTask){state.cityTask=null;notify("Przerwano czynność.");draw();return;}
  const villager=npcWorld.adjacent(state)[0];
  if(villager&&!isNewCity(villager.map)){openResident(villager);return;}
@@ -1947,7 +1988,7 @@ function performInteraction(){if(menuActive()||activeNpc)return;if(activeSeat(st
     const standing=cityGateBarrierAt(p.x,p.y);
     if(standing?.id===gate.id){notify("Zejdź z progu bramy przed opuszczeniem kraty");return;}
    }
-   state.gateStates[gate.id]=wasClosed?"open":"closed";
+   state.gateStates[gate.id]=wasClosed?"open":"closed";startObjectMotion("door",gate);
    path=[];draw();notify(gate.name+": "+(wasClosed?"podniesiono kratę":"opuszczono kratę"));return;
   }
   const building=CITY_BUILDINGS.find(b=>b.door&&Math.abs(b.door.x-p.x)+Math.abs(b.door.y-p.y)<=1);
@@ -1969,8 +2010,11 @@ function performInteraction(){if(menuActive()||activeNpc)return;if(activeSeat(st
  if(worldNearby.some(e=>e.resource)){showWorldItems();return;}
  if(fishingSpot(state)){showFishingPanel();return;}
  if(nearFreshWater(state.player)){showWaterPanel();return;}
- const obj=interactionNear(state.player,state);if(obj&&(state.player.map==="prologue_001"||state.player.map==="interior-city1-karczma"||isNewCity(state.player.map)||isBrzezinaDevMap(state.player.map)||isOldMillMap(state.player.map))){showObjectPanel(obj);path=[];draw();return;}
- notify(interact(state));path=[];draw();}
+ const obj=interactionNear(state.player,state),p=state.player,legacyDoor=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>doorAt(p.map,p.floor,p.x+dx,p.y+dy)).find(Boolean);
+ if(obj&&(!legacyDoor||state.player.map==="prologue_001"||state.player.map==="interior-city1-karczma"||isNewCity(state.player.map)||isBrzezinaDevMap(state.player.map)||isOldMillMap(state.player.map))){showObjectPanel(obj);path=[];draw();return;}
+ const oldDoor=legacyDoor&&(state.doors?.[legacyDoor.id]||legacyDoor.initial),message=interact(state);
+ if(legacyDoor&&(state.doors?.[legacyDoor.id]||legacyDoor.initial)!==oldDoor)startObjectMotion("door",legacyDoor);
+ notify(message);path=[];draw();}
 $("combatLight").onclick=()=>combatInput("light");$("combatHeavy").onclick=()=>combatInput("heavy");$("combatBlock").onclick=()=>combatInput("block");$("combatParry").onclick=()=>combatInput("parry");$("combatDodge").onclick=()=>combatInput("dodge");$("combatCounter").onclick=()=>combatInput("counter");$("combatPause").onclick=()=>{if(combatActive(state)){releaseMouseGuard();state.paused=!state.paused;draw();}};$("partyIcon").onclick=()=>setPartyExpanded($("partyDock").dataset.open!=="true");for(const b of $("partyOrders").querySelectorAll("button"))b.onclick=()=>{partyOrder(state,JASON,b.dataset.order);encounterHud();setPartyExpanded(false);$("partyIcon").focus({preventScroll:true});};
 for(const b of $("partyRoles").querySelectorAll("button[data-role]"))b.onclick=()=>{const ally=combatView(state).party[0];if(!ally)return;const roles=ally.roles.assigned.includes(b.dataset.role)?ally.roles.assigned.filter(role=>role!==b.dataset.role):[...ally.roles.assigned,b.dataset.role];if(!roles.length){notify("Zachowaj przynajmniej jedną rolę.");return;}if(setCompanionRoles(state,JASON,roles))encounterHud();};
 $("partyAutoSupply").onclick=()=>{const ally=combatView(state).party[0];if(ally&&setCompanionAutoSupply(state,JASON,!ally.supplies.auto))encounterHud();};

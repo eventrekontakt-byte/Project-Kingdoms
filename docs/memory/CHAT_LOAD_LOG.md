@@ -501,3 +501,7 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 - 2026-12-22 — CH1-SIDE-001 QA: CI 9/10, log M05, reprodukcja i test 5/5. Smoke realnego dialogu kampanii dodany; monitor umiarkowany, checkpoint.
 
 - 2026-12-22 — CH1-SIDE-001: następne CI cca4508 4/4 PASS; c067411 AGES+legacy, realna nazwana kampania Wera, zapis PASS. Dodatkowe lokalne DOM double 2 ścieżki PASS. Monitor umiarkowany, checkpoint zamknięty kodowo, fizyczny Android do ręcznego odbioru.
+
+2026-12-22 | Alpha 0.4.2.3 — INTERACTION-001: HEAD de3b243, 41 plików r7 audyt w narzędziu, 392 obiekty/743 dekoracje, selektywne odczyty, 56 aliasów i kompletna lista shell, Node i CTL test 348 klatek, browser oczekuje. Kontekst wysokie; checkpoint zapisany, świeża rozmowa zalecana przy kolejnej dużej partii.
+
+2026-12-23 | Alpha 0.4.2.3 — końcowe CTL: 25 nowych klipów, 612 klatek w czterech kierunkach, 21 receptur z gestem pracy; Node PASS, browser/Android do potwierdzenia.

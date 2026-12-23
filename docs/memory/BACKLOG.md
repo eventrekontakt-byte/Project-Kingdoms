@@ -5,6 +5,7 @@ Szczegóły zamkniętych partii: DEVELOPMENT_LOG i historia Git (573b47b).
 
 | ID | Priorytet | Otwarte zadanie / kryterium |
 |---|---|---|
+| INTERACTION-001 | P0 aktywne | 0.4.2.3: indeks obiektów/dekoracji, 25 animacji CTL, storage/sen/ogień wg stacji, mycie/modlitwa. Node PASS; CI/Android i natywne RRS, brakujące funkcje wyposażenia, odbiór animacji narzędzi. Priorytet przed Miastem 1. |
 | CH1-SIDE-001 | Kod i QA zamknięte | 0.4.2.2: 7 zadań, Node PASS; cca4508 4/4, c067411 Brzezina/Chromium PASS z realnym smoke Wery. Odbiór fizycznego Androida i balans do sprawdzenia. |
 | M05 — rozwój | P0 aktywne | Alpha 0.4.1.5: 8 atutów, 27 specjalizacji i 5 stopni, skuteczna praktyka, premia konkretnej czynności; testy lokalne PASS, nowy CI i balans. Dalej szkolenia realnych NPC (czas/koszt/warunki), specjalizacje zbieractwa i obrony. |
 | DNS-CITY R4/R5 | P0 aktywne | R4: publiczny plan dnia, realne źródło wody/ława/kram, ograniczona ścieżka, zapis i QA. R5: prawdziwe stanowiska RRS, współdzielone prawa/rezerwacja, rzeczywiste zapasy/czas, animacje i praca bez fikcyjnych zawodów/domów. Następnie NPC–NPC, osobowość, dialog/pamięć, reakcje i integracja. |

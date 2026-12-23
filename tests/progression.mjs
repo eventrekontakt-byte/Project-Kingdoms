@@ -101,3 +101,5 @@ duel.encounter.playerCooldown=0;trained.encounter.playerCooldown=0;
 const plainHeavy=playerCombatAction(duel,"heavy",{id:MAP}),trainedHeavy=playerCombatAction(trained,"heavy",{id:MAP});
 assert.ok(plainHeavy.ok&&trainedHeavy.ok);assert.equal(plainHeavy.critical,trainedHeavy.critical);assert.equal(duel.encounter.rng,trained.encounter.rng);assert.equal(plainHeavy.damage,trainedHeavy.damage);assert.equal(trained.player.specializations.records[sid].practice,11);
 console.log("PASS M05 real melee actions: scoped light bonus, no heavy bonus, no cooldown practice");
+
+await import("./object-use.mjs");

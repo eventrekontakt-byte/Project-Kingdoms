@@ -1,3 +1,4 @@
+import {extraNearbyObjects,extraObjectActions,performExtraObjectAction,canUseObjects} from "./object-use.js?v=1.0.0";
 import {nearbyDeposits,miningActions,mineOre} from "./mining.js?v=1.0.0";
 import {craftActions,useCraft} from "./brzezina-crafting.js?v=1.0.0";
 import {farmActions,useFarm} from "./brzezina-farming.js?v=1.0.1";
@@ -18,7 +19,7 @@ import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
 import {OBJECTS,objectAt,doorAt,mapSize} from "../engine/world.js?v=0.3.29";
 export function defaultObjects(){return Object.fromEntries(Object.values(OBJECTS).map(o=>[o.id,{opened:false,inspected:false}]));}
 // M07: physical storage. Runtime MFS records remain immutable; contents live in campaign state.
-export function isContainer(o){if(isBrzezinaObject(o))return isBrzezinaStorage(o);return !!o&&(["container","chest"].includes(o.kind)||["crate","chest","barrel","corpse","wagon"].includes(o.type));}
+export function isContainer(o){if(isBrzezinaObject(o)||isBrzezinaStorage(o))return isBrzezinaStorage(o);return !!o&&(["container","chest"].includes(o.kind)||["crate","chest","barrel","corpse","wagon"].includes(o.type));}
 const hasOwner=o=>Boolean(o.owner&&o.owner!=="publiczny"&&o.owner!=="gracz");
 // Defeated hostile inventory remains the sole source of loot.
 export const SCOUT_CORPSE_ID=SCOUT+".body";
@@ -45,6 +46,7 @@ export function nearbyObjects(player,state=null){
   if(!o||seen.has(o.id)||o.type==="actor_marker")continue;
   seen.add(o.id);out.push(o);
  }
+ for(const o of extraNearbyObjects(player)){if(!seen.has(o.id)){seen.add(o.id);out.push(o);}}
  return out;
 }
 export function interactionNear(player,state=null){const out=nearbyObjects(player,state);return out.find(isContainer)||out[0]||null;}
@@ -118,12 +120,13 @@ export function captiveDialogueActor(state,id){
  return {id:a.id,name:hostileName(a.id),role:"Jeniec",storyRole:"hostile",map:a.map,x:a.x,y:a.y,dialogue,captiveDialogue:true};
 }
 export function objectActions(object,state){
+ if(!canUseObjects(state))return [];
  const story=millActions(state,object);if(story!==null)return story;
  if(object.kind==="rescue_survivor")return [{id:"escort_survivor",label:"Zabierz rannego"}];
  if(object.id==="prologue_001.obj.cage"&&state.player?.prologue?.awakening==="complete"&&!RESCUE_HOSTAGES.every(id=>state.encounter?.actors?.[id]))return [{id:"inspect",label:"Zbadaj"},{id:"free_hostages",label:"Uwolnij zakładników"}];
  if(object.kind==="hunt")return [{id:"hunt_light",label:"Atak lekki / strzał"},{id:"hunt_heavy",label:"Atak ciężki / celowany strzał"}];
  if(object.kind==="surrendered"){const a=nearbySurrendered(state).find(a=>a.id===object.actorId);if(!a)return [];return [{id:"inspect",label:"Zbadaj"},...(!a.disarmed?[{id:"disarm",label:"Rozbrój (broń na ziemię)"}]:!a.captive?[{id:"capture",label:"Weź do niewoli"}]:[{id:a.captiveOrder==="hold"?"follow":"hold",label:a.captiveOrder==="hold"?"Podążaj za mną":"Pozostań tutaj"}]),...(captiveDialogueActor(state,a.id)?[{id:"talk_captive",label:"Rozmawiaj z jeńcem"}]:[]),{id:"release",label:"Uwolnij"}];}
- const rec=state.objects[object.id]||{};
+ const rec=state.objects?.[object.id]||{};
  const actions=[{id:"inspect",label:"Zbadaj"}];
  if(isContainer(object)&&(!isBrzezinaStorage(object)||equipmentAccess(state,object,"storage").ok))actions.push({id:"open",label:rec.opened?"Zamknij":object.type==="corpse"?"Przeszukaj":"Otwórz"});
  if(isContainer(object)&&rec.opened&&containerItems(state,object).length)actions.push({id:"take",label:"Zabierz zawartość"});
@@ -136,13 +139,16 @@ export function objectActions(object,state){
  actions.push(...mealActions(state,object),...forestryActions(state,object),...farmActions(state,object),...miningActions(state,object),...craftActions(state,object));
  if(isBrzezinaFire(object))actions.push(...fireActions(state,object));
  else if(object.kind==="fireplace")actions.push({id:"light",label:rec.lit?"Zgaś":"Rozpal"});
+ actions.push(...extraObjectActions(state,object));
  return actions;
 }
 export function useObject(state,object,action){
+ if(!canUseObjects(state))return "Nie można teraz korzystać z obiektu.";
  const actual=nearbyObjects(state.player,state).find(o=>o.id===object?.id);
  if(!actual)return "Podejdź do obiektu.";
  object=actual;
  if(millActions(state,object)!==null)return useMillAction(state,object,action,recordObservation);
+ if(typeof action==="string"&&action.startsWith("object_"))return performExtraObjectAction(state,object,action).message;
  if(typeof action==="string"&&action.startsWith("craft_"))return useCraft(state,object,action);
  if(typeof action==="string"&&action.startsWith("farm_"))return useFarm(state,object,action);
  if(action==="mine_ore")return mineOre(state,object).message;
@@ -173,4 +179,15 @@ export function useObject(state,object,action){
  if(action==="sit")return "Siadasz na chwilę.";
  if(action==="light"){rec.lit=!rec.lit;return rec.lit?"Rozpalono kominek.":"Zgaszono kominek.";}
  return "Nieznana czynność.";
+}
+
+// Preserve the established string-returning API used by quests and QA, while
+// supplying the animation layer with a real completion signal.
+export function useObjectResult(state,object,action){
+ const actual=nearbyObjects(state.player,state).find(o=>o.id===object?.id);
+ if(!actual||!objectActions(actual,state).some(a=>a.id===action))return {ok:false,message:"Ta interakcja nie jest teraz dostępna."};
+ if(action.startsWith("object_"))return performExtraObjectAction(state,actual,action);
+ const stamp=()=>JSON.stringify([state.objects?.[actual.id]||{opened:false,inspected:false},state.player.vitals,state.player.prologue,state.inventory,state.clock,state.seating,state.encounter?.actors,state.quests,state.chapter]);
+ const before=stamp(),message=useObject(state,actual,action);
+ return {ok:["inspect","read","mill_inspect","mill_read"].includes(action)||action==="sit"&&actual.kind==="sit"||stamp()!==before,message};
 }

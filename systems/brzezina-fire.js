@@ -8,7 +8,7 @@ import {advanceEncounterClock} from "./party-combat.js?v=1.8.30";
 export const INN_FIRE=Object.freeze({id:"brzezina_001.b001.f0.o2",fuel:"wood",burnMinutes:120,warmMinutes:10,comfortGain:5,price:2,initialStock:12,maxMinutes:480});
 const types=new Set(["stove","fireplace","hearth","campfire","brazier"]);
 const actions=new Set(["cook","light","warm","heat","fire"]);
-export const isBrzezinaFire=o=>typeof o?.id==="string"&&o.id.startsWith("brzezina_001.")&&types.has(o.type)&&o.stations?.some(s=>actions.has(s.action)&&s.capacity>0);
+export const isBrzezinaFire=o=>typeof o?.id==="string"&&types.has(o.type)&&o.stations?.some(s=>actions.has(s.action)&&s.capacity>0);
 const fail=message=>({ok:false,message});
 export function fireMinutes(state,id){
  const now=campaignMinute(state.clock),until=state.objects?.[id]?.fireUntil;
@@ -84,7 +84,7 @@ export function useFire(state,object,action){
 // Cache the immutable list per scene; no scan of all objects each frame.
 const fireIndex=new WeakMap();
 export function activeFires(state,scene){
- if(!scene||!scene.id.startsWith("brzezina_001"))return [];
+ if(!scene)return [];
  if(!fireIndex.has(scene))fireIndex.set(scene,[...scene.records.values()].filter(isBrzezinaFire));
  return fireIndex.get(scene).filter(o=>fireMinutes(state,o.id)>0);
 }
