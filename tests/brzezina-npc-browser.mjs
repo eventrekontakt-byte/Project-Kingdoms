@@ -293,7 +293,12 @@ try{
  await page.evaluate(()=>document.querySelector("#interactBtn").click());
  const depositPanel=page.locator("#objectPanel");await depositPanel.waitFor({state:"visible"});assert.match(await depositPanel.textContent(),/18\/18/);
  await page.screenshot({path:"qa-artifacts/brzezina-npc/mining-before.png"});
- await depositPanel.getByRole("button",{name:"Wydobywaj rudę (25 min)",exact:true}).click();
+ assert.match(await depositPanel.textContent(),/Wyposaż kilof/);
+ await depositPanel.getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ await page.keyboard.press("KeyF");
+ await page.waitForFunction(()=>document.querySelector("#toast").textContent.includes("Wydobyto"));
+ await page.waitForTimeout(2200);
+ await page.evaluate(()=>document.querySelector("#interactBtn").click());await depositPanel.waitFor({state:"visible"});
  assert.match(await depositPanel.textContent(),/16\/18/);
  assert.match(await depositPanel.textContent(),/Kilof: 96%/);
  await page.screenshot({path:"qa-artifacts/brzezina-npc/mining-after.png"});

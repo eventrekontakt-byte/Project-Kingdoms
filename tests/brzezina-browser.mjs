@@ -432,16 +432,17 @@ try{
  await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
  const fishingGear=await save();assert.equal(money(fishingGear),0);
  const bank=await page.evaluate(async()=>{const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),{fishingSpot}=await import("/systems/brzezina-fishing.js?v=1.0.0"),s=mfsScene("brzezina_001");for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++){const spot=fishingSpot({player:{map:s.id,floor:0,x,y}});if(spot)return spot;}throw Error("No public bank");});
+ fishingGear.state.inventory.sort((a,b)=>Number(b.itemId==="fishing-rod")-Number(a.itemId==="fishing-rod"));
  Object.assign(fishingGear.state.player,{map:"brzezina_001",floor:0,x:bank.x,y:bank.y,z:0});Object.assign(fishingGear.state.camera,{x:bank.x+.5,y:bank.y+.5,zoom:1});
  Object.assign(fishingGear.state.player.vitals,{hp:100,energy:100,satiety:100,hydration:100,rest:100});
  await page.evaluate(payload=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(payload)),fishingGear);
  await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",mode);await at(bank.x,bank.y);
  async function openFishing(){await page.evaluate(()=>document.querySelector("#interactBtn").click());const select=page.locator("#nearbyInteractionTarget");if(await select.count())await select.selectOption("fishing:"+bank.id);await page.locator("#objectPanel").getByRole("heading",{name:"Łowisko rzeczne"}).waitFor();}
- await openFishing();
- for(let i=0;i<3;i++)await page.locator("#objectPanel").getByRole("button",{name:"Złów rybę (30 min)",exact:true}).click();
- assert.match(await page.locator("#objectPanel").textContent(),/0\/3/);
- await page.locator("#objectPanel").getByRole("button",{name:"Złów rybę (30 min)",exact:true}).click();
- assert.match(await page.locator("#objectPanel").textContent(),/Łowisko wyczerpane/);
+ await openFishing();assert.match(await page.locator("#objectPanel").textContent(),/Wyposaż wędkę/);await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
+ await page.locator('#quickSlots button[aria-label*="Wędka"]').click();
+ for(let i=0;i<3;i++){await page.keyboard.press("KeyF");await page.waitForTimeout(1800);}
+ await page.keyboard.press("KeyF");await page.waitForFunction(()=>document.querySelector("#toast").textContent.includes("Łowisko wyczerpane"));
+ await openFishing();assert.match(await page.locator("#objectPanel").textContent(),/0\/3/);
  await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
  const caught=await save();assert.equal(caught.state.inventory.find(r=>r.itemId==="river-fish").quantity,3);assert.equal(caught.state.inventory.find(r=>r.itemId==="fishing-rod").condition,94);assert.equal(caught.state.player.gatheringSkills.fishing.xp,3);assert.equal(caught.state.player.gatheringSkills.farming.xp,3);
  await page.reload({waitUntil:"domcontentloaded"});await menu();await start("#mainDev",alternate);await at(bank.x,bank.y);await openFishing();

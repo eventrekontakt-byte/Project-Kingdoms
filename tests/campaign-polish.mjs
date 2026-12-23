@@ -31,3 +31,16 @@ assert.equal(RESCUE_IDS.filter(id=>encounter.actors[id].map===INN).length,4);
 assert.ok(RESCUE_IDS.every(id=>normalizeEncounter(encounter).actors[id].map===INN));
 assert.deepEqual(definition("fishing-rod").slots,["mainHand"]);
 console.log("PASS campaign polish: dialogue history, curfew, interior following, yielding, interpolation, four refugees, save normalization and rod slot");
+
+import {readFile} from "node:fs/promises";
+import {loadBrzezinaDev} from "../engine/mfs/brzezina-dev.js";
+const real=(await loadBrzezinaDev("maps/",async path=>({ok:true,json:async()=>JSON.parse(await readFile(path,"utf8"))}))).bundle;
+const street=real.scenes.get(VILLAGE),spawn=real.spawn,free=[];
+for(let y=spawn.y-4;y<=spawn.y+4;y++)for(let x=spawn.x-4;x<=spawn.x+4;x++){
+ if(!street.blocked(x,y)&&Math.abs(x-spawn.x)+Math.abs(y-spawn.y)<=3&&(x!==spawn.x||y!==spawn.y)&&!street.portals.has(y*street.width+x))free.push({x,y});
+}
+free.sort((a,b)=>Math.abs(a.x-spawn.x)+Math.abs(a.y-spawn.y)-Math.abs(b.x-spawn.x)-Math.abs(b.y-spawn.y));
+const realState={player:spawn,doors:{},encounter:normalizeEncounter({version:1,members:[JASON],actors:{[JASON]:{...spawn,...free[0],order:"follow"},...Object.fromEntries(RESCUE_IDS.map((id,i)=>[id,{...spawn,...free[i+1]}]))}})};
+resetRefugeeMotion();for(let t=0;t<90000;t+=500){stepRefugees(realState,real,[],t);if(RESCUE_IDS.every(id=>realState.encounter.actors[id].map===INN))break;}
+assert.ok(RESCUE_IDS.every(id=>realState.encounter.actors[id].map===INN),"real r7 portal and route");
+console.log("PASS actual Brzezina r7: four rescued travellers reach the inn");

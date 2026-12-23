@@ -267,8 +267,10 @@ for(const s of fishSpots){assert.equal(scene.tile(s.waterX,s.waterY),"water");as
 const spot=fishSpots[0],otherBank=fishSpots.find(s=>s.id===spot.id&&(s.x!==spot.x||s.y!==spot.y));assert.ok(otherBank);
 const angler={player:{map:scene.id,floor:0,x:spot.x,y:spot.y,vitals:{hp:100,energy:100,satiety:100,hydration:100,rest:100},gatheringSkills:{farming:{level:0,xp:3}}},clock:{day:1,hour:8,minute:0},inventory:[],equipment:{},objects:{}};
 assert.equal(fishingSpot(angler).id,spot.id);assert.equal(fishStock(angler,spot.id),3);
-assert.match(fishAt(angler,spot.id).message,/wędki/);
+assert.match(fishAt(angler,spot.id).message,/wędkę/);
 addItems(angler.inventory,[{itemId:"fishing-rod",condition:100,legal:"legal"}]);
+assert.equal(fishAt(angler,spot.id).ok,false,"Wędka w plecaku nie wystarcza");
+angler.equipment.mainHand=angler.inventory.find(r=>r.itemId==="fishing-rod").uid;
 assert.match(fishAt(angler,spot.id).message,/przynęty/);
 addItems(angler.inventory,[{itemId:"grain",quantity:5,legal:"legal"}]);
 const rod=angler.inventory.find(r=>r.itemId==="fishing-rod"),fishStart=campaignMinute(angler.clock);
