@@ -119,8 +119,14 @@ export function captiveDialogueActor(state,id){
  if(!dialogue)return null;
  return {id:a.id,name:hostileName(a.id),role:"Jeniec",storyRole:"hostile",map:a.map,x:a.x,y:a.y,dialogue,captiveDialogue:true};
 }
+// Inspectable metadata may be queried without a player. Keep combat-specific
+// corpse/captive/hunt rules in their existing authoritative systems.
+function interactionAllowed(state,object){
+ if(canUseObjects(state))return true;
+ return !!state.player&&state.encounter?.active&&canUseObjects({...state,encounter:null})&&(object?.type==="corpse"||["surrendered","hunt"].includes(object?.kind));
+}
 export function objectActions(object,state){
- if(!canUseObjects(state))return [];
+ if(state.player&&!interactionAllowed(state,object))return [];
  const story=millActions(state,object);if(story!==null)return story;
  if(object.kind==="rescue_survivor")return [{id:"escort_survivor",label:"Zabierz rannego"}];
  if(object.id==="prologue_001.obj.cage"&&state.player?.prologue?.awakening==="complete"&&!RESCUE_HOSTAGES.every(id=>state.encounter?.actors?.[id]))return [{id:"inspect",label:"Zbadaj"},{id:"free_hostages",label:"Uwolnij zakładników"}];
@@ -143,10 +149,11 @@ export function objectActions(object,state){
  return actions;
 }
 export function useObject(state,object,action){
- if(!canUseObjects(state))return "Nie można teraz korzystać z obiektu.";
+ if(!state.player)return "Podejdź do obiektu.";
  const actual=nearbyObjects(state.player,state).find(o=>o.id===object?.id);
  if(!actual)return "Podejdź do obiektu.";
  object=actual;
+ if(!interactionAllowed(state,object))return action==="rest"?"Podejdź do właściwego stanowiska; użycie wymaga aktywnej gry.":"Nie można teraz korzystać z obiektu.";
  if(millActions(state,object)!==null)return useMillAction(state,object,action,recordObservation);
  if(typeof action==="string"&&action.startsWith("object_"))return performExtraObjectAction(state,object,action).message;
  if(typeof action==="string"&&action.startsWith("craft_"))return useCraft(state,object,action);

@@ -139,7 +139,7 @@ try{
  await page.evaluate(()=>{document.querySelector("#pauseBtn").click();document.querySelector("#saveBtn").click();});
  const readDev=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state);
  const beforeFill=await readDev();assert.equal(beforeFill.cityBackgroundState.playerTask.kind,"fill");
- await resumeDev();await page.waitForFunction(()=>document.querySelector("#world").dataset.playerClip==="work",{},{timeout:20000});
+ await resumeDev();await page.waitForFunction(()=>document.querySelector("#world").dataset.playerClip==="draw_water",{},{timeout:20000});
  await page.screenshot({path:"qa-artifacts/ui/city-npc-r5a.png"});
  await page.evaluate(()=>document.querySelector("#pauseBtn").click());
  await page.waitForFunction(()=>!document.querySelector("#clock").textContent.includes("Napełnij"),{},{timeout:12000});

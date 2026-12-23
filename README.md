@@ -2,7 +2,7 @@
 
 Offline 2D fantasy RPG and kingdom simulation — projekt rozwijany etapami zgodnie z GDD 1.0.
 
-## Stan: Alpha 0.4.2.3 — interakcje i animacje CTL
+## Stan: Alpha 0.4.2.4 — interakcje i animacje CTL
 Działa eksploracja 2D, walka, kampanie i zapis lokalny, atlas Minarolu, praktyka umiejętności, podstawowy handel/rzemiosło oraz poziomy 1–100 i trwałe atuty oraz specjalizacje walki i receptur. AGES i legacy zachowane. MFS/MTL, NPC, gospodarka i świat są rozwijane etapami. Użytkowanie wyposażenia ma kontekstowe animacje, a autorskie dekoracje można oglądać i wybierać w pobliżu.
 
 Kampania może zakończyć prolog podróżą do Brzeziny, zbadać stary młyn, odkryć magię i otrzymać skierowanie do Gogosa. Siedem nowych zadań pobocznych w prologu, Brzezinie i starym młynie. Pierwszy rozdział jest w trakcie wdrażania; szczegóły w [CHAPTER I](docs/story/CHAPTER_I.md).

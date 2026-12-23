@@ -1,3 +1,7 @@
+## Alpha 0.4.2.4 — INTERACTION-001 QA
+
+- Zachowano dawną funkcję informacyjną objectActions oraz semantykę komunikatu odpoczynku. Reguły ciał, jeńców i polowania pozostają w istniejących systemach; blokada zwykłych akcji i animacji poza dozwolonym stanem pozostaje. Nowy cache i aliasy 040024; poprzednie wersje zachowane.
+
 ## Alpha 0.4.2.3 — INTERACTION-001: wyposażenie i animacje
 
 - Wspólny indeks rzeczywistych obiektów MFS, pól podejścia i autorskich dekoracji; bez uznawania grafiki AGES za zasób. W pobliżu można kliknąć blokujący mebel/dekorację ścienną lub wybrać cel z listy; dywany pozostają przechodnie. Audyt 40 wnętrz Brzeziny: 392 obiekty (80 typów), 743 dekoracje, 191 stanowisk magazynowych, 27 mycia, 14 lektury. Nie wszystkie dekoracje mają dostępne podejście ani mechanikę użytkową.
