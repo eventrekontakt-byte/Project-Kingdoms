@@ -13,17 +13,298 @@ export const LIFE_BAGGAGE=Object.freeze({
  adulthood:{labor:[8,["rope",1],["bread",1]],trade:[18,["documents",1],["wine",1]],service:[12,["sword",1],["bandage",1]],craft:[12,["plank",1],["candle",1]],travel:[5,["dried-meat",1]],care:[7,["bandage",2],["bowl",1]]},
  acquired:{hardship:[0,["dried-meat",1]],rescue:[2,["bandage",1]],dispute:[3],invention:[3,["documents",1]],loss:[-8],responsibility:[4]}
 });
-const PRESET_COIN_ADJUST=Object.freeze({wanderer:0,farm_worker:-4,farmer:4,apprentice:-3,master_craftsman:12,merchant:12,innkeeper:6,mercenary:4,soldier:0,scholar:0,magic_adept:0,criminal:-4,impoverished_noble:-14,landowner:16,heir:24});
+// Preset histories use curated kits; custom histories retain additive lifepath rules.
+export const PRESET_BAGGAGE=Object.freeze({
+  "wanderer": [
+    12,
+    [
+      "dagger",
+      1,
+      "poor"
+    ],
+    [
+      "rope",
+      1
+    ],
+    [
+      "fishing-rod",
+      1
+    ],
+    [
+      "dried-meat",
+      2
+    ]
+  ],
+  "farm_worker": [
+    8,
+    [
+      "pickaxe",
+      1,
+      "poor"
+    ],
+    [
+      "grain",
+      2
+    ],
+    [
+      "rope",
+      1
+    ],
+    [
+      "bread",
+      2
+    ],
+    [
+      "cheese",
+      1
+    ]
+  ],
+  "farmer": [
+    18,
+    [
+      "grain",
+      4
+    ],
+    [
+      "fishing-rod",
+      1
+    ],
+    [
+      "rope",
+      1
+    ],
+    [
+      "cheese",
+      2
+    ]
+  ],
+  "apprentice": [
+    10,
+    [
+      "pickaxe",
+      1,
+      "poor"
+    ],
+    [
+      "wood",
+      2
+    ],
+    [
+      "charcoal",
+      3
+    ],
+    [
+      "iron-bar",
+      1
+    ]
+  ],
+  "master_craftsman": [
+    20,
+    [
+      "pickaxe",
+      1
+    ],
+    [
+      "iron-bar",
+      2
+    ],
+    [
+      "charcoal",
+      3
+    ]
+  ],
+  "merchant": [
+    38,
+    [
+      "purse",
+      1
+    ],
+    [
+      "documents",
+      1
+    ],
+    [
+      "wine",
+      2
+    ]
+  ],
+  "innkeeper": [
+    24,
+    [
+      "wine",
+      2
+    ],
+    [
+      "cheese",
+      3
+    ],
+    [
+      "bowl",
+      1
+    ],
+    [
+      "cup",
+      2
+    ]
+  ],
+  "mercenary": [
+    10,
+    [
+      "sword",
+      1
+    ],
+    [
+      "bandage",
+      2
+    ],
+    [
+      "dried-meat",
+      1
+    ]
+  ],
+  "soldier": [
+    8,
+    [
+      "sword",
+      1,
+      "poor"
+    ],
+    [
+      "shield",
+      1,
+      "poor"
+    ],
+    [
+      "bandage",
+      1
+    ]
+  ],
+  "scholar": [
+    20,
+    [
+      "book",
+      1
+    ],
+    [
+      "documents",
+      1
+    ],
+    [
+      "candle",
+      3
+    ],
+    [
+      "salve",
+      1
+    ]
+  ],
+  "magic_adept": [
+    16,
+    [
+      "book",
+      1
+    ],
+    [
+      "candle",
+      3
+    ],
+    [
+      "salve",
+      2
+    ],
+    [
+      "documents",
+      1
+    ]
+  ],
+  "criminal": [
+    5,
+    [
+      "shortbow",
+      1,
+      "poor"
+    ],
+    [
+      "arrow",
+      8
+    ],
+    [
+      "dagger",
+      1,
+      "poor"
+    ]
+  ],
+  "impoverished_noble": [
+    4,
+    [
+      "sword",
+      1,
+      "poor"
+    ],
+    [
+      "ring",
+      1
+    ],
+    [
+      "documents",
+      1
+    ],
+    [
+      "wine",
+      1
+    ]
+  ],
+  "landowner": [
+    30,
+    [
+      "ring",
+      1
+    ],
+    [
+      "documents",
+      1
+    ],
+    [
+      "grain",
+      3
+    ],
+    [
+      "purse",
+      1
+    ]
+  ],
+  "heir": [
+    40,
+    [
+      "ring",
+      1
+    ],
+    [
+      "documents",
+      1
+    ],
+    [
+      "purse",
+      1
+    ],
+    [
+      "wine",
+      1
+    ]
+  ]
+});
 export function plannedBaggage(rawProfile){
  const profile=normalizeProfile(rawProfile);
  if(profile?.version!==2)return null;
  let coins=4;const rows=[{itemId:"clothes"},{itemId:"bread",quantity:2},{itemId:"water-flask",waterPortions:3},{itemId:"bandage"}];
- for(const stage of LIFEPATH_STAGES){
+ if(profile.creationMode==="preset"){
+  const entry=PRESET_BAGGAGE[profile.scenario];if(!entry)throw Error("Missing preset baggage");
+  coins=entry[0];for(const [itemId,quantity,quality] of entry.slice(1))rows.push({itemId,quantity,...(quality?{quality}:{})});
+ }else for(const stage of LIFEPATH_STAGES){
   const entry=LIFE_BAGGAGE[stage.id]?.[profile.lifepath[stage.id]];
   if(!entry)throw Error("Missing baggage rule: "+stage.id);
   coins+=entry[0];for(const [itemId,quantity,quality] of entry.slice(1))rows.push({itemId,quantity,...(quality?{quality}:{})});
  }
- if(profile.creationMode==="preset")coins+=PRESET_COIN_ADJUST[profile.scenario]||0;
  coins=Math.max(0,coins);
  if(coins)rows.push({itemId:"coins",quantity:coins});
  if(rows.some(r=>!definition(r.itemId)))throw Error("Invalid starting item");
