@@ -6,13 +6,13 @@ import {vitalLimits} from "../systems/vitals.js?v=1.3.4";
 export const village="brzezina_001";
 import {roster} from "./brzezina-residents.js?v=1.1.0";
 const cast=roster.filter(r=>r.anchor).map(r=>[r.id,r.name,r.role,r.anchor.x,r.anchor.y]);
-const locals=roster.filter(r=>!r.anchor);
+const locals=roster.filter(r=>!r.anchor&&!r.innGuest);
 const dirs=[[1,0,"right"],[-1,0,"left"],[0,1,"down"],[0,-1,"up"]];
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const valid=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max?x:0;
 export function villageState(raw){
  const stage=valid(raw?.stage,5),ending=stage>=4&&raw?.ending==="peace"?"peace":stage>=4?"fight":"";
- const q={market:marketState(raw?.market),stage,ending,fish:valid(raw?.fish,2),letter:valid(raw?.letter,3),fight:null,positions:[]};
+ const q={market:marketState(raw?.market),stage,ending,fish:valid(raw?.fish,2),letter:valid(raw?.letter,3),fight:null,positions:[],adventurerRecruited:raw?.adventurerRecruited===true};
  const f=raw?.fight;
  if(f&&[2,3].includes(stage)&&f.id===(stage===2?"thug":"chief")&&valid(f.hp,stage===2?18:30)>0)
   q.fight={id:f.id,hp:f.hp,turn:valid(f.turn,999),guard:f.guard===true};
@@ -57,9 +57,16 @@ export function populate(bundle,q,p,clock){
  for(const a of actors)Object.assign(a,{map:village,direction:"down",started:-1,duration:420,color:"#826342",skin:"#e1b486"});
  const v={actors,key,point,next};
  if(clock)startDay(v,bundle,q,p,clock);
+ const inn=bundle.scenes.get(village+".b001.f0"),guestProfiles=roster.filter(r=>r.innGuest);
+ if(inn&&clock)for(const [i,r] of guestProfiles.entries()){
+  const a={id:r.id,name:r.name,role:r.role,direction:"down",started:-1,duration:650,color:"#826342",skin:"#e1b486"},targets=[{x:14,y:8},{x:13,y:14},{x:11,y:5},{x:7,y:15}];
+  const target=targets[i],free=[];for(let y=1;y<inn.height-1;y++)for(let x=1;x<inn.width-1;x++){if(!inn.blocked(x,y)&&!inn.portals.has(y*inn.width+x)&&!inn.doors.has(y*inn.width+x)&&!actors.some(n=>n.map===inn.id&&n.x===x&&n.y===y)&&!(p?.map===inn.id&&p.x===x&&p.y===y))free.push({x,y});}
+  const pos=free.sort((a,b)=>dist(a,target)-dist(b,target))[0];if(pos){Object.assign(a,pos,{map:inn.id,floor:0,innGuest:true,important:true});actors.push(a);}
+ }
  return v;
 }
 export function present(a,q){
+ if(a.id==="inn_adventurer"&&q.adventurerRecruited)return false;
  if(a.id==="thug")return q.stage===2;
  if(a.id==="chief")return q.stage===3;
  return true;

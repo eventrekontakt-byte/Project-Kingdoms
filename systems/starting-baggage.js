@@ -24,6 +24,12 @@ export function plannedBaggage(rawProfile){
   coins+=entry[0];for(const [itemId,quantity,quality] of entry.slice(1))rows.push({itemId,quantity,...(quality?{quality}:{})});
  }
  if(profile.creationMode==="preset")coins+=PRESET_COIN_ADJUST[profile.scenario]||0;
+ // Every history has a usable weapon, without duplicating an existing bow or sword.
+ if(!rows.some(r=>["sword","shortbow"].includes(r.itemId))){
+  const preset={farm_worker:"axe",farmer:"spear",apprentice:"dagger",master_craftsman:"axe",mercenary:"sword",soldier:"sword",criminal:"dagger",landowner:"sword",heir:"sword",impoverished_noble:"sword"};
+  const custom={labor:"axe",trade:"dagger",craft:"axe",travel:"spear",care:"dagger"};
+  rows.push({itemId:(profile.creationMode==="preset"?preset[profile.scenario]:custom[profile.lifepath.adulthood])||"dagger",quantity:1,quality:"poor"});
+ }
  coins=Math.max(0,coins);
  if(coins)rows.push({itemId:"coins",quantity:coins});
  if(rows.some(r=>!definition(r.itemId)))throw Error("Invalid starting item");

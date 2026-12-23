@@ -5,9 +5,9 @@ const cardinal=[[1,0],[-1,0],[0,1],[0,-1]];
 const d=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const night=clock=>clock.hour>=22||clock.hour<6;
 export const privateNightEntry=(clock,source,dest,homes)=>night(clock)&&source===VILLAGE&&homes.has(dest?.map);
-export const darkInterior=(clock,map)=>night(clock)&&map.startsWith(VILLAGE+".")&&map!==INN;
+export const darkInterior=(clock,map,interior=map.startsWith(VILLAGE+".")||map.startsWith("interior-"))=>night(clock)&&interior;
 function accessible(scene,x,y){return !!scene&&x>=0&&y>=0&&x<scene.width&&y<scene.height&&!scene.blocked(x,y);}
-function occupants(state,actors,map,x,y,except){return [state.player,...Object.values(state.encounter?.actors||{}),...actors].some(a=>a.id!==except&&a.map===map&&a.x===x&&a.y===y&&(a.vitals?.hp??a.hp??1)>0);}
+function occupants(state,actors,map,x,y,except){return [state.player,...Object.values(state.encounter?.actors||{}),...actors].some(a=>!a.escaped&&a.id!==except&&a.map===map&&a.x===x&&a.y===y&&(a.vitals?.hp??a.hp??1)>0);}
 export function followThroughDoor(state,j,previous,dest,scene,actors=[]){
  if(!j||j.order==="hold"||j.vitals?.hp<=0||j.map!==previous.map||j.floor!==previous.floor||!scene)return false;
  const seen=new Set(),queue=[{x:dest.x,y:dest.y}];
@@ -20,8 +20,8 @@ export function followThroughDoor(state,j,previous,dest,scene,actors=[]){
  }
  return false;
 }
-const waits=new Map();
-export function resetRefugeeMotion(){waits.clear();}
+const waits=new Map(),activities=new Map();
+export function resetRefugeeMotion(){waits.clear();activities.clear();}
 function nextTile(scene,actor,target,canStep){
  const queue=[{x:actor.x,y:actor.y,first:null}],seen=new Set([actor.y*scene.width+actor.x]);
  for(let i=0;i<queue.length;i++){const p=queue[i];if(d(p,target)===0)return p.first;
@@ -52,13 +52,26 @@ export function stepRefugees(state,bundle,actors,now){
   Object.assign(a,tile,{movePace:"walk",moveDurationMs:420});changed=true;
  }
  // Guests spread into the public room to keep the threshold clear.
- const guests=Object.values(state.encounter?.actors||{}).filter(a=>a.escort&&a.map===INN&&a.vitals?.hp>0);
+ const guests=[...Object.values(state.encounter?.actors||{}).filter(a=>a.escort&&a.map===INN&&a.vitals?.hp>0),...actors.filter(a=>a.innGuest&&a.map===INN&&!a.talking)];
  for(const a of guests){
   if(now<(waits.get(a.id)||0))continue;waits.set(a.id,now+650);
   const to=entries[0][1],spots=[];
-  for(let y=0;y<interior.height;y++)for(let x=0;x<interior.width;x++)if(d({x,y},to)>=3&&d({x,y},to)<=7&&accessible(interior,x,y)&&!interior.portals.has(y*interior.width+x)&&!occupants(state,actors,INN,x,y,a.id))spots.push({x,y});
-  if(d(a,to)>=3)continue;
-  for(const target of spots.sort((p,q)=>d(a,p)-d(a,q))){const step=nextTile(interior,a,target,(x,y,k)=>!interior.portals.has(k)&&!occupants(state,actors,INN,x,y,a.id));if(step){Object.assign(a,step,{movePace:"walk",moveDurationMs:650});changed=true;break;}}
+  for(let y=0;y<interior.height;y++)for(let x=0;x<interior.width;x++)if(d({x,y},to)>=3&&accessible(interior,x,y)&&!interior.portals.has(y*interior.width+x)&&!occupants(state,actors,INN,x,y,a.id))spots.push({x,y});
+  const index=guests.indexOf(a),phase=activities.get(a.id)||{phase:index,target:null,until:0};
+  if(now<phase.until)continue;
+  const fixtures=[...(interior.records?.values()||[])].filter(o=>["bar","table_large","table_small","bench","chair","water_jug_stand"].includes(o.type));
+  if(!phase.target){
+   const typeOrder=a.id==="inn_helper"?["bar","water_jug_stand","table_large"]:a.id==="inn_merchant"?["table_large","bar","table_small"]:a.id==="inn_bard"?["bench","table_small","bar"]:["table_large","bar","bench","chair"];
+   const types=typeOrder[phase.phase%typeOrder.length],matches=fixtures.filter(o=>o.type===types);
+   const f=matches[phase.phase%Math.max(1,matches.length)]||fixtures[phase.phase%Math.max(1,fixtures.length)],g=f?.geometry;
+   const targets=g?spots.slice().sort((p,q)=>d(p,g)-d(q,g)):spots.slice().sort((p,q)=>p.y-q.y||p.x-q.x);
+   phase.target=targets.find(t=>d(a,t)>1&&nextTile(interior,a,t,(x,y,k)=>!interior.portals.has(k)&&!occupants(state,actors,INN,x,y,a.id)))||null;
+   activities.set(a.id,phase);
+  }
+  if(!phase.target)continue;
+  if(d(a,phase.target)===0){a.innActivity=phase.phase%2?"work":"rest";phase.phase++;phase.target=null;phase.until=now+3500+index*450;changed=true;continue;}
+  const step=nextTile(interior,a,phase.target,(x,y,k)=>!interior.portals.has(k)&&!occupants(state,actors,INN,x,y,a.id));
+  if(step){delete a.innActivity;Object.assign(a,{fromX:a.x,fromY:a.y,started:now,duration:650},step,{movePace:"walk",moveDurationMs:650});changed=true;}else phase.target=null;
  }
  return changed;
 }

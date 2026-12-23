@@ -16,7 +16,7 @@ assert.ok(!graph.nodes.wake_hub.choices.some(c=>c.id==="recruit"));
 const home=VILLAGE+".b002.f0";assert.ok(privateNightEntry({hour:23},VILLAGE,{map:home},new Set([home])));
 assert.ok(!privateNightEntry({hour:12},VILLAGE,{map:home},new Set([home])));
 assert.ok(!privateNightEntry({hour:23},home,{map:VILLAGE},new Set([home])));
-assert.ok(darkInterior({hour:1},home));assert.ok(!darkInterior({hour:1},INN));
+assert.ok(darkInterior({hour:1},home));assert.ok(darkInterior({hour:1},INN));
 const j=encounter.actors[JASON],previous={...state.player};
 state.player={map:INN,floor:0,x:1,y:1};
 assert.ok(followThroughDoor(state,j,previous,state.player,inn,[]));

@@ -13,7 +13,7 @@ const fetcher=async p=>{try{const s=await readFile(new URL("../"+p,import.meta.u
 const results=await validateWorld("maps/",fetcher),v=results.find(v=>v.report.mapId==="prologue_001");
 assert.ok(v?.report.playable,JSON.stringify(v?.report.entries));assert.equal(v.report.counts.ERROR,0);assert.equal(v.bundle.manifest.kind,"story");assert.equal(v.bundle.manifest.previewOnly,false);assert.equal(v.report.readyForPublication,false);
 const s=v.bundle.scenes.get("prologue_001");assert.equal(s.width,96);assert.equal(s.height,96);assert.deepEqual(v.bundle.spawn,{map:"prologue_001",floor:0,x:81,y:85});
-const objects=[...new Set(s.objects.values())];assert.equal(objects.filter(o=>o.type==="actor_marker").length,11);assert.equal(objects.filter(o=>o.type==="corpse").length,8);assert.ok(objects.some(o=>o.type==="wagon"));assert.ok(objects.some(o=>o.type==="tree"));assert.equal(s.worldExits.length,0);
+const objects=[...new Set(s.objects.values())];assert.equal(objects.filter(o=>o.type==="actor_marker").length,10);assert.equal(objects.filter(o=>o.type==="corpse").length,8);assert.ok(objects.some(o=>o.type==="wagon"));assert.ok(objects.some(o=>o.type==="tree"));assert.equal(s.worldExits.length,0);
 const points=[[81,83],[67,73],[81,56],[50,58],[36,46],[15,23],[24,3],[24,0],[76,94]];
 for(const size of [1,2]){const q=[[81,85]],seen=new Set(["81,85"]);for(let i=0;i<q.length;i++){const [x,y]=q[i];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy,k=a+","+b;if(seen.has(k))continue;let ok=true;for(let u=0;u<size;u++)for(let z=0;z<size;z++)if(s.blocked(a+u,b+z))ok=false;if(ok){seen.add(k);q.push([a,b]);}}}for(const [x,y] of points)assert.ok(seen.has(x+","+y),size+" "+x+","+y);}
 console.log("Prologue MFS preview: valid geometry, both actor footprints, static markers and props");
@@ -52,8 +52,8 @@ console.log("M10-B actual MFS stream and bedroll: proximity, water persistence, 
 
 const makeProfile=(scenario="wanderer",creationMode="preset",lifepath=scenarioHistory(scenario))=>({version:2,lifepathVersion:LIFEPATH_VERSION,scenario,creationMode,attributes:balancedAttributes(),lifepath});
 const total=rows=>rows.reduce((n,r)=>n+r.quantity,0);
-for(const scenario of Object.keys(SCENARIOS)){const plan=plannedBaggage(makeProfile(scenario));assert.ok(plan?.loot.length);assert.equal(plan.loot.find(r=>r.itemId==="coins")?.quantity||0,plan.coins);assert.ok(plan.loot.every(r=>r.owner==="gracz"&&r.legal==="legal"&&r.origin===BAGGAGE_ID));assert.equal(plan.loot.find(r=>r.itemId==="water-flask").waterPortions,3);}
-for(const stage of LIFEPATH_STAGES){assert.deepEqual(Object.keys(LIFE_BAGGAGE[stage.id]).sort(),stage.options.map(o=>o.id).sort());for(const option of stage.options)assert.ok(plannedBaggage(makeProfile("wanderer","custom",{...scenarioHistory("wanderer"),[stage.id]:option.id}))?.loot.length);}
+for(const scenario of Object.keys(SCENARIOS)){const plan=plannedBaggage(makeProfile(scenario));assert.ok(plan?.loot.some(r=>["dagger","sword","axe","spear","shortbow"].includes(r.itemId)));assert.equal(plan.loot.find(r=>r.itemId==="coins")?.quantity||0,plan.coins);assert.ok(plan.loot.every(r=>r.owner==="gracz"&&r.legal==="legal"&&r.origin===BAGGAGE_ID));assert.equal(plan.loot.find(r=>r.itemId==="water-flask").waterPortions,3);}
+for(const stage of LIFEPATH_STAGES){assert.deepEqual(Object.keys(LIFE_BAGGAGE[stage.id]).sort(),stage.options.map(o=>o.id).sort());for(const option of stage.options)assert.ok(plannedBaggage(makeProfile("wanderer","custom",{...scenarioHistory("wanderer"),[stage.id]:option.id}))?.loot.some(r=>["dagger","sword","axe","spear","shortbow"].includes(r.itemId)));}
 assert.ok(plannedBaggage(makeProfile("heir")).coins>plannedBaggage(makeProfile("impoverished_noble")).coins);
 assert.ok(plannedBaggage(makeProfile("soldier")).loot.some(r=>r.itemId==="sword"));assert.ok(plannedBaggage(makeProfile("scholar")).loot.some(r=>r.itemId==="book"));
 const personal=objects.find(o=>o.id===BAGGAGE_ID);assert.ok(personal&&isContainer(personal));assert.equal(personal.loot,undefined);
@@ -656,7 +656,7 @@ console.log("COMBAT-002F R1: living interaction, real disarm/drop, ownership, gu
  Object.assign(f.player,{x:a.x-8,y:a.y});f.paused=true;stepCaptives(f,scene,[]);assert.equal(a.unattendedTicks,0);f.paused=false;
  for(let i=0;i<CAPTIVE_RULES.escapeTicks-1;i++)stepCaptives(f,scene,[]);assert.equal(a.captive,true);
  const half=loadGame(JSON.stringify(serializeGame(f)));assert.ok(half);assert.equal(half.encounter.actors[a.id].unattendedTicks,CAPTIVE_RULES.escapeTicks-1);
- const events=[];stepCaptives(f,scene,events);assert.equal(captiveActors(f).length,0);assert.equal(a.escaped,true);assert.equal(a.vitals.hp>0,true);assert.equal(events.length,1);assert.equal(nearbySurrendered(f).length,0);
+ const events=[];stepCaptives(f,scene,events);assert.equal(captiveActors(f).length,0);assert.equal(a.fleeing,true);assert.equal(a.vitals.hp>0,true);assert.equal(events.length,0);for(let i=0;i<200&&!a.escaped;i++){a.cooldown=0;stepCaptives(f,scene,[]);}assert.equal(a.escaped,true);assert.equal(nearbySurrendered(f).length,0);
  const after=loadGame(JSON.stringify(serializeGame(f)));assert.ok(after);assert.equal(after.encounter.actors[a.id].escaped,true);
 }
 console.log("COMBAT-002F R2: custody, local escort, hold, collision, pause, unattended escape and save");

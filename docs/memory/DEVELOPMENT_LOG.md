@@ -561,3 +561,5 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 - POLISH-001 QA: realna mapa r7/karczma (4 aktorów, test w ~23 s symulacji), brzezina-life i progression PASS. Offline readiness CI PASS. Zmienione stare asercje oraz browser scenariusze wydobycia i połowu na akcję narzędzia; ponowny CI wymagany.
 | 2026-12-23 | 0.4.2.9 POLISH-002 | Tracker, LOD CTL, ekran śmierci, Jason; Node PASS, browser/Android do odbioru | CHANGELOG |
 | 2026-12-23 | 0.4.2.10 POLISH-003 | Pierwsza pomoc, dialogi, loot, zakładki i drzewko; Node PASS | CHANGELOG |
+
+| 2026-12-23 | 0.4.2.11 POLISH-004 | Ucieczka jeńców, broń historii, karczma, zegar, noc, Jason panel | CHANGELOG |

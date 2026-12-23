@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {normalizeEncounter,stepCaptives,SCOUT,JASON,INN_ADVENTURER,recruitInnAdventurer,stepInnAdventurer,actorBlocks,actorMarker} from "../systems/party-combat.js";
+import {loadBrzezinaDev} from "../engine/mfs/brzezina-dev.js";
+import {villageState,populate,present} from "../engine/brzezina-life.js";
+import {stepRefugees,INN,resetRefugeeMotion,darkInterior} from "../engine/campaign-polish.js";
+import {validateMap} from "../engine/mfs/validator.js";
+const json=async path=>JSON.parse(await readFile(path,"utf8"));
+const m=await json("maps/prologue_001/manifest.json"),layers=Object.fromEntries(await Promise.all(Object.entries(m.files).map(async ([k,p])=>[k,await json("maps/prologue_001/"+p)])));layers.interiors=[];
+const result=validateMap(m,layers);assert.ok(result.report.playable,JSON.stringify(result.report.entries));
+const scene=result.bundle.scenes.get("prologue_001"),p={map:scene.id,floor:0,x:24,y:3};
+const e=normalizeEncounter({version:1,actors:{[SCOUT]:{x:36,y:46,surrendered:true,released:true}}});
+const state={player:p,encounter:e};const a=e.actors[SCOUT],start=[a.x,a.y];
+for(let i=0;i<800&&!a.escaped;i++){a.cooldown=0;stepCaptives(state,scene);}
+assert.ok(a.escaped);assert.notDeepEqual([a.x,a.y],start);assert.ok([0,95].includes(a.x)||[0,95].includes(a.y),"real exit edge");
+assert.ok(!actorBlocks(state,a.x,a.y));assert.equal(actorMarker(state,{id:a.id}),null);
+assert.ok(!layers.infrastructure.some(o=>o.id==="prologue_001.obj.chief"));
+const {bundle}=await loadBrzezinaDev("maps/",async path=>({ok:true,json:()=>json(path)}));
+const q=villageState(),v=populate(bundle,q,bundle.spawn,{day:1,hour:12,minute:0});
+const guests=v.actors.filter(a=>a.innGuest);assert.equal(guests.length,4);assert.ok(guests.every(a=>a.map===INN));
+assert.ok(q.market.shops.inn_merchant);
+const inn=bundle.scenes.get(INN),marek=guests.find(a=>a.id===INN_ADVENTURER);
+const adjacent=[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>({x:marek.x+x,y:marek.y+y})).find(t=>!inn.blocked(t.x,t.y));
+const st={player:{map:INN,floor:0,...adjacent},encounter:normalizeEncounter({version:1,actors:{[JASON]:{map:INN,x:3,y:3}},members:[JASON]}),brzezina:q,doors:{}};
+assert.ok(recruitInnAdventurer(st,marek));assert.ok(!present(marek,q));assert.ok(normalizeEncounter(st.encounter).members.includes(INN_ADVENTURER));assert.ok(villageState(q).adventurerRecruited);
+resetRefugeeMotion();const others=guests.filter(n=>present(n,q)),before=others.map(n=>[n.x,n.y]);for(let t=0;t<20000;t+=500)stepRefugees(st,bundle,others,t);assert.ok(others.some((n,i)=>n.x!==before[i][0]||n.y!==before[i][1]));
+assert.ok(darkInterior({hour:23},INN));assert.ok(!darkInterior({hour:12},INN));
+console.log("PASS POLISH-004: real prologue exit, deleted phantom, inn guests, shop, recruitment and night");

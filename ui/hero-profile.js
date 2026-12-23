@@ -1,5 +1,5 @@
 import {ATTRIBUTES,ATTRIBUTE_KEYS,START_BUDGET,START_MIN,START_MAX,SCENARIOS,scenarioHistory,LIFEPATH_VERSION,LIFEPATH_STAGES,lifepathModifiers,balancedAttributes,pointsUsed,normalizeProfile,derivedStats,effectiveAttributes} from "../systems/hero-profile.js?v=1.2.0";
-import {baggageDescription} from "../systems/starting-baggage.js?v=1.0.0";
+import {baggageDescription} from "../systems/starting-baggage.js?v=1.2.1";
 export function setupHeroProfile(){
  const $=id=>document.getElementById(id),rows=$("attributeRows"),scenario=$("heroScenario"),summary=$("heroDerived");const minimum=()=>Object.fromEntries(ATTRIBUTE_KEYS.map(k=>[k,START_MIN]));let a=minimum(),choices={},current=0,mode='custom';const refs={};
  scenario.replaceChildren(...Object.entries(SCENARIOS).map(([id,name])=>new Option(name,id)));

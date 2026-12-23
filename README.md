@@ -2,14 +2,16 @@
 
 Offline 2D fantasy RPG and kingdom simulation — projekt rozwijany etapami zgodnie z GDD 1.0.
 
-## Stan: Alpha 0.4.2.10 — samouczek fabularny i menu bohatera
+## Stan: Alpha 0.4.2.11 — karczma, jeńcy i interfejs
 Działa eksploracja 2D, walka, kampanie i zapis lokalny, atlas Minarolu, praktyka umiejętności, podstawowy handel/rzemiosło oraz poziomy 1–100 i trwałe atuty oraz specjalizacje walki i receptur. AGES i legacy zachowane. MFS/MTL, NPC, gospodarka i świat są rozwijane etapami. Cztery tempa ruchu (V lub przycisk, Shift — sprint), pościg eskorty, ruch po skosie, rzadsza kapitulacja i bufor następnej akcji walki. Użytkowanie wyposażenia ma kontekstowe animacje, a autorskie dekoracje można oglądać i wybierać w pobliżu.
 
 Kampania może zakończyć prolog podróżą do Brzeziny, zbadać stary młyn, odkryć magię i otrzymać skierowanie do Gogosa. Siedem nowych zadań pobocznych w prologu, Brzezinie i starym młynie. Po młynie Jason kieruje bohatera do Koronogrodu: 10 imiennych mieszkańców, 24 dotychczasowych NPC i mgłozależni przechodnie, 6 nowych zadań pobocznych, szkolenie u Gogosa (Iskra i Opatrzenie, księga magii K). Powrót zachodnią bramą. Pierwszy rozdział jest w trakcie wdrażania; szczegóły w [CHAPTER I](docs/story/CHAPTER_I.md).
 
 **To nadal wersja rozwojowa.** Szczegóły bieżącego checkpointu: [CHAT_HANDOVER](docs/memory/CHAT_HANDOVER.md) i [CHANGELOG](docs/CHANGELOG.md).
 
-Nowe w 0.4.2.10: bandaż od Jasona i ćwiczenie z I, reakcje w dialogach, dwustronny widok skrzyni z Zabierz wszystko, zakładki menu bohatera i drzewko atutów.
+Nowe w 0.4.2.11: aktywna karczma, kupiec i rekrutowalny Marek, ucieczki jeńców, broń początkowa, nocne wnętrza i zegar.
+
+W 0.4.2.10: bandaż od Jasona i ćwiczenie z I, reakcje w dialogach, dwustronny widok skrzyni z Zabierz wszystko, zakładki menu bohatera i drzewko atutów.
 
 W 0.4.2.9: aktywne zadania bez paneli DEV, CTL także przy uproszczonym tle, ekran porażki bez nadpisywania zapisu, silniejszy Jason (160 HP/E, 75 umiejętności, pancerz 80).
 

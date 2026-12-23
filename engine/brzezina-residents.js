@@ -20,5 +20,9 @@ export const roster=[
  {"id":"local8","name":"Hanka","role":"Krawcowa","home":"brzezina_001.b028.f0","bed":1,"job":{"map":"brzezina_001.b028.f0"},"station":"table_small","errandShop":"local4","errand":{"x":74,"y":45}},
  {"id":"local9","name":"Jarek","role":"Drwal","home":"brzezina_001.b017.f0","bed":0,"job":{"map":"brzezina_001.b004.f0"},"station":"log_stack","errand":{"x":104,"y":71},"shop":{"name":"Drwal","stock":{"wood":12},"recipe":[{},"wood",3,16],"delivery":["saw","wood",2,1]}},
  {"id":"local10","name":"Olga","role":"Zielarka","home":"brzezina_001.b027.f0","bed":1,"job":{"map":"brzezina_001.b010.f0"},"station":"alchemy","errand":{"x":44,"y":70},"shop":{"name":"Apteka","stock":{"nature.herb_chamomile":8,"nature.gather_wild_flax":6,"salve":3},"recipe":[{},"nature.herb_chamomile",3,14],"delivery":["herbal","nature.herb_chamomile",1,1]}},
- {"id":"local11","name":"Wanda","role":"Rybaczka","home":"brzezina_001.b025.f0","bed":0,"job":{"x":15,"y":54},"errand":{"x":58,"y":59},"shop":{"name":"Połów","stock":{"river-fish":4},"recipe":[{},"river-fish",2,8],"delivery":["inn","river-fish",1,2]}}
+ {"id":"local11","name":"Wanda","role":"Rybaczka","home":"brzezina_001.b025.f0","bed":0,"job":{"x":15,"y":54},"errand":{"x":58,"y":59},"shop":{"name":"Połów","stock":{"river-fish":4},"recipe":[{},"river-fish",2,8],"delivery":["inn","river-fish",1,2]}}, 
+ {"id":"inn_adventurer","name":"Marek","role":"Poszukiwacz przygód","innGuest":true},
+ {"id":"inn_merchant","name":"Sambor","role":"Wędrowny handlarz","innGuest":true,"shop":{"name":"Kram Sambora","stock":{"rope":3,"bandage":6,"dagger":2,"arrow":15,"dried-meat":5,"bread":4}}},
+ {"id":"inn_bard","name":"Mira","role":"Wędrowna śpiewaczka","innGuest":true},
+ {"id":"inn_helper","name":"Borys","role":"Pomocnik karczmarki","innGuest":true}
 ];

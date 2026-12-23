@@ -1,3 +1,6 @@
+## Alpha 0.4.2.11 — POLISH-004
+- Usunięte napisy formularza, startowa broń w dobytku każdej historii, usunięty statyczny wódz orków, po walce ukryty HUD i etykieta jeńca. Zwolnieni i niezatrzymani uciekają do krawędzi i znikają; stan zapisywany. Jason dostępny przez panel drużyny, reakcje zachowane. Karczma: ruch i zajęcia ocalałych, cztery nowe postacie z cyklami, handel Sambora, rekrutacja Marka z lokalnym podążaniem i rozkazami; pełny bojowy system kolejnych towarzyszy i podróż Marka do Koronogrodu pozostają do rozszerzenia. Nocne przyciemnienie wnętrz i stały zegar. Node testy polish-004, campaign-polish, brzezina-life, movement-combat, polish-003, offline-shell PASS. Pełny prologue-map lokalnie zablokowany brakiem innych map w częściowym checkout; wycinek realnego prologu PASS. Chromium/Android niepotwierdzone. Schema10, aliasy 040031.
+
 ## Alpha 0.4.2.10 — POLISH-003
 - Pierwsza rozmowa: rzeczywisty bandaż, uraz do opatrzenia, I i Użyj, wznowienie tej samej rozmowy po zamknięciu plecaka. Blokada ruchu/zapisu w trakcie, gracz nie może zgubić opatrunku; stary ukończony prolog bez wymuszenia powtórki.
 - Reakcje zadaniowe Jasona w oknie dialogowym z potwierdzeniem (nie toast).

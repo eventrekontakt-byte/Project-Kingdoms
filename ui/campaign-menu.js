@@ -48,6 +48,6 @@ export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onBrzezina,onA
  $("heroBack").onclick=()=>step(profile.mode()==="preset"?2:finalStep-1);
  $("mainCreate").onclick=()=>{const h=hero.choice(),p=profile.choice();if(currentStep!==finalStep||!heroReady||!h||!p){say("Rozdaj dokładnie 80 punktów i ukończ historię bohatera.");return;}run(()=>onCreate($("campaignName").value,h,p),"new");};
  $("mainControlMode").onchange=()=>onSettings($("mainControlMode").value);
- function initialize(){ready=true;try{registry.migrate();say("Zapisy lokalne · DEV pozostaje domyślny.");}catch(e){say(e.message);}refresh();}
+ function initialize(){ready=true;try{registry.migrate();say("");}catch(e){say(e.message);}refresh();}
  return {initialize,show,close,loadSession:fn=>run(fn),preview:()=>run(onPreview,"preview"),brzezina:()=>run(onBrzezina,"brzezina"),ages:same=>run(same?onAgesSame:onAges,"ages"),resetPreview:()=>run(onResetPreview,"preview"),active:()=>visible,hasSession:()=>hasSession,say,refresh};
 }

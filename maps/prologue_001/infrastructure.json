@@ -484,19 +484,6 @@
     "previewOnly": true
   },
   {
-    "id": "prologue_001.obj.chief",
-    "type": "actor_marker",
-    "name": "Dowódca napastników",
-    "geometry": {
-      "type": "point",
-      "x": 18,
-      "y": 24
-    },
-    "blocking": false,
-    "storyRole": "hostile",
-    "previewOnly": true
-  },
-  {
     "id": "prologue_001.obj.prisoner1",
     "type": "actor_marker",
     "name": "Uprowadzony podróżny",
