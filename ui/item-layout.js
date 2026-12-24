@@ -27,6 +27,6 @@ export function moveItemSlot(raw,rows,uid,index){
  while(slots.length&&!slots.at(-1))slots.pop();
  return slots;
 }
-export function normalizeItemLayout(raw,inventory,other=[]){
- return {player:reconcileItemSlots(raw?.player,inventory),companion:reconcileItemSlots(raw?.companion,other)};
+export function normalizeItemLayout(raw,inventory,other=[],members={}){
+ return {...Object.fromEntries(Object.entries(members).map(([id,items])=>[id,reconcileItemSlots(raw?.[id],items)])),player:reconcileItemSlots(raw?.player,inventory),companion:reconcileItemSlots(raw?.companion,other)};
 }

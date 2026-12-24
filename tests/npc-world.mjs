@@ -87,7 +87,7 @@ assert.ok(lena.vitals);Object.assign(p,{x:lena.x-1,y:lena.y});
 contact(w,state,lena);assert.equal(lena.playerMemory.visits,1);
 const record=w.save();w.restore(record);
 assert.equal(w.actors(state)[0].playerMemory.visits,1);
-assert.equal(w.actors(state).length,19);
+assert.equal(w.actors(state).length,23);
 console.log("PASS Brzezina · shared memory and registry, preserved local profile");
 // Bad data in one manifest must not prevent the rest of the world from loading.
 const oldError=console.error;

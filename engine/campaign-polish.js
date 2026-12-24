@@ -5,7 +5,7 @@ const cardinal=[[1,0],[-1,0],[0,1],[0,-1]];
 const d=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const night=clock=>clock.hour>=22||clock.hour<6;
 export const privateNightEntry=(clock,source,dest,homes)=>night(clock)&&source===VILLAGE&&homes.has(dest?.map);
-export const darkInterior=(clock,map,interior=map.startsWith(VILLAGE+".")||map.startsWith("interior-"))=>night(clock)&&interior;
+export const darkInterior=(clock,map,interior=map.startsWith(VILLAGE+".")||map.startsWith("interior-"))=>interior&&(clock.hour>=20||clock.hour<6);
 function accessible(scene,x,y){return !!scene&&x>=0&&y>=0&&x<scene.width&&y<scene.height&&!scene.blocked(x,y);}
 function occupants(state,actors,map,x,y,except){return [state.player,...Object.values(state.encounter?.actors||{}),...actors].some(a=>!a.escaped&&a.id!==except&&a.map===map&&a.x===x&&a.y===y&&(a.vitals?.hp??a.hp??1)>0);}
 export function followThroughDoor(state,j,previous,dest,scene,actors=[]){

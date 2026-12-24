@@ -563,3 +563,11 @@ Proceduralne grafiki zewnętrzne r2: dachy, drogi, kamień, roślinność, mury,
 | 2026-12-23 | 0.4.2.10 POLISH-003 | Pierwsza pomoc, dialogi, loot, zakładki i drzewko; Node PASS | CHANGELOG |
 
 | 2026-12-23 | 0.4.2.11 POLISH-004 | Ucieczka jeńców, broń historii, karczma, zegar, noc, Jason panel | CHANGELOG |
+
+
+# Alpha 0.4.2.17 — POLISH-005 · 24.12.2026
+Baza 0.4.2.16. POLISH-005: dialogi, standardowa walka w Brzezinie, woda, pola, HUD i minimapa; patrz docs/POLISH_0.4.2.17.md. Testy Node i aliasy; przeglądarka nieuruchomiona. Obciążenie kontekstu: wysokie.
+
+# Alpha 0.4.2.18 — finał dostępnej fabuły · 24.12.2026
+Punkt końcowy kampanii: pierwsza rozmowa z Gogosem w Koronogrodzie. Szkolenie dostępne osobno jako opcjonalna czynność. Poprawiono kierowanie znaczników do wejść, dostępność rozmowy z Gogosem, podgląd wyglądu i przejścia ilustracji. Baza pełna 0.4.2.17; schema 10, release 040038. Testy Node PASS, bez manualnego testu Chromium/Android. Raport: docs/POLISH_0.4.2.18.md.
+

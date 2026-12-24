@@ -17,3 +17,10 @@ const combined=normalizeHero({...DEFAULT_HERO,hair:"long",beard:"braided",hairCo
 import {skinGradient} from "../assets/catalogs/characters/animation-art.mjs";
 for(const skinColor of ["#749452","#557fa9"]){const h=normalizeHero({...DEFAULT_HERO,skinColor,beard:"full",hairColor:"#211b18",beardColor:"#dedbd2"});assert.equal(heroArtwork(h).selection.skinColor,skinColor);const defs='<defs><linearGradient id="skin"><stop stop-color="#eeeeee"/><stop stop-color="#bbbbbb"/><stop stop-color="#444444"/></linearGradient><linearGradient id="shirt"><stop stop-color="#abcdef"/></linearGradient></defs>';const next=skinGradient(defs,skinColor);assert.ok(next.includes(skinColor));assert.ok(next.includes('stop-color="#abcdef"'));assert.equal(skinGradient(defs,""),defs);}
 assert.equal(normalizeHero({...DEFAULT_HERO,skinColor:"blue"}),null);
+
+import {heroVisualAppearance} from "../ui/hero-creator.js";
+const appearance=heroVisualAppearance(DEFAULT_HERO,"south").key;
+for(const name of ["","A","Krzysztof","    "])assert.equal(heroVisualAppearance({...DEFAULT_HERO,name},"south").key,appearance);
+assert.notEqual(heroVisualAppearance({...DEFAULT_HERO,hair:"long"},"south").key,appearance);
+assert.notEqual(heroVisualAppearance(DEFAULT_HERO,"north").key,appearance);
+console.log("PASS creator preview key ignores names but updates visual selections and direction");

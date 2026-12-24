@@ -9,7 +9,7 @@ const prefix="prologue_001.obj.";
 const ACTORS={jason:"Jason Woolf",survivor:"Ranny podróżny",prisoner1:"Uprowadzony podróżny",prisoner2:"Uprowadzony podróżny",prisoner3:"Uprowadzony podróżny"};
 const names={tracks1:"Ślady na ziemi",tracks2:"Ślady na ziemi",tracks3:"Ślady na ziemi",wreck1:"Rozbity wóz karawany",wreck2:"Porzucony wóz karawany",weapon:"Porzucona broń",shelter:"Kryjówka",cage:"Klatka jeńców"};
 for(let i=1;i<=8;i++)names["corpse"+i]=[1,4,6].includes(i)?"Poległy ork":"Poległy podróżny";
-import {SIDE_CONTACTS,SUPPLIES,SIDE_MILLSTONE,SIDE_SACK} from "../story/chapter-sidequests.js?v=1.0.0";
+import {SIDE_CONTACTS,SUPPLIES,SIDE_MILLSTONE,SIDE_SACK} from "../story/chapter-sidequests.js?v=1.0.2";
 const SIDE_NAMES=Object.fromEntries(Object.entries(SIDE_CONTACTS).map(([id,name])=>["side.brzezina."+id,name]));
 const SIDE_TOPICS={...Object.fromEntries(SUPPLIES.map(d=>["side.brzezina."+d.npc,[d.id+"_accept",d.id+"_deliver"]])),"side.brzezina.inn":["orchard_accept","orchard_return"],"side.brzezina.local0":["orchard_message"],"side.brzezina.local7":["mill_memory"]};
 const VILLAGE_NAMES={"ch1.brzezina.inn":"Wera","ch1.brzezina.herbal":"Nadzieja","ch1.brzezina.elder":"Dobromir","ch1.brzezina.local7":"Ida"};
@@ -27,7 +27,7 @@ const validTopic=(actor,topic)=>Object.hasOwn(CITY_NAMES,actor)?cityTopic(actor,
 const trackable=s=>["discovered","accepted","in_progress","suspended"].includes(s);
 export function normalizeJournal(raw){
  const rows=raw?.statements&&typeof raw.statements==="object"&&!Array.isArray(raw.statements)?Object.entries(raw.statements):[];
- return {tracked:key(raw?.tracked)?raw.tracked:null,statements:Object.fromEntries(rows.filter(([id,r])=>key(id)&&key(r?.actor)&&key(r?.topic)&&id===r.actor+":"+r.topic&&actorName(r.actor)&&validTopic(r.actor,r.topic)&&text(r.text,600)&&stamp(r.at)).slice(0,256).map(([id,r])=>[id,{actor:r.actor,topic:r.topic,text:text(r.text,600),at:stamp(r.at)}]))};
+ return {tracked:key(raw?.tracked)?raw.tracked:null,statements:Object.fromEntries(rows.filter(([id,r])=>key(id)&&key(r?.actor)&&key(r?.topic)&&id===r.actor+":"+r.topic&&actorName(r.actor)&&validTopic(r.actor,r.topic)&&text(r.text,600)&&stamp(r.at)).slice(0,256).map(([id,r])=>[id,{actor:r.actor,topic:r.topic,text:text(r.text,600).replace(/Kryształ(ów|ach|ami|om|y|u|em|a)? Adanosa/g,"Klejnot$1 Adanosa"),at:stamp(r.at)}]))};
 }
 // Store the actual displayed authored response, never a choice preview or hidden node.
 export function recordHeard(state,actor,topic,spoken){

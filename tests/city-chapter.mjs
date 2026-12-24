@@ -31,13 +31,13 @@ assert.ok(crowd.actors.every(a=>fog.status(a.x,a.y)!==2&&graph.allowed(a.x,a.y))
 const night={...state.clock,hour:23};stepCityCrowd(crowd,graph,p,night,fog,[],1000);assert.equal(crowd.actors.length,5);
 const a=crowd.actors[0];assert.ok(yieldCityCrowd(crowd,graph,p,a.x,a.y,[],1100));
 console.log("PASS fog-aware crowd: hidden spawn, legal cells, day/night caps and player priority");
-assert.ok(validateQuestCatalog(QUESTS));
+assert.ok(validateQuestCatalog(QUESTS));assert.equal(QUESTS.find(q=>q.id===TRAINING_ID).category,"side");
 const jason="prologue_001.obj.jason";
 const s={...state,player:{...p,map:"brzezina_001",x:1,y:1,prologue:{awakening:"complete"}},quests:{[MAIN_PROLOGUE_ID]:{status:"success"},[MILL_ID]:{status:"success"}},encounter:{actors:{[jason]:{map:"brzezina_001",x:1,y:2,vitals:{hp:100}}}},dialogueMemory:{},inventory:[],equipment:{}};
 assert.ok(!admittedCity(s));revealMagic(s.player);assert.ok(admittedCity(s));
 updateQuests(s,QUESTS);const moved=planCityTravel(s,b.spawn,graph.scene);assert.equal(s.player.map,"brzezina_001");assert.equal(moved.player.map,"city_001");assert.equal(moved.encounter.actors[jason].order,"hold");updateQuests(moved,QUESTS);
 const g={id:GOGOS,map:"city_001",floor:0,x:10,y:75};Object.assign(moved.player,{x:11,y:75});
-for(const topic of ["introduction","theory","spark","practice_spark","heal","practice_heal","finish"]){assert.equal(cityTopics(moved,g)[0].id,"training:"+topic);assert.ok(applyCityTopic(moved,g,"training:"+topic).ok,topic);updateQuests(moved,QUESTS);}
+for(const topic of ["introduction","theory","spark","practice_spark","heal","practice_heal","finish"]){assert.equal(cityTopics(moved,g)[0].id,"training:"+topic);assert.ok(applyCityTopic(moved,g,"training:"+topic).ok,topic);updateQuests(moved,QUESTS);if(topic==="introduction"){assert.equal(moved.quests[GOGOS_ID].status,"success");assert.equal(moved.quests[TRAINING_ID],undefined);}}
 assert.equal(moved.quests[GOGOS_ID].status,"success");assert.equal(moved.quests[TRAINING_ID].status,"success");assert.deepEqual(normalizeMagic(moved.player.magic,moved.player).known,["spark","heal"]);
 assert.equal(Object.keys(normalizeJournal(moved.journal).statements).filter(k=>k.includes(":training:")).length,7);
 for(const d of CITY_SIDE){

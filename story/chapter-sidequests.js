@@ -1,6 +1,6 @@
 // CH1-SIDE-001. Optional stories, no dependencies from the main quest.
-import {QUESTS as BASE,admittedMill,canMillTravel as baseCan,planMillTravel as basePlan,villageJasonGraph as baseGraph,OLD_MILL,MILL_ROOM,MILL_ID,GROUP_IDS} from "./chapter-mill.js?v=1.0.0";
-export * from "./chapter-mill.js?v=1.0.0";
+import {QUESTS as BASE,admittedMill,canMillTravel as baseCan,planMillTravel as basePlan,villageJasonGraph as baseGraph,OLD_MILL,MILL_ROOM,MILL_ID,GROUP_IDS} from "./chapter-mill.js?v=1.0.3";
+export * from "./chapter-mill.js?v=1.0.3";
 const pro="prologue_001.obj.",village="brzezina_001",mill=MILL_ROOM+".";
 const obs=id=>({kind:"observation",id}),heard=(npc,id)=>({kind:"dialogue",actor:"side.brzezina."+npc,choice:"side:"+id});
 const all=(...conditions)=>({kind:"all",conditions}),any=(...conditions)=>({kind:"any",conditions});

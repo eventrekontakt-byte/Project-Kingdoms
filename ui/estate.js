@@ -1,20 +1,27 @@
+import {drawInteriorTile,drawInteriorFurniture} from "../engine/mfs/interior-renderer.js?v=1.0.0";
 import {workshopTools,renderEstateWorkshop} from "./estate-workshop.js?v=1.0.0";
-import {grant,plans,roofs,capacity,stages,amount,shape,fits} from "../engine/estate.js?v=1.0.0";
+import {roomLayout,crops,quote,percent,footprint,yardTypes,stains,flooring,grant,plans,roofs,capacity,stages,amount,shape,fits} from "../engine/estate.js?v=1.0.0";
 
 const directions=["północ","wschód","południe","zachód"];
 const price=([w,p,m])=>w+" drewna · "+p+" desek · "+m+" min";
+function surface(f,x,y){
+ const angle=f.style===2?((x+y)%2?45:135):f.style===1?90:0;
+ const width=[8,13,6][f.style];
+ return "repeating-linear-gradient("+angle+"deg,#21150970 0 1px,transparent 1px "+width+"px),"+stains[f.tint];
+}
 export function openEstate(m,state,save,close,route){
+ const indoors=m.indoors();
  const dialog=document.createElement("dialog");
  dialog.id="estatePanel";dialog.setAttribute("aria-label","Posiadłość");
  document.body.append(dialog);
- let id=[...m.plots.values()].find(p=>p.cells.has(m.key(state.player.x,state.player.y)))?.id||grant;
- let tool="bed",confirm=false,notice="",failed=false,workshopPos=null;
+ let id=indoors||[...m.plots.values()].find(p=>p.cells.has(m.key(state.player.x,state.player.y)))?.id||grant;
+ let outside="",size=0,style=0,tint=0,tool="bed",confirm=false,notice="",failed=false,workshopPos=null;
  const productionSettings={recipe:null,method:"standard",batches:1};
  const selected=Object.keys(m.get()).find(k=>m.plots.has(k));
- if(!m.plots.get(id).cells.has(m.key(state.player.x,state.player.y))&&selected)id=selected;
+ if(!indoors&&!m.plots.get(id).cells.has(m.key(state.player.x,state.player.y))&&selected)id=selected;
  function render(){
   const top=dialog.scrollTop;
-  dialog.replaceChildren();
+  dialog.onkeydown=null;dialog.replaceChildren();
   function el(tag,text,parent=dialog){
    const a=document.createElement(tag);a.textContent=text;parent.append(a);return a;
   }
@@ -60,7 +67,7 @@ export function openEstate(m,state,save,close,route){
    a.onclick=()=>{if(a.isConnected)fn();};return a;
   };
   function action(op,args){
-   try{m.change(id,op,args);if(op==="workshop_install")workshopPos=args.pos;else if(op==="workshop_remove")workshopPos=null;confirm=false;failed=!save();notice=failed?"Zmiany tylko w pamięci. Ponów zapis.":"Zapisano w DEV.";}
+   try{m.change(id,op,args);if(op==="workshop_install")workshopPos=args.pos;else if(op==="workshop_remove")workshopPos=null;confirm=false;failed=!save();notice=failed?"Zmiany tylko w pamięci. Ponów zapis.":"Zapisano.";}
    catch(e){notice=e.message;}
    render();
    if(op==="workshop_install"&&!failed)dialog.querySelector?.("[data-workshop-position]")?.scrollIntoView?.({block:"start"});
@@ -72,26 +79,83 @@ export function openEstate(m,state,save,close,route){
   el("div",amount(state,"coins")+" monet · "+amount(state,"wood")+" drewna · "+amount(state,"plank")+" desek",header);
   if(notice)el("div",notice,header).style.color="#ffcc87";
   if(failed)btn("Ponów zapis",()=>{failed=!save();if(!failed)notice="Zapisano.";render();},header);
+  if(!indoors){
   const select=el("select","");select.setAttribute("aria-label","Wybór działki");
   for(const q of m.plots.values()){
    const owner=m.get()[q.id];
-   const option=el("option",q.id.split(".").pop()+" · "+q.cells.size+" pól · "+(owner?"Twoja · "+owner.name:q.price?q.price+" monet":"Nadanie DEV"),select);
+   const option=el("option",q.id.split(".").pop()+" · "+q.cells.size+" pól · "+(owner?"Twoja · "+owner.name:q.price?q.price+" monet":"Bezpłatne nadanie"),select);
    option.value=q.id;option.selected=q.id===id;
   }
-  select.onchange=()=>{id=select.value;notice="";confirm=false;workshopPos=null;render();dialog.scrollTop=0;};
+  select.onchange=()=>{id=select.value;outside="";notice="";confirm=false;workshopPos=null;render();dialog.scrollTop=0;};
   el("p","Wjazd ("+f.x+", "+f.y+") · Twoja pozycja ("+state.player.x+", "+state.player.y+")");
   if(route)btn("Idź do wjazdu",()=>{const result=route(f);if(result===true)dialog.close();else{notice=result;render();}});
+  }
+  const here=m.inside(p),job=r?.job;
+  const estimate=(kind,a={})=>{
+   const [wood,plank,n]=quote(kind,b,a);
+   return wood+" drewna · "+plank+" desek · "+n+" × F";
+  };
+  if(r&&!here)el("p","Wejdź na działkę, by budować. Wybierz trasę do wjazdu.");
   if(!r){
    el("p",p.price?"Po zakupie możesz zaprojektować jeden budynek.":"Nadanie startowe obejmuje 5 sztuk drewna i 6 desek tylko do prac na tej działce.");
    btn(p.price?"Kup za "+p.price+" monet":"Odbierz działkę",()=>action("buy"));
   }else{
+   if(!here){dialog.scrollTop=0;return;}
+   if(!indoors){
+   if(m.atDoor(r))el("p","Przejdź przez otwarte drzwi. E obsługuje zamek i skrzydło drzwi.");
+   else if(b?.stage===3){
+    const d=shape(b);
+    el("p","Drzwi ("+d.entryX+", "+d.entryY+") · przejdź przez próg");
+    if(route)btn("Podejdź do drzwi",()=>{const result=route({x:d.entryX,y:d.entryY});if(result===true)dialog.close();else{notice=result;render();}});
+   }
+   for(const [index,a] of (r.yard||[]).entries())if(a.kind==="field"){
+    const info=m.status(a),n=info.seeds;
+    const row=el("section","Pole "+(a.size+2)+"×"+(a.size+2)+" ("+a.x+", "+a.y+") • "+info.label);
+    if(!m.onField(a)){
+     if(route)btn("Idź na pole",()=>{const result=route({x:a.x,y:a.y});if(result===true)dialog.close();else{notice=result;render();}},row);
+     continue;
+    }
+    const farm=(task,crop)=>action("farm",{task,crop,index});
+    if(!a.tilled)btn("Przekop • "+10*n+" min"+(id===grant&&!r.seedGrant?" · +3 ziarna":""),()=>farm("till"),row);
+    else if(!a.crop){
+     el("p","Siew • zużyjesz "+n+" szt. • "+5*n+" min",row);
+     for(const [crop,[name,hours]] of Object.entries(crops))
+      btn(name+" · "+hours+" h · masz "+amount(state,crop),()=>farm("sow",crop),row).disabled=amount(state,crop)<n;
+    }else if(info.left){
+     el("p","Przewidywany zbiór ×"+info.yieldCount+(a.watered?" • podlano":""),row);
+     if(!a.watered)btn("Podlej • 1 porcja wody • +"+n+" plonu",()=>farm("water"),row);
+    }else btn("Zbierz ×"+info.yieldCount,()=>farm("harvest"),row);
+   }
+   }
+   if(!amount(state,"builder_kit"))btn(id===grant&&!r.kitClaimed?"Odbierz narzędzia budowlane":"Kup narzędzia · 8 monet",()=>action("kit"));
+   else el("p","✓ Narzędzia w plecaku · 10 minut pracy za każde F");
+   if(job){
+    const [wood,plank]=quote(job.kind,b,job);
+    const label=yardTypes[job.kind]||({house:plans[b?.type]?.name,bed:"Łóżko",chest:"Skrzynia",floor:"Podłoga · "+flooring[job.style]})[job.kind];
+    el("strong",label+" · "+percent(job)+"% · "+job.done+"/"+job.total);
+    const bar=el("progress","");bar.max=job.total;bar.value=job.done;bar.style.cssText="width:100%;accent-color:#dbab5d";
+    el("p","Na placu · drewno "+job.wood+"/"+wood+" · deski "+job.plank+"/"+plank+" • Nadanie "+r.logs+" / "+r.boards);
+    if(job.wood<wood||job.plank<plank)btn("Dostarcz materiały",()=>action("deliver"));
+    else {
+     const d=b&&shape(b);
+     el("p",m.nearby(r)?"Pracuj klawiszem F lub przyciskiem.":yardTypes[job.kind]?"Podejdź do zaznaczonego miejsca.":job.kind==="house"?"Stań obok fundamentów.":"Stań przed drzwiami ("+d.entryX+", "+d.entryY+").");
+     btn("F · Pracuj",()=>action("work")).disabled=!m.nearby(r);
+    }
+    if(!job.done&&!job.wood&&!job.plank)btn("Anuluj prace",()=>action("cancel"));
+   }else{
    const name=el("input","");name.value=r.name;name.maxLength=30;name.setAttribute("aria-label","Nazwa posiadłości");
    btn("Zmień nazwę",()=>action("name",{name:name.value}));
    if(r.logs||r.boards)el("p","Pozostało z nadania · "+r.logs+" drewna · "+r.boards+" desek");
+   if(!indoors){
+   el("section","Ogród · wybierz obiekt, potem wskaż miejsce na planie");
+   for(const [kind,label] of Object.entries(yardTypes))btn(label,()=>{outside=outside===kind?"":kind;render();},dialog,outside===kind);
+   if(outside==="field")for(let i=0;i<3;i++)btn((i+2)+"×"+(i+2),()=>{size=i;render();},dialog,size===i);
+   if(outside)el("p",estimate(outside,{size})+" · kliknij lewy górny róg, aby założyć plac.");
    if(!b?.stage){
+    el("section","Budynek · wielkość i ustawienie");
     el("p","Wybierz projekt. Dotknij pola, by ustawić lewy górny róg.");
     function suggest(type,side,fallback=false){
-     const a=m.suggest(p,type,side)||(fallback?[0,1,2,3].map(d=>m.suggest(p,type,d)).find(Boolean):null);
+     outside="";const a=m.suggest(p,type,side)||(fallback?[0,1,2,3].map(d=>m.suggest(p,type,d)).find(Boolean):null);
      if(a)action("plan",a);else{notice="Brak miejsca w tym ustawieniu.";render();}
     }
     plans.forEach((v,i)=>btn(v.name+" "+v.w+"×"+v.h,()=>suggest(i,b?.side??Math.max(0,["north","east","south","west"].indexOf(f.direction)),true),dialog,b?.type===i));
@@ -100,6 +164,8 @@ export function openEstate(m,state,save,close,route){
      if(m.legal(p,next))action("plan",next);else suggest(b.type,side);
     });
    }
+  }
+  }
   }
   function grid(cols,rows,cell){
    const g=el("div","");g.className="land";g.style.width=cols*38+"px";g.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";
@@ -110,31 +176,52 @@ export function openEstate(m,state,save,close,route){
    }
   }
   const d=b&&shape(b);
-  grid(p.right-p.left+1,p.bottom-p.top+1,(u,v)=>{
+  if(!indoors)grid(p.right-p.left+1,p.bottom-p.top+1,(u,v)=>{
    const x=p.left+u,y=p.top+v;
    if(!p.cells.has(m.key(x,y)))return;
    const house=b&&fits(b,x,y),door=d&&x===d.x&&y===d.y,front=x===f.x&&y===f.y;
+   const obj=[...(r?.yard||[]),...(yardTypes[job?.kind]?[job]:[])].find(a=>footprint(a).some(([u,v])=>x===u&&y===v));
+   if(obj)return [obj===job?"⚒":obj.kind==="field"?"≋":obj.kind==="table"?"T":"Ł",obj===job?"#bc873f":"#745133",null,yardTypes[obj.kind]];
    return [door?"◆":front?"W":x===state.player.x&&y===state.player.y?"●":"",house?roofs[b.roof]:front?"#a57836":"#42624a",
-    b&&!b.stage?()=>action("plan",{...b,x,y}):null,"Pole "+x+", "+y];
+    job?null:outside?()=>{const kind=outside;outside="";action("start",{kind,x,y,size});}:b&&!b.stage?()=>action("plan",{...b,x,y}):null,"Pole "+x+", "+y];
   });
-  el("p","W · wjazd     ◆ · drzwi     ● · gracz");
-  if(b){
+  if(!indoors)el("p","W · wjazd     ◆ · drzwi     ● · gracz");
+  if(job&&b?.stage===3&&!yardTypes[job.kind]){
+   el("section","Wnętrze · prace w toku");
+   grid(d.W*2,d.H*2,(x,y,pos)=>{
+    const laid=job.kind==="floor"&&pos<Math.floor(d.W*d.H*4*job.done/job.total);
+    return [pos===job.pos?"⚒":pos===b.bed?"Ł":pos===b.chest?"S":b.workshops?.[pos]?"W":"",
+      pos===job.pos?"#bc873f":laid?stains[job.tint]:b.flooring?stains[b.flooring.tint]:"#77726a",null,"Wnętrze "+(pos+1)];
+   });
+  }
+  if(b&&!job){
    const plan=plans[b.type];el("strong",plan.name+" · "+stages[b.stage]+" · wejście na "+directions[b.side]);
    if(b.stage<3){
-    el("p","Do ukończenia · "+price(plan.steps.slice(b.stage).reduce((a,c)=>a.map((n,i)=>n+c[i]),[0,0,0])));
-    btn(["Połóż fundamenty","Wznieś konstrukcję","Wykończ budynek"][b.stage]+" · "+price(plan.steps[b.stage]),()=>action("build",{stage:b.stage}));
+    el("p","Kolor dachu · koszt zależy od pokrycia");
+    ["Cegła","Mech","Łupek"].forEach((label,roof)=>btn(label,()=>action("roof",{roof}),dialog,b.roof===roof));
+    el("p",estimate("house"));
+    btn("Zatwierdź plac budowy",()=>action("start",{kind:"house"}));
    }
-   el("p","Pokrycie dachu");
-   ["Cegła","Mech","Łupek"].forEach((label,roof)=>btn(label,()=>action("roof",{roof}),dialog,b.roof===roof));
    if(b.stage===3){
-    el("section","Wyposażenie · wybierz mebel, potem wolne pole. Przenoszenie jest bezpłatne.");
-    for(const [item,label,n] of [["bed","Łóżko",2],["chest","Skrzynia +16",1]])
-     btn(label+(b[item]==null?" · deski ×"+n+" · 15 min":" · przenieś"),()=>{tool=item;render();},dialog,tool===item);
+    el("section","Wnętrze · "+(b.flooring?flooring[b.flooring.style]:"stan deweloperski"));
+    flooring.forEach((v,i)=>btn(v,()=>{style=i;render();},dialog,i===style));
+    el("p","Wybarwienie");
+    ["Miód","Kasztan","Orzech","Popiół"].forEach((v,i)=>btn(v,()=>{tint=i;render();},dialog,i===tint).style.borderBottom="6px solid "+stains[i]);
+    const sample=el("div","");
+    sample.style.cssText="height:42px;border-radius:4px;margin:6px;background:"+surface({style,tint},0,0);
+    el("p",estimate("floor",{style}));
+    btn("Zaplanuj podłogę",()=>action("start",{kind:"floor",style,tint}));
+    el("section","Wyposażenie · wybierz mebel i wskaż miejsce na planie wnętrza.");
+    for(const [item,label] of [["bed","Łóżko"],["chest","Skrzynia +16"]])
+     btn(label+" · "+estimate(item),()=>{tool=item;render();},dialog,tool===item);
     workshopTools({el,btn,dialog,tool,choose:value=>{tool=value;render();}});
-    grid(d.W*2,d.H*2,(x,y,pos)=>[pos===b.bed?"Ł":pos===b.chest?"S":b.workshops?.[pos]?"W":"",b.workshops?.[pos]?pos===workshopPos?"#b38b46":"#58745d":"#775639",()=>{
+    const layout=roomLayout(b);
+    el("p","◆ · wejście  Ł · łóżko  S · skrzynia  W · warsztat");
+    grid(d.W*2,d.H*2,(x,y,pos)=>[pos===layout.start?"◆":pos===b.bed?"Ł":pos===b.chest?"S":b.workshops?.[pos]?"W":"",b.workshops?.[pos]?pos===workshopPos?"#b38b46":"#58745d":b.flooring?surface(b.flooring,x,y):"#77726a",()=>{
+     if(pos===layout.start)return;
      if(b.workshops?.[pos]){workshopPos=pos;render();dialog.querySelector?.("[data-workshop-position]")?.scrollIntoView?.({block:"start"});return;}
      if(tool.startsWith("workshop:"))action("workshop_install",{kind:tool.split(":")[1],pos});
-     else action("furnish",{item:tool,pos});
+     else action("start",{kind:tool,pos});
     },"Wnętrze "+(pos+1)+(b.workshops?.[pos]?" · warsztat":"")]);
     if(workshopPos!==null&&b.workshops?.[workshopPos])renderEstateWorkshop({el,btn,dialog,state,b,pos:workshopPos,action,settings:productionSettings});
     el("section","Na działce lub przy wjeździe · magazyn "+(r.wood+r.plank)+"/"+capacity(b));
@@ -145,21 +232,94 @@ export function openEstate(m,state,save,close,route){
     if(b.bed!=null)for(const minutes of [60,480])btn("Odpocznij "+minutes/60+" godz.",()=>action("rest",{minutes}));
    }
    el("section","Do prac i magazynu użyjesz legalnych, niezałożonych przedmiotów zwykłej jakości w pełnym stanie.");
-   if(confirm){
+   if(!indoors)if(confirm){
     el("p","Stracisz budynek, wyposażenie i zużyte materiały. Działka pozostanie twoja.");
     btn("Potwierdź",()=>action("remove",{confirm:true}));btn("Wróć",()=>{confirm=false;render();});
    }else btn(b.stage?"Rozbierz · 30 min":"Usuń projekt",()=>{confirm=true;render();dialog.scrollTop=dialog.scrollHeight;});
   }
-  dialog.scrollTop=top;
+  dialog.onkeydown=e=>{
+   if(e.code==="KeyF"&&job){e.preventDefault();e.stopPropagation();if(!e.repeat)action("work");}
+  };
+  dialog.scrollTop=job?0:top;
  }
- dialog.onclose=()=>{dialog.remove();close();};render();dialog.showModal();
+ const keyboard=e=>{
+  if(dialog.open&&dialog.onkeydown&&e.code==="KeyF"&&!e.target?.matches?.("input,textarea,select")){
+   e.stopImmediatePropagation();dialog.onkeydown(e);
+  }
+ };
+ globalThis.addEventListener?.("keydown",keyboard,true);
+ dialog.onclose=()=>{globalThis.removeEventListener?.("keydown",keyboard,true);dialog.remove();close();};render();dialog.showModal();
 }
 
-export function drawEstate(ctx,m,cx,cy,w,h,size){
+export function drawEstateRoom(ctx,scene,r,doors){
+ const b=r.building,L=roomLayout(b);
+ for(let y=0;y<scene.height;y++)for(let x=0;x<scene.width;x++){
+  const t=scene.tile(x,y),i=(y-1)*L.cols+x-1;
+  if(t==="wall"||t==="door"){
+   drawInteriorTile(ctx,t,x,y);
+   if(t==="door"){
+    const d=scene.doors.get(y*scene.width+x);
+    drawThreshold(ctx,x,y,doors?.[d.id]||d.initial);
+   }
+   continue;
+  }
+  const f=r.job?.kind==="floor"&&i<Math.floor(L.cols*L.rows*r.job.done/r.job.total)?r.job:b.flooring;
+  drawInteriorTile(ctx,f?"wood":"stone",x,y);
+  if(f){
+   ctx.fillStyle=stains[f.tint]+"cd";ctx.fillRect(x,y,1,1);
+   ctx.save();ctx.translate(x+.5,y+.5);ctx.rotate(f.style===1?Math.PI/2:f.style===2?(x+y)%2*Math.PI/2:0);
+   ctx.fillStyle="#29180755";
+   for(let j=0;j<(f.style===2?5:3);j++)ctx.fillRect(-.5,j/(f.style===2?5:3)-.5,1,.028);
+   ctx.restore();
+  }
+  if(t==="object"){
+   const type=b.bed===i?"bed_single":b.chest===i?"crate":"workbench";
+   drawInteriorFurniture(ctx,{type,geometry:{type:"rect",x,y,w:1,h:1},rotation:0});
+  }else if(r.job?.pos===i){ctx.fillStyle="#ffca6975";ctx.fillRect(x+.09,y+.09,.82,.82);}
+ }
+}
+function drawThreshold(ctx,x,y,status){
+ ctx.fillStyle=status==="open"?"#241c16":status==="locked"?"#802d21":"#73462c";
+ ctx.fillRect(x+.08,y+.04,.84,.92);
+ ctx.fillStyle=status==="open"?"#f7cf80":"#deb864";
+ if(status==="open")ctx.fillRect(x+.08,y+.82,.84,.12);
+ else {ctx.fillRect(x+.12,y+.23,.76,.07);ctx.fillRect(x+.12,y+.72,.76,.07);ctx.fillRect(x+.65,y+.46,.12,.12);}
+}
+export function drawEstate(ctx,m,cx,cy,w,h,size,doors){
  ctx.save();ctx.translate(w/2-cx*size,h/2-cy*size);ctx.scale(size,size);
  for(const [id,r] of Object.entries(m.get())){
   const p=m.plots.get(id),f=p.fronts[0],b=r.building;
   ctx.fillStyle="#f1cc7d";ctx.fillRect(f.x+.4,f.y+.15,.2,.8);ctx.fillRect(f.x+.45,f.y+.15,.47,.3);
+  ctx.save();ctx.strokeStyle="#f1cc7d99";ctx.lineWidth=.055;ctx.setLineDash([.2,.15]);
+  ctx.strokeRect(p.left,p.top,p.right-p.left+1,p.bottom-p.top+1);ctx.restore();
+  for(const a of [...(r.yard||[]),...(yardTypes[r.job?.kind]?[r.job]:[])]){
+   const field=a.kind==="field"&&a!==r.job?m.status(a):null;
+   for(const [u,v] of footprint(a)){
+    ctx.fillStyle=a===r.job?"#b8834188":a.kind==="field"?"#6e482f":"#493323";
+    ctx.fillRect(u,v+.08,1,.84);
+    ctx.fillStyle=a===r.job?"#eac382":a.kind==="field"?"#956445":"#be8954";
+    for(let i=0;i<3;i++)ctx.fillRect(u+.03,v+.15+i*.23,.94,a.kind==="bench"?.12:.18);
+    if(field&&a.tilled){
+     ctx.fillStyle=a.watered?"#422d20":"#613c26";
+     ctx.fillRect(u,v,.99,.99);
+     for(const dx of [.22,.5,.78]){
+      ctx.fillStyle="#291a1377";ctx.fillRect(u+dx-.06,v,.12,.98);
+      if(!a.crop)continue;
+      for(const dy of [.4,.85]){
+       const h=.09+field.progress*.0036;
+       ctx.fillStyle="#70933d";ctx.fillRect(u+dx-.035,v+dy-h,.07,h);
+       ctx.fillStyle=field.left?"#a7c456":field.color;
+       ctx.fillRect(u+dx-.09,v+dy-h,.18,.12);
+      }
+     }
+    }
+   }
+  }
+  if(r.job){
+   const a=r.job,t=yardTypes[a.kind]?a:b;
+   ctx.fillStyle="#1b1916";ctx.fillRect(t.x,t.y-.22,2,.19);
+   ctx.fillStyle="#e5b459";ctx.fillRect(t.x,t.y-.22,2*a.done/a.total,.19);
+  }
   if(!b)continue;
   const {W,H,x,y}=shape(b);
   ctx.save();ctx.translate(b.x,b.y);
@@ -187,6 +347,7 @@ export function drawEstate(ctx,m,cx,cy,w,h,size){
   }
   ctx.fillStyle="#40291c";ctx.fillRect(x-b.x+.16,y-b.y+.12,.68,.86);
   ctx.fillStyle="#f4c368";ctx.fillRect(x-b.x+.28,y-b.y+.28,.44,.28);
+  if(b.stage===3)drawThreshold(ctx,x-b.x,y-b.y,doors?.[id+".drzwi"]||"open");
   ctx.restore();
  }
  ctx.restore();

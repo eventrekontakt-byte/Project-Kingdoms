@@ -11,7 +11,8 @@ const {bundle}=await loadBrzezinaDev("maps/",async path=>({ok:true,json:async()=
 const state={buildingEdits:{},inventory:[],equipment:{},player:{...bundle.spawn},clock:{day:1,hour:8,minute:0},camera:{zoom:1}};
 state.player.vitals=normalizeVitals({},state.player);
 const m=estateManager(bundle,state),p=m.plots.get(grant),act=(op,args)=>m.change(grant,op,args);
-act("buy");const plan=m.suggest(p,0,2);act("plan",plan);for(let stage=0;stage<3;stage++)act("build",{stage});
+act("buy");const beforePlan={...state.player};Object.assign(state.player,p.fronts[0]);const plan=m.suggest(p,0,2);act("plan",plan);for(let stage=0;stage<3;stage++)act("build",{stage});
+state.player=beforePlan;
 const b=()=>m.get()[grant].building,ws=pos=>b().workshops[pos],qty=(rows,id)=>rows.filter(r=>r.itemId===id).reduce((n,r)=>n+r.quantity,0),inv=id=>qty(state.inventory,id);
 assert.equal(Object.values(FACILITIES).length,8);assert.equal(new Set(Object.keys(FACILITIES).flatMap(k=>recipesFor(k).map(r=>r.id))).size,21);
 const fail=(op,args)=>{const before=structuredClone(state);assert.throws(()=>act(op,args));assert.deepEqual(state,before);};

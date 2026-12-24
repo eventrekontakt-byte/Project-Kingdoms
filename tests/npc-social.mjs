@@ -106,7 +106,7 @@ console.log("PASS stolen bread excluded from gifts and provisions");
  }
  const social=w.save().maps.brzezina_001.social;
  assert.ok(social.meetings.length>0);
- assert.ok(w.actors(state).every(a=>a.sleeping&&!a.talk));
- assert.equal(w.actors(state).length,19);
- console.log("PASS Brzezina ·",social.meetings.length,"pairs,",social.meetings.reduce((sum,m)=>sum+m.count,0),"completed meetings, all home");
+ assert.ok(w.actors(state).filter(a=>!a.innGuest).every(a=>a.sleeping&&!a.talk));
+ assert.equal(w.actors(state).length,23);
+ console.log("PASS Brzezina ·",social.meetings.length,"pairs,",social.meetings.reduce((sum,m)=>sum+m.count,0),"completed meetings, residents home");
 }

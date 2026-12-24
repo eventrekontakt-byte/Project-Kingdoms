@@ -1,3 +1,11 @@
+# Alpha 0.4.2.18 — finał dostępnej fabuły · 24.12.2026
+Punkt końcowy kampanii: pierwsza rozmowa z Gogosem w Koronogrodzie. Szkolenie dostępne osobno jako opcjonalna czynność. Poprawiono kierowanie znaczników do wejść, dostępność rozmowy z Gogosem, podgląd wyglądu i przejścia ilustracji. Baza pełna 0.4.2.17; schema 10, release 040038. Testy Node PASS, bez manualnego testu Chromium/Android. Raport: docs/POLISH_0.4.2.18.md.
+
+# Aktualny checkpoint 0.4.2.17
+- Ręczny odbiór drogi do Brzeziny, Kruka/Sęka, nocnego oświetlenia, pozycji zegara i ikon potrzeb na PC/Android.
+- Dalsze rozszerzenie rolnictwa o wielopolowe uprawy własnościowe i prawdziwe umowy z NPC poza dotychczasowym polem pilotażowym.
+- Synchronizacja paczki z nowszym repozytorium po potwierdzeniu właściwej bazy.
+
 # POLISH-004 — odbiór
 - QA Chromium/Android, rozbudowa walki i podróży kolejnych towarzyszy.
 

@@ -1,27 +1,11 @@
-# Alpha 0.4.2.11 — POLISH-004
-2026-12-23 | Alpha 0.4.2.11 — POLISH-004; baza c208700. Usunięte napisy formularza, startowa broń w dobytku każdej historii, usunięty statyczny wódz orków, po walce ukryty HUD i etykieta jeńca. Zwolnieni i niezatrzymani uciekają do krawędzi i znikają; stan zapisywany. Jason dostępny przez panel drużyny, reakcje zachowane. Karczma: ruch i zajęcia ocalałych, cztery nowe postacie z cyklami, handel Sambora, rekrutacja Marka z lokalnym podążaniem i rozkazami; pełny bojowy system kolejnych towarzyszy i podróż Marka do Koronogrodu pozostają do rozszerzenia. Nocne przyciemnienie wnętrz i stały zegar. Node testy polish-004, campaign-polish, brzezina-life, movement-combat, polish-003, offline-shell PASS. Pełny prologue-map lokalnie zablokowany brakiem innych map w częściowym checkout; wycinek realnego prologu PASS. Chromium/Android niepotwierdzone. Schema10, aliasy 040031.
+# Alpha 0.4.2.18 — finał dostępnej fabuły · 24.12.2026
+Punkt końcowy kampanii: pierwsza rozmowa z Gogosem w Koronogrodzie. Szkolenie dostępne osobno jako opcjonalna czynność. Poprawiono kierowanie znaczników do wejść, dostępność rozmowy z Gogosem, podgląd wyglądu i przejścia ilustracji. Baza pełna 0.4.2.17; schema 10, release 040038. Testy Node PASS, bez manualnego testu Chromium/Android. Raport: docs/POLISH_0.4.2.18.md.
 
-# Aktualizacja Alpha 0.4.2.10 — POLISH-003
-Fabularny samouczek bandaża, dialogowe reakcje Jasona, skrzynia z dwoma panelami i realnym transferem, wspólne menu bohatera i drzewko istniejących atutów. Node PASS; odbiór Chromium/Android otwarty. Schema10.
- 
-# Aktualizacja Alpha 0.4.2.9 — POLISH-002
-Tracker bez przycisków DEV, CTL dynamiczny przy LOD, modal porażki i blokada zapisu 0 HP; Jason 160 HP/E, statystyki i szybsza walka, migracja starych zapisów. Node polish-002, movement-combat, campaign-polish, brzezina-life PASS. Odbiór rzeczywistej przeglądarki/Android i CI otwarty. Schema10.
-
-# Aktualizacja Alpha 0.4.2.8 — POLISH-001
-
-Interfejs pauzy, pasek szybkiego dostępu i stan bohatera, ruch i dialogi Jasona, cywilne zachowania ocalałych, nocny dostęp i oświetlenie Brzeziny oraz akcje kilofa/wędki. Zachowany model zapisu schema10 i r7. Do odbioru: przeglądarka/Android, rzeczywiste mapy i grafiki.
-
-# PROJECT_STATE — CMS 1.0
-
-## Aktualny checkpoint 2026-12-23 — Alpha 0.4.2.7
-CH1-003: Koronogród, r2 192×192 / 128 scen. 24 dotychczasowych NPC + 10 imiennych (w tym Gogos), do 18/5 lokalnych przechodniów zależnych od mgły i pory dnia. Stałe życie wg systemu Brzeziny. Kampania: 120 min z Brzeziny po młynie, powrót zachodnią bramą; Jason zostaje z własnym zadaniem. 6 zadań pobocznych, nauka dwóch czarów, panel many/K, stan znanych czarów zapisany. Node city-chapter i progression PASS. 56 aliasów / 642 URL, schema10. Odbiór PC/Android, pełne M09 i dalszy CH1 otwarte.
-
-## CH1-002 — stan fabularny zachowany
-Stary młyn MFS r1 48×48, wnętrze 12×16, review/previewOnly, 0 ERROR/1 WARNING. Jason, wyjazd i powrót po 30 min, ocaleni w Brzezinie. Runiczna skrzynia: pierwszy impuls (8 MP), karta przewozowa, rozmowa o Kryształach Adanosa, skierowanie do Gogosa. Potencjał średni, mana z WIL/INT, regeneracja, bez wyuczonych zaklęć do chwili nauki u Gogosa. Schema10/player.magic v1. Szczegóły: ../story/CHAPTER_I.md.
-
-## DNS-CITY
-R4 31379ab: 24 NPC, dynamiczne publiczne zamiary, BFS i stanowiska wody/odpoczynku. Odbiór map i pełna symulacja RRS nadal w backlogu.
-
-## Brzezina — D025 (R4A czeka na DNS-CITY wg D026)
-- r7 review/previewOnly, 120×120; 34 budynki, 40 wnętrz, 41 scen, 46 parcel, 442 stanowiska, 14 pól/1658 m², pastwisko 30 m², 119 obiektów infrastruktury, 3 granty. MFS 0 ERROR/10 WARNING/1 INFO, rural 0; spawn 29,55. R6 zachowana. DEV lazy loader, bez world.json i migracji kampanii.
-- P2E/P2F: zasoby ATL/NTL/OTL i wspólny MFS dla AGES/legacy. Szczegóły w raportach Brzezin
+# Alpha 0.4.2.17 — POLISH-005 · 24.12.2026
+Baza: zachowana paczka 0.4.2.16 Poligon, nie starsza gałąź GitHub 0.4.2.11. Schema 10, release 040037.
+- Na rozdrożu: ocalenie rannego zalicza uzyskanie informacji i pozwala obejść pominiętego zwiadowcę; nadal trzeba zebrać całą grupę, zbadać wrak, opatrzyć rannego i potwierdzić wyjazd. Po potwierdzeniu wyjazd dostępny od razu w ponownej rozmowie z Jasonem.
+- Kruk i Sęk: dialog rozpoczyna standardowe starcie na mapie, z własnymi aktorami, uzbrojeniem, animacją, AI i zapisem. Pokonanie/poddanie przesuwa właściwy etap myta. Stary zapis walki dialogowej można wznowić jako normalne starcie.
+- Sambor: dostępność handlu wg definicji gościa karczmy, bez zależności od flagi runtime. Dialogi lokalne indywidualne, Nadzieja mówi naturalniej; zbędne opcje sprawy ukryte.
+- Woda: rzeka Brzeziny i źródła Poligonu, picie ze studni gospodarskich, napełnianie bukłaka w prywatnych studniach pozostaje ograniczone. Praca na innych polach: ekspozycja uprawy, pielenie/podlewanie za 2 monety raz dziennie na pole, 30 min i energia; pierwotna umowa i plon bez zmian.
+- HUD: ostrzeżenia potrzeb przy prawej krawędzi poniżej 50% (krytyczne <=25%); zegar oddzielony od powiadomień. Noc we wnętrzach 20–06. Znaczniki aktywnych celów na minimapie bez odkrywania mgły.
+- Testy: polish-005, chapter-one, campaign-polish, resident-dialogue, brzezina-market, movement-combat, brzezina-r7, lab, offline-shell i generowanie aliasów PASS. Chromium niedostępny (brak binarnego programu), Android i rozgrywka ręczna do odbioru. Nie publikowano na GitHub; dostarczono pełną paczkę z Poligonem.

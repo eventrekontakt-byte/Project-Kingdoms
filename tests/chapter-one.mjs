@@ -103,6 +103,44 @@ assert.ok(recordHeard(back,"ch1.brzezina.local7","mill","Widziałam skrzynię.")
 assert.equal(normalizeMagic({...back.player.magic,mp:99999},back.player).mp,maxMana(back.player));
 console.log("PASS CH1-002: validated MFS mill, real door, adjacent seal activation, mana cost/regeneration, journal, Gogos quest, return and save");
 
+// Continue the same campaign through the physical city and stop at first conversation.
+import {QUESTS as FINAL_CATALOG, CITY_MAP, GOGOS, TRAINING_ID, planCityTravel, canCityTravel, questPortalPoint, cityTopics, applyCityTopic} from "../story/chapter-city.js";
+import {loadCityR2,cityPublicNavigation} from "../engine/city-runtime.js";
+import {createNamedPopulation} from "../engine/npc-world.js";
+import {CITY_RESIDENTS,CITY_HOME_IDS} from "../engine/city-residents.js";
+const city=await loadCityR2("maps/",async path=>({ok:true,json:async()=>JSON.parse(await readFile(new URL("../"+path,import.meta.url),"utf8"))}));
+registerMfs(city);city.namedHomeIds=CITY_HOME_IDS;
+const campaign=structuredClone(back),cityScene=city.scenes.get(CITY_MAP);
+assert.ok(canCityTravel(campaign,CITY_MAP));
+const arrived=planCityTravel(campaign,city.spawn,cityScene);
+assert.ok(advanceEncounterClock(arrived,120,"normal"));updateQuests(arrived,FINAL_CATALOG);
+assert.ok(arrived.quests[GOGOS_ID].goals.city.done);
+assert.equal(arrived.encounter.actors[GROUP_IDS[0]].map,"brzezina_001");
+const population=createNamedPopulation(city,CITY_RESIDENTS,null,arrived);
+const gogos=population.actors().find(a=>a.id===GOGOS);
+assert.ok(gogos&&!gogos.sleeping);
+const portal=questPortalPoint(arrived.player,gogos,id=>city.scenes.get(id));
+assert.ok(portal,"Gogos must be locatable across interiors");
+const graph=cityPublicNavigation(city);
+assert.ok(city.scenes.has("city_001.b024.f0"),"actual school");
+const target=questPortalPoint(arrived.player,{map:"city_001.b024.f0",floor:0},id=>city.scenes.get(id));
+assert.ok(target&&cityScene.portals.has(target.y*cityScene.width+target.x),"school has physical entrance");
+const reverse=questPortalPoint({map:"city_001.b024.f0",floor:0,x:1,y:1},arrived.player,id=>city.scenes.get(id));
+assert.ok(reverse,"school has exit");
+const sceneG=city.scenes.get(gogos.map);
+const adjacent=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:gogos.x+dx,y:gogos.y+dy})).find(t=>t.x>=0&&t.y>=0&&t.x<sceneG.width&&t.y<sceneG.height&&!sceneG.blocked(t.x,t.y));
+assert.ok(adjacent);Object.assign(arrived.player,{map:gogos.map,floor:gogos.floor||0,...adjacent});
+assert.equal(cityTopics(arrived,gogos)[0].id,"training:introduction");
+assert.ok(applyCityTopic(arrived,gogos,"training:introduction").ok);updateQuests(arrived,FINAL_CATALOG);
+assert.equal(arrived.quests[GOGOS_ID].status,"success");assert.equal(arrived.quests[TRAINING_ID],undefined);
+assert.equal(questPresentation(arrived,FINAL_CATALOG).filter(q=>q.category==="main"&&q.status==="in_progress").length,0);
+const checkpoint=loadGame(JSON.stringify(serializeGame(arrived)));assert.ok(checkpoint);
+assert.equal(checkpoint.quests[GOGOS_ID].status,"success");
+assert.equal(cityTopics(checkpoint,gogos)[0].id,"training:theory");
+Object.assign(checkpoint.player,city.spawn);assert.ok(canCityTravel(checkpoint,"brzezina_001"));
+const returned=planCityTravel(checkpoint,input.bundle.spawn,actual);assert.equal(returned.player.map,"brzezina_001");
+assert.equal(returned.quests[GOGOS_ID].status,"success");
+console.log("PASS chapter finale: real city registration, entry and exit, scheduled Gogos, no next main quest, optional lessons, persistent checkpoint and return");
 // CH1-SIDE-001: all seven optional quests, no city/main dependency, legitimate
 // deliveries, actual MFS observations, irreversible departure and revisits.
 import {QUESTS as SIDE_CATALOG,SIDE_QUESTS,SUPPLIES,SIDE_MILLSTONE,SIDE_SACK,closePrologueSideQuests,canMillTravel as canRevisit,planMillTravel as planRevisit,villageJasonGraph as sideGraph} from "../story/chapter-sidequests.js";

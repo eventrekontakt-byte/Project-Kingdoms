@@ -239,7 +239,7 @@ assert.equal(savedTree.state.player.gatheringSkills.forestry.xp,1);
 assert.ok(scene.blocked(tree.geometry.x,tree.geometry.y));
 console.log("Brzezina R3A forestry PASS",JSON.stringify({authored:allTrees.length,permitted:permittedTrees.size,wood:3,minutes:30}));
 
-import {FARM,registerFarming,farmActions,farmStage} from "../systems/brzezina-farming.js?v=1.0.1";
+import {FARM,registerFarming,farmActions,farmStage} from "../systems/brzezina-farming.js?v=1.0.2";
 assert.equal(registerFarming(bundle,d),14);
 const farmMarker=scene.records.get(FARM.marker),farmKey="farm-cycle:"+FARM.field;
 const farmer={player:{map:scene.id,floor:0,...farmMarker.stations[0].approach,vitals:{hp:100,energy:100,satiety:100,hydration:100,rest:100}},clock:{day:2,hour:8,minute:0},inventory:[],equipment:{},objects:{}};
@@ -257,8 +257,8 @@ assert.match(useObject(farmer,farmMarker,"farm_contract"),/Zawarto/);assert.equa
 assert.match(useObject(farmer,farmMarker,"farm_sow"),/Zasiano/);assert.equal(farmer.inventory.find(r=>r.itemId==="grain").quantity,8);
 assert.equal(farmStage(farmer.objects,crop.sownAt),"sown");assert.equal(farmer.player.gatheringSkills.farming.xp,3);
 assert.equal(serializeGame(farmer).state.objects[farmKey].phase,"planted");
-for(const o of scene.records.values())if(o.type==="rural_work_marker"&&o.id!==FARM.marker){Object.assign(farmer.player,o.stations[0].approach);assert.equal(farmActions(farmer,o).length,0);}
-console.log("Brzezina R3B farming PASS: 14 fields, one paid contract, care, harvest, sow, clock, persistence");
+for(const o of scene.records.values())if(o.type==="rural_work_marker"&&o.id!==FARM.marker){Object.assign(farmer.player,o.stations[0].approach);assert.ok(farmActions(farmer,o).some(a=>a.id==="farm_inspect"));}
+console.log("Brzezina R3B farming PASS: 14 fields, one paid contract, care, harvest, sow, seasonal work, clock, persistence");
 
 import {registerFishing,fishingSpot,fishStock,fishAt,FISHING} from "../systems/brzezina-fishing.js?v=1.0.0";
 const fishSpots=registerFishing(bundle,d),fishReaches=new Set(fishSpots.map(s=>s.id));

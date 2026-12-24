@@ -1,7 +1,7 @@
 import {extraNearbyObjects,extraObjectActions,performExtraObjectAction,canUseObjects} from "./object-use.js?v=1.0.0";
 import {nearbyDeposits,miningActions,mineOre} from "./mining.js?v=1.0.0";
 import {craftActions,useCraft} from "./brzezina-crafting.js?v=1.0.0";
-import {farmActions,useFarm} from "./brzezina-farming.js?v=1.0.1";
+import {farmActions,useFarm} from "./brzezina-farming.js?v=1.0.2";
 import {forestryActions,fellTree} from "./brzezina-forestry.js?v=1.0.2";
 import {nearbyBrzezinaDoors,useBrzezinaDoor} from "./brzezina-doors.js?v=1.0.0";
 import {mealActions,useMeal} from "./brzezina-meals.js?v=1.1.0";
@@ -13,7 +13,7 @@ import {SCOUT,MAP,RESCUE_SURVIVOR,RESCUE_HOSTAGES,rescueAction,rescueCampSafe,ho
 import {faunaActors,FAUNA_SPECIES} from "./fauna.js?v=1.2.0";
 import {graphForCaptive} from "../story/dialogue-catalog.js?v=1.3.0";
 import {recordObservation} from "./observations.js?v=1.0.0";
-import {millActions,useMillAction} from "../story/chapter-mill.js?v=1.0.0";
+import {millActions,useMillAction} from "../story/chapter-mill.js?v=1.0.3";
 import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
 import {OBJECTS,objectAt,doorAt,mapSize} from "../engine/world.js?v=0.3.29";
 export function defaultObjects(){return Object.fromEntries(Object.values(OBJECTS).map(o=>[o.id,{opened:false,inspected:false}]));}
@@ -24,7 +24,7 @@ const hasOwner=o=>Boolean(o.owner&&o.owner!=="publiczny"&&o.owner!=="gracz");
 export const SCOUT_CORPSE_ID=SCOUT+".body";
 function defeatedScout(state,id=SCOUT_CORPSE_ID){
  const a=hostileActors(state||{},false).find(a=>a.id+".body"===id);
- return a&&a.map===MAP&&a.floor===0&&a.vitals?.hp===0&&Array.isArray(a.inventory)?a:null;
+ return a&&(a.map===MAP||a.map==="brzezina_001.poligon")&&a.floor===0&&a.vitals?.hp===0&&Array.isArray(a.inventory)?a:null;
 }
 export function interactionActorMarker(state,o,explicit=false){
  if(!explicit&&state.encounter?.members?.includes(o.id))return null;
@@ -64,6 +64,7 @@ export function containerItems(state,object){
  return rec.loot;
 }
 export function transferObjectItem(state,object,direction,uid,amount){
+ if(state.paused||state.worldMode||state.encounter?.active||state.player?.vitals?.hp===0)return {ok:false,message:"Przeszukiwanie jest teraz niedostępne."};
  const actual=nearbyObjects(state.player,state).find(o=>o.id===object.id);
  if(!isContainer(actual))return {ok:false,message:"Podejdź do pojemnika."};
  object=actual;

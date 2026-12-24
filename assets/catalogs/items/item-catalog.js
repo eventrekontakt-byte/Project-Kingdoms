@@ -284,6 +284,9 @@ export const ITEMS=Object.freeze(Object.fromEntries(Object.entries({
     "assetId": "otl.prop_book_closed.v1",
     "sprite": "assets/sprites/objects/prop_book_closed/v1/plain.svg"
   },
+  "builder_kit": {
+    "id":"builder_kit","name":"Narzędzia budowlane","category":"tools","material":"stal i drewno","weightKg":1,"baseValue":8,"stackable":false,"slots":[],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"legal","sprite":"assets/sprites/items/builder-kit.svg"
+  },
   "wood": {
     "id": "wood",
     "name": "Klocek drewna",

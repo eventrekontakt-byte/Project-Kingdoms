@@ -43,7 +43,7 @@ for(let i=0;i<1440*2*5;i++){
 assert.ok(saved);assert.equal(deliveries.size,6);
 console.log("PASS 5 days · 95 wages, 285 meals, 6 routes, cash conserved, cargo reload");
 const fresh=villageState(),sim=populate(bundle,fresh,p,clock(480)),market=fresh.market;
-const vendor=id=>sim.day.residents.find(a=>a.id===id);
+const vendor=id=>sim.actors.find(a=>a.id===id);
 const state={player:p,clock:clock(480),inventory:normalizeInventory([{itemId:"coins",quantity:15},{itemId:"coins",quantity:85}]),equipment:{},brzezina:fresh};
 const coins=()=>state.inventory.filter(r=>r.itemId==="coins").reduce((s,r)=>s+r.quantity,0);
 const get=(a,k,buy)=>offers(state,a).find(o=>o.k===k&&o.buy===buy);
@@ -60,6 +60,16 @@ const stand=a=>{
 for(const id of Object.keys(market.shops)){
  const a=vendor(id);stand(a);assert.ok(offers(state,a).length);
 }
+const originalShop=structuredClone(market.shops.inn_merchant);
+const guest=vendor("inn_merchant");stand(guest);
+const offer=get(guest,"bandage",true),before=coins();
+assert.ok(offer);assert.match(exchange(state,sim,guest,offer),/Kupiono/);
+assert.equal(coins(),before-offer.price);
+const restored=loadGame(JSON.stringify(serializeGame({...state,camera:{zoom:1}})));
+assert.equal(villageState(restored.brzezina).market.shops.inn_merchant.stock.bandage,5);
+const after=structuredClone(state);exchange(state,sim,guest,offer);assert.deepEqual(state,after);
+market.shops.inn_merchant=originalShop;
+state.inventory=normalizeInventory([{itemId:"coins",quantity:15},{itemId:"coins",quantity:85}]);
 const smith=vendor("smith");stand(smith);
 const old=get(smith,"axe",true),trade=(a,o)=>exchange(state,sim,a,o);
 const reject=(a,o)=>{const copy=structuredClone(state);trade(a,o);assert.deepEqual(state,copy);};
@@ -85,7 +95,7 @@ assert.equal(trial.shops.local7.stock.flour+trial.people.local7.cargo,10);
 assert.ok(trial.log.some(x=>x.includes("brakuje")));
 const cargo=trial.people.local7.cargo;
 settle(trial,[vendor("local7")],clock(480));assert.equal(trial.people.local7.cargo,cargo);
-console.log("PASS 11 accessible shops, price changes, split coins, no double sale, stock, salve, missing materials");
+console.log("PASS 12 accessible shops, price changes, split coins, no double sale, stock, salve, missing materials");
 const empty=marketState(),baker=vendor("local4"),person=empty.people.local4;
 for(const shop of Object.values(empty.shops))shop.cash=0;
 settle(empty,[baker],clock(480));assert.equal(person.paid,0);

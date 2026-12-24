@@ -62,6 +62,10 @@ export const NEED_EFFECTS=Object.freeze({
  critical:Object.freeze({physical:.6,energy:.25,label:"stan krytyczny"})
 });
 export function needLevel(value){return value<=0?"critical":value<=25?"severe":value<=50?"mild":"normal";}
+export function lowNeeds(player){
+ const limits=vitalLimits(player),v=normalizeVitals(player?.vitals,player);
+ return Object.keys(limits).filter(k=>v[k]/limits[k]<=.5).map(k=>({id:k,label:VITAL_LABELS[k],level:v[k]/limits[k]<=.25?"critical":"low",percent:Math.round(v[k]/limits[k]*100)}));
+}
 export function conditionEffects(player){
  const limits=vitalLimits(player),v=normalizeVitals(player?.vitals,player),ratio=v.hp/limits.hp;
  const health=ratio<=0?"critical":ratio<=.25?"severe":ratio<=.5?"moderate":ratio<=.75?"light":"normal";
@@ -105,7 +109,7 @@ const fail=message=>({ok:false,message});
 const WATER_GAIN=25;
 export function nearFreshWater(player){
  // Only the authored freshwater stream in the prologue is approved for alpha.
- if(player?.map!=="prologue_001"||player.floor!==0||!Number.isInteger(player.x)||!Number.isInteger(player.y))return false;
+ if(!["prologue_001","brzezina_001","brzezina_001.poligon","brzezina_001.lowy"].includes(player?.map)||player.floor!==0||!Number.isInteger(player.x)||!Number.isInteger(player.y))return false;
  const {x,y,map,floor}=player;
  if(["void","wall","tree","water","object"].includes(tileAt(map,floor,x,y)))return false;
  return [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>tileAt(map,floor,x+dx,y+dy)==="water");
@@ -113,15 +117,15 @@ export function nearFreshWater(player){
 // R2B: only explicitly commissioned potable water sources; private farm wells require permission.
 export const PUBLIC_WELL_ID="brzezina_001.out062";
 export const isBrzezinaWell=o=>typeof o?.id==="string"&&o.id.startsWith("brzezina_001.")&&["well","farm_well"].includes(o.type)&&o.stations?.some(s=>s.action==="draw_water"&&s.capacity>0);
-export function wellAccess(state,id){
+export function wellAccess(state,id,{drinkOnly=false}={}){
  const p=state?.player;
- if(!p||p.map!=="brzezina_001"||p.floor!==0||state.worldMode||state.paused||state.encounter?.active||p.vitals?.hp===0||p.vitals?.statusEffects?.stun||p.vitals?.statusEffects?.knockdown)return fail("Nie można teraz pobrać wody.");
+ if(!p||!["brzezina_001","brzezina_001.poligon"].includes(p.map)||p.floor!==0||state.worldMode||state.paused||state.encounter?.active||p.vitals?.hp===0||p.vitals?.statusEffects?.stun||p.vitals?.statusEffects?.knockdown)return fail("Nie można teraz pobrać wody.");
  const scene=mfsScene(p.map),o=scene?.records.get(id);
- if(!isBrzezinaWell(o)||scene.blocked(p.x,p.y)||!o.stations.some(s=>s.action==="draw_water"&&s.capacity>0&&s.approach?.x===p.x&&s.approach?.y===p.y))return fail("Podejdź do stanowiska czerpania wody.");
+ if(!isBrzezinaWell(o)||scene.blocked(p.x,p.y))return fail("Podejdź do stanowiska czerpania wody.");
  const adjacent=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{const x=p.x+dx,y=p.y+dy;return x>=0&&y>=0&&x<scene.width&&y<scene.height&&scene.objects.get(y*scene.width+x)?.id===id;});
  if(!adjacent)return fail("Podejdź do studni.");
  const owner=o.owner??o.ownerId;
- if(!["gracz","publiczny"].includes(owner)&&!(id===PUBLIC_WELL_ID&&o.type==="well"&&!owner))return fail("Studnia gospodarska — potrzebujesz prawa dostępu.");
+ if(!drinkOnly&&!["gracz","publiczny"].includes(owner)&&!(id===PUBLIC_WELL_ID&&o.type==="well"&&!owner))return fail("Studnia gospodarska — potrzebujesz prawa dostępu.");
  return {ok:true,message:"Studnia z wodą pitną."};
 }
 export function fillFlask(state,uid,wellId=null){
@@ -134,7 +138,7 @@ export function fillFlask(state,uid,wellId=null){
  row.waterPortions=def.waterCapacity;return {ok:true,message:"Napełniono bukłak: "+def.waterCapacity+" porcje."};
 }
 export function drinkAtStream(state,wellId=null){
- if(wellId!==null){const access=wellAccess(state,wellId);if(!access.ok)return access;}
+ if(wellId!==null){const access=wellAccess(state,wellId,{drinkOnly:true});if(!access.ok)return access;}
  else if(!nearFreshWater(state.player))return fail("Podejdź do brzegu potoku.");
  const v=normalizeVitals(state.player.vitals,state.player);if(v.hp<=0)return fail("Postać znajduje się w stanie krytycznym.");
  if(v.hydration>=100)return fail("Nie potrzebujesz teraz wody.");

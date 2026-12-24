@@ -41,7 +41,7 @@ assert.ok([220,250].includes(interval));
 for(let i=0;i*interval<1440000;i++){
  const c=clock(Math.floor(i*interval/1000)),before=list.map(({map,x,y})=>({map,x,y}));
  walk(v,q,p,c,i*interval,null);
- assert.equal(new Set([key(p),...v.actors.map(key)]).size,22);
+ assert.equal(new Set([key(p),...v.actors.map(key)]).size,v.actors.length+1);
  list.forEach((a,j)=>{
   const old=before[j],scene=bundle.scenes.get(a.map),k=a.y*scene.width+a.x;
   assert.ok(!scene.blocked(a.x,a.y)&&!scene.portals.has(k)&&!scene.doors.has(k));

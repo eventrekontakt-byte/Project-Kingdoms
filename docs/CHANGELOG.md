@@ -1,3 +1,10 @@
+# Alpha 0.4.2.18 — finał dostępnej fabuły · 24.12.2026
+Punkt końcowy kampanii: pierwsza rozmowa z Gogosem w Koronogrodzie. Szkolenie dostępne osobno jako opcjonalna czynność. Poprawiono kierowanie znaczników do wejść, dostępność rozmowy z Gogosem, podgląd wyglądu i przejścia ilustracji. Baza pełna 0.4.2.17; schema 10, release 040038. Testy Node PASS, bez manualnego testu Chromium/Android. Raport: docs/POLISH_0.4.2.18.md.
+
+
+## Alpha 0.4.2.12 — AUDIT-001 · 24.12.2026
+Baza edb72a2. Trasy z ponowieniem, wspólny ruch i walka członków drużyny, ekwipunek Marka, podróż z Markiem do Koronogrodu, obecność Jasona zgodna z rozdziałem, handel Sambora, komunikaty i okna. Schema 10, wydanie 040032. 105 skryptów Node przeszło. 12 scenariuszy przeglądarkowych bez wyniku. Szczegóły w docs/AUDYT_0.4.2.12.md. Nie zmieniono geografii ani kanonu.
+
 ## Alpha 0.4.2.11 — POLISH-004
 - Usunięte napisy formularza, startowa broń w dobytku każdej historii, usunięty statyczny wódz orków, po walce ukryty HUD i etykieta jeńca. Zwolnieni i niezatrzymani uciekają do krawędzi i znikają; stan zapisywany. Jason dostępny przez panel drużyny, reakcje zachowane. Karczma: ruch i zajęcia ocalałych, cztery nowe postacie z cyklami, handel Sambora, rekrutacja Marka z lokalnym podążaniem i rozkazami; pełny bojowy system kolejnych towarzyszy i podróż Marka do Koronogrodu pozostają do rozszerzenia. Nocne przyciemnienie wnętrz i stały zegar. Node testy polish-004, campaign-polish, brzezina-life, movement-combat, polish-003, offline-shell PASS. Pełny prologue-map lokalnie zablokowany brakiem innych map w częściowym checkout; wycinek realnego prologu PASS. Chromium/Android niepotwierdzone. Schema10, aliasy 040031.
 
@@ -57,7 +64,7 @@
 
 - Stary młyn nad Nyrą: nowa autorska mapa MFS r1, 48×48, istniejące ATL/NTL/FTL, jedna rzeczywista izba 12×16, dwukierunkowe drzwi. Review/previewOnly, ograniczone przyjęcie fabularne, bez wpisu world.json; 0 ERROR, 1 WARNING (indywidualny program lokacji do manualnego odbioru). AGES profil las liściasty v9, seed 42721; plan wiąże model młyna i 27/27 drzew. Nie zmieniono czynnego młyna Idy.
 - Podróż z Jasonem po zebraniu informacji od Idy (30 min w każdą stronę, robocze); pozostali ocaleni w Brzezinie, możliwość powrotu wcześniej i ponownej wyprawy. Jason czeka przed wnętrzem. Zapis i odczyt named campaign, bez DEV transferu.
-- Skrzynia z runiczną pieczęcią: realna interakcja przy obiekcie, badanie → jednorazowe przełamanie → lektura karty przewozowej. Ujawnienie potencjału średniego M09, MP=(20+3×WIL+2×INT)×1, koszt 8 MP, regeneracja 2% / 0,25% maks. na sekundę; bez wyuczonego zaklęcia. Mana w HUD/Karcie postaci. Otwarta pieczęć, pamięć i MP trwale zapisane schema10; starsze postacie bez magicznego potencjału pozostają bez MP. Jason wyjaśnia cel Kryształów Adanosa i kieruje do Gogosa. Quest Droga do Gogosa pozostaje otwarty po powrocie do Brzeziny.
+- Skrzynia z runiczną pieczęcią: realna interakcja przy obiekcie, badanie → jednorazowe przełamanie → lektura karty przewozowej. Ujawnienie potencjału średniego M09, MP=(20+3×WIL+2×INT)×1, koszt 8 MP, regeneracja 2% / 0,25% maks. na sekundę; bez wyuczonego zaklęcia. Mana w HUD/Karcie postaci. Otwarta pieczęć, pamięć i MP trwale zapisane schema10; starsze postacie bez magicznego potencjału pozostają bez MP. Jason wyjaśnia cel Klejnotów Adanosa i kieruje do Gogosa. Quest Droga do Gogosa pozostaje otwarty po powrocie do Brzeziny.
 - QA poprzedniej wersji: 51107261683 — test VM nie miał activeCampaignId, fixture DEV poprawiona; 51107261540/51107261838/51107261684 — sztywny cache/alias 040015 w testach, testy czytają aktualny release. Pozostałe pięć AGES/Brzezina DEV oraz DNS i Pages poprzednio PASS. Aktualna lokalna weryfikacja Node: story-camp + chapter-one (obydwa etapy, realne MFS i obiekt, koszt/regeneracja, zapis, powrót), brzezina-life, quest-feedback, AGES plan, release-engine (51 aliasów), offline-shell (630 URL i retry/eviction) PASS. Testy runtime w przeglądarce i fizyczny Android nadal niepotwierdzone. Cache 040021-v1.
 - Dalej Miasto 1 / Gogos: realny transfer, NPC i nauka podstaw M09. Stare mapy i wersje zachowane.
 
@@ -67,7 +74,7 @@
 - Nowe zadania M13: Schronienie nad Nyrą (Wera, Nadzieja, Dobromir), Młyn, który umilkł (Ida, Jason); istniejące zadania mieszkańców i harmonogramy bez zmian. Wątek zabranej skrzyni w relacji ocalałego. Lokalizacja starego młyna nie jest jeszcze dostępna; obecny młyn Idy funkcjonuje. Ocaleni pozostają fizycznie przy wejściu do osady, fabularnie uzgodniono opiekę. Jason porusza się w osadzie, czeka przy wnętrzach.
 - Zapis schema10 bez zmiany formatu; normalizacja pięciu postaci w Brzezinie, strażnik dostępu kampanii, DEV pozostaje oddzielny. Brzezina r7 nadal review/previewOnly, ograniczone przyjęcie fabularne na polecenie autora, bez ogólnej publikacji mapy. Podróż do kolejnych lokacji zostanie odblokowana później.
 - Node PASS: chapter-one (w tym walidacja całej mapy r7 i round-trip zapisu), story-camp, release-engine (48 aliasów), offline-shell (615 dokładnych URL i test cache). Bez odbioru przeglądarkowego lub fizycznego Androida. Cache 040020-v1.
-- Dalej: prawdziwa mapa starego młyna + odkrycie magii, system magii i nauczycieli, Miasto 1/Gogos, klasztor górski, finał szkolenia i wyprawa z Jasonem po kryształ Adanosa.
+- Dalej: prawdziwa mapa starego młyna + odkrycie magii, system magii i nauczycieli, Miasto 1/Gogos, klasztor górski, finał szkolenia i wyprawa z Jasonem po klejnot Adanosa.
 
 ## Alpha 0.4.1.5 — M05: specjalizacje
 
@@ -542,3 +549,7 @@ Wymagane są testy w przeglądarce i na urządzeniu Android, kontrola ergonomii 
 - Zapis lokalny jest pojedynczy; brak eksportu/importu i trybu Ironman.
 - Grafika jest symboliczna; nie ma jeszcze sprite'ów ani dźwięków.
 - Offline działa po instalacji cache przez service worker, nie po otwarciu pliku file://.
+
+
+# Alpha 0.4.2.17 — POLISH-005 · 24.12.2026
+Baza 0.4.2.16. POLISH-005: dialogi, standardowa walka w Brzezinie, woda, pola, HUD i minimapa; patrz docs/POLISH_0.4.2.17.md. Testy Node i aliasy; przeglądarka nieuruchomiona. Obciążenie kontekstu: wysokie.

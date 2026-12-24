@@ -1,6 +1,6 @@
 import {setupHeroProfile} from "./hero-profile.js?v=1.3.0";
-import {setupHeroCreator} from "./hero-creator.js?v=1.3.0";
-export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onBrzezina,onAges,onAgesSame,onAgesResume,onPreview,onResetPreview,onResume,onSettings,onPrepare=()=>{},onNarrative=()=>{},onIntro=()=>{},onEnter=()=>{},onAbort=()=>{}}){
+import {setupHeroCreator} from "./hero-creator.js?v=1.3.1";
+export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onLab,onBrzezina,onAges,onAgesSame,onAgesResume,onPreview,onResetPreview,onResume,onSettings,onPrepare=()=>{},onNarrative=()=>{},onIntro=()=>{},onEnter=()=>{},onAbort=()=>{}}){
  const $=id=>document.getElementById(id);let visible=true,ready=false,hasSession=false,busy=false,heroReady=false;
  const hero=setupHeroCreator(new URL('../',import.meta.url));hero.ready.then(ok=>{heroReady=ok;refresh();});
  const profile=setupHeroProfile();
@@ -13,7 +13,7 @@ export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onBrzezina,onA
  const say=s=>{$("mainStatus").textContent=s;$("creatorStatus").textContent=s;};
  function pane(name){currentPane=name||null;for(const id of ["New","Load","Settings","Dev"])$("mainPane"+id).hidden=id!==name;for(const [id,p] of [["mainLoad","Load"],["mainSettings","Settings"],["mainDevMenu","Dev"]])$(id).setAttribute("aria-expanded",String(name===p));$("mainMenu").dataset.creator=String(name==="New");$("mainMenu").setAttribute("aria-label",name==="New"?"Kreator bohatera":"Menu główne");$("mainMenu").scrollTop=0;}
  function refresh(){let slots=[],last=null;try{slots=registry.list();last=registry.last();}catch(e){say(e.message);}
-  $("heroNext").disabled=$("mainCreate").disabled=!ready||busy||!heroReady;$("mainContinue").disabled=!ready||busy||!slots.some(s=>s.id===last);$("mainNew").disabled=!ready||busy;$("mainLoad").disabled=!ready||busy||!slots.length;$("mainSettings").disabled=!ready||busy;$("mainIntro").disabled=!ready||busy;$("mainDevMenu").disabled=$("mainDev").disabled=!ready||busy;$("mainPrologue").disabled=$("mainPrologueReset").disabled=$("mainBrzezina").disabled=$("mainAges").disabled=$("mainAgesSame").disabled=$("mainAgesResume").disabled=!ready||busy;$("mainResume").hidden=!hasSession;$("mainResume").disabled=busy;
+  $("heroNext").disabled=$("mainCreate").disabled=!ready||busy||!heroReady;$("mainContinue").disabled=!ready||busy||!slots.some(s=>s.id===last);$("mainNew").disabled=!ready||busy;$("mainLoad").disabled=!ready||busy||!slots.length;$("mainSettings").disabled=!ready||busy;$("mainIntro").disabled=!ready||busy;$("mainDevMenu").disabled=$("mainDev").disabled=!ready||busy;$("mainPrologue").disabled=$("mainPrologueReset").disabled=$("mainLab").disabled=$("mainBrzezina").disabled=$("mainAges").disabled=$("mainAgesSame").disabled=$("mainAgesResume").disabled=!ready||busy;$("mainResume").hidden=!hasSession;$("mainResume").disabled=busy;
   $("mainContinue").textContent=slots.find(s=>s.id===last)?"Kontynuuj · "+slots.find(s=>s.id===last).name:"Kontynuuj kampanię";
   $("campaignList").replaceChildren(...slots.map(s=>{const row=document.createElement("div");row.className="main-slot";const info=document.createElement("div"),title=document.createElement("strong"),sub=document.createElement("small"),b=document.createElement("button");title.textContent=s.name;sub.textContent="Dzień "+s.clock.day+" · "+(s.player.hero?.name?s.player.hero.name+" · ":"")+s.player.map+" · "+s.updatedAt.slice(0,10)+" · standardowy";info.append(title,sub);b.textContent="Wczytaj";b.type="button";b.dataset.campaignId=s.id;b.onclick=()=>run(()=>onLoad(s.id));row.append(info,b);return row;}));
  }
@@ -33,6 +33,7 @@ export function setupCampaignMenu({registry,onCreate,onLoad,onDev,onBrzezina,onA
  for(const b of document.querySelectorAll("[data-main-pane-close]"))b.onclick=()=>{const id={Load:"mainLoad",Settings:"mainSettings",Dev:"mainDevMenu"}[currentPane];pane();if(id)$(id).focus();};
  $("mainIntro").onclick=async()=>{if(!ready||busy)return;busy=true;refresh();try{await onIntro();}catch(e){say(e.message);}finally{busy=false;refresh();$("mainIntro").focus();}};
  $("mainDev").onclick=()=>run(onDev,"dev");
+ $("mainLab").onclick=()=>run(onLab,"dev");
  $("mainBrzezina").onclick=()=>run(onBrzezina,"brzezina");
  $("mainAges").onclick=()=>run(onAges,"ages");$("mainAgesSame").onclick=()=>run(onAgesSame,"ages");$("mainAgesResume").onclick=()=>run(onAgesResume,"ages");
  $("mainPrologue").onclick=()=>run(onPreview,"preview");

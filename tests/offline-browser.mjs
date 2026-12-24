@@ -175,7 +175,7 @@ await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await f
  console.log("ATLAS browser offline: independent layer selections, polygon clicks, island labels, open water, touch, zoom/pan/pinch, physical regional plate pixels, animated enter/return, camera restore, political crossfade, reduced motion, route preview, no save mutation PASS");
  await page.setViewportSize({width:853,height:394});
  await page.locator("#mainBrzezina").click();await page.waitForFunction(()=>document.querySelector("#world").dataset.brzezinaArt==="ready"&&document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden,{},{timeout:120000});
- assert.equal(await page.locator("#world").getAttribute("data-brzezina-npc-total"),"19");
+ assert.equal(await page.locator("#world").getAttribute("data-brzezina-npc-total"),"23");
  assert.deepEqual(errors,[]);console.log("Offline Chromium: "+result+"; reload, movement, unvisited tavern with assets, return and local save verified");
 }finally{await browser.close();}
 

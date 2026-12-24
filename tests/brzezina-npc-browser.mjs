@@ -97,7 +97,7 @@ try{
  await page.locator("#characterClose").click();
  await page.locator("#characterPanel").waitFor({state:"hidden"});
  const fresh=await read();
- assert.equal(fresh.runtime,"19","All nineteen actual residents must be registered");
+ assert.equal(fresh.runtime,"23","All nineteen residents and four visitors must be registered");
  assert.ok(Number(fresh.local)>=7,"At 8 AM at least seven NPCs on the street");
  assert.ok(Number(fresh.rendered)>0,"Lena must be drawn at spawn");
  assert.equal(fresh.error,"");
@@ -417,7 +417,7 @@ try{
  await page.evaluate(p=>localStorage.setItem("kingdoms-dev-sandbox-v1",JSON.stringify(p)),prior);
  await startup();
  const upgraded=await read();console.log("OLD SAVE UPGRADE",JSON.stringify(upgraded));
- assert.equal(upgraded.runtime,"19");assert.ok(Number(upgraded.local)>=7);
+ assert.equal(upgraded.runtime,"23");assert.ok(Number(upgraded.local)>=7);
  assert.ok(Number(upgraded.rendered)>0);assert.equal(upgraded.error,"");
  const recovered=await save();
  assert.deepEqual(recovered.state.inventory,prior.state.inventory);

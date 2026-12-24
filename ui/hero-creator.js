@@ -2,9 +2,13 @@ import {DEFAULT_HERO,normalizeHero,HERO_RACES,HERO_BUILDS,HERO_HAIR,HERO_BEARDS,
 import {mergeCtl} from "../assets/catalogs/characters/ctl-managed.mjs?v=1.0.0";
 import {readOverrides} from "../engine/asset-overrides.js?v=0.3.50";
 import {renderAnimationFrame} from "../assets/catalogs/characters/animation-art.mjs?v=1.3.7";
+export function heroVisualAppearance(values,direction){
+ const hero=normalizeHero({...values,name:DEFAULT_HERO.name}),a=heroArtwork(hero);
+ return {hero,a,key:JSON.stringify([a,direction])};
+}
 export function setupHeroCreator(base){
  const $=id=>document.getElementById(id),status=$("heroPreviewStatus"),preview=$("heroPreview");
- let lib=null,revision=0;const sources=new Map();
+ let lib=null,revision=0,displayedKey="",pendingKey="";const sources=new Map(),portraits=new Map();
  const fields={name:$("heroName"),raceId:$("heroRace"),build:$("heroBuild"),hair:$("heroHair"),palette:$("heroPalette"),beard:$("heroBeard"),hairColor:$("heroHairColor"),beardColor:$("heroBeardColor"),skinColor:$("heroSkinColor")};
  const choice=()=>normalizeHero(Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value])));
  const grids=new Map();
@@ -13,20 +17,32 @@ export function setupHeroCreator(base){
  function syncTiles(){for(const [el,grid] of grids)for(const b of grid.children){b.setAttribute("aria-pressed",String(b.dataset.heroOption===el.value));b.disabled=el.disabled;}}
  function fill(el,items,kind){el.replaceChildren(...items.map(x=>new Option(x.name,x.id)));tiles(el,items,kind);}
  function reset(){for(const [k,v] of Object.entries(DEFAULT_HERO))fields[k].value=v;for(const k of ["beard","hairColor","beardColor","skinColor"])fields[k].value="";$("heroDirection").value="south";syncTiles();render();}
+ // The name is validated by choice() when creating the character, not by the renderer.
+ function visualChoice(direction){return heroVisualAppearance(Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value])),direction);}
  async function render(){
-  const rev=++revision,h=choice(),a=heroArtwork(h);preview.hidden=true;preview.removeAttribute("src");preview.dataset.ready="false";
-  if(!lib||!a){status.textContent=lib?"Podaj imię bohatera (1–60 znaków).":"Ładowanie CTL…";return;}
-  const body=lib.entries.find(b=>b.id===a.bodyId),direction=$("heroDirection").value,path=body?.directions[direction];
+  const direction=$("heroDirection").value,{hero:h,a,key}=visualChoice(direction);
+  if(!lib||!a){if(!displayedKey)status.textContent="Ładowanie CTL…";return;}
+  const body=lib.entries.find(b=>b.id===a.bodyId),path=body?.directions[direction];
   if(!path){status.textContent="Brak grafiki sylwetki.";return;}
-  status.textContent="Przygotowywanie podglądu…";
+  if(key===pendingKey)return;
+  if(key===displayedKey){revision++;pendingKey="";return;}
+  const rev=++revision;pendingKey=key;
+  if(!displayedKey)status.textContent="Przygotowywanie podglądu…";
   try{
-   if(!sources.has(path))sources.set(path,fetch(new URL(path,base)).then(r=>{if(!r.ok)throw Error(path);return r.text();}).catch(e=>{sources.delete(path);throw e;}));
-   const source=await sources.get(path),svg=renderAnimationFrame(lib,body,direction,source,a.selection,a.palette,"idle",0);
+   let src=portraits.get(key);
+   if(!src){
+    if(!sources.has(path))sources.set(path,fetch(new URL(path,base)).then(r=>{if(!r.ok)throw Error(path);return r.text();}).catch(e=>{sources.delete(path);throw e;}));
+    const source=await sources.get(path),svg=renderAnimationFrame(lib,body,direction,source,a.selection,a.palette,"idle",0);
+    if(rev!==revision)return;
+    const img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);await img.decode();
+    src=img.src;portraits.set(key,src);if(portraits.size>32)portraits.delete(portraits.keys().next().value);
+   }
    if(rev!==revision)return;
-   const img=new Image();img.onload=()=>{if(rev!==revision)return;preview.src=img.src;preview.hidden=false;preview.dataset.ready="true";preview.dataset.body=body.id;preview.dataset.direction=direction;status.textContent=lib.races.find(r=>r.id===h.raceId).name+" · "+lib.builds.find(b=>b.id===h.build).name;};img.onerror=()=>{if(rev===revision)status.textContent="Podgląd niedostępny.";};img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
-  }catch{if(rev===revision)status.textContent="Podgląd niedostępny — wybory zostaną zachowane.";}
+   preview.src=src;preview.hidden=false;preview.dataset.ready="true";preview.dataset.body=body.id;preview.dataset.direction=direction;
+   displayedKey=key;pendingKey="";status.textContent=lib.races.find(r=>r.id===h.raceId).name+" · "+lib.builds.find(b=>b.id===h.build).name;
+  }catch{if(rev===revision){pendingKey="";status.textContent="Podgląd niedostępny — wybory zostaną zachowane.";}}
  }
- for(const v of Object.values(fields))v.addEventListener(v===fields.name?"input":"change",render);
+ for(const [key,v] of Object.entries(fields))if(key!=="name")v.addEventListener("change",render);
  $("heroDirection").addEventListener("change",render);
  $("heroReset").onclick=reset;
  const ready=(async()=>{try{

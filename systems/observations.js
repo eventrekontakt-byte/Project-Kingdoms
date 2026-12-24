@@ -2,8 +2,8 @@ import {developedAttributes} from "./progression.js?v=1.0.0";
 // M12/M13 foundation: directly observed evidence with stable source and first discovery time.
 // Basic observations are routine (no roll); PER >=12 is a provisional detail threshold.
 import {PROLOGUE_OBSERVATIONS} from "../story/prologue-observations.js?v=1.0.0";
-import {MILL_CRATE,MILL_NOTE} from "../story/chapter-mill.js?v=1.0.0";
-import {SIDE_OBSERVATIONS} from "../story/chapter-sidequests.js?v=1.0.0";
+import {MILL_CRATE,MILL_NOTE} from "../story/chapter-mill.js?v=1.0.3";
+import {SIDE_OBSERVATIONS} from "../story/chapter-sidequests.js?v=1.0.2";
 const CATALOG={...PROLOGUE_OBSERVATIONS,[MILL_CRATE]:MILL_NOTE,...SIDE_OBSERVATIONS};
 export const OBSERVATION_VERSION=1, DETAIL_PER=12;
 const source=(id)=>Object.hasOwn(CATALOG,id)?CATALOG[id]:null;

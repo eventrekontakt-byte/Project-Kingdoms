@@ -1,6 +1,6 @@
 // Chapter I, Iskra pośród popiołów — campaign continuation, no new save schema.
 // The Brzezina r7 map remains a review revision; admission is restricted to story arrival.
-import {QUESTS as PROLOGUE_QUESTS,MAIN_PROLOGUE_ID,FINALE_READY} from "./quest-catalog.js?v=1.4.0";
+import {QUESTS as PROLOGUE_QUESTS,MAIN_PROLOGUE_ID,FINALE_READY} from "./quest-catalog.js?v=1.4.1";
 import {survivorDialogue as baseSurvivor} from "./survivor-dialogue.js?v=1.0.0";
 import {jasonFollowup as baseFollowup} from "./jason-awakening.js?v=1.2.0";
 export {MAIN_PROLOGUE_ID,FINALE_READY};
@@ -29,10 +29,10 @@ export const survivorDialogue={...baseSurvivor,nodes:{...nodes,survivor_account:
 const choice=(id,label,next,remember=false)=>({id,label,next,...(remember?{remember:true}:{})});
 const node=(text,choices)=>({text,choices});
 const leave=choice("leave","Zakończ rozmowę",null);
-export function jasonFollowup(joined,ready=false){
+export function jasonFollowup(joined,ready=false,confirmed=false){
  const graph=baseFollowup(joined,ready);
  if(!ready||!joined)return graph;
- return {...graph,nodes:{...graph.nodes,rescue_departure:node("Wyruszmy razem do Brzeziny. Na miejscu znajdziemy schronienie dla rannych. Sprawa tej zabranej skrzyni nie daje mi jednak spokoju.",[choice("depart_now","Wyrusz do Brzeziny",null),choice("back","Jeszcze nie. Muszę się przygotować.","wake_hub")])}};
+ return {...graph,nodes:{...graph.nodes,wake_hub:{...graph.nodes.wake_hub,choices:[...(confirmed?[choice("depart_now","Wyrusz do Brzeziny",null)]:[]),...graph.nodes.wake_hub.choices]},rescue_departure:node("Wyruszmy razem do Brzeziny. Na miejscu znajdziemy schronienie dla rannych. Sprawa tej zabranej skrzyni nie daje mi jednak spokoju.",[choice("depart_now","Wyrusz do Brzeziny",null),choice("back","Jeszcze nie. Muszę się przygotować.","wake_hub")])}};
 }
 export function villageJasonGraph(state){
  const know=(state.dialogueMemory?.["ch1.brzezina.local7"]?.choices?.["story:mill"]||0)>0;
@@ -43,7 +43,7 @@ export function villageJasonGraph(state){
  }};
 }
 export const VILLAGE_TOPICS=Object.freeze({
- inn:{id:"shelter",quest:SHELTER_ID,label:"Czy możesz dać schronienie uratowanym podróżnym?",reply:"Oczywiście. Zaprowadzimy ich do karczmy, gdy tylko strażniczka pomoże rannemu. Nie martw się o opłatę za ratunek."},
+ inn:{id:"shelter",quest:SHELTER_ID,label:"Czy możesz dać schronienie uratowanym podróżnym?",reply:"Oczywiście. Przygotowałam im miejsce w karczmie. Nadzieja zajmie się rannym. Nie martw się o opłatę za ratunek."},
  herbal:{id:"aid",quest:SHELTER_ID,label:"Przybyliśmy z rannym z karawany. Potrzebuje pomocy.",reply:"Zajmę się nim. Opatrunek chroni ranę, ale musi odpocząć. Powiadomię Werę, by przygotowała miejsce; dziękuję, że go nie zostawiliście."},
  elder:{id:"report",quest:SHELTER_ID,label:"Karawana została napadnięta. Musisz o tym wiedzieć.",reply:"Lena i Radek sprawdzą trakt. Ostatnio ginie coraz więcej ładunków. Nie oskarżę nikogo bez dowodów. Wera pomoże podróżnym, a Ida może wiedzieć coś o przewozie towarów."},
  local7:{id:"mill",quest:MILL_ID,label:"Słyszałaś o skrzyni z napadniętej karawany?",reply:"Widziałam obcych z ciężką skrzynią. Nie przyszli do mojego młyna; pytali o stary, nieczynny młyn za osadą, o którym opowiadał mi ojciec. Poszli dalej traktem. Powiedz o tym Jasonowi."}

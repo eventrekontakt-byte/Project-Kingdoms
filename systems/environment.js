@@ -18,7 +18,7 @@ export function weatherAt(clock,region="pogranicze"){
  const kind=day===1?"clear":choices[hash(key)%choices.length];
  return {...date,kind,label:names[kind],temperature:temp+hash(key+":temperature")%11-5,visibility:({clear:1,cloudy:.9,rain:.75,storm:.58,fog:.42,snow:.67})[kind]};
 }
-export function outdoorMap(map){return typeof map==="string"&&(/^(?:site-|region-|region_)/.test(map)||["brzezina_001","ages_test_001","ages_test_002","city_001","prologue_001","overworld","ruins_001","old_mill_001"].includes(map));}
+export function outdoorMap(map){return typeof map==="string"&&(/^(?:site-|region-|region_)/.test(map)||["brzezina_001","ages_test_001","ages_test_002","city_001","prologue_001","overworld","ruins_001","old_mill_001","brzezina_001.poligon","brzezina_001.lowy"].includes(map));}
 export function observationRadius(clock,weather,outside=true){
  const hour=Number.isFinite(clock?.hour)?clock.hour:8;
  return outside?Math.max(3,Math.floor((hour<6||hour>=20?8:12)*(weather?.visibility??1))):7;

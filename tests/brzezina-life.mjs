@@ -106,7 +106,7 @@ const ui={closeCraftWindow:noop,socialButtons:noop,openTradeWindow:config=>{ui.c
  document:{createElement:element},$:id=>dom[id],menuActive:(ignoreObjectPanel=false)=>!ignoreObjectPanel&&!!dom.objectPanel,strategic:{active:()=>false},pressedMoveKeys:new Set(),
  clearInterval,keyboardTimer:null,controls:{stop:noop},interfaceUI:{closeOnOverlay:noop},nearbyInteractionSelector:noop,
  planLocalRoute:g=>({path:route(g)}),syncPlayerGear:noop,draw:noop,notify:msg=>assert.fail(msg)};
-runInNewContext(code.slice(code.indexOf("function approachResident("),code.indexOf("function showCompanionInventory()")),ui);
+runInNewContext(code.slice(code.indexOf("function approachResident("),code.indexOf("function showCompanionInventory(")),ui);
 ui.npcWorld={actors:()=>ui.villageActors(),error:()=>undefined,adjacent:()=>ui.villageActors().filter(n=>n.map===p.map&&Math.abs(n.x-p.x)+Math.abs(n.y-p.y)===1),trade:()=>null};
 Object.assign(ui,{residentOptions,residentInfo,contact,conversationPanel,conversation,cityBackground:[],notify:noop});
 runInNewContext(code.slice(code.indexOf("function renderResidentDialogue("),code.indexOf("function showNPCDialogue(")),ui);

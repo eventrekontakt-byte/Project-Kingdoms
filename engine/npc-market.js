@@ -9,7 +9,7 @@ import {definition,addItems,inventorySummary,itemName,normalizeInventory} from "
 import {bulkQuantity,itemTradable,coinTradable,inventoryTradeGroups,lotOfferId,restoreLots,firstStock,takeStock,putStock,quoteModel,unitPrice,pricedBasket,tradeIdentity,quoteToken,tradeDetails} from "../systems/market-goods.js?v=1.0.0";
 
 // Configured once per settlement. Item definitions and inventory transactions stay global.
-export function createMarket({shops,recipes={},routes={},purchases={},ids,kitchen,origin,ledger}){
+export function createMarket({shops,recipes={},routes={},purchases={},ids,guests=[],kitchen,origin,ledger}){
  recipes=Object.fromEntries(Object.entries(recipes).map(([id,raw])=>{
   const steps=raw?.steps??[raw];if(!Array.isArray(steps)||!steps.length||steps.length>12)throw Error("Nieprawidłowa produkcja "+id);
   return [id,steps.map(step=>{const spec=marketRecipe(step),level=step?.level??null;if(!spec||level!==null&&(!Number.isInteger(level)||level<0||level>100))throw Error("Nieznana receptura "+id);return {spec,level};})];
@@ -43,7 +43,7 @@ function marketState(raw){
   for(const [k,n] of Object.entries(start))stock[k]=saved&&s&&Object.hasOwn(s.stock||{},k)?count(s.stock[k],99):n;
   m.shops[id]={cash:saved&&s?count(s.cash):150,stock,lots:saved?restoreLots(s?.lots,stock):[]};
  }
- ids.forEach((id,i)=>{
+ ids.filter(id=>!guests.includes(id)).forEach((id,i)=>{
   const r=raw?.people?.[id],marks={};
   for(const k of phases)marks[k]=count(r?.marks?.[k]);
   m.people[id]={cash:saved&&r?count(r.cash):10+i*3,marks,paid:count(r?.paid),missed:count(r?.missed),
@@ -145,7 +145,7 @@ function quote(m,id,k,buy,variant){
  return unitPrice(pricing(m,id,k,buy,variant));
 }
 const amount=state=>state.inventory.reduce((sum,r)=>sum+(coinTradable(r,state)?r.quantity:0),0);
-function openShop(a,clock){return Object.hasOwn(shops,a.id)&&a.working&&onDuty(a,clock);}
+function openShop(a,clock){return Object.hasOwn(shops,a.id)&&(guests.includes(a.id)?!a.sleeping&&!a.home?.sleep:!!a.working&&onDuty(a,clock));}
 function offers(state,a){
  const m=ledger(state)?.market,s=m?.shops[a.id],{rate}=terms(a,state.clock);
  if(!s||!openShop(a,state.clock)||!rate)return [];
@@ -176,7 +176,7 @@ function tradeInfo(state,a){
 }
 function available(state,v,a){
  const p=state.player,q=ledger(state);
- return !!q?.market&&v.day.residents.includes(a)&&p.map===a.map&&p.floor===0&&Math.abs(p.x-a.x)+Math.abs(p.y-a.y)===1&&
+ return !!q?.market&&(guests.includes(a.id)?v.actors?.includes(a):v.day.residents.includes(a))&&p.map===a.map&&p.floor===0&&Math.abs(p.x-a.x)+Math.abs(p.y-a.y)===1&&
   !state.paused&&!state.worldMode&&!state.encounter?.active&&!q.fight&&p.vitals?.hp>0&&!p.vitals.statusEffects?.stun&&!p.vitals.statusEffects?.knockdown;
 }
 // All lines use the live unit quotes. Simulate the complete barter on copies,
@@ -257,7 +257,7 @@ function marketPanel(panel,make,button,state,v,a,trade){
  if(!m)return;
  if(!a){
   const people=Object.values(m.people);
-  panel.append(make("h4","Gospodarka wsi"),make("p","Wypłaty dziś · "+people.filter(r=>r.paid===state.clock.day).length+"/"+ids.length+" · Pominięte posiłki od początku · "+people.reduce((s,r)=>s+r.missed,0)));
+  panel.append(make("h4","Gospodarka wsi"),make("p","Wypłaty dziś · "+people.filter(r=>r.paid===state.clock.day).length+"/"+people.length+" · Pominięte posiłki od początku · "+people.reduce((s,r)=>s+r.missed,0)));
   const missing=[];
   for(const [id,steps] of Object.entries(recipes))for(const {spec:[inputs,output,,max]} of steps){
    const stock=m.shops[id].stock;
@@ -311,5 +311,5 @@ export function marketFor(rows,kitchen,origin,ledger){
   }
  }
  if(!Object.keys(shops).length)return null;
- return createMarket({ids:rows.map(r=>r.id),shops,recipes,routes,purchases,kitchen,origin,ledger});
+ return createMarket({ids:rows.map(r=>r.id),guests:rows.filter(r=>r.innGuest).map(r=>r.id),shops,recipes,routes,purchases,kitchen,origin,ledger});
 }

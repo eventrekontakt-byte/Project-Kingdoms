@@ -1,11 +1,12 @@
 // CH1-003: actual campaign continuation into Koronogród (stable city_001 IDs).
-import {QUESTS as BASE, GOGOS_ID, MILL_ID, MAIN_PROLOGUE_ID, admittedBrzezina, villageJasonGraph as baseVillageGraph, SIDE_TARGETS as BASE_TARGETS} from "./chapter-sidequests.js?v=1.0.0";
+import {followThroughDoor} from "../engine/campaign-polish.js?v=1.0.2";
+import {QUESTS as BASE, GOGOS_ID, MILL_ID, MAIN_PROLOGUE_ID, admittedBrzezina, villageJasonGraph as baseVillageGraph, SIDE_TARGETS as BASE_TARGETS} from "./chapter-sidequests.js?v=1.0.2";
 import {normalizeMagic,learnSpell,spendMana} from "../systems/magic.js?v=1.0.0";
 import {beginDialogue,rememberDialogueChoice} from "../systems/dialogue.js?v=1.2.0";
 import {recordHeard} from "../systems/journal.js?v=1.1.0";
 import {addItems} from "../systems/inventory.js?v=1.2.0";
 import {awardGeneralXP} from "../systems/progression.js?v=1.0.0";
-export * from "./chapter-sidequests.js?v=1.0.0";
+export * from "./chapter-sidequests.js?v=1.0.2";
 export const CITY_MAP="city_001",CITY_NAME="Koronogród",GOGOS="city_001.gogos",TRAINING_ID="ch1.training.v1",CITY_TRAVEL_MINUTES=120;
 const JASON="prologue_001.obj.jason",VILLAGE="brzezina_001";
 const actor=id=>"city_001."+id;
@@ -26,15 +27,15 @@ export const CITY_SIDE=Object.freeze([
 const sideId=d=>"side."+d.id+".v1",sideKey=(d,step)=>"city:"+d.id+"_"+step;
 const sideCondition=(d,who,step)=>said(actor(who),sideKey(d,step));
 const citySideQuests=CITY_SIDE.map(d=>quest(sideId(d),d.title,actor(d.giver),d.source,sideCondition(d,d.giver,"accept"),d.item?[goal("deliver","Dostarcz "+d.label+" — "+d.source,sideCondition(d,d.giver,"finish"),"deliver")]:[goal("contact","Porozmawiaj z: "+d.contactName,sideCondition(d,d.contact,"contact")),goal("return","Wróć do: "+d.source,sideCondition(d,d.giver,"finish"))]));
-export const QUESTS=Object.freeze([...BASE.map(q=>q.id!==GOGOS_ID?q:{...q,deferred:false,goals:[...q.goals.filter(g=>g.id==="return"),goal("city","Dotrzyj do Koronogrodu",visit(CITY_MAP),"visit"),goal("gogos","Znajdź Gogosa w miejskiej szkole",training("introduction"))]}),quest(TRAINING_ID,"Pierwsza lekcja Formistów",GOGOS,"Gogos",done(GOGOS_ID),[
+export const QUESTS=Object.freeze([...BASE.map(q=>q.id!==GOGOS_ID?q:{...q,deferred:false,goals:[...q.goals.filter(g=>g.id==="return"),goal("city","Dotrzyj do Koronogrodu",visit(CITY_MAP),"visit"),goal("gogos","Znajdź Gogosa w miejskiej szkole",training("introduction"))]}),quest(TRAINING_ID,"Pierwsza lekcja Formistów",GOGOS,"Gogos",training("theory"),[
  goal("theory","Poznaj zasadę przepływu Esencji Dusz",training("theory")),
  goal("spark","Naucz się Iskry",training("spark")),
  goal("practice_spark","Wykonaj ćwiczenie z Iskrą",training("practice_spark")),
  goal("heal","Naucz się Opatrzenia",training("heal")),
  goal("practice_heal","Wykonaj ćwiczenie z Opatrzeniem",training("practice_heal")),
  goal("finish","Zakończ szkolenie u Gogosa",training("finish"))
-],"main",[GOGOS_ID]),...citySideQuests]);
-export const SIDE_TARGETS={...BASE_TARGETS,...Object.fromEntries(CITY_SIDE.map(d=>[sideId(d),d.item?{deliver:[actor(d.giver)]}:{contact:[actor(d.contact)],return:[actor(d.giver)]}]))};
+],"side",[GOGOS_ID]),...citySideQuests]);
+export const SIDE_TARGETS={...BASE_TARGETS,[TRAINING_ID]:Object.fromEntries(["theory","spark","practice_spark","heal","practice_heal","finish"].map(id=>[id,[GOGOS]])),...Object.fromEntries(CITY_SIDE.map(d=>[sideId(d),d.item?{deliver:[actor(d.giver)]}:{contact:[actor(d.contact)],return:[actor(d.giver)]}]))};
 export const admittedCity=s=>admittedBrzezina(s)&&s.quests?.[MILL_ID]?.status==="success"&&!!normalizeMagic(s.player?.magic,s.player);
 export function canCityTravel(s,destination){
  const p=s.player,j=s.encounter?.actors?.[JASON];if(!admittedCity(s)||!p||p.floor!==0||s.worldMode||s.paused||s.encounter?.active||!(p.vitals?.hp>0))return false;
@@ -48,30 +49,49 @@ export function planCityTravel(snapshot,spawn,scene,reserved=[]){
  let target=null;for(let r=0;r<=4&&!target;r++)for(let dx=-r;dx<=r&&!target;dx++)for(let dy=-r;dy<=r&&!target;dy++)if(Math.abs(dx)+Math.abs(dy)===r&&free(spawn.x+dx,spawn.y+dy))target={x:spawn.x+dx,y:spawn.y+dy};
  if(!target)throw Error("Nie ma bezpiecznego miejsca przybycia.");
  const out=structuredClone(snapshot);Object.assign(out.player,spawn,target,{z:scene.elevation?.[target.y*scene.width+target.x]||0});out.camera={x:target.x+.5,y:target.y+.5,zoom:1};out.worldMode=false;out.cityTask=null;
- // Jason remains at Brzezina to prepare his separate search for the crystals.
+ for(const id of out.encounter?.members||[]){
+  const a=out.encounter.actors[id];
+  if(id===JASON||!a||a.map!==snapshot.player.map||a.order==="hold"||a.vitals.hp<=0)continue;
+  if(!followThroughDoor(out,a,snapshot.player,out.player,scene,reserved.map(n=>({...n,map:spawn.map}))))
+   throw Error("Brak wolnego miejsca dla drużyny przy wejściu.");
+ }
+ // Jason remains at Brzezina to prepare his separate search for the jewels.
  const j=out.encounter?.actors?.[JASON];if(j&&spawn.map===CITY_MAP)j.order="hold";if(j&&spawn.map===VILLAGE)j.order="follow";
  return out;
 }
 export function villageJasonGraph(s){
  const graph=baseVillageGraph(s);if(!admittedCity(s))return graph;
- return {start:"gogos",nodes:{gogos:{text:"Koronogród leży przy królewskim trakcie. Gogos — krasnoludzki mistrz Formistów — uczy w miejskiej szkole. Powiedz mu, że przysyła cię Jason Woolf. Ja uzupełnię zapasy w Brzezinie, zanim ruszę tropem Kryształów Adanosa.",choices:[{id:"travel_city",label:"Wyruszam do Koronogrodu.",next:null},{id:"travel_mill",label:"Wróćmy jeszcze do starego młyna.",next:null},{id:"leave",label:"Jeszcze nie teraz.",next:null}]}}};
+ return {start:"gogos",nodes:{gogos:{text:s.quests?.[GOGOS_ID]?.status==="success"?"Dotarłeś do Gogosa. To najważniejsze. Zostań w Koronogrodzie tyle, ile potrzebujesz — nie musimy się spieszyć.": "Koronogród leży przy królewskim trakcie. Gogos — krasnoludzki mistrz Formistów — uczy w miejskiej szkole. Powiedz mu, że przysyła cię Jason Woolf. Ja uzupełnię zapasy w Brzezinie, zanim ruszę tropem Klejnotów Adanosa.",choices:[{id:"travel_city",label:"Wyruszam do Koronogrodu.",next:null},{id:"leave",label:"Jeszcze nie teraz.",next:null}]}}};
+}
+// Find the first real portal toward a target in another interior/exterior.
+export function questPortalPoint(from,target,sceneFor){
+ if(!from||!target)return null;if(from.map===target.map&&from.floor===(target.floor||0))return target;
+ const initial=sceneFor(from.map);if(!initial)return null;
+ const queue=[{map:from.map,first:null}],seen=new Set([from.map]);
+ for(let i=0;i<queue.length&&i<256;i++){
+  const cur=queue[i],scene=sceneFor(cur.map);if(!scene)continue;
+  const portals=[...(scene.portals||[])];
+  if(!cur.first)portals.sort((a,b)=>Math.abs(a[0]%scene.width-from.x)+Math.abs(Math.floor(a[0]/scene.width)-from.y)-(Math.abs(b[0]%scene.width-from.x)+Math.abs(Math.floor(b[0]/scene.width)-from.y)));
+  for(const [k,d] of portals){if(!d?.map||seen.has(d.map))continue;const first=cur.first||{x:k%scene.width,y:Math.floor(k/scene.width)};if(d.map===target.map)return first;seen.add(d.map);queue.push({map:d.map,first});}
+ }
+ return null;
 }
 const known=(s,id,key)=>(s.dialogueMemory?.[id]?.choices?.[key]||0)>0;
 function mark(s,n,key,reply){const [node,choice]=key.split(":");rememberDialogueChoice(beginDialogue(s.dialogueMemory??={},n.id,s.clock.day),node,{id:choice,remember:true});recordHeard(s,n.id,key,reply);}
 const action=(id,label,reply)=>({id,label,reply});
 const lessons=[
- action("introduction","Jason Woolf przysłał mnie do ciebie.","Jason... znam go od dawna. Jeżeli runiczna pieczęć odpowiedziała na twój dotyk, masz zdolność kształtowania Esencji. Zanim ruszysz dalej, przejdziemy przez naukę podstaw."),
- action("theory","Jak działa magia?","Esencja Dusz tkwi w istotach i świecie. Formista nie rozkazuje bogom: skupia własną wolę i rozum, prowadząc przepływ. Mana jest ograniczona; nie wymuszaj cudu, gdy jej zabraknie."),
+ action("introduction","Jason Woolf przysłał mnie do ciebie.","Jason Woolf? Dawno go nie widziałem. Usiądź, opowiedz mi o młynie. Skoro pieczęć odpowiedziała na twój dotyk, masz dar kształtowania Esencji. Jason słusznie cię do mnie przysłał. Jesteś tu bezpieczny — odpocznij i poznaj miasto. Gdy zechcesz, pokażę ci podstawy magii. Nie musisz podejmować tej decyzji teraz."),
+ action("theory","Chciałbym poznać podstawy magii.","Esencja Dusz tkwi w istotach i świecie. Formista nie rozkazuje bogom: skupia własną wolę i rozum, prowadząc przepływ. Mana jest ograniczona; nie wymuszaj cudu, gdy jej zabraknie."),
  action("spark","Naucz mnie Iskry.","Iskra — pierwszy impuls magii przemiany. Kosztuje 8 MP. Użyjesz jej na wrogim stworzeniu w zasięgu czterech pól; ściana zatrzyma energię."),
  action("practice_spark","Spróbuję skierować Iskrę w kamień ćwiczebny (8 MP).","Dobrze. Udało ci się uwolnić impuls bez rozpraszania energii. Powtórzenie przyjdzie z praktyką."),
  action("heal","Naucz mnie Opatrzenia.","Opatrzenie — podstawowa magia leczenia. Kosztuje 8 MP i przywraca część zdrowia. Nie usunie wszystkich urazów; nie zastąpi odpoczynku i lekarza."),
  action("practice_heal","Przeprowadzę ćwiczenie Opatrzenia (8 MP).","Zapanowałeś nad przepływem. Umiejętność leczenia wymaga jeszcze więcej cierpliwości niż atak."),
- action("finish","Czy jestem gotów na dalszą drogę?","Opanowałeś podstawy. Pamiętaj, by używać ich rozważnie. Jason poszukuje Kryształów Adanosa — nie ujawniaj tego każdemu. Spotkaj się z nim, gdy jego poszukiwania przyniosą wynik. Na razie możesz poznawać Koronogród i ćwiczyć.")
+ action("finish","Czy jestem gotów na dalszą drogę?","Opanowałeś podstawy. Pamiętaj, by używać ich rozważnie. Jason poszukuje Klejnotów Adanosa — nie ujawniaj tego każdemu. Na razie ćwicz w swoim tempie i poznawaj Koronogród. Nie musisz podejmować kolejnego zadania.")
 ];
 export function cityTopics(s,n){
  if(!admittedCity(s)||!n?.id?.startsWith("city_001.")||!s.player.map.startsWith("city_001"))return [];
  const out=[];
- if(n.id===GOGOS){const next=lessons.find(a=>!known(s,GOGOS,"training:"+a.id));if(next)out.push({...next,id:"training:"+next.id});}
+ if(n.id===GOGOS){const next=lessons.find(a=>!known(s,GOGOS,"training:"+a.id));if(next&&(next.id==="introduction"||s.quests?.[GOGOS_ID]?.status==="success"))out.push({...next,id:"training:"+next.id});}
  for(const d of CITY_SIDE){
   const accepted=known(s,actor(d.giver),sideKey(d,"accept")),finished=known(s,actor(d.giver),sideKey(d,"finish"));
   if(finished)continue;

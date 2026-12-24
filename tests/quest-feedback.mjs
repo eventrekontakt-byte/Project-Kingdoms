@@ -9,3 +9,14 @@ const state={player:{map:"prologue_001",floor:0}},scene={records:new Map([["prol
 assert.equal(questMarkers(q,state,scene,{status:()=>0}).length,0);
 assert.equal(questMarkers(q,state,scene,{status:()=>1}).length,1);
 console.log("QUEST feedback policy PASS");
+
+import {normalizeJournal} from "../systems/journal.js";
+for(const [actor,topic] of [[JASON_ID,"mill_revelation"],["city_001.gogos","training:finish"]]){
+ const id=actor+":"+topic,at={day:3,hour:12,minute:15};
+ const old={tracked:q.id,statements:{[id]:{actor,topic,at,text:"Szukam Kryształów Adanosa. Kryształ górski."}}};
+ const current=normalizeJournal(old);
+ assert.equal(current.statements[id].text,"Szukam Klejnotów Adanosa. Kryształ górski.");
+ assert.deepEqual(current.statements[id].at,at);
+ assert.deepEqual(normalizeJournal(current),current);
+}
+console.log("PASS Klejnoty Adanosa · journal migration for Jason and Gogos");

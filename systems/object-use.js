@@ -107,7 +107,7 @@ export function interactionProfile(action,object={}){
   const facility=recipeById(action.slice(6))?.facility;
   clip=({saw:"saw",mill:"mill",inn:"cook",bakery:"cook",carpenter:"carve",smelter:"smelt",smith:"smith",herbs:"mix",sewing:"sew"})[facility]||"work";duration=1800;
  }
- else if(action.startsWith("farm_")){clip="farm";duration=1500;}
+ else if(action.startsWith("farm_")&&action!=="farm_inspect"){clip="farm";duration=1500;}
  else if(action==="mill_manifest")clip="reach";
  else if(action.startsWith("mill_")){clip="mill";duration=1500;}
  else if(action==="take"||action==="put"||action==="pickup"||action==="gather"||action==="free_hostages"||action==="disarm")clip="lift";

@@ -58,3 +58,55 @@ body:has(#partyDock[data-open=true]) #quickHud{visibility:hidden}
 #characterPanel .character-grid>section:has(#characterPerks){order:-2}
 #characterPanel .character-grid>section:has(#characterSpecializations){order:-1}
 #objectPanel[data-container=true]>.object-loot{max-height:none!important}
+
+/* Common controls for campaign overlays. Keep the existing parchment palette. */
+:is(#inventoryPanel,#journalPanel,#characterPanel,#objectPanel,#npcDialoguePanel,#partyFlyout,#tradePanel,#pauseMenu,#worldAtlas,#craftPanel,#deathMenu){
+ --panel-ink:#f2e7cd;--panel-rim:#93764c;--panel-title:#e5c992;
+ scrollbar-color:var(--panel-rim) #241f18;scrollbar-width:thin;
+ overscroll-behavior:contain;
+}
+:is(#inventoryPanel,#journalPanel,#characterPanel,#objectPanel,#npcDialoguePanel,#partyFlyout,#tradePanel,#pauseMenu,#worldAtlas,#craftPanel,#deathMenu) :is(h2,h3,h4){
+ color:var(--panel-title);font-family:Georgia,serif;line-height:1.2;
+}
+:is(#inventoryPanel,#journalPanel,#characterPanel,#objectPanel,#npcDialoguePanel,#partyFlyout,#tradePanel,#pauseMenu,#worldAtlas,#craftPanel,#deathMenu) button{
+ font-family:inherit;touch-action:manipulation;border-radius:5px;
+}
+:is(#gameShell,dialog,#mainMenu) button:focus-visible{outline:2px solid #f1cf83;outline-offset:2px}
+:is(#gameShell,dialog,#mainMenu) button:disabled{opacity:.55;cursor:default;filter:saturate(.55)}
+:is(#inventoryPanel,#journalPanel,#characterPanel,#objectPanel,#npcDialoguePanel,#partyFlyout,#tradePanel,#pauseMenu,#craftPanel,#deathMenu) :is(button,input,select){box-sizing:border-box}
+#partyFlyout{max-height:calc(100dvh - 82px);overflow-y:auto}
+#extraCompanion:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-block:1px solid var(--panel-rim)}
+#extraCompanion small{flex:1 0 100%}
+#extraCompanion button{flex:1;min-height:34px}
+#toast{pointer-events:none;overflow-wrap:anywhere;max-width:min(90vw,540px)}
+body:has(#objectPanel[data-container=true]) :is(#partyDock,#npcDialoguePanel,#trackedQuestHud,#quickHud),
+body[data-dialogue=true] #partyDock,
+body:has(dialog[open]) #partyDock{visibility:hidden!important;pointer-events:none!important}
+#objectPanel[data-container=true] .object-status:empty{display:none}
+#objectPanel[data-container=true] .loot-grid>p:only-child{grid-column:1/-1;color:var(--panel-ink);text-align:center}
+@media(prefers-reduced-motion:reduce){
+ :is(dialog,#objectPanel,#npcDialoguePanel,#partyFlyout,#toast){animation:none!important;transition:none!important}
+}
+#objectPanel[data-container=true]{pointer-events:auto!important;bottom:calc(10px + env(safe-area-inset-bottom))!important}
+#objectPanel[data-container=true]>.object-actions:empty{display:none}
+#objectPanel[data-container=true] .loot-column{overflow-y:auto;overscroll-behavior:contain}
+#objectPanel[data-container=true] .loot-grid{min-height:74px}
+
+/* Keep clock and notices separate in both player and DEV modes. */
+body #toast,body[data-interface=player] #toast{top:48px;bottom:auto;max-width:min(65%,540px);white-space:normal;text-align:center;z-index:5}
+body[data-combat=true] #toast{top:48px;bottom:auto}
+#needWarnings{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#needWarnings[hidden],body[data-dialogue=true] #needWarnings,body:has(dialog[open]) #needWarnings,body:has(#objectPanel) #needWarnings{display:none}
+.need-warning{background:#24251fe8;color:#f0cb82;border:1px solid #977749;border-radius:4px;display:grid;place-items:center;width:34px;height:34px;font-size:20px;box-shadow:0 2px 6px #0008}
+.need-warning[data-level=critical]{border-color:#c25e4b;color:#ff9b80;background:#542b26ed}
+@media(max-height:500px){#needWarnings{top:45%;gap:3px}.need-warning{width:26px;height:26px;font-size:15px}}
+
+/* Keep the already decoded illustration on screen until the next is fully ready. */
+.narrative-art::before,.narrative-art::after{background-image:none!important}
+.narrative-art-layer{position:absolute;inset:0;pointer-events:none;transition:opacity .5s ease-in-out;opacity:1;overflow:hidden}
+.narrative-art-layer::before,.narrative-art-layer::after{content:"";position:absolute;inset:0;background-image:var(--scene-image);background-repeat:no-repeat;background-position:center;pointer-events:none}
+.narrative-art-layer::before{background-size:cover;filter:blur(20px) brightness(.42);transform:scale(1.05)}
+.narrative-art-layer::after{background-size:contain}
+@media(max-width:649px){.narrative-art-layer::after{background-position:center 12%}}
+@media(prefers-reduced-motion:reduce){.narrative-art-layer{transition:none}}
+.narrative-screen .narrative-art{position:absolute;inset:0;width:100%;height:100%;min-height:0;z-index:0;overflow:hidden;background:#0b0d0e}

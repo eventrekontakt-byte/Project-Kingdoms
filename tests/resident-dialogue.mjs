@@ -15,7 +15,7 @@ for(const [index,row] of roster.entries()){
  assert.notEqual(residentWelcome(n,clock,{village:true,known:true}),welcome);
  if(row.shop)assert.ok(residentTradeIntro(n,true).length>70);
 }
-assert.equal(unique.size,21);
+assert.equal(unique.size,25);
 let tested=0;
 for(let stage=0;stage<=5;stage++)for(let fish=0;fish<=2;fish++)for(let letter=0;letter<=3;letter++){
  const q=villageState({stage,fish,letter,ending:"peace"});
@@ -50,4 +50,4 @@ assert.match(residentWelcome(generic,clock),/Witaj w przystani/);
 assert.equal(residentWork(generic),"Prowadzę skład.");
 assert.equal(residentWorkDifficulty(generic),"Pogoda.");
 assert.equal(residentLocal(generic,null),"Dziś przypłynął statek.");
-console.log("PASS 21 individual profiles, "+tested+" quest-state combinations, memory, local news, trade, need and result branches");
+console.log("PASS 25 individual profiles, "+tested+" quest-state combinations, memory, local news, trade, need and result branches");

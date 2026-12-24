@@ -515,3 +515,11 @@ Użytkownik zgłosił wyczerpanie pamięci po jednym poleceniu. Zapis czatu (6) 
 | 2026-12-23 | POLISH-003 | 1 | 1 | Wysokie | Checkpoint 0.4.2.10; Node PASS, browser/Android niepotwierdzone. |
 
 | 2026-12-23 | POLISH-004 | 1 | 1 | Wysokie | Node i częściowy checkout; odbiór Chromium/Android niepotwierdzony. |
+
+
+# Alpha 0.4.2.17 — POLISH-005 · 24.12.2026
+Baza 0.4.2.16. POLISH-005: dialogi, standardowa walka w Brzezinie, woda, pola, HUD i minimapa; patrz docs/POLISH_0.4.2.17.md. Testy Node i aliasy; przeglądarka nieuruchomiona. Obciążenie kontekstu: wysokie.
+
+# Alpha 0.4.2.18 — finał dostępnej fabuły · 24.12.2026
+Punkt końcowy kampanii: pierwsza rozmowa z Gogosem w Koronogrodzie. Szkolenie dostępne osobno jako opcjonalna czynność. Poprawiono kierowanie znaczników do wejść, dostępność rozmowy z Gogosem, podgląd wyglądu i przejścia ilustracji. Baza pełna 0.4.2.17; schema 10, release 040038. Testy Node PASS, bez manualnego testu Chromium/Android. Raport: docs/POLISH_0.4.2.18.md.
+

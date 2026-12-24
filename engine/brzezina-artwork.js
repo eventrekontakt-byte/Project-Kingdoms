@@ -1,4 +1,4 @@
-import {FARM,farmStage} from "../systems/brzezina-farming.js?v=1.0.1";
+import {FARM,farmStage} from "../systems/brzezina-farming.js?v=1.0.2";
 // P2E4B: game renderer for the isolated Brzezina review map.
 import {planBrzezinaTerrain,prepareBrzezinaTerrain,drawBrzezinaTerrain} from "./brzezina-terrain.js?v=2.1.0";
 import {chooseSettlementExterior,planSettlementDressing} from "./ages-settlement.js?v=1.0.0";

@@ -14,7 +14,7 @@ const world=createNpcWorld(),runtime={brzezinaBundle:bundle,bundle,state,village
 runInNewContext(code.slice(code.indexOf("function villageActors()"),code.indexOf("function villageDistanceFrom(")),runtime);
 const registration=code.slice(code.indexOf("npcWorld.register(bundle,()=>{"),code.indexOf("registerBrzezinaMining(bundle,data)"));
 runInNewContext(registration,runtime);
-assert.equal(world.actors(state,village).length,19,"first registry query before entering");
+assert.equal(world.actors(state,village).length,23,"first registry query before entering");
 assert.equal(world.error(village),undefined);
 Object.assign(state.player,bundle.spawn);
 const actors=world.actors(state),exterior=actors.filter(a=>a.map===village);
@@ -42,9 +42,9 @@ console.log("PASS actual registry adapter before arrival, outdoor residents and 
 // Verify the observed schedule without changing it: residents exist indoors at night.
 for(const [hour,expected] of [[0,0],[6,0],[8,8],[10,15],[15,15],[19,0],[23,0]]){
  const q=villageState(),r=populate(bundle,q,bundle.spawn,{day:1,hour,minute:0});
- assert.equal(r.actors.filter(a=>present(a,q)).length,19);
+ assert.equal(r.actors.filter(a=>present(a,q)).length,23);
  const outside=r.actors.filter(a=>present(a,q)&&a.map===village).length;
  if(hour===10||hour===15)assert.ok(outside>=7&&outside<=19,"daytime population "+hour+": "+outside);
  else assert.equal(outside,expected);
 }
-console.log("PASS 19 residents throughout the day, empty streets at night by schedule");
+console.log("PASS 19 residents and four guests throughout the day, empty streets at night by schedule");

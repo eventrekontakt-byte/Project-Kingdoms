@@ -1,9 +1,9 @@
 // CH1-002, continuation of the immutable 0.4.2.0 story definition.
-import {QUESTS as BASE,VILLAGE,SHELTER_ID,MILL_ID,GROUP_IDS,MAIN_PROLOGUE_ID,FINALE_READY,admittedBrzezina,villageJasonGraph as baseVillageGraph} from "./chapter-one.js?v=1.0.0";
+import {QUESTS as BASE,VILLAGE,SHELTER_ID,MILL_ID,GROUP_IDS,MAIN_PROLOGUE_ID,FINALE_READY,admittedBrzezina,villageJasonGraph as baseVillageGraph} from "./chapter-one.js?v=1.0.2";
 import {OLD_MILL,MILL_ROOM,MILL_CRATE,isOldMillMap} from "../engine/mfs/old-mill.js?v=1.0.0";
 import {FIRST_MANIFESTATION_COST,revealMagic,normalizeMagic} from "../systems/magic.js?v=1.0.0";
 export {VILLAGE,SHELTER_ID,MILL_ID,GROUP_IDS,MAIN_PROLOGUE_ID,FINALE_READY,admittedBrzezina,OLD_MILL,MILL_ROOM,MILL_CRATE,isOldMillMap};
-export {survivorDialogue,jasonFollowup,villageTopic,canDepart,planArrival} from "./chapter-one.js?v=1.0.0";
+export {survivorDialogue,jasonFollowup,villageTopic,canDepart,planArrival} from "./chapter-one.js?v=1.0.2";
 export const GOGOS_ID="ch1.gogos.v1";
 const JASON=GROUP_IDS[0],said=(choice)=>({kind:"dialogue",actor:JASON,choice}),flag=name=>({kind:"object_flag",id:MILL_CRATE,flag:name}),visit=map=>({kind:"location",map,floor:0}),done=id=>({kind:"quest",id,status:"success"});
 const goal=(id,label,condition,type="investigate",reveal)=>({id,label,condition,type,role:"required",...(reveal?{reveal}:{})});
@@ -44,7 +44,7 @@ const leave=choice("leave","Zakończ rozmowę",null);
 const node=(text,choices)=>({text,choices});
 export function villageJasonGraph(s){
  const graph=baseVillageGraph(s);
- if(s.quests?.[MILL_ID]?.status==="success")return {start:"gogos",nodes:{gogos:node("Moja droga prowadzi do innych śladów Kryształów Adanosa. Gogos mieszka w Koronogrodzie. Powiedz mu, że przysyła cię Jason Woolf. Najpierw wracajmy do osady. Przygotuję wskazówki do drogi.",[leave])}};
+ if(s.quests?.[MILL_ID]?.status==="success")return {start:"gogos",nodes:{gogos:node("Moja droga prowadzi do innych śladów Klejnotów Adanosa. Gogos mieszka w Koronogrodzie. Powiedz mu, że przysyła cię Jason Woolf. Najpierw wracajmy do osady. Przygotuję wskazówki do drogi.",[leave])}};
  if(!admittedMill(s))return graph;
  return {...graph,nodes:{...graph.nodes,village_start:{...graph.nodes.village_start,choices:[choice("travel_mill","Wyruszmy do starego młyna.",null),...graph.nodes.village_start.choices]}}};
 }
@@ -53,7 +53,7 @@ export function millJasonGraph(s){
  const read=revealed&&rec(s).observation?.source===MILL_CRATE;
  return {start:"mill_start",nodes:{
   mill_start:node(read?"Wyczuwam, że wydarzyło się coś niezwykłego. Co odkryłeś?":revealed?"Poczułem impuls energii. Wróć do skrzyni, zobacz, co skrywa.":"Młyn wygląda na opuszczony. Zostałem przy wejściu. Sprawdź środek — może pozostawiono ślad ładunku.",[...(read?[choice("explain","Pieczęć pękła, gdy jej dotknąłem. W skrzyni była karta przewozowa.","mill_revelation")]:[]),choice("return_village","Wróćmy do Brzeziny.",null),leave]),
-  mill_revelation:{text:"To, co opisujesz, nie jest zwyczajnym przypadkiem.",pages:["To, co opisujesz, nie jest zwyczajnym przypadkiem. Masz predyspozycje do magii. Nie próbuj jeszcze powtarzać tego na ludziach — bez nauki możesz zrobić krzywdę sobie albo komuś innemu.","Karta przewozowa wspomina o dostawie fragmentu kamienia i znaku równowagi. Szukam Kryształów Adanosa. Nie wiem jeszcze, czy przewożono jeden z nich, ale ślad jest ważny.","Nie mogę teraz zostać twoim nauczycielem. W Koronogrodzie mieszka mój przyjaciel Gogos. Powiedz mu, że cię przysyłam. On nauczy cię podstaw. Spotkamy się ponownie, gdy będziesz gotów."],choices:[choice("understand","Znajdę Gogosa. Wróćmy najpierw do osady.",null,true),choice("back","Jeszcze chwilę zostańmy.","mill_start")]}
+  mill_revelation:{text:"To, co opisujesz, nie jest zwyczajnym przypadkiem.",pages:["To, co opisujesz, nie jest zwyczajnym przypadkiem. Masz predyspozycje do magii. Nie próbuj jeszcze powtarzać tego na ludziach — bez nauki możesz zrobić krzywdę sobie albo komuś innemu.","Karta przewozowa wspomina o dostawie fragmentu kamienia i znaku równowagi. Szukam Klejnotów Adanosa. Nie wiem jeszcze, czy przewożono jeden z nich, ale ślad jest ważny.","Nie mogę teraz zostać twoim nauczycielem. W Koronogrodzie mieszka mój przyjaciel Gogos. Powiedz mu, że cię przysyłam. On nauczy cię podstaw. Spotkamy się ponownie, gdy będziesz gotów."],choices:[choice("understand","Znajdę Gogosa. Wróćmy najpierw do osady.",null,true),choice("back","Jeszcze chwilę zostańmy.","mill_start")]}
  }};
 }
 export function storyActors(s){return Object.values(s.encounter?.actors||{}).filter(a=>GROUP_IDS.includes(a.id)&&a.map===s.player.map&&a.vitals?.hp>0);}
