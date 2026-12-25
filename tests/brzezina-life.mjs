@@ -119,7 +119,7 @@ dom.villageDevBook.onclick();click("Lena")();
 assert.equal(dom.objectPanel,undefined);assert.equal(dialogue.choices().length,0,"Selecting nearby NPC in board only navigates");
 ui.openResident(ui.villageRuntime.actors.find(a=>a.id==="scout"));
 assert.ok(dialogue.choices().every(c=>/Witaj|Do widzenia/.test(c)));assert.equal(state.brzezina.stage,0);
-dialogue.button("Witaj")();dialogue.button("Co dzieje się we wsi")();assert.match(dialogue.text(),/wschodniego traktu/);assert.equal(dom.objectPanel,undefined);
+dialogue.button("Witaj")();dialogue.button("Co dzieje się we wsi")();assert.match(dialogue.text(),/poborców/);assert.equal(dom.objectPanel,undefined);
 dialogue.button("Wróć do rozmowy")();dialogue.button("Chcę zapytać")();assert.match(dialogue.text(),/Kupcy wrócili/);
 dialogue.button("Dlaczego sama")();assert.match(dialogue.text(),/zachodnia droga/);assert.equal(state.brzezina.stage,0);
 const start=dialogue.button("Przekażę");start();assert.equal(state.brzezina.stage,1);

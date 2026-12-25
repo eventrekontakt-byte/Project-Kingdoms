@@ -56,9 +56,9 @@ await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await f
  // The actual offline UI must spend exactly one point, preserve the purchase and show the effect.
  await page.evaluate(()=>document.querySelector("#openCharacter").click());await page.locator("#characterPanel").waitFor({state:"visible"});
  assert.match(await page.locator("#characterLevel").textContent(),/Poziom 5 \/ 100/);
- await page.locator("#characterPerkDetails summary").click();const resilient=page.locator('#characterPerks [data-perk="resilient"] button');
+ if(!await page.locator("#characterPerkDetails").evaluate(n=>n.open))await page.locator("#characterPerkDetails summary").click();const resilient=page.locator('#characterPerks [data-perk="resilient"] button');
  assert.equal(await resilient.isEnabled(),true);await resilient.click();assert.equal(await resilient.isDisabled(),true);assert.equal(await resilient.textContent(),"Nabyty");assert.match(await page.locator("#characterPoints").textContent(),/Punkty atutów: 0 \/ 1/);
- assert.match(await page.locator('#characterVitals [data-stat="hp"]').textContent(),/\/ 108/);await page.locator("#characterSpecializationDetails summary").click();const spec=page.locator('#characterSpecializations [data-specialization="combat.oneHanded.light"]');
+ assert.match(await page.locator('#characterVitals [data-stat="hp"]').textContent(),/\/ 108/);if(!await page.locator("#characterSpecializationDetails").evaluate(n=>n.open))await page.locator("#characterSpecializationDetails summary").click();const spec=page.locator('#characterSpecializations [data-specialization="combat.oneHanded.light"]');
  assert.equal(await spec.locator("button").isEnabled(),true);await spec.locator("button").click();assert.match(await spec.textContent(),/1\/5.*\+5%/);assert.equal(await spec.locator("button").isDisabled(),true);assert.match(await page.locator("#characterPoints").textContent(),/Punkty atutów: 0 \/ 1/);
  await page.locator("#characterClose").click();
  await page.evaluate(()=>document.querySelector("#saveBtn").click());assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state.player.specializations.records["combat.oneHanded.light"].rank),1);assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-sandbox-v1")).state.player.progression.perks),["resilient"]);

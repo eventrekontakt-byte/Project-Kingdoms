@@ -136,7 +136,7 @@ try{
  assert.equal(await dialogue.getByRole("button",{name:"Handluj",exact:true}).count(),0);
  await dialogue.locator('[data-dialogue-choice="greeting"]').click();
  await dialogue.getByRole("button",{name:"Co dzieje się we wsi?",exact:true}).click();
- assert.match(await dialogue.locator("#dialogueSpeech").textContent(),/wschodniego traktu/);
+ assert.match(await dialogue.locator("#dialogueSpeech").textContent(),/poborców/);
  assert.equal(await page.locator("#objectPanel").count(),0);
  await dialogue.getByRole("button",{name:"Wróć do rozmowy",exact:true}).click();
  await dialogue.locator('[data-dialogue-choice="quest"]').click();
