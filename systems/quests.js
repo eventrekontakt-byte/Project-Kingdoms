@@ -17,6 +17,7 @@ export function validQuestCondition(c,depth=0){
   case "all":case "any":return Array.isArray(c.conditions)&&c.conditions.length>0&&c.conditions.length<=32&&c.conditions.every(x=>validQuestCondition(x,depth+1));
   case "object_flag":return key(c.id)&&["inspected","opened"].includes(c.flag);
   case "observation":return key(c.id)&&(c.detail===undefined||typeof c.detail==="boolean");
+  case "village_progress":return Object.hasOwn({stage:5,fish:2,letter:3},c.field)&&posInt(c.min)&&c.min<={stage:5,fish:2,letter:3}[c.field];
   case "dialogue":return key(c.actor)&&key(c.choice);
   case "item":return key(c.itemId)&&posInt(c.quantity);
   case "location":return key(c.map)&&(c.floor===undefined||Number.isInteger(c.floor))&&(c.x===undefined&&c.y===undefined||Number.isInteger(c.x)&&Number.isInteger(c.y));
@@ -35,6 +36,7 @@ export function questConditionMet(c,state){
   case "any":return c.conditions.some(x=>questConditionMet(x,state));
   case "object_flag":return state.objects?.[c.id]?.[c.flag]===true;
   case "observation":{const o=observationFor(state,c.id);return !!o&&(!c.detail||!!o.detail);}
+  case "village_progress":return Number.isInteger(state.brzezina?.[c.field])&&state.brzezina[c.field]>=c.min;
   case "dialogue":return (state.dialogueMemory?.[c.actor]?.choices?.[c.choice]||0)>0;
   case "item":return (state.inventory||[]).filter(r=>r.itemId===c.itemId&&posInt(r.quantity)).reduce((n,r)=>n+r.quantity,0)>=c.quantity;
   case "location":return !state.worldMode&&state.player?.map===c.map&&(c.floor===undefined||state.player.floor===c.floor)&&(c.x===undefined||state.player.x===c.x&&state.player.y===c.y);
@@ -94,7 +96,7 @@ export function updateQuests(state,list,{allowDiscovery=true}={}){
    if(met&&!r.goals[g.id]?.done){r.goals[g.id]={done:true,at:stamp(state.clock)};events.push({id:q.id,type:"goal",goal:g.id,title:q.title});}
    if(g.live&&!met&&r.goals[g.id])delete r.goals[g.id];
   }
-  if(!q.deferred&&goalsSatisfied(q,r)){r.status="success";r.resolvedAt=stamp(state.clock);awardGeneralXP(state,"quest:"+q.id,q.difficulty>=5?100:25+10*q.difficulty,{repeatable:false});events.push({id:q.id,type:"success",title:q.title});}
+  if(!q.deferred&&goalsSatisfied(q,r)){r.status="success";r.resolvedAt=stamp(state.clock);if(!q.reward?.legacy)awardGeneralXP(state,"quest:"+q.id,q.difficulty>=5?100:25+10*q.difficulty,{repeatable:false});events.push({id:q.id,type:"success",title:q.title});}
   else r.status="in_progress";
  }
  return events;

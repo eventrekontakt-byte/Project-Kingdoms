@@ -1,12 +1,12 @@
 // CH1-003: actual campaign continuation into Koronogród (stable city_001 IDs).
 import {followThroughDoor} from "../engine/campaign-polish.js?v=1.0.2";
-import {QUESTS as BASE, GOGOS_ID, MILL_ID, MAIN_PROLOGUE_ID, admittedBrzezina, villageJasonGraph as baseVillageGraph, SIDE_TARGETS as BASE_TARGETS} from "./chapter-sidequests.js?v=1.0.2";
+import {QUESTS as BASE, GOGOS_ID, MILL_ID, MAIN_PROLOGUE_ID, admittedBrzezina, villageJasonGraph as baseVillageGraph, SIDE_TARGETS as BASE_TARGETS} from "./chapter-sidequests.js?v=1.0.3";
 import {normalizeMagic,learnSpell,spendMana} from "../systems/magic.js?v=1.0.0";
 import {beginDialogue,rememberDialogueChoice} from "../systems/dialogue.js?v=1.2.0";
 import {recordHeard} from "../systems/journal.js?v=1.1.0";
 import {addItems} from "../systems/inventory.js?v=1.2.0";
 import {awardGeneralXP} from "../systems/progression.js?v=1.0.0";
-export * from "./chapter-sidequests.js?v=1.0.2";
+export * from "./chapter-sidequests.js?v=1.0.3";
 export const CITY_MAP="city_001",CITY_NAME="Koronogród",GOGOS="city_001.gogos",TRAINING_ID="ch1.training.v1",CITY_TRAVEL_MINUTES=120;
 const JASON="prologue_001.obj.jason",VILLAGE="brzezina_001";
 const actor=id=>"city_001."+id;

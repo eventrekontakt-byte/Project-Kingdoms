@@ -148,7 +148,7 @@ import {sideTopics,applySideTopic} from "../systems/chapter-sidequests.js";
 import {recordObservation} from "../systems/observations.js";
 import {addItems} from "../systems/inventory.js";
 import {journalView} from "../systems/journal.js";
-assert.equal(SIDE_QUESTS.length,7);assert.ok(validateQuestCatalog(SIDE_CATALOG));
+assert.equal(SIDE_QUESTS.length,12);assert.ok(validateQuestCatalog(SIDE_CATALOG));
 const sq=id=>"side."+id+".v1",observe=(s,id)=>{s.objects[id]||={};return recordObservation(s,{id},s.objects[id]);};
 const pr=structuredClone(state);
 assert.ok(observe(pr,obj("corpse2")));updateQuests(pr,SIDE_CATALOG);
@@ -190,4 +190,4 @@ Object.assign(revisited.player,{map:OLD_MILL,x:23,y:22});Object.assign(revisited
 const afterRevisit=planRevisit(revisited,input.bundle.spawn,actual);assert.ok(talk(afterRevisit,{...npc("local7"),map:afterRevisit.player.map,floor:0,x:afterRevisit.player.x+1,y:afterRevisit.player.y},"mill_memory").ok);assert.equal(afterRevisit.quests[sq("mill-memory")].status,"success");
 const sideSaved=loadGame(JSON.stringify(serializeGame(afterRevisit)));assert.ok(sideSaved);assert.equal(sideSaved.quests[sq("mill-memory")].status,"success");assert.ok(journalView(sideSaved,SIDE_CATALOG).knowledge.some(k=>k.source==="Żarna — stary młyn"));assert.ok(journalView(sideSaved,SIDE_CATALOG).knowledge.some(k=>k.source==="Ida"&&k.text.includes("Maksym")));
 assert.equal(sideSaved.quests[GOGOS_ID].status,"in_progress");
-console.log("PASS CH1-SIDE-001: 7 optional quests, both captive paths, expiry, actual inventory consumption, adjacent NPC, quest XP once, MFS objects, revisit, journal/save");
+console.log("PASS CH1-SIDE-001: 12 optional quests, both captive paths, expiry, actual inventory consumption, adjacent NPC, quest XP once, MFS objects, revisit, journal/save");

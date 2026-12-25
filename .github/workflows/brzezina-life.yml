@@ -13,6 +13,7 @@ jobs:
       - run: node scripts/release-engine.mjs --check
       - run: node tests/estate-renovation.mjs && node tests/estate-audit.mjs && node tests/estate-portals.mjs
       - run: node --check engine/game.js && node tests/brzezina-life.mjs
+      - run: node tests/notice-board.mjs
       - run: node tests/brzezina-day.mjs && node tests/brzezina-day.mjs 250
       - run: node tests/brzezina-market.mjs
       - run: node tests/progression.mjs && node tests/crafting.mjs

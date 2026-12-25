@@ -1,3 +1,6 @@
+# Alpha 0.4.2.20 — tablica ogłoszeń w Brzezinie
+Tablica przy targu, pergaminy, zlecenia powiązane z NPC, dziennik i ogłoszenia lokalne. [Instrukcja](docs/TABLICA_0.4.2.20.md).
+
 # Alpha 0.4.2.19 — nieruchomości i remonty w Brzezinie
 Dom do remontu, zakup działki lub domu, stan techniczny i rozbiórka. [Instrukcja](docs/REMONTY_0.4.2.19.md).
 
