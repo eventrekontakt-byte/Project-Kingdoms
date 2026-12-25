@@ -48,6 +48,13 @@ export const flooring=["Sosna","Dąb","Parkiet"];
 export const stains=["#c69760","#83512e","#624635","#a39c89"];
 export const percent=j=>Math.floor(100*j.done/j.total);
 export function quote(kind,b,a={}){
+ if(kind==="repair"){
+  const missing=100-a.initial,side=a.target.startsWith("wall"),{W,H}=shape(b);
+  const span=a.target==="wall0"||a.target==="wall2"?W:H;
+  return [side?Math.ceil(span*missing/150):0,Math.ceil(missing*(side?span:a.target==="floor"?W*H/2:2)/100),Math.max(1,Math.ceil(missing*(side?span:a.target==="floor"?W*H/2:2)/50))];
+ }
+ if(kind==="dismantle")return [0,0,a.target==="floor"?Math.max(3,shape(b).W*shape(b).H):3];
+ if(kind==="demolish")return [0,0,Math.max(4,Math.ceil(shape(b).W*shape(b).H/2))];
  if(kind==="house"){
   const {W,H}=shape(b);
   return [Math.ceil((W+H)*.7),Math.ceil(W*H/3)+b.roof,Math.ceil(W*H/2)+b.roof];
@@ -66,6 +73,29 @@ export function footprint(a){
 export const roofs=["#a34831","#47665a","#445375"];
 export const stages=["Projekt","Fundamenty","Konstrukcja","Gotowy"];
 export const grant="brzezina_001.p012";
+export const abandoned="brzezina_001.p030", furnished="brzezina_001.p031";
+export const repairLabels={wall0:"Ściana północna",wall1:"Ściana wschodnia",wall2:"Ściana południowa",wall3:"Ściana zachodnia",door:"Drzwi",floor:"Podłoga",bed:"Łóżko",chest:"Skrzynia"};
+export const condition=(b,target)=>b?.condition?.[target]??100;
+export const availableTargets=b=>b?.stage!==3?[]:Object.keys(repairLabels).filter(t=>t!=="floor"||b.flooring).filter(t=>!["bed","chest"].includes(t)||b[t]!=null);
+const repairJobs=["repair","dismantle","demolish"];
+export const maintenanceJob=j=>repairJobs.includes(j?.kind);
+const validCondition=(b,v)=>v===undefined||v&&!Array.isArray(v)&&typeof v==="object"&&Object.entries(v).every(([k,n])=>availableTargets(b).includes(k)&&integer(n,100));
+export function salvage(kind,b,target,initial){
+ const quality=Math.max(0,Math.min(1,initial/100));
+ if(kind==="demolish"){
+  const [w,p]=quote("house",b);const mean=["wall0","wall1","wall2","wall3","door"].reduce((n,k)=>n+condition(b,k),0)/500;
+  return {wood:Math.floor(w*mean*.5),plank:Math.floor(p*mean*.5)};
+ }
+ const [w,p]=target==="floor"?quote("floor",b,b.flooring):quote(target,b);
+ return {wood:Math.floor(w*quality*.5),plank:Math.floor(p*quality*.5)};
+}
+const campaign=s=>!!s.player?.prologue;
+export const canOffer=s=>s.quests?.["ch1.brzezina.mill.v1"]?.status==="success";
+export const propertyUnlocked=s=>!campaign(s)||canOffer(s)&&s.buildingEdits?.propertyOfferV1===true;
+const offerSpecs={
+ [abandoned]:{name:"Opuszczona chata",price:0,plan:{x:37,y:22,type:0,side:2,roof:0,stage:3,bed:0,chest:5,flooring:{style:0,tint:3},condition:{wall0:32,wall1:54,wall2:18,wall3:67,door:45,floor:38,bed:12,chest:0}}},
+ [furnished]:{name:"Skromny dom",price:110,plan:{x:79,y:34,type:0,side:2,roof:1,stage:3,bed:0,chest:5,flooring:{style:0,tint:0}}}
+};
 const check=(ok,msg="Nieprawidłowe dane posiadłości.")=>{if(!ok)throw Error(msg);};
 const integer=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
 export function shape(b){
@@ -75,7 +105,7 @@ export function shape(b){
  return {W,H,x,y,entryX:x+dx,entryY:y+dy};
 }
 export function fits(b,x,y){const {W,H}=shape(b);return x>=b.x&&x<b.x+W&&y>=b.y&&y<b.y+H;}
-export const capacity=b=>b?.stage===3?plans[b.type].stock+(b.chest!=null?16:0):0;
+export const capacity=b=>b?.stage===3?plans[b.type].stock+(b.chest!=null&&condition(b,"chest")>=25?16:0):0;
 function usable(state,r,key){
  return r.itemId===key&&r.legal==="legal"&&r.condition===100&&r.quality==="normal"&&!r.customName&&!r.legacy&&
   Number.isSafeInteger(r.quantity)&&r.quantity>0&&!Object.values(state.equipment||{}).includes(r.uid);
@@ -117,6 +147,28 @@ export function estateManager(bundle,state,actors=()=>[]){
   for(const k of cells)base.set(k,s.tiles[k]);
  }
  const get=()=>state.buildingEdits.estatesV1||{};
+ const offer=id=>offerSpecs[id]||null;
+ const priceFor=id=>offer(id)?.price??(campaign(state)&&id===grant?Math.ceil(plots.get(id).cells.size/2):plots.get(id).price);
+ function display(records=get()){
+  const out={...records};
+  for(const [id,o] of Object.entries(offerSpecs))if(plots.has(id)&&!out[id])out[id]={name:o.name,building:o.plan,unowned:true};
+  return out;
+ }
+ function age(){
+  const day=state.clock.day;
+  for(const r of Object.values(get())){
+   const b=r.building;if(b?.stage!==3||r.job)continue;
+   if(!Number.isInteger(b.conditionDay)){b.conditionDay=day;continue;}
+   const weeks=Math.floor((day-b.conditionDay)/7);
+   if(weeks<1)continue;
+   // Storage capacity is preserved when a loaded chest gradually wears.
+   for(const t of availableTargets(b)){
+    const floor=t==="chest"&&r.wood+r.plank>plans[b.type].stock?25:0;
+    (b.condition??={})[t]=Math.max(floor,condition(b,t)-weeks);
+   }
+   b.conditionDay+=weeks*7;
+  }
+ }
  function legal(p,b){
   if(!integer(b.type,plans.length-1)||!integer(b.side,3)||!integer(b.x,w-1)||!integer(b.y,s.height-1))return false;
   const {W,H,entryX,entryY}=shape(b);
@@ -160,7 +212,15 @@ export function estateManager(bundle,state,actors=()=>[]){
  }
  function validateJob(p,r,j){
   const b=r.building;
-  if(j.kind==="house")check(b&&[1,2].includes(b.stage));
+  if(maintenanceJob(j)){
+   check(b?.stage===3);
+   if(j.kind==="repair"){
+    check(availableTargets(b).includes(j.target)&&integer(j.initial,99));
+    check(condition(b,j.target)===Math.floor(j.initial+(100-j.initial)*j.done/j.total));
+   }else if(j.kind==="dismantle"){
+    check(["floor","bed","chest"].includes(j.target)&&availableTargets(b).includes(j.target)&&integer(j.initial,100)&&condition(b,j.target)===j.initial);
+   }else check(j.target==="house");
+  }else if(j.kind==="house")check(b&&[1,2].includes(b.stage));
   else if(j.kind==="floor")check(b?.stage===3&&integer(j.style,2)&&integer(j.tint,3));
   else if(["bed","chest"].includes(j.kind)){
    check(b?.stage===3);const {W,H}=shape(b);
@@ -173,6 +233,26 @@ export function estateManager(bundle,state,actors=()=>[]){
  function nearby(r){
   const j=r?.job;if(!j)return false;
   const {x,y}=state.player,b=r.building;
+  if(maintenanceJob(j)){
+   const d=shape(b),insideRoom=indoors();
+   if(j.kind==="demolish")return !insideRoom&&x>=b.x-1&&x<=b.x+d.W&&y>=b.y-1&&y<=b.y+d.H;
+   if(insideRoom){
+    const L=roomLayout(b),target=j.target;
+    if(target==="floor")return true;
+    if(target==="wall0")return y===1;
+    if(target==="wall1")return x===L.cols;
+    if(target==="wall2")return y===L.rows;
+    if(target==="wall3")return x===1;
+    if(target==="door")return Math.abs(x-(L.exit%L.cols+1))+Math.abs(y-(Math.floor(L.exit/L.cols)+1))<=1;
+    const pos=b[target];return Math.abs(x-(pos%L.cols+1))+Math.abs(y-(Math.floor(pos/L.cols)+1))===1;
+   }
+   if(j.target==="door")return atDoor(r);
+   if(j.target==="wall0")return y===b.y-1&&x>=b.x&&x<b.x+d.W;
+   if(j.target==="wall1")return x===b.x+d.W&&y>=b.y&&y<b.y+d.H;
+   if(j.target==="wall2")return y===b.y+d.H&&x>=b.x&&x<b.x+d.W;
+   if(j.target==="wall3")return x===b.x-1&&y>=b.y&&y<b.y+d.H;
+   return false;
+  }
   if(indoors())return ["floor","bed","chest"].includes(j.kind);
   if(j.kind==="house"){
    const {W,H}=shape(b);
@@ -218,6 +298,10 @@ export function estateManager(bundle,state,actors=()=>[]){
   const cols=shape(b).W*2,x=pos%cols+1,y=Math.floor(pos/cols)+1;
   check(![state.player,...actors()].some(a=>a.map===estateMap(p.id)&&a.x===x&&a.y===y),"Ktoś stoi w miejscu mebla.");
  }
+ function safeDemolition(p,r,b){
+  check(!indoors()&&!busy(b)&&!(r.wood+r.plank)&&!Object.keys(b.workshops||{}).length,"Wyjdź z domu, opróżnij magazyn i usuń warsztaty.");
+  check(!actors().some(a=>a.map===estateMap(p.id)),"Najpierw wyprowadź z domu drużynę.");
+ }
  function manual(p,r,b,op,a){
   check(inside(p),"Wejdź na swoją działkę.");
   const j=r.job;
@@ -227,7 +311,7 @@ export function estateManager(bundle,state,actors=()=>[]){
    r.kitClaimed=true;
    addItems(state.inventory,[{itemId:"builder_kit",quantity:1}],{origin:"estate",legal:"legal",owner:"gracz"});
   }else if(op==="start"){
-   check(Object.hasOwn(yardTypes,a.kind)||["house","floor","bed","chest"].includes(a.kind),"Nieznany projekt.");
+   check(Object.hasOwn(yardTypes,a.kind)||["house","floor","bed","chest",...repairJobs].includes(a.kind),"Nieznany projekt.");
    check(!j,"Dokończ rozpoczęte prace.");
    const {kind,pos,style,tint,x,y,size}=a;
    if(kind==="house"){
@@ -236,8 +320,19 @@ export function estateManager(bundle,state,actors=()=>[]){
    }
    if(["bed","chest"].includes(kind)){check(b?.stage===3,"Ukończ budynek.");checkPassage(b,pos);}
    if(kind==="floor")check(b?.stage===3,"Ukończ budynek.");
+   if(maintenanceJob(a)){
+    check(b?.stage===3,"Ukończ budynek.");
+    if(kind==="demolish"){check(a.confirm===true,"Potwierdź rozbiórkę.");safeDemolition(p,r,b);a={...a,target:"house"};}
+    else{
+     check(availableTargets(b).includes(a.target),"Nie ma takiego elementu.");
+     a={...a,initial:condition(b,a.target)};
+     if(kind==="repair")check(a.initial<100,"Element jest sprawny.");
+     else {check(["floor","bed","chest"].includes(a.target)&&a.confirm===true,"Potwierdź demontaż wyposażenia.");if(a.target==="chest")check(r.wood+r.plank<=plans[b.type].stock,"Najpierw opróżnij skrzynię.");}
+    }
+   }
    const total=quote(kind,b,a)[2];
    r.job={kind,total,wood:0,plank:0,done:0};
+   if(maintenanceJob(a))Object.assign(r.job,{target:a.target,...(kind==="demolish"?{}:{initial:a.initial})});
    if(kind==="floor")Object.assign(r.job,{style,tint});
    if(kind==="bed"||kind==="chest")r.job.pos=pos;
    if(Object.hasOwn(yardTypes,kind))Object.assign(r.job,{x,y,size});
@@ -262,13 +357,22 @@ export function estateManager(bundle,state,actors=()=>[]){
     check(amount(state,"builder_kit"),"Odbierz narzędzia w panelu B.");
     check(j.wood===wood&&j.plank===plank,"B · Dostarcz materiały na plac.");
     if(j.pos!=null&&j.done+1===j.total)freeForFurniture(p,b,j.pos);
+    if(j.kind==="demolish")safeDemolition(p,r,b);
+    if(j.kind==="dismantle"&&j.target==="chest")check(r.wood+r.plank<=plans[b.type].stock,"Najpierw opróżnij skrzynię.");
     check(advanceEncounterClock(state,10,"normal",600),"Zegar jest zatrzymany.");
     j.done++;
     if(j.kind==="house")b.stage=j.done===j.total?3:j.done*2>=j.total?2:1;
+    if(j.kind==="repair")(b.condition??={})[j.target]=Math.floor(j.initial+(100-j.initial)*j.done/j.total);
     if(j.done===j.total){
-     if(j.kind==="floor")b.flooring={style:j.style,tint:j.tint};
-     else if(["bed","chest"].includes(j.kind))b[j.kind]=j.pos;
-     else if(j.kind!=="house")(r.yard??=[]).push({kind:j.kind,x:j.x,y:j.y,size:j.size});
+     if(j.kind==="dismantle"||j.kind==="demolish"){
+      const recovered=salvage(j.kind,b,j.target,j.initial);
+      addItems(state.inventory,Object.entries(recovered).filter(([,n])=>n>0).map(([itemId,quantity])=>({itemId,quantity})),{origin:"estate.salvage",legal:"legal",owner:"gracz"});
+      if(j.kind==="demolish"){delete r.building;if(state.doors)delete state.doors[doorId(p.id)];}
+      else {delete b[j.target==="floor"?"flooring":j.target];if(b.condition)delete b.condition[j.target];}
+     }else if(j.kind==="floor"){b.flooring={style:j.style,tint:j.tint};if(b.condition)delete b.condition.floor;}
+     else if(["bed","chest"].includes(j.kind)){b[j.kind]=j.pos;if(b.condition)delete b.condition[j.kind];}
+     else if(j.kind!=="house"&&j.kind!=="repair")(r.yard??=[]).push({kind:j.kind,x:j.x,y:j.y,size:j.size});
+     if(r.building?.stage===3)r.building.conditionDay=state.clock.day;
      delete r.job;
     }
    }
@@ -291,7 +395,7 @@ export function estateManager(bundle,state,actors=()=>[]){
    if(r.job)validateJob(p,r,r.job);
    if(b?.flooring)check(b.stage===3&&integer(b.flooring.style,2)&&integer(b.flooring.tint,3));
    if(!b)continue;
-   check(legal(p,b)&&integer(b.stage,3)&&integer(b.roof,2));
+   check(legal(p,b)&&integer(b.stage,3)&&integer(b.roof,2)&&validCondition(b,b.condition)&&(b.conditionDay===undefined||integer(b.conditionDay,Number.MAX_SAFE_INTEGER)));
    check(clearYard(r,b),"Obiekt na wejściu do domu.");
    const {W,H}=shape(b);
    for(const pos of [b.bed,b.chest])if(pos!=null)check(b.stage===3&&integer(pos,W*H*4-1));
@@ -301,6 +405,9 @@ export function estateManager(bundle,state,actors=()=>[]){
     for(const [pos,workshop] of Object.entries(b.workshops))check(String(Number(pos))===pos&&integer(Number(pos),W*H*4-1)&&Number(pos)!==b.bed&&Number(pos)!==b.chest&&validWorkshop(workshop),"Nieprawidłowy zapis stanowiska warsztatu.");
    }
    if(b.stage)for(const k of p.cells)if(fits(b,k%w,Math.floor(k/w)))walls.push(k);
+  }
+  for(const [id,r] of Object.entries(display(records)))if(r.unowned){
+   const b=r.building,p=plots.get(id);if(legal(p,b))for(const k of p.cells)if(fits(b,k%w,Math.floor(k/w)))walls.push(k);
   }
   for(const [k,t] of base)s.tiles[k]=t;
   for(const k of walls)s.tiles[k]="wall";
@@ -331,9 +438,11 @@ export function estateManager(bundle,state,actors=()=>[]){
   }
   if(op==="buy"){
    check(!old,"Działka jest już zajęta.");
-   pay(state,"coins",p.price);
-   (state.buildingEdits.estatesV1??={})[id]={owner:"gracz",name:"Działka "+id.split(".").pop(),wood:0,plank:0,logs:id===grant?5:0,boards:id===grant?6:0};
-   return;
+   check(propertyUnlocked(state),"Porozmawiaj z sołtysem po zakończeniu sprawy starego młyna.");
+   const o=offer(id);if(o)check(legal(p,o.plan)&&!busy(o.plan),"Podejdź poza obrys budynku.");
+   pay(state,"coins",priceFor(id));
+   (state.buildingEdits.estatesV1??={})[id]={owner:"gracz",name:o?.name||"Działka "+id.split(".").pop(),wood:0,plank:0,logs:id===grant?5:0,boards:id===grant?6:0,...(o?{building:{...structuredClone(o.plan),conditionDay:state.clock.day}}:{})};
+   sync();return;
   }
   check(r?.owner==="gracz","Najpierw nabądź działkę.");
   const f=p.fronts[0],player=state.player;
@@ -360,7 +469,7 @@ export function estateManager(bundle,state,actors=()=>[]){
    else if(op==="remove"){
     check(args.confirm===true&&!(r.wood+r.plank)&&!Object.keys(b.workshops||{}).length,"Opróżnij magazyn, usuń stanowiska i potwierdź rozbiórkę.");
     check(!actors().some(a=>a.map===estateMap(id)),"Najpierw wyprowadź z domu drużynę.");
-    if(b.stage)cost=[0,0,30];
+    if(b.stage){check(b.stage<3||!campaign(state),"Rozbiórkę gotowego domu wykonaj w trybie remontu.");cost=[0,0,30];}
     delete r.building;
    }else{
     check(b.stage===3,"Najpierw ukończ budowę.");
@@ -377,7 +486,7 @@ export function estateManager(bundle,state,actors=()=>[]){
      if(b[item]==null)cost=[0,item==="bed"?2:1,15];
      b[item]=pos;
     }else if(op==="rest"){
-     near();check(b.bed!=null&&[60,480].includes(args.minutes));
+     near();check(b.bed!=null&&condition(b,"bed")>=25&&[60,480].includes(args.minutes),"Łóżko nie nadaje się do użytku. Napraw je do 25%.");
      const result=restParty(state,args.minutes,{restNearby:false});check(result.ok,result.message);
     }else{
      near();check(["wood","plank"].includes(item));
@@ -394,5 +503,5 @@ export function estateManager(bundle,state,actors=()=>[]){
   if(op==="remove"&&state.doors)delete state.doors[doorId(id)];
   get()[id]=r;sync();syncEstateProduction(state);
  }
- return {get,plots,sync,change,suggest,legal,key,current,inside,indoors,nearby,atDoor,onField,status:a=>cropStatus(a,state.clock)};
+ return {get,plots,sync,change,suggest,legal,key,current,inside,indoors,nearby,atDoor,onField,display,offer,priceFor,age,unlocked:()=>propertyUnlocked(state),status:a=>cropStatus(a,state.clock)};
 }

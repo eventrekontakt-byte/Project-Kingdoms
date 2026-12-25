@@ -1,6 +1,6 @@
 import {drawInteriorTile,drawInteriorFurniture} from "../engine/mfs/interior-renderer.js?v=1.0.0";
 import {workshopTools,renderEstateWorkshop} from "./estate-workshop.js?v=1.0.0";
-import {roomLayout,crops,quote,percent,footprint,yardTypes,stains,flooring,grant,plans,roofs,capacity,stages,amount,shape,fits} from "../engine/estate.js?v=1.0.0";
+import {roomLayout,crops,quote,percent,footprint,yardTypes,stains,flooring,grant,plans,roofs,capacity,stages,amount,shape,fits,condition,repairLabels,availableTargets,maintenanceJob,salvage,abandoned,furnished} from "../engine/estate.js?v=1.0.0";
 
 const directions=["północ","wschód","południe","zachód"];
 const price=([w,p,m])=>w+" drewna · "+p+" desek · "+m+" min";
@@ -15,7 +15,7 @@ export function openEstate(m,state,save,close,route){
  dialog.id="estatePanel";dialog.setAttribute("aria-label","Posiadłość");
  document.body.append(dialog);
  let id=indoors||[...m.plots.values()].find(p=>p.cells.has(m.key(state.player.x,state.player.y)))?.id||grant;
- let outside="",size=0,style=0,tint=0,tool="bed",confirm=false,notice="",failed=false,workshopPos=null;
+ let outside="",size=0,style=0,tint=0,tool="bed",confirm=false,notice="",failed=false,workshopPos=null,removeTarget=null;
  const productionSettings={recipe:null,method:"standard",batches:1};
  const selected=Object.keys(m.get()).find(k=>m.plots.has(k));
  if(!indoors&&!m.plots.get(id).cells.has(m.key(state.player.x,state.player.y))&&selected)id=selected;
@@ -67,12 +67,12 @@ export function openEstate(m,state,save,close,route){
    a.onclick=()=>{if(a.isConnected)fn();};return a;
   };
   function action(op,args){
-   try{m.change(id,op,args);if(op==="workshop_install")workshopPos=args.pos;else if(op==="workshop_remove")workshopPos=null;confirm=false;failed=!save();notice=failed?"Zmiany tylko w pamięci. Ponów zapis.":"Zapisano.";}
+   try{m.change(id,op,args);if(op==="workshop_install")workshopPos=args.pos;else if(op==="workshop_remove")workshopPos=null;confirm=false;removeTarget=null;failed=!save();notice=failed?"Zmiany tylko w pamięci. Ponów zapis.":"Zapisano.";}
    catch(e){notice=e.message;}
    render();
    if(op==="workshop_install"&&!failed)dialog.querySelector?.("[data-workshop-position]")?.scrollIntoView?.({block:"start"});
   }
-  const p=m.plots.get(id),f=p.fronts[0],r=m.get()[id],b=r?.building;
+  const p=m.plots.get(id),f=p.fronts[0],r=m.get()[id],b=r?.building,offer=m.offer(id),cost=m.priceFor(id);
   const header=el("header","");
   btn("Zamknij",()=>dialog.close(),header).style.float="right";
   el("strong","Posiadłość · Brzezina",header);
@@ -83,10 +83,10 @@ export function openEstate(m,state,save,close,route){
   const select=el("select","");select.setAttribute("aria-label","Wybór działki");
   for(const q of m.plots.values()){
    const owner=m.get()[q.id];
-   const option=el("option",q.id.split(".").pop()+" · "+q.cells.size+" pól · "+(owner?"Twoja · "+owner.name:q.price?q.price+" monet":"Bezpłatne nadanie"),select);
+   const option=el("option",q.id.split(".").pop()+" · "+(owner?"Twoja · "+owner.name:(m.offer(q.id)?.name||"Pusta działka")+" · "+(m.priceFor(q.id)?m.priceFor(q.id)+" monet":"Bezpłatne nadanie")),select);
    option.value=q.id;option.selected=q.id===id;
   }
-  select.onchange=()=>{id=select.value;outside="";notice="";confirm=false;workshopPos=null;render();dialog.scrollTop=0;};
+  select.onchange=()=>{id=select.value;outside="";notice="";confirm=false;removeTarget=null;workshopPos=null;render();dialog.scrollTop=0;};
   el("p","Wjazd ("+f.x+", "+f.y+") · Twoja pozycja ("+state.player.x+", "+state.player.y+")");
   if(route)btn("Idź do wjazdu",()=>{const result=route(f);if(result===true)dialog.close();else{notice=result;render();}});
   }
@@ -97,8 +97,11 @@ export function openEstate(m,state,save,close,route){
   };
   if(r&&!here)el("p","Wejdź na działkę, by budować. Wybierz trasę do wjazdu.");
   if(!r){
-   el("p",p.price?"Po zakupie możesz zaprojektować jeden budynek.":"Nadanie startowe obejmuje 5 sztuk drewna i 6 desek tylko do prac na tej działce.");
-   btn(p.price?"Kup za "+p.price+" monet":"Odbierz działkę",()=>action("buy"));
+   el("strong",offer?.name||"Pusta działka");
+   el("p",id===abandoned?"Darmowe nadanie od sołtysa. Ściany, podłoga i stare meble wymagają remontu.":id===furnished?"Gotowy dom z podłogą, łóżkiem i skrzynią. Wszystkie elementy sprawne.":id===grant?"Pusta działka z 5 szt. drewna i 6 deskami na budowę.":"Po zakupie możesz sam zaprojektować budynek i ogród.");
+   if(offer)for(const t of availableTargets(offer.plan))el("p",repairLabels[t]+" · "+condition(offer.plan,t)+"%");
+   if(!m.unlocked())el("p","Nadania i sprzedaż otworzy sołtys po zakończeniu sprawy starego młyna.");
+   else btn(cost?"Kup za "+cost+" monet":offer?"Przyjmij opuszczony dom":"Odbierz działkę",()=>action("buy")).disabled=amount(state,"coins")<cost;
   }else{
    if(!here){dialog.scrollTop=0;return;}
    if(!indoors){
@@ -131,14 +134,14 @@ export function openEstate(m,state,save,close,route){
    else el("p","✓ Narzędzia w plecaku · 10 minut pracy za każde F");
    if(job){
     const [wood,plank]=quote(job.kind,b,job);
-    const label=yardTypes[job.kind]||({house:plans[b?.type]?.name,bed:"Łóżko",chest:"Skrzynia",floor:"Podłoga · "+flooring[job.style]})[job.kind];
+    const label=maintenanceJob(job)?(job.kind==="repair"?"Naprawa · "+repairLabels[job.target]:job.kind==="demolish"?"Rozbiórka domu":"Demontaż · "+repairLabels[job.target]):yardTypes[job.kind]||({house:plans[b?.type]?.name,bed:"Łóżko",chest:"Skrzynia",floor:"Podłoga · "+flooring[job.style]})[job.kind];
     el("strong",label+" · "+percent(job)+"% · "+job.done+"/"+job.total);
     const bar=el("progress","");bar.max=job.total;bar.value=job.done;bar.style.cssText="width:100%;accent-color:#dbab5d";
     el("p","Na placu · drewno "+job.wood+"/"+wood+" · deski "+job.plank+"/"+plank+" • Nadanie "+r.logs+" / "+r.boards);
     if(job.wood<wood||job.plank<plank)btn("Dostarcz materiały",()=>action("deliver"));
     else {
      const d=b&&shape(b);
-     el("p",m.nearby(r)?"Pracuj klawiszem F lub przyciskiem.":yardTypes[job.kind]?"Podejdź do zaznaczonego miejsca.":job.kind==="house"?"Stań obok fundamentów.":"Stań przed drzwiami ("+d.entryX+", "+d.entryY+").");
+     el("p",m.nearby(r)?"Pracuj klawiszem F lub przyciskiem.":maintenanceJob(job)?"Podejdź do wybranego elementu. Ściany i drzwi można również naprawić z zewnątrz.":yardTypes[job.kind]?"Podejdź do zaznaczonego miejsca.":job.kind==="house"?"Stań obok fundamentów.":"Stań przed drzwiami ("+d.entryX+", "+d.entryY+").");
      btn("F · Pracuj",()=>action("work")).disabled=!m.nearby(r);
     }
     if(!job.done&&!job.wood&&!job.plank)btn("Anuluj prace",()=>action("cancel"));
@@ -179,10 +182,10 @@ export function openEstate(m,state,save,close,route){
   if(!indoors)grid(p.right-p.left+1,p.bottom-p.top+1,(u,v)=>{
    const x=p.left+u,y=p.top+v;
    if(!p.cells.has(m.key(x,y)))return;
-   const house=b&&fits(b,x,y),door=d&&x===d.x&&y===d.y,front=x===f.x&&y===f.y;
+   const shown=b||offer?.plan,sd=shown&&shape(shown),house=shown&&fits(shown,x,y),door=sd&&x===sd.x&&y===sd.y,front=x===f.x&&y===f.y;
    const obj=[...(r?.yard||[]),...(yardTypes[job?.kind]?[job]:[])].find(a=>footprint(a).some(([u,v])=>x===u&&y===v));
    if(obj)return [obj===job?"⚒":obj.kind==="field"?"≋":obj.kind==="table"?"T":"Ł",obj===job?"#bc873f":"#745133",null,yardTypes[obj.kind]];
-   return [door?"◆":front?"W":x===state.player.x&&y===state.player.y?"●":"",house?roofs[b.roof]:front?"#a57836":"#42624a",
+   return [door?"◆":front?"W":x===state.player.x&&y===state.player.y?"●":"",house?roofs[shown.roof]:front?"#a57836":"#42624a",
     job?null:outside?()=>{const kind=outside;outside="";action("start",{kind,x,y,size});}:b&&!b.stage?()=>action("plan",{...b,x,y}):null,"Pole "+x+", "+y];
   });
   if(!indoors)el("p","W · wjazd     ◆ · drzwi     ● · gracz");
@@ -203,6 +206,23 @@ export function openEstate(m,state,save,close,route){
     btn("Zatwierdź plac budowy",()=>action("start",{kind:"house"}));
    }
    if(b.stage===3){
+    const maintenance=el("section","Stan techniczny i remont");
+    maintenance.id="estateMaintenance";
+    el("p","Wybierz element. Dostarcz drewno i deski, podejdź do niego i wykonaj pracę klawiszem F. Poniżej 25% łóżko i dodatkowy magazyn skrzyni są niedostępne.",maintenance);
+    for(const target of availableTargets(b)){
+     const hp=condition(b,target),row=el("div","",maintenance);
+     row.style.cssText="padding:8px 0;border-bottom:1px solid #51635b";
+     el("strong",repairLabels[target]+" · "+hp+"%",row).style.color=hp<25?"#eb997f":hp<70?"#e7c077":"#aed695";
+     const bar=el("progress","",row);bar.max=100;bar.value=hp;bar.style.cssText="width:100%;accent-color:"+(hp<25?"#b65d48":hp<70?"#b58b44":"#67985d");
+     if(hp<100){const args={kind:"repair",target,initial:hp};btn("Napraw · "+estimate("repair",args),()=>action("start",args),row);}
+     if(["floor","bed","chest"].includes(target)){
+      const reclaimed=salvage("dismantle",b,target,hp),args={kind:"dismantle",target,confirm:true};
+      if(removeTarget===target){
+       el("p","Odzyskasz "+reclaimed.wood+" drewna i "+reclaimed.plank+" desek. "+(target==="chest"?"Opróżnij dodatkowy magazyn.":""),row);
+       btn("Potwierdź demontaż · "+estimate("dismantle",args),()=>action("start",args),row);btn("Anuluj",()=>{removeTarget=null;render();},row);
+      }else btn("Rozmontuj",()=>{removeTarget=target;render();},row);
+     }
+    }
     el("section","Wnętrze · "+(b.flooring?flooring[b.flooring.style]:"stan deweloperski"));
     flooring.forEach((v,i)=>btn(v,()=>{style=i;render();},dialog,i===style));
     el("p","Wybarwienie");
@@ -229,13 +249,14 @@ export function openEstate(m,state,save,close,route){
      const line=el("div",(item==="wood"?"Drewno":"Deski")+" × "+r[item]+" ");
      btn("Odłóż",()=>action("store",{item}),line);btn("Zabierz",()=>action("take",{item}),line);
     }
-    if(b.bed!=null)for(const minutes of [60,480])btn("Odpocznij "+minutes/60+" godz.",()=>action("rest",{minutes}));
+    if(b.bed!=null&&condition(b,"bed")>=25)for(const minutes of [60,480])btn("Odpocznij "+minutes/60+" godz.",()=>action("rest",{minutes}));
    }
    el("section","Do prac i magazynu użyjesz legalnych, niezałożonych przedmiotów zwykłej jakości w pełnym stanie.");
    if(!indoors)if(confirm){
-    el("p","Stracisz budynek, wyposażenie i zużyte materiały. Działka pozostanie twoja.");
-    btn("Potwierdź",()=>action("remove",{confirm:true}));btn("Wróć",()=>{confirm=false;render();});
-   }else btn(b.stage?"Rozbierz · 30 min":"Usuń projekt",()=>{confirm=true;render();dialog.scrollTop=dialog.scrollHeight;});
+    if(b.stage===3){const recovered=salvage("demolish",b,"house",100);el("p","Działka pozostanie twoja. Opróżnij magazyn i usuń warsztaty. Odzysk z konstrukcji: "+recovered.wood+" drewna, "+recovered.plank+" desek.");
+     btn("Potwierdź rozbiórkę · "+estimate("demolish"),()=>action("start",{kind:"demolish",confirm:true}));}
+    else {el("p","Usuń projekt lub niedokończoną konstrukcję.");btn("Potwierdź",()=>action("remove",{confirm:true}));}btn("Wróć",()=>{confirm=false;render();});
+   }else btn(b.stage===3?"Rozbierz budynek":b.stage?"Usuń konstrukcję":"Usuń projekt",()=>{confirm=true;render();dialog.scrollTop=dialog.scrollHeight;});
   }
   dialog.onkeydown=e=>{
    if(e.code==="KeyF"&&job){e.preventDefault();e.stopPropagation();if(!e.repeat)action("work");}
@@ -251,6 +272,13 @@ export function openEstate(m,state,save,close,route){
  dialog.onclose=()=>{globalThis.removeEventListener?.("keydown",keyboard,true);dialog.remove();close();};render();dialog.showModal();
 }
 
+function damage(ctx,x,y,hp){
+ if(hp>=100)return;
+ ctx.save();ctx.translate(x,y);ctx.fillStyle="rgba(37,25,19,"+((100-hp)*.003)+")";ctx.fillRect(0,0,1,1);
+ ctx.strokeStyle="#392b24";ctx.lineWidth=.035+(100-hp)*.0004;ctx.beginPath();ctx.moveTo(.25,.06);ctx.lineTo(.43,.34);ctx.lineTo(.30,.48);ctx.lineTo(.65,.94);ctx.stroke();
+ if(hp<38){ctx.fillStyle="#281d17b0";ctx.fillRect(.12,.72,.23,.17);ctx.fillRect(.74,.16,.14,.21);}
+ ctx.restore();
+}
 export function drawEstateRoom(ctx,scene,r,doors){
  const b=r.building,L=roomLayout(b);
  for(let y=0;y<scene.height;y++)for(let x=0;x<scene.width;x++){
@@ -259,8 +287,8 @@ export function drawEstateRoom(ctx,scene,r,doors){
    drawInteriorTile(ctx,t,x,y);
    if(t==="door"){
     const d=scene.doors.get(y*scene.width+x);
-    drawThreshold(ctx,x,y,doors?.[d.id]||d.initial);
-   }
+    drawThreshold(ctx,x,y,doors?.[d.id]||d.initial);damage(ctx,x,y,condition(b,"door"));
+   }else damage(ctx,x,y,condition(b,y===0?"wall0":x===scene.width-1?"wall1":y===scene.height-1?"wall2":"wall3"));
    continue;
   }
   const f=r.job?.kind==="floor"&&i<Math.floor(L.cols*L.rows*r.job.done/r.job.total)?r.job:b.flooring;
@@ -272,9 +300,11 @@ export function drawEstateRoom(ctx,scene,r,doors){
    for(let j=0;j<(f.style===2?5:3);j++)ctx.fillRect(-.5,j/(f.style===2?5:3)-.5,1,.028);
    ctx.restore();
   }
+  if(f)damage(ctx,x,y,condition(b,"floor"));
   if(t==="object"){
    const type=b.bed===i?"bed_single":b.chest===i?"crate":"workbench";
    drawInteriorFurniture(ctx,{type,geometry:{type:"rect",x,y,w:1,h:1},rotation:0});
+   if(b.bed===i||b.chest===i)damage(ctx,x,y,condition(b,b.bed===i?"bed":"chest"));
   }else if(r.job?.pos===i){ctx.fillStyle="#ffca6975";ctx.fillRect(x+.09,y+.09,.82,.82);}
  }
 }
@@ -287,9 +317,9 @@ function drawThreshold(ctx,x,y,status){
 }
 export function drawEstate(ctx,m,cx,cy,w,h,size,doors){
  ctx.save();ctx.translate(w/2-cx*size,h/2-cy*size);ctx.scale(size,size);
- for(const [id,r] of Object.entries(m.get())){
+ for(const [id,r] of Object.entries(m.display())){
   const p=m.plots.get(id),f=p.fronts[0],b=r.building;
-  ctx.fillStyle="#f1cc7d";ctx.fillRect(f.x+.4,f.y+.15,.2,.8);ctx.fillRect(f.x+.45,f.y+.15,.47,.3);
+  ctx.fillStyle=r.unowned?"#8b7b68":"#f1cc7d";ctx.fillRect(f.x+.4,f.y+.15,.2,.8);ctx.fillRect(f.x+.45,f.y+.15,.47,.3);
   ctx.save();ctx.strokeStyle="#f1cc7d99";ctx.lineWidth=.055;ctx.setLineDash([.2,.15]);
   ctx.strokeRect(p.left,p.top,p.right-p.left+1,p.bottom-p.top+1);ctx.restore();
   for(const a of [...(r.yard||[]),...(yardTypes[r.job?.kind]?[r.job]:[])]){
@@ -347,7 +377,12 @@ export function drawEstate(ctx,m,cx,cy,w,h,size,doors){
   }
   ctx.fillStyle="#40291c";ctx.fillRect(x-b.x+.16,y-b.y+.12,.68,.86);
   ctx.fillStyle="#f4c368";ctx.fillRect(x-b.x+.28,y-b.y+.28,.44,.28);
-  if(b.stage===3)drawThreshold(ctx,x-b.x,y-b.y,doors?.[id+".drzwi"]||"open");
+  if(b.stage===3){
+   drawThreshold(ctx,x-b.x,y-b.y,r.unowned?"locked":doors?.[id+".drzwi"]||"open");
+   for(let i=0;i<W;i++){damage(ctx,i,0,condition(b,"wall0"));damage(ctx,i,H-1,condition(b,"wall2"));}
+   for(let i=1;i<H-1;i++){damage(ctx,0,i,condition(b,"wall3"));damage(ctx,W-1,i,condition(b,"wall1"));}
+   damage(ctx,x-b.x,y-b.y,condition(b,"door"));
+  }
   ctx.restore();
  }
  ctx.restore();

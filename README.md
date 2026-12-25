@@ -1,3 +1,6 @@
+# Alpha 0.4.2.19 — nieruchomości i remonty w Brzezinie
+Dom do remontu, zakup działki lub domu, stan techniczny i rozbiórka. [Instrukcja](docs/REMONTY_0.4.2.19.md).
+
 # Alpha 0.4.2.18 — finał dostępnej fabuły
 Kampania do spotkania Gogosa, bez następnego zadania głównego. Poprawiono kreator i prolog. [Raport](docs/POLISH_0.4.2.18.md).
 

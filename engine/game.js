@@ -11,7 +11,7 @@ import {syncEstateProduction} from "../systems/estate-production.js?v=1.0.0";
 import {openTradeWindow,closeTradeWindow} from "../ui/trade.js?v=1.0.0";
 import {itemIconPath,itemIcon} from "../ui/item-art.js?v=1.0.0";
 import {residentWelcome,residentWork,residentWorkDifficulty,residentAbout,residentActivity,residentNeeds,residentLocal,residentTradeIntro,villageQuestBrief,questResponse} from "./resident-dialogue.js?v=1.0.0";
-import {estateManager} from "./estate.js?v=1.0.0";
+import {estateManager,canOffer,abandoned,furnished} from "./estate.js?v=1.0.0";
 import {drawEstate,drawEstateRoom,openEstate} from "../ui/estate.js?v=1.0.0";
 let estates=null;
 import {conversation} from "./npc-social.js?v=1.1.0";
@@ -331,7 +331,7 @@ function refreshQuests(announce=true){
  if(events.length){updateJournalHud();characterRedraw=true;}
  return events;
 }
-function updateClock(minutes){advanceEncounterClock(state,minutes,"normal",minutes*60);refreshQuests();}
+function updateClock(minutes){advanceEncounterClock(state,minutes,"normal",minutes*60);estates?.age();refreshQuests();}
 let cachedDay,cachedRegion,cachedWeather;
 function environmentWeather(){
  if(!cachedWeather||cachedDay!==state.clock.day||cachedRegion!==state.worldRegion){
@@ -773,7 +773,7 @@ function updateBuildButton(){
  buildButton.hidden=!estates||state.player.map!=="brzezina_001"&&!estates.indoors()||!$("mainMenu").hidden||menuActive()||!!activeNpc||strategic.active()||combatActive(state);
  if(buildButton.hidden)return;
  const r=estates.get()[estates.current()?.id],j=r?.job;
- const t=estates.atDoor(r)?"E · Drzwi  /  B · Plan":r?.yard?.some(estates.onField)?"E · Uprawy":j?"B · Budowa "+Math.floor(j.done*100/j.total)+"%"+(estates.nearby(r)?" · F":""):r?"B · Buduj":"B · Działki";
+ const t=estates.atDoor(r)?"E · Drzwi  /  B · Plan":r?.yard?.some(estates.onField)?"E · Uprawy":j?"B · "+(["repair","dismantle","demolish"].includes(j.kind)?"Remont":"Budowa")+" "+Math.floor(j.done*100/j.total)+"%"+(estates.nearby(r)?" · F":""):r?"B · Buduj":"B · Działki";
  if(buildButton.textContent!==t)buildButton.textContent=t;
 }
 function draw(animationOnly=false){
@@ -1523,7 +1523,7 @@ $("plotReserveBtn").addEventListener("click",()=>{
  refreshPlotPanel();draw();notify(current==="reserved"?"Zwolniono działkę":"Zarezerwowano działkę");
 });
 $("zoomIn").addEventListener("click",()=>zoom(1));$("zoomOut").addEventListener("click",()=>zoom(-1));$("centerCamera").addEventListener("click",()=>{if(state.player.map==="prologue_001"){state.camera.zoom=1;state.camera.x=state.player.x+.5;state.camera.y=state.player.y+.5;}visual.manualPan=false;visual.recenter=false;visual.cameraTargetX=state.player.x+.5;visual.cameraTargetY=state.player.y+.5;draw();refreshMinimap(true);});
-function captureCampaign(){syncEstateProduction(state);syncCityNeeds();state.npcPopulations=npcWorld.save();localExploration();state.worldMode=strategic.active();refreshQuests(false);state.ambientState=exportAmbientState(ambient,performance.now());if(cityBundle){state.cityBackgroundState=exportCityBackground(cityBundle,cityBackground);if(state.cityTask)state.cityBackgroundState.playerTask={...state.cityTask};}return serializeGame({...state,camera:dialogueView?.camera||state.camera});}
+function captureCampaign(){estates?.age();syncEstateProduction(state);syncCityNeeds();state.npcPopulations=npcWorld.save();localExploration();state.worldMode=strategic.active();refreshQuests(false);state.ambientState=exportAmbientState(ambient,performance.now());if(cityBundle){state.cityBackgroundState=exportCityBackground(cityBundle,cityBackground);if(state.cityTask)state.cityBackgroundState.playerTask={...state.cityTask};}return serializeGame({...state,camera:dialogueView?.camera||state.camera});}
 function saveCurrent(quiet=false){
  if(openingTreatment){if(!quiet)notify("Najpierw zakończ ćwiczenie z bandażem.");return false;}
  if(heroDefeated()){if(!quiet)notify("Nie można zapisać gry po śmierci bohatera.");return false;}
@@ -1539,6 +1539,12 @@ function loadWithEstates(payload){
  let data;
  try{
   estates.sync(payload.state.buildingEdits?.estatesV1||{});
+  const point=payload.state.player;
+  if(point.map==="brzezina_001"&&[abandoned,furnished].some(id=>!payload.state.buildingEdits?.estatesV1?.[id]&&estates.plots.get(id)?.cells.has(estates.key(point.x,point.y)))&&blocked(point.map,point.floor,point.x,point.y)){
+   payload=structuredClone(payload);
+   const id=[abandoned,furnished].find(id=>!payload.state.buildingEdits?.estatesV1?.[id]&&estates.plots.get(id)?.cells.has(estates.key(point.x,point.y)));
+   const f=estates.plots.get(id).fronts[0];Object.assign(payload.state.player,{x:f.x,y:f.y,z:elevationAt(point.map,f.x,f.y,point.floor)});payload.state.camera={...payload.state.camera,x:f.x+.5,y:f.y+.5};
+  }
   data=loadGame(JSON.stringify(payload));return data;
  }finally{if(!data)estates.sync();}
 }
@@ -2188,7 +2194,7 @@ function renderResidentDialogue(n,topic,message,speech,add){
  // An ongoing encounter must be resumable without replaying the greeting.
  if(q?.fight?.id===n.id){say("Wciąż mamy rachunki do wyrównania.");choice("Rozpocznij walkę",()=>questAct("fight"),"quest-fight");choice("Wycofaj się",()=>{q.fight=null;closeNPCDialogue();},"quest-leave");return;}
  if(state.paused){say("Rozmowa jest wstrzymana. Wznów grę, aby porozmawiać.");devInspect();goodbye();return;}
- const questGogos=n.id===GOGOS&&admittedCity(state)&&state.quests?.[GOGOS_ID]?.status!=="success"&&!state.cityTask&&!combatActive(state);
+ const questGogos=activeCampaignId&&n.id===GOGOS&&admittedCity(state)&&state.quests?.[GOGOS_ID]?.status!=="success"&&!state.cityTask&&!combatActive(state);
  if(urban&&!canGreet(state,n)&&!questGogos){say("Wybacz, ale teraz nie mogę się zatrzymać. Wróć, kiedy skończę swoje zajęcie.");devInspect();goodbye();return;}
  if(topic==="hello"){
   const known=Boolean(n.playerMemory||n.met>1);
@@ -2270,6 +2276,13 @@ function renderResidentDialogue(n,topic,message,speech,add){
  }
  // Only after acknowledging the greeting does the actual business appear.
  if(!message)say(villageNpc&&["thug","chief"].includes(n.id)?"Dobrze. Mów, czego ode mnie chcesz.":"Jestem do twojej dyspozycji. Powiedz, co cię sprowadza.");
+ if(villageNpc&&activeCampaignId&&n.id==="elder"&&canOffer(state)){
+  choice(state.buildingEdits.propertyOfferV1?"Przypomnij mi warunki nabycia domu.":"Czy znajdzie się dla mnie miejsce w Brzezinie?",()=>{
+   state.buildingEdits.propertyOfferV1=true;
+   const reply="Po tym, co zrobiłeś dla Brzeziny, możesz przejąć opuszczoną chatę bez opłat. Wymaga remontu. Możesz również kupić pustą działkę za 40 monet albo skromny dom z łóżkiem i skrzynią za 110 monet. Otwórz panel działek (B), wybierz nieruchomość i zdecyduj, co ci odpowiada.";
+   recordHeard(state,n.id,"property.offer",reply);saveCurrent(true);go("hub",reply);
+  },"property-offer");
+ }
  if(villageNpc&&activeCampaignId&&admittedBrzezina(state)){const t=villageTopic(state,n.id);if(t)choice(t.label,()=>{const id="ch1.brzezina."+n.id,entry=beginDialogue(state.dialogueMemory,id,state.clock.day);rememberDialogueChoice(entry,"story",{id:t.id,remember:true});recordHeard(state,id,t.id,t.reply);refreshQuests();go("hub",t.reply);},"story-"+t.id);}
  if(activeCampaignId&&admittedCity(state)&&isNewCity(n.map)){
   for(const t of cityTopics(state,n))choice(t.label,()=>{const result=applyCityTopic(state,n,t.id);if(result.ok){syncPlayerGear();refreshQuests();draw();if(t.id==="training:introduction"&&state.quests[GOGOS_ID]?.status==="success"){saveCurrent(true);notify("Zakończono dostępny wątek główny. Możesz swobodnie poznawać Koronogród.");}else if(t.id.startsWith("training:practice_"))notify("Ćwiczenie magii zakończone.");}go("hub",result.reply);},"city-"+t.id);
