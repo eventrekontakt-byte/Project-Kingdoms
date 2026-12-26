@@ -843,3 +843,6 @@ await import("./combat-ai.mjs");
 
 // Regional combat regression suite.
 await import("./regional-combat.mjs");
+
+// M04/M05 paid training regression suite.
+await import("./training.mjs");

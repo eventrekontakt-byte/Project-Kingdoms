@@ -9,6 +9,7 @@ import {withJasonHistory} from "../story/chapter-one.js?v=1.0.2";
 import {privateNightEntry,darkInterior,followThroughDoor,stepRefugees,resetRefugeeMotion} from "./campaign-polish.js?v=1.0.2";
 import {interactionProfile,interactionTarget,sameInteractionPosition,objectAtPointer,canUseObjects} from "../systems/object-use.js?v=1.0.0";
 import {normalizeSpecializations} from "../systems/specializations.js?v=1.0.0";
+import {trainingLessons,trainSkill} from "../systems/training.js?v=1.0.0";
 import {developedAttributes,awardGeneralXP,normalizeProgression} from "../systems/progression.js?v=1.0.0";
 import {openAtlas} from "../ui/world-atlas.js?v=2.0.0";
 import {syncEstateProduction} from "../systems/estate-production.js?v=1.0.0";
@@ -2272,6 +2273,15 @@ function renderResidentDialogue(n,topic,message,speech,add){
   },"supply-"+supply.uid);
   back();goodbye();return;
  }
+ if(topic==="training"){
+  say(message||"Każda lekcja rozwija jedną umiejętność o poziom. Trwa 30 minut i kosztuje 5 energii. Możesz odbyć trzy lekcje dziennie, każdą umiejętność tylko raz.");
+  for(const row of trainingLessons(state,n)){
+   const title=row.label+" · poziom "+row.level+" · uczy do "+row.cap+" · "+row.cost+" monet";
+   if(row.available)choice(title,()=>{const result=trainSkill(state,n,row.key);if(result.ok){syncPlayerGear();refreshQuests();saveCurrent(true);draw();}go("training",result.message);},"learn-"+row.key);
+   else say(title+" — "+row.reason);
+  }
+  back();goodbye();return;
+ }
  if(topic==="social"||topic==="social-work"){
   if(!message)say("Oczywiście. Z przyjemnością zamienię z tobą kilka słów. O czym chciałbyś porozmawiać?");
   if(urban){
@@ -2316,6 +2326,7 @@ function renderResidentDialogue(n,topic,message,speech,add){
   choice("Sprawdź stan Steve’a",()=>go("hub",n.activity+" • sytość "+Math.round(n.vitals.satiety)+" • nawodnienie "+Math.round(n.vitals.hydration)+" • odpoczynek "+Math.round(n.vitals.rest)),"lab-state");
  }
  if(villageNpc&&!n.labSteve&&["scout","elder","inn","smith","guard","herbal","saw","thug","chief"].includes(n.id))choice("Chcę zapytać, czy masz do mnie sprawę.",()=>go("quest"),"quest");
+ if(trainingLessons(state,n).length)choice("Chcę się czegoś nauczyć.",()=>go("training"),"training");
  choice("Porozmawiaj",()=>go("social"),"social");
  if(villageNpc||!urban)choice(villageNpc?"Co dzieje się we wsi?":"Co słychać w okolicy?",()=>go("village"),"village");
  if(n.id==="inn_adventurer"&&activeCampaignId)choice("Dołącz do mojej drużyny.",()=>{if(recruitInnAdventurer(state,n)){closeNPCDialogue();encounterHud();draw();notify("Marek dołączył do drużyny.");}else go("hub","Nie mogę teraz dołączyć.");},"recruit-adventurer");

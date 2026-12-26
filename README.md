@@ -1,3 +1,6 @@
+# Alpha 0.4.6.1 — Character Progression: nauczyciele
+18 nauczycieli w Brzezinie i Koronogrodzie oraz Steve na poligonie, płatne lekcje istniejących umiejętności z limitem dziennym, czasem, kosztami i katalogiem w karcie postaci. [Raport](docs/PROGRESSION-0.4.6.1.md).
+
 # Alpha 0.4.5.6 — Combat 2.0: łucznicy i morale
 Bandyci używają rzeczywistej amunicji, celują w bohatera lub drużynę, respektują przeszkody, zmieniają broń na topór i wycofują się po utracie morale. [Raport](docs/COMBAT-SYSTEM-0.4.5.6.md).
 

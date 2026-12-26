@@ -572,3 +572,6 @@ Checkpoint M13 Koronogrodu i regresji. Brak pomiaru limitu rozmowy.
 
 ### 2026-12-26 — 0.4.5.6
 - Checkpoint M08: łucznicy i morale. Następny etap 0.4.6 Character Progression wg harmonogramu.
+
+### 2026-12-26 — 0.4.6.1
+- Checkpoint M04/M05: szkolenia, katalog nauczycieli, regresja. Następna partia atuty i nauka z ksiąg.

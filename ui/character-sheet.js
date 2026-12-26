@@ -1,3 +1,4 @@
+import {trainingDirectory} from "../systems/training.js?v=1.0.0";
 import {socialRows} from "../systems/social-checks.js?v=1.0.0";
 import {maxMana,normalizeMagic} from "../systems/magic.js?v=1.0.0";
 import {specializationRows,advanceSpecialization} from "../systems/specializations.js?v=1.0.0";
@@ -46,6 +47,10 @@ export function setupCharacterSheet({getState,canOpen,onOpen,onClose,drawHero=as
   pairs($("characterCombatSkills"),s.combatSkills.map(v=>[v.label,v.level+"/100 · "+(v.next?v.xp+"/"+v.next+" XP":"MAX")]));
   pairs($("characterCraftingSkills"),craftingRows(getState().player).map(v=>[v.label,v.level+"/100 · "+(v.next?v.xp+"/"+v.next+" XP":"MAX")]));
   pairs($("characterSocialSkills"),socialRows(getState().player).map(v=>[v.label,v.level+"/100 · "+(v.next?v.xp+"/"+v.next+" XP":"MAX")]));
+  const openTeachers=new Set([...$("characterTeachers").querySelectorAll("details[open]")].map(d=>d.dataset.teacher));
+  $("characterTeachers").replaceChildren(...trainingDirectory(getState().player,{dev:getState().player.map==="brzezina_001.poligon"}).map(t=>{
+   const details=make("details"),summary=make("summary",t.name+" · "+t.region);details.dataset.teacher=t.id;details.open=openTeachers.has(t.id);details.append(summary,...t.courses.map(c=>make("p",c.label+" · poziom "+c.level+" · uczy do "+c.cap)));return details;
+  }));
   pairs($("characterGatheringSkills"),gatheringRows(getState().player).map(v=>[v.label,v.level+"/100 · "+(v.next?v.xp+"/"+v.next+" XP":"MAX")]));
   $("characterCondition").textContent=(s.conditionText||"Brak kar zdrowia i potrzeb")+" · Sprawność "+pct(s.condition.physical)+" · Regeneracja "+pct(s.condition.energy);
   pairs($("characterDerived"),[["Maksymalne HP",num(s.limits.hp)],["Maksymalna energia",num(s.limits.energy)],["Udźwig",num(s.load.capacity)+" kg"],["Obciążenie",num(s.load.mass)+" kg ("+pct(s.load.ratio)+")"],["Pancerz",s.armor.label+" · "+num(s.armor.protection)+" pkt"],["Kara pancerza","Ruch −"+pct(1-s.armor.speed)+" · regeneracja −"+pct(1-s.armor.energy)],["Ruch lokalny",s.movable?pct(s.speed)+" prędkości podstawowej":"Zablokowany"],["Regeneracja energii",num(s.regenPerSecond)+" pkt/s"],["Mana",normalizeMagic(getState().player.magic,getState().player)?num(getState().player.magic.mp)+" / "+num(maxMana(getState().player)):"Nieustalony potencjał"],...(normalizeMagic(getState().player.magic,getState().player)?[["Magia","Potencjał ujawniony · brak wyuczonych zaklęć"]]:[]),["Nauka (wzór GMS)",s.formula?pct(s.formula.learningMultiplier):"—"],["Ruch DEX (wzór GMS)",s.formula?pct(s.formula.movementMultiplier):"—"],["Obrażenia wręcz (wzór GMS)",s.formula?pct(s.formula.meleeMultiplier):"—"]]);
