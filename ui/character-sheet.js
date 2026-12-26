@@ -1,3 +1,4 @@
+import {professionRows,selectProfession} from "../systems/professions.js?v=1.0.0";
 import {trainingDirectory} from "../systems/training.js?v=1.0.0";
 import {socialRows} from "../systems/social-checks.js?v=1.0.0";
 import {maxMana,normalizeMagic} from "../systems/magic.js?v=1.0.0";
@@ -7,7 +8,7 @@ import {craftingRows} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {gatheringRows} from "../systems/world-items.js?v=1.6.0";
 import {characterSheet} from "../systems/character-sheet.js?v=1.2.0";
 import {SLOTS} from "../assets/catalogs/items/item-catalog.js?v=1.3.6";
-export function setupCharacterSheet({getState,canOpen,onOpen,onClose,drawHero=async()=>false}){
+export function setupCharacterSheet({getState,canOpen,onOpen,onClose,onCareerChange=()=>{},drawHero=async()=>false}){
  const $=id=>document.getElementById(id),panel=$("characterPanel");
  let revision=0;
  const make=(tag,value)=>{const el=document.createElement(tag);if(value!==undefined)el.textContent=String(value);return el;};
@@ -21,6 +22,17 @@ export function setupCharacterSheet({getState,canOpen,onOpen,onClose,drawHero=as
    const row=make("div");row.className="character-perk";row.dataset.specialization=s.id;
    const content=make("div");content.append(make("strong",s.label+" · "+s.rank+"/5"),make("p","+"+s.bonus+"% · "+(s.effect==="damage"?"obrażenia tego ataku":"ocena jakości tej receptury")),make("small",s.rank===5?"Poziom maksymalny":s.skillLabel+": "+s.base+"/"+s.requiredLevel+" · Praktyka: "+s.practice+"/"+s.requiredPractice));
    const b=make("button",s.rank===5?"MAX":"Rozwiń do "+(s.rank+1)+"/5");b.type="button";b.disabled=!s.available;b.onclick=()=>{if(advanceSpecialization(getState().player,s.id)){ $("characterSpecializationStatus").textContent="Rozwinięto: "+s.label+" · "+(s.rank+1)+"/5.";render();}};row.append(content,b);return row;
+  }));
+ }
+ function renderCareers(){
+  const state=getState(),rows=professionRows(state),filter=$("characterProfessionFilter").value,focus=rows.find(p=>p.focused);
+  $("characterProfessionFocus").textContent=focus?"Obserwowana profesja: "+focus.label:"Nie obserwujesz żadnej profesji.";
+  $("characterProfessionClear").disabled=!focus;
+  $("characterProfessions").replaceChildren(...rows.filter(p=>filter==="all"||p.group===filter).map(p=>{
+   const row=make("div");row.className="character-perk";const body=make("div"),title=make("strong",p.label+" · "+p.title);
+   const bar=make("progress");bar.max=100;bar.value=p.competence;bar.setAttribute("aria-label",p.label+" — kompetencje");
+   body.append(title,make("p",p.competence+"/100 · "+p.skills.map(s=>s.label+" "+s.level).join(" · ")),bar,make("small","Mnożnik płacy: ×"+p.factor.toLocaleString("pl-PL")+(p.formal?" · Potwierdzenie: "+(p.certificate?p.recognized:"brak"):"")),make("p","Reputacja: Brzezina "+p.reputation.brzezina_001+" · Koronogród "+p.reputation.city_001));
+   const b=make("button",p.focused?"Obserwowana":"Obserwuj");b.type="button";b.disabled=p.focused;b.onclick=()=>{if(selectProfession(state,p.id)){onCareerChange();renderCareers();}};row.append(body,b);return row;
   }));
  }
  function render(){
@@ -39,7 +51,7 @@ export function setupCharacterSheet({getState,canOpen,onOpen,onClose,drawHero=as
   });
   const groups=[...new Set(rows.map(p=>p.group))];
   $("characterPerks").replaceChildren(...groups.map(group=>{const branch=make("section");branch.className="skill-branch";branch.append(make("h4",group));for(const {perk,row} of nodes.filter(n=>n.perk.group===group)){if(perk.requires){const link=make("span");link.className="skill-connection";link.setAttribute("aria-hidden","true");branch.append(link);}branch.append(row);}return branch;}));
-  renderSpecializations();
+  renderSpecializations();renderCareers();
   $("characterName").textContent=s.name;$("characterIdentity").textContent=s.race+" · "+s.build+" · "+s.mode;
   $("characterProfileNote").textContent=s.hasProfile?"Baza zawiera trwały rozwój; historia i kondycja modyfikują wynik.":"Starszy zapis / DEV: dostępne wartości robocze, brak pełnej historii.";
   $("characterAttributes").replaceChildren(...s.attributes.map(a=>{const tr=make("tr");tr.dataset.attribute=a.id;const th=make("th",a.label+" ("+a.id+")");th.scope="row";tr.append(th,make("td",num(a.base)),make("td",signed(a.lifepath)),make("td",signed(a.condition)),make("td",num(a.effective)));return tr;}));
@@ -62,6 +74,8 @@ export function setupCharacterSheet({getState,canOpen,onOpen,onClose,drawHero=as
  function close(){if(panel.open)panel.close();}
  async function preview(){const rev=++revision,c=$("characterPortrait");c.dataset.ready="false";$("characterPortraitStatus").textContent="Podgląd sylwetki…";try{const ok=await drawHero(c,()=>rev===revision&&panel.open);if(rev===revision&&panel.open){c.dataset.ready=String(Boolean(ok));$("characterPortraitStatus").textContent=ok?"Sylwetka CTL":"Podgląd niedostępny";}}catch{if(rev===revision&&panel.open)$("characterPortraitStatus").textContent="Podgląd niedostępny";}}
  function open(){if(panel.open||!canOpen())return;onOpen();$("characterPerkStatus").textContent="";$("characterSpecializationStatus").textContent="";render();panel.showModal();panel.scrollTop=0;preview();}
+ $("characterProfessionFilter").onchange=renderCareers;
+ $("characterProfessionClear").onclick=()=>{if(selectProfession(getState(),null)){onCareerChange();renderCareers();}};
  $("characterSpecializationFilter").onchange=renderSpecializations;
  $("openCharacter").onclick=open;$("characterClose").onclick=close;panel.addEventListener("close",()=>{revision++;onClose();});
  return {open,close,active:()=>panel.open,render};

@@ -1,3 +1,6 @@
+# Alpha 0.4.6.3 — Character Progression: profesje i kwalifikacje
+18 profesji powiązanych z aktualnymi umiejętnościami, sześć stopni GMS, potwierdzanie kwalifikacji przez nauczycieli, obserwowanie dowolnej profesji i regionalna reputacja z rzeczywistych dostaw. [Raport](PROGRESSION-0.4.6.3.md).
+
 # Alpha 0.4.6.2 — Character Progression: atuty i nauka z ksiąg
 10 nowych atutów (18 łącznie): walka wręcz, strzelectwo, dialogi, zbieractwo i handel. Sześć istniejących lektur rozwija bohatera, tylko raz na tytuł; czytanie pozostaje bezpłatne. [Raport](PROGRESSION-0.4.6.2.md).
 

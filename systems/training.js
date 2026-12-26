@@ -40,7 +40,7 @@ function ledger(state){
  const raw=state?.objects?.[TRAINING_KEY],day=dayOf(state),same=raw?.version===1&&raw.day===day;
  return {version:1,day,skills:same&&Array.isArray(raw.skills)?[...new Set(raw.skills.filter(k=>keys.has(k)))].slice(0,3):[],earnings:Object.fromEntries(TEACHERS.map(t=>[t.id,uint(raw?.earnings?.[t.id],1000000)]).filter(([,v])=>v))};
 }
-function getTeacher(n){
+export function getTeacher(n){
  if(!n?.map)return null;
  if(n.labSteve&&n.map===LAB)return byId.get("dev.steve");
  const t=byId.get(n.id);if(!t||t.id==="dev.steve")return null;
@@ -49,7 +49,7 @@ function getTeacher(n){
 function knownSkill(p,c){return groups[c.group].rows(p).find(r=>r.id===c.id);}
 const label=c=>groups[c.group].catalog[c.id]+(c.id==="herbalism"?(c.group==="craft"?" (wyroby)":" (zbiór)"):"");
 const amount=state=>(state?.inventory||[]).reduce((sum,r)=>sum+(coinTradable(r,state)?r.quantity:0),0);
-function access(state,n){
+export function trainingAccess(state,n){
  const p=state?.player;
  if(!p||!dayOf(state)||!Number.isSafeInteger(state.clock.hour)||state.clock.hour<0||state.clock.hour>23||!Number.isSafeInteger(state.clock.minute)||state.clock.minute<0||state.clock.minute>59)return "Brak aktywnej rozgrywki.";
  if(state.paused||state.worldMode||combatActive(state)||p.vitals?.hp<=0||combatActionBlocked(p.vitals,"light"))return "Nie można teraz się szkolić.";
@@ -61,7 +61,7 @@ function access(state,n){
 }
 export function trainingLessons(state,n){
  const t=getTeacher(n);if(!t||!state?.player)return [];
- const l=ledger(state),blocked=access(state,n),wallet=amount(state);
+ const l=ledger(state),blocked=trainingAccess(state,n),wallet=amount(state);
  return t.courses.map(c=>{
   const skill=knownSkill(state.player,c),cost=6+2*Math.floor(skill.level/5);
   const reason=blocked||(skill.level>=c.cap?"Nauczyciel nie może już podnieść twojej umiejętności.":l.skills.includes(c.key)?"Dzisiejsza lekcja tej umiejętności już odbyta.":l.skills.length>=3?"Wykorzystano limit trzech lekcji na dzień.":wallet<cost?"Brakuje monet.":"");

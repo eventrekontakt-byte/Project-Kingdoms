@@ -1,3 +1,4 @@
+import {careerState} from "../systems/professions.js";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {loadCityR2,cityPublicNavigation} from "../engine/city-runtime.js";
@@ -56,7 +57,7 @@ Object.assign(p,b.spawn);const reload=loadGame(JSON.stringify(serializeGame(s)))
 Object.assign(reload.player,point,{x:point.x-1});reload.cityEconomy.market.shops["city_001.dobromir"].stock.flour=0;reload.cityEconomy.market.shops["city_001.dobromir"].stock.bread=1;
 syncDynamicContracts(reload,{create:true});const next=notices(reload).find(d=>d.id.startsWith("side.city-supply."));
 assert.ok(next&&next.id!==o.id);assert.ok(takeNotice(reload,next.id).ok);const row=reload.cityEconomy.contracts.orders[next.id],npc={id:row.shop,map:point.map,floor:0,x:point.x,y:point.y};
-assert.ok(applyDynamicTopic(reload,npc,row.id).ok);addItems(reload.inventory,[{itemId:row.item,quantity:row.quantity}]);assert.ok(applyDynamicTopic(reload,npc,row.id).completed);assert.equal(reload.cityEconomy.localReputation,1);assert.equal(reload.quests[row.id].status,"success");
+assert.ok(applyDynamicTopic(reload,npc,row.id).ok);addItems(reload.inventory,[{itemId:row.item,quantity:row.quantity}]);assert.ok(applyDynamicTopic(reload,npc,row.id).completed);assert.equal(careerState(reload).reputation.city_001.supplier,1);assert.equal(reload.cityEconomy.localReputation,1);assert.equal(reload.quests[row.id].status,"success");
 const door={id:"test-door",initial:"closed"},scenes=new Map([["a",{width:10,portals:new Map([[11,{map:"b"}],[22,{map:"b"}]]),doors:new Map([[11,door]])}],["b",{width:10,portals:new Map()}]]);
 assert.deepEqual(questPortalPoint({map:"a",floor:0,x:1,y:1},{map:"b",floor:0},k=>scenes.get(k),{"test-door":"locked"}),{x:2,y:2});
 console.log("PASS city board: real map, all six briefings, DEV without magic, legal deliveries, migration, shared market escrow, real Hagan delivery, save and locked portal");

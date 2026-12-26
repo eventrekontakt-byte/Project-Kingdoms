@@ -1,3 +1,4 @@
+import {recordProfessionDelivery} from "./professions.js?v=1.0.0";
 // M13: persistent shortage episodes backed by the actual Brzezina marketplace.
 import {roster} from "../engine/brzezina-residents.js?v=1.1.0";
 import {CITY_RESIDENTS} from "../engine/city-residents.js?v=1.0.0";
@@ -111,5 +112,6 @@ export function applyDynamicTopic(s,n,id){
  try{putStock(copy,o.item,{lots},townFor(o)+".market."+o.shop);const next=inv.filter(r=>r.quantity>0);addItems(next,[{itemId:"coins",quantity:o.escrow}],{origin:townFor(o)+".contract",owner:"gracz",legal:"legal"});s.inventory.splice(0,s.inventory.length,...next);Object.assign(shop,copy);}catch{return {ok:false,reply:"Nie udało się przyjąć dostawy."};}
  o.escrow=0;o.delivered=true;o.closed=true;o.released=stock(s,o)>=o.target;
  const market=context(s,townFor(o)).market;market.log??=[];market.log.unshift("Dzień "+s.clock.day+" · Gracz → "+name(o)+" · "+itemName(o)+" ×"+o.quantity+" za "+o.price);market.log.length=Math.min(8,market.log.length);
- updateQuests(s,[supplyDefinition(o)]);return {ok:true,reply:"Dostawa przyjęta. Zapłaciłem "+o.price+" monet.",completed:true};
+ const recognition=recordProfessionDelivery(s,townFor(o),o.item,lots);
+ updateQuests(s,[supplyDefinition(o)]);return {ok:true,reply:"Dostawa przyjęta. Zapłaciłem "+o.price+" monet."+(recognition.length?" Reputacja zawodowa +1: "+recognition.join(", ")+".":""),completed:true};
 }

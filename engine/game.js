@@ -1,3 +1,4 @@
+import {professionExams,certifyProfession} from "../systems/professions.js?v=1.0.0";
 import {studyBook} from "../systems/book-study.js?v=1.0.0";
 import {normalizeCityEconomy,dynamicCatalog,dynamicTarget,dynamicTopics,applyDynamicTopic,syncDynamicContracts} from "../systems/dynamic-contracts.js?v=1.0.0";
 import {normalizeSocialSkills} from "../systems/social-checks.js?v=1.0.0";
@@ -2274,6 +2275,14 @@ function renderResidentDialogue(n,topic,message,speech,add){
   },"supply-"+supply.uid);
   back();goodbye();return;
  }
+ if(topic==="career"){
+  say(message||"Potwierdzenie kwalifikacji opiera się na twoich rzeczywistych umiejętnościach. Egzamin trwa 30 minut i kosztuje 5 energii; nie daje dodatkowego XP.");
+  for(const row of professionExams(state,n)){
+   const title=row.label+" · "+row.title;
+   if(row.available)choice("Potwierdź: "+title,()=>{const r=certifyProfession(state,n,row.id);if(r.ok){refreshQuests();saveCurrent(true);draw();}go("career",r.message);},"career-"+row.id);
+   else say(title+" — "+row.reason);
+  }back();goodbye();return;
+ }
  if(topic==="training"){
   say(message||"Każda lekcja rozwija jedną umiejętność o poziom. Trwa 30 minut i kosztuje 5 energii. Możesz odbyć trzy lekcje dziennie, każdą umiejętność tylko raz.");
   for(const row of trainingLessons(state,n)){
@@ -2327,6 +2336,7 @@ function renderResidentDialogue(n,topic,message,speech,add){
   choice("Sprawdź stan Steve’a",()=>go("hub",n.activity+" • sytość "+Math.round(n.vitals.satiety)+" • nawodnienie "+Math.round(n.vitals.hydration)+" • odpoczynek "+Math.round(n.vitals.rest)),"lab-state");
  }
  if(villageNpc&&!n.labSteve&&["scout","elder","inn","smith","guard","herbal","saw","thug","chief"].includes(n.id))choice("Chcę zapytać, czy masz do mnie sprawę.",()=>go("quest"),"quest");
+ if(professionExams(state,n).length)choice("Chcę potwierdzić kwalifikacje zawodowe.",()=>go("career"),"career");
  if(trainingLessons(state,n).length)choice("Chcę się czegoś nauczyć.",()=>go("training"),"training");
  choice("Porozmawiaj",()=>go("social"),"social");
  if(villageNpc||!urban)choice(villageNpc?"Co dzieje się we wsi?":"Co słychać w okolicy?",()=>go("village"),"village");
@@ -2507,7 +2517,7 @@ const controls=setupControls((dir,initial)=>{keyboardDirection=null;pressedMoveK
 },mode=>{state.controlMode=mode;},inputDelay,()=>{keyboardQueued=null;});
 const drawCharacterPreview=async(c,valid)=>{const a=playerAppearance;if(!await characterArt.prepareFrame(a)||!valid()||a!==playerAppearance)return false;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;const frame=characterArt.draw(ctx,a,"south",false,96,164,150,0);c.dataset.heldMain=frame?.held?.main||"";c.dataset.heldOff=frame?.held?.off||"";return Boolean(frame);};
 journalUI=setupJournal({getState:()=>state,catalog:()=>questCatalog(state),canOpen:()=>!combatActive(state)&&!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),onOpen:()=>{path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;},onTrack:()=>{updateJournalHud();characterRedraw=true;refreshMinimap(true);},onAbandon:()=>{syncDynamicContracts(state);updateJournalHud();characterRedraw=true;refreshMinimap(true);saveCurrent(true);}});
-characterUI=setupCharacterSheet({getState:()=>state,drawHero:drawCharacterPreview,canOpen:()=>!combatActive(state)&&!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),onOpen:()=>{path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;}});
+characterUI=setupCharacterSheet({getState:()=>state,onCareerChange:()=>saveCurrent(true),drawHero:drawCharacterPreview,canOpen:()=>!combatActive(state)&&!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),onOpen:()=>{path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;}});
 inventoryUI=setupInventory({getState:()=>state,drawHero:drawCharacterPreview,drawCompanion:async(c,valid,id)=>{const j=manageableCompanion(state,id);if(!j)return false;const a={...stagingAppearance({id,storyRole:"ally"}),held:heldArtwork(j.inventory,j.equipment)};if(!await characterArt.prepareFrame(a,"south","idle")||!valid())return false;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;const frame=characterArt.draw(ctx,a,"south",false,96,164,150,0);c.dataset.heldMain=frame?.held?.main||"";c.dataset.heldOff=frame?.held?.off||"";return !!frame;},attributes:playerAttributes,canOpen:()=>!!openingTreatment&&!heroDefeated()||!combatActive(state)&&!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),isDev:()=>!activeCampaignId&&document.body.dataset.interface==="dev",onOpen:()=>{path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.setMode(state.controlMode);controls.stop();$("objectPanel")?.remove();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;finishOpeningTreatment();},onConsume:(row)=>{if(openingTreatment&&row.itemId==="bandage"){openingTreatment.done=true;$("inventoryTraining").textContent="Opatrunek założony. Zamknij ekwipunek (I lub Esc), aby wrócić do Jasona.";}},onStudy:uid=>{if(openingTreatment)return {ok:false,message:"Najpierw zakończ ćwiczenie z bandażem."};const r=studyBook(state,uid);if(r.ok){refreshQuests();saveCurrent(true);hud();}return r;},onDrop:(uid,amount)=>openingTreatment?{ok:false,message:"Najpierw zakończ ćwiczenie z bandażem."}:dropItem(state,uid,amount),onChange:()=>{characterRedraw=true;$("inventoryMessage").textContent="Zmieniono ekwipunek.";return syncPlayerGear();}});
 async function prepareCampaignFrame(){
  const started=performance.now(),deadline=started+5000;

@@ -1,3 +1,4 @@
+import {careerState} from "../systems/professions.js";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {loadBrzezinaDev} from "../engine/mfs/brzezina-dev.js";
@@ -23,7 +24,8 @@ const o=shortage(a);assert.ok(o);assert.ok(supplyNeeds(m(a)).some(n=>n.shop==="l
 const funds=treasury(a),till=m(a).shops.local4.cash;assert.ok(takeNotice(a,o.id).ok);assert.equal(m(a).shops.local4.cash,till-o.price);assert.equal(o.escrow,o.price);assert.equal(treasury(a),funds);assert.equal(takeNotice(a,o.id).ok,false);
 assert.ok(validateQuestCatalog(dynamicCatalog(a)));const task=()=>questPresentation(a,dynamicCatalog(a))[0];assert.deepEqual(task().goals.map(g=>g.id),["contact"]);
 addItems(a.inventory,[{itemId:"flour",quantity:o.quantity,legal:"stolen"}]);assert.ok(applyDynamicTopic(a,npc(a,"local4"),o.id).ok);assert.equal(applyDynamicTopic(a,npc(a,"local4"),o.id).ok,false);assert.equal(a.inventory[0].quantity,o.quantity);
-addItems(a.inventory,[{itemId:"flour",quantity:o.quantity,quality:"normal",condition:100}]);assert.equal(applyDynamicTopic(a,npc(a,"local4"),o.id).completed,true);assert.equal(task().status,"success");assert.equal(coins(a),o.price);assert.equal(m(a).shops.local4.stock.flour,o.quantity);assert.equal(m(a).shops.local4.lots[0].itemId,"flour");assert.equal(treasury(a),funds);assert.equal(applyDynamicTopic(a,npc(a,"local4"),o.id).ok,false);
+addItems(a.inventory,[{itemId:"flour",quantity:o.quantity,quality:"normal",condition:100,creator:"gracz"}]);assert.equal(applyDynamicTopic(a,npc(a,"local4"),o.id).completed,true);assert.equal(task().status,"success");assert.equal(coins(a),o.price);assert.equal(m(a).shops.local4.stock.flour,o.quantity);assert.equal(m(a).shops.local4.lots[0].itemId,"flour");assert.equal(treasury(a),funds);assert.equal(applyDynamicTopic(a,npc(a,"local4"),o.id).ok,false);
+assert.equal(careerState(a).reputation.brzezina_001.supplier,1);assert.equal(careerState(a).reputation.brzezina_001.miller,1);
 const next=shortage(a);assert.notEqual(next.id,o.id);
 const b=make(),ob=shortage(b),fb=treasury(b);assert.ok(takeNotice(b,ob.id).ok);
 Object.assign(b.player,bundle.spawn);const loaded=loadGame(JSON.stringify(serializeGame(b)));assert.ok(loaded);loaded.brzezina=villageState(loaded.brzezina);assert.equal(list(loaded)[0].escrow,ob.price);assert.equal(treasury(loaded),fb);assert.equal(journalView(loaded,dynamicCatalog(loaded)).tasks[0].statusGroup,"active");

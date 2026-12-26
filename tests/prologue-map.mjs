@@ -849,3 +849,6 @@ await import("./training.mjs");
 
 // M05 combat, economy and book study regression.
 await import("./perks-books.mjs");
+
+// M06 profession progression and saved qualification.
+await import("./professions.mjs");
