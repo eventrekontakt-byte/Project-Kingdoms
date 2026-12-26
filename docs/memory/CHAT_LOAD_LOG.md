@@ -569,3 +569,6 @@ Checkpoint M13 Koronogrodu i regresji. Brak pomiaru limitu rozmowy.
 
 ### 2026-12-26 — 0.4.5.5
 - Checkpoint M08: obrona regionalna i regresja; następnie AI dystansowe/morale, a później M05/rozwój.
+
+### 2026-12-26 — 0.4.5.6
+- Checkpoint M08: łucznicy i morale. Następny etap 0.4.6 Character Progression wg harmonogramu.

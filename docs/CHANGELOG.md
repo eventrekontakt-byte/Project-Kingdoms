@@ -1,3 +1,6 @@
+# Alpha 0.4.5.6 — Combat 2.0: łucznicy i morale
+Bandyci używają rzeczywistej amunicji, celują w bohatera lub drużynę, respektują przeszkody, zmieniają broń na topór i wycofują się po utracie morale. [Raport](COMBAT-SYSTEM-0.4.5.6.md).
+
 # Alpha 0.4.5.5 — Combat 2.0: obrona wrogów i balans
 Regionalni bandyci blokują bronią lub tarczą i parują; obrona ma widoczne okna, koszty, kierunek, zużycie uzbrojenia i stan zachowany w zapisie. Pociski nie przechodzą przez żywe postacie regionalne. [Raport](COMBAT-SYSTEM-0.4.5.5.md).
 

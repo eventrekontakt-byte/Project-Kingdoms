@@ -643,8 +643,8 @@ function scriptedCombatView(state,scene=mfsScene(state.player?.map)){const e=sta
 export function combatView(state,scene=mfsScene(state.player?.map)){
  const v=scriptedCombatView(state,scene);if(scriptedActive(state)||!regionalActive(state))return v;
  const a=regionalSelected(state),p=state.player,r=state.encounter?.regional||{},pending=regionalPending(state),counter=regionalEnemies(state).find(a=>a.id===r.counter),def=FAUNA_SPECIES[a.species];
- const threats=regionalEnemies(state).filter(x=>x.windup).map(x=>({id:x.id,name:FAUNA_SPECIES[x.species].name,target:x.windup.target||"player",ticks:x.windup.ticks,heavy:false,focused:x===pending,guard:x.id===r.parry?"parry":null}));
- return {...v,active:true,regional:true,enemyCount:regionalEnemies(state).length,enemy:{id:a.id,name:def.name,hp:a.hp,max:def.hp,range:distance(p,a),statuses:({shield:"Blok tarczą",block:"Blok bronią",parry:"Gotowy do parowania"})[regionalGuard(a)]||"",styleLabel:"Regionalny"},pending:pending?{target:"player",ticks:pending.windup.ticks,heavy:false}:null,pendingRange:pending?distance(p,pending):null,threats,blocking:!!r.blocking,guard:r.parry?"parry":null,counterTicks:r.counterTicks||0,counterInReach:!!(r.counterTicks&&counter&&meleeReach(state,scene,state,p,counter,"player")),meleeInReach:meleeReach(state,scene,state,p,a,"player"),shotAlly:!!(v.ranged&&scene&&shotTrace(state,scene,p,a,"player").reason==="ally")};
+ const threats=regionalEnemies(state).filter(x=>x.windup).map(x=>({id:x.id,name:FAUNA_SPECIES[x.species].name,target:x.windup.target||"player",ticks:x.windup.ticks,heavy:false,ranged:x.windup.ranged===true,focused:x===pending,guard:x.id===r.parry?"parry":null}));
+ return {...v,active:true,regional:true,enemyCount:regionalEnemies(state).length,enemy:{id:a.id,name:def.name,hp:a.hp,max:def.hp,range:distance(p,a),statuses:[a.routed?"Odwrót":Number.isFinite(a.morale)?"Morale "+Math.round(a.morale):"",({shield:"Blok tarczą",block:"Blok bronią",parry:"Gotowy do parowania"})[regionalGuard(a)]||"",a.windup?.ranged?"Celuje z łuku":""].filter(Boolean).join(" · "),styleLabel:"Regionalny"},pending:pending?{target:"player",ticks:pending.windup.ticks,heavy:false,ranged:pending.windup.ranged===true}:null,pendingRange:pending?distance(p,pending):null,threats,blocking:!!r.blocking,guard:r.parry?"parry":null,counterTicks:r.counterTicks||0,counterInReach:!!(r.counterTicks&&counter&&meleeReach(state,scene,state,p,counter,"player")),meleeInReach:meleeReach(state,scene,state,p,a,"player"),shotAlly:!!(v.ranged&&scene&&shotTrace(state,scene,p,a,"player").reason==="ally")};
 }
 const attackDirection=(a,b)=>Math.abs(b.x-a.x)>=Math.abs(b.y-a.y)?(b.x<a.x?"west":"east"):(b.y<a.y?"north":"south");
 function hitActor(a,damage,feedback,target,direction,modifiers={},type,heavy=false,counter=false){const before=a.vitals.hp;a.vitals.hp=round(Math.max(0,before-damage));if(a.vitals.hp>0)applyCombatStatus(a.vitals,{type,heavy,counter,critical:modifiers.critical,damage:before-a.vitals.hp,healthRatio:a.vitals.hp/vitalLimits(a.id?asPlayer(a):a).hp});else delete a.vitals.statusEffects;feedback.push({kind:"hit",target,amount:round(before-a.vitals.hp),direction,...modifiers});if(before>0&&a.vitals.hp===0)feedback.push({kind:"defeat",target});}
@@ -968,7 +968,7 @@ function regionalPlayerAction(state,action,scene){
  }
  if(action==="parry"||action==="dodge"){
   if(!pending||r.parry)return fail("Brak nadchodzącego ciosu do obrony.");
-  if(action==="parry"&&(!meleeReady(state)||distance(p,pending)>1))return fail("Parowanie wymaga sprawnej broni i zasięgu wręcz.");
+  if(action==="parry"&&(!meleeReady(state)||pending.windup.ranged||distance(p,pending)>1))return fail("Parowanie wymaga sprawnej broni i zasięgu wręcz.");
   const cost=actionCost(state,action==="parry"?8:10);if(p.vitals.energy<cost)return fail("Za mało energii.");
   const tile=action==="dodge"?dodgeTile(state,scene,pending):null;if(action==="dodge"&&!tile)return fail("Brak wolnego pola na unik.");
   p.vitals.energy=round(p.vitals.energy-cost);r.blocking=false;
@@ -981,12 +981,19 @@ function regionalPlayerAction(state,action,scene){
  if(!["light","heavy","counter"].includes(action))return fail("Nieznana akcja.");
  return attackFauna(state,scene,action==="counter"?regionalEnemies(state).find(x=>x.id===r.counter):a,action);
 }
-function resolveRegionalStrike(state,a,base,target,type,feedback,events){
- const p=state.player,e=state.encounter,r=regionalState(state),name=FAUNA_SPECIES[a.species].name;
+function resolveRegionalStrike(state,a,base,target,type,feedback,events,strike,scene){
+ const p=state.player,e=state.encounter,r=regionalState(state),name=FAUNA_SPECIES[a.species].name,ranged=strike?.ranged===true;
+ if(ranged){
+  const id=target===p?"player":target.id;
+  feedback.push({kind:"projectile",from:{x:a.x+.5,y:a.y+.5},to:{x:target.x+.5,y:target.y+.5},duration:Math.min(420,Math.max(120,distance(a,target)*60))});
+  const hit=nextCombatRoll(e)<shotChance(11,15,distance(a,target),false);
+  if(nextCombatRoll(e)<.6)placeGroundItem(state,{map:scene.id,floor:0,x:target.x,y:target.y},strike.arrow);
+  if(!hit){feedback.push({kind:"attack",actor:a.id,target:id,action:"light",direction:attackDirection(a,target)},{kind:"miss",target:id});events.push(name+": strzał chybiony.");return 0;}
+ }
  if(target!==p){
   let reduction=0;const b=blockInfo(target);
   feedback.push({kind:"attack",actor:a.id,target:target.id,action:"light",direction:attackDirection(a,target)});
-  if(target.order==="guard"&&b.slot&&target.vitals.energy>=b.cost&&!combatActionBlocked(target.vitals,"block")){
+  if(target.order==="guard"&&b.slot&&(!ranged||b.slot==="offHand")&&target.vitals.energy>=b.cost&&!combatActionBlocked(target.vitals,"block")){
    target.vitals.energy=round(target.vitals.energy-b.cost);reduction=b.reduction;wearSlot(target,b.slot,1,events);feedback.push({kind:"block",target:target.id});practice(target,b.slot==="offHand"?"shields":weaponSkill(holderGear(target).name),3,events);
   }
   const damage=round(base*armorDamageMultiplier(SPECS[target.id].armor+playerArmor(target))*(1-reduction)),before=target.vitals.hp;
@@ -996,7 +1003,7 @@ function resolveRegionalStrike(state,a,base,target,type,feedback,events){
  }
  let reduction=0;
  feedback.push({kind:"attack",actor:a.id,target:"player",action:"light",direction:attackDirection(a,p)});
- if(!scriptedActive(state)&&r.parry===a.id){
+ if(!ranged&&!scriptedActive(state)&&r.parry===a.id){
   r.parry=null;r.blocking=false;
   if(meleeReady(state)&&!combatActionBlocked(p.vitals,"parry")){
    r.counter=a.id;r.counterTicks=8;practice(p,weaponSkill(holderGear(state).name),3,events);wearSlot(state,"mainHand",1,events);
@@ -1005,7 +1012,7 @@ function resolveRegionalStrike(state,a,base,target,type,feedback,events){
  }
  if(!scriptedActive(state)&&r.blocking){
   const b=blockInfo(state);r.blocking=false;
-  if(p.vitals.energy>=b.cost&&!combatActionBlocked(p.vitals,"block")){
+  if((!ranged||b.slot==="offHand")&&p.vitals.energy>=b.cost&&!combatActionBlocked(p.vitals,"block")){
    p.vitals.energy=round(p.vitals.energy-b.cost);reduction=b.reduction;
    if(b.slot){practice(p,b.slot==="offHand"?"shields":weaponSkill(holderGear(state).name),3,events);wearSlot(state,b.slot,1,events);}
    feedback.push({kind:"block",target:"player"});events.push("Blok: redukcja "+Math.round(reduction*100)+"%.");
@@ -1049,7 +1056,7 @@ export function stepRegionalCombat(state,scene){
    if(tactic.order==="assist"&&stepToward(state,scene,j,a,1)){j.cooldown=3;changed=true;}
   }
  }
- const faunaChanged=stepFauna(state,scene,(name,loss,kind,target)=>{const label=target==="player"?"Bohater":SPECS[target]?.name||"Cel";events.push(kind==="windup"?name+" przygotowuje atak → "+label+".":kind==="hit"?name+" → "+label+" · −"+loss+" HP":name+(kind==="parry"?" przyjmuje postawę parowania.":" przygotowuje blok."));},(a,base,target,type)=>resolveRegionalStrike(state,a,base,target,type,feedback,events));
+ const faunaChanged=stepFauna(state,scene,(name,loss,kind,target)=>{const label=target==="player"?"Bohater":SPECS[target]?.name||"Cel";events.push(kind==="windup"?name+" przygotowuje atak → "+label+".":kind==="hit"?name+" → "+label+" · −"+loss+" HP":kind==="aim"?name+" celuje z łuku → "+label+".":kind==="rout"?name+" traci morale i wycofuje się.":name+(kind==="parry"?" przyjmuje postawę parowania.":" przygotowuje blok."));},(a,base,target,type,strike)=>resolveRegionalStrike(state,a,base,target,type,feedback,events,strike,scene));
  const r=e.regional;if(r){if(r.map!==state.player.map||!regionalActive(state)){delete e.regional;}else{if(r.parry&&!regionalEnemies(state).some(a=>a.id===r.parry&&a.windup&&(a.windup.target||"player")==="player"))r.parry=null;if(r.counter&&!regionalEnemies(state).some(a=>a.id===r.counter)){r.counter=null;r.counterTicks=0;}}}
  if(events.length)appendLog(e,events);return {changed:changed||faunaChanged||events.length>0,events,feedback};
 }

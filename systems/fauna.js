@@ -3,6 +3,7 @@ import {regional,regionalMap,population} from "./frontier.js?v=1.0.0";
 import {FAUNA_MAP,FAUNA_SPECIES as original,FAUNA_SPAWNS} from "../assets/catalogs/fauna/fauna-catalog.js?v=1.0.0";
 import {normalizeInventory,equipmentArmor,armorDamageMultiplier,armorPieces,unequip,conditionMultiplier} from "./inventory.js?v=1.2.0";
 import {awardGeneralXP} from "./progression.js?v=1.0.0";
+import {RANGED_PROFILES,arrowCount,takeArrow,traceShot} from "./ranged-combat.js?v=1.0.1";
 import {WEAPON_PROFILES} from "./combat-rules.js?v=1.0.4";
 export const REGIONAL_XP=Object.freeze({wolf:20,boar:20,skeleton:30,raider:30,cutthroat:25,brigand:40});
 // Only trained humanoids defend. Animals and skeletons retain their original profiles.
@@ -52,7 +53,8 @@ export function ensureFauna(state,scene){
   const home=row&&open(scene,row.homeX,row.homeY)&&profile.habitats.includes(at(scene,row.homeX,row.homeY))?{x:row.homeX,y:row.homeY}:findHome(scene,spec,used,state.player);if(!home)continue;
   const a=makeActor(spec,home);
   const defense=REGIONAL_DEFENSE[a.species];
-  if(defense)a.defenseEnergy=defense.max;
+  if(defense){a.defenseEnergy=defense.max;a.morale=100;}
+  if(a.species==="raider")a.rangedKit=true;
   if(row){a.hp=Number.isFinite(row.hp)?Math.max(0,Math.min(profile.hp,row.hp)):profile.hp;
    if(open(scene,row.x,row.y)&&profile.habitats.includes(at(scene,row.x,row.y))&&!used.has(row.y*scene.width+row.x)){a.x=row.x;a.y=row.y;}
    else if(used.has(a.y*scene.width+a.x)){const q=findHome(scene,spec,used,state.player);if(!q)continue;Object.assign(a,q);}
@@ -61,14 +63,16 @@ export function ensureFauna(state,scene){
    if(Number.isInteger(row.alarmTicks)&&row.alarmTicks>0&&a.hp>0)a.alarmTicks=Math.min(12,row.alarmTicks);
    a.cooldown=Number.isInteger(row.cooldown)?Math.max(0,Math.min(16,row.cooldown)):0;
    if(profile.damage&&a.hp>0&&row.engaged===true)a.engaged=true;
-   if(profile.damage&&a.hp>0&&Number.isInteger(row.windup?.ticks)&&row.windup.ticks>=1&&row.windup.ticks<=5&&valid(scene,row.windup.x,row.windup.y)){a.windup={ticks:row.windup.ticks,x:row.windup.x,y:row.windup.y,target:typeof row.windup.target==="string"&&row.windup.target.length<=120&&row.windup.target!=="player"?row.windup.target:"player"};a.mode="windup";a.engaged=true;}
+   if(profile.damage&&a.hp>0&&Number.isInteger(row.windup?.ticks)&&row.windup.ticks>=1&&row.windup.ticks<=5&&valid(scene,row.windup.x,row.windup.y)){a.windup={ticks:row.windup.ticks,x:row.windup.x,y:row.windup.y,...(row.windup.ranged===true&&spec.species==="raider"?{ranged:true}:{}),target:typeof row.windup.target==="string"&&row.windup.target.length<=120&&row.windup.target!=="player"?row.windup.target:"player"};a.mode="windup";a.engaged=true;}
    if(defense&&a.hp>0){
     a.defenseEnergy=Number.isFinite(row.defenseEnergy)?Math.max(0,Math.min(defense.max,row.defenseEnergy)):defense.max;
+    a.morale=Number.isFinite(row.morale)?Math.max(0,Math.min(100,row.morale)):100;
+    if(row.routed===true)a.routed=true;
     if(row.defenseDue===true)a.defenseDue=true;
     if(row.guard?.kind===defense.kind&&Number.isInteger(row.guard.ticks)&&row.guard.ticks>0&&row.guard.ticks<=defense.ticks&&!a.windup)a.guard={kind:defense.kind,ticks:row.guard.ticks};
    }
    a.turn=Number.isInteger(row.turn)?Math.max(0,Math.min(1000000,row.turn)):0;
-   if(Array.isArray(row.loot))a.loot=normalizeInventory(a.loot.flatMap(v=>{const r=row.loot.find(r=>r?.itemId===v.itemId);return Number.isSafeInteger(r?.quantity)&&r.quantity>0?[{...v,uid:r.uid??v.uid,quantity:Math.min(v.quantity,r.quantity),condition:Number.isFinite(r.condition)?Math.max(0,Math.min(v.condition,r.condition)):v.condition}]:[];}));
+   if(Array.isArray(row.loot))a.loot=normalizeInventory(a.loot.flatMap(v=>{const r=row.loot.find(r=>r?.itemId===v.itemId);if(!r&&a.species==="raider"&&a.hp>0&&row.rangedKit!==true&&["shortbow","arrow"].includes(v.itemId))return [v];return Number.isSafeInteger(r?.quantity)&&r.quantity>0?[{...v,uid:r.uid??v.uid,quantity:Math.min(v.quantity,r.quantity),condition:Number.isFinite(r.condition)?Math.max(0,Math.min(v.condition,r.condition)):v.condition}]:[];}));
   }
   used.add(a.y*scene.width+a.x);actors.push(a);
  }
@@ -79,10 +83,18 @@ export function regionalXP(a){return REGIONAL_XP[a?.species]||0;}
 // The equipment is the actual loot row: attacks wear the same item that can later be taken.
 export function regionalWeapon(a){return a.loot?.find(row=>Object.hasOwn(WEAPON_PROFILES,row.itemId)&&row.itemId!=="unarmed");}
 export function regionalStrike(a,base){const row=regionalWeapon(a);if(!row)return {damage:base,type:"blunt"};const profile=WEAPON_PROFILES[row.itemId],condition=conditionMultiplier(row.condition);if(!condition)return {damage:Math.max(1,Math.round(base*WEAPON_PROFILES.unarmed.base/profile.base*100)/100),type:"blunt"};row.condition=Math.max(0,row.condition-1);return {damage:Math.round(base*condition*100)/100,type:profile.type};}
+export function regionalBow(a){return a.loot?.find(row=>Object.hasOwn(RANGED_PROFILES,row.itemId)&&row.condition>0&&arrowCount(a.loot,RANGED_PROFILES[row.itemId].ammo)>0);}
+function regionalShot(a,base){
+ const bow=regionalBow(a);if(!bow)return null;
+ const profile=RANGED_PROFILES[bow.itemId],arrow=takeArrow(a.loot,profile.ammo);
+ if(!arrow)return null;
+ const damage=Math.round(base*conditionMultiplier(bow.condition)*conditionMultiplier(arrow.condition)*100)/100;
+ bow.condition=Math.max(0,bow.condition-1);return {damage,type:"pierce",ranged:true,arrow,recovery:profile.lightTicks+5};
+}
 function defenseItem(a,kind){return kind==="shield"?a.loot?.find(row=>row.itemId==="shield"&&row.condition>0):regionalWeapon(a);}
 export function regionalGuard(a){
  const d=REGIONAL_DEFENSE[a?.species];
- if(!d||!a.hp||a.guard?.kind!==d.kind||a.guard.ticks<=0||a.windup||!(defenseItem(a,d.kind)?.condition>0)||!(a.defenseEnergy>=d.cost))return null;
+ if(!d||!a.hp||a.routed||a.guard?.kind!==d.kind||a.guard.ticks<=0||a.windup||!(defenseItem(a,d.kind)?.condition>0)||!(a.defenseEnergy>=d.cost))return null;
  return d.kind;
 }
 export function regionalDefend(a,attacker,damage,{heavy=false,counter=false,ranged=false}={}){
@@ -98,7 +110,12 @@ export function regionalDefend(a,attacker,damage,{heavy=false,counter=false,rang
 }
 export function hitFauna(a,damage,state=null){
  if(!a||a.hp<=0||!Number.isFinite(damage)||damage<=0)return 0;
- const before=a.hp;if(FAUNA_SPECIES[a.species]?.damage)a.engaged=true;a.hp=Math.max(0,Math.round((a.hp-damage)*100)/100);a.mode=a.hp===0?"dead":a.species==="raven"?"flight":"flee";delete a.windup;delete a.guard;delete a.defenseDue;a.cooldown=0;a.hurtTicks=a.hp>0?2:0;if(a.hp===0){a.deathTicks=4;delete a.engaged;if(state&&regionalXP(a))awardGeneralXP(state,"regional:"+a.species,regionalXP(a));}a.alarmTicks=a.hp>0?12:0;return before-a.hp;
+ const before=a.hp;if(FAUNA_SPECIES[a.species]?.damage)a.engaged=true;a.hp=Math.max(0,Math.round((a.hp-damage)*100)/100);a.mode=a.hp===0?"dead":a.species==="raven"?"flight":"flee";delete a.windup;delete a.guard;delete a.defenseDue;a.cooldown=0;a.hurtTicks=a.hp>0?2:0;if(a.hp===0){a.deathTicks=4;delete a.engaged;if(state&&regionalXP(a))awardGeneralXP(state,"regional:"+a.species,regionalXP(a));}a.alarmTicks=a.hp>0?12:0;
+ if(REGIONAL_DEFENSE[a.species]){
+  a.morale=Math.max(0,(a.morale??100)-Math.ceil(90*(before-a.hp)/FAUNA_SPECIES[a.species].hp));
+  if(a.hp===0&&state)for(const peer of faunaActors(state)){if(peer!==a&&peer.hp>0&&REGIONAL_DEFENSE[peer.species]&&distance(a,peer)<=6)peer.morale=Math.max(0,(peer.morale??100)-25);}
+ }
+ return before-a.hp;
 }
 export function stepFauna(state,scene,onAttack=()=>{},resolveStrike=null){
  if(!active(state,scene)||state.paused)return false;
@@ -109,6 +126,8 @@ export function stepFauna(state,scene,onAttack=()=>{},resolveStrike=null){
  const threats=[p,...companions];
  const eligible=()=>[p,...(resolveStrike?companions:[])].filter(t=>t.vitals?.hp>0&&distance(t,p)<=8);
  const targetId=t=>t===p?"player":t.id;
+ const rangedRay=(a,t)=>traceShot({width:scene.width,height:scene.height,blocked:(x,y)=>terrainBlocked(state,scene,x,y)||actors.some(b=>b!==a&&b.hp>0&&b.x===x&&b.y===y)},a,t,[p,...localActors].filter(v=>v!==t)).clear;
+ const rangedContact=(a,t)=>{const bow=regionalBow(a);return !!bow&&distance(a,t)>=2&&distance(a,t)<=RANGED_PROFILES[bow.itemId].range&&rangedRay(a,t);};
  const occupiedBy=(a,q)=>distance(q,p)===0||localActors.some(b=>distance(b,q)===0)||actors.some(b=>b!==a&&b.hp>0&&distance(b,q)===0);
  const canMove=(a,q,n)=>terrainStep(state,scene,q,n)&&!scene.objects?.has(n.y*scene.width+n.x)&&!occupiedBy(a,n)&&distance(n,{x:a.homeX,y:a.homeY})<=Math.max(FAUNA_SPECIES[a.species].homeRadius,distance(q,{x:a.homeX,y:a.homeY}));
  // Update only animals near the active hero; no hidden simulation during offline/pause.
@@ -118,6 +137,21 @@ export function stepFauna(state,scene,onAttack=()=>{},resolveStrike=null){
    const home={x:a.homeX,y:a.homeY},profile=REGIONAL_TACTICS[a.species]||REGIONAL_TACTICS.default;
    const candidates=eligible(),defense=REGIONAL_DEFENSE[a.species];
    if(defense){
+    const ratio=a.hp/def.hp,closest=candidates.reduce((n,t)=>Math.min(n,distance(a,t)),Infinity);
+    if(!a.routed&&(a.morale<=20||a.morale<=35&&ratio<=.45)){
+     a.routed=true;delete a.windup;delete a.guard;delete a.defenseDue;a.cooldown=0;changed=true;onAttack(def.name,0,"rout");
+    }
+    if(a.routed){
+     // A routed humanoid never attacks or guards. Retreat until safe, without healing.
+     if(closest>8){delete a.engaged;a.mode="idle";if(a.morale<55){a.morale=Math.min(55,a.morale+1);changed=true;}else if(ratio>.45){delete a.routed;changed=true;}continue;}
+     a.engaged=true;a.mode="flee";
+     if(a.cooldown>0){a.cooldown--;changed=true;continue;}
+     const separation=q=>candidates.reduce((n,t)=>Math.min(n,distance(q,t)),Infinity);
+     const escape=tacticalSearch(a,(q,n)=>terrainStep(state,scene,q,n)&&!scene.objects?.has(n.y*scene.width+n.x)&&!occupiedBy(a,n)&&separation(n)>=separation(q),{maxDepth:6,maxNodes:120}).filter(q=>q.first&&separation(q)>closest).sort((x,y)=>separation(y)-separation(x)||x.depth-y.depth)[0];
+     if(escape){Object.assign(a,{x:escape.first.x,y:escape.first.y,direction:escape.first.dir,cooldown:profile.move});changed=true;}
+     else {delete a.engaged;a.mode="idle";changed=true;}
+     continue;
+    }
     if(a.guard){
      if(!regionalGuard(a)||!candidates.some(t=>distance(a,t)<=2)){delete a.guard;changed=true;}
      else {a.guard.ticks--;changed=true;if(!a.guard.ticks)delete a.guard;else continue;}
@@ -129,12 +163,14 @@ export function stepFauna(state,scene,onAttack=()=>{},resolveStrike=null){
     // One telegraphed strike, locked to the threatened tile; fleeing, a hit, a wall
     // or a dead hero cancels it. Only a resolved hit consumes armor durability.
     const target=candidates.find(t=>targetId(t)===(a.windup.target||"player"));
-    if(!target||target.x!==a.windup.x||target.y!==a.windup.y||!contact(target)){delete a.windup;a.cooldown=profile.recovery;a.mode="idle";changed=true;continue;}
+    if(!target||target.x!==a.windup.x||target.y!==a.windup.y||!(a.windup.ranged?rangedContact(a,target):contact(target))){delete a.windup;a.cooldown=profile.recovery;a.mode="idle";changed=true;continue;}
     a.windup.ticks--;changed=true;
     if(a.windup.ticks>0)continue;
-    delete a.windup;
-    const strike=regionalStrike(a,def.damage);if(defense)a.defenseDue=true;
-    if(resolveStrike){const loss=resolveStrike(a,strike.damage,target,strike.type);a.cooldown=profile.recovery;a.mode="attack";if(loss)onAttack(def.name,loss,"hit",targetId(target));continue;}
+    const ranged=a.windup.ranged===true;delete a.windup;
+    const strike=ranged?regionalShot(a,def.damage):regionalStrike(a,def.damage);
+    if(!strike){a.cooldown=profile.recovery;continue;}
+    if(defense&&!ranged)a.defenseDue=true;
+    if(resolveStrike){const loss=resolveStrike(a,strike.damage,target,strike.type,strike);a.cooldown=strike.recovery||profile.recovery;a.mode="attack";if(loss)onAttack(def.name,loss,"hit",targetId(target));continue;}
     const damage=Math.round(strike.damage*armorDamageMultiplier(equipmentArmor(state.inventory,state.equipment))*100)/100;
     const loss=Math.min(Math.max(0,p.vitals.hp),damage);
     p.vitals.hp=Math.max(0,Math.round((p.vitals.hp-loss)*100)/100);
@@ -153,6 +189,13 @@ export function stepFauna(state,scene,onAttack=()=>{},resolveStrike=null){
    if(a.cooldown>0){a.cooldown--;changed=true;continue;}
    if(a.hurtTicks>0){a.mode="idle";continue;}
    const cautious=profile.retreat>0&&a.hp/def.hp<=profile.retreat;
+   // Prefer melee at contact; otherwise the equipped shortbow has a clear shot.
+   const shooter=resolveStrike&&regionalBow(a)&&!candidates.some(contact);
+   const rangedTarget=shooter?candidates.filter(t=>rangedContact(a,t)).sort((x,y)=>distance(a,x)-distance(a,y)||(x===p?-1:y===p?1:targetId(x).localeCompare(targetId(y))))[0]:null;
+   if(rangedTarget&&!cautious){
+    a.engaged=true;a.windup={ticks:4,x:rangedTarget.x,y:rangedTarget.y,target:targetId(rangedTarget),ranged:true};a.mode="windup";
+    const dx=rangedTarget.x-a.x,dy=rangedTarget.y-a.y;a.direction=Math.abs(dx)>=Math.abs(dy)?(dx<0?"west":"east"):(dy<0?"north":"south");changed=true;onAttack(def.name,0,"aim",targetId(rangedTarget));continue;
+   }
    const nearby=candidates.filter(t=>distance(a,t)>0&&distance(a,t)<=def.alert);
    if(nearby.length){
     const adjacent=nearby.filter(contact);

@@ -6,7 +6,7 @@ export const regional={
  boar:profile("Dzik",43,4,"#644334",[["boar-tusk",2],["boar-hide"]],1.08),
  wolf:profile("Wilk",32,5,"#79818b",[["wolf-pelt"],["wolf-fang",2]]),
  skeleton:profile("Szkielet strażnika",50,6,"#d6ccac",[["bone-shard",3],["ancient-seal"]]),
- raider:profile("Bandyta z toporem",44,7,"#88392b",[["axe"],["coins",4],["road-ration"]]),
+ raider:profile("Bandyta z toporem",44,7,"#88392b",[["axe"],["shortbow"],["arrow",6],["coins",4],["road-ration"]]),
  cutthroat:profile("Rzezimieszek",29,4,"#413e54",[["dagger"],["coins",2],["pilfered-letter"]]),
  brigand:profile("Zbrojny rozbójnik",65,9,"#55626d",[["mace"],["shield"],["coins",7],["bronze-clasp"]])
 };

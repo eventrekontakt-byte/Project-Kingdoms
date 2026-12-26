@@ -85,14 +85,14 @@ function defended(species){
  return {state,enemy,area};
 }
 const parried=defended("cutthroat"),ph=parried.enemy.hp,pe=parried.enemy.defenseEnergy,knife=parried.enemy.loot.find(r=>r.itemId==="dagger"),wear=knife.condition;
-assert.equal(combatView(parried.state,parried.area).enemy.statuses,"Gotowy do parowania");
+assert.match(combatView(parried.state,parried.area).enemy.statuses,/Gotowy do parowania/);
 const reloadParry=structuredClone(parried.state);reloadParry.encounter=normalizeEncounter(reloadParry.encounter);const savedGuard=ensureFauna(reloadParry,parried.area).actors[0];
 assert.equal(regionalGuard(savedGuard),"parry");const parriedResult=playerCombatAction(reloadParry,"light",parried.area);
 assert.ok(parriedResult.ok);assert.equal(parriedResult.damage,0);assert.equal(savedGuard.hp,ph);assert.equal(savedGuard.defenseEnergy,pe-8);assert.equal(savedGuard.loot.find(r=>r.itemId==="dagger").condition,wear-1);assert.equal(regionalGuard(savedGuard),null);assert.ok(parriedResult.feedback.some(e=>e.kind==="parry"&&e.target===savedGuard.id));
 const heavy=defended("cutthroat");assert.ok(playerCombatAction(heavy.state,"heavy",heavy.area).damage>0);assert.equal(regionalGuard(heavy.enemy),null);
 const rear=defended("cutthroat");rear.state.player.x=26;assert.ok(playerCombatAction(rear.state,"light",rear.area).damage>0);
 const armored=defended("brigand"),shield=armored.enemy.loot.find(r=>r.itemId==="shield"),beforeShield=shield.condition,beforeEnergy=armored.enemy.defenseEnergy;
-assert.equal(combatView(armored.state,armored.area).enemy.statuses,"Blok tarczą");const reduced=regionalDefend(armored.enemy,armored.state.player,10);
+assert.match(combatView(armored.state,armored.area).enemy.statuses,/Blok tarczą/);const reduced=regionalDefend(armored.enemy,armored.state.player,10);
 assert.equal(reduced.kind,"block");assert.equal(reduced.damage,3);assert.equal(shield.condition,beforeShield-1);assert.equal(armored.enemy.defenseEnergy,beforeEnergy-5);
 const arrowGuard=defended("brigand");assert.equal(regionalDefend(arrowGuard.enemy,arrowGuard.state.player,10,{ranged:true}).damage,3);
 const axeGuard=defended("raider");assert.equal(regionalDefend(axeGuard.enemy,axeGuard.state.player,10,{ranged:true}).damage,10);assert.equal(regionalDefend(axeGuard.enemy,axeGuard.state.player,10,{counter:true}).damage,10);assert.equal(regionalDefend(axeGuard.enemy,axeGuard.state.player,10,{heavy:true}).damage,8);
@@ -102,3 +102,36 @@ const manaGuard=defended("cutthroat");assert.ok(revealMagic(manaGuard.state.play
 const screen=fixture();screen.state.inventory=normalizeInventory([{itemId:"shortbow"},{itemId:"arrow",quantity:2}]);screen.state.equipment={mainHand:screen.state.inventory[0].uid};screen.wolf.x=27;delete screen.wolf.windup;ensureFauna(screen.state,scene).actors.push({...structuredClone(screen.wolf),id:"fauna.old_mill_001.wolf.99",x:25,engaged:false});
 assert.equal(playerCombatAction(screen.state,"light",scene).ok,false);assert.equal(screen.state.inventory[1].quantity,2);
 console.log("PASS regional guards: AI, HUD, save, parry, flanking, heavy, counter, shield, ranged, magic, expiry, worn equipment and third-actor obstruction");
+
+// M08: raiders carry a finite bow kit. Melee fallback preserves the original axe.
+function archer(){
+ const f=defended("raider"),a=f.enemy,p=f.state.player;p.x=22;delete a.guard;delete a.defenseDue;a.cooldown=0;f.state.encounter.rng=1;p.vitals=normalizeVitals({},p);
+ stepRegionalCombat(f.state,f.area);assert.ok(a.windup?.ranged);assert.equal(combatView(f.state,f.area).pending.ranged,true);return f;
+}
+const ar=archer(),arrows=()=>ar.enemy.loot.find(r=>r.itemId==="arrow")?.quantity||0,bowRow=ar.enemy.loot.find(r=>r.itemId==="shortbow"),bowCondition=bowRow.condition;
+assert.equal(arrows(),6);assert.equal(playerCombatAction(ar.state,"parry",ar.area).ok,false);
+const preShot=structuredClone(ar.state);preShot.encounter=normalizeEncounter(preShot.encounter);const loadedArcher=ensureFauna(preShot,ar.area).actors[0];assert.equal(loadedArcher.windup.ranged,true);assert.equal(loadedArcher.loot.find(r=>r.itemId==="arrow").quantity,6);
+assert.ok(playerCombatAction(ar.state,"block",ar.area).ok);const hpAr=ar.state.player.vitals.hp;
+let projectile=false;for(let i=0;i<4;i++){const result=stepRegionalCombat(ar.state,ar.area);projectile||=result.feedback.some(x=>x.kind==="projectile");}
+assert.ok(projectile);assert.equal(arrows(),5);assert.equal(bowRow.condition,bowCondition-1);assert.ok(ar.state.player.vitals.hp<hpAr);assert.ok(hpAr-ar.state.player.vitals.hp<7);assert.equal(ar.state.inventory[1].condition,99);
+const persistAr=ensureFauna(structuredClone(ar.state),ar.area).actors[0];assert.equal(persistAr.loot.find(r=>r.itemId==="arrow").quantity,5);assert.equal(persistAr.loot.find(r=>r.itemId==="shortbow").condition,bowCondition-1);
+const dodgeAr=archer();assert.ok(playerCombatAction(dodgeAr.state,"dodge",dodgeAr.area).moved);assert.equal(dodgeAr.enemy.windup,undefined);assert.equal(dodgeAr.enemy.loot.find(r=>r.itemId==="arrow").quantity,6);
+const obstructed=archer();const wall={...obstructed.area,blocked:(x,y)=>x===23&&y===24};stepRegionalCombat(obstructed.state,wall);assert.equal(obstructed.enemy.windup,undefined);assert.equal(obstructed.enemy.loot.find(r=>r.itemId==="arrow").quantity,6);
+const exhausted=archer();exhausted.enemy.loot=exhausted.enemy.loot.filter(r=>r.itemId!=="arrow");delete exhausted.enemy.windup;exhausted.enemy.cooldown=0;exhausted.state.player.x=24;stepRegionalCombat(exhausted.state,exhausted.area);assert.ok(exhausted.enemy.windup&&!exhausted.enemy.windup.ranged);assert.ok(exhausted.enemy.loot.some(r=>r.itemId==="axe"));assert.ok(!ensureFauna(structuredClone(exhausted.state),exhausted.area).actors[0].loot.some(r=>r.itemId==="arrow"));
+const legacy=archer(),old=structuredClone(legacy.state),legacyEnemy=old.objects["fauna:"+legacy.area.id+":v1"].actors[0];delete legacyEnemy.rangedKit;legacyEnemy.loot=legacyEnemy.loot.filter(r=>!["shortbow","arrow"].includes(r.itemId));delete legacyEnemy.windup;
+const legacyLoaded=ensureFauna(old,legacy.area).actors[0];assert.equal(legacyLoaded.loot.find(r=>r.itemId==="arrow").quantity,6);assert.equal(legacyLoaded.rangedKit,true);
+const deadOld=structuredClone(legacy.state),deadEnemy=deadOld.objects["fauna:"+legacy.area.id+":v1"].actors[0];deadEnemy.hp=0;delete deadEnemy.rangedKit;deadEnemy.loot=[];assert.equal(ensureFauna(deadOld,legacy.area).actors[0].loot.length,0);
+console.log("PASS regional archery: telegraph, save, block, projectile, ammo, weapon wear, dodge, obstruction, melee fallback and legacy migration");
+const routed=defended("cutthroat");routed.enemy.hp=8;routed.enemy.morale=15;const routeHP=routed.state.player.vitals.hp;
+stepRegionalCombat(routed.state,routed.area);assert.ok(routed.enemy.routed);assert.equal(routed.enemy.windup,undefined);assert.equal(regionalGuard(routed.enemy),null);assert.match(combatView(routed.state,routed.area).enemy.statuses,/Odwrót/);
+for(let i=0;i<12;i++)stepRegionalCombat(routed.state,routed.area);assert.equal(routed.state.player.vitals.hp,routeHP);assert.equal(routed.enemy.hp,8);
+const loadedRoute=ensureFauna(structuredClone(routed.state),routed.area).actors[0];assert.equal(loadedRoute.routed,true);assert.equal(loadedRoute.hp,8);
+const group=defended("raider");const peer={...structuredClone(group.enemy),id:"fauna.brzezina_001.lowy.cutthroat.99",species:"cutthroat",hp:29,morale:100,x:26,y:24};ensureFauna(group.state,group.area).actors.push(peer);group.enemy.hp=1;hitFauna(group.enemy,5,group.state);assert.equal(peer.morale,75);hitFauna(group.enemy,5,group.state);assert.equal(peer.morale,75);
+console.log("PASS humanoid morale: wounds and nearby loss, withdrawal, preserved HP and state, no repeated loss");
+const troop=archer(),troopState=troop.state;troopState.player.x=20;delete troop.enemy.windup;troop.enemy.cooldown=0;
+const troopRoster=normalizeEncounter({version:1,members:[INN_ADVENTURER],actors:{[INN_ADVENTURER]:{map:troop.area.id,x:25,y:27,order:"hold"}}});
+troopState.encounter.members=troopRoster.members;troopState.encounter.actors=troopRoster.actors;
+const troopMate=troopRoster.actors[INN_ADVENTURER],troopHP=troopMate.vitals.hp,heroHP=troopState.player.vitals.hp;
+stepRegionalCombat(troopState,troop.area);assert.equal(troop.enemy.windup.target,INN_ADVENTURER);assert.equal(troop.enemy.windup.ranged,true);assert.equal(combatView(troopState,troop.area).pending,null);
+for(let i=0;i<4;i++)stepRegionalCombat(troopState,troop.area);assert.ok(troopMate.vitals.hp<troopHP);assert.equal(troopState.player.vitals.hp,heroHP);
+console.log("PASS regional archery: alternate party target and damage on companion");

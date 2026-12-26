@@ -605,3 +605,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-26 | 0.4.5.4 | M08: regionalne cele drużynowe, broń w łupie i XP | ../COMBAT-SYSTEM-0.4.5.4.md |
 
 | 2026-12-26 | 0.4.5.5 | M08: obrona regionalna, okna, koszty, linia strzału | ../COMBAT-SYSTEM-0.4.5.5.md |
+
+| 2026-12-26 | 0.4.5.6 | M08: regionalni łucznicy, amunicja, morale i wycofanie | ../COMBAT-SYSTEM-0.4.5.6.md |
