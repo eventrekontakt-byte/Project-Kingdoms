@@ -812,3 +812,25 @@ console.log("ANIMALS-001 R1B2: 240 atlas cells, direction/clip bounds and one-sh
 }
 console.log("STORY-001B: main quest discovered on awakening, staged objectives, survivor proximity/aid/testimony, real scout state, persisted progress, no premature finale.");
 
+
+// Curated finds remain real container stock and use the exact same save and transfer path.
+for(const [id,item] of [["prologue_001.obj.stash","amber-road-pendant"],["prologue_001.obj.loot1","road-chronicle"]]){
+ const o=objects.find(v=>v.id===id);assert.ok(o,id);
+ const at=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({map:s.id,floor:0,x:o.geometry.x+dx,y:o.geometry.y+dy})).find(p=>!s.blocked(p.x,p.y)&&nearbyObjects(p).some(v=>v.id===id));assert.ok(at);
+ const f={player:at,clock:{day:1,hour:8,minute:0},inventory:[],equipment:{},objects:{}};
+ useObject(f,o,"open");const row=containerItems(f,o).find(v=>v.itemId===item);assert.ok(row,item);
+ assert.ok(transferObjectItem(f,o,"take",row.uid,1).ok);assert.equal(f.inventory.find(v=>v.itemId===item).origin,id);
+ const copy=JSON.parse(JSON.stringify(serializeGame(f))).state;assert.ok(!containerItems(copy,o).some(v=>v.itemId===item));
+ useObject(copy,o,"open");useObject(copy,o,"open");assert.ok(!containerItems(copy,o).some(v=>v.itemId===item));
+ const legacy={...f,inventory:[],objects:{[id]:{opened:true,taken:true}}};assert.equal(containerItems(legacy,o).length,0);
+}
+{
+ const {CAMP_HOSTILES,normalizeEncounter}=await import("../systems/party-combat.js"),id=CAMP_HOSTILES[3];
+ const a=normalizeEncounter({version:1,actors:{[id]:{x:17,y:18}}}).actors[id];assert.ok(a.inventory.some(v=>v.itemId==="watch-medallion"));
+ a.vitals.hp=0;const at=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({map:s.id,floor:0,x:a.x+dx,y:a.y+dy})).find(p=>!s.blocked(p.x,p.y));assert.ok(at);
+ const f={player:at,clock:{day:1,hour:8,minute:0},inventory:[],equipment:{},objects:{},encounter:{version:1,actors:{[id]:a},members:[]}};
+ const o=nearbyObjects(at,f).find(v=>v.id===id+".body");assert.ok(o);useObject(f,o,"open");const row=containerItems(f,o).find(v=>v.itemId==="watch-medallion");assert.ok(row);
+ assert.ok(transferObjectItem(f,o,"take",row.uid,1).ok);assert.equal(f.inventory[0].owner,"gracz");assert.equal(f.inventory[0].origin,id);
+ const loaded=normalizeEncounter(f.encounter);assert.ok(!loaded.actors[id].inventory.some(v=>v.itemId==="watch-medallion"));assert.equal(loaded.actors[id].vitals.hp,0);
+}
+console.log("PASS M07 curated cache, travel journal, real guard inventory, persistent unique finds");

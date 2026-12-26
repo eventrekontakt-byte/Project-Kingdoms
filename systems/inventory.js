@@ -1,4 +1,4 @@
-import {ITEMS,SLOTS,QUALITY,RARITY_LABELS,legacyItemId} from "../assets/catalogs/items/item-catalog.js?v=1.3.3";
+import {ITEMS,SLOTS,QUALITY,RARITY_LABELS,legacyItemId} from "../assets/catalogs/items/item-catalog.js?v=1.3.4";
 import {trophies} from "./frontier.js?v=1.0.0";
 const finds=new Map(trophies.map(([id,name,art,weightKg,baseValue,category="raw"])=>[id,Object.freeze({...ITEMS[art],id,name,weightKg,baseValue,category,slots:[],stackable:true,effects:category==="food"?[{stat:"satiety",amount:19}]:[]})]));
 export const definition=id=>typeof id==="string"&&Object.hasOwn(ITEMS,id)?ITEMS[id]:finds.get(id)||null;

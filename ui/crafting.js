@@ -1,15 +1,15 @@
-import {CRAFT_SKILLS,METHODS,craftingRecipes,craftPreview,repairCandidates,repairPreview} from "../systems/brzezina-crafting.js?v=1.0.0";
+import {CRAFT_SKILLS,METHODS,craftingRecipes,craftPreview,repairCandidates,repairPreview,salvageCandidates,salvagePreview} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {definition,itemName} from "../systems/inventory.js?v=1.2.0";
-import {QUALITY_LABELS} from "../assets/catalogs/items/item-catalog.js?v=1.3.3";
+import {QUALITY_LABELS} from "../assets/catalogs/items/item-catalog.js?v=1.3.4";
 import {itemIcon} from "./item-art.js?v=1.0.0";
 export function closeCraftWindow(){const d=document.getElementById("craftPanel");if(d){if(d.open)d.close();d.remove();}}
-export function openCraftWindow({state,object,commit,repair,onClose}){
+export function openCraftWindow({state,object,commit,repair,salvage,onClose}){
  closeCraftWindow();
  const recipes=craftingRecipes(object);if(!recipes.length)return null;
  const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
  const button=(txt,fn,cls)=>{const e=make("button",cls,txt);e.type="button";e.onclick=fn;return e;};
  const art=id=>{const img=make("img","craft-icon");img.src=itemIcon(definition(id));img.alt="";img.draggable=false;return img;};
- const d=make("dialog","craft-window");d.id="craftPanel";d.setAttribute("aria-labelledby","craftTitle");let recipe=recipes[0],repairUid=null,busy=false,closed=false;
+ const d=make("dialog","craft-window");d.id="craftPanel";d.setAttribute("aria-labelledby","craftTitle");let recipe=recipes[0],repairUid=null,salvageUid=null,confirmSalvage=false,busy=false,closed=false;
  const finish=()=>{if(closed)return;closed=true;closeCraftWindow();onClose?.();};
  const heading=make("header","craft-header"),title=make("h2","",object.name);title.id="craftTitle";heading.append(title,button("Wróć",finish));
  const body=make("div","craft-body"),list=make("div","craft-list"),detail=make("section","craft-detail");list.setAttribute("aria-label","Receptury");
@@ -24,9 +24,21 @@ export function openCraftWindow({state,object,commit,repair,onClose}){
  function change(delta){count.value=String(Math.max(1,Math.min(20,(Number(count.value)||1)+delta)));render();}
  function render(message=""){
   if(closed)return;
-  list.replaceChildren(...recipes.map(r=>{const b=button("",()=>{recipe=r;repairUid=null;render();},"craft-recipe");b.dataset.recipe=r.id;b.setAttribute("aria-pressed",String(!repairUid&&recipe===r));b.append(art(r.output),make("span","",definition(r.output).name),make("small","","×"+r.quantity));return b;}));
+  list.replaceChildren(...recipes.map(r=>{const b=button("",()=>{recipe=r;repairUid=salvageUid=null;confirmSalvage=false;render();},"craft-recipe");b.dataset.recipe=r.id;b.setAttribute("aria-pressed",String(!repairUid&&!salvageUid&&recipe===r));b.append(art(r.output),make("span","",definition(r.output).name),make("small","","×"+r.quantity));return b;}));
   const available=repairCandidates(state,object);
-  if(available.length){list.append(make("h4","","Naprawy"));for(const row of available){const b=button("",()=>{repairUid=row.uid;render();},"craft-recipe");b.setAttribute("aria-pressed",String(repairUid===row.uid));b.append(art(row.itemId),make("span","",itemName(row)),make("small","",Math.round(row.condition)+"%"));list.append(b);}}
+  if(available.length){list.append(make("h4","","Naprawy"));for(const row of available){const b=button("",()=>{repairUid=row.uid;salvageUid=null;confirmSalvage=false;render();},"craft-recipe");b.setAttribute("aria-pressed",String(repairUid===row.uid));b.append(art(row.itemId),make("span","",itemName(row)),make("small","",Math.round(row.condition)+"%"));list.append(b);}}
+  const dismantle=salvageCandidates(state,object);
+  if(dismantle.length){list.append(make("h4","","Demontaż"));for(const row of dismantle){const b=button("",()=>{salvageUid=row.uid;repairUid=null;confirmSalvage=false;render();},"craft-recipe");b.setAttribute("aria-pressed",String(salvageUid===row.uid));b.append(art(row.itemId),make("span","",itemName(row)),make("small","",Math.round(row.condition)+"%"));list.append(b);}}
+  const scrap=dismantle.find(v=>v.uid===salvageUid);
+  if(scrap){
+   const p=salvagePreview(state,object,scrap.uid);
+   settings.hidden=true;settings.style.display="none";hero.replaceChildren(art(scrap.itemId),productTitle);productTitle.textContent=itemName(scrap);
+   skill.textContent="Stan "+Math.round(scrap.condition)+"% · przedmiot zostanie bezpowrotnie zniszczony.";
+   materials.replaceChildren(make("h4","","Odzysk surowców"),...(p.recover||[]).map(r=>{const el=make("div","craft-material");el.append(art(r.itemId),make("span","",definition(r.itemId).name),make("strong","","×"+r.quantity));return el;}));
+   stats.replaceChildren(...[["Czas",p.minutes+" min"],["Energia",p.energy],["Opłata",p.fee+" m"],["Jakość odzysku",QUALITY_LABELS[p.quality]||"—"]].map(([label,value])=>{const el=make("div");el.append(make("span","",label),make("strong","",String(value)));return el;}));
+   status.textContent=message||p.message||(confirmSalvage?"Potwierdź nieodwracalny demontaż.":"Odzyskasz tylko część surowców.");status.dataset.error=String(!p.ok&&!message);action.disabled=busy||!p.ok||!salvage;action.textContent=confirmSalvage?"Potwierdź demontaż":"Rozmontuj";return;
+  }
+  salvageUid=null;confirmSalvage=false;
   const target=available.find(v=>v.uid===repairUid);
   settings.hidden=!!target;settings.style.display=target?"none":"";
   if(target){
@@ -48,8 +60,8 @@ export function openCraftWindow({state,object,commit,repair,onClose}){
   status.dataset.error=String(!preview.ok&&!message);action.disabled=busy||!preview.ok;action.textContent="Wytwórz "+(preview.quantity??recipe.quantity)+" szt.";
  }
  function produce(){
-  if(busy||!d.open||closed)return;busy=true;action.disabled=true;
-  const r=repairUid?repair(repairUid):commit(recipe.id,batches(),method.value);busy=false;render(r.message);
+  if(busy||!d.open||closed)return;if(salvageUid&&!confirmSalvage){confirmSalvage=true;render();return;}busy=true;action.disabled=true;
+  const r=salvageUid?salvage(salvageUid):repairUid?repair(repairUid):commit(recipe.id,batches(),method.value);busy=false;confirmSalvage=false;render(r.message);
  }
  method.onchange=()=>render();count.oninput=()=>render();d.addEventListener("cancel",e=>{e.preventDefault();finish();});
  render();d.showModal();return d;

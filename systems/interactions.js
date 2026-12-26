@@ -50,6 +50,11 @@ export function nearbyObjects(player,state=null){
 }
 export function interactionNear(player,state=null){const out=nearbyObjects(player,state);return out.find(isContainer)||out[0]||null;}
 function recordFor(state,object){state.objects ||= {};return state.objects[object.id]||(state.objects[object.id]={opened:false,inspected:false});}
+// Curated, non-scaled M07 finds; existing opened/emptied containers never restock.
+const authoredFinds=Object.freeze({
+ "prologue_001.obj.stash":[{itemId:"amber-road-pendant",quality:"good",condition:82}],
+ "prologue_001.obj.loot1":[{itemId:"road-chronicle",condition:65},{itemId:"coins",quantity:7}]
+});
 export function containerItems(state,object){
  if(!isContainer(object)||isBrzezinaStorage(object)&&!equipmentAccess(state,object,"storage").ok)return [];
  const rec=recordFor(state,object);
@@ -57,7 +62,7 @@ export function containerItems(state,object){
  if(defeatedScout(state,object.id))return defeatedScout(state,object.id).inventory;
  const animal=faunaCorpse(state,object.id);if(animal)return animal.loot;
  if(!rec.lootCanonical){
-  const source=Array.isArray(rec.loot)?rec.loot:rec.taken?[]:Array.isArray(object.loot)?object.loot:[];
+  const source=Array.isArray(rec.loot)?rec.loot:rec.taken?[]:[...(Array.isArray(object.loot)?object.loot:[]),...(authoredFinds[object.id]||[])];
   const items=[];addItems(items,source,{owner:hasOwner(object)?object.owner:"gracz",origin:object.id,legal:"legal"});
   rec.loot=items;rec.lootCanonical=true;
  }

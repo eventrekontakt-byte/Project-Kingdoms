@@ -1,3 +1,6 @@
+# Alpha 0.4.4.3 — Item Expansion: znaleziska i demontaż
+Trzy nowe przedmioty o konkretnych źródłach, lektura książki, częściowy odzysk materiałów w warsztacie. [Raport](docs/ITEM-SYSTEM-0.4.4.3.md).
+
 # Alpha 0.4.4.2 — Item Expansion: wyposażenie i zaopatrzenie
 9 przedmiotów z ikonami, 9 receptur, działająca ochrona, naprawy, zaopatrzenie i konsumpcja. [Raport](docs/ITEM-SYSTEM-0.4.4.2.md).
 

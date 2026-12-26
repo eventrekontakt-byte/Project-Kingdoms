@@ -545,3 +545,6 @@ Checkpoint M13 Koronogrodu i regresji. Brak pomiaru limitu rozmowy.
 
 ### 2026-12-26 — 0.4.4.2
 - Checkpoint M07: 86 definicji, 30 receptur, ochrona i rynek. Kolejna partia: unikatowe przedmioty, łupy i odzysk.
+
+### 2026-12-26 — 0.4.4.3
+- Checkpoint M07: 89 definicji, trwałe źródła, lektura i odzysk. Kolejna partia: ulepszanie, personalizacja i audyt.

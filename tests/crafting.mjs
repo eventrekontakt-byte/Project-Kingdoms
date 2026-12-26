@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {loadBrzezinaDev} from "../engine/mfs/brzezina-dev.js";
 import {registerMfs} from "../engine/mfs/core.js?v=0.3.29";
-import {RECIPES,craftingRows,craftingRecipes,craftPreview,craftBatch,craftQuality,normalizeCraftingSkills,repairCandidates,repairPreview,repairItem} from "../systems/brzezina-crafting.js";
+import {RECIPES,craftingRows,craftingRecipes,craftPreview,craftBatch,craftQuality,normalizeCraftingSkills,repairCandidates,repairPreview,repairItem,salvageCandidates,salvagePreview,salvageItem,salvageYield} from "../systems/brzezina-crafting.js";
 import {recipeById,marketRecipe} from "../systems/crafting-catalog.js?v=1.0.0";
 import {normalizeInventory,definition,addItems,normalizeEquipment} from "../systems/inventory.js?v=1.2.0";
 import {normalizeVitals} from "../systems/vitals.js?v=1.3.4";
@@ -92,3 +92,31 @@ console.log("PASS M07 repair: metal, wood, textile, zero condition, identity, st
  const restored=villageState({market:legacy}).market;assert.equal(restored.shops.local6.stock.gambeson,1);assert.equal(restored.shops.local6.stock.clothes,0);
 }
 console.log("PASS M07 new gear repair, shop assortment, old market migration");
+
+// M07/M17: partial material recovery, real station, destructive action and refusal.
+{
+ const {state,o}=setup("sword",1,10);
+ const [uid]=addItems(state.inventory,[{itemId:"sword",quality:"excellent",condition:100,origin:"test",legal:"legal"}]);
+ const cash=state.brzezina.market.shops.smith.cash,iron=qty(state,"iron-bar");
+ const p=salvagePreview(state,o,uid);assert.ok(p.ok,p.message);assert.deepEqual(p.recover,[{itemId:"iron-bar",quantity:1}]);assert.equal(p.fee,3);
+ assert.ok(salvageItem(state,o,uid).ok);assert.equal(qty(state,"sword"),0);assert.equal(qty(state,"iron-bar"),iron+1);assert.equal(qty(state,"coins"),97);assert.equal(state.clock.minute,15);assert.equal(state.brzezina.market.shops.smith.cash,cash+3);assert.equal(state.player.progression,undefined);
+ assert.ok(state.inventory.some(r=>r.origin==="salvage:"+o.id+":sword"&&r.quality==="normal"));
+ const snapshot=structuredClone(state);assert.equal(salvageItem(state,o,uid).ok,false);assert.deepEqual(state,snapshot);
+}
+for(const alter of [
+ (s,uid)=>s.equipment.mainHand=uid,(s,uid)=>s.inventory.find(r=>r.uid===uid).legal="stolen",
+ (s,uid)=>s.inventory.find(r=>r.uid===uid).rarity="unique",(s,uid)=>s.inventory.find(r=>r.uid===uid).condition=0,
+ s=>s.player.x+=10,s=>s.player.vitals.energy=1,s=>s.inventory.find(r=>r.itemId==="coins").quantity=1,s=>s.paused=true
+]){
+ const {state,o}=setup("sword",1,10);const [uid]=addItems(state.inventory,[{itemId:"sword",condition:100}]);alter(state,uid);
+ const snapshot=structuredClone(state);assert.equal(salvageItem(state,o,uid).ok,false);assert.deepEqual(state,snapshot);
+}
+for(const r of RECIPES)for(const condition of [0,20,50,100]){
+ const res=salvageYield(r,condition),count=Object.values(r.inputs).reduce((n,v)=>n+v,0);assert.ok(res.reduce((n,v)=>n+v.quantity,0)<=Math.floor(count/2));
+ for(const row of res)assert.ok(row.quantity<=r.inputs[row.itemId]);assert.ok(res.reduce((sum,row)=>sum+definition(row.itemId).weightKg*row.quantity,0)<=definition(r.output).weightKg+1e-9);
+}
+{
+ const {state,o}=setup("gambeson",1,10);const [uid]=addItems(state.inventory,[{itemId:"gambeson",condition:0}]);
+ assert.ok(salvageCandidates(state,o).some(r=>r.uid===uid));assert.ok(salvageItem(state,o,uid).ok);assert.equal(qty(state,"gambeson"),0);assert.equal(qty(state,"nature.gather_wild_flax"),7);
+}
+console.log("PASS M07/M17 salvage: partial recovery, fee, worn gear, no duplicate, immutable rejection, no craft XP");

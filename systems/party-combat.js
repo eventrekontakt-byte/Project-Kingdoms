@@ -6,7 +6,7 @@ import {normalizeCombatSkills,weaponSkill,combatSkillLevel,grantCombatPractice,c
 // PARTY-001A / COMBAT-001B. Local real-time actors, no plot flags or level scaling.
 import {normalizeVitals,vitalLimits,conditionEffects,conditionAttributes,advanceNeeds,advanceWorldClock,restPlayer,conditionSummary,consumeItem,consumableEffects,applyCombatStatus,advanceStatuses,statusSummary,combatActionBlocked} from "./vitals.js?v=1.3.3";
 import {conditionMultiplier,normalizeInventory,normalizeEquipment,inventorySummary,addItems,itemName,definition,equipItem,unequip,waterPortions,armorPieces,equipmentArmor} from "./inventory.js?v=1.2.0";
-import {QUALITY} from "../assets/catalogs/items/item-catalog.js?v=1.3.3";
+import {QUALITY} from "../assets/catalogs/items/item-catalog.js?v=1.3.4";
 import {WALK_STEP_MS,localStepDuration,diagonalClear,MOVEMENT_PACES,followerPace,paceStepCost} from "../engine/movement.js?v=1.1.0";
 import {WEAPON_PROFILES,validFacing,strikeModifiers,scoutHeavy,nextCombatRoll,criticalChance} from "./combat-rules.js?v=1.0.4";
 import {RANGED_PROFILES,shotRange,shotChance,traceShot,takeArrow,arrowCount} from "./ranged-combat.js?v=1.0.1";
@@ -77,7 +77,7 @@ const SPECS=Object.freeze({
  [CAMP_HOSTILES[0]]:{name:"Ork wojownik I",x:14,y:22,STR:11,DEX:9,END:9,weapon:"sword",armor:5,skill:8},
  [CAMP_HOSTILES[1]]:{name:"Ork wojownik II",x:16,y:24,STR:11,DEX:9,END:9,weapon:"axe",armor:5,skill:8},
  [CAMP_HOSTILES[2]]:{name:"Ork wojownik III",x:13,y:26,STR:10,DEX:10,END:9,weapon:"mace",armor:5,skill:8},
- [CAMP_HOSTILES[3]]:{name:"Ork strażnik",x:17,y:18,STR:10,DEX:10,END:9,weapon:"sword",armor:5,skill:8},
+ [CAMP_HOSTILES[3]]:{name:"Ork strażnik",x:17,y:18,STR:10,DEX:10,END:9,weapon:"sword",armor:5,skill:8,loot:[{itemId:"watch-medallion",quality:"normal",condition:76}]},
  [RESCUE_HOSTAGES[0]]:{name:"Uratowany podróżny I",x:20,y:20,STR:10,DEX:10,END:10,skill:0},
  [RESCUE_HOSTAGES[1]]:{name:"Uratowany podróżny II",x:20,y:21,STR:10,DEX:10,END:10,skill:0},
  [RESCUE_HOSTAGES[2]]:{name:"Uratowany podróżny III",x:20,y:22,STR:10,DEX:10,END:10,skill:0},
@@ -91,7 +91,7 @@ const distance=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const clamp=(v,min,max,d)=>Number.isFinite(v)?Math.min(max,Math.max(min,v)):d;
 const actorProfile=id=>({attributes:{STR:SPECS[id].STR,DEX:SPECS[id].DEX,END:SPECS[id].END},modifiers:{}});
 const blank=()=>({version:1,members:[],actors:{},active:false,selectedTarget:null,counterTarget:null,playerCooldown:0,blocking:false,clockSeconds:0,pending:null,extraPending:{},guard:null,counterTicks:0,strikes:0,rng:0,playerFacing:"south",log:[]});
-const createActor=id=>{const spec=SPECS[id],inventory=normalizeInventory(spec.weapon?[{itemId:spec.weapon,quantity:1,owner:id,origin:id}]:[]);return {id,...(id===JASON?{balanceRevision:2}:{}),map:MAP,floor:0,x:spec.x,y:spec.y,direction:"south",order:"assist",roles:["warrior"],autoSupply:true,combatSkills:normalizeCombatSkills(undefined,{oneHanded:spec.skill}),loyalty:spec.loyalty||0,vitals:normalizeVitals(undefined,{heroProfile:actorProfile(id)}),inventory,equipment:inventory.length?{mainHand:inventory[0].uid}:{},cooldown:0};};
+const createActor=id=>{const spec=SPECS[id],inventory=normalizeInventory([...(spec.weapon?[{itemId:spec.weapon,quantity:1,owner:id,origin:id}]:[]),...(spec.loot||[]).map(row=>({...row,owner:id,origin:id}))]);return {id,...(id===JASON?{balanceRevision:2}:{}),map:MAP,floor:0,x:spec.x,y:spec.y,direction:"south",order:"assist",roles:["warrior"],autoSupply:true,combatSkills:normalizeCombatSkills(undefined,{oneHanded:spec.skill}),loyalty:spec.loyalty||0,vitals:normalizeVitals(undefined,{heroProfile:actorProfile(id)}),inventory,equipment:inventory.length?{mainHand:inventory[0].uid}:{},cooldown:0};};
 export function normalizeEncounter(raw){
  const out=blank();if(raw?.version!==1)return out;
  for(const id of Object.keys(SPECS)){const r=raw.actors?.[id];const village=typeof r?.map==="string"&&(/^brzezina_001(?:\.b\d{3}\.f[0-9]+|\.p\d{3}\.dom|\.poligon|\.lowy)?$/.test(r.map))&&(id===JASON||id===INN_ADVENTURER||id===KUBA||r.map===LAB&&DEV_HOSTILES.includes(id)||r.map==="brzezina_001"&&Object.values(VILLAGE_HOSTILES).includes(id)||RESCUE_IDS.includes(id)),city=/^city_001(?:\.b\d{3}\.f\d+)?$/.test(r?.map)&&(id===INN_ADVENTURER||id===KUBA),mill=["old_mill_001","old_mill_001.b001.f0"].includes(r?.map)&&[JASON,INN_ADVENTURER,KUBA].includes(id),limit=city?192:village?120:mill?48:96;if(!r||!Number.isInteger(r.x)||!Number.isInteger(r.y)||r.x<0||r.y<0||r.x>=limit||r.y>=limit)continue;
