@@ -1,3 +1,6 @@
+# Alpha 0.4.3.1 — Quest System 2.0 · 26.12.2026
+Wspólny silnik M13 z jawnymi zależnościami celów, deduplikacją postępu grup alternatywnych i integracją wcześniejszych zadań Brzeziny. Nowy dziennik z listą, detalem, filtrami i historią celów. Release 040041, schema 10. Testy Node i aliasy PASS; przeglądarka/Android do odbioru. [Raport](QUEST-SYSTEM-0.4.3.1.md).
+
 # Alpha 0.4.2.18 — finał dostępnej fabuły · 24.12.2026
 Punkt końcowy kampanii: pierwsza rozmowa z Gogosem w Koronogrodzie. Szkolenie dostępne osobno jako opcjonalna czynność. Poprawiono kierowanie znaczników do wejść, dostępność rozmowy z Gogosem, podgląd wyglądu i przejścia ilustracji. Baza pełna 0.4.2.17; schema 10, release 040038. Testy Node PASS, bez manualnego testu Chromium/Android. Raport: docs/POLISH_0.4.2.18.md.
 

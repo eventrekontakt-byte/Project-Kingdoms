@@ -1,3 +1,6 @@
+# Alpha 0.4.3.1 — Quest System 2.0: fundamenty i dziennik
+Dwupanelowy dziennik, filtry stanów, wymagania celów, wspólne zadania Brzeziny. [Raport](docs/QUEST-SYSTEM-0.4.3.1.md).
+
 # Alpha 0.4.2.20 — tablica ogłoszeń w Brzezinie
 Tablica przy targu, pergaminy, zlecenia powiązane z NPC, dziennik i ogłoszenia lokalne. [Instrukcja](docs/TABLICA_0.4.2.20.md).
 

@@ -523,3 +523,7 @@ Baza 0.4.2.16. POLISH-005: dialogi, standardowa walka w Brzezinie, woda, pola, H
 # Alpha 0.4.2.18 — finał dostępnej fabuły · 24.12.2026
 Punkt końcowy kampanii: pierwsza rozmowa z Gogosem w Koronogrodzie. Szkolenie dostępne osobno jako opcjonalna czynność. Poprawiono kierowanie znaczników do wejść, dostępność rozmowy z Gogosem, podgląd wyglądu i przejścia ilustracji. Baza pełna 0.4.2.17; schema 10, release 040038. Testy Node PASS, bez manualnego testu Chromium/Android. Raport: docs/POLISH_0.4.2.18.md.
 
+
+
+## 2026-12-26 — Alpha 0.4.3.1
+Partia Quest System 2.0: HEAD i aktualny harmonogram odczytane; modernizacja jednego silnika M13 oraz dziennika; testy regresji Node, aliasy, aktywna lista offline. Lokalne Chromium/Playwright niedostępne. Obciążenie kontekstu: wysokie; checkpoint w repo, dalsza partia 0.4.3.2.

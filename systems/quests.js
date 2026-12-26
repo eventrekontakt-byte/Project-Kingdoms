@@ -6,6 +6,8 @@ export const QUEST_CATEGORIES=Object.freeze(["main","side","regional","organizat
 export const GOAL_TYPES=Object.freeze(["defeat","protect","capture","survive","discover","visit","investigate","find","deliver","produce","buy","sell","talk","persuade","recruit","negotiate","build","takeover","infiltrate","puzzle"]);
 export const QUEST_STATES=Object.freeze(["discovered","accepted","in_progress","success","partial_success","failure","expired","rejected","cancelled","suspended","npc_resolved"]);
 const terminal=new Set(["success","partial_success","failure","expired","rejected","cancelled","npc_resolved"]);
+export const questStatusGroup=status=>["success","partial_success","npc_resolved"].includes(status)?"completed":terminal.has(status)?"failed":QUEST_STATES.includes(status)?"active":null;
+export const questTrackable=status=>["discovered","accepted","in_progress"].includes(status);
 const active=new Set(["accepted","in_progress"]);
 const key=v=>typeof v==="string"&&/^[a-zA-Z0-9_.:-]{1,160}$/.test(v)&&!["__proto__","prototype","constructor"].includes(v);
 const posInt=v=>Number.isSafeInteger(v)&&v>0;
@@ -56,8 +58,8 @@ export function validateQuestCatalog(list){
  for(const q of list){
   if(!q||!key(q.id)||ids.has(q.id)||typeof q.title!=="string"||!q.title||!QUEST_CATEGORIES.includes(q.category)||!Number.isInteger(q.difficulty)||q.difficulty<1||q.difficulty>10||!validQuestCondition(q.discover)||!Array.isArray(q.dependencies)||q.dependencies.some(d=>!key(d)||d===q.id)||!Array.isArray(q.goals)||!q.goals.length||q.deferred!==undefined&&typeof q.deferred!=="boolean")return false;
   const goalIds=new Set();
-  for(const g of q.goals){if(!g||!key(g.id)||goalIds.has(g.id)||!GOAL_TYPES.includes(g.type)||!["required","optional","alternative","hidden"].includes(g.role)||typeof g.label!=="string"||!g.label||!validQuestCondition(g.condition)||g.reveal!==undefined&&!validQuestCondition(g.reveal)||g.role==="alternative"&&!key(g.group)||g.live!==undefined&&typeof g.live!=="boolean")return false;goalIds.add(g.id);}
-  if(!q.goals.some(g=>g.role==="required"||g.role==="alternative"))return false;
+  for(const g of q.goals){if(!g||!key(g.id)||goalIds.has(g.id)||!GOAL_TYPES.includes(g.type)||!["required","optional","alternative","hidden"].includes(g.role)||typeof g.label!=="string"||!g.label||!validQuestCondition(g.condition)||g.reveal!==undefined&&!validQuestCondition(g.reveal)||g.role==="alternative"&&!key(g.group)||g.live!==undefined&&typeof g.live!=="boolean"||g.requires!==undefined&&(!Array.isArray(g.requires)||new Set(g.requires).size!==g.requires.length||g.requires.some(id=>!key(id)||id===g.id)))return false;goalIds.add(g.id);}
+  if(!q.goals.some(g=>g.role==="required"||g.role==="alternative")||q.goals.some(g=>(g.requires||[]).some(id=>!goalIds.has(id)))||!orderedGoals(q))return false;
   ids.add(q.id);
  }
  if(list.some(q=>q.dependencies.some(d=>!ids.has(d))))return false;
@@ -76,6 +78,13 @@ export function changeQuestStatus(state,q,action){
  if(!next||action==="accept"&&!dependenciesMet(state,q))return false;
  r.status=next;if(action==="accept")r.acceptedAt=stamp(state.clock);if(terminal.has(next))r.resolvedAt=stamp(state.clock);return true;
 }
+// Required stage prerequisites are explicit; reveal is a presentation rule only.
+const goalReady=(g,r)=>!(g.requires||[]).some(id=>!r.goals[id]?.done);
+function orderedGoals(q){
+ const result=[],done=new Set(),pending=[...q.goals];
+ while(pending.length){const i=pending.findIndex(g=>(g.requires||[]).every(id=>done.has(id)));if(i<0)return null;const [g]=pending.splice(i,1);result.push(g);done.add(g.id);}
+ return result;
+}
 function goalsSatisfied(q,r){
  if(!q.goals.filter(g=>g.role==="required").every(g=>r.goals[g.id]?.done))return false;
  const groups=new Set(q.goals.filter(g=>g.role==="alternative").map(g=>g.group));
@@ -91,16 +100,23 @@ export function updateQuests(state,list,{allowDiscovery=true}={}){
   if(!r||terminal.has(r.status))continue;
   if(r.status==="discovered"&&q.autoAccept)changeQuestStatus(state,q,"accept");
   if(!active.has(r.status))continue;
-  for(const g of q.goals){
-   const met=questConditionMet(g.condition,state);
+  for(const g of orderedGoals(q)||[]){
+   const met=goalReady(g,r)&&questConditionMet(g.condition,state);
    if(met&&!r.goals[g.id]?.done){r.goals[g.id]={done:true,at:stamp(state.clock)};events.push({id:q.id,type:"goal",goal:g.id,title:q.title});}
    if(g.live&&!met&&r.goals[g.id])delete r.goals[g.id];
   }
-  if(!q.deferred&&goalsSatisfied(q,r)){r.status="success";r.resolvedAt=stamp(state.clock);if(!q.reward?.legacy)awardGeneralXP(state,"quest:"+q.id,q.difficulty>=5?100:25+10*q.difficulty,{repeatable:false});events.push({id:q.id,type:"success",title:q.title});}
+  if(orderedGoals(q)&&!q.deferred&&goalsSatisfied(q,r)){r.status="success";r.resolvedAt=stamp(state.clock);if(!q.reward?.legacy)awardGeneralXP(state,"quest:"+q.id,q.difficulty>=5?100:25+10*q.difficulty,{repeatable:false});events.push({id:q.id,type:"success",title:q.title});}
   else r.status="in_progress";
  }
  return events;
 }
 export function questPresentation(state,list){
- return list.filter(q=>state.quests?.[q.id]).map(q=>{const r=state.quests[q.id];return {id:q.id,title:q.title,category:q.category,status:r.status,source:q.source,...((q.deferred&&goalsSatisfied(q,r))?{continuationPending:true}:{}),goals:q.goals.filter(g=>(g.role!=="hidden"||r.goals[g.id]?.done)&&(!g.reveal||r.goals[g.id]?.done||questConditionMet(g.reveal,state))).map(g=>({id:g.id,label:g.label,role:g.role,done:!!r.goals[g.id]?.done}))};});
+ return list.filter(q=>state.quests?.[q.id]).map(q=>{const r=state.quests[q.id];return {id:q.id,title:q.title,category:q.category,status:r.status,source:q.source,location:q.location,priority:q.priority,...((q.deferred&&goalsSatisfied(q,r))?{continuationPending:true}:{}),goals:q.goals.filter(g=>(g.role!=="hidden"||r.goals[g.id]?.done)&&(!g.reveal||r.goals[g.id]?.done||questConditionMet(g.reveal,state))&&(r.goals[g.id]?.done||goalReady(g,r))).map(g=>({id:g.id,label:g.label,role:g.role,...(g.group?{group:g.group}:{}),done:!!r.goals[g.id]?.done,at:stamp(r.goals[g.id]?.at)}))};});
+}
+
+// Count each alternative group once. Only visible objectives count, to avoid spoilers.
+export function questProgress(task){
+ const goals=task?.goals||[],required=goals.filter(g=>g.role==="required"),groups=new Map();
+ for(const g of goals.filter(g=>g.role==="alternative")){const id=g.group||g.id;groups.set(id,!!g.done||groups.get(id)===true);}
+ return {done:required.filter(g=>g.done).length+[...groups.values()].filter(Boolean).length,total:required.length+groups.size};
 }

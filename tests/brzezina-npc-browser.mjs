@@ -471,8 +471,8 @@ try{
   await page.keyboard.press("Escape");await dialogue.waitFor({state:"detached"});
   await page.evaluate(()=>document.querySelector("#openJournal").click());const journal=page.locator("#journalPanel");await journal.waitFor({state:"visible"});
   const card=journal.locator('[data-quest-id="side.orchard.v1"]');assert.equal(await card.getAttribute("data-status"),"in_progress");assert.match(await card.textContent(),/Wieści z sadu/);
-  await card.locator('[data-track="side.orchard.v1"]').click();
-  assert.equal(await card.locator('[data-track="side.orchard.v1"]').getAttribute("aria-pressed"),"true");
+  await card.click();await journal.locator('[data-track="side.orchard.v1"]').click();
+  assert.equal(await journal.locator('[data-track="side.orchard.v1"]').getAttribute("aria-pressed"),"true");
   await page.screenshot({path:"qa-artifacts/brzezina-npc/chapter-side-quest.png"});
   await journal.locator("#journalClose").click();await journal.waitFor({state:"hidden"});
   await page.evaluate(()=>document.querySelector("#saveBtn").click());

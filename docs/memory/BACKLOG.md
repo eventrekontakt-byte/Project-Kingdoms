@@ -1,11 +1,11 @@
-# Aktywny backlog — 0.4.2.20 / D029 · 2026-12-26
+# Aktywny backlog — 0.4.3.1 / D029 · 2026-12-26
 
 Kolejność i zakres przyszłych wersji: [PRODUCTION-ROADMAP-1.0](../PRODUCTION-ROADMAP-1.0.md). Wersja 0.4.2.20 istnieje; nie powtarzać wdrożenia tablicy/zakupu/remontów. Zawsze porównać aktywną implementację (w tym wersjonowane importy) ze stanem poniżej.
 
 | Priorytet | Zadanie |
 |---|---|
 | P0, przed rozbudową | Sprawdzić HEAD, CI i regresje aktywnego wydania; ręczny odbiór PC/Android/offline ścieżki fabularnej do Gogosa oraz 0.4.2.19 remontów i 0.4.2.20 tablicy. Krytyczne błędy pierwsze. |
-| P0, następna planowana partia | 0.4.3 Quest System 2.0: audyt istniejącego M13 i lokalnych liczników, ścieżki alternatywne, terminy/porażka, integracja ogłoszeń, NPC i gospodarki, znaczniki, stan zapisu, jednorazowe nagrody. Nie tworzyć drugiego silnika zadań. Nie kontynuować głównej fabuły poza Gogosa. |
+| P0, następna planowana partia | 0.4.3.2 Quest System 2.0: alternatywne rozwiązania i konsekwencje; następnie terminy/porażka, integracja NPC i gospodarki, znaczniki. Fundamenty M13 i dziennik 0.4.3.1 wdrożone; odbiór przeglądarkowy otwarty. Nie tworzyć drugiego silnika zadań. Nie kontynuować głównej fabuły poza Gogosa. |
 | P1, 0.4.4 | Rozszerzenie istniejącej bazy przedmiotów; grafiki, jakość, pochodzenie, zużycie i naprawy. |
 | P1, 0.4.5–0.4.8 | Rozszerzenie walki, towarzyszy, rozwoju, nauczycieli, interakcji i RRS; zweryfikować istniejące testy i funkcje, uzupełnić rzeczywiste braki. |
 | P1, 0.4.9 / 0.5.0–0.5.1 | Zaległe bramki odbioru MTL/MFS/MDS, Koronogród r2 i Brzezina r7, AGES/legacy, DNS/RRS; nie zastępować map bez odbioru. |

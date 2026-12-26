@@ -573,3 +573,7 @@ Punkt końcowy kampanii: pierwsza rozmowa z Gogosem w Koronogrodzie. Szkolenie d
 
 ## 2026-12-26 — D029 / Roadmap 1.0
 Wersja gry: 0.4.2.20 (a3949c6, tablica ogłoszeń); repozytorium odczytane, audyt kodu i dokumentacji, aktualizacja harmonogramu na polecenie właściciela. [Plan](../PRODUCTION-ROADMAP-1.0.md). Zaktualizowano handover, stan, backlog, reguły, rejestr decyzji, README i oznaczono wcześniejsze plany jako historyczne. Kolejna planowana wersja 0.4.3, nie rozpoczęta. Wyłącznie dokumentacja; bez zmiany mechanik, wersji gry, map, zapisów lub wyników testów runtime.
+
+
+## 2026-12-26 — Alpha 0.4.3.1
+M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników Brzeziny, nowy dziennik z filtrem i detalem. [Raport](../QUEST-SYSTEM-0.4.3.1.md). Testy Node i aktywna lista offline PASS; ręczny odbiór PC/Android niepotwierdzony. Następna partia 0.4.3.2.

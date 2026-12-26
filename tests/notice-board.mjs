@@ -40,4 +40,13 @@ assert.match(act(s,v,wera,"rod"),/Wędka/);updateQuests(s,QUESTS);assert.ok(fish
 addItems(s.inventory,[{itemId:"river-fish",quantity:1}]);act(s,v,wera,"fish");updateQuests(s,QUESTS);assert.equal(fish().status,"success");
 const loaded=loadGame(JSON.stringify(serializeGame(s)));assert.equal(loaded.quests["side.board-fish.v1"].status,"success");assert.ok(!notices(loaded).some(c=>c.id==="board-fish"));assert.ok(!notices({...s,clock:{day:8}}).some(c=>c.id==="birthday-Wera"));
 assert.equal(BOARD_QUEST_IDS.size,9);
+// Pre-board and direct dialogue progress projects to exactly the same quest IDs.
+const old={...s,quests:{},dialogueMemory:{},brzezina:villageState({stage:5,fish:2,letter:1})};
+const before=structuredClone(old.player.progression);
+updateQuests(old,QUESTS);
+assert.equal(old.quests["side.board-road.v1"].status,"success");
+assert.equal(old.quests["side.board-fish.v1"].status,"success");
+assert.equal(old.quests["side.board-seal.v1"].status,"in_progress");
+assert.deepEqual(old.player.progression,before);
+assert.ok(!notices(old).some(x=>x.id==="board-road"||x.id==="board-fish"||x.id==="board-seal"));
 console.log("PASS notice board: real map, proximity, categories, first contact, inventory delivery, real legacy NPC, no duplicates, saved journal and calendar");

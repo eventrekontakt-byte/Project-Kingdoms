@@ -33,7 +33,7 @@ const legacy=[
 ];
 const progress=(d,min)=>({kind:"village_progress",field:d.field,min});
 const contact=(npc,name,id)=>goal("contact","Porozmawiaj z: "+name,heard(npc,id+"_accept"),"talk");
-const after=(g,reveal)=>({...g,reveal});
+const after=(g,reveal,requires)=>({...g,reveal,requires:[requires]});
 export const BOARD_CONTRACTS=Object.freeze([
  ...SUPPLIES.map(d=>({id:d.id,title:d.title,kind:"contract",issuer:SIDE_CONTACTS[d.npc],text:d.offer,requirement:d.unit})),
  {id:"orchard",title:"Wieści z sadu",kind:"quest",issuer:"Wera",text:"Potrzebuję posłańca, który przekaże Adzie wiadomość w sprawie dostawy owoców."},
@@ -48,13 +48,13 @@ const qs=[
  quest("captivity","Ci, których zabrano","Ślady zasadzki","prologue_001",all(awake,visit("prologue_001"),any(obs(pro+"cage"),obs(pro+"weapon"),captive("hello:ask_role"))),[
   goal("evidence","Zbadaj porzuconą broń i klatkę albo zapytaj rozbrojonego jeńca o rolę i zasadzkę",any(all(obs(pro+"weapon"),obs(pro+"cage")),all(captive("hello:ask_role"),captive("hello:ask_ambush"))))
  ],2),
- ...SUPPLIES.map(d=>quest(d.id,d.title,SIDE_CONTACTS[d.npc],village,any(heard(d.npc,d.id+"_accept"),noticeTaken(d.id)),[contact(d.npc,SIDE_CONTACTS[d.npc],d.id),after(goal("deliver","Dostarcz "+d.unit+" — "+SIDE_CONTACTS[d.npc],heard(d.npc,d.id+"_deliver"),"deliver"),heard(d.npc,d.id+"_accept"))],1,"side.brzezina."+d.npc)),
+ ...SUPPLIES.map(d=>quest(d.id,d.title,SIDE_CONTACTS[d.npc],village,any(heard(d.npc,d.id+"_accept"),noticeTaken(d.id)),[contact(d.npc,SIDE_CONTACTS[d.npc],d.id),after(goal("deliver","Dostarcz "+d.unit+" — "+SIDE_CONTACTS[d.npc],heard(d.npc,d.id+"_deliver"),"deliver"),heard(d.npc,d.id+"_accept"),"contact")],1,"side.brzezina."+d.npc)),
  quest("orchard","Wieści z sadu","Wera",village,any(heard("inn","orchard_accept"),noticeTaken("orchard")),[
   contact("inn","Werą","orchard"),
-  after(goal("ada","Przekaż Adzie prośbę Wery o późniejszą dostawę owoców",heard("local0","orchard_message"),"talk"),heard("inn","orchard_accept")),
-  after(goal("wera","Wróć do Wery z odpowiedzią Ady",heard("inn","orchard_return"),"talk"),heard("local0","orchard_message"))
+  after(goal("ada","Przekaż Adzie prośbę Wery o późniejszą dostawę owoców",heard("local0","orchard_message"),"talk"),heard("inn","orchard_accept"),"contact"),
+  after(goal("wera","Wróć do Wery z odpowiedzią Ady",heard("inn","orchard_return"),"talk"),heard("local0","orchard_message"),"ada")
  ],2,"side.brzezina.inn"),
- ...legacy.map(d=>({...quest(d.id,d.title,d.name,village,noticeTaken(d.id),d.steps.map(([min,label],i)=>({...goal("step"+min,label,progress(d,min),"talk"),...(i?{reveal:progress(d,min-1)}:{})})),1,d.npc),reward:{legacy:true}})),
+ ...legacy.map(d=>({...quest(d.id,d.title,d.name,village,any(noticeTaken(d.id),progress(d,1)),d.steps.map(([min,label],i)=>({...goal("step"+min,label,progress(d,min),"talk"),...(i?{reveal:progress(d,min-1),requires:["step"+(min-1)]}:{})})),1,d.npc),reward:{legacy:true}})),
  quest("mill-memory","Młyn, który pamiętał","Ślady w starym młynie",OLD_MILL,any(obs(SIDE_MILLSTONE),obs(SIDE_SACK)),[
   goal("stone","Zbadaj stare żarna",obs(SIDE_MILLSTONE)),
   goal("sack","Zbadaj porzucony worek",obs(SIDE_SACK)),

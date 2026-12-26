@@ -1,5 +1,5 @@
 // Actual adjacent resident interactions; resources move out of inventory exactly once.
-import {admittedBrzezina,SIDE_CONTACTS,SUPPLIES,SIDE_MILLSTONE,SIDE_SACK} from "../story/chapter-sidequests.js?v=1.0.3";
+import {admittedBrzezina,SIDE_CONTACTS,SUPPLIES,SIDE_MILLSTONE,SIDE_SACK} from "../story/chapter-sidequests.js?v=1.0.4";
 import {beginDialogue,rememberDialogueChoice} from "./dialogue.js?v=1.0.0";
 import {recordHeard} from "./journal.js?v=1.0.0";
 import {questConditionMet} from "./quests.js?v=1.1.0";
