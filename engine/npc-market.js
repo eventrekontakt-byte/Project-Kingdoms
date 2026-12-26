@@ -1,4 +1,4 @@
-import {awardGeneralXP} from "../systems/progression.js?v=1.0.0";
+import {awardGeneralXP,perkBonus} from "../systems/progression.js?v=1.0.0";
 import {craftQuality,materialScore} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {marketRecipe,missingMaterial} from "../systems/crafting-catalog.js?v=1.0.0";
 import {canRob,robBread} from "./city-crime.js?v=1.1.0";
@@ -154,7 +154,8 @@ function offers(state,a){
  const rows=[];
  function offer(k,buy,id,n,variant,source){
   if(!n)return;
-  const model=pricing(m,a.id,k,buy,variant,rate),price=unitPrice(model);
+  const effectiveRate=Math.round(rate*(1-perkBonus(state.player,"buyDiscount")/100));
+  const model=pricing(m,a.id,k,buy,variant,effectiveRate),price=unitPrice(model);
   const {quality="normal",condition=100,creator=null,origin=null,engraving=null}=variant;
   rows.push({k,buy,id,price,n,model,token:quoteToken(model,source),name:variant.name||name(k),quality,condition,creator,origin,engraving});
  }
@@ -173,7 +174,7 @@ function tradeInfo(state,a){
  const m=ledger(state)?.market,s=m?.shops[a.id],{rate,label}=terms(a,state.clock);
  const open=!!s&&openShop(a,state.clock),allowed=open&&rate>0;
  return {shop:shops[a.id]?.[0]||a.name,wallet:amount(state),cash:s?.cash||0,allowed,
-  message:!open?"Sklep jest zamknięty. Handel jest dostępny podczas pracy kupca.":label||"",
+  message:!open?"Sklep jest zamknięty. Handel jest dostępny podczas pracy kupca.":[label,allowed&&perkBonus(state.player,"buyDiscount")?"Atuty handlowe · rabat "+perkBonus(state.player,"buyDiscount")+"%":""].filter(Boolean).join(" · "),
   stock:{...s?.stock},offers:allowed?offers(state,a):[],canSteal:open&&canRob(state,a,s.stock)};
 }
 function available(state,v,a){

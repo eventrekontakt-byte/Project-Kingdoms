@@ -41,7 +41,7 @@ console.log("PASS M04: all 99 thresholds, exact anti-farming tiers/remainders, d
 // M05: catalog, permanent purchases, real effects and legacy/corrupt saves.
 const xpAt=level=>Array.from({length:level-1},(_,i)=>xpToNext(i+1)).reduce((a,b)=>a+b,0);
 const fresh=level=>({heroProfile:defaultProfile(),progression:{totalXP:xpAt(level)},vitals:{hp:30,energy:20,satiety:100,hydration:100,rest:100}});
-assert.equal(PERKS.length,8);assert.equal(new Set(PERKS.map(p=>p.id)).size,8);
+assert.equal(PERKS.length,18);assert.equal(new Set(PERKS.map(p=>p.id)).size,18);
 const newHero=fresh(1),snap=structuredClone(newHero);assert.equal(spendPerk(newHero,"resilient"),false);assert.deepEqual(newHero,snap);assert.ok(perkRows(newHero).every(p=>!p.available));
 const five=fresh(5),initial=vitalLimits(five),health=structuredClone(five.vitals),profile=structuredClone(five.heroProfile);
 assert.equal(spendPerk(five,"resilient"),true);assert.equal(vitalLimits(five).hp,initial.hp+8);assert.equal(vitalLimits(five).energy,initial.energy);assert.deepEqual(five.vitals,health);assert.deepEqual(five.heroProfile,profile);
@@ -60,7 +60,7 @@ const facility={id:"test.perk.saw",type:"saw_bench",owner:"gracz",stations:[{act
 registerMfs({scenes:new Map([["test-perk-workshop",{width:3,height:3,blocked:()=>false,records:new Map([[facility.id,facility]]),objects:new Map([[5,facility]])}]])});
 const work={player:{...fresh(5),map:"test-perk-workshop",floor:0,x:1,y:1},clock:{day:1,hour:8,minute:0},inventory:normalizeInventory([{itemId:"wood",quantity:2}]),equipment:{}};
 const ordinary=craftPreview(work,facility,"plank");assert.ok(ordinary.ok,ordinary.message);assert.ok(spendPerk(work.player,"careful-craft"));const improved=craftPreview(work,facility,"plank");assert.ok(improved.ok,improved.message);assert.equal(improved.quality.score,ordinary.quality.score+3);assert.equal(improved.minutes,ordinary.minutes);assert.equal(improved.energy,ordinary.energy);assert.deepEqual(improved.materials,ordinary.materials);
-console.log("PASS M05 perks: eight catalog IDs, level/attribute/prerequisite/cost gates, legacy normalization, no healing/reset, persisted purchases, HP/energy/needs and actual crafting preview");
+console.log("PASS M05 perks: 18 catalog IDs, level/attribute/prerequisite/cost gates, legacy normalization, no healing/reset, persisted purchases, HP/energy/needs and actual crafting preview");
 
 // M05: action-specific specialties, no free practice, manual rank increase.
 const {SPECIALIZATIONS,specializationRows,advanceSpecialization,recordSpecializationPractice,specializationBonus,normalizeSpecializations}=await import("../systems/specializations.js");

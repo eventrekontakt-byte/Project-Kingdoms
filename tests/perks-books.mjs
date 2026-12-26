@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+import {defaultProfile} from "../systems/hero-profile.js";
+import {MAX_XP,perkBonus,spendPerk,progressionView} from "../systems/progression.js";
+import {normalizeVitals} from "../systems/vitals.js";
+import {normalizeInventory} from "../systems/inventory.js";
+import {MAP,SCOUT,LAB,normalizeEncounter,playerCombatAction} from "../systems/party-combat.js";
+import {grantGathering} from "../systems/world-items.js";
+import {socialChance} from "../systems/social-checks.js";
+import {marketState,offers} from "../engine/brzezina-market.js";
+import {bookStudy,studyBook,studiedBooks,BOOK_STUDY} from "../systems/book-study.js";
+import {labBundle} from "../engine/lab.js";
+import {serializeGame,loadGame} from "../save/storage.js";
+function fixture(map=LAB){
+ const player={map,floor:0,x:35,y:46,heroProfile:defaultProfile(),progression:{totalXP:MAX_XP}};
+ player.vitals=normalizeVitals({},player);
+ return {player,inventory:normalizeInventory([{itemId:"sword"},{itemId:"coins",quantity:100},{itemId:"dagger"}]),equipment:{},objects:{},encounter:normalizeEncounter({version:1}),clock:{day:1,hour:10,minute:0}};
+}
+const a=fixture(MAP),b=structuredClone(a);
+for(const id of ["melee-focus","steady-aim","convincing","resourceful","bargainer"])assert.ok(spendPerk(b.player,id),id);
+assert.equal(perkBonus(b.player,"rangedAccuracy"),5);
+const spec={attribute:"CHA",skill:"persuasion",difficulty:25};
+assert.equal(socialChance(b.player,spec).chance-socialChance(a.player,spec).chance,5);
+assert.equal(grantGathering(a.player,"mining").xpEarned,1);
+assert.equal(grantGathering(b.player,"mining").xpEarned,2);
+b.player.gatheringSkills.mining={level:100,xp:0};assert.equal(grantGathering(b.player,"mining").xpEarned,0);
+for(const state of [a,b]){
+ state.equipment.mainHand=state.inventory[0].uid;
+ state.encounter=normalizeEncounter({version:1,active:true,rng:0x9e3779b9,actors:{[SCOUT]:{x:36,y:46}},selectedTarget:SCOUT});
+ state.player.combatSkills={oneHanded:{level:20,xp:0}};
+ state.brzezina={market:marketState()};
+}
+const scene={id:MAP,blocked:()=>false};
+const plain=playerCombatAction(a,"light",scene),bonus=playerCombatAction(b,"light",scene);
+assert.ok(plain.ok&&bonus.ok);assert.ok(bonus.damage>plain.damage);
+const vendor={id:"inn_merchant",working:true};
+const original=offers(a,vendor),discount=offers(b,vendor);
+assert.ok(original.length);assert.equal(original.length,discount.length);
+assert.ok(original.some((r,i)=>r.buy&&r.price>discount[i].price));
+assert.ok(original.every((r,i)=>r.buy?discount[i].price<=r.price:r.price===discount[i].price));
+const s=fixture();s.player.progression={totalXP:0};
+s.inventory=normalizeInventory([...Object.keys(BOOK_STUDY).map(itemId=>({itemId})),{itemId:"field-cookbook"}]);
+const cook=s.inventory.filter(r=>r.itemId==="field-cookbook");assert.equal(cook.length,2);
+for(const row of s.inventory)assert.ok(bookStudy(s,row.uid),row.itemId);
+const snapshot=structuredClone(s);assert.ok(bookStudy(s,cook[0].uid).available);assert.deepEqual(s,snapshot);
+assert.ok(studyBook(s,cook[0].uid).ok);assert.equal(progressionView(s.player).totalXP,10);assert.equal(s.player.craftingSkills.cooking.level,1);assert.equal(s.clock.minute,20);assert.equal(s.player.vitals.energy,snapshot.player.vitals.energy-3);assert.equal(s.inventory.length,snapshot.inventory.length);
+const after=structuredClone(s);assert.equal(studyBook(s,cook[1].uid).ok,false);assert.deepEqual(s,after);
+s.paused=true;assert.equal(studyBook(s,s.inventory.find(r=>r.itemId==="gem-notes").uid).ok,false);s.paused=false;
+const bundle=labBundle();const sc=bundle.scenes.get(LAB);let pos;
+for(let y=1;y<sc.height&&!pos;y++)for(let x=1;x<sc.width&&!pos;x++)if(!sc.blocked(x,y))pos={x,y};
+assert.ok(pos);Object.assign(s.player,pos);
+const loaded=loadGame(JSON.stringify(serializeGame(s)));assert.ok(loaded);assert.deepEqual(studiedBooks(loaded),["field-cookbook"]);assert.equal(studyBook(loaded,loaded.inventory.find(r=>r.itemId==="field-cookbook").uid).ok,false);
+assert.ok(studyBook(loaded,loaded.inventory.find(r=>r.itemId==="gem-notes").uid).ok);assert.equal(progressionView(loaded.player).totalXP,25);
+console.log("PASS M05 new perks, actual melee, social probability, gathering, live market quotes, six books, pure preview, time, energy, repeat protection, game save/load");

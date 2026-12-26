@@ -1,3 +1,6 @@
+# Alpha 0.4.6.2 — Character Progression: atuty i nauka z ksiąg
+10 nowych atutów (18 łącznie): walka wręcz, strzelectwo, dialogi, zbieractwo i handel. Sześć istniejących lektur rozwija bohatera, tylko raz na tytuł; czytanie pozostaje bezpłatne. [Raport](docs/PROGRESSION-0.4.6.2.md).
+
 # Alpha 0.4.6.1 — Character Progression: nauczyciele
 18 nauczycieli w Brzezinie i Koronogrodzie oraz Steve na poligonie, płatne lekcje istniejących umiejętności z limitem dziennym, czasem, kosztami i katalogiem w karcie postaci. [Raport](docs/PROGRESSION-0.4.6.1.md).
 

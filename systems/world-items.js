@@ -1,4 +1,5 @@
 import {addItems,definition,itemName,NATURAL_ORIGIN} from "./inventory.js?v=1.2.0";
+import {perkBonus} from "./progression.js?v=1.0.0";
 import {skillThreshold} from "./combat-skills.js?v=1.0.0";
 // State uses existing campaign-local objects delta. Tile coordinates and resource IDs are stable.
 // R1C provisional balance: no offline time, no per-node tick or wall-clock timestamp.
@@ -12,9 +13,9 @@ export function gatheringRows(player){
 }
 export function normalizeGatheringSkills(player){return Object.fromEntries(gatheringRows(player).map(({id,level,xp})=>[id,{level,xp}]));}
 export function grantGathering(player,id){
- const skills=normalizeGatheringSkills(player),s=skills[id];if(!s)return null;const earned=s.level<100;
- if(earned){s.xp++;if(s.xp>=skillThreshold(s.level)){s.level++;s.xp=0;}}
- player.gatheringSkills=skills;return {...s,earned};
+ const skills=normalizeGatheringSkills(player),s=skills[id];if(!s)return null;let xpEarned=0;
+ for(let i=0;i<1+perkBonus(player,"gatherPractice")&&s.level<100;i++){s.xp++;xpEarned++;if(s.xp>=skillThreshold(s.level)){s.level++;s.xp=0;}}
+ player.gatheringSkills=skills;return {...s,earned:xpEarned>0,xpEarned};
 }
 export function campaignMinute(c){
  if(!Number.isSafeInteger(c?.day)||c.day<1||!Number.isInteger(c.hour)||c.hour<0||c.hour>23||!Number.isInteger(c.minute)||c.minute<0||c.minute>59)return null;
@@ -91,5 +92,5 @@ export function gatherResource(state,p,art){
  const record={taken:true};let practice=null;
  if(renewable){record.readyAt=now+regrowthMinutes(e.assetId);const skill=e.assetId.startsWith("herb_")?"herbalism":"foraging";practice=grantGathering(state.player,skill);}
  state.objects[key(p,"gather")+":"+e.assetId]=record;
- return {ok:true,message:"Zebrano: "+definition(id).name+(renewable?" · "+(e.assetId.startsWith("herb_")?"Zielarstwo":"Zbieractwo")+(practice?.earned?" +1 XP":""):"")+(practice?.level===100?" (MAX)":"")};
+ return {ok:true,message:"Zebrano: "+definition(id).name+(renewable?" · "+(e.assetId.startsWith("herb_")?"Zielarstwo":"Zbieractwo")+(practice?.earned?" +"+practice.xpEarned+" XP":""):"")+(practice?.level===100?" (MAX)":"")};
 }

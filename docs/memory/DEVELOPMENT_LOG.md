@@ -609,3 +609,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-26 | 0.4.5.6 | M08: regionalni łucznicy, amunicja, morale i wycofanie | ../COMBAT-SYSTEM-0.4.5.6.md |
 
 | 2026-12-26 | 0.4.6.1 | M04/M05: płatne szkolenia u NPC i katalog w karcie postaci | ../PROGRESSION-0.4.6.1.md |
+
+| 2026-12-26 | 0.4.6.2 | 10 nowych atutów, 6 ksiąg z nauką, regresje | ../PROGRESSION-0.4.6.2.md |

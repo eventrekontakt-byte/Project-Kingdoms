@@ -846,3 +846,6 @@ await import("./regional-combat.mjs");
 
 // M04/M05 paid training regression suite.
 await import("./training.mjs");
+
+// M05 combat, economy and book study regression.
+await import("./perks-books.mjs");

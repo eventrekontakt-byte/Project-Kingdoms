@@ -52,5 +52,5 @@ export function fellTree(state,object){
  addItems(state.inventory,[{itemId:"wood",quantity:FORESTRY.wood}],{owner:"gracz",origin:"brzezina.forestry",legal:"legal"});
  state.objects||={};const rec=state.objects[a.o.id]||={};rec.felled=true;rec.felledAt=campaignMinute(state.clock);
  const practice=grantGathering(state.player,"forestry");
- return "Ścięto drzewo: drewno ×3 · "+(practice?.earned?"Drwalstwo +1 XP":"Drwalstwo MAX")+" · trwałość topora -5.";
+ return "Ścięto drzewo: drewno ×3 · "+(practice?.earned?"Drwalstwo +"+practice.xpEarned+" XP":"Drwalstwo MAX")+" · trwałość topora -5.";
 }

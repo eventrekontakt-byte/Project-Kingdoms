@@ -66,5 +66,5 @@ export function mineOre(state,object){
  state.inventory.splice(0,state.inventory.length,...sim.inventory);state.equipment=sim.equipment;Object.assign(state.clock,sim.clock);p.vitals=after;p.gatheringSkills=sim.player.gatheringSkills;if(state.encounter)state.encounter=sim.encounter;
  const left=remainingOre(state,a.node)-quantity;
  state.objects||={};const rec=state.objects[a.node.id]||={};rec.miningRemaining=left;rec.minedAt=campaignMinute(state.clock);
- return {ok:true,quantity,quality,remaining:left,message:"Wydobyto: "+definition(a.node.itemId).name+" ×"+quantity+" · "+(practice?.earned?"Górnictwo +1 XP":"Górnictwo MAX")+" · kilof −"+Math.min(tool.condition,MINING.wear)+"%"+(cp.condition?"":" (zniszczony)")+(left?" · pozostało "+left:" · złoże wyczerpane") + "."};
+ return {ok:true,quantity,quality,remaining:left,message:"Wydobyto: "+definition(a.node.itemId).name+" ×"+quantity+" · "+(practice?.earned?"Górnictwo +"+practice.xpEarned+" XP":"Górnictwo MAX")+" · kilof −"+Math.min(tool.condition,MINING.wear)+"%"+(cp.condition?"":" (zniszczony)")+(left?" · pozostało "+left:" · złoże wyczerpane") + "."};
 }

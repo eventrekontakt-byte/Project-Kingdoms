@@ -13,7 +13,17 @@ export const PERKS=Object.freeze([
  {id:"wanderer",label:"Wytrwały wędrowiec",group:"Przetrwanie",cost:1,level:5,attribute:"WIL",minimum:10,effect:"fatigue",bonus:10,description:"Zużycie wypoczęcia mniejsze o 10%"},
  {id:"iron-discipline",label:"Żelazna dyscyplina",group:"Przetrwanie",cost:3,level:25,attribute:"WIL",minimum:14,requires:"wanderer",effect:"fatigue",bonus:15,description:"Zużycie wypoczęcia mniejsze łącznie o 25%"},
  {id:"careful-craft",label:"Pewna ręka",group:"Rzemiosło",cost:1,level:5,attribute:"DEX",minimum:10,effect:"craftQuality",bonus:3,description:"+3 do oceny jakości wyrobów przy osobistej pracy"},
- {id:"precise-craft",label:"Rzemieślnicza precyzja",group:"Rzemiosło",cost:2,level:15,attribute:"DEX",minimum:12,requires:"careful-craft",effect:"craftQuality",bonus:5,description:"Dodatkowe +5 do oceny jakości wyrobów przy osobistej pracy"}
+ {id:"precise-craft",label:"Rzemieślnicza precyzja",group:"Rzemiosło",cost:2,level:15,attribute:"DEX",minimum:12,requires:"careful-craft",effect:"craftQuality",bonus:5,description:"Dodatkowe +5 do oceny jakości wyrobów przy osobistej pracy"},
+ {id:"melee-focus",label:"Pewny cios",group:"Walka wręcz",cost:1,level:5,attribute:"STR",minimum:10,effect:"meleeDamage",bonus:5,description:"+5% bazowych obrażeń własnych ataków wręcz"},
+ {id:"melee-mastery",label:"Siła uderzenia",group:"Walka wręcz",cost:2,level:15,attribute:"STR",minimum:12,requires:"melee-focus",effect:"meleeDamage",bonus:5,description:"+5% bazowych obrażeń wręcz (łącznie +10%)"},
+ {id:"steady-aim",label:"Spokojny cel",group:"Strzelectwo",cost:1,level:5,attribute:"DEX",minimum:10,effect:"rangedAccuracy",bonus:5,description:"+5 pkt proc. do szansy trafienia pociskiem"},
+ {id:"marksman",label:"Wyborny strzelec",group:"Strzelectwo",cost:2,level:15,attribute:"DEX",minimum:12,requires:"steady-aim",effect:"rangedAccuracy",bonus:5,description:"+5 pkt proc. do trafienia pociskiem (łącznie +10)"},
+ {id:"convincing",label:"Dar przekonywania",group:"Dialog",cost:1,level:5,attribute:"CHA",minimum:10,effect:"socialCheck",bonus:5,description:"+5 pkt proc. do wykonalnych testów społecznych"},
+ {id:"diplomat",label:"Sztuka rozmowy",group:"Dialog",cost:2,level:15,attribute:"CHA",minimum:12,requires:"convincing",effect:"socialCheck",bonus:5,description:"+5 pkt proc. do testów społecznych (łącznie +10)"},
+ {id:"resourceful",label:"Spostrzegawczy zbieracz",group:"Surowce",cost:1,level:5,attribute:"PER",minimum:10,effect:"gatherPractice",bonus:1,description:"+1 XP umiejętności za udane pozyskanie surowca"},
+ {id:"field-expert",label:"Praktyk terenowy",group:"Surowce",cost:2,level:15,attribute:"PER",minimum:12,requires:"resourceful",effect:"gatherPractice",bonus:1,description:"+1 XP praktyki pozyskiwania (łącznie +2)"},
+ {id:"bargainer",label:"Targowanie",group:"Handel",cost:1,level:5,attribute:"CHA",minimum:10,effect:"buyDiscount",bonus:5,description:"5% rabatu na zakup towarów u kupców"},
+ {id:"trade-savvy",label:"Kupiecki spryt",group:"Handel",cost:2,level:15,attribute:"CHA",minimum:12,requires:"bargainer",effect:"buyDiscount",bonus:5,description:"Dodatkowe 5% rabatu na zakup (łącznie 10%)"}
 ].map(Object.freeze));
 const perkById=id=>PERKS.find(x=>x.id===id);
 function qualifies(perk,level,attributes,owned){return level>=perk.level&&attributes[perk.attribute]>=perk.minimum&&(!perk.requires||owned.includes(perk.requires));}

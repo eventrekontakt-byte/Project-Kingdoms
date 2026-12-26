@@ -1,5 +1,5 @@
 // M04/M05: paid teaching uses existing skill tracks, not a second progression system.
-import {COMBAT_SKILLS,combatSkillRows} from "./combat-skills.js?v=1.0.0";
+import {COMBAT_SKILLS,combatSkillRows,skillThreshold} from "./combat-skills.js?v=1.0.0";
 import {CRAFT_SKILLS} from "./crafting-catalog.js?v=1.0.0";
 import {craftingRows} from "./brzezina-crafting.js?v=1.0.0";
 import {gatheringRows,GATHERING_SKILLS} from "./world-items.js?v=1.6.0";
@@ -67,6 +67,12 @@ export function trainingLessons(state,n){
   const reason=blocked||(skill.level>=c.cap?"Nauczyciel nie może już podnieść twojej umiejętności.":l.skills.includes(c.key)?"Dzisiejsza lekcja tej umiejętności już odbyta.":l.skills.length>=3?"Wykorzystano limit trzech lekcji na dzień.":wallet<cost?"Brakuje monet.":"");
   return {...c,teacher:t.name,label:label(c),level:skill.level,xp:skill.xp,next:skill.next,cost,minutes:30,energy:5,available:!reason,reason};
  });
+}
+export function grantStudyXP(player,group,id,xp){
+ const spec=Object.hasOwn(groups,group)?groups[group]:null;if(!player||!spec||!Object.hasOwn(spec.catalog,id)||!Number.isSafeInteger(xp)||xp<=0||xp>26750)return null;
+ const skills=Object.fromEntries(spec.rows(player).map(({id,level,xp})=>[id,{level,xp}])),old=skills[id],before=old.level;let earned=0;
+ while(xp>0&&old.level<100){const n=Math.min(xp,skillThreshold(old.level)-old.xp);old.xp+=n;xp-=n;earned+=n;if(old.xp>=skillThreshold(old.level)){old.level++;old.xp=0;}}
+ player[spec.field]=skills;return {label:spec.catalog[id],before,level:old.level,xp:old.xp,earned};
 }
 export function trainSkill(state,n,key){
  const t=getTeacher(n),row=trainingLessons(state,n).find(r=>r.key===key);

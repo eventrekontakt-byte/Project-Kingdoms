@@ -1,5 +1,5 @@
 // M05/M12: UI preview is pure; only a validated conversation commits a roll.
-import {developedAttributes} from "./progression.js?v=1.0.0";
+import {developedAttributes,perkBonus} from "./progression.js?v=1.0.0";
 import {conditionAttributes} from "./vitals.js?v=1.3.4";
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 export const SOCIAL_SKILLS=Object.freeze({persuasion:"Perswazja",intimidation:"Zastraszanie",rhetoric:"Retoryka"});
@@ -13,7 +13,7 @@ export function socialChance(player,{attribute,skill,difficulty,modifier=0}){
  if(!attributes.has(attribute)||!Object.hasOwn(SOCIAL_SKILLS,skill)||!Number.isFinite(difficulty)||difficulty<0||difficulty>100||!Number.isFinite(modifier))return null;
  const a=conditionAttributes(developedAttributes(player),player)[attribute],u=normalizeSocialSkills(player)[skill].level;
  // GMS M05: use effective stat and actual social skill, not the creation screen value.
- return {attribute,value:a,skill,level:u,difficulty,modifier,chance:Math.round(clamp(50+.8*(u-difficulty)+2*(a-10)+modifier,5,95)*10)/10};
+ const perkModifier=perkBonus(player,"socialCheck");return {attribute,value:a,skill,level:u,difficulty,modifier,perkModifier,chance:Math.round(clamp(50+.8*(u-difficulty)+2*(a-10)+modifier+perkModifier,5,95)*10)/10};
 }
 export function resolveSocialCheck(player,spec,roll=Math.random){
  const p=socialChance(player,spec);if(!p)return null;

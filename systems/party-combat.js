@@ -3,7 +3,7 @@ import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
 import {finishTollOpponent} from "./toll-resolution.js?v=1.0.0";
 import {regenerateMana} from "./magic.js?v=1.0.0";
 import {specializationBonus,recordSpecializationPractice,combatSpecialization} from "./specializations.js?v=1.0.0";
-import {developedAttributes} from "./progression.js?v=1.0.0";
+import {developedAttributes,perkBonus} from "./progression.js?v=1.0.0";
 import {normalizeCombatSkills,weaponSkill,combatSkillLevel,grantCombatPractice,combatSkillRows} from "./combat-skills.js?v=1.0.0";
 // PARTY-001A / COMBAT-001B. Local real-time actors, no plot flags or level scaling.
 import {normalizeVitals,vitalLimits,conditionEffects,conditionAttributes,advanceNeeds,advanceWorldClock,restPlayer,conditionSummary,consumeItem,consumableEffects,applyCombatStatus,advanceStatuses,statusSummary,combatActionBlocked} from "./vitals.js?v=1.3.3";
@@ -409,7 +409,7 @@ function fireBow(state,scene,holder,attacker,target,id,aimed,attrs,skill,feedbac
  if(ray.reason==="ally")return {ok:false,message:"Towarzysz na linii strzału."};
  const arrow=takeArrow(holder.inventory,weapon.ammo);if(!arrow)return {ok:false,message:weapon.ammo==="bolt"?"Brak bełtów.":"Brak strzał."};
  const direction=attackDirection(attacker,target),e=state.encounter;
- const hit=ray.clear&&!evaded&&nextCombatRoll(e)<shotChance(attrs.DEX,skill,distance,aimed);
+ const hit=ray.clear&&!evaded&&nextCombatRoll(e)<Math.min(.95,shotChance(attrs.DEX,skill,distance,aimed)+(id==="player"?perkBonus(attacker,"rangedAccuracy")/100:0));
  const critical=hit&&nextCombatRoll(e)<criticalChance(attrs.DEX,skill);
  const hero=target===state.player,targetId=hero?"player":target.id,defender=hero?state:target;
  let block=0;
@@ -684,7 +684,7 @@ function attackFauna(state,scene,a,action){
   const r=fireBow(state,scene,state,p,a,"player",heavy,attrs,skill,feedback,events,false,true);if(!r.ok)return r;damage=r.damage;direction=r.direction;message=r.message;
  }else{
   if(!meleeReach(state,scene,state,p,a,"player"))return {ok:false,message:"Zwierzę nie jest w zasięgu broni."};
-  const modifiers=strikeModifiers(e,p,a,a.direction,attrs,skill),spec=combatSpecialization(weapon.name,action);damage=meleeDamage({...weapon,str:attrs.STR,skill,heavy,counter,armor:0,...modifiers,specialization:specializationBonus(p,spec)});
+  const modifiers=strikeModifiers(e,p,a,a.direction,attrs,skill),spec=combatSpecialization(weapon.name,action);damage=meleeDamage({...weapon,base:weapon.base*(1+perkBonus(p,"meleeDamage")/100),str:attrs.STR,skill,heavy,counter,armor:0,...modifiers,specialization:specializationBonus(p,spec)});
   feedback.push({kind:"attack",actor:"player",target:a.id,action,direction});const actual=regionalDamage(state,a,p,damage,feedback,events,{heavy,counter});damage=actual;if(actual>0)feedback.push({kind:"hit",target:a.id,amount:actual,direction,...modifiers});
   if(a.hp===0)feedback.push({kind:"defeat",target:a.id});if(actual>0){practice(p,weaponSkill(weapon.name),4,events);recordSpecializationPractice(p,spec);}
   if(weapon.name!=="unarmed")wearSlot(state,"mainHand",heavy?2:1,events);
@@ -728,7 +728,7 @@ export function playerCombatAction(state,action,scene=mfsScene(state.player?.map
  const heavy=action==="heavy",counter=action==="counter",cost=actionCost(state,counter?8:heavy?12:5);if(p.vitals.energy<cost)return {ok:false,message:"Za mało energii."};
  const weapon=holderGear(state),attrs=playerAttributesForCombat(p),skill=skillFor(state),modifiers=strikeModifiers(e,p,s,s.direction,attrs,skill),events=[];
  p.vitals.energy=round(p.vitals.energy-cost);e.playerCooldown=heavy?weapon.heavyTicks:weapon.lightTicks;e.blocking=false;e.counterTicks=0;e.counterTarget=null;
- const spec=combatSpecialization(weapon.name,action),damage=meleeDamage({...weapon,str:attrs.STR,skill,heavy,counter,armor:SPECS[s.id].armor+playerArmor(s),...modifiers,specialization:specializationBonus(p,spec)});const direction=attackDirection(p,s);e.playerFacing=direction;feedback.push({kind:"attack",actor:"player",target:s.id,action,direction});hitActor(s,damage,feedback,s.id,direction,modifiers,weapon.type,heavy,counter);
+ const spec=combatSpecialization(weapon.name,action),damage=meleeDamage({...weapon,base:weapon.base*(1+perkBonus(p,"meleeDamage")/100),str:attrs.STR,skill,heavy,counter,armor:SPECS[s.id].armor+playerArmor(s),...modifiers,specialization:specializationBonus(p,spec)});const direction=attackDirection(p,s);e.playerFacing=direction;feedback.push({kind:"attack",actor:"player",target:s.id,action,direction});hitActor(s,damage,feedback,s.id,direction,modifiers,weapon.type,heavy,counter);
  if(damage>0){practice(p,weaponSkill(weapon.name),4,events);recordSpecializationPractice(p,spec);}
  if(weapon.name!=="unarmed")wearSlot(state,"mainHand",heavy?2:1,events);if(damage>0)armorWear(s,events);
  endIfNeeded(state,events);return success((counter?"Kontra: ":"Trafienie: ")+damage+" HP"+damageLabel(modifiers)+"."+(events.length?" "+events.join(" "):""),{damage,...modifiers});

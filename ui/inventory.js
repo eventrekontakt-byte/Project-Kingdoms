@@ -1,3 +1,4 @@
+import {bookStudy} from "../systems/book-study.js?v=1.0.0";
 import {createItemDrag} from "./item-drag.js?v=1.0.0";
 import {reconcileItemSlots,itemSlotCount,moveItemSlot} from "./item-layout.js?v=1.0.0";
 import {itemIcon} from "./item-art.js?v=1.0.0";
@@ -7,7 +8,7 @@ import {JASON,companionInventoryView,transferCompanionItem,equipCompanionItem,un
 import {CATEGORIES,SLOTS,QUALITY_LABELS,RARITY_LABELS,QUALITY,DEV_KIT} from "../assets/catalogs/items/item-catalog.js?v=1.3.6";
 import {definition,itemName,inventorySummary,conditionMultiplier,equipItem,unequip,addItems,itemUnitMass,waterPortions,equipmentArmor} from "../systems/inventory.js?v=1.2.0";
 import {VITAL_LABELS,vitalLimits,normalizeVitals,consumableEffects,consumeItem,nearFreshWater,fillFlask,drinkAtStream,conditionEffects,conditionSummary} from "../systems/vitals.js?v=1.3.3";
-export function setupInventory({getState,attributes,canOpen,isDev,onOpen,onClose,onChange,onConsume=()=>{},onDrop=()=>({ok:false,message:"Niedostępne."}),drawHero=async()=>false,drawCompanion=async()=>false}){
+export function setupInventory({getState,attributes,canOpen,isDev,onOpen,onClose,onChange,onConsume=()=>{},onStudy=()=>({ok:false,message:"Niedostępne."}),onDrop=()=>({ok:false,message:"Niedostępne."}),drawHero=async()=>false,drawCompanion=async()=>false}){
  const $=id=>document.getElementById(id),panel=$("inventoryPanel"),list=$("inventoryList"),detail=$("inventoryDetail"),slots=$("inventorySlots"),filter=$("inventoryCategory"),sort=$("inventorySort"),search=$("inventorySearch");
  let memberId=JASON;
  const layoutKey=()=>source==="companion"&&memberId!==JASON?memberId:source;
@@ -64,6 +65,9 @@ export function setupInventory({getState,attributes,canOpen,isDev,onOpen,onClose
   if(row.workHistory?.length){const history=make("details");history.className="inventory-description";history.append(make("summary","Historia rzemieślnicza"));for(const event of row.workHistory){const day=Math.floor(event.minute/1440)+1;history.append(make("p","Dzień "+day+" · "+(event.kind==="upgrade"?(QUALITY_LABELS[event.from]||"—")+" → "+(QUALITY_LABELS[event.to]||"—"):"Personalizacja: "+(event.name||"nazwa bazowa")+(event.engraving?" · "+event.engraving:""))));}detail.append(history);}
   if(def.description)detail.append(make("p",def.description));
   if(def.readText){const book=make("details");book.className="inventory-description";book.append(make("summary","Przeczytaj"));for(const paragraph of def.readText.split("\n\n"))book.append(make("p",paragraph));detail.append(book);}
+  if(source==="player"){const study=bookStudy(getState(),row.uid);if(study){const status=make("p",study.reason||study.description+" · "+study.minutes+" min, "+study.energy+" E");detail.append(status);
+   const b=button(study.learned?"Przestudiowano":"Studiuj księgę",()=>{const r=onStudy(row.uid);if(r.ok){changed();render();}$("inventoryMessage").textContent=r.message;});b.disabled=!study.available;detail.append(b);
+  }}
   const actions=make("div");actions.className="row wrap";
   const equipped=Object.keys(eq).find(k=>eq[k]===row.uid);
   if(equipped)actions.append(button("Zdejmij",()=>{remove(s,equipped);changed();render();}));
