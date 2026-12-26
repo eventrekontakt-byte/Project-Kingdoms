@@ -1,3 +1,4 @@
+import {dynamicTopics,applyDynamicTopic} from "../../systems/dynamic-contracts.js";
 import * as residentText from "../../engine/resident-dialogue.js";
 import {gameMinute} from "../../engine/city-npc-needs.js";
 import {pledgeOption,promiseLabel} from "../../engine/city-reputation.js";
@@ -6,7 +7,7 @@ import {pledgeOption,promiseLabel} from "../../engine/city-reputation.js";
 // matching showNPCDialogue's connected-button guard in the browser.
 export function dialogueHarness(ui){
  let generation=0,buttons=[],speech;
- Object.assign(ui,residentText,{gameMinute,pledgeOption,promiseLabel,activeNpc:null});
+ Object.assign(ui,residentText,{dynamicTopics,applyDynamicTopic,gameMinute,pledgeOption,promiseLabel,activeNpc:null});
  function el(tag,label){
   return {tag,tagName:tag.toUpperCase(),children:[],dataset:{},textContent:label||"",
    append(...nodes){this.children.push(...nodes);},

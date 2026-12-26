@@ -1,3 +1,6 @@
+# Alpha 0.4.3.4 — Quest System 2.0 · 26.12.2026
+Dynamiczne zlecenia na brakujące surowce, escrow, rzeczywiste partie towarów, rozwiązanie przez NPC i zapis epizodów. Release 040044, schema 10. [Raport](QUEST-SYSTEM-0.4.3.4.md).
+
 # Alpha 0.4.3.3 — Quest System 2.0 · 26.12.2026
 Terminy czasu świata, wygasanie, porażka, potwierdzane porzucenie, reakcje NPC i reputacja; kompatybilny zapis. Release 040043, schema 10. [Raport](QUEST-SYSTEM-0.4.3.3.md).
 

@@ -1,3 +1,4 @@
+import {dynamicCatalog,dynamicTarget,dynamicTopics,applyDynamicTopic,syncDynamicContracts} from "../systems/dynamic-contracts.js?v=1.0.0";
 import {normalizeSocialSkills} from "../systems/social-checks.js?v=1.0.0";
 import {NOTICE_BOARD_ID,BOARD_QUEST_IDS,registerNoticeBoard,boardNear,notices as boardNotices,takeNotice,drawNoticeBoard} from "./notice-board.js?v=1.0.0";
 import {openNoticeBoard} from "../ui/notice-board.js?v=1.0.0";
@@ -315,14 +316,16 @@ function notify(message){
  next();
 }
 let pendingJasonReactions=[];
+const questCatalog=s=>[...QUESTS,...dynamicCatalog(s)];
 function refreshQuests(announce=true){
  // Prologue pilot is a local personal goal; never activate in legacy/other maps.
- const deadlines=expireQuestDeadlines(state,QUESTS);
+ const dynamicEvents=syncDynamicContracts(state,{create:isBrzezinaDevMap(state.player.map)&&!labActive()});
+ const deadlines=[...expireQuestDeadlines(state,QUESTS),...dynamicEvents];
  const boardDev=!activeCampaignId&&isBrzezinaDevMap(state.player.map)&&!labActive();
- if(!boardDev&&((state.player.map!=="prologue_001"&&!(activeCampaignId&&admittedBrzezina(state)&&(isBrzezinaDevMap(state.player.map)||isOldMillMap(state.player.map)||admittedCity(state)&&isNewCity(state.player.map))))||state.player.prologue?.intro==="pending")){if(deadlines.length){if(announce)notify("Nie dotrzymano terminu: "+deadlines[0].title);updateJournalHud();characterRedraw=true;}return deadlines;}
- const catalog=activeCampaignId?QUESTS:boardDev?QUESTS.filter(q=>BOARD_QUEST_IDS.has(q.id)):QUESTS.filter(q=>q.category!=="main"&&!q.id.startsWith("side."));
+ if(!boardDev&&((state.player.map!=="prologue_001"&&!(activeCampaignId&&admittedBrzezina(state)&&(isBrzezinaDevMap(state.player.map)||isOldMillMap(state.player.map)||admittedCity(state)&&isNewCity(state.player.map))))||state.player.prologue?.intro==="pending")){if(deadlines.length){if(announce)notify((deadlines[0].type==="npc_resolved"?"NPC zrealizował dostawę: ":deadlines[0].type==="cancelled"?"Potrzeba zniknęła: ":"Nie dotrzymano terminu: ")+deadlines[0].title);updateJournalHud();characterRedraw=true;}return deadlines;}
+ const catalog=activeCampaignId?questCatalog(state):boardDev?questCatalog(state).filter(q=>BOARD_QUEST_IDS.has(q.id)||q.category==="dynamic"):QUESTS.filter(q=>q.category!=="main"&&!q.id.startsWith("side."));
  const events=[...deadlines,...updateQuests(state,catalog)];
- if(announce&&deadlines.length)notify("Nie dotrzymano terminu: "+deadlines[0].title);
+ if(announce&&deadlines.length)notify((deadlines[0].type==="npc_resolved"?"NPC zrealizował dostawę: ":deadlines[0].type==="cancelled"?"Potrzeba zniknęła: ":"Nie dotrzymano terminu: ")+deadlines[0].title);
  if(events.some(e=>e.id===MAIN_PROLOGUE_ID&&e.type==="discovered")&&!state.journal?.tracked){state.journal||=normalizeJournal();state.journal.tracked=MAIN_PROLOGUE_ID;}
  const next=events.find(e=>e.type==="discovered"&&[SHELTER_ID,MILL_ID,GOGOS_ID].includes(e.id));if(next){state.journal||=normalizeJournal();state.journal.tracked=next.id;}
  if(events.some(e=>e.id===GOGOS_ID&&e.type==="success")&&state.journal?.tracked===GOGOS_ID)state.journal.tracked=null;
@@ -370,7 +373,7 @@ function minimapRoute(goal){
  const result=planLocalRoute(goal);
  path=result.path;if(result.reason)notify(result.reason);draw();
 }
-function selectedHudTask(){return chooseActiveTask(questPresentation(state,QUESTS),state.journal?.tracked);}
+function selectedHudTask(){return chooseActiveTask(questPresentation(state,questCatalog(state)),state.journal?.tracked);}
 function updateCityPromises(){
  const list=$("cityPromises");
  if(!list)return;
@@ -393,7 +396,7 @@ function updateJournalHud(){updateCityPromises();
   $("villageDevBook").textContent=book.textContent;$("villageDevBook").title=book.title;
   if(!villageRuntime){$("trackedQuestTitle").textContent="Mieszkańcy niedostępni";$("trackedQuestGoal").textContent=problem?.message||"Nie udało się uruchomić mieszkańców.";return;}
   const el=$("trackedQuestHud"),q=state.brzezina,rows=tasks(villageRuntime,q);
-  if(!BOARD_QUEST_IDS.has(selectedHudTask()?.id)){
+  if(!BOARD_QUEST_IDS.has(selectedHudTask()?.id)&&selectedHudTask()?.category!=="dynamic"){
   const [title,goal]=rows.find(([,g])=>!g.startsWith("✓"))||rows[0];
   el.hidden=false;el.dataset.signature="brzezina";
   $("trackedQuestTitle").textContent=title;$("trackedQuestGoal").textContent=goal;
@@ -405,13 +408,14 @@ function tryJasonReaction(){if(state.player.map!=="prologue_001"||!pendingJasonR
 let speechTimer;function storySpeech(name,line){const el=$("storySpeech");el.textContent=name+": "+line;el.hidden=false;clearTimeout(speechTimer);speechTimer=setTimeout(()=>el.hidden=true,6500);}
 
 function activeQuestMarkers(fog){const task=selectedHudTask(),p=state.player;
+ if(task?.category==="dynamic"&&!isBrzezinaDevMap(p.map))return [];
  if(activeCampaignId&&admittedCity(state)&&isNewCity(p.map)&&task){
   const goal=currentGoal(task),ids=[GOGOS_ID,TRAINING_ID].includes(task.id)?[GOGOS]:SIDE_TARGETS[task.id]?.[goal?.id]||[],out=[];
   for(const id of ids){const a=npcWorld.actors(state).find(n=>n.id===id);if(!a)continue;let point=questPortalPoint(p,a,mfsScene);if(a.map===p.map&&!isObserved(fog,a))point=null;
    if(point&&(!fog||fog.status(point.x,point.y)>0))out.push({id,map:p.map,floor:p.floor,x:point.x,y:point.y,color:task.category==="main"?"#f4cb65":"#a8d7f0"});
   }if(ids.length)return out;
  }
- if(task?.id.startsWith("side.")){const goal=currentGoal(task),scene=mfsScene(p.map),ids=SIDE_TARGETS[task.id]?.[goal?.id]||[],out=[];for(const id of ids){const actor=(state.encounter?.actors?.[id]||npcWorld.actors(state).find(a=>a.id===id)),record=scene?.records?.get(id),g=actor&&(actor.map!==p.map||actor.floor!==p.floor)?questPortalPoint(p,actor,mfsScene):actor||record?.geometry;if(actor?.vitals?.hp===0||!Number.isFinite(g?.x)||!Number.isFinite(g?.y)||fog&&fog.status(g.x,g.y)<(actor&&actor.map===p.map?2:1))continue;if(state.objects?.[id]?.observation)continue;out.push({id,x:g.x,y:g.y,map:p.map,floor:p.floor,color:"#a8d7f0"});}return out;}if(activeCampaignId&&admittedMill(state)&&isOldMillMap(p.map)){const g=currentGoal(task),scene=mfsScene(p.map);let a=null;if(p.map===OLD_MILL&&["seal","manifest","ledger"].includes(g?.id))a=scene?.places[0];else if(p.map===MILL_ROOM&&["seal","manifest","ledger"].includes(g?.id))a=scene?.records.get(MILL_CRATE)?.geometry;else if(p.map===MILL_ROOM&&["explain","return"].includes(g?.id))a=questPortalPoint(p,{map:OLD_MILL,floor:0},mfsScene);else if(p.map===OLD_MILL&&["explain","return"].includes(g?.id))a=state.encounter.actors[JASON];return a?[{id:"mill-goal",x:a.x,y:a.y,map:p.map,floor:0,color:"#f4cb65"}]:[];}if(activeCampaignId&&admittedBrzezina(state)&&isBrzezinaDevMap(p.map)){const goal=currentGoal(task),id={wera:"inn",nadzieja:"herbal",dobromir:"elder",ida:"local7",jason:JASON,old_mill:JASON,city:JASON}[goal?.id];if(!id)return [];const actor=id===JASON?state.encounter?.actors?.[JASON]:npcWorld.actors(state).find(a=>a.id===id);const point=questPortalPoint(p,actor,mfsScene);return point&&(!fog||fog.status(point.x,point.y)>0)?[{id,x:point.x,y:point.y,map:p.map,floor:p.floor,color:"#f4cb65"}]:[];}return questMarkers(task,state,mfsScene(p.map),fog);}
+ if(task?.id.startsWith("side.")){const goal=currentGoal(task),scene=mfsScene(p.map),ids=dynamicTarget(state,task.id)?[dynamicTarget(state,task.id)]:SIDE_TARGETS[task.id]?.[goal?.id]||[],out=[];for(const id of ids){const actor=(state.encounter?.actors?.[id]||npcWorld.actors(state).find(a=>a.id===id)),record=scene?.records?.get(id),g=actor&&(actor.map!==p.map||actor.floor!==p.floor)?questPortalPoint(p,actor,mfsScene):actor||record?.geometry;if(actor?.vitals?.hp===0||!Number.isFinite(g?.x)||!Number.isFinite(g?.y)||fog&&fog.status(g.x,g.y)<(actor&&actor.map===p.map?2:1))continue;if(state.objects?.[id]?.observation)continue;out.push({id,x:g.x,y:g.y,map:p.map,floor:p.floor,color:"#a8d7f0"});}return out;}if(activeCampaignId&&admittedMill(state)&&isOldMillMap(p.map)){const g=currentGoal(task),scene=mfsScene(p.map);let a=null;if(p.map===OLD_MILL&&["seal","manifest","ledger"].includes(g?.id))a=scene?.places[0];else if(p.map===MILL_ROOM&&["seal","manifest","ledger"].includes(g?.id))a=scene?.records.get(MILL_CRATE)?.geometry;else if(p.map===MILL_ROOM&&["explain","return"].includes(g?.id))a=questPortalPoint(p,{map:OLD_MILL,floor:0},mfsScene);else if(p.map===OLD_MILL&&["explain","return"].includes(g?.id))a=state.encounter.actors[JASON];return a?[{id:"mill-goal",x:a.x,y:a.y,map:p.map,floor:0,color:"#f4cb65"}]:[];}if(activeCampaignId&&admittedBrzezina(state)&&isBrzezinaDevMap(p.map)){const goal=currentGoal(task),id={wera:"inn",nadzieja:"herbal",dobromir:"elder",ida:"local7",jason:JASON,old_mill:JASON,city:JASON}[goal?.id];if(!id)return [];const actor=id===JASON?state.encounter?.actors?.[JASON]:npcWorld.actors(state).find(a=>a.id===id);const point=questPortalPoint(p,actor,mfsScene);return point&&(!fog||fog.status(point.x,point.y)>0)?[{id,x:point.x,y:point.y,map:p.map,floor:p.floor,color:"#f4cb65"}]:[];}return questMarkers(task,state,mfsScene(p.map),fog);}
 function companionScene(){const scene=mfsScene(state.player.map);return scene?{...scene,blocked:(x,y)=>{const d=doorAt(state.player.map,state.player.floor,x,y);return scene.blocked(x,y)||Boolean(npcWorld.at(state,state.player,x,y))||Boolean(state.player.map===CITY_MAP&&cityCrowd.actors.some(n=>n.x===x&&n.y===y))||Boolean(d&&(state.doors[d.id]||d.initial)!=="open");}}:scene;}
 let partyPortraitPending=false,partyPortraitReady=false;
 function setPartyExpanded(open){if(open)enqueueTutorial("party");const dock=$("partyDock");dock.dataset.open=String(open);$("partyIcon").setAttribute("aria-expanded",String(open));$("partyFlyout").inert=!open;$("partyFlyout").setAttribute("aria-hidden",String(!open));}
@@ -1630,7 +1634,7 @@ async function travelMill(destination){
    if(!followThroughDoor(moved,a,before.state.player,moved.player,scene,reserved.map(n=>({...n,map:destination}))))throw Error("Brak wolnego miejsca dla drużyny.");
   }
   if(!advanceEncounterClock(moved,30,"normal",1800)||moved.player.vitals.hp<=0||moved.encounter.actors[JASON].vitals.hp<=0)throw Error("Nie możecie dokończyć podróży. Odpocznijcie.");
-  updateQuests(moved,QUESTS);const payload={...before,savedAt:new Date().toISOString(),state:moved},data=loadGame(JSON.stringify(payload));if(!data)throw Error("Nie udało się potwierdzić zapisu podróży.");
+  syncDynamicContracts(moved);updateQuests(moved,questCatalog(moved));const payload={...before,savedAt:new Date().toISOString(),state:moved},data=loadGame(JSON.stringify(payload));if(!data)throw Error("Nie udało się potwierdzić zapisu podróży.");
   registry.save(id,payload);applyCampaign(data);$("saveStatus").textContent="Zapisano podróż";notify(destination===OLD_MILL?"Stary młyn nad Nyrą":"Powrót do Brzeziny");
  }catch(error){console.error("Mill travel",error);notify(error.message||"Podróż nie powiodła się. Zapis zachowany.");}finally{overlay.hidden=true;storyTravelBusy=false;draw();}
 }
@@ -1643,7 +1647,7 @@ async function travelCity(destination){
   const reserved=destination===CITY_MAP?cityBackground.filter(a=>a.map===CITY_MAP):brzezinaRoster.map(n=>n.anchor).filter(Boolean);
   const before=captureCampaign(),moved=planCityTravel(before.state,bundle.spawn,bundle.scenes.get(destination),reserved);
   if(!advanceEncounterClock(moved,CITY_TRAVEL_MINUTES,"normal",CITY_TRAVEL_MINUTES*60)||moved.player.vitals.hp<=0)throw Error("Stan bohatera nie pozwala dokończyć podróży.");
-  updateQuests(moved,QUESTS);moved.journal=normalizeJournal(moved.journal);if(destination===CITY_MAP&&moved.quests[GOGOS_ID]?.status!=="success")moved.journal.tracked=GOGOS_ID;
+  syncDynamicContracts(moved);updateQuests(moved,questCatalog(moved));moved.journal=normalizeJournal(moved.journal);if(destination===CITY_MAP&&moved.quests[GOGOS_ID]?.status!=="success")moved.journal.tracked=GOGOS_ID;
   const payload={...before,savedAt:new Date().toISOString(),state:moved},data=loadGame(JSON.stringify(payload));if(!data)throw Error("Nie udało się potwierdzić zapisu podróży.");
   registry.save(id,payload);applyCampaign(data);$("saveStatus").textContent="Zapisano podróż";notify(destination===CITY_MAP?"Koronogród · Rozdział I":"Powrót do Brzeziny");
  }catch(error){console.error("City travel",error);notify(error.message||"Podróż nie powiodła się. Zapis zachowany.");}finally{overlay.hidden=true;storyTravelBusy=false;draw();}
@@ -1659,7 +1663,7 @@ async function departToBrzezina(){
   const moved=planArrival(before.state,bundle.spawn,scene,reserved,questConditionMet);
   advanceEncounterClock(moved,240,"normal");
   if(!questConditionMet(FINALE_READY,moved))throw Error("Stan grupy nie pozwala dokończyć podróży. Odpocznij i spróbuj ponownie.");
-  updateQuests(moved,QUESTS);if(!admittedBrzezina(moved))throw Error("Nie ukończono wszystkich wymaganych celów prologu.");
+  syncDynamicContracts(moved);updateQuests(moved,questCatalog(moved));if(!admittedBrzezina(moved))throw Error("Nie ukończono wszystkich wymaganych celów prologu.");
   closePrologueSideQuests(moved);moved.journal=normalizeJournal(moved.journal);moved.journal.tracked=SHELTER_ID;
   const payload={...before,savedAt:new Date().toISOString(),state:moved},data=loadGame(JSON.stringify(payload));if(!data)throw Error("Nie udało się potwierdzić zgodności zapisu po podróży.");
   registry.save(id,payload);applyCampaign(data);$("saveStatus").textContent="Zapisano przybycie do Brzeziny";notify("Brzezina · Rozdział I: Iskra pośród popiołów");storySpeech("Uratowany podróżny","Wreszcie Brzezina! Pójdziemy do karczmy. Dziękujemy za ratunek.");
@@ -2105,7 +2109,7 @@ function showCityNpcInspection(n){
 function showObjectPanel(object,message=""){
  if(combatActive(state)||activeNpc||state.paused||interiorLoading)return;
  const fresh=nearbyObjects(state.player,state).find(o=>o.id===object.id);if(!fresh){closeObjectPanel();if(message)notify(message);return;}object=fresh;
- if(object.id===NOTICE_BOARD_ID){if(!boardNear(state))return;closeObjectPanel();cancelWorldInput();interfaceUI.closeOnOverlay();openNoticeBoard({getNotices:()=>boardNotices(state),take:id=>{const r=takeNotice(state,id,()=>refreshQuests(false));if(r.ok){updateJournalHud();saveCurrent(true);refreshMinimap(true);}return r;},onClose:()=>{characterRedraw=true;}});return;}
+ if(object.id===NOTICE_BOARD_ID){if(!boardNear(state))return;closeObjectPanel();cancelWorldInput();interfaceUI.closeOnOverlay();openNoticeBoard({getNotices:()=>{syncDynamicContracts(state,{create:true});return boardNotices(state);},take:id=>{const r=takeNotice(state,id,()=>refreshQuests(false));if(r.ok){updateJournalHud();saveCurrent(true);refreshMinimap(true);}return r;},onClose:()=>{characterRedraw=true;}});return;}
  if(!message&&isContainer(object)&&(object.kind==="chest"||object.type==="chest")&&!state.objects[object.id]?.opened){const opened=useObjectResult(state,object,"open");message=opened.message;if(opened.ok){startObjectMotion("open",object);refreshQuests();}}
  const market=localStation(marketGraph,state.player,object.id);if(market&&!state.cityTask){showMarketStation(market);return;}
  if(isBrzezinaWell(object)){showWaterPanel(message,object.id);return;}
@@ -2137,7 +2141,7 @@ function showObjectPanel(object,message=""){
   const canPut=object.type!=="corpse"&&(!storage||storage.put);const rows=state.inventory;if(!rows.length)rightGrid.append(make("p","Ekwipunek jest pusty."));for(const row of rows){if(canPut&&!Object.values(state.equipment||{}).includes(row.uid))rightGrid.append(transfer(row,"put"));else{const card=make("div",undefined,"object-transfer loot-readonly");const src=itemIcon(itemDefinition(row.itemId));if(src){const img=make("img",undefined,"object-item-icon");img.src=src;img.alt="";card.append(img);}card.append(make("span",inventoryItemName(row)+" ×"+row.quantity));rightGrid.append(card);}}
   panel.append(list);
  }
- const tasks=questPresentation(state,QUESTS);if(observation&&tasks.length&&!panel.dataset.container){for(const task of tasks){const line=make("p",task.title+" · "+(task.status==="success"?"Ukończono":questProgress(task).done+"/"+questProgress(task).total+" celów"),"object-status");line.dataset.questId=task.id;line.dataset.questStatus=task.status;panel.append(line);}}
+ const tasks=questPresentation(state,questCatalog(state));if(observation&&tasks.length&&!panel.dataset.container){for(const task of tasks){const line=make("p",task.title+" · "+(task.status==="success"?"Ukończono":questProgress(task).done+"/"+questProgress(task).total+" celów"),"object-status");line.dataset.questId=task.id;line.dataset.questStatus=task.status;panel.append(line);}}
  const status=make("p",message,"object-status");status.setAttribute("role","status");panel.append(status);
 }
 function restoreDialogueView(){
@@ -2297,6 +2301,7 @@ function renderResidentDialogue(n,topic,message,speech,add){
   for(const t of cityTopics(state,n))choice(t.label,()=>{const result=applyCityTopic(state,n,t.id);if(result.ok){syncPlayerGear();refreshQuests();draw();if(t.id==="training:introduction"&&state.quests[GOGOS_ID]?.status==="success"){saveCurrent(true);notify("Zakończono dostępny wątek główny. Możesz swobodnie poznawać Koronogród.");}else if(t.id.startsWith("training:practice_"))notify("Ćwiczenie magii zakończone.");}go("hub",result.reply);},"city-"+t.id);
   if(n.id==="city_001.oskar"&&canCityTravel(state,"brzezina_001"))choice("Wyruszam z powrotem do Brzeziny.",()=>void travelCity("brzezina_001"),"city-return");
  }
+ if(villageNpc)for(const t of dynamicTopics(state,n))choice(t.label,()=>{const result=applyDynamicTopic(state,n,t.id);if(result.ok){syncPlayerGear();refreshQuests();if(result.completed)saveCurrent(true);}draw();go("hub",result.reply);},"dynamic-"+t.id);
  if(villageNpc&&(activeCampaignId||state.dialogueMemory?.["notice.brzezina"]?.visits))for(const t of sideTopics(state,n))choice(t.label,()=>{const result=applySideTopic(state,n,t.id);if(result.ok)syncPlayerGear();refreshQuests();draw();go("hub",result.reply);},"side-"+t.id);
  if(n.labSteve){
   const lab=state.buildingEdits.labV1;
@@ -2487,7 +2492,7 @@ const controls=setupControls((dir,initial)=>{keyboardDirection=null;pressedMoveK
  keyboardQueued=null;return move(dir);
 },mode=>{state.controlMode=mode;},inputDelay,()=>{keyboardQueued=null;});
 const drawCharacterPreview=async(c,valid)=>{const a=playerAppearance;if(!await characterArt.prepareFrame(a)||!valid()||a!==playerAppearance)return false;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;const frame=characterArt.draw(ctx,a,"south",false,96,164,150,0);c.dataset.heldMain=frame?.held?.main||"";c.dataset.heldOff=frame?.held?.off||"";return Boolean(frame);};
-journalUI=setupJournal({getState:()=>state,catalog:QUESTS,canOpen:()=>!combatActive(state)&&!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),onOpen:()=>{path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;},onTrack:()=>{updateJournalHud();characterRedraw=true;refreshMinimap(true);},onAbandon:()=>{updateJournalHud();characterRedraw=true;refreshMinimap(true);saveCurrent(true);}});
+journalUI=setupJournal({getState:()=>state,catalog:()=>questCatalog(state),canOpen:()=>!combatActive(state)&&!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),onOpen:()=>{path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;},onTrack:()=>{updateJournalHud();characterRedraw=true;refreshMinimap(true);},onAbandon:()=>{syncDynamicContracts(state);updateJournalHud();characterRedraw=true;refreshMinimap(true);saveCurrent(true);}});
 characterUI=setupCharacterSheet({getState:()=>state,drawHero:drawCharacterPreview,canOpen:()=>!combatActive(state)&&!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),onOpen:()=>{path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;}});
 inventoryUI=setupInventory({getState:()=>state,drawHero:drawCharacterPreview,drawCompanion:async(c,valid,id)=>{const j=manageableCompanion(state,id);if(!j)return false;const a={...stagingAppearance({id,storyRole:"ally"}),held:heldArtwork(j.inventory,j.equipment)};if(!await characterArt.prepareFrame(a,"south","idle")||!valid())return false;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;const frame=characterArt.draw(ctx,a,"south",false,96,164,150,0);c.dataset.heldMain=frame?.held?.main||"";c.dataset.heldOff=frame?.held?.off||"";return !!frame;},attributes:playerAttributes,canOpen:()=>!!openingTreatment&&!heroDefeated()||!combatActive(state)&&!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),isDev:()=>!activeCampaignId&&document.body.dataset.interface==="dev",onOpen:()=>{path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.setMode(state.controlMode);controls.stop();$("objectPanel")?.remove();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;finishOpeningTreatment();},onConsume:(row)=>{if(openingTreatment&&row.itemId==="bandage"){openingTreatment.done=true;$("inventoryTraining").textContent="Opatrunek założony. Zamknij ekwipunek (I lub Esc), aby wrócić do Jasona.";}},onDrop:(uid,amount)=>openingTreatment?{ok:false,message:"Najpierw zakończ ćwiczenie z bandażem."}:dropItem(state,uid,amount),onChange:()=>{characterRedraw=true;$("inventoryMessage").textContent="Zmieniono ekwipunek.";return syncPlayerGear();}});
 async function prepareCampaignFrame(){

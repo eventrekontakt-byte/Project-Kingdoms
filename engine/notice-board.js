@@ -1,3 +1,4 @@
+import {dynamicNotices,acceptDynamic,syncDynamicContracts} from "../systems/dynamic-contracts.js?v=1.0.0";
 import {BOARD_CONTRACTS,BOARD_QUEST_IDS,NOTICE_ACTOR,noticeTaken,QUESTS} from "../story/chapter-sidequests.js?v=1.0.6";
 import {beginDialogue,rememberDialogueChoice} from "../systems/dialogue.js?v=1.0.0";
 import {questConditionMet,updateQuests,questAvailable} from "../systems/quests.js?v=1.1.0";
@@ -23,10 +24,12 @@ export function notices(s){
  const date=calendarAt(s.clock);
  for(const [name,day] of birthdays){const delta=(day-date.yearDay+360)%360;if(delta<=6)info.push({id:"birthday-"+name,kind:"info",title:"Urodziny — "+name,issuer:"Mieszkańcy Brzeziny",text:delta===0?name+" świętuje dziś urodziny. Sąsiedzi składają życzenia.":name+" obchodzi urodziny "+(delta===1?"jutro":"za "+delta+" dni")+". Pamiętajcie o życzeniach!"});}
  if(s.quests?.["ch1.brzezina.mill.v1"]?.status==="success")info.push({id:"property",kind:"info",title:"Domy i działki",issuer:"Sołtys Dobromir",text:"Osoby zainteresowane nabyciem nieruchomości mogą zwrócić się do sołtysa."});
- return [...cards,...info];
+ return [...cards,...dynamicNotices(s),...info];
 }
 export function takeNotice(s,id,onUpdate=()=>updateQuests(s,QUESTS)){
  if(!boardNear(s))return {ok:false,message:"Podejdź do tablicy ogłoszeń."};
+ syncDynamicContracts(s,{create:true});
+ if(id?.startsWith("side.supply."))return acceptDynamic(s,id);
  const d=notices(s).find(n=>n.id===id&&n.kind!=="info");if(!d)return {ok:false,message:"Ogłoszenie nie jest już dostępne."};
  if(Object.keys(s.quests||{}).length>=512)return {ok:false,message:"Dziennik jest pełny."};
  const entry=beginDialogue(s.dialogueMemory??={},NOTICE_ACTOR,s.clock.day);

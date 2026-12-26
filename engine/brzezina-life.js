@@ -1,3 +1,4 @@
+import {normalizeContracts} from "../systems/dynamic-contracts.js?v=1.0.0";
 import {socialChance,resolveSocialCheck} from "../systems/social-checks.js?v=1.0.0";
 import {normalizeToll,finishTollOpponent,tollChoices,attemptToll} from "../systems/toll-resolution.js?v=1.0.0";
 import {awardGeneralXP} from "../systems/progression.js?v=1.0.0";
@@ -16,6 +17,7 @@ export function villageState(raw){
  const stage=valid(raw?.stage,5),ending=stage>=4&&raw?.ending==="peace"?"peace":stage>=4?"fight":"";
  const q={market:marketState(raw?.market),stage,ending,fish:valid(raw?.fish,2),letter:valid(raw?.letter,3),fight:null,positions:[],adventurerRecruited:raw?.adventurerRecruited===true};
  Object.assign(q,normalizeToll(q,raw));
+ q.contracts=normalizeContracts(raw?.contracts,q.market);
  q.fishRoute=q.fish===2?(raw?.fishRoute==="bread"?"bread":"fish"):"";
  const check=raw?.fishCheck;if(typeof check?.success==="boolean"&&Number.isFinite(check.chance)&&check.chance>=5&&check.chance<=95)q.fishCheck={success:check.success,chance:check.chance};
  const f=raw?.fight;

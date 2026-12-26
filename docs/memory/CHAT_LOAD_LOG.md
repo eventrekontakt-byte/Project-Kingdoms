@@ -533,3 +533,6 @@ Checkpoint testów społecznych i alternatywnych zadań; stan opisany w raporcie
 
 ### 2026-12-26 — 0.4.3.3
 Checkpoint M13 terminów i konsekwencji. Brak pomiaru limitu rozmowy.
+
+### 2026-12-26 — 0.4.3.4
+Checkpoint M13 zleceń gospodarczych. Brak pomiaru limitu rozmowy.

@@ -44,6 +44,7 @@ export function validQuestCondition(c,depth=0){
   case "item":return key(c.itemId)&&posInt(c.quantity);
   case "location":return key(c.map)&&(c.floor===undefined||Number.isInteger(c.floor))&&(c.x===undefined&&c.y===undefined||Number.isInteger(c.x)&&Number.isInteger(c.y));
   case "quest":return key(c.id)&&QUEST_STATES.includes(c.status);
+  case "supply_contract":return key(c.id)&&["accepted","contacted","delivered"].includes(c.flag);
   case "local_reputation":return Number.isInteger(c.min)&&c.min>=-100&&c.min<=100;
   case "awakening":return true;
   case "near_actor":return key(c.id)&&Number.isInteger(c.radius)&&c.radius>=1&&c.radius<=12;
@@ -64,6 +65,7 @@ export function questConditionMet(c,state){
   case "item":return (state.inventory||[]).filter(r=>r.itemId===c.itemId&&posInt(r.quantity)).reduce((n,r)=>n+r.quantity,0)>=c.quantity;
   case "location":return !state.worldMode&&state.player?.map===c.map&&(c.floor===undefined||state.player.floor===c.floor)&&(c.x===undefined||state.player.x===c.x&&state.player.y===c.y);
   case "quest":return state.quests?.[c.id]?.status===c.status;
+  case "supply_contract":return state.brzezina?.contracts?.orders?.[c.id]?.[c.flag]===true;
   case "local_reputation":return (state.brzezina?.localReputation||0)>=c.min;
   case "awakening":return state.player?.prologue?.id==="prl-caravan-v1"&&state.player.prologue.intro==="complete"&&state.player.prologue.awakening==="complete";
   case "near_actor":{const a=state.encounter?.actors?.[c.id],p=state.player;return !!a&&a.vitals?.hp>0&&a.map===p?.map&&a.floor===p.floor&&Math.abs(a.x-p.x)+Math.abs(a.y-p.y)<=c.radius;}
@@ -91,7 +93,14 @@ export function validateQuestCatalog(list){
 }
 export function normalizeQuests(raw){
  if(!raw||typeof raw!=="object"||Array.isArray(raw))return {};
- return Object.fromEntries(Object.entries(raw).filter(([id,r])=>key(id)&&r?.id===id&&r.version===QUEST_VERSION&&QUEST_STATES.includes(r.status)).slice(0,512).map(([id,r])=>[id,{version:QUEST_VERSION,id,status:r.status,discoveredAt:stamp(r.discoveredAt),acceptedAt:stamp(r.acceptedAt),resolvedAt:stamp(r.resolvedAt),...(stamp(r.deadlineAt)?{deadlineAt:stamp(r.deadlineAt)}:{}),...(["deadline","abandoned"].includes(r.failureReason)?{failureReason:r.failureReason}:{}),...(Number.isInteger(r.reputationDelta)&&r.reputationDelta>=-20&&r.reputationDelta<=20?{reputationDelta:r.reputationDelta}:{}),goals:Object.fromEntries(Object.entries(r.goals&&typeof r.goals==="object"&&!Array.isArray(r.goals)?r.goals:{}).filter(([gid,g])=>key(gid)&&g?.done===true).slice(0,128).map(([gid,g])=>[gid,{done:true,at:stamp(g.at)}]))}]));
+ return Object.fromEntries(Object.entries(raw).filter(([id,r])=>key(id)&&r?.id===id&&r.version===QUEST_VERSION&&QUEST_STATES.includes(r.status)).slice(0,512).map(([id,r])=>[id,{version:QUEST_VERSION,id,status:r.status,discoveredAt:stamp(r.discoveredAt),acceptedAt:stamp(r.acceptedAt),resolvedAt:stamp(r.resolvedAt),...(key(r.resolvedBy)?{resolvedBy:r.resolvedBy}:{}),...(stamp(r.deadlineAt)?{deadlineAt:stamp(r.deadlineAt)}:{}),...(["deadline","abandoned","supply_withdrawn"].includes(r.failureReason)?{failureReason:r.failureReason}:{}),...(Number.isInteger(r.reputationDelta)&&r.reputationDelta>=-20&&r.reputationDelta<=20?{reputationDelta:r.reputationDelta}:{}),goals:Object.fromEntries(Object.entries(r.goals&&typeof r.goals==="object"&&!Array.isArray(r.goals)?r.goals:{}).filter(([gid,g])=>key(gid)&&g?.done===true).slice(0,128).map(([gid,g])=>[gid,{done:true,at:stamp(g.at)}]))}]));
+}
+// An external resolution never pays XP or the player's promised reward.
+export function resolveQuestExternally(state,q,status,npc=null){
+ const r=state.quests?.[q.id];if(!r||terminal.has(r.status)||!["npc_resolved","cancelled"].includes(status))return false;
+ r.status=status;r.resolvedAt=stamp(state.clock);if(status==="cancelled")r.failureReason="supply_withdrawn";
+ if(typeof npc==="string"&&key(npc))r.resolvedBy=npc;
+ if(state.journal?.tracked===q.id)state.journal.tracked=null;return true;
 }
 const dependenciesMet=(state,q)=>q.dependencies.every(id=>state.quests?.[id]?.status==="success");
 export const questAvailable=(state,q)=>!!q&&dependenciesMet(state,q)&&(!q.availability||questConditionMet(q.availability,state));
@@ -137,7 +146,7 @@ export function updateQuests(state,list,{allowDiscovery=true}={}){
  return events;
 }
 export function questPresentation(state,list){
- return list.filter(q=>state.quests?.[q.id]).map(q=>{const r=state.quests[q.id];return {id:q.id,title:q.title,category:q.category,status:r.status,source:q.source,location:q.location,priority:q.priority,...(q.deadline?{deadlineAt:stamp(r.deadlineAt),remaining:questTrackable(r.status)||r.status==="suspended"?questDeadlineRemaining(state,q):null,deadlinePenalty:q.deadline.penalty,deadlineMinutes:q.deadline.minutes}:{}),...(r.failureReason?{failureReason:r.failureReason,reputationDelta:r.reputationDelta||0}:r.reputationDelta?{reputationDelta:r.reputationDelta}:{}),...(q.abandonable&&["accepted","in_progress","suspended"].includes(r.status)?{abandonable:true,abandonPenalty:q.deadline?Math.ceil(q.deadline.penalty/2):0}:{}),...((q.deferred&&goalsSatisfied(q,r))?{continuationPending:true}:{}),goals:q.goals.filter(g=>(g.role!=="hidden"||r.goals[g.id]?.done)&&(!g.reveal||r.goals[g.id]?.done||questConditionMet(g.reveal,state))&&(r.goals[g.id]?.done||goalReady(g,r))).map(g=>({id:g.id,label:g.label,role:g.role,...(g.group?{group:g.group}:{}),done:!!r.goals[g.id]?.done,at:stamp(r.goals[g.id]?.at)}))};});
+ return list.filter(q=>state.quests?.[q.id]).map(q=>{const r=state.quests[q.id];return {id:q.id,title:q.title,category:q.category,status:r.status,source:q.source,location:q.location,priority:q.priority,...(r.resolvedBy?{resolvedBy:r.resolvedBy}:{}),...(q.deadline?{deadlineAt:stamp(r.deadlineAt),remaining:questTrackable(r.status)||r.status==="suspended"?questDeadlineRemaining(state,q):null,deadlinePenalty:q.deadline.penalty,deadlineMinutes:q.deadline.minutes}:{}),...(r.failureReason?{failureReason:r.failureReason,reputationDelta:r.reputationDelta||0}:r.reputationDelta?{reputationDelta:r.reputationDelta}:{}),...(q.abandonable&&["accepted","in_progress","suspended"].includes(r.status)?{abandonable:true,abandonPenalty:q.deadline?Math.ceil(q.deadline.penalty/2):0}:{}),...((q.deferred&&goalsSatisfied(q,r))?{continuationPending:true}:{}),goals:q.goals.filter(g=>(g.role!=="hidden"||r.goals[g.id]?.done)&&(!g.reveal||r.goals[g.id]?.done||questConditionMet(g.reveal,state))&&(r.goals[g.id]?.done||goalReady(g,r))).map(g=>({id:g.id,label:g.label,role:g.role,...(g.group?{group:g.group}:{}),done:!!r.goals[g.id]?.done,at:stamp(r.goals[g.id]?.at)}))};});
 }
 
 // Count each alternative group once. Only visible objectives count, to avoid spoilers.

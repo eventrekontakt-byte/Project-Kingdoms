@@ -37,7 +37,7 @@ const count=(n,max=1000000)=>Number.isSafeInteger(n)&&n>=0&&n<=max?n:0;
 const phases=["work0","work1","errand0","errand1","breakfast","lunch","supper"];
 function marketState(raw){
  const saved=raw?.version===1;
- const m={version:1,shops:{},people:{},portions:count(raw?.portions,3),day:count(raw?.day),log:[]};
+ const m={version:1,shops:{},people:{},portions:count(raw?.portions,3),day:count(raw?.day),log:[],deliverySerial:count(raw?.deliverySerial),deliveries:{}};
  for(const [id,[,start]] of Object.entries(shops)){
   const s=raw?.shops?.[id],stock={};
   for(const [k,n] of Object.entries(start))stock[k]=saved&&s&&Object.hasOwn(s.stock||{},k)?count(s.stock[k],99):n;
@@ -50,6 +50,7 @@ function marketState(raw){
    cargo:routes[id]?count(r?.cargo,routes[id][2]):0,provisions:purchases[id]?count(r?.provisions,1):0};
   m.people[id].cargoLots=routes[id]?restoreLots(r?.cargoLots,{[routes[id][1]]:m.people[id].cargo}):[];
  });
+ if(saved)for(const [id,[buyer,item]] of Object.entries(routes)){const k=buyer+":"+item,r=raw?.deliveries?.[k];if(r?.npc===id&&count(r.serial)&&r.serial<=m.deliverySerial)m.deliveries[k]={npc:id,serial:r.serial,stockAfter:count(r.stockAfter,99)};}
  if(saved&&Array.isArray(raw.log))m.log=raw.log.filter(t=>typeof t==="string"&&t.length<180).slice(0,8);
  return m;
 }
@@ -88,6 +89,7 @@ function deliver(m,id,r){
  const cargo={stock:{[k]:r.cargo},lots:r.cargoLots||[]},goods=takeStock(cargo,k,n);
  putStock(b,k,goods,origin+"."+buyer);r.cargo=cargo.stock[k];r.cargoLots=cargo.lots;
  b.cash-=unit*n;s.cash+=unit*n;
+ m.deliverySerial=(m.deliverySerial||0)+1;m.deliveries??={};m.deliveries[buyer+":"+k]={npc:id,serial:m.deliverySerial,stockAfter:b.stock[k]};
  note(m,shops[id][0]+" → "+shops[buyer][0]+" · "+name(k)+" ×"+n+" za "+n*unit);
 }
 function purchase(m,id,r,a){
@@ -252,6 +254,21 @@ function exchange(state,v,a,offer,str=10){
  }
  return exchangeBasket(state,v,a,[{...offer,quantity:1}],str).message;
 }
+// Derived from live recipe inputs, not a random quest generator.
+function supplyNeeds(m){
+ const needs=new Map();if(!m?.shops)return [];
+ for(const [id,steps] of Object.entries(recipes)){const shop=m.shops[id];if(!shop)continue;
+  for(const {spec:[inputs,out,n,max]} of steps){if(shop.stock[out]+n>max)continue;
+   for(const [item,target] of Object.entries(inputs)){const current=shop.stock[item];if(current>=target)continue;
+    const k=id+":"+item,old=needs.get(k);if(old&&old.target>=target)continue;
+    const quantity=target-current,marketSupply=Object.entries(m.shops).filter(([seller])=>seller!==id).reduce((sum,[,s])=>sum+bulkQuantity(s,item)+(s.lots||[]).filter(r=>r.itemId===item&&r.quality!=="poor"&&r.condition===100).reduce((a,r)=>a+r.quantity,0),0);
+    const price=Array.from({length:quantity},(_,i)=>unitPrice(pricing(m,id,item,false,{quality:"normal",condition:100}),i)).reduce((a,b)=>a+b,0);
+    needs.set(k,{shop:id,item,target,quantity,price,marketSupply});
+   }
+  }
+ }
+ return [...needs.values()];
+}
 function marketPanel(panel,make,button,state,v,a,trade){
  const m=ledger(state).market;
  if(!m)return;
@@ -292,7 +309,7 @@ function marketPanel(panel,make,button,state,v,a,trade){
  if(empty.length)panel.append(make("p","Braki · "+empty.map(name).join(", ")));
 }
 
- return {marketState,settle,quote,openShop,offers,exchange,exchangeBasket,tradeInfo,marketPanel};
+ return {marketState,settle,supplyNeeds,quote,openShop,offers,exchange,exchangeBasket,tradeInfo,marketPanel};
 }
 
 export function marketFor(rows,kitchen,origin,ledger){

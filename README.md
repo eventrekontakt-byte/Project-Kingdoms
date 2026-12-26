@@ -1,3 +1,6 @@
+# Alpha 0.4.3.4 — Quest System 2.0: dynamiczne zlecenia
+Zlecenia z braków magazynowych, pieniądze z kasy, dostawy do rzeczywistego magazynu i konkurencja NPC. [Raport](docs/QUEST-SYSTEM-0.4.3.4.md).
+
 # Alpha 0.4.3.3 — Quest System 2.0: terminy i niepowodzenia
 Sześć zadań czasowych, porzucanie, konsekwencje reputacji, reakcje NPC i warunek zaufania. [Raport](docs/QUEST-SYSTEM-0.4.3.3.md).
 
