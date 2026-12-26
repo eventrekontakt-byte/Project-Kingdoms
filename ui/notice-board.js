@@ -26,11 +26,11 @@ const css=`
 #noticeBoard .nb-take:hover,#noticeBoard .nb-close:hover{background:#765732}
 @media(max-width:620px){#noticeBoard .nb-layout{display:flex;flex-direction:column}#noticeBoard .nb-papers{width:100%;box-sizing:border-box;min-height:0;max-height:38dvh;overflow:auto;border-right:0;border-bottom:3px solid #735336;padding:16px;gap:13px}#noticeBoard .nb-card{min-height:100px}#noticeBoard .nb-details{position:static;padding:16px}#noticeBoard .nb-details h3{font-size:21px}}
 `;
-export function openNoticeBoard({getNotices,take,onClose}){
+export function openNoticeBoard({getNotices,take,onClose,location="Brzezina"}){
  if(document.getElementById("noticeBoard"))return;
  if(!document.getElementById("noticeBoardStyle")){const style=make("style");style.id="noticeBoardStyle";style.textContent=css;document.head.append(style);}
  const dlg=make("dialog");dlg.id="noticeBoard";dlg.setAttribute("aria-labelledby","noticeBoardTitle");
- const header=make("header"),heading=make("h2",null,"Tablica ogłoszeń · Brzezina");heading.id="noticeBoardTitle";
+ const header=make("header"),heading=make("h2",null,"Tablica ogłoszeń · "+location);heading.id="noticeBoardTitle";
  const close=make("button","nb-close","Zamknij ×");close.type="button";close.onclick=()=>dlg.close();header.append(heading,close);
  const layout=make("section","nb-layout"),papers=make("div","nb-papers"),details=make("article","nb-details"),status=make("p","nb-status");status.setAttribute("role","status");layout.append(papers,details);dlg.append(header,layout,status);
  let selected=null;
@@ -39,6 +39,7 @@ export function openNoticeBoard({getNotices,take,onClose}){
   const c=cards.find(n=>n.id===selected);if(!c){details.append(make("p",null,"Brak aktualnych ogłoszeń."));return;}
   details.append(make("span","nb-kind",kinds[c.kind]),make("h3",null,c.title),make("p",null,c.text),make("p","nb-signature","— "+c.issuer));
   if(c.deadlineText)details.append(make("p",null,c.deadlineText));
+  if(c.rewardText)details.append(make("p",null,"Nagroda: "+c.rewardText));
   if(c.requirement)details.append(make("p",null,"Potrzebne: "+c.requirement));
   if(c.kind!=="info"){details.append(make("p",null,"Pierwszy cel: porozmawiaj ze zleceniodawcą."));const actions=make("div","nb-actions"),b=make("button","nb-take","Zabierz ogłoszenie");b.type="button";b.onclick=()=>{const result=take(c.id);status.textContent=result.message;render();if(result.ok)papers.querySelector("[aria-pressed=true]")?.focus({preventScroll:true});};actions.append(b);details.append(actions);}
  };

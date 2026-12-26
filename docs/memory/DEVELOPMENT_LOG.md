@@ -583,3 +583,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-26 | 0.4.3.3 | M13 terminy, porażki, porzucanie i reputacja | ../QUEST-SYSTEM-0.4.3.3.md |
 
 | 2026-12-26 | 0.4.3.4 | M13 dynamiczne niedobory, escrow, fizyczne dostawy i konkurencja NPC | ../QUEST-SYSTEM-0.4.3.4.md |
+
+| 2026-12-26 | 0.4.3.5 | M13 tablica Koronogrodu, miejski rynek, dostawy NPC, audyt | ../QUEST-SYSTEM-0.4.3.5.md |

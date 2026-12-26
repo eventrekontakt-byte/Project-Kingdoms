@@ -1,3 +1,6 @@
+# Alpha 0.4.3.5 — Quest System 2.0: Koronogród i audyt M13
+Miejska tablica, sześć zadań z pierwszym kontaktem, dynamiczne kontrakty i dostawy NPC, osobna reputacja, audyt regresji. [Raport](docs/QUEST-SYSTEM-0.4.3.5.md).
+
 # Alpha 0.4.3.4 — Quest System 2.0: dynamiczne zlecenia
 Zlecenia z braków magazynowych, pieniądze z kasy, dostawy do rzeczywistego magazynu i konkurencja NPC. [Raport](docs/QUEST-SYSTEM-0.4.3.4.md).
 

@@ -30,6 +30,7 @@ export function serializeGame(state){
   ambientState:structuredClone(state.ambientState||{serial:0,remembered:[],active:[]}),
   ...(state.npcPopulations?{npcPopulations:structuredClone(state.npcPopulations)}:{}),
   ...(state.brzezina?{brzezina:structuredClone(state.brzezina)}:{}),
+  ...(state.cityEconomy?{cityEconomy:structuredClone(state.cityEconomy)}:{}),
   ...(state.cityBackgroundState?{cityBackgroundState:structuredClone(state.cityBackgroundState)}:{}),
   dialogueMemory:normalizeDialogueMemory(state.dialogueMemory),quests:normalizeQuests(state.quests),journal:normalizeJournal(state.journal),encounter,inventory,inventoryLayout:normalizeItemLayout(state.inventoryLayout,inventory,encounter.actors[JASON]?.inventory||[],Object.fromEntries(encounter.members.filter(id=>id!==JASON).map(id=>[id,encounter.actors[id].inventory]))),equipment:normalizeEquipment(state.equipment,inventory),crimes:state.crimes||0,reputation:state.reputation||0,
   objects:normalizeObjectLoot(state.objects),doors:structuredClone(state.doors||defaultDoors())

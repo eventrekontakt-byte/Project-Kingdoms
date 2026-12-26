@@ -4,6 +4,7 @@ import {QUESTS as BASE, GOGOS_ID, MILL_ID, MAIN_PROLOGUE_ID, admittedBrzezina, v
 import {normalizeMagic,learnSpell,spendMana} from "../systems/magic.js?v=1.0.0";
 import {beginDialogue,rememberDialogueChoice} from "../systems/dialogue.js?v=1.2.0";
 import {recordHeard} from "../systems/journal.js?v=1.1.0";
+import {itemTradable} from "../systems/market-goods.js?v=1.0.0";
 import {addItems} from "../systems/inventory.js?v=1.2.0";
 import {awardGeneralXP} from "../systems/progression.js?v=1.0.0";
 export * from "./chapter-sidequests.js?v=1.0.6";
@@ -26,7 +27,16 @@ export const CITY_SIDE=Object.freeze([
 ]);
 const sideId=d=>"side."+d.id+".v1",sideKey=(d,step)=>"city:"+d.id+"_"+step;
 const sideCondition=(d,who,step)=>said(actor(who),sideKey(d,step));
-const citySideQuests=CITY_SIDE.map(d=>quest(sideId(d),d.title,actor(d.giver),d.source,sideCondition(d,d.giver,"accept"),d.item?[goal("deliver","Dostarcz "+d.label+" — "+d.source,sideCondition(d,d.giver,"finish"),"deliver")]:[goal("contact","Porozmawiaj z: "+d.contactName,sideCondition(d,d.contact,"contact")),goal("return","Wróć do: "+d.source,sideCondition(d,d.giver,"finish"))]));
+export const CITY_NOTICE_ACTOR="notice.city_001";
+export const cityNoticeTaken=id=>said(CITY_NOTICE_ACTOR,"take:"+id);
+export const CITY_BOARD_QUEST_IDS=new Set(CITY_SIDE.map(sideId));
+export const CITY_BOARD_CONTRACTS=Object.freeze(CITY_SIDE.map(d=>({id:d.id,title:d.title,kind:d.item?"contract":"quest",issuer:d.source,text:d.brief,requirement:d.label,rewardText:d.reward+" monet"})));
+const citySideQuests=CITY_SIDE.map(d=>({...quest(sideId(d),d.title,actor(d.giver),d.source,{kind:"any",conditions:[sideCondition(d,d.giver,"accept"),cityNoticeTaken(d.id)]},[
+ {...goal("briefing","Porozmawiaj z: "+d.source,sideCondition(d,d.giver,"accept")),retroactive:true},
+ ...(d.item?[{...goal("deliver","Dostarcz "+d.label+" — "+d.source,sideCondition(d,d.giver,"finish"),"deliver"),requires:["briefing"]}]:[
+  {...goal("contact","Porozmawiaj z: "+d.contactName,sideCondition(d,d.contact,"contact")),requires:["briefing"]},
+  {...goal("return","Wróć do: "+d.source,sideCondition(d,d.giver,"finish")),requires:["contact"]}])
+ ]),reward:{legacy:true},summary:d.brief}));
 export const QUESTS=Object.freeze([...BASE.map(q=>q.id!==GOGOS_ID?q:{...q,deferred:false,goals:[...q.goals.filter(g=>g.id==="return"),goal("city","Dotrzyj do Koronogrodu",visit(CITY_MAP),"visit"),goal("gogos","Znajdź Gogosa w miejskiej szkole",training("introduction"))]}),quest(TRAINING_ID,"Pierwsza lekcja Formistów",GOGOS,"Gogos",training("theory"),[
  goal("theory","Poznaj zasadę przepływu Esencji Dusz",training("theory")),
  goal("spark","Naucz się Iskry",training("spark")),
@@ -35,7 +45,7 @@ export const QUESTS=Object.freeze([...BASE.map(q=>q.id!==GOGOS_ID?q:{...q,deferr
  goal("practice_heal","Wykonaj ćwiczenie z Opatrzeniem",training("practice_heal")),
  goal("finish","Zakończ szkolenie u Gogosa",training("finish"))
 ],"side",[GOGOS_ID]),...citySideQuests]);
-export const SIDE_TARGETS={...BASE_TARGETS,[TRAINING_ID]:Object.fromEntries(["theory","spark","practice_spark","heal","practice_heal","finish"].map(id=>[id,[GOGOS]])),...Object.fromEntries(CITY_SIDE.map(d=>[sideId(d),d.item?{deliver:[actor(d.giver)]}:{contact:[actor(d.contact)],return:[actor(d.giver)]}]))};
+export const SIDE_TARGETS={...BASE_TARGETS,[TRAINING_ID]:Object.fromEntries(["theory","spark","practice_spark","heal","practice_heal","finish"].map(id=>[id,[GOGOS]])),...Object.fromEntries(CITY_SIDE.map(d=>[sideId(d),d.item?{briefing:[actor(d.giver)],deliver:[actor(d.giver)]}:{briefing:[actor(d.giver)],contact:[actor(d.contact)],return:[actor(d.giver)]}]))};
 export const admittedCity=s=>admittedBrzezina(s)&&s.quests?.[MILL_ID]?.status==="success"&&!!normalizeMagic(s.player?.magic,s.player);
 export function canCityTravel(s,destination){
  const p=s.player,j=s.encounter?.actors?.[JASON];if(!admittedCity(s)||!p||p.floor!==0||s.worldMode||s.paused||s.encounter?.active||!(p.vitals?.hp>0))return false;
@@ -64,7 +74,7 @@ export function villageJasonGraph(s){
  return {start:"gogos",nodes:{gogos:{text:s.quests?.[GOGOS_ID]?.status==="success"?"Dotarłeś do Gogosa. To najważniejsze. Zostań w Koronogrodzie tyle, ile potrzebujesz — nie musimy się spieszyć.": "Koronogród leży przy królewskim trakcie. Gogos — krasnoludzki mistrz Formistów — uczy w miejskiej szkole. Powiedz mu, że przysyła cię Jason Woolf. Ja uzupełnię zapasy w Brzezinie, zanim ruszę tropem Klejnotów Adanosa.",choices:[{id:"travel_city",label:"Wyruszam do Koronogrodu.",next:null},{id:"leave",label:"Jeszcze nie teraz.",next:null}]}}};
 }
 // Find the first real portal toward a target in another interior/exterior.
-export function questPortalPoint(from,target,sceneFor){
+export function questPortalPoint(from,target,sceneFor,doorStates={}){
  if(!from||!target)return null;if(from.map===target.map&&from.floor===(target.floor||0))return target;
  const initial=sceneFor(from.map);if(!initial)return null;
  const queue=[{map:from.map,first:null}],seen=new Set([from.map]);
@@ -72,12 +82,12 @@ export function questPortalPoint(from,target,sceneFor){
   const cur=queue[i],scene=sceneFor(cur.map);if(!scene)continue;
   const portals=[...(scene.portals||[])];
   if(!cur.first)portals.sort((a,b)=>Math.abs(a[0]%scene.width-from.x)+Math.abs(Math.floor(a[0]/scene.width)-from.y)-(Math.abs(b[0]%scene.width-from.x)+Math.abs(Math.floor(b[0]/scene.width)-from.y)));
-  for(const [k,d] of portals){if(!d?.map||seen.has(d.map))continue;const first=cur.first||{x:k%scene.width,y:Math.floor(k/scene.width)};if(d.map===target.map)return first;seen.add(d.map);queue.push({map:d.map,first});}
+  for(const [k,d] of portals){const door=scene.doors?.get(k);if(!d?.map||seen.has(d.map)||door&&(doorStates[door.id]||door.initial)==="locked")continue;const first=cur.first||{x:k%scene.width,y:Math.floor(k/scene.width)};if(d.map===target.map)return first;seen.add(d.map);queue.push({map:d.map,first});}
  }
  return null;
 }
 const known=(s,id,key)=>(s.dialogueMemory?.[id]?.choices?.[key]||0)>0;
-function mark(s,n,key,reply){const [node,choice]=key.split(":");rememberDialogueChoice(beginDialogue(s.dialogueMemory??={},n.id,s.clock.day),node,{id:choice,remember:true});recordHeard(s,n.id,key,reply);}
+function mark(s,n,key,reply){const [node,choice]=key.split(":");rememberDialogueChoice(beginDialogue(s.dialogueMemory??={},n.id,s.clock.day),node,{id:choice,remember:true});if(!known(s,n.id,key))return false;recordHeard(s,n.id,key,reply);return true;}
 const action=(id,label,reply)=>({id,label,reply});
 const lessons=[
  action("introduction","Jason Woolf przysłał mnie do ciebie.","Jason Woolf? Dawno go nie widziałem. Usiądź, opowiedz mi o młynie. Skoro pieczęć odpowiedziała na twój dotyk, masz dar kształtowania Esencji. Jason słusznie cię do mnie przysłał. Jesteś tu bezpieczny — odpocznij i poznaj miasto. Gdy zechcesz, pokażę ci podstawy magii. Nie musisz podejmować tej decyzji teraz."),
@@ -89,12 +99,12 @@ const lessons=[
  action("finish","Czy jestem gotów na dalszą drogę?","Opanowałeś podstawy. Pamiętaj, by używać ich rozważnie. Jason poszukuje Klejnotów Adanosa — nie ujawniaj tego każdemu. Na razie ćwicz w swoim tempie i poznawaj Koronogród. Nie musisz podejmować kolejnego zadania.")
 ];
 export function cityTopics(s,n){
- if(!admittedCity(s)||!n?.id?.startsWith("city_001.")||!s.player.map.startsWith("city_001"))return [];
+ if(!(admittedCity(s)||!s.player?.prologue&&s.dialogueMemory?.[CITY_NOTICE_ACTOR]?.visits)||!n?.id?.startsWith("city_001.")||!s.player.map.startsWith("city_001"))return [];
  const out=[];
- if(n.id===GOGOS){const next=lessons.find(a=>!known(s,GOGOS,"training:"+a.id));if(next&&(next.id==="introduction"||s.quests?.[GOGOS_ID]?.status==="success"))out.push({...next,id:"training:"+next.id});}
+ if(n.id===GOGOS&&admittedCity(s)){const next=lessons.find(a=>!known(s,GOGOS,"training:"+a.id));if(next&&(next.id==="introduction"||s.quests?.[GOGOS_ID]?.status==="success"))out.push({...next,id:"training:"+next.id});}
  for(const d of CITY_SIDE){
   const accepted=known(s,actor(d.giver),sideKey(d,"accept")),finished=known(s,actor(d.giver),sideKey(d,"finish"));
-  if(finished)continue;
+  if(finished||["success","partial_success","failure","expired","rejected","cancelled","npc_resolved"].includes(s.quests?.[sideId(d)]?.status))continue;
   if(n.id===actor(d.giver)){
    if(!accepted)out.push(action(sideKey(d,"accept"),d.ask,d.brief));
    else if(d.item||known(s,actor(d.contact),sideKey(d,"contact")))out.push(action(sideKey(d,"finish"),d.item?"Przyniosłem "+d.label+".":"Wracam z odpowiedzią.",d.finish));
@@ -110,9 +120,11 @@ export function applyCityTopic(s,n,id){
  if(id.startsWith("training:practice_")&&(!normalizeMagic(p.magic,p)?.known.includes(id.split("_")[1])||!spendMana(p,8)))return {ok:false,reply:"Brakuje ci many. Odpocznij chwilę i spróbuj ponownie."};
  const d=CITY_SIDE.find(d=>sideKey(d,"finish")===id);
  if(d){
-  if(d.item){const equipped=new Set(Object.values(s.equipment||{})),rows=(s.inventory||[]).filter(r=>r.itemId===d.item&&!equipped.has(r.uid)&&r.quantity>0);if(rows.reduce((a,r)=>a+r.quantity,0)<d.quantity)return {ok:false,reply:"Potrzebuję jeszcze "+d.label+"."};let left=d.quantity;for(const r of rows){const q=Math.min(left,r.quantity);r.quantity-=q;left-=q;if(!left)break;}s.inventory=s.inventory.filter(r=>r.quantity>0);}
+  let rows=[];if(d.item){rows=(s.inventory||[]).filter(r=>r.itemId===d.item&&itemTradable(r,s));if(rows.reduce((a,r)=>a+r.quantity,0)<d.quantity)return {ok:false,reply:"Potrzebuję jeszcze "+d.label+" legalnego towaru."};}
+  if(!mark(s,n,id,t.reply))return {ok:false,reply:"Nie udało się zapisać rozmowy."};
+  if(d.item){let left=d.quantity;for(const r of rows){const q=Math.min(left,r.quantity);r.quantity-=q;left-=q;if(!left)break;}s.inventory=s.inventory.filter(r=>r.quantity>0);}
   addItems(s.inventory??=[],[{itemId:"coins",quantity:d.reward}]);awardGeneralXP(s,sideId(d),30,{repeatable:false});
  }
- mark(s,n,id,t.reply);if(id==="training:finish")awardGeneralXP(s,TRAINING_ID,100,{repeatable:false});
+ if(!d&&!mark(s,n,id,t.reply))return {ok:false,reply:"Nie udało się zapisać rozmowy."};if(id==="training:finish")awardGeneralXP(s,TRAINING_ID,100,{repeatable:false});
  return {ok:true,reply:t.reply+(d?" Otrzymujesz "+d.reward+" monet.":"")};
 }

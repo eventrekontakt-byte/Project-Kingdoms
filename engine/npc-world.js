@@ -53,7 +53,7 @@ function fromData(bundle,rows,saved,state){
  const v={actors},q={routines:saved?.positions};
  const kitchen=bundle.manifest.npcKitchen;
  const market=marketFor(rows,kitchen,outside+".market",()=>q);
- if(market)q.market=market.marketState(saved?.market);
+ if(market){q.market=market.marketState(outside==="city_001"?state.cityEconomy?.market||saved?.market:saved?.market);if(outside==="city_001")state.cityEconomy={...state.cityEconomy,market:q.market};}
  startSchedule(v,bundle,q,state.player,state.clock,profiles);
  return {scheduled:true,actors:()=>actors,save:()=>({positions:q.routines,market:q.market}),localMeals:!!kitchen,
   trade:market&&{info:(state,a)=>market.tradeInfo(state,a),basket:(state,a,lines,str)=>market.exchangeBasket(state,v,a,lines,str),offers:(state,a)=>market.offers(state,a),panel:(panel,make,button,state,a,trade)=>market.marketPanel(panel,make,button,state,v,a,trade),

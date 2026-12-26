@@ -20,7 +20,7 @@ export function questDeadlineRemaining(state,q){const end=clockMinute(state.ques
 export function questDeadlineElapsed(state,q){return !!q?.deadline&&questDeadlineRemaining(state,q)===0;}
 function closeQuest(state,q,r,status,reason,at,penalty=0){
  r.status=status;r.resolvedAt=stamp(at);r.failureReason=reason;
- if(penalty&&state.brzezina){const old=Number.isInteger(state.brzezina.localReputation)?state.brzezina.localReputation:0;const next=Math.max(-100,Math.min(100,old+penalty));state.brzezina.localReputation=next;r.reputationDelta=next-old;}
+ const region=q.location==="city_001"?state.cityEconomy:state.brzezina;if(penalty&&region){const old=Number.isInteger(region.localReputation)?region.localReputation:0;const next=Math.max(-100,Math.min(100,old+penalty));region.localReputation=next;r.reputationDelta=next-old;}
  if(state.journal?.tracked===q.id)state.journal.tracked=null;
 }
 export function expireQuestDeadlines(state,list){
@@ -65,7 +65,7 @@ export function questConditionMet(c,state){
   case "item":return (state.inventory||[]).filter(r=>r.itemId===c.itemId&&posInt(r.quantity)).reduce((n,r)=>n+r.quantity,0)>=c.quantity;
   case "location":return !state.worldMode&&state.player?.map===c.map&&(c.floor===undefined||state.player.floor===c.floor)&&(c.x===undefined||state.player.x===c.x&&state.player.y===c.y);
   case "quest":return state.quests?.[c.id]?.status===c.status;
-  case "supply_contract":return state.brzezina?.contracts?.orders?.[c.id]?.[c.flag]===true;
+  case "supply_contract":return (state.brzezina?.contracts?.orders?.[c.id]||state.cityEconomy?.contracts?.orders?.[c.id])?.[c.flag]===true;
   case "local_reputation":return (state.brzezina?.localReputation||0)>=c.min;
   case "awakening":return state.player?.prologue?.id==="prl-caravan-v1"&&state.player.prologue.intro==="complete"&&state.player.prologue.awakening==="complete";
   case "near_actor":{const a=state.encounter?.actors?.[c.id],p=state.player;return !!a&&a.vitals?.hp>0&&a.map===p?.map&&a.floor===p.floor&&Math.abs(a.x-p.x)+Math.abs(a.y-p.y)<=c.radius;}
@@ -82,7 +82,7 @@ export function validateQuestCatalog(list){
  for(const q of list){
   if(!q||!key(q.id)||ids.has(q.id)||typeof q.title!=="string"||!q.title||!QUEST_CATEGORIES.includes(q.category)||!Number.isInteger(q.difficulty)||q.difficulty<1||q.difficulty>10||!validQuestCondition(q.discover)||q.availability!==undefined&&!validQuestCondition(q.availability)||q.successReputation!==undefined&&(!Number.isInteger(q.successReputation)||q.successReputation<0||q.successReputation>20)||!validDeadline(q.deadline)||q.deadline&&q.category==="main"||q.abandonable!==undefined&&typeof q.abandonable!=="boolean"||!Array.isArray(q.dependencies)||q.dependencies.some(d=>!key(d)||d===q.id)||!Array.isArray(q.goals)||!q.goals.length||q.deferred!==undefined&&typeof q.deferred!=="boolean")return false;
   const goalIds=new Set();
-  for(const g of q.goals){if(!g||!key(g.id)||goalIds.has(g.id)||!GOAL_TYPES.includes(g.type)||!["required","optional","alternative","hidden"].includes(g.role)||typeof g.label!=="string"||!g.label||!validQuestCondition(g.condition)||g.reveal!==undefined&&!validQuestCondition(g.reveal)||g.role==="alternative"&&!key(g.group)||g.live!==undefined&&typeof g.live!=="boolean"||g.requires!==undefined&&(!Array.isArray(g.requires)||new Set(g.requires).size!==g.requires.length||g.requires.some(id=>!key(id)||id===g.id)))return false;goalIds.add(g.id);}
+  for(const g of q.goals){if(!g||!key(g.id)||goalIds.has(g.id)||!GOAL_TYPES.includes(g.type)||!["required","optional","alternative","hidden"].includes(g.role)||typeof g.label!=="string"||!g.label||!validQuestCondition(g.condition)||g.reveal!==undefined&&!validQuestCondition(g.reveal)||g.role==="alternative"&&!key(g.group)||g.retroactive!==undefined&&typeof g.retroactive!=="boolean"||g.live!==undefined&&typeof g.live!=="boolean"||g.requires!==undefined&&(!Array.isArray(g.requires)||new Set(g.requires).size!==g.requires.length||g.requires.some(id=>!key(id)||id===g.id)))return false;goalIds.add(g.id);}
   if(!q.goals.some(g=>g.role==="required"||g.role==="alternative")||q.goals.some(g=>(g.requires||[]).some(id=>!goalIds.has(id)))||!orderedGoals(q))return false;
   ids.add(q.id);
  }
@@ -140,13 +140,13 @@ export function updateQuests(state,list,{allowDiscovery=true}={}){
    if(met&&!r.goals[g.id]?.done){r.goals[g.id]={done:true,at:stamp(state.clock)};events.push({id:q.id,type:"goal",goal:g.id,title:q.title});}
    if(g.live&&!met&&r.goals[g.id])delete r.goals[g.id];
   }
-  if(orderedGoals(q)&&!q.deferred&&goalsSatisfied(q,r)){r.status="success";r.resolvedAt=stamp(state.clock);if(q.successReputation&&state.brzezina){const old=state.brzezina.localReputation||0;state.brzezina.localReputation=Math.min(100,old+q.successReputation);r.reputationDelta=state.brzezina.localReputation-old;}if(!q.reward?.legacy)awardGeneralXP(state,"quest:"+q.id,q.difficulty>=5?100:25+10*q.difficulty,{repeatable:false});events.push({id:q.id,type:"success",title:q.title});}
+  if(orderedGoals(q)&&!q.deferred&&goalsSatisfied(q,r)){r.status="success";r.resolvedAt=stamp(state.clock);const region=q.location==="city_001"?state.cityEconomy:state.brzezina;if(q.successReputation&&region){const old=region.localReputation||0;region.localReputation=Math.min(100,old+q.successReputation);r.reputationDelta=region.localReputation-old;}if(!q.reward?.legacy)awardGeneralXP(state,"quest:"+q.id,q.difficulty>=5?100:25+10*q.difficulty,{repeatable:false});events.push({id:q.id,type:"success",title:q.title});}
   else r.status="in_progress";
  }
  return events;
 }
 export function questPresentation(state,list){
- return list.filter(q=>state.quests?.[q.id]).map(q=>{const r=state.quests[q.id];return {id:q.id,title:q.title,category:q.category,status:r.status,source:q.source,location:q.location,priority:q.priority,...(r.resolvedBy?{resolvedBy:r.resolvedBy}:{}),...(q.deadline?{deadlineAt:stamp(r.deadlineAt),remaining:questTrackable(r.status)||r.status==="suspended"?questDeadlineRemaining(state,q):null,deadlinePenalty:q.deadline.penalty,deadlineMinutes:q.deadline.minutes}:{}),...(r.failureReason?{failureReason:r.failureReason,reputationDelta:r.reputationDelta||0}:r.reputationDelta?{reputationDelta:r.reputationDelta}:{}),...(q.abandonable&&["accepted","in_progress","suspended"].includes(r.status)?{abandonable:true,abandonPenalty:q.deadline?Math.ceil(q.deadline.penalty/2):0}:{}),...((q.deferred&&goalsSatisfied(q,r))?{continuationPending:true}:{}),goals:q.goals.filter(g=>(g.role!=="hidden"||r.goals[g.id]?.done)&&(!g.reveal||r.goals[g.id]?.done||questConditionMet(g.reveal,state))&&(r.goals[g.id]?.done||goalReady(g,r))).map(g=>({id:g.id,label:g.label,role:g.role,...(g.group?{group:g.group}:{}),done:!!r.goals[g.id]?.done,at:stamp(r.goals[g.id]?.at)}))};});
+ return list.filter(q=>state.quests?.[q.id]).map(q=>{const saved=state.quests[q.id];const r={...saved,goals:{...saved.goals}};for(const g of q.goals)if(g.retroactive&&saved.status==="success"&&!r.goals[g.id]?.done&&questConditionMet(g.condition,state))r.goals[g.id]={done:true,at:saved.acceptedAt};return {id:q.id,title:q.title,category:q.category,status:r.status,source:q.source,location:q.location,priority:q.priority,...(r.resolvedBy?{resolvedBy:r.resolvedBy}:{}),...(q.deadline?{deadlineAt:stamp(r.deadlineAt),remaining:questTrackable(r.status)||r.status==="suspended"?questDeadlineRemaining(state,q):null,deadlinePenalty:q.deadline.penalty,deadlineMinutes:q.deadline.minutes}:{}),...(r.failureReason?{failureReason:r.failureReason,reputationDelta:r.reputationDelta||0}:r.reputationDelta?{reputationDelta:r.reputationDelta}:{}),...(q.abandonable&&["accepted","in_progress","suspended"].includes(r.status)?{abandonable:true,abandonPenalty:q.deadline?Math.ceil(q.deadline.penalty/2):0}:{}),...((q.deferred&&goalsSatisfied(q,r))?{continuationPending:true}:{}),goals:q.goals.filter(g=>(g.role!=="hidden"||r.goals[g.id]?.done)&&(!g.reveal||r.goals[g.id]?.done||questConditionMet(g.reveal,state))&&(r.goals[g.id]?.done||goalReady(g,r))).map(g=>({id:g.id,label:g.label,role:g.role,...(g.group?{group:g.group}:{}),done:!!r.goals[g.id]?.done,at:stamp(r.goals[g.id]?.at)}))};});
 }
 
 // Count each alternative group once. Only visible objectives count, to avoid spoilers.

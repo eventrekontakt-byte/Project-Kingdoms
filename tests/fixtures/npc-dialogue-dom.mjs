@@ -1,3 +1,5 @@
+import {isNewCity} from "../../engine/city-runtime.js";
+import {admittedCity,cityTopics,applyCityTopic,canCityTravel} from "../../story/chapter-city.js";
 import {dynamicTopics,applyDynamicTopic} from "../../systems/dynamic-contracts.js";
 import * as residentText from "../../engine/resident-dialogue.js";
 import {gameMinute} from "../../engine/city-npc-needs.js";
@@ -28,6 +30,7 @@ export function dialogueHarness(ui){
  ui.closeNPCDialogue=()=>{ui.activeNpc=null;generation++;buttons=[];};
  ui.cityBackground??=[];
  ui.activeCampaignId??=null;
+ for(const [key,value] of Object.entries({isNewCity,admittedCity,cityTopics,applyCityTopic,canCityTravel,labActive:()=>false}))ui[key]??=value;
  ui.refreshQuests??=()=>[];
  ui.npcGreeting??=n=>n.line||"Witaj";
 

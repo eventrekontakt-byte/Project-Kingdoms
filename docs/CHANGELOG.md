@@ -1,3 +1,6 @@
+# Alpha 0.4.3.5 — Quest System 2.0 · 26.12.2026
+Tablica Koronogrodu, wspólny runtime realnego rynku miejskiego, kontrakty, NPC, znaczniki i audyt M13. Release 040045, schema 10. [Raport](QUEST-SYSTEM-0.4.3.5.md).
+
 # Alpha 0.4.3.4 — Quest System 2.0 · 26.12.2026
 Dynamiczne zlecenia na brakujące surowce, escrow, rzeczywiste partie towarów, rozwiązanie przez NPC i zapis epizodów. Release 040044, schema 10. [Raport](QUEST-SYSTEM-0.4.3.4.md).
 

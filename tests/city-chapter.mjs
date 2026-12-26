@@ -8,6 +8,7 @@ import {createCityCrowd,stepCityCrowd,yieldCityCrowd} from "../engine/city-crowd
 import {QUESTS,MAIN_PROLOGUE_ID,MILL_ID,GOGOS_ID,GOGOS,TRAINING_ID,CITY_SIDE,admittedCity,planCityTravel,cityTopics,applyCityTopic} from "../story/chapter-city.js";
 import {validateQuestCatalog,updateQuests} from "../systems/quests.js";
 import {defaultProfile} from "../systems/hero-profile.js";
+import {addItems} from "../systems/inventory.js";
 import {normalizeVitals} from "../systems/vitals.js";
 import {normalizeMagic,revealMagic} from "../systems/magic.js";
 import {normalizeJournal} from "../systems/journal.js";
@@ -42,7 +43,7 @@ assert.equal(moved.quests[GOGOS_ID].status,"success");assert.equal(moved.quests[
 assert.equal(Object.keys(normalizeJournal(moved.journal).statements).filter(k=>k.includes(":training:")).length,7);
 for(const d of CITY_SIDE){
  const giver={id:"city_001."+d.giver,map:"city_001",floor:0,x:10,y:75};assert.ok(applyCityTopic(moved,giver,"city:"+d.id+"_accept").ok);updateQuests(moved,QUESTS);
- if(d.item){assert.equal(applyCityTopic(moved,giver,"city:"+d.id+"_finish").ok,false);moved.inventory.push({uid:"supply-"+d.id,itemId:d.item,quantity:d.quantity});}
+ if(d.item){assert.equal(applyCityTopic(moved,giver,"city:"+d.id+"_finish").ok,false);addItems(moved.inventory,[{itemId:d.item,quantity:d.quantity}]);}
  else{const contact={...giver,id:"city_001."+d.contact};assert.ok(applyCityTopic(moved,contact,"city:"+d.id+"_contact").ok);}
  assert.ok(applyCityTopic(moved,giver,"city:"+d.id+"_finish").ok);updateQuests(moved,QUESTS);
  assert.equal(moved.quests["side."+d.id+".v1"].status,"success");assert.equal(applyCityTopic(moved,giver,"city:"+d.id+"_finish").ok,false);
