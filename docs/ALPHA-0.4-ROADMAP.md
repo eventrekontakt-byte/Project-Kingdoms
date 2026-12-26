@@ -1,4 +1,7 @@
-# Project Kingdoms — gałąź Alpha 0.4
+# Project Kingdoms — gałąź Alpha 0.4 (archiwalny plan)
+
+**2026-12-26: starszy harmonogram zastąpiony decyzją D029.** Obowiązuje [harmonogram produkcyjny do 1.0](PRODUCTION-ROADMAP-1.0.md): 0.4.3 Quest System 2.0, 0.4.4 Item Expansion, 0.4.5 Combat 2.0. Kandydaci małych lokacji i aktywny atlas przeniesione do 0.5.0/0.5.4. Poniższe statusy historyczne, nie polecenie powtarzania wdrożeń. Zachować zaległe wymagania i odbiory.
+
 Stan: propozycja zakresu, 22.12.2026. Podstawy: GMS M13/M15/M28, MDS 1.0, MFS 1.0 i Lore Bible v0.3. Decyzje geograficzne, nazwy robocze i nowe zadania wymagają odbioru; nie stają się automatycznie kanonem.
 
 ## 0.4.0 — baza techniczna i atlas regionalny

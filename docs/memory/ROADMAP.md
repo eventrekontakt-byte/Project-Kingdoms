@@ -1,3 +1,24 @@
+# Aktualny plan produkcji — D029 (2026-12-26)
+
+**Obowiązujący szczegółowy harmonogram:** [PRODUCTION-ROADMAP-1.0](../PRODUCTION-ROADMAP-1.0.md).
+Baza: 0.4.2.20 (a3949c6); najbliższa planowana aktualizacja: 0.4.3 Quest System 2.0. Nie wdrażano nowych mechanik w tym commicie dokumentacyjnym.
+
+| Wersja | Temat | Stan |
+|---|---|---|
+| 0.4 | Foundations of Adventure | w toku; 0.4.2.20 → 0.4.3–0.4.9 |
+| 0.5 | The Living World | plan |
+| 0.6 | Fortune & Legacy | plan |
+| 0.7 | Crowns & Conquests | plan |
+| 0.8 | Age of Legends | plan; 0.8.9 Feature Complete |
+| 0.9 | The Final Polish | beta, wyłącznie QA/poprawki/balans/optymalizacja |
+| 1.0 | The Great Awakening | premiera po odbiorze GMS M30.7 |
+
+Numeracja 0.X.Y i szczegółowy zakres w pełnej roadmapie. Zawsze zweryfikować HEAD i kod przed implementacją, rozszerzać istniejące mechaniki, nie powtarzać zamkniętych partii. GDD/GMS, MDS/MFS i Lore Bible nadal obowiązują; stara kolejność produkcyjna zostaje zastąpiona. Otwarte bramki nie są automatycznie zaliczone. Koniec dostępnej fabuły: Gogos; kolejne rozdziały dopiero po decyzji autora.
+
+## Poprzedni harmonogram — zapis historyczny, nie instrukcja kolejności
+
+Poniższy zapis zachowano dla zaległych wymagań i kontekstu. Statusy z 25.11–18.12 są historyczne, należy je zweryfikować względem aktualnego kodu; nie odtwarzać wykonanych funkcji. Szczegóły map i DNS przenosić do odpowiednich aktualizacji oraz bieżącego audytu.
+
 # Plan produkcji — CMS 1.0
 2026-11-25. Plan operacyjny, nie nowy zakres gry.
 - [x] Alpha 0.3.44 Pass I / r14 — audyt techniczny.

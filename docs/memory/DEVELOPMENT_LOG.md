@@ -571,3 +571,5 @@ Baza 0.4.2.16. POLISH-005: dialogi, standardowa walka w Brzezinie, woda, pola, H
 # Alpha 0.4.2.18 — finał dostępnej fabuły · 24.12.2026
 Punkt końcowy kampanii: pierwsza rozmowa z Gogosem w Koronogrodzie. Szkolenie dostępne osobno jako opcjonalna czynność. Poprawiono kierowanie znaczników do wejść, dostępność rozmowy z Gogosem, podgląd wyglądu i przejścia ilustracji. Baza pełna 0.4.2.17; schema 10, release 040038. Testy Node PASS, bez manualnego testu Chromium/Android. Raport: docs/POLISH_0.4.2.18.md.
 
+## 2026-12-26 — D029 / Roadmap 1.0
+Wersja gry: 0.4.2.20 (a3949c6, tablica ogłoszeń); repozytorium odczytane, audyt kodu i dokumentacji, aktualizacja harmonogramu na polecenie właściciela. [Plan](../PRODUCTION-ROADMAP-1.0.md). Zaktualizowano handover, stan, backlog, reguły, rejestr decyzji, README i oznaczono wcześniejsze plany jako historyczne. Kolejna planowana wersja 0.4.3, nie rozpoczęta. Wyłącznie dokumentacja; bez zmiany mechanik, wersji gry, map, zapisów lub wyników testów runtime.

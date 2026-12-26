@@ -1,41 +1,22 @@
-# Alpha 0.4.2.18 — finał dostępnej fabuły · 24.12.2026
-Punkt końcowy kampanii: pierwsza rozmowa z Gogosem w Koronogrodzie. Szkolenie dostępne osobno jako opcjonalna czynność. Poprawiono kierowanie znaczników do wejść, dostępność rozmowy z Gogosem, podgląd wyglądu i przejścia ilustracji. Baza pełna 0.4.2.17; schema 10, release 040038. Testy Node PASS, bez manualnego testu Chromium/Android. Raport: docs/POLISH_0.4.2.18.md.
+# Aktywny backlog — 0.4.2.20 / D029 · 2026-12-26
 
-# Aktualny checkpoint 0.4.2.17
-- Ręczny odbiór drogi do Brzeziny, Kruka/Sęka, nocnego oświetlenia, pozycji zegara i ikon potrzeb na PC/Android.
-- Dalsze rozszerzenie rolnictwa o wielopolowe uprawy własnościowe i prawdziwe umowy z NPC poza dotychczasowym polem pilotażowym.
-- Synchronizacja paczki z nowszym repozytorium po potwierdzeniu właściwej bazy.
+Kolejność i zakres przyszłych wersji: [PRODUCTION-ROADMAP-1.0](../PRODUCTION-ROADMAP-1.0.md). Wersja 0.4.2.20 istnieje; nie powtarzać wdrożenia tablicy/zakupu/remontów. Zawsze porównać aktywną implementację (w tym wersjonowane importy) ze stanem poniżej.
 
-# POLISH-004 — odbiór
-- QA Chromium/Android, rozbudowa walki i podróży kolejnych towarzyszy.
+| Priorytet | Zadanie |
+|---|---|
+| P0, przed rozbudową | Sprawdzić HEAD, CI i regresje aktywnego wydania; ręczny odbiór PC/Android/offline ścieżki fabularnej do Gogosa oraz 0.4.2.19 remontów i 0.4.2.20 tablicy. Krytyczne błędy pierwsze. |
+| P0, następna planowana partia | 0.4.3 Quest System 2.0: audyt istniejącego M13 i lokalnych liczników, ścieżki alternatywne, terminy/porażka, integracja ogłoszeń, NPC i gospodarki, znaczniki, stan zapisu, jednorazowe nagrody. Nie tworzyć drugiego silnika zadań. Nie kontynuować głównej fabuły poza Gogosa. |
+| P1, 0.4.4 | Rozszerzenie istniejącej bazy przedmiotów; grafiki, jakość, pochodzenie, zużycie i naprawy. |
+| P1, 0.4.5–0.4.8 | Rozszerzenie walki, towarzyszy, rozwoju, nauczycieli, interakcji i RRS; zweryfikować istniejące testy i funkcje, uzupełnić rzeczywiste braki. |
+| P1, 0.4.9 / 0.5.0–0.5.1 | Zaległe bramki odbioru MTL/MFS/MDS, Koronogród r2 i Brzezina r7, AGES/legacy, DNS/RRS; nie zastępować map bez odbioru. |
+| P1, 0.5–0.8 | Dalszy zakres według roadmapy; grafiki i naprawy niezbędne do bieżących funkcji realizować w ich etapach. |
 
-# POLISH-003 — odbiór
-- Przegląd pierwszej rozmowy (I, bandaż, wznowienie), panel skrzyni na PC/Android, nawigacja zakładek i zakup atutów, reakcje Jasona. Testy Node PASS, browser do potwierdzenia.
+## Zaległe wymagania techniczne do weryfikacji
 
-# Aktualizacja POLISH-002
-- QA: realny most przy szerokim viewport, ekran porażki i powrót z żywego zapisu, balans Jasona w obozie. Node PASS; Chromium/Android do odbioru. Stary zapis martwego bohatera wymaga innego checkpointu lub nowej kampanii.
-- CI 260257e: wszystkie cztery Brzezina PASS; city runtime czeka na ponowny test po aktualizacji selektora Esc → DEV.
+- Wspólny runtime NPC i stanowisk (rezerwacja, uprawnienia, rzeczywiste zasoby, produkcja, animacje, zapis, przerwania).
+- Funkcjonalne wnętrza i mapy: odbiór wariantów rendererów, poprawne portale/domowe drzwi, dostępność, aktualizacja offline, Android.
+- Ręczny odbiór dialogów i eskorty, znaczników, walki Kruka/Sęka, łupu, potrzeb i zegara, interakcji w budynkach; źródła: [audyt](../AUDYT_0.4.2.12.md), [audyt budowania](../../AUDYT_0.4.2.15.md), [raport 0.4.2.18](../POLISH_0.4.2.18.md).
+- Dalsze rolnictwo, wielopolowe uprawy własnościowe, rzeczywiste umowy z NPC: 0.6.5. Pełne M09: 0.8.0. Dalsza fabuła: 0.8.3 po zatwierdzeniu.
+- Stare wpisy zawierające zakres już wykonany i historyczne wyniki testów zachowano w Git; [poprzedni backlog](https://github.com/eventrekontakt-byte/Project-Kingdoms/blob/a3949c61186f88bddf498ccad6864ecece1bb4bc/docs/memory/BACKLOG.md). Nie uznawać poprzednich statusów za aktualne bez weryfikacji.
 
-# Aktualizacja POLISH-001
-
-- QA: zrzut i test przeglądarkowy menu ESC, paska i panelu interakcji; sprawdzenie przejść Jasona i marszu czterech ocalałych do karczmy na rzeczywistej mapie r7, nocne drzwi i narzędzia.
-- Dalsze: fizyczne klucze/rozbudowana własność domów i indywidualne przypisania slotów.
-
-# Aktywny backlog — CMS 1.0
-
-Archiwalny checkpoint 2026-12-18 | Alpha 0.3.194 | DNS-CITY R4 31379ab — R3.1 komplet sześciu CI PASS; R4 lokalny Node rzeczywistej mapy PASS, dedykowany 50304436822 Node+Chromium PASS, full 50304437101 w toku, pozostałe 1/4 PASS, reszta w toku. D026: najpierw DNS Miasta 1, potem Brzezina R4A.
-Szczegóły zamkniętych partii: DEVELOPMENT_LOG i historia Git (573b47b).
-
-| ID | Priorytet | Otwarte zadanie / kryterium |
-|---|---|---|
-| INTERACTION-001 | P0 aktywne | 0.4.2.3: indeks obiektów/dekoracji, 25 animacji CTL, storage/sen/ogień wg stacji, mycie/modlitwa. Node PASS; CI/Android i natywne RRS, brakujące funkcje wyposażenia, odbiór animacji narzędzi. Priorytet przed Miastem 1. |
-| CH1-SIDE-001 | Kod i QA zamknięte | 0.4.2.2: 7 zadań, Node PASS; cca4508 4/4, c067411 Brzezina/Chromium PASS z realnym smoke Wery. Odbiór fizycznego Androida i balans do sprawdzenia. |
-| M05 — rozwój | P0 aktywne | Alpha 0.4.1.5: 8 atutów, 27 specjalizacji i 5 stopni, skuteczna praktyka, premia konkretnej czynności; testy lokalne PASS, nowy CI i balans. Dalej szkolenia realnych NPC (czas/koszt/warunki), specjalizacje zbieractwa i obrony. |
-| DNS-CITY R4/R5 | P0 aktywne | R4: publiczny plan dnia, realne źródło wody/ława/kram, ograniczona ścieżka, zapis i QA. R5: prawdziwe stanowiska RRS, współdzielone prawa/rezerwacja, rzeczywiste zapasy/czas, animacje i praca bez fikcyjnych zawodów/domów. Następnie NPC–NPC, osobowość, dialog/pamięć, reakcje i integracja. |
-| BRZEZINA-INTERACTION R4A | P0 po DNS-CITY | NPC i zajętość stanowisk, prawa dostępu do obiektów/pomieszczeń, rezerwacja/zwalnianie, wspólne akcje, handel i produkcja z rzeczywistych zapasów, dostawy rudy do kuźni, odroczone czynności/przerwania i zapis. Najpierw pilot, bez fikcyjnych NPC i zasobów. |
-| BRZEZINA-INTERACTION R5 | P0 po R4A | Audyt 442 stanowisk i pozostałych sensownych obiektów, PC/Android/offline, save, balans, animacje, ergonomia i odbiór. D025 przed transferem. |
-| MINING / M05 | Odłożone | Autorskie złoże/ID, właściciel/prawo, dostęp, narzędzie, zużycie, czas M28, skończona ilość i zapis. NTL grafiki nie tworzą złoża. |
-| STORY-001B R4B | P0 odbiór | WIP 0.4.2.0: rzeczywisty transfer z prologu do Brzeziny i dwa questy, Node PASS; runtime/Android/CI oraz fizyczne odprowadzenie ocalonych do sprawdzenia. |
-| CH1-002 | P0 odbiór | WIP 0.4.2.1: MFS r1, skrzynia i M09 pilot, Jason/Gogos; Node PASS. Odbiór browser/Android/AGES i CI. |
-| CH1-003 | P0 odbiór | WIP 0.4.2.7 Koronogród, 10 imiennych NPC + tłum, 6 zadań, Gogos, 2 czary, Node PASS. Odbiór PC/Android, balans. |
-| CH1-004–005 | P0 kolejna partia | Pełne M09
+0.9.X: wyłącznie testy, błędy, korekty statystyk, balans i optymalizacja. Bez dodawania funkcji.

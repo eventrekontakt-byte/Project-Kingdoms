@@ -14,7 +14,7 @@ Pełna paczka z Poligonem 0.4.2.16. Poprawki kampanii, walki, gospodarki i HUD: 
 
 Offline 2D fantasy RPG and kingdom simulation — projekt rozwijany etapami zgodnie z GDD 1.0.
 
-## Alpha 0.4.2.12 — stabilizacja kampanii
+## Historyczne informacje — Alpha 0.4.2.12 i wcześniejsze
 
 [Audyt i ograniczenia wersji](docs/AUDYT_0.4.2.12.md) · Wersja lokalna do testów przeglądarkowych.
 
@@ -61,9 +61,11 @@ Menu pauzy (Esc), pasek 1–8 i F/Użyj, zdrowie/energia/mana, animacje na bohat
 - `docs/TESTS-0.1.md` — testy do przeprowadzenia.
 
 ## Plan
-0.1 fundamenty → 0.2 świat i eksploracja → 0.3 postać i walka → 0.4 gospodarka → 0.5 budownictwo → 0.6 żyjący świat → 0.7 wojsko i polityka → 0.8 magia i religia → 0.9 integracja → 1.0 wydanie.
+**Aktualny zatwierdzony [harmonogram produkcyjny 0.4–1.0](docs/PRODUCTION-ROADMAP-1.0.md) (D029, 26.12.2026).**
+
+0.4 Foundations of Adventure → 0.5 The Living World → 0.6 Fortune & Legacy → 0.7 Crowns & Conquests → 0.8 Age of Legends → 0.9 The Final Polish (wyłącznie testy, naprawy, balans i optymalizacja; bez nowych mechanik/zawartości) → 1.0 The Great Awakening. Wersja bazowa 0.4.2.20; następna planowana 0.4.3 Quest System 2.0. Wymagania GDD/GMS/MDS/MFS pozostają obowiązujące.
 
 Gra powstaje jako oddzielny projekt; archiwalny Universal Engine jest wyłącznie źródłem rozwiązań technicznych.
 
 ## Pamięć produkcyjna
-Nowy czat: rozpocznij od [CHAT_HANDOVER.md](docs/memory/CHAT_HANDOVER.md) oraz [WORK_RULES.md](docs/memory/WORK_RULES.md). Aktualny [stan projektu](docs/memory/PROJECT_STATE.md), [backlog](docs/memory/BACKLOG.md), [plan](docs/memory/ROADMAP.md), [decyzje](docs/memory/DECISIONS.md) i [dziennik](docs/memory/DEVELOPMENT_LOG.md).
+Nowy czat: rozpocznij od [CHAT_HANDOVER.md](docs/memory/CHAT_HANDOVER.md) oraz [WORK_RULES.md](docs/memory/WORK_RULES.md), następnie odczytaj [obowiązującą roadmapę](docs/PRODUCTION-ROADMAP-1.0.md) dla zadanej wersji. Aktualny [stan projektu](docs/memory/PROJECT_STATE.md), [backlog](docs/memory/BACKLOG.md), [plan](docs/memory/ROADMAP.md), [decyzje](docs/memory/DECISIONS.md) i [dziennik](docs/memory/DEVELOPMENT_LOG.md).

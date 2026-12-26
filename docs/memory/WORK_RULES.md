@@ -1,7 +1,7 @@
 # WORK_RULES — CMS 1.0
-Aktualizacja: 2026-11-25. [Szczegóły CMS](CMS_1.0.md).
+Aktualizacja: 2026-12-26. [Szczegóły CMS](CMS_1.0.md).
 
-- Start: tylko CHAT_HANDOVER.md i ten plik z main; sprawdź HEAD i wskazany checkpoint (bez pełnego diffu). Nie wczytuj automatycznie całej pamięci, historii czatów ani dokumentacji. Odczytuj właściwe sekcje GDD/MDS/MFS i potrzebne pliki na żądanie.
+- Start: CHAT_HANDOVER.md i ten plik z main; sprawdź HEAD i checkpoint. Przed wyborem kolejnego etapu odczytaj [harmonogram D029](../PRODUCTION-ROADMAP-1.0.md), w szczególności właściwą sekcję wersji. Nie wczytuj automatycznie całej pamięci, historii czatów ani dokumentacji. Odczytuj właściwe sekcje GDD/MDS/MFS i potrzebne pliki na żądanie.
 - GitHub jest trwałym źródłem kodu i stanu; GDD/MDS/MFS źródłem wymagań. W razie konfliktu wyjaśnij go, nie zmieniaj zatwierdzonych standardów. Produkcja hybrydowa, Android priorytetem, zachowuj starsze rewizje i kompatybilność; bez usuwania funkcji bez zgody. Najpierw błędy.
 - Jedno polecenie = jedna zamknięta partia lub checkpoint WIP; duże prace dziel wewnętrznie; zgodnie z D016 samodzielnie realizuj zatwierdzony zakres bez mikroakceptacji i bez przymusowej zmiany czatu. Zatrzymuj się przy rzeczywistym blokerze lub decyzji wykraczającej poza delegowany zakres. Przetwarzaj duże dane w narzędziu, zwracaj liczniki, wybrane ID i błędy; porcjuj odczyty, nie wklejaj pełnych katalogów/logów.
 - Po każdej partii (także WIP przed ryzykowną operacją) zapisz i zweryfikuj checkpoint: CHAT_HANDOVER i PROJECT_STATE nadpisuj aktualnym stanem, BACKLOG aktualizuj aktywne pozycje; DEVELOPMENT_LOG i CHAT_LOAD_LOG uzupełniaj krótkim wpisem, bez czytania całych rejestrów do kontekstu. DECISIONS/ROADMAP tylko przy zmianach. Historia w Git i raportach. Cele: handover <=3000, reguły <=4000, stan i backlog <=5000 znaków każdy.
@@ -10,3 +10,4 @@ Aktualizacja: 2026-11-25. [Szczegóły CMS](CMS_1.0.md).
 - Uzupełniaj funkcjonalne wyposażenie, meble, narzędzia, dekoracje zgodnie z przeznaczeniem, bez blokowania przejść; kontroluj wizualnie. Ogólny przegląd II-B11 zakończony, nie powtarzaj masowego meblowania; tylko uzasadnione braki.
 - Repo publiczne: bez sekretów, danych osobistych i pełnych rozmów.
 - D024: wszystkie samodzielne grafiki AGES rejestruj w bibliotekach Asset Managera; używaj zarządzanych wariantów, testuj ścieżki, nie twórz ukrytych assetów. Efekty proceduralne dokumentuj osobno.
+- D029: stosować aktualny harmonogram; przed pracą sprawdzać aktywny kod i testy, rozszerzać istniejące systemy, unikać duplikatów. Każda nowa mechanika — stanowisko/pilot na Poligonie DEV, kiedy zasadne. Krytyczne błędy naprawiać na bieżąco. 0.9.X to feature freeze: tylko QA, błędy, statystyki, balans i optymalizacja, bez nowej zawartości.

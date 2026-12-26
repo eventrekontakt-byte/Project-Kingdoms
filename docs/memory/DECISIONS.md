@@ -79,3 +79,6 @@ Data 2026-11-25; użytkownik zaakceptował skorygowane podejście po wskazaniu p
 
 ## D028 — Klejnoty Adanosa
 2026-12-24: autor potwierdził nazwę „Klejnoty Adanosa”. Obowiązuje w dialogach Jasona i Gogosa oraz w dzienniku.
+
+## D029 — harmonogram produkcyjny do 1.0
+2026-12-26; status: zaakceptowany przez właściciela projektu (polecenie zapisania harmonogramu w dokumentacji dla przyszłych czatów). Źródło: audyt Alpha 0.4.2.20 na podstawie HEAD a3949c6 i GDD/GMS/MDS/MFS/Lore Bible; zatwierdzona roadmapa [PRODUCTION-ROADMAP-1.0](../PRODUCTION-ROADMAP-1.0.md). Kolejność: 0.4 fundamenty RPG (następna 0.4.3 Quest System 2.0), 0.5 żyjący świat, 0.6 gospodarka i majątek, 0.7 wojsko/polityka/dynastie, 0.8 magia/fabuła/oprawa, 0.9 beta wyłącznie testy/naprawy/statystyki/balans/optymalizacja, 1.0 wydanie. Minigry, czytelne książki, codzienne aktywności, transport i odzyskiwanie/renowacja wozów w 0.5. Rozbudowywać istniejące mechaniki, nie tworzyć duplikatów. Zastępuje wcześniejszy harmonogram wydawniczy, nie wymagania GDD/GMS/MDS/MFS, kanon ani warunki odbioru. Rozszerzone liczby zawartości pozostają celami roboczymi, konkretne projekty mechanik i fabuła do opracowania. Nie oznacza wdrożenia ani rozpoczęcia 0.4.3.
