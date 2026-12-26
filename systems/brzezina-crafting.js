@@ -98,14 +98,16 @@ export function useCraft(state,o,action){return craftBatch(state,o,action.slice(
 // M07: restoration of the very same physical item, not crafting a replacement.
 // The station/permission/approach checks are shared with regular production.
 const repairProfiles=Object.freeze({
- ...Object.fromEntries(["sword","greatsword","mace","warhammer","dagger","axe","greataxe","spear","halberd","crossbow","pickaxe","builder_kit","iron-helmet"].map(id=>[id,{recipe:"dagger",material:"iron-bar"}])),
+ ...Object.fromEntries(["sword","greatsword","mace","warhammer","dagger","axe","greataxe","spear","halberd","crossbow","pickaxe","builder_kit","iron-helmet","chainmail","iron-bracers","iron-greaves","iron-ring","amber-ring","garnet-medallion"].map(id=>[id,{recipe:"dagger",material:"iron-bar"}])),
  ...Object.fromEntries(["shield","shortbow","longbow","fishing-rod","wood-pendant"].map(id=>[id,{recipe:"bowl",material:"plank"}])),
  clothes:{recipe:"clothes",material:"nature.gather_wild_flax"},
  gambeson:{recipe:"clothes",material:"nature.gather_wild_flax"},
  "linen-trousers":{recipe:"clothes",material:"nature.gather_wild_flax"},
  "leather-vest":{recipe:"clothes",material:"fauna.roe-hide"},
  "leather-boots":{recipe:"clothes",material:"fauna.roe-hide"},
- "leather-gloves":{recipe:"clothes",material:"fauna.rabbit-hide"}
+ "leather-gloves":{recipe:"clothes",material:"fauna.rabbit-hide"},
+ ...Object.fromEntries(["linen-hood","travel-cloak","linen-tunic"].map(id=>[id,{recipe:"clothes",material:"linen-cloth"}])),
+ ...Object.fromEntries(["leather-cap","leather-belt"].map(id=>[id,{recipe:"clothes",material:"tanned-leather"}]))
 });
 export function repairCandidates(state,o){
  const recipes=craftingRecipes(o);

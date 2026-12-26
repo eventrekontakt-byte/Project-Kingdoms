@@ -64,7 +64,7 @@ console.log("PASS M05 perks: eight catalog IDs, level/attribute/prerequisite/cos
 
 // M05: action-specific specialties, no free practice, manual rank increase.
 const {SPECIALIZATIONS,specializationRows,advanceSpecialization,recordSpecializationPractice,specializationBonus,normalizeSpecializations}=await import("../systems/specializations.js");
-assert.equal(SPECIALIZATIONS.length,36);assert.equal(new Set(SPECIALIZATIONS.map(s=>s.id)).size,36);
+assert.equal(SPECIALIZATIONS.length,64);assert.equal(new Set(SPECIALIZATIONS.map(s=>s.id)).size,64);
 const specHero=fresh(5),sid="combat.oneHanded.light",viewBefore=progressionView(specHero);
 specHero.combatSkills={oneHanded:{level:19,xp:7}};
 assert.ok(recordSpecializationPractice(specHero,sid,10));assert.equal(advanceSpecialization(specHero,sid),false);

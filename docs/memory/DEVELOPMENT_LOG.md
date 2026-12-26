@@ -593,3 +593,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-26 | 0.4.4.3 | M07 znaleziska, lektura i demontaż | ../ITEM-SYSTEM-0.4.4.3.md |
 
 | 2026-12-26 | 0.4.4.4 | M07 ulepszanie, personalizacja, lektury i audyt | ../ITEM-SYSTEM-0.4.4.4.md |
+
+| 2026-12-26 | 0.4.4.5 | M07 34 przedmioty, 28 receptur, zapasy, produkcja i DEV | ../ITEM-SYSTEM-0.4.4.5.md |

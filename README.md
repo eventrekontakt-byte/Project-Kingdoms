@@ -1,3 +1,6 @@
+# Alpha 0.4.4.5 — Item Expansion: rozszerzenie katalogu
+34 nowe przedmioty z ikonami, 28 receptur, nowe zapasy i produkcja NPC oraz 6 zestawów DEV. 125 definicji, 58 receptur, 64 specjalizacje. [Raport](docs/ITEM-SYSTEM-0.4.4.5.md).
+
 # Alpha 0.4.4.4 — Item Expansion: ulepszanie i personalizacja
 Ulepszanie jakości, nazwy i napisy, historia wyposażenia, dwie lektury, audyt M07. [Raport](docs/ITEM-SYSTEM-0.4.4.4.md).
 

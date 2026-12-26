@@ -551,3 +551,6 @@ Checkpoint M13 Koronogrodu i regresji. Brak pomiaru limitu rozmowy.
 
 ### 2026-12-26 — 0.4.4.4
 - Checkpoint M07: 91 definicji, ulepszenia, personalizacja, historia, lektury i regresje. Kolejna partia Combat 2.0.
+
+### 2026-12-26 — 0.4.4.5
+- Checkpoint M07: 125 definicji, 58 receptur, 64 specjalizacje. Kolejny etap: Combat 2.0.

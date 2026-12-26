@@ -1,7 +1,7 @@
 import {FACILITIES,WORKERS,workshopPreview,workshopStockUsed,STOCK_LIMIT,recipesFor} from "../systems/estate-production.js?v=1.0.0";
 import {METHODS} from "../systems/crafting-catalog.js?v=1.0.0";
 import {definition} from "../systems/inventory.js?v=1.2.0";
-import {QUALITY_LABELS} from "../assets/catalogs/items/item-catalog.js?v=1.3.5";
+import {QUALITY_LABELS} from "../assets/catalogs/items/item-catalog.js?v=1.3.6";
 import {itemIcon} from "./item-art.js?v=1.0.0";
 const costText=o=>Object.entries(o).map(([id,n])=>definition(id).name+" ×"+n).join(" · ");
 export function workshopTools({el,btn,dialog,tool,choose}){

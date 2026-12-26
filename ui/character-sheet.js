@@ -5,7 +5,7 @@ import {attributeCost,spendAttribute,perkRows,spendPerk} from "../systems/progre
 import {craftingRows} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {gatheringRows} from "../systems/world-items.js?v=1.6.0";
 import {characterSheet} from "../systems/character-sheet.js?v=1.2.0";
-import {SLOTS} from "../assets/catalogs/items/item-catalog.js?v=1.3.5";
+import {SLOTS} from "../assets/catalogs/items/item-catalog.js?v=1.3.6";
 export function setupCharacterSheet({getState,canOpen,onOpen,onClose,drawHero=async()=>false}){
  const $=id=>document.getElementById(id),panel=$("characterPanel");
  let revision=0;

@@ -1,6 +1,6 @@
 import {CRAFT_SKILLS,METHODS,craftingRecipes,craftPreview,repairCandidates,repairPreview,salvageCandidates,salvagePreview,improvementCandidates,improvementPreview} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {definition,itemName} from "../systems/inventory.js?v=1.2.0";
-import {QUALITY_LABELS} from "../assets/catalogs/items/item-catalog.js?v=1.3.5";
+import {QUALITY_LABELS} from "../assets/catalogs/items/item-catalog.js?v=1.3.6";
 import {itemIcon} from "./item-art.js?v=1.0.0";
 export function closeCraftWindow(){const d=document.getElementById("craftPanel");if(d){if(d.open)d.close();d.remove();}}
 export function openCraftWindow({state,object,commit,repair,salvage,improve,onClose}){

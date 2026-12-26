@@ -75,7 +75,13 @@ export const kits={
  "Budowa":{wood:10,plank:10,"iron-bar":3,bowl:1},
  "Uprawy":{grain:4,"nature.herb_mint":4,"nature.herb_chamomile":4,"nature.gather_onion_wild":4},
  "Prowiant":{bread:3,cheese:2,bandage:4,"water-flask":1},
- "Narzędzia":{pickaxe:1,"fishing-rod":1,axe:1,builder_kit:1}
+ "Narzędzia":{pickaxe:1,"fishing-rod":1,axe:1,builder_kit:1},
+ "Nowe pancerze":{"chainmail":1,"iron-bracers":1,"iron-greaves":1,"leather-cap":1},
+ "Nowa odzież":{"linen-hood":1,"travel-cloak":1,"linen-tunic":1,"leather-belt":1},
+ "Klejnoty i biżuteria":{"amber-gem":2,"garnet-gem":2,"iron-ring":2,"amber-ring":1,"garnet-medallion":1},
+ "Półprodukty":{"linen-cloth":4,"tanned-leather":3,"iron-nails":6,"iron-rivets":8,"leather-straps":4,"wooden-handle":2,salt:4},
+ "Nowy prowiant":{"mushroom-stew":1,"roast-venison":1,"herb-bread":1,"cheese-pie":1,"smoked-fish":1,"berry-pastry":1,"blueberry-juice":1,"mint-berry-drink":1},
+ "Leki i lektury":{"herbal-poultice":1,"restorative-balm":1,"healing-elixir":1,"field-cookbook":1,"merchant-ledger":1,"gem-notes":1}
 };
 export function giveLab(state,items){
  if(!state.buildingEdits?.labV1)throw Error("Poza poligonem.");

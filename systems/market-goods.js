@@ -2,7 +2,7 @@
 // "stock" remains the aggregate seen by the economy. "lots" stores the
 // physical merchandise that has individual quality/provenance; the difference
 // is anonymous standard stock from legacy saves and abstract production.
-import {QUALITY,QUALITY_LABELS} from "../assets/catalogs/items/item-catalog.js?v=1.3.5";
+import {QUALITY,QUALITY_LABELS} from "../assets/catalogs/items/item-catalog.js?v=1.3.6";
 import {definition,itemName,conditionMultiplier,normalizeInventory,addItems} from "./inventory.js?v=1.2.0";
 export const MAX_STOCK=99;
 const nsum=rows=>rows.reduce((n,r)=>n+r.quantity,0);

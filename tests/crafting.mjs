@@ -29,7 +29,7 @@ for(const r of RECIPES){
  assert.equal(qty(state,"coins"),100-r.fee);
  for(const id of Object.keys(r.inputs))assert.equal(qty(state,id),0);
 }
-assert.equal(RECIPES.length,30);assert.equal(craftingRows({}).length,7);
+assert.equal(RECIPES.length,58);assert.equal(craftingRows({}).length,7);
 assert.equal(craftQuality(0,30).score,37.5);assert.equal(craftQuality(0,30,100,100,50,10).quality,"good");
 assert.deepEqual(marketRecipe({id:"plank",max:10,runs:2}),[{wood:2},"plank",1,10,2]);
 const {state,o}=setup("dagger",2);
@@ -55,7 +55,7 @@ for(const breakState of [
 }
 const fish=setup("fish");fish.state.objects[fish.o.id].fireUntil=481;assert.equal(craftBatch(fish.state,fish.o,"fish").ok,false);
 const locked=setup("sword");assert.equal(craftBatch(locked.state,locked.o,"sword").ok,false);
-console.log("PASS 30 shared recipes, station access, 7 skills, four methods, batch atomicity, unique gear, payment, elapsed time, material legality, stove and skill gates");
+console.log("PASS 58 shared recipes, station access, 7 skills, four methods, batch atomicity, unique gear, payment, elapsed time, material legality, stove and skill gates");
 
 // Real Brzezina workshop, including a destroyed named item and live market.
 {

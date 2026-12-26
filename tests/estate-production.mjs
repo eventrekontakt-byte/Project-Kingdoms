@@ -14,7 +14,7 @@ const m=estateManager(bundle,state),p=m.plots.get(grant),act=(op,args)=>m.change
 act("buy");const beforePlan={...state.player};Object.assign(state.player,p.fronts[0]);const plan=m.suggest(p,0,2);act("plan",plan);for(let stage=0;stage<3;stage++)act("build",{stage});
 state.player=beforePlan;
 const b=()=>m.get()[grant].building,ws=pos=>b().workshops[pos],qty=(rows,id)=>rows.filter(r=>r.itemId===id).reduce((n,r)=>n+r.quantity,0),inv=id=>qty(state.inventory,id);
-assert.equal(Object.values(FACILITIES).length,8);assert.equal(new Set(Object.keys(FACILITIES).flatMap(k=>recipesFor(k).map(r=>r.id))).size,21);
+assert.equal(Object.values(FACILITIES).length,8);assert.equal(new Set(Object.keys(FACILITIES).flatMap(k=>recipesFor(k).map(r=>r.id))).size,58);
 const fail=(op,args)=>{const before=structuredClone(state);assert.throws(()=>act(op,args));assert.deepEqual(state,before);};
 fail("workshop_install",{kind:"carpenter",pos:0});Object.assign(state.player,p.fronts[0]);
 fail("workshop_install",{kind:"smith",pos:1});
@@ -57,4 +57,4 @@ for(const row of [...ws(1).stock])act("workshop_take",{pos:1,uid:row.uid,quantit
 assert.equal(inv("dagger"),2);assert.equal(new Set(state.inventory.filter(r=>r.itemId==="dagger").map(r=>r.uid)).size,2);assert.equal(inv("coins"),12);
 act("workshop_remove",{pos:1,confirm:true});assert.equal(b().workshops[1],undefined);act("workshop_remove",{pos:2,confirm:true});
 assert.ok(!Object.keys(b().workshops).length);act("remove",{confirm:true});
-console.log("PASS estate workshops: 8 types, 21 recipes, proximity, installation, personal production, reserved materials/fuel/wages, shifts, pause, persistence, no duplicate ticks, cancellation, unique outputs, repair, collection and demolition");
+console.log("PASS estate workshops: 8 types, 58 recipes, proximity, installation, personal production, reserved materials/fuel/wages, shifts, pause, persistence, no duplicate ticks, cancellation, unique outputs, repair, collection and demolition");
