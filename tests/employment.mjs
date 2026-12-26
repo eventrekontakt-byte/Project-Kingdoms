@@ -1,0 +1,51 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {EMPLOYERS,employmentOffers,completeEmployment,employmentState,EMPLOYMENT_KEY,DAILY_WORK_MINUTES} from "../systems/employment.js";
+import {careerState,certifyProfession} from "../systems/professions.js";
+import {defaultProfile} from "../systems/hero-profile.js";
+import {normalizeVitals} from "../systems/vitals.js";
+import {normalizeInventory} from "../systems/inventory.js";
+import {normalizeEncounter} from "../systems/party-combat.js";
+import {progressionView} from "../systems/progression.js";
+import {loadBrzezinaDev} from "../engine/mfs/brzezina-dev.js";
+import {registerMfs} from "../engine/mfs/core.js?v=0.3.29";
+import {populate,villageState} from "../engine/brzezina-life.js";
+import {serializeGame,loadGame} from "../save/storage.js";
+import {onDuty} from "../engine/npc-day.js";
+import {loadCityR2} from "../engine/city-runtime.js";
+import {createNamedPopulation} from "../engine/npc-world.js";
+import {CITY_RESIDENTS} from "../engine/city-residents.js";
+const {bundle}=await loadBrzezinaDev("maps/",async path=>({ok:true,json:async()=>JSON.parse(await readFile(path,"utf8"))}));registerMfs(bundle);
+function fixture(){
+ const player={...bundle.spawn,floor:0,heroProfile:defaultProfile()};player.vitals=normalizeVitals({},player);
+ return {player,inventory:normalizeInventory([{itemId:"coins",quantity:15}]),equipment:{},camera:{zoom:1},objects:{},encounter:normalizeEncounter({version:1}),clock:{day:1,hour:8,minute:0},brzezina:villageState()};
+}
+const s=fixture(),v=populate(bundle,s.brzezina,s.player,s.clock),n=v.actors.find(a=>a.id==="local7");
+function stand(s,n,b=bundle){
+ const sc=b.scenes.get(n.map);assert.ok(sc);const pos=[[1,0],[0,1],[-1,0],[0,-1]].map(([x,y])=>({x:n.x+x,y:n.y+y})).find(p=>!sc.blocked(p.x,p.y)&&!sc.portals.has(p.y*sc.width+p.x)&&!sc.doors.has(p.y*sc.width+p.x));assert.ok(pos,n.id);Object.assign(s.player,pos,{map:n.map,floor:n.floor||0});
+}
+assert.ok(onDuty(n,s.clock));stand(s,n);
+const shop=s.brzezina.market.shops.local7,coin=()=>s.inventory.filter(r=>r.itemId==="coins").reduce((n,r)=>n+r.quantity,0),money=()=>Object.values(s.brzezina.market.shops).concat(Object.values(s.brzezina.market.people)).reduce((a,r)=>a+r.cash,coin());
+assert.equal(EMPLOYERS.length,8);const before=structuredClone(s),funds=money(),offer=employmentOffers(s,n).find(v=>v.id==="flour");
+assert.ok(offer.available,offer.reason);assert.deepEqual(s,before);
+assert.equal(completeEmployment(s,n,offer.id,"invalid quote").ok,false);assert.deepEqual(s,before);
+const result=completeEmployment(s,n,offer.id,offer.token);assert.ok(result.ok,result.message);assert.equal(shop.cash,before.brzezina.market.shops.local7.cash-offer.wage);assert.equal(coin(),15+offer.wage);assert.equal(money(),funds);assert.equal(shop.stock.grain,before.brzezina.market.shops.local7.stock.grain-1);assert.equal(shop.stock.flour,before.brzezina.market.shops.local7.stock.flour+1);assert.equal(shop.lots.at(-1).creator,"gracz");assert.ok(!s.inventory.some(r=>r.itemId==="flour"));assert.equal(s.clock.minute,20);assert.equal(s.player.craftingSkills.milling.xp,1);assert.equal(progressionView(s.player).totalXP,5);assert.equal(careerState(s).reputation.brzezina_001.miller,1);assert.equal(employmentState(s).minutes,20);
+const after=structuredClone(s);assert.equal(completeEmployment(s,n,offer.id,offer.token).ok,false);assert.deepEqual(s,after);
+const blocked=(fn,reason)=>{const a=structuredClone(s);fn(a);const r=employmentOffers(a,n).find(v=>v.id==="flour");assert.equal(r.available,false);assert.match(r.reason,reason);const snap=structuredClone(a);assert.equal(completeEmployment(a,n,r.id,r.token).ok,false);assert.deepEqual(a,snap);};
+blocked(a=>a.brzezina.market.shops.local7.cash=0,/środków/);
+blocked(a=>a.brzezina.market.shops.local7.stock.grain=0,/materiału/);
+blocked(a=>a.brzezina.market.shops.local7.stock.flour=16,/zapas/);
+blocked(a=>a.player.x+=3,/Podejdź/);
+blocked(a=>a.paused=true,/teraz pracować/);
+blocked(a=>a.player.vitals.energy=0,/Odpocznij/);
+blocked(a=>{const t=720+(n.offset||0)-10;a.clock={day:1,hour:Math.floor(t/60),minute:t%60};},/przed przerwą/);
+blocked(a=>a.objects[EMPLOYMENT_KEY].minutes=DAILY_WORK_MINUTES,/limit/);
+const loaded=loadGame(JSON.stringify(serializeGame(s)));assert.ok(loaded);assert.deepEqual(employmentState(loaded),employmentState(s));assert.equal(careerState(loaded).reputation.brzezina_001.miller,1);loaded.clock.day++;assert.equal(employmentState(loaded).minutes,0);assert.equal(employmentState(loaded).earnings,result.wage);
+const smithState=fixture(),smithPop=populate(bundle,smithState.brzezina,smithState.player,smithState.clock),smith=smithPop.actors.find(a=>a.id==="smith");stand(smithState,smith);
+smithState.player.craftingSkills={smithing:{level:40,xp:0}};let axe=employmentOffers(smithState,smith).find(o=>o.id==="axe");assert.match(axe.reason,/formal/);assert.ok(certifyProfession(smithState,smith,"smith").ok);axe=employmentOffers(smithState,smith).find(o=>o.id==="axe");assert.ok(axe.available,axe.reason);assert.equal(axe.factor,1.5);assert.ok(completeEmployment(smithState,smith,axe.id,axe.token).ok);
+const c=fixture(),town="city_001",id="city_001.hagan";
+const cityBundle=await loadCityR2("maps/",async path=>({ok:true,json:async()=>JSON.parse(await readFile(path,"utf8"))}));registerMfs(cityBundle);
+Object.assign(c.player,cityBundle.spawn);const named=createNamedPopulation(cityBundle,CITY_RESIDENTS,null,c),h=named.actors().find(a=>a.id===id);assert.ok(onDuty(h,c.clock));stand(c,h,cityBundle);
+const city=employmentOffers(c,h).find(r=>r.id==="flour");assert.ok(city.available,city.reason);const villageCash=c.brzezina.market.shops.local7.cash,cityCash=c.cityEconomy.market.shops[id].cash;
+assert.ok(completeEmployment(c,h,city.id,city.token).ok);assert.equal(c.cityEconomy.market.shops[id].cash,cityCash-city.wage);assert.equal(c.brzezina.market.shops.local7.cash,villageCash);assert.equal(careerState(c).reputation.city_001.miller,1);
+console.log("PASS M06/M19 paid piecework: 8 real employers, actual village and city actors, real stock and cash conservation, wages, quality, XP, reputation, qualifications, stale offer, needs and hours, daily cap, save and independent city account");

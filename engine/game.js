@@ -1,3 +1,4 @@
+import {employmentOffers,completeEmployment} from "../systems/employment.js?v=1.0.0";
 import {professionExams,certifyProfession} from "../systems/professions.js?v=1.0.0";
 import {studyBook} from "../systems/book-study.js?v=1.0.0";
 import {normalizeCityEconomy,dynamicCatalog,dynamicTarget,dynamicTopics,applyDynamicTopic,syncDynamicContracts} from "../systems/dynamic-contracts.js?v=1.0.0";
@@ -2275,6 +2276,14 @@ function renderResidentDialogue(n,topic,message,speech,add){
   },"supply-"+supply.uid);
   back();goodbye();return;
  }
+ if(topic==="employment"){
+  say(message||"Praca dorywcza: używasz materiałów pracodawcy, a gotowe wyroby trafiają do jego magazynu. Wypłata zależy od umiejętności, zapotrzebowania i warunków pracy. Limit: 3 godziny dziennie.");
+  for(const row of employmentOffers(state,n)){
+   const title=row.label+" ×"+row.quantity+" · "+row.minutes+" min · "+row.wage+" monet";
+   if(row.available)choice("Wykonaj: "+title,()=>{const r=completeEmployment(state,n,row.id,row.token);if(r.ok){syncPlayerGear();refreshQuests();saveCurrent(true);hud();draw();}go("employment",r.message);},"job-"+row.id);
+   else say(title+" — "+row.reason);
+  }back();goodbye();return;
+ }
  if(topic==="career"){
   say(message||"Potwierdzenie kwalifikacji opiera się na twoich rzeczywistych umiejętnościach. Egzamin trwa 30 minut i kosztuje 5 energii; nie daje dodatkowego XP.");
   for(const row of professionExams(state,n)){
@@ -2336,6 +2345,7 @@ function renderResidentDialogue(n,topic,message,speech,add){
   choice("Sprawdź stan Steve’a",()=>go("hub",n.activity+" • sytość "+Math.round(n.vitals.satiety)+" • nawodnienie "+Math.round(n.vitals.hydration)+" • odpoczynek "+Math.round(n.vitals.rest)),"lab-state");
  }
  if(villageNpc&&!n.labSteve&&["scout","elder","inn","smith","guard","herbal","saw","thug","chief"].includes(n.id))choice("Chcę zapytać, czy masz do mnie sprawę.",()=>go("quest"),"quest");
+ if(employmentOffers(state,n).length)choice("Szukam pracy dorywczej.",()=>go("employment"),"employment");
  if(professionExams(state,n).length)choice("Chcę potwierdzić kwalifikacje zawodowe.",()=>go("career"),"career");
  if(trainingLessons(state,n).length)choice("Chcę się czegoś nauczyć.",()=>go("training"),"training");
  choice("Porozmawiaj",()=>go("social"),"social");

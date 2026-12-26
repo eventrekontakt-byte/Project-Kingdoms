@@ -1,3 +1,4 @@
+import {employmentState,EMPLOYERS,DAILY_WORK_MINUTES} from "../systems/employment.js?v=1.0.0";
 import {professionRows,selectProfession} from "../systems/professions.js?v=1.0.0";
 import {trainingDirectory} from "../systems/training.js?v=1.0.0";
 import {socialRows} from "../systems/social-checks.js?v=1.0.0";
@@ -28,6 +29,9 @@ export function setupCharacterSheet({getState,canOpen,onOpen,onClose,onCareerCha
   const state=getState(),rows=professionRows(state),filter=$("characterProfessionFilter").value,focus=rows.find(p=>p.focused);
   $("characterProfessionFocus").textContent=focus?"Obserwowana profesja: "+focus.label:"Nie obserwujesz żadnej profesji.";
   $("characterProfessionClear").disabled=!focus;
+  const work=employmentState(state);
+  $("characterEmploymentStatus").textContent="Dziś: "+work.minutes+" / "+DAILY_WORK_MINUTES+" min · wykonane prace: "+work.shifts+" · zarobiono: "+work.earnings+" monet";
+  $("characterEmployers").replaceChildren(...EMPLOYERS.map(e=>make("p",e.name+" · "+(e.town==="brzezina_001"?"Brzezina":"Koronogród"))));
   $("characterProfessions").replaceChildren(...rows.filter(p=>filter==="all"||p.group===filter).map(p=>{
    const row=make("div");row.className="character-perk";const body=make("div"),title=make("strong",p.label+" · "+p.title);
    const bar=make("progress");bar.max=100;bar.value=p.competence;bar.setAttribute("aria-label",p.label+" — kompetencje");

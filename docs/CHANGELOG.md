@@ -1,3 +1,6 @@
+# Alpha 0.4.6.4 — Character Progression: praca dorywcza
+8 rzeczywistych pracodawców w Brzezinie i Koronogrodzie oferuje płatne zlecenia produkcyjne. Wypłata z funduszy NPC, prawdziwe zapasy, kwalifikacje, praktyka zawodowa, regionalna reputacja i limit czasu. [Raport](PROGRESSION-0.4.6.4.md).
+
 # Alpha 0.4.6.3 — Character Progression: profesje i kwalifikacje
 18 profesji powiązanych z aktualnymi umiejętnościami, sześć stopni GMS, potwierdzanie kwalifikacji przez nauczycieli, obserwowanie dowolnej profesji i regionalna reputacja z rzeczywistych dostaw. [Raport](PROGRESSION-0.4.6.3.md).
 

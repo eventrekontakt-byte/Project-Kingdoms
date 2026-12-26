@@ -852,3 +852,6 @@ await import("./perks-books.mjs");
 
 // M06 profession progression and saved qualification.
 await import("./professions.mjs");
+
+// M06/M19 paid employment regression.
+await import("./employment.mjs");

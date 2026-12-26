@@ -95,3 +95,10 @@ export function recordProfessionDelivery(state,town,item,lots){
  const gained=[];for(const id of ids){const before=rep[id]||0;rep[id]=Math.min(100,before+1);if(rep[id]>before)gained.push(byId.get(id).label);}
  c.reputation[town]=rep;persist(state,c);return gained;
 }
+
+// An accepted and completed paid work order earns reputation in its own trade.
+export function recordProfessionWork(state,town,id){
+ if(!towns.includes(town)||!byId.has(id))return false;
+ const c=careerState(state),rep=c.reputation[town]||={},before=rep[id]||0;
+ rep[id]=Math.min(100,before+1);c.reputation[town]=rep;persist(state,c);return rep[id]>before;
+}

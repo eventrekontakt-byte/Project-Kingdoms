@@ -613,3 +613,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-26 | 0.4.6.2 | 10 nowych atutów, 6 ksiąg z nauką, regresje | ../PROGRESSION-0.4.6.2.md |
 
 | 2026-12-26 | 0.4.6.3 | M06: 18 profesji, egzaminy, regionalna reputacja dostaw | ../PROGRESSION-0.4.6.3.md |
+
+| 2026-12-26 | 0.4.6.4 | M06/M19: płatne zlecenia produkcyjne u 8 NPC | ../PROGRESSION-0.4.6.4.md |
