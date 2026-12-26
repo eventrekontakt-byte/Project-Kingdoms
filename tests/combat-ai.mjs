@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import {MAP,LAB,SCOUT,JASON,DEV_HOSTILES,normalizeEncounter,chooseHostileTarget,stepHostileApproach,stepEncounter,hostileSurrenderDecision} from "../systems/party-combat.js";
+import {normalizeVitals} from "../systems/vitals.js";
+import {defaultProfile} from "../systems/hero-profile.js";
+import {normalizeInventory} from "../systems/inventory.js";
+import {ensureFauna,stepFauna,hitFauna,REGIONAL_TACTICS} from "../systems/fauna.js?v=1.2.0";
+import {terrainStep,tacticalSearch} from "../systems/tactical-grid.js";
+const scene=(map=MAP)=>({id:map,width:96,height:96,blocked:()=>false,objects:new Map(),portals:new Map(),doors:new Map(),tile:()=>"grass"});
+const setup=(map=MAP)=>{const player={map,floor:0,x:40,y:40,heroProfile:defaultProfile()};player.vitals=normalizeVitals({},player);return {player,inventory:[],equipment:{},objects:{},encounter:normalizeEncounter({version:1}),clock:{day:1,hour:10,minute:0}};};
+const s=setup();s.encounter=normalizeEncounter({version:1,active:true,members:[JASON],actors:{[SCOUT]:{x:42,y:40},[JASON]:{x:45,y:40,order:"hold"}}});
+const a=s.encounter.actors[SCOUT],j=s.encounter.actors[JASON],sc=scene();
+const split={...sc,blocked:(x,y)=>x===41};assert.equal(chooseHostileTarget(s,a,split),j);
+assert.equal(chooseHostileTarget(s,a,sc),s.player);
+const gate={...sc,blocked:(x,y)=>x===41&&y!==40,doors:new Map([[40*96+41,{id:"gate",initial:"closed"}]])};
+assert.equal(chooseHostileTarget(s,a,gate),j);
+assert.equal(stepHostileApproach(s,gate,a,s.player),false);
+s.doors={gate:"open"};assert.equal(chooseHostileTarget(s,a,gate),s.player);assert.ok(stepHostileApproach(s,gate,a,s.player));assert.equal(a.x,41);
+// Terrain slope and cap are shared between the two systems.
+const elevated={...sc,elevation:new Int8Array(96*96)};elevated.elevation[40*96+42]=5;
+assert.equal(terrainStep(s,elevated,{x:41,y:40},{x:42,y:40}),false);
+assert.equal(tacticalSearch({x:40,y:40},()=>true,{maxNodes:25,maxDepth:20}).length,25);
+// Unrelated casualties on another map cannot alter local morale.
+const c=setup();c.encounter=normalizeEncounter({version:1,actors:{[SCOUT]:{x:41,y:40},[DEV_HOSTILES[0]]:{map:LAB,x:41,y:41,vitals:{hp:0}}}});
+const enemy=c.encounter.actors[SCOUT];enemy.vitals.hp=10;enemy.vitals.morale=70;
+const corner={...sc,blocked:(x,y)=>[[42,40],[41,39],[41,41]].some(q=>q[0]===x&&q[1]===y)};
+const first=hostileSurrenderDecision(c,corner,enemy);delete c.encounter.actors[DEV_HOSTILES[0]];assert.equal(hostileSurrenderDecision(c,corner,enemy),first);
+console.log("PASS M08 reachable target selection, doors, elevation, bounded paths and map-local morale");
+const mill=scene("old_mill_001");
+function wildlife(){const st=setup(mill.id),rec=ensureFauna(st,mill),w=rec.actors.find(v=>v.species==="wolf");rec.actors=[w];Object.assign(w,{x:41,y:40,homeX:41,homeY:40});return {st,w};}
+const {st,w}=wildlife();st.inventory=normalizeInventory([{itemId:"chainmail"}]);st.equipment.body=st.inventory[0].uid;const hp=st.player.vitals.hp,events=[];
+stepFauna(st,mill,(name,loss,kind)=>events.push(kind));assert.equal(w.windup.ticks,REGIONAL_TACTICS.wolf.windup);assert.equal(st.player.vitals.hp,hp);assert.deepEqual(events,["windup"]);
+const saved=structuredClone(st),savedWolf=ensureFauna(saved,mill).actors[0];assert.deepEqual(savedWolf.windup,w.windup);
+st.paused=true;stepFauna(st,mill);assert.equal(w.windup.ticks,3);st.paused=false;
+for(let i=0;i<3;i++)stepFauna(st,mill,(name,loss,kind)=>events.push(kind));
+assert.equal(st.player.vitals.hp,hp-3.79);assert.equal(st.inventory[0].condition,99);assert.deepEqual(events,["windup","hit"]);assert.ok(w.cooldown);
+const evade=wildlife();stepFauna(evade.st,mill);evade.st.player.y++;stepFauna(evade.st,mill);assert.equal(evade.w.windup,undefined);assert.equal(evade.st.player.vitals.hp,hp);
+const interrupt=wildlife();stepFauna(interrupt.st,mill);hitFauna(interrupt.w,1);assert.equal(interrupt.w.windup,undefined);stepFauna(interrupt.st,mill);assert.equal(interrupt.st.player.vitals.hp,hp);
+const death=wildlife();death.st.player.vitals.hp=2;for(let i=0;i<4;i++)stepFauna(death.st,mill);assert.equal(death.st.player.vitals.hp,0);assert.equal(death.w.windup,undefined);
+const wall=wildlife();Object.assign(wall.w,{x:42,y:40,homeX:42,homeY:40});const closed={...mill,blocked:(x,y)=>x===41&&y!==41};stepFauna(wall.st,closed);assert.deepEqual([wall.w.x,wall.w.y],[42,41]);assert.equal(wall.w.windup,undefined);
+const retreat=wildlife();retreat.w.hp=2;stepFauna(retreat.st,mill);assert.equal(retreat.w.mode,"flee");assert.equal(retreat.w.windup,undefined);
+console.log("PASS regional telegraph, dodge by movement, interrupt, save/pause, armor wear, lethal strike, detour and retreat");

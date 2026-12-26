@@ -1,3 +1,6 @@
+# Alpha 0.4.5.2 — Combat 2.0: AI i walka regionalna
+Osiągalne cele, wspólne reguły terenu, odwrót, zapowiadane ataki regionalne, zużycie pancerza i stan krytyczny. [Raport](COMBAT-SYSTEM-0.4.5.2.md).
+
 # Alpha 0.4.5.1 — Combat 2.0: wspólne zasady M08
 Klasy pancerza, kary ruchu i regeneracji, wspólne rozliczenie polowań, ochrona lokacji oraz zamknięte drzwi. [Raport](COMBAT-SYSTEM-0.4.5.1.md).
 

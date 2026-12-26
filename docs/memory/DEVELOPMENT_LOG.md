@@ -597,3 +597,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-26 | 0.4.4.5 | M07 34 przedmioty, 28 receptur, zapasy, produkcja i DEV | ../ITEM-SYSTEM-0.4.4.5.md |
 
 | 2026-12-26 | 0.4.5.1 | M08: pancerz, ruch, regeneracja, wspólny cooldown i ochrona lokacji | ../COMBAT-SYSTEM-0.4.5.1.md |
+
+| 2026-12-26 | 0.4.5.2 | M08: AI, teren, zapowiadane ataki regionalne | ../COMBAT-SYSTEM-0.4.5.2.md |

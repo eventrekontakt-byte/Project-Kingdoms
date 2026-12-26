@@ -837,3 +837,6 @@ console.log("PASS M07 curated cache, travel journal, real guard inventory, persi
 
 // M08 Combat 2.0 regression suite, included in the existing runtime CI.
 await import("./combat-2.mjs");
+
+// M08 AI regression suite, run with existing runtime CI.
+await import("./combat-ai.mjs");

@@ -52,6 +52,6 @@ hunt.encounter.rng=12345;assert.ok(huntAction(hunt,mill,target.id).ok);assert.eq
 assert.equal(huntAction(hunt,mill,target.id).ok,false);
 const armored=setup("old_mill_001"),unarmored=setup("old_mill_001");
 armored.equipment.body=armored.inventory[0].uid;
-for(const s of [armored,unarmored]){const w=ensureFauna(s,mill).actors.find(a=>a.species==="wolf");Object.assign(w,{x:41,y:40});stepFauna(s,mill);}
+for(const s of [armored,unarmored]){const w=ensureFauna(s,mill).actors.find(a=>a.species==="wolf");Object.assign(w,{x:41,y:40});for(let i=0;i<4;i++)stepFauna(s,mill);}
 assert.ok(armored.player.vitals.hp>unarmored.player.vitals.hp);
 console.log("PASS M08 common wildlife cooldown, regional projectile ammunition, pause and armor reduction");

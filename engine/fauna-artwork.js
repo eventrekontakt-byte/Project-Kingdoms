@@ -52,7 +52,7 @@ export function enqueueFauna(c,actors,view,depth,time){
  const {cx,cy,w,h,size,left,right,top,bottom,overview}=view;let count=0;
  for(const a of actors){if(a.x<left-1||a.x>right+1||a.y<top-1||a.y>bottom+1)continue;const anim=animation(a,time),x=(anim.x+.5-cx)*size+w/2,y=(anim.y+.5-cy)*size+h/2;
   if(overview){if(a.hp<=0)continue;ellipse(c,x,y,1.8,1.8,"#a8b69b");}
-  else depth.push({id:a.id,kind:"fauna",depth:anim.y+.7,priority:1,draw:()=>drawFaunaActor(c,a,x,y,size,time,anim)});
+  else depth.push({id:a.id,kind:"fauna",depth:anim.y+.7,priority:1,draw:()=>{drawFaunaActor(c,a,x,y,size,time,anim);if(a.windup?.ticks>0){c.save();c.strokeStyle="#f1b66b";c.lineWidth=Math.max(1,size*.06);c.beginPath();c.ellipse(x,y+size*.22,size*.42,size*.19,0,0,Math.PI*2);c.stroke();c.restore();}}});
   count++;
  }return count;
 }

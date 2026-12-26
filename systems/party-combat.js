@@ -1,3 +1,4 @@
+import {terrainBlocked,terrainStep,tacticalSearch} from "./tactical-grid.js?v=1.0.0";
 import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
 import {finishTollOpponent} from "./toll-resolution.js?v=1.0.0";
 import {regenerateMana} from "./magic.js?v=1.0.0";
@@ -378,11 +379,7 @@ const ammoCount=holder=>isBow(holder)?arrowCount(holder.inventory,holderGear(hol
 const skillFor=holder=>combatSkillLevel(holder.player||holder,weaponSkill(holderGear(holder).name));
 function practice(actor,id,xp,events){const r=grantCombatPractice(actor,id,xp);if(r&&r.level>r.before)events.push((actor.id?SPECS[actor.id].name+": ":"")+"Rozwój: "+r.label+" "+r.level+"/100.");}
 const meleeReady=holder=>holderGear(holder).name!=="unarmed"&&!isBow(holder);
-function combatCellBlocked(state,scene,x,y){
- if(x<0||y<0||x>=scene.width||y>=scene.height||scene.blocked(x,y))return true;
- const door=scene.doors?.get(y*scene.width+x);
- return !!door&&(state.doors?.[door.id]||door.initial)!=="open";
-}
+const combatCellBlocked=terrainBlocked;
 function shotTrace(state,scene,attacker,target,id){
  const actors=Object.values(state.encounter.actors).filter(a=>a.map===scene.id&&a.floor===state.player.floor&&!a.escaped&&a.id!==attacker.id&&a.id!==target.id);
  if(id!=="player"&&target!==state.player)actors.push({...state.player,vitals:normalizeVitals(state.player.vitals,state.player)});
@@ -392,7 +389,7 @@ function shotTrace(state,scene,attacker,target,id){
 export function meleeReach(state,scene,holder,attacker,target,id){
  if(!target||attacker.map&&target.map&&!sameLocation(attacker,target)||scene&&scene.id!==state.player.map)return false;const weapon=holderGear(holder),d=distance(attacker,target);
  if(weapon.ammo||d<1||d>(weapon.reach||1))return false;
- if(d===1)return !scene||typeof scene.blocked==="function"&&!combatCellBlocked(state,scene,target.x,target.y);
+ if(d===1)return !scene||typeof scene.blocked==="function"&&!combatCellBlocked(state,scene,target.x,target.y)&&(!scene.elevation||Math.abs(scene.elevation[attacker.y*scene.width+attacker.x]-scene.elevation[target.y*scene.width+target.x])<=1);
  return !!scene&&scene.id===state.player.map&&shotTrace(state,scene,attacker,target,id).clear;
 }
 function fireBow(state,scene,holder,attacker,target,id,aimed,attrs,skill,feedback,events,evaded=false,fauna=false){
@@ -452,10 +449,10 @@ function stepToward(state,scene,a,target,stopDistance=1){
  if(distance(a,target)<=stopDistance)return false;
  const start={x:a.x,y:a.y},queue=[{...start,first:null}],seen=new Set([a.x+","+a.y]);
  const steps=a.id===JASON||a.id===INN_ADVENTURER||a.id===KUBA||a.escort||a.captive?eightDirections:directions;
- const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!scene.blocked(x,y)&&!scene.portals?.has(y*scene.width+x)&&!occupied(state,x,y,a.id);
+ const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!combatCellBlocked(state,scene,x,y)&&!scene.portals?.has(y*scene.width+x)&&!occupied(state,x,y,a.id);
  for(let i=0;i<queue.length&&i<(a.escort?scene.width*scene.height:2400);i++){
   const p=queue[i];if(distance(p,target)<=stopDistance&&p.first){a.x=p.first.x;a.y=p.first.y;a.direction=p.first.dir;return true;}
-  for(const [dx,dy,dir] of (steps===eightDirections?[...steps].sort((a,b)=>Math.hypot(p.x+a[0]-target.x,p.y+a[1]-target.y)-Math.hypot(p.x+b[0]-target.x,p.y+b[1]-target.y)):steps)){const x=p.x+dx,y=p.y+dy,k=x+","+y;if(seen.has(k)||!free(x,y)||!diagonalClear(p.x,p.y,dx,dy,(tx,ty)=>free(tx,ty)&&(!scene.elevation||scene.elevation[ty*scene.width+tx]===scene.elevation[p.y*scene.width+p.x])))continue;seen.add(k);queue.push({x,y,first:p.first||{x,y,dir}});}
+  for(const [dx,dy,dir] of (steps===eightDirections?[...steps].sort((a,b)=>Math.hypot(p.x+a[0]-target.x,p.y+a[1]-target.y)-Math.hypot(p.x+b[0]-target.x,p.y+b[1]-target.y)):steps)){const x=p.x+dx,y=p.y+dy,k=x+","+y;if(seen.has(k)||!free(x,y)||!terrainStep(state,scene,p,{x,y})||!diagonalClear(p.x,p.y,dx,dy,(tx,ty)=>free(tx,ty)&&(!scene.elevation||scene.elevation[ty*scene.width+tx]===scene.elevation[p.y*scene.width+p.x])))continue;seen.add(k);queue.push({x,y,first:p.first||{x,y,dir}});}
  }return false;
 }
 function escortStep(state,scene,a,target,stopDistance){
@@ -493,27 +490,40 @@ function hostileFiringLanes(state,scene,a,peers){
   if(pending&&!pending.ranged)continue;
   const target=pending?(pending.target==="player"?state.player:actorAt(state,pending.target)):chooseHostileTarget(state,shooter);
   if(!target||target.vitals?.hp<=0||distance(shooter,target)<1||distance(shooter,target)>holderGear(shooter).range)continue;
-  const others=Object.values(state.encounter.actors).filter(v=>v.id!==a.id&&v.id!==shooter.id&&v.id!==target.id);
+  const others=Object.values(state.encounter.actors).filter(v=>sameLocation(v,shooter)&&!v.escaped&&v.id!==a.id&&v.id!==shooter.id&&v.id!==target.id);
   if(target!==state.player)others.push({...state.player,vitals:normalizeVitals(state.player.vitals,state.player)});
-  if(traceShot(scene,shooter,target,others).clear)lanes.push({shooter,target});
+  if(traceShot({width:scene.width,height:scene.height,blocked:(x,y)=>combatCellBlocked(state,scene,x,y)},shooter,target,others).clear)lanes.push({shooter,target});
  }
  return lanes;
 }
-export function chooseHostileTarget(state,a){
- const cover=hostileCoverTarget(state,a);if(cover)return cover;
- const p=state.player,targets=[p,...localParty(state)];
+export function chooseHostileTarget(state,a,scene=null){
+ const p=state.player,targets=[p,...localParty(state)].filter(t=>t.vitals?.hp>0);
+ if(targets.length<=1)return targets[0]||p;
+ const routes=scene?.id===a.map?tacticalSearch(a,(q,n)=>terrainStep(state,scene,q,n)&&!occupied(state,n.x,n.y,a.id),{maxDepth:12,maxNodes:350}):null;
+ const weapon=holderGear(a);
+ const travel=t=>{
+  if(!routes)return distance(a,t);
+  const reach=weapon.ammo&&ammoCount(a)>0?weapon.range:weapon.reach||1;
+  for(const q of routes){const d=distance(q,t);if(d<1||d>reach)continue;
+   const from={...a,x:q.x,y:q.y};
+   if(weapon.ammo&&ammoCount(a)>0?shotTrace(state,scene,from,t,a.id).clear:!weapon.ammo?meleeReach(state,scene,a,from,t,a.id):d===1&&!combatCellBlocked(state,scene,t.x,t.y))return q.depth;
+  }
+  return 32+distance(a,t);
+ };
+ const costs=new Map(targets.map(t=>[t,travel(t)]));
+ const cover=hostileCoverTarget(state,a);if(cover&&(!routes||costs.get(cover)<32))return cover;
  const peers=eligibleHostiles(state).filter(v=>v.id!==a.id),profile=hostileStyle(a);
  const ratio=t=>t.vitals.hp/vitalLimits(t===p?p:asPlayer(t)).hp;
  const pressure=t=>peers.filter(v=>pendingFor(state.encounter,v.id)?.target===(t===p?"player":t.id)||
   distance(v,t)<=2&&targets.every(other=>distance(v,t)<=distance(v,other))).length;
- const score=t=>distance(a,t)+(!peers.length&&normalizeHostileStyle(a.combatStyle)!=="opportunist"?0:profile.pressure*pressure(t)+ratio(t)*profile.weakness);
- return targets.sort((x,y)=>score(x)-score(y)||distance(a,x)-distance(a,y)||ratio(x)-ratio(y))[0];
+ const score=t=>costs.get(t)+(!peers.length&&normalizeHostileStyle(a.combatStyle)!=="opportunist"?0:profile.pressure*pressure(t)+ratio(t)*profile.weakness);
+ return targets.sort((x,y)=>score(x)-score(y)||distance(a,x)-distance(a,y)||ratio(x)-ratio(y))[0]||p;
 }
 // Search only reachable tiles. Prefer an unoccupied sector and rear angle, but never
 // walk a long detour for a bonus: path length dominates after a few steps.
 export function stepHostileApproach(state,scene,a,target){
  const reach=holderGear(a).reach||1,peers=eligibleHostiles(state).filter(v=>v.id!==a.id),lanes=hostileFiringLanes(state,scene,a,peers),profile=hostileStyle(a);
- const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!scene.blocked(x,y)&&!scene.portals?.has(y*scene.width+x)&&!occupied(state,x,y,a.id);
+ const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!combatCellBlocked(state,scene,x,y)&&!scene.portals?.has(y*scene.width+x)&&!occupied(state,x,y,a.id);
  const sector=q=>attackDirection(target,q),facing=target===state.player?state.encounter.playerFacing:target.direction;
  const opposite={north:"south",south:"north",east:"west",west:"east"}[facing];
  const queue=[{x:a.x,y:a.y,depth:0,first:null}],seen=new Set([a.x+","+a.y]);let best=null;
@@ -525,15 +535,15 @@ export function stepHostileApproach(state,scene,a,target){
    if(!best||score<best.score)best={...q,score};
   }
   if(q.depth>=16)continue;
-  for(const [dx,dy,dir] of directions){const x=q.x+dx,y=q.y+dy,key=x+","+y;if(seen.has(key)||!free(x,y))continue;seen.add(key);queue.push({x,y,depth:q.depth+1,first:q.first||{x,y,dir}});}
+  for(const [dx,dy,dir] of directions){const x=q.x+dx,y=q.y+dy,key=x+","+y;if(seen.has(key)||!free(x,y)||!terrainStep(state,scene,q,{x,y}))continue;seen.add(key);queue.push({x,y,depth:q.depth+1,first:q.first||{x,y,dir}});}
  }
  if(!best)return distance(a,target)>reach?stepToward(state,scene,a,target,1):false;
  Object.assign(a,{x:best.first.x,y:best.first.y,direction:best.first.dir});return true;
 }
 function hostileWithdrawalOptions(state,scene,a,threats){
  const distanceTo=q=>Math.min(...threats.map(t=>distance(q,t))),before=distanceTo(a);
- const options=directions.map(([dx,dy,dir])=>({x:a.x+dx,y:a.y+dy,dir})).filter(q=>q.x>=0&&q.y>=0&&q.x<scene.width&&q.y<scene.height&&!scene.blocked(q.x,q.y)&&!scene.portals?.has(q.y*scene.width+q.x)&&!occupied(state,q.x,q.y,a.id)&&distanceTo(q)>before).sort((a,b)=>distanceTo(b)-distanceTo(a));
- return options;
+ const paths=tacticalSearch(a,(q,n)=>terrainStep(state,scene,q,n)&&!occupied(state,n.x,n.y,a.id)&&distanceTo(n)>=before,{maxDepth:4,maxNodes:70});
+ return paths.filter(q=>q.first&&distanceTo(q)>before).sort((x,y)=>(distanceTo(y)-y.depth*.4)-(distanceTo(x)-x.depth*.4)||x.depth-y.depth).map(q=>q.first);
 }
 function stepHostileWithdrawal(state,scene,a,threats){
  const q=hostileWithdrawalOptions(state,scene,a,threats)[0];if(!q)return false;Object.assign(a,{x:q.x,y:q.y,direction:q.dir});return true;
@@ -545,7 +555,7 @@ export function hostileSurrenderDecision(state,scene,a){
  const threats=[p,...localParty(state)].filter(t=>t.vitals?.hp>0&&distance(t,a)<=6);
  if(!threats.length||Math.min(...threats.map(t=>distance(t,a)))>2)return false;
  const profile=hostileStyle(a),health=a.vitals.hp/vitalLimits(asPlayer(a)).hp;if(health>profile.surrenderHP*.65)return false;
- const nearby=hostileActors(state,false).filter(v=>v.id!==a.id&&distance(v,a)<=6);
+ const nearby=hostileActors(state,false).filter(v=>v.id!==a.id&&sameLocation(v,a)&&distance(v,a)<=6);
  const allies=1+nearby.filter(isFightingHostile).length,losses=nearby.filter(v=>!isFightingHostile(v)).length;
  const outnumbered=threats.length>allies,cornered=hostileWithdrawalOptions(state,scene,a,threats).length===0;
  const morale=a.vitals.morale+profile.resolve-(health<=.1?50:35)-Math.min(40,25*losses)-(outnumbered?20:0)-(a.vitals.energy<5?15:0)-(a.vitals.statusEffects?.panic?25:0);
@@ -569,7 +579,7 @@ function switchHostileToMelee(a){
 export function stepHostileFiringPosition(state,scene,a,target){
  const weapon=holderGear(a),range=weapon.range;
  if(!weapon.ammo||!ammoCount(a))return false;
- const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!scene.blocked(x,y)&&!scene.portals?.has(y*scene.width+x)&&!occupied(state,x,y,a.id);
+ const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!combatCellBlocked(state,scene,x,y)&&!scene.portals?.has(y*scene.width+x)&&!occupied(state,x,y,a.id);
  const queue=[{x:a.x,y:a.y,depth:0,first:null}],seen=new Set([a.x+","+a.y]);let best=null;
  const spacing=Math.min(range,hostileStyle(a).spacing),ideal=Math.max(spacing,range-2);
  for(let k=0;k<queue.length&&k<400;k++){
@@ -580,7 +590,7 @@ export function stepHostileFiringPosition(state,scene,a,target){
    if(!best||score<best.score)best={...q,score};
   }
   if(q.depth>=10)continue;
-  for(const [dx,dy,dir] of directions){const x=q.x+dx,y=q.y+dy,key=x+","+y;if(seen.has(key)||!free(x,y))continue;seen.add(key);queue.push({x,y,depth:q.depth+1,first:q.first||{x,y,dir}});}
+  for(const [dx,dy,dir] of directions){const x=q.x+dx,y=q.y+dy,key=x+","+y;if(seen.has(key)||!free(x,y)||!terrainStep(state,scene,q,{x,y}))continue;seen.add(key);queue.push({x,y,depth:q.depth+1,first:q.first||{x,y,dir}});}
  }
  if(!best)return distance(a,target)>range?stepToward(state,scene,a,target,range):false;
  Object.assign(a,{x:best.first.x,y:best.first.y,direction:best.first.dir});return true;
@@ -600,7 +610,7 @@ export function companionTactic(state,a){
 }
 function stepRetreat(state,scene,a,enemy){
  if(distance(a,enemy)>=4)return false;
- const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!scene.blocked(x,y)&&!scene.portals?.has(y*scene.width+x)&&!occupied(state,x,y,a.id);
+ const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!combatCellBlocked(state,scene,x,y)&&!scene.portals?.has(y*scene.width+x)&&!occupied(state,x,y,a.id);
  const options=(state.encounter?.members.includes(a.id)?[...directions,[1,1,"east"],[1,-1,"east"],[-1,1,"west"],[-1,-1,"west"]]:directions).map(([dx,dy,dir])=>({x:a.x+dx,y:a.y+dy,dx,dy,dir})).filter(q=>free(q.x,q.y)&&distance(q,enemy)>distance(a,enemy)&&diagonalClear(a.x,a.y,q.dx,q.dy,(x,y)=>free(x,y)&&(!scene.elevation||scene.elevation[y*scene.width+x]===scene.elevation[a.y*scene.width+a.x])));
  options.sort((x,y)=>distance(y,enemy)-distance(x,enemy)||distance(x,state.player)-distance(y,state.player));const q=options[0];if(!q)return false;
  Object.assign(a,{x:q.x,y:q.y,direction:q.dir});return true;
@@ -777,7 +787,7 @@ export function stepEncounter(state,scene,{moveCompanion=true,storyCamp=false,qu
  for(const a of Object.values(e.actors))if(a.cooldown>0){a.cooldown--;changed=true;}
  ensureScout(state,scene);if(storyCamp&&ensureCampHostiles(state,scene))changed=true;
  const live=hostileActors(state).filter(a=>a.map===p.map&&a.floor===p.floor);if(live.length)p.vitals=normalizeVitals(p.vitals,p);
- if(!e.active&&p.vitals?.hp>0&&live.some(s=>distance(p,s)<=4||isBow(s)&&ammoCount(s)>0&&distance(p,s)<=holderGear(s).range&&shotTrace(state,scene,s,p,s.id).clear||isBow(state)&&ammoCount(state)>0&&distance(p,s)<=holderGear(state).range&&shotTrace(state,scene,p,s,"player").clear)){e.active=true;events.push(live.length===1?SPECS[live[0].id].name+" zaatakował!":"Rozpoczęto starcie grupowe!");changed=true;}
+ if(!e.active&&p.vitals?.hp>0&&live.some(s=>distance(p,s)<=4&&traceShot({width:scene.width,height:scene.height,blocked:(x,y)=>combatCellBlocked(state,scene,x,y)},s,p,[]).clear||isBow(s)&&ammoCount(s)>0&&distance(p,s)<=holderGear(s).range&&shotTrace(state,scene,s,p,s.id).clear||isBow(state)&&ammoCount(state)>0&&distance(p,s)<=holderGear(state).range&&shotTrace(state,scene,p,s,"player").clear)){e.active=true;events.push(live.length===1?SPECS[live[0].id].name+" zaatakował!":"Rozpoczęto starcie grupowe!");changed=true;}
  if(e.active&&!eligibleHostiles(state).length){e.active=false;clearDefense(e);events.push("Wycofano się ze starcia.");changed=true;}
  for(const [id,v] of pendingEntries(e)){const attacker=actorAt(state,id);if(!validPending(state,id,v)){removePending(e,id);changed=true;}}
  focusPending(e);
@@ -820,7 +830,8 @@ export function stepEncounter(state,scene,{moveCompanion=true,storyCamp=false,qu
      }
     }
    }else{
-    const target=chooseHostileTarget(state,s),threats=[p,...localParty(state)];
+    if(s.cooldown)continue;
+    const target=chooseHostileTarget(state,s,scene),threats=[p,...localParty(state)];
     if(!s.cooldown&&switchHostileToMelee(s)){events.push(SPECS[s.id].name+": brak amunicji — zmiana uzbrojenia.");changed=true;}
     const inReach=meleeReach(state,scene,s,s,target,s.id);
     const retreatReason=hostileRetreatReason(s,s.vitals.hp/vitalLimits(asPlayer(s)).hp),lowMorale=retreatReason==="morale";
@@ -832,7 +843,7 @@ export function stepEncounter(state,scene,{moveCompanion=true,storyCamp=false,qu
       if((d<Math.min(weapon.range,hostileStyle(s).spacing)||!clear)&&stepHostileFiringPosition(state,scene,s,target)){s.cooldown=Math.ceil(2/(conditionEffects(asPlayer(s)).movement*armorMobility(s.inventory,s.equipment).speed));changed=true;}
       else if(clear&&ammoCount(s)>0&&s.vitals.energy>=5){const aimed=d>=Math.ceil(weapon.range*hostileStyle(s).aim);s.vitals.energy=round(s.vitals.energy-5);s.direction=attackDirection(s,target);addPending(e,s.id,{target:target===p?"player":target.id,ticks:aimed?6:4,heavy:aimed,ranged:true,...(s.id===SCOUT?{}:{attacker:s.id})});events.push(SPECS[s.id].name+" przygotowuje strzał.");changed=true;}
      }
-    }else if(!inReach){if(!s.cooldown&&stepHostileApproach(state,scene,s,target)){s.cooldown=Math.ceil(2/(conditionEffects(asPlayer(s)).movement*armorMobility(s.inventory,s.equipment).speed));changed=true;}}
+    }else if(!inReach){if(stepHostileApproach(state,scene,s,target)){s.cooldown=Math.ceil(2/(conditionEffects(asPlayer(s)).movement*armorMobility(s.inventory,s.equipment).speed));changed=true;}else s.cooldown=3;}
     else if(!staggered&&!s.cooldown&&s.vitals.energy>=5){
      const heavy=hostileHeavyChoice(s,{strikes:e.strikes,energy:s.vitals.energy,guarded:target===p&&e.blocking,healthRatio:s.vitals.hp/vitalLimits(asPlayer(s)).hp,targetHealthRatio:target.vitals.hp/vitalLimits(target===p?p:asPlayer(target)).hp}),cost=heavy?12:5;s.direction=attackDirection(s,target);s.vitals.energy=round(s.vitals.energy-cost);e.strikes=Math.min(1000000,e.strikes+1);addPending(e,s.id,{target:target===p?"player":target.id,ticks:heavy?6:4,heavy,...(s.id===SCOUT?{}:{attacker:s.id})});
      events.push(SPECS[s.id].name+" przygotowuje "+(heavy?"ciężki":"lekki")+" cios: "+(target===p?"bohater":SPECS[target.id].name)+".");changed=true;

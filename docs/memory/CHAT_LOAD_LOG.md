@@ -557,3 +557,6 @@ Checkpoint M13 Koronogrodu i regresji. Brak pomiaru limitu rozmowy.
 
 ### 2026-12-26 — 0.4.5.1
 - Checkpoint M08: pierwsza partia Combat 2.0. Kolejna: AI i reakcje terenowe.
+
+### 2026-12-26 — 0.4.5.2
+- Checkpoint M08: AI i regionalne starcia; następna partia interfejs i obrona regionalna.
