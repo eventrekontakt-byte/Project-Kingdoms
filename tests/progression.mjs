@@ -93,12 +93,12 @@ const {MAP,SCOUT,normalizeEncounter,playerCombatAction}=await import("../systems
 const duel={player:{...fresh(5),map:MAP,floor:0,x:35,y:46,combatSkills:{oneHanded:{level:20,xp:0}}},inventory:normalizeInventory([{itemId:"sword"}]),equipment:{},encounter:normalizeEncounter({version:1,active:true,rng:0x9e3779b9,actors:{[SCOUT]:{x:36,y:46}},selectedTarget:SCOUT}),paused:false};
 duel.equipment.mainHand=duel.inventory[0].uid;
 const trained=structuredClone(duel);recordSpecializationPractice(trained.player,sid,10);assert.ok(advanceSpecialization(trained.player,sid));
-const plainLight=playerCombatAction(duel,"light",{id:MAP}),trainedLight=playerCombatAction(trained,"light",{id:MAP});
+const plainLight=playerCombatAction(duel,"light",{id:MAP,blocked:()=>false}),trainedLight=playerCombatAction(trained,"light",{id:MAP,blocked:()=>false});
 assert.ok(plainLight.ok&&trainedLight.ok);assert.equal(plainLight.critical,trainedLight.critical);assert.equal(duel.encounter.rng,trained.encounter.rng);assert.ok(Math.abs(trainedLight.damage-plainLight.damage*1.05)<.02);
 assert.equal(duel.player.specializations.records[sid].practice,1);assert.equal(trained.player.specializations.records[sid].practice,11);
-assert.equal(playerCombatAction(trained,"light",{id:MAP}).ok,false);assert.equal(trained.player.specializations.records[sid].practice,11);
+assert.equal(playerCombatAction(trained,"light",{id:MAP,blocked:()=>false}).ok,false);assert.equal(trained.player.specializations.records[sid].practice,11);
 duel.encounter.playerCooldown=0;trained.encounter.playerCooldown=0;
-const plainHeavy=playerCombatAction(duel,"heavy",{id:MAP}),trainedHeavy=playerCombatAction(trained,"heavy",{id:MAP});
+const plainHeavy=playerCombatAction(duel,"heavy",{id:MAP,blocked:()=>false}),trainedHeavy=playerCombatAction(trained,"heavy",{id:MAP,blocked:()=>false});
 assert.ok(plainHeavy.ok&&trainedHeavy.ok);assert.equal(plainHeavy.critical,trainedHeavy.critical);assert.equal(duel.encounter.rng,trained.encounter.rng);assert.equal(plainHeavy.damage,trainedHeavy.damage);assert.equal(trained.player.specializations.records[sid].practice,11);
 console.log("PASS M05 real melee actions: scoped light bonus, no heavy bonus, no cooldown practice");
 

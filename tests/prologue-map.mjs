@@ -526,7 +526,7 @@ console.log("COMBAT-002D R1: DEV group, independent actors, target selection, de
  const hp=saved.player.vitals.hp;const result=stepEncounter(saved,scene,{moveCompanion:false});assert.ok(result.feedback.some(v=>v.kind==="parry"));assert.ok(result.feedback.some(v=>v.kind==="hit"&&v.target==="player"));assert.ok(saved.player.vitals.hp<hp);assert.equal(pendingThreats(saved).length,0);
  const cancel=group(),first=pendingAttacker(cancel).id,second=DEV_HOSTILES.find(id=>id!==first);
  assert.ok(playerCombatAction(cancel,"parry",scene).ok);cancel.encounter.actors[second].vitals.statusEffects={stun:2};stepEncounter(cancel,scene,{moveCompanion:false});assert.equal(pendingThreats(cancel).length,1);assert.equal(pendingAttacker(cancel).id,first);assert.equal(cancel.encounter.guard,"parry");
- const corrupt=structuredClone(cancel.encounter);corrupt.extraPending[second]={attacker:second,target:"player",ticks:999};corrupt.extraPending.unknown={target:"player",ticks:1};assert.equal(pendingThreats({encounter:normalizeEncounter(corrupt)}).length,1);
+ const corrupt=structuredClone(cancel.encounter);corrupt.extraPending[second]={attacker:second,target:"player",ticks:999};corrupt.extraPending.unknown={target:"player",ticks:1};assert.equal(pendingThreats({player:cancel.player,encounter:normalizeEncounter(corrupt)}).length,1);
 }
 console.log("COMBAT-002D R2: independent windups, focused parry, simultaneous resolution, pause/save, interruption and validation");
 
@@ -834,3 +834,6 @@ for(const [id,item] of [["prologue_001.obj.stash","amber-road-pendant"],["prolog
  const loaded=normalizeEncounter(f.encounter);assert.ok(!loaded.actors[id].inventory.some(v=>v.itemId==="watch-medallion"));assert.equal(loaded.actors[id].vitals.hp,0);
 }
 console.log("PASS M07 curated cache, travel journal, real guard inventory, persistent unique finds");
+
+// M08 Combat 2.0 regression suite, included in the existing runtime CI.
+await import("./combat-2.mjs");

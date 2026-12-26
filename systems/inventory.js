@@ -104,3 +104,13 @@ export function armorPieces(inventory,equipment){
  return out;
 }
 export function equipmentArmor(inventory,equipment){return armorPieces(inventory,equipment).reduce((n,p)=>n+p.protection,0);}
+// GMS M08: class depends on the nominal protection of worn items, not their quality
+// or wear. Carrying the same armor in the backpack counts only toward encumbrance.
+export function armorMobility(inventory,equipment){
+ const pieces=armorPieces(inventory,equipment),nominal=pieces.reduce((n,p)=>n+definition(p.row.itemId).armor,0);
+ const [id,label,speed,energy]=nominal>=100?["veryHeavy","Bardzo ciężki",.8,.7]:nominal>=50?["heavy","Ciężki",.9,.8]:nominal>=25?["medium","Średni",.95,.9]:nominal>5?["light","Lekki",1,1]:["clothing","Odzież",1,1];
+ return {id,label,speed,energy,nominal,protection:pieces.reduce((n,p)=>n+p.protection,0)};
+}
+
+// GMS M08: one armor reduction formula for melee, projectiles and wildlife.
+export const armorDamageMultiplier=protection=>100/(100+Math.max(0,Number.isFinite(protection)?protection:0));

@@ -1,6 +1,6 @@
 import {regional,regionalMap,population} from "./frontier.js?v=1.0.0";
 import {FAUNA_MAP,FAUNA_SPECIES as original,FAUNA_SPAWNS} from "../assets/catalogs/fauna/fauna-catalog.js?v=1.0.0";
-import {normalizeInventory} from "./inventory.js?v=1.2.0";
+import {normalizeInventory,equipmentArmor,armorDamageMultiplier} from "./inventory.js?v=1.2.0";
 export const FAUNA_KEY="fauna:prologue_001:v1";
 export const FAUNA_SPECIES={...original,...regional};
 const key=map=>map===FAUNA_MAP?FAUNA_KEY:"fauna:"+map+":v1";
@@ -53,7 +53,6 @@ export function stepFauna(state,scene,onAttack=()=>{}){
  if(!active(state,scene)||state.paused)return false;
  const before=state.objects?.[key(state.player.map)],record=ensureFauna(state,scene);if(!record)return false;
  const p=state.player,actors=record.actors;let changed=record!==before;
- if(scene.id!==FAUNA_MAP&&state.encounter?.playerCooldown>0)state.encounter.playerCooldown--;
  const companions=Object.values(state.encounter?.actors||{}).filter(v=>v.vitals?.hp>0&&v.map===p.map&&v.floor===0);
  const threats=[p,...companions];
  // Update only animals near the active hero; no hidden simulation during offline/pause.
@@ -64,7 +63,8 @@ export function stepFauna(state,scene,onAttack=()=>{}){
    if(a.cooldown>0){a.cooldown--;continue;}
    if(p.vitals?.hp>0&&d<=def.alert&&d>0){
     if(d===1&&Math.abs(height(scene,p.x,p.y)-height(scene,a.x,a.y))<=1){
-     const loss=Math.min(Math.max(0,p.vitals.hp-1),def.damage);if(!loss)continue;
+     const damage=Math.round(def.damage*armorDamageMultiplier(equipmentArmor(state.inventory,state.equipment))*100)/100;
+     const loss=Math.min(Math.max(0,p.vitals.hp-1),damage);if(!loss)continue;
      p.vitals.hp-=loss;a.cooldown=10;a.mode="attack";changed=true;
      onAttack(def.name,loss);continue;
     }

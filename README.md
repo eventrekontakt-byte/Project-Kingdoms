@@ -1,3 +1,6 @@
+# Alpha 0.4.5.1 — Combat 2.0: wspólne zasady M08
+Klasy pancerza, kary ruchu i regeneracji, wspólne rozliczenie polowań, ochrona lokacji oraz zamknięte drzwi. [Raport](docs/COMBAT-SYSTEM-0.4.5.1.md).
+
 # Alpha 0.4.4.5 — Item Expansion: rozszerzenie katalogu
 34 nowe przedmioty z ikonami, 28 receptur, nowe zapasy i produkcja NPC oraz 6 zestawów DEV. 125 definicji, 58 receptur, 64 specjalizacje. [Raport](docs/ITEM-SYSTEM-0.4.4.5.md).
 
