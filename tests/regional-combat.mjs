@@ -70,3 +70,35 @@ assert.ok(castSpell(mage.state,"spark",scene,mage.wolf.id).ok);assert.equal(mage
 const bow=fixture();bow.wolf.hp=1;bow.state.inventory=normalizeInventory([{itemId:"shortbow"},{itemId:"arrow",quantity:3}]);bow.state.equipment={mainHand:bow.state.inventory[0].uid};bow.state.encounter.rng=1;
 assert.ok(playerCombatAction(bow.state,"light",scene).ok);assert.equal(bow.wolf.hp,0);assert.equal(bow.state.player.progression.totalXP,20);
 console.log("PASS regional XP across magic and archery, no repeat award");
+
+// M08: guard windows are visible, limited, persisted and use the enemy's real loot.
+const {regionalGuard,regionalDefend,REGIONAL_DEFENSE}=await import("../systems/fauna.js?v=1.2.0");
+function defended(species){
+ const map="brzezina_001.lowy",area={...scene,id:map};
+ const player={map,floor:0,x:24,y:24,heroProfile:defaultProfile()};player.vitals=normalizeVitals({},player);
+ const state={player,inventory:normalizeInventory([{itemId:"sword"},{itemId:"shield"}]),equipment:{},objects:{},encounter:normalizeEncounter({version:1,rng:1}),clock:{day:1,hour:10,minute:0}};
+ state.equipment={mainHand:state.inventory[0].uid,offHand:state.inventory[1].uid};
+ const record=ensureFauna(state,area),enemy=record.actors.find(a=>a.species===species);record.actors=[enemy];Object.assign(enemy,{x:25,y:24,homeX:25,homeY:24});
+ stepRegionalCombat(state,area);assert.ok(enemy.windup);
+ for(let i=0;i<5&&enemy.windup;i++)stepRegionalCombat(state,area);
+ stepRegionalCombat(state,area);assert.equal(regionalGuard(enemy),REGIONAL_DEFENSE[species].kind);
+ return {state,enemy,area};
+}
+const parried=defended("cutthroat"),ph=parried.enemy.hp,pe=parried.enemy.defenseEnergy,knife=parried.enemy.loot.find(r=>r.itemId==="dagger"),wear=knife.condition;
+assert.equal(combatView(parried.state,parried.area).enemy.statuses,"Gotowy do parowania");
+const reloadParry=structuredClone(parried.state);reloadParry.encounter=normalizeEncounter(reloadParry.encounter);const savedGuard=ensureFauna(reloadParry,parried.area).actors[0];
+assert.equal(regionalGuard(savedGuard),"parry");const parriedResult=playerCombatAction(reloadParry,"light",parried.area);
+assert.ok(parriedResult.ok);assert.equal(parriedResult.damage,0);assert.equal(savedGuard.hp,ph);assert.equal(savedGuard.defenseEnergy,pe-8);assert.equal(savedGuard.loot.find(r=>r.itemId==="dagger").condition,wear-1);assert.equal(regionalGuard(savedGuard),null);assert.ok(parriedResult.feedback.some(e=>e.kind==="parry"&&e.target===savedGuard.id));
+const heavy=defended("cutthroat");assert.ok(playerCombatAction(heavy.state,"heavy",heavy.area).damage>0);assert.equal(regionalGuard(heavy.enemy),null);
+const rear=defended("cutthroat");rear.state.player.x=26;assert.ok(playerCombatAction(rear.state,"light",rear.area).damage>0);
+const armored=defended("brigand"),shield=armored.enemy.loot.find(r=>r.itemId==="shield"),beforeShield=shield.condition,beforeEnergy=armored.enemy.defenseEnergy;
+assert.equal(combatView(armored.state,armored.area).enemy.statuses,"Blok tarczą");const reduced=regionalDefend(armored.enemy,armored.state.player,10);
+assert.equal(reduced.kind,"block");assert.equal(reduced.damage,3);assert.equal(shield.condition,beforeShield-1);assert.equal(armored.enemy.defenseEnergy,beforeEnergy-5);
+const arrowGuard=defended("brigand");assert.equal(regionalDefend(arrowGuard.enemy,arrowGuard.state.player,10,{ranged:true}).damage,3);
+const axeGuard=defended("raider");assert.equal(regionalDefend(axeGuard.enemy,axeGuard.state.player,10,{ranged:true}).damage,10);assert.equal(regionalDefend(axeGuard.enemy,axeGuard.state.player,10,{counter:true}).damage,10);assert.equal(regionalDefend(axeGuard.enemy,axeGuard.state.player,10,{heavy:true}).damage,8);
+const expired=defended("brigand");for(let i=0;i<REGIONAL_DEFENSE.brigand.ticks;i++)stepRegionalCombat(expired.state,expired.area);assert.equal(regionalGuard(expired.enemy),null);
+const broken=defended("brigand");broken.enemy.loot.find(i=>i.itemId==="shield").condition=0;assert.equal(regionalGuard(broken.enemy),null);assert.equal(regionalDefend(broken.enemy,broken.state.player,10).damage,10);
+const manaGuard=defended("cutthroat");assert.ok(revealMagic(manaGuard.state.player));assert.ok(learnSpell(manaGuard.state.player,"spark"));assert.ok(castSpell(manaGuard.state,"spark",manaGuard.area,manaGuard.enemy.id).ok);assert.ok(manaGuard.enemy.hp<29);assert.equal(regionalGuard(manaGuard.enemy),null);
+const screen=fixture();screen.state.inventory=normalizeInventory([{itemId:"shortbow"},{itemId:"arrow",quantity:2}]);screen.state.equipment={mainHand:screen.state.inventory[0].uid};screen.wolf.x=27;delete screen.wolf.windup;ensureFauna(screen.state,scene).actors.push({...structuredClone(screen.wolf),id:"fauna.old_mill_001.wolf.99",x:25,engaged:false});
+assert.equal(playerCombatAction(screen.state,"light",scene).ok,false);assert.equal(screen.state.inventory[1].quantity,2);
+console.log("PASS regional guards: AI, HUD, save, parry, flanking, heavy, counter, shield, ranged, magic, expiry, worn equipment and third-actor obstruction");

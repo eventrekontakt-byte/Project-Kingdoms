@@ -12,7 +12,7 @@ import {QUALITY} from "../assets/catalogs/items/item-catalog.js?v=1.3.6";
 import {WALK_STEP_MS,localStepDuration,diagonalClear,MOVEMENT_PACES,followerPace,paceStepCost} from "../engine/movement.js?v=1.1.0";
 import {WEAPON_PROFILES,validFacing,strikeModifiers,scoutHeavy,nextCombatRoll,criticalChance} from "./combat-rules.js?v=1.0.4";
 import {RANGED_PROFILES,shotRange,shotChance,traceShot,takeArrow,arrowCount} from "./ranged-combat.js?v=1.0.1";
-import {ensureFauna,faunaActors,hitFauna,FAUNA_SPECIES,stepFauna,REGIONAL_TACTICS} from "./fauna.js?v=1.2.0";
+import {ensureFauna,faunaActors,hitFauna,FAUNA_SPECIES,stepFauna,REGIONAL_TACTICS,regionalGuard,regionalDefend} from "./fauna.js?v=1.2.0";
 import {placeGroundItem} from "./world-items.js?v=1.2.0";
 export const JASON="prologue_001.obj.jason",SCOUT="prologue_001.obj.scout",MAP="prologue_001";
 export const DEV_HOSTILES=Object.freeze(["prologue_001.dev.orc_a","prologue_001.dev.orc_b"]);
@@ -388,7 +388,7 @@ const combatCellBlocked=terrainBlocked;
 function shotTrace(state,scene,attacker,target,id){
  const actors=Object.values(state.encounter.actors).filter(a=>a.map===scene.id&&a.floor===state.player.floor&&!a.escaped&&a.id!==attacker.id&&a.id!==target.id);
  if(id!=="player"&&target!==state.player)actors.push({...state.player,vitals:normalizeVitals(state.player.vitals,state.player)});
- return traceShot({width:scene.width,height:scene.height,blocked:(x,y)=>combatCellBlocked(state,scene,x,y)},attacker,target,actors);
+ return traceShot({width:scene.width,height:scene.height,blocked:(x,y)=>combatCellBlocked(state,scene,x,y)||faunaActors(state).some(a=>a.hp>0&&a.id!==target.id&&a.id!==attacker.id&&a.x===x&&a.y===y)},attacker,target,actors);
 }
 // Extended melee reach must have a clear line. Adjacent legacy attacks are unchanged.
 export function meleeReach(state,scene,holder,attacker,target,id){
@@ -396,6 +396,11 @@ export function meleeReach(state,scene,holder,attacker,target,id){
  if(weapon.ammo||d<1||d>(weapon.reach||1))return false;
  if(d===1)return !scene||typeof scene.blocked==="function"&&!combatCellBlocked(state,scene,target.x,target.y)&&(!scene.elevation||Math.abs(scene.elevation[attacker.y*scene.width+attacker.x]-scene.elevation[target.y*scene.width+target.x])<=1);
  return !!scene&&scene.id===state.player.map&&shotTrace(state,scene,attacker,target,id).clear;
+}
+function regionalDamage(state,a,attacker,damage,feedback,events,options={}){
+ const result=regionalDefend(a,attacker,damage,options);
+ if(result.kind){feedback.push({kind:result.kind,target:a.id});events.push(FAUNA_SPECIES[a.species].name+(result.kind==="parry"?": paruje cios.":": blokuje cios."));}
+ return hitFauna(a,result.damage,state);
 }
 function fireBow(state,scene,holder,attacker,target,id,aimed,attrs,skill,feedback,events,evaded=false,fauna=false){
  const weapon=holderGear(holder),distance=shotRange(attacker,target);
@@ -410,9 +415,9 @@ function fireBow(state,scene,holder,attacker,target,id,aimed,attrs,skill,feedbac
  let block=0;
  if(hero&&e.blocking){const b=blockInfo(state);if(hit&&b.slot==="offHand"&&target.vitals.energy>=b.cost){target.vitals.energy=round(target.vitals.energy-b.cost);block=b.reduction;feedback.push({kind:"block",target:"player"});practice(target,"shields",3,events);wearSlot(state,"offHand",1,events);events.push("Tarcza osłania przed pociskiem.");}e.blocking=false;}
  const spec=id==="player"&&attacker===state.player?combatSpecialization(weapon.name,aimed?"heavy":"light"):null;
- const damage=hit?meleeDamage({...weapon,specialization:spec?specializationBonus(attacker,spec):0,quality:weapon.quality*(QUALITY[arrow.quality]||1),condition:weapon.condition*conditionMultiplier(arrow.condition),str:attrs.DEX,skill,armor:fauna?0:(hero?0:SPECS[target.id].armor)+playerArmor(defender),critical,block}):0;
+ let damage=hit?meleeDamage({...weapon,specialization:spec?specializationBonus(attacker,spec):0,quality:weapon.quality*(QUALITY[arrow.quality]||1),condition:weapon.condition*conditionMultiplier(arrow.condition),str:attrs.DEX,skill,armor:fauna?0:(hero?0:SPECS[target.id].armor)+playerArmor(defender),critical,block}):0;
  feedback.push({kind:"attack",actor:id,target:targetId,action:aimed?"heavy":"light",direction},{kind:"projectile",from:{x:attacker.x+.5,y:attacker.y+.5},to:{x:ray.x+.5,y:ray.y+.5},duration:Math.min(420,Math.max(120,distance*60))});
- if(hit){if(fauna){const actual=hitFauna(target,damage,state);feedback.push({kind:"hit",target:targetId,amount:actual,direction,critical,rear:false});if(target.hp===0)feedback.push({kind:"defeat",target:targetId});}else{hitActor(target,damage,feedback,targetId,direction,{critical,rear:false},"pierce");if(damage>0)armorWear(defender,events);}}else feedback.push({kind:"miss",target:targetId});
+ if(hit){if(fauna){const actual=regionalDamage(state,target,attacker,damage,feedback,events,{ranged:true,heavy:aimed});damage=actual;if(actual>0)feedback.push({kind:"hit",target:targetId,amount:actual,direction,critical,rear:false});if(target.hp===0)feedback.push({kind:"defeat",target:targetId});}else{hitActor(target,damage,feedback,targetId,direction,{critical,rear:false},"pierce");if(damage>0)armorWear(defender,events);}}else feedback.push({kind:"miss",target:targetId});
  if(nextCombatRoll(e)<.6)placeGroundItem(state,{map:scene.id,floor:0,x:ray.x,y:ray.y},arrow);
  practice(attacker,weaponSkill(weapon.name),hit&&damage>0?4:1,events);if(spec&&hit&&damage>0)recordSpecializationPractice(attacker,spec);
  wearSlot(holder,"mainHand",1,events);
@@ -639,7 +644,7 @@ export function combatView(state,scene=mfsScene(state.player?.map)){
  const v=scriptedCombatView(state,scene);if(scriptedActive(state)||!regionalActive(state))return v;
  const a=regionalSelected(state),p=state.player,r=state.encounter?.regional||{},pending=regionalPending(state),counter=regionalEnemies(state).find(a=>a.id===r.counter),def=FAUNA_SPECIES[a.species];
  const threats=regionalEnemies(state).filter(x=>x.windup).map(x=>({id:x.id,name:FAUNA_SPECIES[x.species].name,target:x.windup.target||"player",ticks:x.windup.ticks,heavy:false,focused:x===pending,guard:x.id===r.parry?"parry":null}));
- return {...v,active:true,regional:true,enemyCount:regionalEnemies(state).length,enemy:{id:a.id,name:def.name,hp:a.hp,max:def.hp,range:distance(p,a),statuses:"",styleLabel:"Regionalny"},pending:pending?{target:"player",ticks:pending.windup.ticks,heavy:false}:null,pendingRange:pending?distance(p,pending):null,threats,blocking:!!r.blocking,guard:r.parry?"parry":null,counterTicks:r.counterTicks||0,counterInReach:!!(r.counterTicks&&counter&&meleeReach(state,scene,state,p,counter,"player")),meleeInReach:meleeReach(state,scene,state,p,a,"player"),shotAlly:!!(v.ranged&&scene&&shotTrace(state,scene,p,a,"player").reason==="ally")};
+ return {...v,active:true,regional:true,enemyCount:regionalEnemies(state).length,enemy:{id:a.id,name:def.name,hp:a.hp,max:def.hp,range:distance(p,a),statuses:({shield:"Blok tarczą",block:"Blok bronią",parry:"Gotowy do parowania"})[regionalGuard(a)]||"",styleLabel:"Regionalny"},pending:pending?{target:"player",ticks:pending.windup.ticks,heavy:false}:null,pendingRange:pending?distance(p,pending):null,threats,blocking:!!r.blocking,guard:r.parry?"parry":null,counterTicks:r.counterTicks||0,counterInReach:!!(r.counterTicks&&counter&&meleeReach(state,scene,state,p,counter,"player")),meleeInReach:meleeReach(state,scene,state,p,a,"player"),shotAlly:!!(v.ranged&&scene&&shotTrace(state,scene,p,a,"player").reason==="ally")};
 }
 const attackDirection=(a,b)=>Math.abs(b.x-a.x)>=Math.abs(b.y-a.y)?(b.x<a.x?"west":"east"):(b.y<a.y?"north":"south");
 function hitActor(a,damage,feedback,target,direction,modifiers={},type,heavy=false,counter=false){const before=a.vitals.hp;a.vitals.hp=round(Math.max(0,before-damage));if(a.vitals.hp>0)applyCombatStatus(a.vitals,{type,heavy,counter,critical:modifiers.critical,damage:before-a.vitals.hp,healthRatio:a.vitals.hp/vitalLimits(a.id?asPlayer(a):a).hp});else delete a.vitals.statusEffects;feedback.push({kind:"hit",target,amount:round(before-a.vitals.hp),direction,...modifiers});if(before>0&&a.vitals.hp===0)feedback.push({kind:"defeat",target});}
@@ -680,7 +685,7 @@ function attackFauna(state,scene,a,action){
  }else{
   if(!meleeReach(state,scene,state,p,a,"player"))return {ok:false,message:"Zwierzę nie jest w zasięgu broni."};
   const modifiers=strikeModifiers(e,p,a,a.direction,attrs,skill),spec=combatSpecialization(weapon.name,action);damage=meleeDamage({...weapon,str:attrs.STR,skill,heavy,counter,armor:0,...modifiers,specialization:specializationBonus(p,spec)});
-  const actual=hitFauna(a,damage,state);feedback.push({kind:"attack",actor:"player",target:a.id,action,direction},{kind:"hit",target:a.id,amount:actual,direction,...modifiers});
+  feedback.push({kind:"attack",actor:"player",target:a.id,action,direction});const actual=regionalDamage(state,a,p,damage,feedback,events,{heavy,counter});damage=actual;if(actual>0)feedback.push({kind:"hit",target:a.id,amount:actual,direction,...modifiers});
   if(a.hp===0)feedback.push({kind:"defeat",target:a.id});if(actual>0){practice(p,weaponSkill(weapon.name),4,events);recordSpecializationPractice(p,spec);}
   if(weapon.name!=="unarmed")wearSlot(state,"mainHand",heavy?2:1,events);
   message="Trafienie: "+actual+" HP"+damageLabel(modifiers)+".";
@@ -1034,16 +1039,17 @@ export function stepRegionalCombat(state,scene){
      if(result.ok){j.vitals.energy=round(j.vitals.energy-cost);j.cooldown=weapon.lightTicks;j.direction=result.direction;events.push(result.message);changed=true;continue;}
     }
    }else if(meleeReach(state,scene,j,j,a,j.id)){
-    const modifiers=strikeModifiers(e,j,a,a.direction,attrs,skill),damage=meleeDamage({...weapon,str:attrs.STR,skill,...modifiers}),actual=hitFauna(a,damage,state),direction=attackDirection(j,a);
+    const modifiers=strikeModifiers(e,j,a,a.direction,attrs,skill),damage=meleeDamage({...weapon,str:attrs.STR,skill,...modifiers}),direction=attackDirection(j,a);
+    feedback.push({kind:"attack",actor:j.id,target:a.id,action:"light",direction});const actual=regionalDamage(state,a,j,damage,feedback,events);
     j.vitals.energy=round(j.vitals.energy-cost);j.cooldown=weapon.lightTicks;j.direction=direction;
-    feedback.push({kind:"attack",actor:j.id,target:a.id,action:"light",direction},{kind:"hit",target:a.id,amount:actual,direction,...modifiers});
+    if(actual>0)feedback.push({kind:"hit",target:a.id,amount:actual,direction,...modifiers});
     if(!a.hp)feedback.push({kind:"defeat",target:a.id});if(actual>0)practice(j,weaponSkill(weapon.name),4,events);
     wearSlot(j,"mainHand",1,events);events.push(SPECS[j.id].name+" trafia: "+actual+" HP.");changed=true;continue;
    }
    if(tactic.order==="assist"&&stepToward(state,scene,j,a,1)){j.cooldown=3;changed=true;}
   }
  }
- const faunaChanged=stepFauna(state,scene,(name,loss,kind,target)=>{const label=target==="player"?"Bohater":SPECS[target]?.name||"Cel";events.push(kind==="windup"?name+" przygotowuje atak → "+label+".":name+" → "+label+" · −"+loss+" HP");},(a,base,target,type)=>resolveRegionalStrike(state,a,base,target,type,feedback,events));
+ const faunaChanged=stepFauna(state,scene,(name,loss,kind,target)=>{const label=target==="player"?"Bohater":SPECS[target]?.name||"Cel";events.push(kind==="windup"?name+" przygotowuje atak → "+label+".":kind==="hit"?name+" → "+label+" · −"+loss+" HP":name+(kind==="parry"?" przyjmuje postawę parowania.":" przygotowuje blok."));},(a,base,target,type)=>resolveRegionalStrike(state,a,base,target,type,feedback,events));
  const r=e.regional;if(r){if(r.map!==state.player.map||!regionalActive(state)){delete e.regional;}else{if(r.parry&&!regionalEnemies(state).some(a=>a.id===r.parry&&a.windup&&(a.windup.target||"player")==="player"))r.parry=null;if(r.counter&&!regionalEnemies(state).some(a=>a.id===r.counter)){r.counter=null;r.counterTicks=0;}}}
  if(events.length)appendLog(e,events);return {changed:changed||faunaChanged||events.length>0,events,feedback};
 }

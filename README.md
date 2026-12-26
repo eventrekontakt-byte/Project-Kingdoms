@@ -1,3 +1,6 @@
+# Alpha 0.4.5.5 — Combat 2.0: obrona wrogów i balans
+Regionalni bandyci blokują bronią lub tarczą i parują; obrona ma widoczne okna, koszty, kierunek, zużycie uzbrojenia i stan zachowany w zapisie. Pociski nie przechodzą przez żywe postacie regionalne. [Raport](docs/COMBAT-SYSTEM-0.4.5.5.md).
+
 # Alpha 0.4.5.4 — Combat 2.0: AI drużynowe, wyposażenie i nagrody
 Regionalni przeciwnicy wybierają osiągalne cele w drużynie, zapisują cel zamachu, zużywają broń stanowiącą rzeczywisty łup i przyznają doświadczenie za pokonanie wroga. [Raport](docs/COMBAT-SYSTEM-0.4.5.4.md).
 
