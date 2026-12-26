@@ -5,8 +5,8 @@ import {developedAttributes} from "./progression.js?v=1.0.0";
 import {normalizeCombatSkills,weaponSkill,combatSkillLevel,grantCombatPractice,combatSkillRows} from "./combat-skills.js?v=1.0.0";
 // PARTY-001A / COMBAT-001B. Local real-time actors, no plot flags or level scaling.
 import {normalizeVitals,vitalLimits,conditionEffects,conditionAttributes,advanceNeeds,advanceWorldClock,restPlayer,conditionSummary,consumeItem,consumableEffects,applyCombatStatus,advanceStatuses,statusSummary,combatActionBlocked} from "./vitals.js?v=1.3.3";
-import {conditionMultiplier,normalizeInventory,normalizeEquipment,inventorySummary,addItems,itemName,definition,equipItem,unequip,waterPortions} from "./inventory.js?v=1.2.0";
-import {QUALITY} from "../assets/catalogs/items/item-catalog.js?v=1.3.1";
+import {conditionMultiplier,normalizeInventory,normalizeEquipment,inventorySummary,addItems,itemName,definition,equipItem,unequip,waterPortions,armorPieces,equipmentArmor} from "./inventory.js?v=1.2.0";
+import {QUALITY} from "../assets/catalogs/items/item-catalog.js?v=1.3.3";
 import {WALK_STEP_MS,localStepDuration,diagonalClear,MOVEMENT_PACES,followerPace,paceStepCost} from "../engine/movement.js?v=1.1.0";
 import {WEAPON_PROFILES,validFacing,strikeModifiers,scoutHeavy,nextCombatRoll,criticalChance} from "./combat-rules.js?v=1.0.4";
 import {RANGED_PROFILES,shotRange,shotChance,traceShot,takeArrow,arrowCount} from "./ranged-combat.js?v=1.0.1";
@@ -413,8 +413,8 @@ function wearSlot(holder,slot,amount,events){
  if(row.condition===0){unequip(holder.equipment,slot);events.push(itemName(row)+" — zniszczony przedmiot, zdjęto z wyposażenia.");}
 }
 function damageLabel(m){return (m.critical?" · KRYTYK":"")+(m.rear?" · OD TYŁU":"");}
-function armorWear(holder,events){if((holder.inventory||[]).some(r=>r.uid===holder.equipment?.body&&r.itemId==="clothes"&&r.condition>0))wearSlot(holder,"body",1,events);}
-function playerArmor(state){const r=(state.inventory||[]).find(r=>r.uid===state.equipment?.body&&r.itemId==="clothes"&&r.condition>0);return r?3*conditionMultiplier(r.condition):0;}
+function armorWear(holder,events){for(const {slot} of armorPieces(holder.inventory,holder.equipment))wearSlot(holder,slot,1,events);}
+function playerArmor(state){return equipmentArmor(state.inventory,state.equipment);}
 function blockInfo(state){const shield=(state.inventory||[]).find(r=>r.uid===state.equipment?.offHand&&r.itemId==="shield"&&r.condition>0);return shield?{reduction:.7+.1*conditionMultiplier(shield.condition),cost:5,slot:"offHand"}:meleeReady(state)?{reduction:.3+.1*holderGear(state).condition,cost:5,slot:"mainHand"}:{reduction:.3,cost:5,slot:null};}
 function occupied(state,x,y,except){return state.player.x===x&&state.player.y===y||Object.values(state.encounter.actors).some(a=>a.id!==except&&a.map===state.player.map&&a.floor===state.player.floor&&a.x===x&&a.y===y&&a.vitals.hp>0&&!a.escaped);}
 export function actorBlocks(state,x,y){return Object.values(state.encounter?.actors||{}).some(a=>a.map===state.player.map&&a.floor===state.player.floor&&a.x===x&&a.y===y&&a.vitals.hp>0&&!a.escaped);}

@@ -1,3 +1,6 @@
+# Alpha 0.4.4.2 — Item Expansion: wyposażenie i zaopatrzenie
+9 przedmiotów z ikonami, 9 receptur, działająca ochrona, naprawy, zaopatrzenie i konsumpcja. [Raport](ITEM-SYSTEM-0.4.4.2.md).
+
 # Alpha 0.4.4.1 — Item Expansion · 26.12.2026
 Naprawy wyposażenia (M07), release 040046. [Raport](ITEM-SYSTEM-0.4.4.1.md).
 

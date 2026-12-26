@@ -1,4 +1,4 @@
-import {ITEMS,SLOTS,QUALITY,RARITY_LABELS,legacyItemId} from "../assets/catalogs/items/item-catalog.js?v=1.3.2";
+import {ITEMS,SLOTS,QUALITY,RARITY_LABELS,legacyItemId} from "../assets/catalogs/items/item-catalog.js?v=1.3.3";
 import {trophies} from "./frontier.js?v=1.0.0";
 const finds=new Map(trophies.map(([id,name,art,weightKg,baseValue,category="raw"])=>[id,Object.freeze({...ITEMS[art],id,name,weightKg,baseValue,category,slots:[],stackable:true,effects:category==="food"?[{stat:"satiety",amount:19}]:[]})]));
 export const definition=id=>typeof id==="string"&&Object.hasOwn(ITEMS,id)?ITEMS[id]:finds.get(id)||null;
@@ -86,3 +86,14 @@ export function equipItem(inventory,equipment,uid,slot,attributes={}){
  else equipment[slot]=selected.uid;
  return {ok:true,uid:selected.uid};
 }
+
+// Real equipped armor, including clothing. Rarity is deliberately independent of protection.
+export function armorPieces(inventory,equipment){
+ const slots=["head","body","hands","legs","feet","back"],seen=new Set(),out=[];
+ for(const slot of slots){const row=(inventory||[]).find(r=>r.uid===equipment?.[slot]),def=definition(row?.itemId);
+  if(!def?.slots.includes(slot)||!Number.isFinite(def.armor)||def.armor<=0||row.quantity!==1||!Number.isFinite(row.condition)||row.condition<=0||seen.has(row.uid))continue;
+  seen.add(row.uid);out.push({slot,row,protection:def.armor*(QUALITY[row.quality]??1)*conditionMultiplier(row.condition)});
+ }
+ return out;
+}
+export function equipmentArmor(inventory,equipment){return armorPieces(inventory,equipment).reduce((n,p)=>n+p.protection,0);}

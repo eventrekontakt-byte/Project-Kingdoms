@@ -548,7 +548,7 @@ function activateQuickSlot(i){
  if(menuActive()||activeNpc||state.paused||interiorLoading||strategic?.active()||combatActive(state))return;
  const row=quickRows[i];if(!row)return;const def=itemDefinition(row.itemId);
  if(def?.slots?.includes("mainHand")){const result=equipItem(state.inventory,state.equipment,row.uid,"mainHand",playerAttributes());if(!result.ok)notify(result.reason);else{syncPlayerGear();notify("W ręce: "+inventoryItemName(row));}}
- else{const result=consumeItem(state,row.uid);notify(result.message);if(result.ok)startObjectMotion(def?.waterCapacity?"drink":def?.category==="food"?"meal_eat":"inspect");}
+ else{const result=consumeItem(state,row.uid);notify(result.message);if(result.ok)startObjectMotion(def?.waterCapacity||def?.category==="drink"?"drink":def?.category==="food"?"meal_eat":"inspect");}
  refreshQuickHud();draw();
 }
 function useEquippedAt(goal=null,force=true){

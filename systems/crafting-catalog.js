@@ -41,7 +41,16 @@ const rows=[
  ["bandage","sewing","tailoring",{"nature.gather_wild_flax":2},"bandage",1,15,1,2,0],
  ["rope","sewing","tailoring",{"nature.gather_wild_flax":3},"rope",1,20,1,3,0],
  ["clothes","sewing","tailoring",{"nature.gather_wild_flax":4},"clothes",1,60,2,6,3],
- ["purse","sewing","tailoring",{"fauna.rabbit-hide":1},"purse",1,25,1,3,0]
+ ["purse","sewing","tailoring",{"fauna.rabbit-hide":1},"purse",1,25,1,3,0],
+ ["gambeson","sewing","tailoring",{"nature.gather_wild_flax":6},"gambeson",1,70,3,8,5],
+ ["leather-vest","sewing","tailoring",{"fauna.roe-hide":2,rope:1},"leather-vest",1,85,4,10,10],
+ ["iron-helmet","smith","smithing",{"iron-bar":2,"nature.gather_wild_flax":1},"iron-helmet",1,65,4,8,10],
+ ["leather-boots","sewing","tailoring",{"fauna.roe-hide":1,rope:1},"leather-boots",1,45,2,5,4],
+ ["leather-gloves","sewing","tailoring",{"fauna.rabbit-hide":1},"leather-gloves",1,35,2,4,2],
+ ["linen-trousers","sewing","tailoring",{"nature.gather_wild_flax":3},"linen-trousers",1,40,2,4,2],
+ ["wood-pendant","carpenter","carpentry",{wood:1,rope:1},"wood-pendant",1,25,1,3,0],
+ ["roast-rabbit","inn","cooking",{"fauna.rabbit-meat":1},"roast-rabbit",1,25,1,4,0,true],
+ ["berry-juice","inn","cooking",{"nature.gather_raspberries":2},"berry-juice",1,15,1,2,0]
 ];
 export const RECIPES=Object.freeze(rows.map(([id,facility,skill,inputs,output,quantity,minutes,fee,energy,minLevel,fire=false])=>{
  const st=stations[facility];

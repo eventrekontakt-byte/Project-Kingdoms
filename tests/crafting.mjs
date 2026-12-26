@@ -29,7 +29,7 @@ for(const r of RECIPES){
  assert.equal(qty(state,"coins"),100-r.fee);
  for(const id of Object.keys(r.inputs))assert.equal(qty(state,id),0);
 }
-assert.equal(RECIPES.length,21);assert.equal(craftingRows({}).length,7);
+assert.equal(RECIPES.length,30);assert.equal(craftingRows({}).length,7);
 assert.equal(craftQuality(0,30).score,37.5);assert.equal(craftQuality(0,30,100,100,50,10).quality,"good");
 assert.deepEqual(marketRecipe({id:"plank",max:10,runs:2}),[{wood:2},"plank",1,10,2]);
 const {state,o}=setup("dagger",2);
@@ -55,7 +55,7 @@ for(const breakState of [
 }
 const fish=setup("fish");fish.state.objects[fish.o.id].fireUntil=481;assert.equal(craftBatch(fish.state,fish.o,"fish").ok,false);
 const locked=setup("sword");assert.equal(craftBatch(locked.state,locked.o,"sword").ok,false);
-console.log("PASS 21 shared recipes, station access, 7 skills, four methods, batch atomicity, unique gear, payment, elapsed time, material legality, stove and skill gates");
+console.log("PASS 30 shared recipes, station access, 7 skills, four methods, batch atomicity, unique gear, payment, elapsed time, material legality, stove and skill gates");
 
 // Real Brzezina workshop, including a destroyed named item and live market.
 {
@@ -83,3 +83,12 @@ for(const [recipe,id,material] of [["bowl","shortbow","plank"],["clothes","cloth
  assert.ok(repairItem(state,o,uid).ok);assert.equal(state.inventory.find(r=>r.uid===uid).condition,100);
 }
 console.log("PASS M07 repair: metal, wood, textile, zero condition, identity, station, fees, time, rejected transactions and replay");
+
+{
+ const {state,o}=setup("leather-vest",2,10);const [uid]=addItems(state.inventory,[{itemId:"leather-vest",condition:50,quality:"excellent"}]);
+ assert.ok(repairItem(state,o,uid).ok);assert.equal(state.inventory.find(r=>r.uid===uid).quality,"excellent");assert.equal(qty(state,"fauna.roe-hide"),2);
+ const market=state.brzezina.market;assert.ok(market.shops.smith.stock["iron-helmet"]);assert.ok(market.shops.inn.stock["roast-rabbit"]);assert.ok(market.shops.local6.stock["gambeson"]);
+ const legacy=structuredClone(market);delete legacy.shops.local6.stock["gambeson"];legacy.shops.local6.stock.clothes=0;
+ const restored=villageState({market:legacy}).market;assert.equal(restored.shops.local6.stock.gambeson,1);assert.equal(restored.shops.local6.stock.clothes,0);
+}
+console.log("PASS M07 new gear repair, shop assortment, old market migration");

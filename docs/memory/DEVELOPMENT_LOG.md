@@ -587,3 +587,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-26 | 0.4.3.5 | M13 tablica Koronogrodu, miejski rynek, dostawy NPC, audyt | ../QUEST-SYSTEM-0.4.3.5.md |
 
 | 2026-12-26 | 0.4.4.1 | M07 naprawy wyposażenia i regresje | ../ITEM-SYSTEM-0.4.4.1.md |
+
+| 2026-12-26 | 0.4.4.2 | M07 nowe przedmioty, ochrona, rzemiosło i rynek | ../ITEM-SYSTEM-0.4.4.2.md |

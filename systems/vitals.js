@@ -147,7 +147,7 @@ export function drinkAtStream(state,wellId=null){
 export function consumableEffects(row){
  const def=definition(row?.itemId);
  if(def?.waterCapacity)return [{stat:"hydration",amount:WATER_GAIN}];
- const stat=def?.category==="food"?"satiety":def?.category==="medicine"?"hp":null;
+ const stat=def?.category==="food"?"satiety":def?.category==="drink"?"hydration":def?.category==="medicine"?"hp":null;
  return stat&&Array.isArray(def.effects)?def.effects.filter(e=>e?.stat===stat&&Number.isFinite(e.amount)&&e.amount>0):[];
 }
 export function consumeItem(state,uid){
@@ -162,7 +162,7 @@ export function consumeItem(state,uid){
  const name=itemName(row);state.player.vitals=v;
  if(flask)row.waterPortions=waterPortions(row)-1;
  else if(row.quantity===1)state.inventory.splice(i,1);else row.quantity--;
- const verb=flask?"Wypito z bukłaka":def.category==="medicine"?"Użyto: "+name:"Zjedzono: "+name;
+ const verb=flask?"Wypito z bukłaka":def.category==="medicine"?"Użyto: "+name:def.category==="drink"?"Wypito: "+name:"Zjedzono: "+name;
  return {ok:true,message:verb+" · "+effects.map(e=>VITAL_LABELS[e.stat]+" +"+Math.round((v[e.stat]-before[e.stat])*10)/10).join(", ")+(stoppedBleeding?" · Zatamowano krwawienie.":"")};
 }
 // Rest/sleep use the same campaign clock. Balancing is provisional; wounds remain separate.

@@ -35,6 +35,15 @@ export const QUALITY=Object.freeze({poor:.7,normal:1,good:1.1,excellent:1.2,mast
 export const QUALITY_LABELS=Object.freeze({poor:"Kiepska",normal:"Zwykła",good:"Dobra",excellent:"Doskonała",masterwork:"Mistrzowska",legendary:"Legendarna"});
 export const RARITY_LABELS=Object.freeze({common:"Pospolita",uncommon:"Niepospolita",rare:"Rzadka",epic:"Epicka",legendary:"Legendarna",unique:"Unikatowa"});
 export const ITEMS=Object.freeze(Object.fromEntries(Object.entries({
+  "gambeson":{"id":"gambeson","name":"Pikowany kaftan","category":"armor","material":"len","weightKg":1.8,"baseValue":36,"stackable":false,"slots":["body"],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"legal","armor":8},
+  "leather-vest":{"id":"leather-vest","name":"Skórzany pancerz","category":"armor","material":"skóra","weightKg":2.4,"baseValue":65,"stackable":false,"slots":["body"],"twoHanded":false,"requirements":{"STR":8},"rarity":"uncommon","durability":100,"effects":[],"legality":"legal","armor":16},
+  "iron-helmet":{"id":"iron-helmet","name":"Żelazny hełm","category":"armor","material":"żelazo","weightKg":1.6,"baseValue":54,"stackable":false,"slots":["head"],"twoHanded":false,"requirements":{"STR":8},"rarity":"uncommon","durability":100,"effects":[],"legality":"legal","armor":9},
+  "leather-boots":{"id":"leather-boots","name":"Skórzane buty","category":"clothing","material":"skóra","weightKg":0.9,"baseValue":22,"stackable":false,"slots":["feet"],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"legal","armor":2},
+  "leather-gloves":{"id":"leather-gloves","name":"Skórzane rękawice","category":"clothing","material":"skóra","weightKg":0.25,"baseValue":15,"stackable":false,"slots":["hands"],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"legal","armor":1},
+  "linen-trousers":{"id":"linen-trousers","name":"Lniane spodnie","category":"clothing","material":"len","weightKg":0.5,"baseValue":14,"stackable":false,"slots":["legs"],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"legal","armor":2},
+  "wood-pendant":{"id":"wood-pendant","name":"Drewniany amulet","category":"jewelry","material":"drewno i włókno","weightKg":0.08,"baseValue":9,"stackable":false,"slots":["neck"],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"legal"},
+  "roast-rabbit":{"id":"roast-rabbit","name":"Pieczony królik","category":"food","material":"mięso","weightKg":0.35,"baseValue":8,"stackable":true,"slots":[],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[{"stat":"satiety","amount":28}],"legality":"legal"},
+  "berry-juice":{"id":"berry-juice","name":"Sok z malin","category":"drink","material":"maliny","weightKg":0.3,"baseValue":5,"stackable":true,"slots":[],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[{"stat":"hydration","amount":22}],"legality":"legal"},
   "salve":{"id":"salve","name":"Maść rumiankowa","category":"medicine","material":"rumianek i len","weightKg":0.1,"baseValue":6,"stackable":true,"slots":[],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[{"stat":"hp","amount":12}],"legality":"legal"},
   "iron-ore":{"id":"iron-ore","name":"Ruda żelaza","category":"raw","material":"ruda żelaza","weightKg":1.2,"baseValue":4,"stackable":true,"slots":[],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"legal"},
   "charcoal":{"id":"charcoal","name":"Węgiel drzewny","category":"intermediate","material":"drewno zwęglone","weightKg":0.3,"baseValue":3,"stackable":true,"slots":[],"twoHanded":false,"requirements":{},"rarity":"common","durability":100,"effects":[],"legality":"legal"},
@@ -232,6 +241,7 @@ export const ITEMS=Object.freeze(Object.fromEntries(Object.entries({
   },
   "clothes": {
     "id": "clothes",
+    "armor": 3,
     "name": "Ubrania",
     "category": "clothing",
     "material": "len",
@@ -976,4 +986,4 @@ export const ITEMS=Object.freeze(Object.fromEntries(Object.entries({
 }).map(([id,def])=>[id,{...def,icon:"assets/sprites/items/icons-r03231/"+id+".png"}])));
 const legacyNames=new Map(Object.values(ITEMS).map(d=>[d.name.toLocaleLowerCase("pl"),d.id]));
 export const legacyItemId=name=>typeof name==="string"?legacyNames.get(name.trim().toLocaleLowerCase("pl")):undefined;
-export const DEV_KIT=Object.freeze([{itemId:"bread",quantity:3},{itemId:"water-flask",waterPortions:3},{itemId:"clothes"},{itemId:"sword"},{itemId:"greatsword"},{itemId:"shield"},{itemId:"ring"},{itemId:"bandage",quantity:2},{itemId:"rope"}]);
+export const DEV_KIT=Object.freeze([{itemId:"bread",quantity:3},{itemId:"water-flask",waterPortions:3},{itemId:"clothes"},{itemId:"sword"},{itemId:"greatsword"},{itemId:"shield"},{itemId:"ring"},{itemId:"bandage",quantity:2},{itemId:"rope"},{itemId:"gambeson"},{itemId:"leather-vest"},{itemId:"iron-helmet"},{itemId:"leather-boots"},{itemId:"leather-gloves"},{itemId:"linen-trousers"},{itemId:"wood-pendant"},{itemId:"roast-rabbit"},{itemId:"berry-juice"}]);

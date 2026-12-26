@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import {ITEMS,CATEGORIES,SLOTS} from "../assets/catalogs/items/item-catalog.js";
-import {normalizeInventory,normalizeEquipment,addItems,inventorySummary,carryCapacity,burdenFor,conditionMultiplier,equipItem,unequip,heldArtwork} from "../systems/inventory.js";
+import {normalizeInventory,normalizeEquipment,addItems,inventorySummary,carryCapacity,burdenFor,conditionMultiplier,equipItem,unequip,heldArtwork,equipmentArmor,armorPieces} from "../systems/inventory.js";
 import {dropItem,pickupItem,gatherResource,resourceAt,groundItems,nearbyWorldItems} from "../systems/world-items.js";
 import {serializeGame} from "../save/storage.js";
 import {normalizeVitals,vitalLimits,advanceNeeds,regenerateEnergy,consumeItem,restPlayer,fillFlask,needLevel,conditionEffects,conditionAttributes,conditionSummary} from "../systems/vitals.js";
 assert.equal(Object.keys(CATEGORIES).length,16);assert.equal(Object.keys(SLOTS).length,12);
-assert.equal(Object.keys(ITEMS).length,77);assert.equal(ITEMS.builder_kit.category,"tools");for(const [id,item] of Object.entries(ITEMS).filter(([id])=>id.startsWith("fauna."))){assert.equal(item.id,id);assert.equal(item.category,"raw");assert.ok(item.stackable&&item.weightKg>0);assert.deepEqual(item.effects,[]);}assert.equal(Object.keys(ITEMS).filter(id=>id.startsWith("fauna.")).length,6);assert.ok(ITEMS.shortbow.twoHanded);assert.ok(ITEMS.arrow.stackable);assert.equal(ITEMS['fishing-rod'].category,'tools');assert.equal(ITEMS['fishing-rod'].stackable,false);assert.equal(ITEMS['river-fish'].category,'raw');assert.equal(ITEMS.flour.category,'intermediate');assert.equal(ITEMS['cooked-fish'].category,'food');assert.deepEqual(ITEMS['river-fish'].effects,[]);
+assert.equal(Object.keys(ITEMS).length,86);assert.equal(ITEMS.builder_kit.category,"tools");for(const [id,item] of Object.entries(ITEMS).filter(([id])=>id.startsWith("fauna."))){assert.equal(item.id,id);assert.equal(item.category,"raw");assert.ok(item.stackable&&item.weightKg>0);assert.deepEqual(item.effects,[]);}assert.equal(Object.keys(ITEMS).filter(id=>id.startsWith("fauna.")).length,6);assert.ok(ITEMS.shortbow.twoHanded);assert.ok(ITEMS.arrow.stackable);assert.equal(ITEMS['fishing-rod'].category,'tools');assert.equal(ITEMS['fishing-rod'].stackable,false);assert.equal(ITEMS['river-fish'].category,'raw');assert.equal(ITEMS.flour.category,'intermediate');assert.equal(ITEMS['cooked-fish'].category,'food');assert.deepEqual(ITEMS['river-fish'].effects,[]);
 const inventory=normalizeInventory(["Chleb","legacy",{foo:1}]),equipment={};
 assert.equal(inventory[0].itemId,"bread");assert.equal(inventory[1].legacy,"legacy");assert.deepEqual(inventory[2].legacy,{foo:1});
 assert.equal(normalizeInventory(["Chleb","Chleb"])[0].quantity,2);
@@ -208,3 +208,17 @@ console.log("COMBAT-002A R3: all eight effects, disarm, panic, knockdown and exp
 }
 console.log("M05 combat practice: eight skills, exact thresholds, caps, safe normalization, sheet");
 
+
+// M07 expanded gear: individual slots, condition and quality, no rarity bonus.
+{
+ const inv=normalizeInventory([{itemId:"gambeson",quality:"good"},{itemId:"iron-helmet",condition:50},{itemId:"leather-boots",condition:0},{itemId:"linen-trousers"},{itemId:"wood-pendant",rarity:"rare"},{itemId:"berry-juice",quantity:2},{itemId:"roast-rabbit"}]),eq={};
+ const uid=id=>inv.find(r=>r.itemId===id).uid;
+ assert.equal(equipItem(inv,eq,uid("iron-helmet"),"head",{STR:7}).ok,false);
+ for(const [id,slot] of [["gambeson","body"],["iron-helmet","head"],["linen-trousers","legs"],["wood-pendant","neck"]])assert.ok(equipItem(inv,eq,uid(id),slot,{STR:10}).ok);
+ assert.equal(equipItem(inv,eq,uid("leather-boots"),"feet",{}).ok,false);
+ assert.equal(armorPieces(inv,eq).length,3);assert.ok(Math.abs(equipmentArmor(inv,eq)-(8*1.1+9*.85+2))<1e-8);
+ const state={player:{},inventory:inv,equipment:eq};state.player.vitals=normalizeVitals({},state.player);state.player.vitals.hydration=50;state.player.vitals.satiety=40;
+ assert.ok(consumeItem(state,uid("berry-juice")).ok);assert.equal(state.player.vitals.hydration,72);assert.equal(inv.find(r=>r.itemId==="berry-juice").quantity,1);
+ assert.ok(consumeItem(state,uid("roast-rabbit")).ok);assert.equal(state.player.vitals.satiety,68);
+}
+console.log("PASS M07 expanded equipment, armor quality/condition, slot requirements and nutrition");
