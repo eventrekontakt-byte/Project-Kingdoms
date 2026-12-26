@@ -1,3 +1,6 @@
+# Alpha 0.4.5.4 — Combat 2.0: AI drużynowe, wyposażenie i nagrody
+Regionalni przeciwnicy wybierają osiągalne cele w drużynie, zapisują cel zamachu, zużywają broń stanowiącą rzeczywisty łup i przyznają doświadczenie za pokonanie wroga. [Raport](COMBAT-SYSTEM-0.4.5.4.md).
+
 # Alpha 0.4.5.3 — Combat 2.0: obrona i drużyna w walce regionalnej
 Wspólny HUD starć, wybór celu, blok, parowanie, unik, kontra, kolejka akcji oraz wsparcie towarzyszy z kosztami energii, amunicji i zużyciem sprzętu. [Raport](COMBAT-SYSTEM-0.4.5.3.md).
 

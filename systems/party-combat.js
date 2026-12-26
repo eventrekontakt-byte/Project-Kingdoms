@@ -412,7 +412,7 @@ function fireBow(state,scene,holder,attacker,target,id,aimed,attrs,skill,feedbac
  const spec=id==="player"&&attacker===state.player?combatSpecialization(weapon.name,aimed?"heavy":"light"):null;
  const damage=hit?meleeDamage({...weapon,specialization:spec?specializationBonus(attacker,spec):0,quality:weapon.quality*(QUALITY[arrow.quality]||1),condition:weapon.condition*conditionMultiplier(arrow.condition),str:attrs.DEX,skill,armor:fauna?0:(hero?0:SPECS[target.id].armor)+playerArmor(defender),critical,block}):0;
  feedback.push({kind:"attack",actor:id,target:targetId,action:aimed?"heavy":"light",direction},{kind:"projectile",from:{x:attacker.x+.5,y:attacker.y+.5},to:{x:ray.x+.5,y:ray.y+.5},duration:Math.min(420,Math.max(120,distance*60))});
- if(hit){if(fauna){const actual=hitFauna(target,damage);feedback.push({kind:"hit",target:targetId,amount:actual,direction,critical,rear:false});if(target.hp===0)feedback.push({kind:"defeat",target:targetId});}else{hitActor(target,damage,feedback,targetId,direction,{critical,rear:false},"pierce");if(damage>0)armorWear(defender,events);}}else feedback.push({kind:"miss",target:targetId});
+ if(hit){if(fauna){const actual=hitFauna(target,damage,state);feedback.push({kind:"hit",target:targetId,amount:actual,direction,critical,rear:false});if(target.hp===0)feedback.push({kind:"defeat",target:targetId});}else{hitActor(target,damage,feedback,targetId,direction,{critical,rear:false},"pierce");if(damage>0)armorWear(defender,events);}}else feedback.push({kind:"miss",target:targetId});
  if(nextCombatRoll(e)<.6)placeGroundItem(state,{map:scene.id,floor:0,x:ray.x,y:ray.y},arrow);
  practice(attacker,weaponSkill(weapon.name),hit&&damage>0?4:1,events);if(spec&&hit&&damage>0)recordSpecializationPractice(attacker,spec);
  wearSlot(holder,"mainHand",1,events);
@@ -622,11 +622,11 @@ function stepRetreat(state,scene,a,enemy){
 }
 function ensureScout(state,scene){const e=state.encounter;if(!e.actors[SCOUT]&&scene?.id===MAP&&distance(state.player,SPECS[SCOUT])<=(isBow(state)&&ammoCount(state)>0?holderGear(state).range:4)&&!scene.blocked(SPECS[SCOUT].x,SPECS[SCOUT].y))e.actors[SCOUT]=createActor(SCOUT);return e.actors[SCOUT];}
 const scriptedActive=state=>combatMap(state.player?.map)&&state.player.floor===0&&!!state.encounter?.active;
-export function regionalEnemies(state){return faunaActors(state).filter(a=>a.hp>0&&FAUNA_SPECIES[a.species]?.damage&&(a.engaged||a.windup)&&distance(a,state.player)<=8).sort((a,b)=>distance(a,state.player)-distance(b,state.player)||a.id.localeCompare(b.id));}
+export function regionalEnemies(state){return faunaActors(state).filter(a=>a.hp>0&&FAUNA_SPECIES[a.species]?.damage&&(a.engaged||a.windup)&&(distance(a,state.player)<=8||localParty(state).some(j=>distance(j,state.player)<=8&&distance(j,a)<=8))).sort((a,b)=>distance(a,state.player)-distance(b,state.player)||a.id.localeCompare(b.id));}
 const regionalActive=state=>regionalEnemies(state).length>0&&state.player.vitals?.hp>0;
 function regionalState(state){const e=state.encounter||=blank(),map=state.player.map;if(e.regional?.map!==map)e.regional={map,selected:null,blocking:false,parry:null,counter:null,counterTicks:0};return e.regional;}
 function regionalSelected(state){const list=regionalEnemies(state);return list.find(a=>a.id===state.encounter?.regional?.selected)||list[0]||null;}
-function regionalPending(state){const list=regionalEnemies(state).filter(a=>a.windup).sort((a,b)=>a.windup.ticks-b.windup.ticks||a.id.localeCompare(b.id));return list.find(a=>a.id===state.encounter?.regional?.parry)||list[0]||null;}
+function regionalPending(state){const list=regionalEnemies(state).filter(a=>a.windup&&(a.windup.target||"player")==="player").sort((a,b)=>a.windup.ticks-b.windup.ticks||a.id.localeCompare(b.id));return list.find(a=>a.id===state.encounter?.regional?.parry)||list[0]||null;}
 export function combatActive(state){return scriptedActive(state)||regionalActive(state);}
 export function combatDefense(state){const r=state.encounter?.regional,e=state.encounter;if(!scriptedActive(state)&&regionalActive(state))return {blocking:!!r?.blocking,guard:r?.parry?"parry":null};return {blocking:!!e?.blocking,guard:e?.guard||null};}
 export function releaseCombatBlock(state){if(state.encounter){state.encounter.blocking=false;if(state.encounter.regional)state.encounter.regional.blocking=false;}}
@@ -638,7 +638,7 @@ function scriptedCombatView(state,scene=mfsScene(state.player?.map)){const e=sta
 export function combatView(state,scene=mfsScene(state.player?.map)){
  const v=scriptedCombatView(state,scene);if(scriptedActive(state)||!regionalActive(state))return v;
  const a=regionalSelected(state),p=state.player,r=state.encounter?.regional||{},pending=regionalPending(state),counter=regionalEnemies(state).find(a=>a.id===r.counter),def=FAUNA_SPECIES[a.species];
- const threats=regionalEnemies(state).filter(x=>x.windup).map(x=>({id:x.id,name:FAUNA_SPECIES[x.species].name,target:"player",ticks:x.windup.ticks,heavy:false,focused:x===pending,guard:x.id===r.parry?"parry":null}));
+ const threats=regionalEnemies(state).filter(x=>x.windup).map(x=>({id:x.id,name:FAUNA_SPECIES[x.species].name,target:x.windup.target||"player",ticks:x.windup.ticks,heavy:false,focused:x===pending,guard:x.id===r.parry?"parry":null}));
  return {...v,active:true,regional:true,enemyCount:regionalEnemies(state).length,enemy:{id:a.id,name:def.name,hp:a.hp,max:def.hp,range:distance(p,a),statuses:"",styleLabel:"Regionalny"},pending:pending?{target:"player",ticks:pending.windup.ticks,heavy:false}:null,pendingRange:pending?distance(p,pending):null,threats,blocking:!!r.blocking,guard:r.parry?"parry":null,counterTicks:r.counterTicks||0,counterInReach:!!(r.counterTicks&&counter&&meleeReach(state,scene,state,p,counter,"player")),meleeInReach:meleeReach(state,scene,state,p,a,"player"),shotAlly:!!(v.ranged&&scene&&shotTrace(state,scene,p,a,"player").reason==="ally")};
 }
 const attackDirection=(a,b)=>Math.abs(b.x-a.x)>=Math.abs(b.y-a.y)?(b.x<a.x?"west":"east"):(b.y<a.y?"north":"south");
@@ -680,7 +680,7 @@ function attackFauna(state,scene,a,action){
  }else{
   if(!meleeReach(state,scene,state,p,a,"player"))return {ok:false,message:"Zwierzę nie jest w zasięgu broni."};
   const modifiers=strikeModifiers(e,p,a,a.direction,attrs,skill),spec=combatSpecialization(weapon.name,action);damage=meleeDamage({...weapon,str:attrs.STR,skill,heavy,counter,armor:0,...modifiers,specialization:specializationBonus(p,spec)});
-  const actual=hitFauna(a,damage);feedback.push({kind:"attack",actor:"player",target:a.id,action,direction},{kind:"hit",target:a.id,amount:actual,direction,...modifiers});
+  const actual=hitFauna(a,damage,state);feedback.push({kind:"attack",actor:"player",target:a.id,action,direction},{kind:"hit",target:a.id,amount:actual,direction,...modifiers});
   if(a.hp===0)feedback.push({kind:"defeat",target:a.id});if(actual>0){practice(p,weaponSkill(weapon.name),4,events);recordSpecializationPractice(p,spec);}
   if(weapon.name!=="unarmed")wearSlot(state,"mainHand",heavy?2:1,events);
   message="Trafienie: "+actual+" HP"+damageLabel(modifiers)+".";
@@ -955,7 +955,7 @@ function regionalPlayerAction(state,action,scene){
  if(state.paused||scene?.id!==p.map||!a||p.vitals?.hp<=0)return fail("Brak aktywnego starcia.");
  const blocked=combatActionBlocked(p.vitals,action);if(blocked)return fail(blocked);
  if(e.playerCooldown>0)return fail("Poczekaj na zakończenie akcji.");
- if(r.parry&&!regionalEnemies(state).some(v=>v.id===r.parry&&v.windup))r.parry=null;
+ if(r.parry&&!regionalEnemies(state).some(v=>v.id===r.parry&&v.windup&&(v.windup.target||"player")==="player"))r.parry=null;
  if(action==="block"){
   if(r.parry)return fail("Obrona już przygotowana.");
   if(!r.blocking&&p.vitals.energy<blockInfo(state).cost)return fail("Za mało energii.");
@@ -976,8 +976,19 @@ function regionalPlayerAction(state,action,scene){
  if(!["light","heavy","counter"].includes(action))return fail("Nieznana akcja.");
  return attackFauna(state,scene,action==="counter"?regionalEnemies(state).find(x=>x.id===r.counter):a,action);
 }
-function resolveRegionalStrike(state,a,base,feedback,events){
+function resolveRegionalStrike(state,a,base,target,type,feedback,events){
  const p=state.player,e=state.encounter,r=regionalState(state),name=FAUNA_SPECIES[a.species].name;
+ if(target!==p){
+  let reduction=0;const b=blockInfo(target);
+  feedback.push({kind:"attack",actor:a.id,target:target.id,action:"light",direction:attackDirection(a,target)});
+  if(target.order==="guard"&&b.slot&&target.vitals.energy>=b.cost&&!combatActionBlocked(target.vitals,"block")){
+   target.vitals.energy=round(target.vitals.energy-b.cost);reduction=b.reduction;wearSlot(target,b.slot,1,events);feedback.push({kind:"block",target:target.id});practice(target,b.slot==="offHand"?"shields":weaponSkill(holderGear(target).name),3,events);
+  }
+  const damage=round(base*armorDamageMultiplier(SPECS[target.id].armor+playerArmor(target))*(1-reduction)),before=target.vitals.hp;
+  hitActor(target,damage,feedback,target.id,attackDirection(a,target),{},type);if(damage>0)armorWear(target,events);
+  if(!target.vitals.hp){target.cooldown=0;events.push(SPECS[target.id].name+" pada w walce.");}
+  return round(before-target.vitals.hp);
+ }
  let reduction=0;
  feedback.push({kind:"attack",actor:a.id,target:"player",action:"light",direction:attackDirection(a,p)});
  if(!scriptedActive(state)&&r.parry===a.id){
@@ -996,7 +1007,7 @@ function resolveRegionalStrike(state,a,base,feedback,events){
   }
  }
  const damage=round(base*armorDamageMultiplier(playerArmor(state))*(1-reduction)),before=p.vitals.hp;
- hitActor(p,damage,feedback,"player",attackDirection(a,p),{}, "blunt");
+ hitActor(p,damage,feedback,"player",attackDirection(a,p),{}, type);
  if(damage>0)armorWear(state,events);
  if(p.vitals.hp<=0){r.parry=null;r.counter=null;r.counterTicks=0;r.blocking=false;}
  return round(before-p.vitals.hp);
@@ -1023,7 +1034,7 @@ export function stepRegionalCombat(state,scene){
      if(result.ok){j.vitals.energy=round(j.vitals.energy-cost);j.cooldown=weapon.lightTicks;j.direction=result.direction;events.push(result.message);changed=true;continue;}
     }
    }else if(meleeReach(state,scene,j,j,a,j.id)){
-    const modifiers=strikeModifiers(e,j,a,a.direction,attrs,skill),damage=meleeDamage({...weapon,str:attrs.STR,skill,...modifiers}),actual=hitFauna(a,damage),direction=attackDirection(j,a);
+    const modifiers=strikeModifiers(e,j,a,a.direction,attrs,skill),damage=meleeDamage({...weapon,str:attrs.STR,skill,...modifiers}),actual=hitFauna(a,damage,state),direction=attackDirection(j,a);
     j.vitals.energy=round(j.vitals.energy-cost);j.cooldown=weapon.lightTicks;j.direction=direction;
     feedback.push({kind:"attack",actor:j.id,target:a.id,action:"light",direction},{kind:"hit",target:a.id,amount:actual,direction,...modifiers});
     if(!a.hp)feedback.push({kind:"defeat",target:a.id});if(actual>0)practice(j,weaponSkill(weapon.name),4,events);
@@ -1032,7 +1043,7 @@ export function stepRegionalCombat(state,scene){
    if(tactic.order==="assist"&&stepToward(state,scene,j,a,1)){j.cooldown=3;changed=true;}
   }
  }
- const faunaChanged=stepFauna(state,scene,(name,loss,kind)=>{events.push(kind==="windup"?name+" przygotowuje atak.":name+" · −"+loss+" HP");},(a,base)=>resolveRegionalStrike(state,a,base,feedback,events));
- const r=e.regional;if(r){if(r.map!==state.player.map||!regionalActive(state)){delete e.regional;}else{if(r.parry&&!regionalEnemies(state).some(a=>a.id===r.parry&&a.windup))r.parry=null;if(r.counter&&!regionalEnemies(state).some(a=>a.id===r.counter)){r.counter=null;r.counterTicks=0;}}}
+ const faunaChanged=stepFauna(state,scene,(name,loss,kind,target)=>{const label=target==="player"?"Bohater":SPECS[target]?.name||"Cel";events.push(kind==="windup"?name+" przygotowuje atak → "+label+".":name+" → "+label+" · −"+loss+" HP");},(a,base,target,type)=>resolveRegionalStrike(state,a,base,target,type,feedback,events));
+ const r=e.regional;if(r){if(r.map!==state.player.map||!regionalActive(state)){delete e.regional;}else{if(r.parry&&!regionalEnemies(state).some(a=>a.id===r.parry&&a.windup&&(a.windup.target||"player")==="player"))r.parry=null;if(r.counter&&!regionalEnemies(state).some(a=>a.id===r.counter)){r.counter=null;r.counterTicks=0;}}}
  if(events.length)appendLog(e,events);return {changed:changed||faunaChanged||events.length>0,events,feedback};
 }

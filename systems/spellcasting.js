@@ -1,6 +1,6 @@
 import {normalizeMagic,spendMana,SPELLS} from "./magic.js?v=1.0.0";
 import {vitalLimits,normalizeVitals,combatActionBlocked} from "./vitals.js?v=1.3.4";
-import {developedAttributes,awardGeneralXP} from "./progression.js?v=1.0.0";
+import {developedAttributes} from "./progression.js?v=1.0.0";
 import {faunaActors,hitFauna,FAUNA_SPECIES} from "./fauna.js?v=1.2.0";
 const fail=message=>({ok:false,message});
 const distance=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
@@ -25,6 +25,6 @@ export function castSpell(state,id,scene,targetId=null){
   return {ok:true,id,message:"Opatrzenie: +"+Math.round(v.hp-before)+" HP.",target:{x:p.x,y:p.y},color:"#b2f3b1"};
  }
  const target=spellTargets(state,scene).find(a=>a.id===targetId);if(!target)return fail("Nie ma wrogiego celu w zasięgu lub linia czaru jest zasłonięta.");
- spendMana(p,spec.cost);const damage=hitFauna(target,Math.max(1,Math.round(16*factor)));if(target.hp<=0)awardGeneralXP(state,"enemy:"+target.id,25);
+ spendMana(p,spec.cost);const damage=hitFauna(target,Math.max(1,Math.round(16*factor)),state);
  return {ok:true,id,message:"Iskra: "+Math.round(damage)+" obrażeń.",target:{x:target.x,y:target.y},color:"#ffd582"};
 }

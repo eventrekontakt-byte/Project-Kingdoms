@@ -563,3 +563,6 @@ Checkpoint M13 Koronogrodu i regresji. Brak pomiaru limitu rozmowy.
 
 ### 2026-12-26 — 0.4.5.3
 - Checkpoint M08: wspólny HUD, obrona i rozkazy regionalne; kolejna partia AI i nagrody.
+
+### 2026-12-26 — 0.4.5.4
+- Checkpoint M08: cele drużynowe, wyposażenie wrogów i nagrody; następna partia obrona, balans i audyt.

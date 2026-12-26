@@ -35,3 +35,38 @@ stepRegionalCombat(cs,scene);assert.ok(companion.wolf.hp<before);assert.ok(ally.
 const hold=fixture();const copy=structuredClone(other);copy.actors[INN_ADVENTURER].order="hold";copy.actors[INN_ADVENTURER].cooldown=0;hold.state.encounter.members=copy.members;hold.state.encounter.actors=copy.actors;
 stepRegionalCombat(hold.state,scene);assert.equal(hold.wolf.hp,32);
 console.log("PASS regional target selection, queued input and real companion attack/hold/cooldown");
+
+// M08: regional foes can lock onto a party member, preserving identity across saves.
+const team=fixture(),ts=team.state;const roster=normalizeEncounter({version:1,members:[INN_ADVENTURER],actors:{[INN_ADVENTURER]:{map,x:26,y:24,order:"hold"}}});
+ts.encounter.members=roster.members;ts.encounter.actors=roster.actors;
+ts.player.x=23; delete team.wolf.windup;team.wolf.cooldown=0;
+stepRegionalCombat(ts,scene);assert.equal(team.wolf.windup.target,INN_ADVENTURER);
+assert.equal(combatView(ts,scene).threats[0].target,INN_ADVENTURER);
+assert.equal(combatView(ts,scene).pending,null);assert.equal(playerCombatAction(ts,"parry",scene).ok,false);
+const savedTeam=structuredClone(ts);savedTeam.encounter=normalizeEncounter(savedTeam.encounter);
+const savedWolf=ensureFauna(savedTeam,scene).actors[0],member=savedTeam.encounter.actors[INN_ADVENTURER],memberHP=member.vitals.hp;
+assert.equal(savedWolf.windup.target,INN_ADVENTURER);
+for(let i=0;i<3;i++)stepRegionalCombat(savedTeam,scene);
+assert.ok(member.vitals.hp<memberHP);assert.equal(savedTeam.player.vitals.hp,hp);
+const moved=structuredClone(ts);moved.encounter=normalizeEncounter(moved.encounter);const mw=ensureFauna(moved,scene).actors[0],ma=moved.encounter.actors[INN_ADVENTURER];ma.y++;
+stepRegionalCombat(moved,scene);assert.equal(mw.windup,undefined);assert.equal(ma.vitals.hp,memberHP);
+const down=structuredClone(ts);down.encounter=normalizeEncounter(down.encounter);const dw=ensureFauna(down,scene).actors[0],da=down.encounter.actors[INN_ADVENTURER];da.vitals.hp=1;
+for(let i=0;i<3;i++)stepRegionalCombat(down,scene);assert.equal(da.vitals.hp,0);assert.equal(dw.windup,undefined);assert.equal(down.player.vitals.hp,hp);
+console.log("PASS regional companion targeting, saved windup, cancellation on movement and defeat");
+const {hitFauna,regionalStrike}=await import("../systems/fauna.js?v=1.2.0");
+const rewards=fixture();rewards.wolf.hp=1;assert.ok(playerCombatAction(rewards.state,"light",scene).ok);assert.equal(rewards.wolf.hp,0);
+const xp=rewards.state.player.progression.totalXP;assert.equal(xp,20);assert.equal(hitFauna(rewards.wolf,10,rewards.state),0);assert.equal(rewards.state.player.progression.totalXP,xp);
+const restored=structuredClone(rewards.state);const dead=ensureFauna(restored,scene).actors[0];assert.equal(dead.hp,0);assert.equal(hitFauna(dead,10,restored),0);assert.equal(restored.player.progression.totalXP,xp);
+const partyReward=fixture();partyReward.state.encounter.members=structuredClone(roster.members);partyReward.state.encounter.actors=structuredClone(roster.actors);partyReward.state.encounter.actors[INN_ADVENTURER].order="assist";partyReward.wolf.hp=1;stepRegionalCombat(partyReward.state,scene);assert.equal(partyReward.wolf.hp,0);assert.equal(partyReward.state.player.progression.totalXP,20);
+const gearState={player:{map,floor:0,x:24,y:24,vitals:{hp:30}},objects:{}};const gearRecord=ensureFauna(gearState,scene);const rogue=gearRecord.actors.find(a=>a.species==="cutthroat"),dagger=rogue.loot.find(i=>i.itemId==="dagger");dagger.condition=40;const uid=dagger.uid;
+assert.equal(regionalStrike(rogue,4).type,"pierce");assert.equal(dagger.condition,39);
+const loadedGear=ensureFauna(structuredClone(gearState),scene).actors.find(a=>a.id===rogue.id);assert.equal(loadedGear.loot.find(i=>i.uid===uid).condition,39);
+loadedGear.loot.find(i=>i.uid===uid).condition=0;assert.equal(regionalStrike(loadedGear,4).type,"blunt");assert.ok(regionalStrike(loadedGear,4).damage<4);
+console.log("PASS regional reward once, party XP, worn loot identity and broken weapon fallback");
+const {revealMagic,learnSpell}=await import("../systems/magic.js");
+const {castSpell}=await import("../systems/spellcasting.js");
+const mage=fixture();mage.wolf.hp=1;assert.ok(revealMagic(mage.state.player));assert.ok(learnSpell(mage.state.player,"spark"));
+assert.ok(castSpell(mage.state,"spark",scene,mage.wolf.id).ok);assert.equal(mage.state.player.progression.totalXP,20);assert.equal(castSpell(mage.state,"spark",scene,mage.wolf.id).ok,false);assert.equal(mage.state.player.progression.totalXP,20);
+const bow=fixture();bow.wolf.hp=1;bow.state.inventory=normalizeInventory([{itemId:"shortbow"},{itemId:"arrow",quantity:3}]);bow.state.equipment={mainHand:bow.state.inventory[0].uid};bow.state.encounter.rng=1;
+assert.ok(playerCombatAction(bow.state,"light",scene).ok);assert.equal(bow.wolf.hp,0);assert.equal(bow.state.player.progression.totalXP,20);
+console.log("PASS regional XP across magic and archery, no repeat award");
