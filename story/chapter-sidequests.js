@@ -28,7 +28,7 @@ export const SUPPLIES=Object.freeze([
 ]);
 const legacy=[
  {id:"board-road",title:"Myto na trakcie",npc:"scout",name:"Lena",field:"stage",steps:[[1,"Porozmawiaj z Leną","scout"],[2,"Ostrzeż sołtysa Dobromira","elder"],[3,"Zatrzymaj Kruka","thug"],[4,"Rozwiąż sprawę Sęka","chief"],[5,"Wróć do sołtysa","elder"]],text:"Kupcy donoszą o bezprawnym mycie. Szukamy odważnej osoby do wyjaśnienia sprawy."},
- {id:"board-fish",title:"Kolacja dla warty",npc:"inn",name:"Wera",field:"fish",steps:[[1,"Porozmawiaj z Werą","inn"],[2,"Dostarcz surową rybę Werze","inn"]],text:"Potrzeba świeżej ryby dla strażników. W karczmie czeka potrzebny sprzęt."},
+ {id:"board-fish",title:"Kolacja dla warty",npc:"inn",name:"Wera",field:"fish",steps:[[1,"Porozmawiaj z Werą","inn"],[2,"Dostarcz Werze rybę lub uzgodniony zamiennik","inn"]],text:"Potrzeba świeżej ryby dla strażników. W karczmie czeka potrzebny sprzęt."},
  {id:"board-seal",title:"Pieczęć straży",npc:"smith",name:"Jaromir",field:"letter",steps:[[1,"Porozmawiaj z Jaromirem","smith"],[2,"Zanieś rozkaz Radkowi","guard"],[3,"Wróć z pieczęcią do kowala","smith"]],text:"Kowal prosi o pomoc w sprawdzeniu podejrzanego rozkazu straży."}
 ];
 const progress=(d,min)=>({kind:"village_progress",field:d.field,min});

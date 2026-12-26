@@ -1,3 +1,4 @@
+import {tollJournal,tollAttemptJournal} from "./toll-resolution.js?v=1.0.0";
 // GMS M12/M13/M29: journal projection and campaign-local tracking; no hidden catalog entries.
 import {discoveredObservations} from "./observations.js?v=1.0.0";
 import {questPresentation,questTrackable,questStatusGroup,questProgress} from "./quests.js?v=1.1.0";
@@ -9,7 +10,7 @@ const prefix="prologue_001.obj.";
 const ACTORS={jason:"Jason Woolf",survivor:"Ranny podróżny",prisoner1:"Uprowadzony podróżny",prisoner2:"Uprowadzony podróżny",prisoner3:"Uprowadzony podróżny"};
 const names={tracks1:"Ślady na ziemi",tracks2:"Ślady na ziemi",tracks3:"Ślady na ziemi",wreck1:"Rozbity wóz karawany",wreck2:"Porzucony wóz karawany",weapon:"Porzucona broń",shelter:"Kryjówka",cage:"Klatka jeńców"};
 for(let i=1;i<=8;i++)names["corpse"+i]=[1,4,6].includes(i)?"Poległy ork":"Poległy podróżny";
-import {SIDE_CONTACTS,SUPPLIES,SIDE_MILLSTONE,SIDE_SACK,BOARD_CONTRACTS} from "../story/chapter-sidequests.js?v=1.0.4";
+import {SIDE_CONTACTS,SUPPLIES,SIDE_MILLSTONE,SIDE_SACK,BOARD_CONTRACTS} from "../story/chapter-sidequests.js?v=1.0.5";
 const SIDE_NAMES=Object.fromEntries(Object.entries(SIDE_CONTACTS).map(([id,name])=>["side.brzezina."+id,name]));
 const SIDE_TOPICS={...Object.fromEntries(SUPPLIES.map(d=>["side.brzezina."+d.npc,[d.id+"_accept",d.id+"_deliver"]])),"side.brzezina.inn":["orchard_accept","orchard_return"],"side.brzezina.local0":["orchard_message"],"side.brzezina.local7":["mill_memory"]};
 const VILLAGE_NAMES={"ch1.brzezina.inn":"Wera","ch1.brzezina.herbal":"Nadzieja","ch1.brzezina.elder":"Dobromir","ch1.brzezina.local7":"Ida"};
@@ -57,7 +58,7 @@ const summaries={
 };
 export function journalView(state,catalog){
  const saved=normalizeJournal(state.journal);
- const tasks=questPresentation(state,catalog).map(q=>{const r=state.quests[q.id],def=catalog.find(d=>d.id===q.id);const notice=BOARD_CONTRACTS.find(d=>q.id==="side."+d.id+".v1");const heard=Object.values(saved.statements).find(r=>r.actor===def.giver&&r.topic.includes("_accept"));return {...q,summary:heard?.text||notice?.text||summaries[q.id]||null,difficulty:def.difficulty,priority:def.priority,discoveredAt:stamp(r.discoveredAt),acceptedAt:stamp(r.acceptedAt),resolvedAt:stamp(r.resolvedAt),trackable:trackable(q.status),statusGroup:questStatusGroup(q.status),progress:questProgress(q)};});
+ const tasks=questPresentation(state,catalog).map(q=>{const r=state.quests[q.id],def=catalog.find(d=>d.id===q.id);const notice=BOARD_CONTRACTS.find(d=>q.id==="side."+d.id+".v1");const heard=Object.values(saved.statements).find(r=>r.actor===def.giver&&r.topic.includes("_accept"));return {...q,...(q.id==="side.board-road.v1"?{outcomes:tollJournal(state.brzezina),attempts:tollAttemptJournal(state.brzezina)}:q.id==="side.board-fish.v1"?{outcomes:state.brzezina?.fish===2?[{label:state.brzezina.fishRoute==="bread"?"Uzgodniona dostawa chleba":"Dostawa ryby",detail:state.brzezina.fishRoute==="bread"?"Przekazano 3 chleby; reputacja +4.":"Wydano surową rybę; dotychczasowa nagroda."}]:[],attempts:state.brzezina?.fishCheck?[{label:"Wera — Perswazja",detail:(state.brzezina.fishCheck.success?"Sukces":"Niepowodzenie")+" · szansa "+state.brzezina.fishCheck.chance+"%"}]:[]}:{}),summary:heard?.text||notice?.text||summaries[q.id]||null,difficulty:def.difficulty,priority:def.priority,discoveredAt:stamp(r.discoveredAt),acceptedAt:stamp(r.acceptedAt),resolvedAt:stamp(r.resolvedAt),trackable:trackable(q.status),statusGroup:questStatusGroup(q.status),progress:questProgress(q)};});
  const knowledge=discoveredObservations(state).flatMap(o=>{const source=o.id==="old_mill_001.b001.f0.sealed_crate"?"Karta przewozowa — stary młyn":o.id===SIDE_MILLSTONE?"Żarna — stary młyn":o.id===SIDE_SACK?"Worek — stary młyn":names[o.id.slice(prefix.length)]||"Obiekt",rows=[{id:o.id+":basic",kind:"observation",source,sourceId:o.id,text:o.basic,at:o.firstSeen,reliability:"Własna obserwacja; interpretacja może być niepełna"}];if(o.detail)rows.push({...rows[0],id:o.id+":detail",text:o.detail,at:o.detailSeen});return rows;});
  for(const [id,r] of Object.entries(saved.statements))knowledge.push({id,kind:"dialogue",source:actorName(r.actor),sourceId:r.actor,text:r.text,at:r.at,reliability:"Relacja rozmówcy – niezweryfikowana"});
  knowledge.sort((a,b)=>time(b.at)-time(a.at)||a.id.localeCompare(b.id));

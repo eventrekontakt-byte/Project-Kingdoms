@@ -1,3 +1,5 @@
+import {socialChance,resolveSocialCheck} from "../systems/social-checks.js?v=1.0.0";
+import {normalizeToll,finishTollOpponent,tollChoices,attemptToll} from "../systems/toll-resolution.js?v=1.0.0";
 import {awardGeneralXP} from "../systems/progression.js?v=1.0.0";
 import {marketState,settle} from "./brzezina-market.js?v=1.3.0";
 import {startDay,stepDay,whereabouts} from "./brzezina-day.js?v=1.4.0";
@@ -13,6 +15,9 @@ const valid=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max?x:0;
 export function villageState(raw){
  const stage=valid(raw?.stage,5),ending=stage>=4&&raw?.ending==="peace"?"peace":stage>=4?"fight":"";
  const q={market:marketState(raw?.market),stage,ending,fish:valid(raw?.fish,2),letter:valid(raw?.letter,3),fight:null,positions:[],adventurerRecruited:raw?.adventurerRecruited===true};
+ Object.assign(q,normalizeToll(q,raw));
+ q.fishRoute=q.fish===2?(raw?.fishRoute==="bread"?"bread":"fish"):"";
+ const check=raw?.fishCheck;if(typeof check?.success==="boolean"&&Number.isFinite(check.chance)&&check.chance>=5&&check.chance<=95)q.fishCheck={success:check.success,chance:check.chance};
  const f=raw?.fight;
  if(f&&[2,3].includes(stage)&&f.id===(stage===2?"thug":"chief")&&valid(f.hp,stage===2?18:30)>0)
   q.fight={id:f.id,hp:f.hp,turn:valid(f.turn,999),guard:f.guard===true};
@@ -120,7 +125,10 @@ const lines={
  thug:"Trzy monety od koła. Piesi płacą podwójnie. Masz z tym jakiś problem?",
  chief:"Kruk uciekł? Został mi jeszcze ten rozkaz. Kto mi udowodni, że jest fałszywy?"
 };
-export function choices(a,q){
+const breadSpec=q=>({attribute:"CHA",skill:"persuasion",difficulty:14,modifier:Math.max(-10,Math.min(10,q.localReputation||0))});
+const usableBread=s=>(s.inventory||[]).filter(r=>r.itemId==="bread"&&r.legal==="legal"&&r.condition>0&&Number.isSafeInteger(r.quantity)&&r.quantity>0&&!Object.values(s.equipment||{}).includes(r.uid));
+const enoughBread=s=>usableBread(s).reduce((n,r)=>n+r.quantity,0)>=3;
+export function choices(a,q,state){
  if(a.sleeping)return {line:a.name+" śpi. Wróć po przebudzeniu.",actions:[]};
  const f=q.fight;
  if(f&&a.id===f.id)return {line:"Zdrowie wroga "+f.hp+" · "+(f.turn%3===1?"Szykuje ciężki cios!":"Szybkie cięcie.")+(f.guard?" Masz przewagę.":""),actions:[["strike","Atak"],["block","Blok i przygotowanie kontry"],["leave","Wycofaj się"]]};
@@ -131,17 +139,19 @@ export function choices(a,q){
  if(a.id==="elder"&&q.stage===4){line="Wozy znów przejeżdżają. Przyjmij zapasy na drogę.";offer("finish","Odbierz 3 chleby i 2 bandaże");}
  if(a.id==="inn"&&!q.fish)offer("rod","Przyjmij wędkę i 3 ziarna");
  if(a.id==="inn"&&q.fish===1){line="Na zachodzie, przy brzegu (15, 53), użyj interakcji i wybierz łowienie.";offer("fish","Oddaj rybę za 2 pieczone ryby");}
+ if(a.id==="inn"&&q.fish===1&&state&&!q.fishCheck&&enoughBread(state)){const p=socialChance(state.player,breadSpec(q));if(p)offer("social-bread","[Perswazja · CHA "+Number(p.value.toFixed(1))+" · "+p.chance+"%] Zaproponuj 3 chleby zamiast ryby (+4 reputacji, bez nagrody rzeczowej).");}
  if(a.id==="smith"&&!q.letter)offer("letter","Zabierz list do strażnicy");
  if(a.id==="guard"&&q.letter===1)offer("seal","Weź odcisk pieczęci");
  if(a.id==="smith"&&q.letter===2)offer("verify","Porównaj pieczęcie · 2 bandaże");
  if(a.id==="herbal")offer("heal","Poproś o opatrzenie ran");
- if(a.id==="chief"&&q.letter===3&&q.fish===2)offer("peace","Pokaż dowód i wezwij wartę");
+ if(a.id==="chief"&&q.letter===3&&q.fish===2&&!state?.encounter?.actors?.["brzezina.bandit.sek"])offer("peace","Pokaż dowód i wezwij wartę");
+ if(state&&["thug","chief"].includes(a.id))for(const [id,label] of tollChoices(state,a.id))offer(id,label);
  if(["thug","chief"].includes(a.id))offer("fight","Rozpocznij walkę");
  if(a.id==="elder"&&!q.stage)line="Znajdź Lenę na zachodnim trakcie. Czekam na jej meldunek.";
  if(a.id==="guard"&&!q.letter)line="Pilnuję północnej drogi. Kowal zna mój znak.";
  if(a.id==="inn"&&q.fish===2)line="Strażnicy zjedli wszystko do ostatniej ości.";
  if(["smith","guard"].includes(a.id)&&q.letter===3)line="Trzy liście, zapamiętaj. Nikt nas drugi raz nie oszuka.";
- if(q.stage===5&&["elder","scout","saw"].includes(a.id))line=q.ending==="peace"?"Sęk ustąpił przed strażą. Nikt więcej nie pobiera myta.":"Sęk pobity, droga znów jest nasza.";
+ if(q.stage===5&&["elder","scout","saw"].includes(a.id))line=q.ending==="peace"?"Sęk ustąpił. Nikt więcej nie pobiera myta.":"Sęk pokonany, droga znów jest nasza.";
  if(a.id==="elder"&&q.stage===3)line="Sęk ukrywa się za tartakiem. Olek zna jego zwyczaje.";
  if(a.id==="scout"&&q.stage>=1&&q.stage<4)line="Powiedz Dobromirowi, że kupcy czekają na bezpieczny przejazd.";
  if(a.id==="smith"&&q.letter===1)line="Radek pełni wartę na północy. Zanieś mu list.";
@@ -149,9 +159,20 @@ export function choices(a,q){
  if(!a.important)line=[q.stage>=4?"Kupcy znowu wracają na trakt.":"Na wschodzie zatrzymują wozy. Zapytaj Lenę.",q.fish===2?"Warta chwali kolację Wery.":"Wera w karczmie szuka kogoś do połowu.",q.letter===3?"Fałszywa pieczęć! A myśmy prawie zapłacili myto.":"Kowal ma kłopot z rozkazem straży."][a.index%3];
  return {line,actions};
 }
-export function act(state,v,a,id){
+export function act(state,v,a,id,roll){
  const q=state.brzezina,p=state.player;
- if(!q||!v.actors.includes(a)||!present(a,q)||(q.fight&&q.fight.id!==a.id)||p.map!==a.map||p.floor!==0||dist(a,p)!==1||state.paused||state.worldMode||state.encounter?.active||!p.vitals?.hp||!choices(a,q).actions.some(([key])=>key===id))return "Podejdź na sąsiednie pole i wznów grę.";
+ if(!q||!v.actors.includes(a)||!present(a,q)||(q.fight&&q.fight.id!==a.id)||p.map!==a.map||p.floor!==0||dist(a,p)!==1||state.paused||state.worldMode||state.encounter?.active||!p.vitals?.hp||!choices(a,q,state).actions.some(([key])=>key===id))return "Podejdź na sąsiednie pole i wznów grę.";
+ if(id==="social-bread"){
+  if(q.fish!==1||q.fishCheck||!enoughBread(state))return "Potrzebujesz trzech legalnie zdobytych chlebów.";
+  const r=resolveSocialCheck(p,breadSpec(q),roll);if(!r)return "Nie udało się rozstrzygnąć próby.";
+  q.fishCheck={success:r.success,chance:r.chance};
+  if(!r.success)return "Perswazja — niepowodzenie ("+r.chance+"%). Wera nadal prosi o rybę. Chleb pozostaje w ekwipunku.";
+  let left=3;for(const row of usableBread(state)){const n=Math.min(left,row.quantity);row.quantity-=n;left-=n;if(!row.quantity)state.inventory.splice(state.inventory.indexOf(row),1);if(!left)break;}
+  q.fish=2;q.fishRoute="bread";q.localReputation=Math.min(100,(q.localReputation||0)+4);
+  awardGeneralXP(state,"quest:brzezina-fish",25,{repeatable:false});
+  return "Perswazja — sukces ("+r.chance+"%). Wera przyjmuje trzy chleby dla warty. Rozliczono zlecenie; reputacja w Brzezinie +4.";
+ }
+ if(id.startsWith("social-"))return attemptToll(state,a.id,id.slice(7),roll).message;
  const give=(itemId,quantity=1)=>addItems(state.inventory,[{itemId,quantity}],{origin:"brzezina.quest",owner:"gracz",legal:"legal"});
  switch(id){
  case "start":q.stage=1;return "Lena podaje ci nazwisko sołtysa.";
@@ -162,13 +183,13 @@ export function act(state,v,a,id){
   const row=state.inventory.find(r=>r.itemId==="river-fish"&&Number.isSafeInteger(r.quantity)&&r.quantity>0&&r.legal==="legal"&&r.condition>0&&!Object.values(state.equipment||{}).includes(r.uid));
   if(!row)return "Potrzebujesz surowej ryby.";
   if(!--row.quantity)state.inventory.splice(state.inventory.indexOf(row),1);
-  give("cooked-fish",2);q.fish=2;awardGeneralXP(state,"quest:brzezina-fish",25,{repeatable:false});return "Wera odkłada porcję dla warty.";
+  give("cooked-fish",2);q.fish=2;q.fishRoute="fish";awardGeneralXP(state,"quest:brzezina-fish",25,{repeatable:false});return "Wera odkłada porcję dla warty.";
  }
  case "letter":q.letter=1;return "List od kowala zapisano w dzienniku wsi.";
  case "seal":q.letter=2;return "Masz odcisk prawdziwej pieczęci.";
  case "verify":q.letter=3;give("bandage",2);awardGeneralXP(state,"quest:brzezina-seal",40,{repeatable:false});return "Masz dowód fałszerstwa.";
  case "heal":p.vitals.hp=vitalLimits(p).hp;return "Rany opatrzone.";
- case "peace":q.stage=4;q.ending="peace";return "Sęk rzuca rozkaz w błoto i odchodzi.";
+ case "peace":if(!finishTollOpponent(q,a.id,"evidence"))return "Sprawa jest już rozstrzygnięta.";return "Sęk rzuca rozkaz w błoto i odchodzi.";
  case "fight":q.fight={id:a.id,hp:a.id==="thug"?18:30,turn:0,guard:false};return "Starcie rozpoczęte.";
  case "leave":q.fight=null;return "Wycofujesz się. Przeciwnik odzyska siły.";
  }
@@ -176,7 +197,7 @@ export function act(state,v,a,id){
  const weapon=state.inventory.some(r=>r.uid===state.equipment?.mainHand&&r.condition>0);
  const hit=block?0:6+(weapon?3:0)+(f.guard?6:0);
  f.hp-=hit;
- if(f.hp<=0){q.fight=null;q.stage++;if(q.stage===4)q.ending="fight";return q.stage===3?"Kruk zdradza kryjówkę Sęka.":"Sęk ucieka z traktu.";}
+ if(f.hp<=0){finishTollOpponent(q,a.id,"combat");return q.stage===3?"Kruk zdradza kryjówkę Sęka.":"Sęk ucieka z traktu.";}
  const loss=block?0:heavy?15:5;
  p.vitals.hp=Math.max(1,p.vitals.hp-loss);f.guard=block;f.turn++;
  if(p.vitals.hp===1){q.fight=null;return "Porażka. Odwiedź zielarkę przy kaplicy.";}

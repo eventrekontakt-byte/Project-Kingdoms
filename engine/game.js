@@ -1,3 +1,4 @@
+import {normalizeSocialSkills} from "../systems/social-checks.js?v=1.0.0";
 import {NOTICE_BOARD_ID,BOARD_QUEST_IDS,registerNoticeBoard,boardNear,notices as boardNotices,takeNotice,drawNoticeBoard} from "./notice-board.js?v=1.0.0";
 import {openNoticeBoard} from "../ui/notice-board.js?v=1.0.0";
 import {LAB,KUBA,DEV_HOSTILES,VILLAGE_HOSTILES,beginVillageEncounter,resolveVillageEncounter} from "../systems/party-combat.js?v=1.8.30";
@@ -101,7 +102,7 @@ import {isBrzezinaStorage,equipmentAccess,equipmentNotice} from "../systems/brze
 import {activeSeat,seatOptions,standUp} from "../systems/seating.js?v=1.0.1";
 import {observationFor} from "../systems/observations.js?v=1.0.0";
 import {questConditionMet,updateQuests,questPresentation,validateQuestCatalog,questProgress} from "../systems/quests.js?v=1.3.0";
-import {QUESTS,MAIN_PROLOGUE_ID,FINALE_READY,SHELTER_ID,MILL_ID,GOGOS_ID,OLD_MILL,MILL_ROOM,MILL_CRATE,isOldMillMap,survivorDialogue,jasonFollowup,villageJasonGraph,millJasonGraph,villageTopic,admittedBrzezina,admittedMill,storyActors,canDepart,planArrival,canMillTravel,planMillTravel,closePrologueSideQuests,SIDE_TARGETS,TRAINING_ID,CITY_MAP,CITY_TRAVEL_MINUTES,GOGOS,admittedCity,canCityTravel,planCityTravel,cityTopics,applyCityTopic,questPortalPoint} from "../story/chapter-city.js?v=1.0.6";
+import {QUESTS,MAIN_PROLOGUE_ID,FINALE_READY,SHELTER_ID,MILL_ID,GOGOS_ID,OLD_MILL,MILL_ROOM,MILL_CRATE,isOldMillMap,survivorDialogue,jasonFollowup,villageJasonGraph,millJasonGraph,villageTopic,admittedBrzezina,admittedMill,storyActors,canDepart,planArrival,canMillTravel,planMillTravel,closePrologueSideQuests,SIDE_TARGETS,TRAINING_ID,CITY_MAP,CITY_TRAVEL_MINUTES,GOGOS,admittedCity,canCityTravel,planCityTravel,cityTopics,applyCityTopic,questPortalPoint} from "../story/chapter-city.js?v=1.0.7";
 import {sideTopics,applySideTopic} from "../systems/chapter-sidequests.js?v=1.0.1";
 import {loadOldMill} from "./mfs/old-mill.js?v=1.0.0";
 import {CITY_RESIDENTS,CITY_HOME_IDS} from "./city-residents.js?v=1.0.0";
@@ -1562,7 +1563,7 @@ function applyCampaign(data){
  npcWorld.restore(data.npcPopulations);namedCityRuntime=null;cityCrowd.actors=[];cityCrowd.map=null;cityCrowd.last=-Infinity;state.npcPopulations=null;
  villageRuntime=null;state.brzezina=data.brzezina?villageState(data.brzezina):null;
  cityDrill=null;cityBackground.splice(0,cityBackground.length,...createCityBackground(cityBundle,24,data.cityBackgroundState,data.player,data.clock));state.cityBackgroundState=data.cityBackgroundState??null;cityNeedsClock.reset();playerFacing="south";
- delete state.player.hero;delete state.player.heroProfile;delete state.player.prologue;delete state.player.vitals;delete state.player.combatSkills;delete state.player.gatheringSkills;delete state.player.craftingSkills;delete state.player.progression;delete state.player.specializations;delete state.player.magic;Object.assign(state.player,data.player);state.player.progression=normalizeProgression(state.player.progression,state.player);state.player.craftingSkills=normalizeCraftingSkills(state.player);state.player.gatheringSkills=normalizeGatheringSkills(state.player);state.player.specializations=normalizeSpecializations(state.player.specializations,state.player);state.player.vitals=normalizeVitals(state.player.vitals,state.player);state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);Object.assign(state.clock,data.clock);state.exploration=data.exploration||{};explorer.reset();state.buildingEdits=data.buildingEdits||{};state.objects=data.objects||defaultObjects();initializeBrzezinaRegrowth(state);state.inventory=data.inventory||[];state.inventoryLayout=data.inventoryLayout||{};state.equipment=data.equipment||{};syncPlayerGear(true);state.dialogueMemory=data.dialogueMemory||{};state.quests=data.quests||{};state.journal=normalizeJournal(data.journal);state.encounter=normalizeEncounter(data.encounter);playerFacing=state.encounter.playerFacing;state.plotEdits=data.plotEdits||{};state.gateStates=data.gateStates||{};state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();state.crimes=data.crimes||0;state.reputation=data.reputation||0;state.doors=data.doors||defaultDoors();state.worldRegion="pogranicze";state.worldPosition=data.worldPosition&&Number.isInteger(data.worldPosition.x)&&Number.isInteger(data.worldPosition.y)?{...data.worldPosition}:{...WORLD_START};state.worldTravelMinutes=data.worldTravelMinutes||0;
+ delete state.player.hero;delete state.player.heroProfile;delete state.player.prologue;delete state.player.vitals;delete state.player.combatSkills;delete state.player.gatheringSkills;delete state.player.craftingSkills;delete state.player.socialSkills;delete state.player.progression;delete state.player.specializations;delete state.player.magic;Object.assign(state.player,data.player);state.player.progression=normalizeProgression(state.player.progression,state.player);state.player.craftingSkills=normalizeCraftingSkills(state.player);state.player.socialSkills=normalizeSocialSkills(state.player);state.player.gatheringSkills=normalizeGatheringSkills(state.player);state.player.specializations=normalizeSpecializations(state.player.specializations,state.player);state.player.vitals=normalizeVitals(state.player.vitals,state.player);state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);Object.assign(state.clock,data.clock);state.exploration=data.exploration||{};explorer.reset();state.buildingEdits=data.buildingEdits||{};state.objects=data.objects||defaultObjects();initializeBrzezinaRegrowth(state);state.inventory=data.inventory||[];state.inventoryLayout=data.inventoryLayout||{};state.equipment=data.equipment||{};syncPlayerGear(true);state.dialogueMemory=data.dialogueMemory||{};state.quests=data.quests||{};state.journal=normalizeJournal(data.journal);state.encounter=normalizeEncounter(data.encounter);playerFacing=state.encounter.playerFacing;state.plotEdits=data.plotEdits||{};state.gateStates=data.gateStates||{};state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();state.crimes=data.crimes||0;state.reputation=data.reputation||0;state.doors=data.doors||defaultDoors();state.worldRegion="pogranicze";state.worldPosition=data.worldPosition&&Number.isInteger(data.worldPosition.x)&&Number.isInteger(data.worldPosition.y)?{...data.worldPosition}:{...WORLD_START};state.worldTravelMinutes=data.worldTravelMinutes||0;
  state.camera.zoom=["city_001","brzezina_001",...AGES_TEST_IDS].includes(state.player.map)?clampCityZoom(data.camera?.zoom):clampZoom(data.camera?.zoom);
  restoreAmbientState(ambient,data.ambientState,performance.now(),state.player,npcs,state.gateStates);
  state.controlMode=data.controlMode==="dpad"?"dpad":"joystick";state.paused=Boolean(data.paused);
@@ -2193,7 +2194,7 @@ function renderResidentDialogue(n,topic,message,speech,add){
    if(beginVillageEncounter(state,n,mfsScene(state.player.map))){closeNPCDialogue(true);draw();encounterHud();}else say("Nie można teraz rozpocząć walki.");
    return;
   }
-  const result=act(state,villageRuntime,n,id);syncPlayerGear();refreshQuests();draw();
+  const result=act(state,villageRuntime,n,id);syncPlayerGear();refreshQuests();if(id.startsWith("social-")||id==="peace")saveCurrent(true);draw();
   if(!present(n,q)){closeNPCDialogue();notify(result);return;}
   go(q.fight?"combat":"quest-result",questResponse(id,result,n));
  };
@@ -2226,7 +2227,7 @@ function renderResidentDialogue(n,topic,message,speech,add){
   back();goodbye();return;
  }
  if((topic==="quest"||topic==="quest-result")&&villageNpc){
-  const {line,actions}=choices(n,q),brief=villageQuestBrief(n,q,line);
+  const {line,actions}=choices(n,q,state),brief=villageQuestBrief(n,q,line);
   if(!message)say(brief.text);
   if(topic==="quest-result")choice("Wróćmy do tej sprawy.",()=>go("quest"),"quest-more");
   else {

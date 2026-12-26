@@ -527,3 +527,6 @@ Punkt końcowy kampanii: pierwsza rozmowa z Gogosem w Koronogrodzie. Szkolenie d
 
 ## 2026-12-26 — Alpha 0.4.3.1
 Partia Quest System 2.0: HEAD i aktualny harmonogram odczytane; modernizacja jednego silnika M13 oraz dziennika; testy regresji Node, aliasy, aktywna lista offline. Lokalne Chromium/Playwright niedostępne. Obciążenie kontekstu: wysokie; checkpoint w repo, dalsza partia 0.4.3.2.
+
+### 2026-12-26 — 0.4.3.2
+Checkpoint testów społecznych i alternatywnych zadań; stan opisany w raporcie i handover. Brak pomiaru limitu rozmowy.

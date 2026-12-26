@@ -1,3 +1,4 @@
+import {finishTollOpponent} from "./toll-resolution.js?v=1.0.0";
 import {regenerateMana} from "./magic.js?v=1.0.0";
 import {specializationBonus,recordSpecializationPractice,combatSpecialization} from "./specializations.js?v=1.0.0";
 import {developedAttributes} from "./progression.js?v=1.0.0";
@@ -130,7 +131,7 @@ export function resolveVillageEncounter(state){
  const q=state.brzezina;if(!q||![2,3].includes(q.stage))return false;
  const a=state.encounter?.actors?.[q.stage===2?VILLAGE_HOSTILES.thug:VILLAGE_HOSTILES.chief];
  if(!a||isFightingHostile(a))return false;
- q.fight=null;q.stage++;if(q.stage===4)q.ending="fight";return true;
+ return finishTollOpponent(q,q.stage===2?"thug":"chief","combat");
 }
 // Multiple living hostiles; independent windups with a legacy-compatible focused threat.
 export function isFightingHostile(a){return !!(a&&a.vitals?.hp>0&&a.surrendered!==true&&a.released!==true&&a.escaped!==true);}

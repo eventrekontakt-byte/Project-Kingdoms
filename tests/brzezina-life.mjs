@@ -66,7 +66,8 @@ assert.equal(q.ending,"fight");
 doAction("elder","finish");assert.equal(q.stage,5);
 const loot=structuredClone(state.inventory),xp=p.progression.totalXP;assert.equal(xp,75);doAction("elder","finish");assert.deepEqual(state.inventory,loot);assert.equal(p.progression.totalXP,xp);
 console.log("PASS retreat, defeat, healing, save/load, combat ending, rewards");
-Object.assign(q,{stage:3,ending:""});
+// Independent replay fixture: discard the previously resolved chief outcome.
+Object.assign(q,{stage:3,ending:"",tollRoutes:{thug:q.tollRoutes.thug},tollChecks:{}});
 doAction("inn","rod");doAction("inn","rod");doAction("inn","fish");assert.equal(q.fish,1);
 assert.equal(state.inventory.filter(r=>r.itemId==="fishing-rod").length,1);
 Object.assign(p,{x:15,y:53});

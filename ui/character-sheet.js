@@ -1,3 +1,4 @@
+import {socialRows} from "../systems/social-checks.js?v=1.0.0";
 import {maxMana,normalizeMagic} from "../systems/magic.js?v=1.0.0";
 import {specializationRows,advanceSpecialization} from "../systems/specializations.js?v=1.0.0";
 import {attributeCost,spendAttribute,perkRows,spendPerk} from "../systems/progression.js?v=1.0.0";
@@ -44,11 +45,12 @@ export function setupCharacterSheet({getState,canOpen,onOpen,onClose,drawHero=as
   $("characterVitals").replaceChildren(...s.vitalRows.map(v=>{const row=make("div");row.dataset.stat=v.id;const line=make("div"),value=make("strong",num(v.value)+" / "+num(v.max)),bar=make("progress");line.append(make("span",v.label),value);bar.max=v.max;bar.value=v.value;bar.setAttribute("aria-label",v.label);row.append(line,bar);return row;}));
   pairs($("characterCombatSkills"),s.combatSkills.map(v=>[v.label,v.level+"/100 · "+(v.next?v.xp+"/"+v.next+" XP":"MAX")]));
   pairs($("characterCraftingSkills"),craftingRows(getState().player).map(v=>[v.label,v.level+"/100 · "+(v.next?v.xp+"/"+v.next+" XP":"MAX")]));
+  pairs($("characterSocialSkills"),socialRows(getState().player).map(v=>[v.label,v.level+"/100 · "+(v.next?v.xp+"/"+v.next+" XP":"MAX")]));
   pairs($("characterGatheringSkills"),gatheringRows(getState().player).map(v=>[v.label,v.level+"/100 · "+(v.next?v.xp+"/"+v.next+" XP":"MAX")]));
   $("characterCondition").textContent=(s.conditionText||"Brak kar zdrowia i potrzeb")+" · Sprawność "+pct(s.condition.physical)+" · Regeneracja "+pct(s.condition.energy);
   pairs($("characterDerived"),[["Maksymalne HP",num(s.limits.hp)],["Maksymalna energia",num(s.limits.energy)],["Udźwig",num(s.load.capacity)+" kg"],["Obciążenie",num(s.load.mass)+" kg ("+pct(s.load.ratio)+")"],["Ruch lokalny",s.movable?pct(s.speed)+" prędkości podstawowej":"Zablokowany"],["Regeneracja energii",num(s.regenPerSecond)+" pkt/s"],["Mana",normalizeMagic(getState().player.magic,getState().player)?num(getState().player.magic.mp)+" / "+num(maxMana(getState().player)):"Nieustalony potencjał"],...(normalizeMagic(getState().player.magic,getState().player)?[["Magia","Potencjał ujawniony · brak wyuczonych zaklęć"]]:[]),["Nauka (wzór GMS)",s.formula?pct(s.formula.learningMultiplier):"—"],["Ruch DEX (wzór GMS)",s.formula?pct(s.formula.movementMultiplier):"—"],["Obrażenia wręcz (wzór GMS)",s.formula?pct(s.formula.meleeMultiplier):"—"]]);
   $("characterHistory").replaceChildren(...(s.history.length?s.history.map(x=>make("li",x.label+": "+x.choice)):[make("li","Brak zapisanej historii.")]));
-  pairs($("characterAssets"),[["Monety przy bohaterze",num(s.coins)],["Bagaż przy wrakach",s.baggage.available?(s.baggage.count?s.baggage.count+" poz. w skrzyni":"Pusty"):"Brak danych bagażu"],["Monety w bagażu",s.baggage.available?num(s.baggage.coins):"—"],["Reputacja",num(s.reputation)],["Odnotowane kradzieże",num(s.crimes)]]);
+  pairs($("characterAssets"),[["Monety przy bohaterze",num(s.coins)],["Bagaż przy wrakach",s.baggage.available?(s.baggage.count?s.baggage.count+" poz. w skrzyni":"Pusty"):"Brak danych bagażu"],["Monety w bagażu",s.baggage.available?num(s.baggage.coins):"—"],["Reputacja",num(s.reputation)],["Reputacja w Brzezinie",num(getState().brzezina?.localReputation||0)],["Odnotowane kradzieże",num(s.crimes)]]);
   $("characterBaggage").textContent=s.baggage.available&&s.baggage.count?s.baggage.rows.map(r=>r.name+" ×"+r.quantity).join(" · "):"";
   $("characterEquipment").replaceChildren(...(s.equipment.length?s.equipment.map(e=>make("li",(SLOTS[e.slot]||e.slot)+": "+e.name)):[make("li","Brak założonego wyposażenia.")]));
  }

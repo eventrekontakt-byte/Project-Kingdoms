@@ -1,3 +1,6 @@
+# Alpha 0.4.3.2 — Quest System 2.0 · 26.12.2026
+Testy społeczne M05 z efektywnymi atrybutami, alternatywy w konflikcie o myto i kolacji dla warty, trwałe wyniki, lokalna reputacja oraz karta postaci. Release 040042, schema 10. [Raport](QUEST-SYSTEM-0.4.3.2.md).
+
 # Alpha 0.4.3.1 — Quest System 2.0 · 26.12.2026
 Wspólny silnik M13 z jawnymi zależnościami celów, deduplikacją postępu grup alternatywnych i integracją wcześniejszych zadań Brzeziny. Nowy dziennik z listą, detalem, filtrami i historią celów. Release 040041, schema 10. Testy Node i aliasy PASS; przeglądarka/Android do odbioru. [Raport](QUEST-SYSTEM-0.4.3.1.md).
 

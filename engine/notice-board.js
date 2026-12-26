@@ -1,4 +1,4 @@
-import {BOARD_CONTRACTS,BOARD_QUEST_IDS,NOTICE_ACTOR,noticeTaken,QUESTS} from "../story/chapter-sidequests.js?v=1.0.4";
+import {BOARD_CONTRACTS,BOARD_QUEST_IDS,NOTICE_ACTOR,noticeTaken,QUESTS} from "../story/chapter-sidequests.js?v=1.0.5";
 import {beginDialogue,rememberDialogueChoice} from "../systems/dialogue.js?v=1.0.0";
 import {questConditionMet,updateQuests} from "../systems/quests.js?v=1.1.0";
 import {normalizeJournal} from "../systems/journal.js?v=1.2.0";

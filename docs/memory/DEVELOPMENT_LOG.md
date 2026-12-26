@@ -577,3 +577,5 @@ Wersja gry: 0.4.2.20 (a3949c6, tablica ogłoszeń); repozytorium odczytane, audy
 
 ## 2026-12-26 — Alpha 0.4.3.1
 M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników Brzeziny, nowy dziennik z filtrem i detalem. [Raport](../QUEST-SYSTEM-0.4.3.1.md). Testy Node i aktywna lista offline PASS; ręczny odbiór PC/Android niepotwierdzony. Następna partia 0.4.3.2.
+
+| 2026-12-26 | 0.4.3.2 | M05 testy społeczne i M13 alternatywy, lokalna reputacja; Node PASS | ../QUEST-SYSTEM-0.4.3.2.md |
