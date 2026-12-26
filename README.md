@@ -1,3 +1,6 @@
+# Alpha 0.4.4.1 — Item Expansion: naprawy wyposażenia
+Naprawy na stanowiskach, zachowanie tożsamości przedmiotów, poprawka zniszczonego sprzętu w zapisie. [Raport](docs/ITEM-SYSTEM-0.4.4.1.md).
+
 # Alpha 0.4.3.5 — Quest System 2.0: Koronogród i audyt M13
 Miejska tablica, sześć zadań z pierwszym kontaktem, dynamiczne kontrakty i dostawy NPC, osobna reputacja, audyt regresji. [Raport](docs/QUEST-SYSTEM-0.4.3.5.md).
 

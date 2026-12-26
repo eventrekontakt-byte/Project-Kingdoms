@@ -1,15 +1,15 @@
-import {CRAFT_SKILLS,METHODS,craftingRecipes,craftPreview} from "../systems/brzezina-crafting.js?v=1.0.0";
-import {definition} from "../systems/inventory.js?v=1.2.0";
+import {CRAFT_SKILLS,METHODS,craftingRecipes,craftPreview,repairCandidates,repairPreview} from "../systems/brzezina-crafting.js?v=1.0.0";
+import {definition,itemName} from "../systems/inventory.js?v=1.2.0";
 import {QUALITY_LABELS} from "../assets/catalogs/items/item-catalog.js?v=1.3.2";
 import {itemIcon} from "./item-art.js?v=1.0.0";
 export function closeCraftWindow(){const d=document.getElementById("craftPanel");if(d){if(d.open)d.close();d.remove();}}
-export function openCraftWindow({state,object,commit,onClose}){
+export function openCraftWindow({state,object,commit,repair,onClose}){
  closeCraftWindow();
  const recipes=craftingRecipes(object);if(!recipes.length)return null;
  const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
  const button=(txt,fn,cls)=>{const e=make("button",cls,txt);e.type="button";e.onclick=fn;return e;};
  const art=id=>{const img=make("img","craft-icon");img.src=itemIcon(definition(id));img.alt="";img.draggable=false;return img;};
- const d=make("dialog","craft-window");d.id="craftPanel";d.setAttribute("aria-labelledby","craftTitle");let recipe=recipes[0],busy=false,closed=false;
+ const d=make("dialog","craft-window");d.id="craftPanel";d.setAttribute("aria-labelledby","craftTitle");let recipe=recipes[0],repairUid=null,busy=false,closed=false;
  const finish=()=>{if(closed)return;closed=true;closeCraftWindow();onClose?.();};
  const heading=make("header","craft-header"),title=make("h2","",object.name);title.id="craftTitle";heading.append(title,button("Wróć",finish));
  const body=make("div","craft-body"),list=make("div","craft-list"),detail=make("section","craft-detail");list.setAttribute("aria-label","Receptury");
@@ -24,7 +24,20 @@ export function openCraftWindow({state,object,commit,onClose}){
  function change(delta){count.value=String(Math.max(1,Math.min(20,(Number(count.value)||1)+delta)));render();}
  function render(message=""){
   if(closed)return;
-  list.replaceChildren(...recipes.map(r=>{const b=button("",()=>{recipe=r;render();},"craft-recipe");b.dataset.recipe=r.id;b.setAttribute("aria-pressed",String(recipe===r));b.append(art(r.output),make("span","",definition(r.output).name),make("small","","×"+r.quantity));return b;}));
+  list.replaceChildren(...recipes.map(r=>{const b=button("",()=>{recipe=r;repairUid=null;render();},"craft-recipe");b.dataset.recipe=r.id;b.setAttribute("aria-pressed",String(!repairUid&&recipe===r));b.append(art(r.output),make("span","",definition(r.output).name),make("small","","×"+r.quantity));return b;}));
+  const available=repairCandidates(state,object);
+  if(available.length){list.append(make("h4","","Naprawy"));for(const row of available){const b=button("",()=>{repairUid=row.uid;render();},"craft-recipe");b.setAttribute("aria-pressed",String(repairUid===row.uid));b.append(art(row.itemId),make("span","",itemName(row)),make("small","",Math.round(row.condition)+"%"));list.append(b);}}
+  const target=available.find(v=>v.uid===repairUid);
+  settings.hidden=!!target;settings.style.display=target?"none":"";
+  if(target){
+   const p=repairPreview(state,object,target.uid);
+   hero.replaceChildren(art(target.itemId),productTitle);productTitle.textContent=itemName(target);
+   skill.textContent="Stan "+Math.round(target.condition)+"% → 100% · jakość: "+QUALITY_LABELS[target.quality];
+   materials.replaceChildren(make("h4","","Materiały do naprawy"),...(p.materials||[]).map(r=>{const el=make("div","craft-material");el.dataset.enough=String(r.have>=r.need);el.append(art(r.itemId),make("span","",definition(r.itemId).name),make("strong","",r.have+" / "+r.need));return el;}));
+   stats.replaceChildren(...[["Czas",p.minutes+" min"],["Energia",p.energy],["Opłata",p.fee+" m"]].map(([label,value])=>{const el=make("div");el.append(make("span","",label),make("strong","",String(value)));return el;}));
+   status.textContent=message||p.message||"Naprawa zachowuje jakość, twórcę i pochodzenie.";status.dataset.error=String(!p.ok&&!message);action.disabled=busy||!p.ok||!repair;action.textContent="Napraw";return;
+  }
+  repairUid=null;
   const preview=craftPreview(state,object,recipe.id,batches(),method.value);
   const image=art(recipe.output);hero.replaceChildren(image,productTitle);productTitle.textContent=definition(recipe.output).name+" ×"+(preview.quantity??recipe.quantity);
   skill.textContent=CRAFT_SKILLS[recipe.skill]+" · poziom "+(preview.skill?.level??0)+"/100 · wymagany "+recipe.minLevel+" · "+(preview.skill?.next?preview.skill.xp+"/"+preview.skill.next+" XP":"MAX");
@@ -36,7 +49,7 @@ export function openCraftWindow({state,object,commit,onClose}){
  }
  function produce(){
   if(busy||!d.open||closed)return;busy=true;action.disabled=true;
-  const r=commit(recipe.id,batches(),method.value);busy=false;render(r.message);
+  const r=repairUid?repair(repairUid):commit(recipe.id,batches(),method.value);busy=false;render(r.message);
  }
  method.onchange=()=>render();count.oninput=()=>render();d.addEventListener("cancel",e=>{e.preventDefault();finish();});
  render();d.showModal();return d;

@@ -63,7 +63,7 @@ export function normalizeEquipment(raw,inventory){
  const out={};if(!raw||typeof raw!=="object")return out;
  for(const slot of Object.keys(SLOTS)){
   const uid=raw[slot],row=inventory.find(r=>r.uid===uid),def=definition(row?.itemId);
-  if(!def||row.quantity!==1||def.stackable)continue;
+  if(!def||row.quantity!==1||def.stackable||row.condition<=0)continue;
   if(def.twoHanded){if(slot==="mainHand"&&raw.offHand===uid){out.mainHand=uid;out.offHand=uid;}continue;}
   if(def.slots.includes(slot)&&!Object.values(out).includes(uid)&&!out[slot])out[slot]=uid;
  }

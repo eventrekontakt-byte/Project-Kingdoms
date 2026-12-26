@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {loadBrzezinaDev} from "../engine/mfs/brzezina-dev.js";
 import {registerMfs} from "../engine/mfs/core.js?v=0.3.29";
-import {RECIPES,craftingRows,craftingRecipes,craftPreview,craftBatch,craftQuality,normalizeCraftingSkills} from "../systems/brzezina-crafting.js";
+import {RECIPES,craftingRows,craftingRecipes,craftPreview,craftBatch,craftQuality,normalizeCraftingSkills,repairCandidates,repairPreview,repairItem} from "../systems/brzezina-crafting.js";
 import {recipeById,marketRecipe} from "../systems/crafting-catalog.js?v=1.0.0";
-import {normalizeInventory,definition} from "../systems/inventory.js?v=1.2.0";
+import {normalizeInventory,definition,addItems,normalizeEquipment} from "../systems/inventory.js?v=1.2.0";
 import {normalizeVitals} from "../systems/vitals.js?v=1.3.4";
 import {villageState} from "../engine/brzezina-life.js";
 const {bundle}=await loadBrzezinaDev("maps/",async path=>({ok:true,json:async()=>JSON.parse(await readFile(path,"utf8"))}));registerMfs(bundle);
@@ -56,3 +56,30 @@ for(const breakState of [
 const fish=setup("fish");fish.state.objects[fish.o.id].fireUntil=481;assert.equal(craftBatch(fish.state,fish.o,"fish").ok,false);
 const locked=setup("sword");assert.equal(craftBatch(locked.state,locked.o,"sword").ok,false);
 console.log("PASS 21 shared recipes, station access, 7 skills, four methods, batch atomicity, unique gear, payment, elapsed time, material legality, stove and skill gates");
+
+// Real Brzezina workshop, including a destroyed named item and live market.
+{
+ const {state,o}=setup("dagger",4);
+ const [uid]=addItems(state.inventory,[{itemId:"greatsword",condition:0,quality:"masterwork",rarity:"rare",customName:"Dziedzictwo",creator:"kowal",origin:"pamiątka",legal:"legal"}]);
+ const original=structuredClone(state.inventory.find(r=>r.uid===uid));
+ assert.deepEqual(normalizeEquipment({mainHand:uid,offHand:uid},state.inventory),{});
+ const p=repairPreview(state,o,uid);assert.ok(p.ok,p.message);assert.equal(p.minutes,40);assert.equal(p.materials[0].need,4);assert.equal(p.fee,12);
+ const cash=state.brzezina.market.shops.smith.cash;
+ assert.ok(repairItem(state,o,uid).ok);assert.deepEqual(state.inventory.find(r=>r.uid===uid),{...original,condition:100});
+ assert.equal(qty(state,"iron-bar"),0);assert.equal(qty(state,"coins"),88);assert.equal(state.brzezina.market.shops.smith.cash,cash+12);
+ assert.equal(state.clock.minute,40);assert.equal(repairCandidates(state,o).length,0);
+ const snapshot=structuredClone(state);assert.equal(repairItem(state,o,uid).ok,false);assert.deepEqual(state,snapshot);
+}
+for(const alter of [
+ s=>s.player.x+=10,s=>s.player.vitals.energy=1,s=>s.paused=true,s=>s.inventory.find(r=>r.itemId==="iron-bar").legal="stolen",
+ s=>s.inventory.find(r=>r.itemId==="sword").legal="stolen",s=>s.inventory.find(r=>r.itemId==="coins").quantity=1,
+ s=>s.encounter={active:true}
+]){
+ const {state,o}=setup("dagger",4);const [uid]=addItems(state.inventory,[{itemId:"sword",condition:10}]);alter(state);
+ const snapshot=structuredClone(state);assert.equal(repairItem(state,o,uid).ok,false);assert.deepEqual(state,snapshot);
+}
+for(const [recipe,id,material] of [["bowl","shortbow","plank"],["clothes","clothes","nature.gather_wild_flax"]]){
+ const {state,o}=setup(recipe,2,10);addItems(state.inventory,[{itemId:material,quantity:2}]);const [uid]=addItems(state.inventory,[{itemId:id,condition:60}]);
+ assert.ok(repairItem(state,o,uid).ok);assert.equal(state.inventory.find(r=>r.uid===uid).condition,100);
+}
+console.log("PASS M07 repair: metal, wood, textile, zero condition, identity, station, fees, time, rejected transactions and replay");

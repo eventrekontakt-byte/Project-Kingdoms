@@ -539,3 +539,6 @@ Checkpoint M13 zleceń gospodarczych. Brak pomiaru limitu rozmowy.
 
 ### 2026-12-26 — 0.4.3.5
 Checkpoint M13 Koronogrodu i regresji. Brak pomiaru limitu rozmowy.
+
+### 2026-12-26 — 0.4.4.1
+- Checkpoint M07: naprawy sprzętu, testy transakcji i regresje. Kolejna partia: poszerzenie katalogu.
