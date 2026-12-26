@@ -26,6 +26,15 @@ export const SUPPLIES=Object.freeze([
  {id:"planks",npc:"local2",title:"Deski do warsztatu",item:"plank",quantity:3,unit:"3 × deska",ask:"Widziałem zamówienie na deski.",offer:"Potrzebuję trzech desek na zamówione drzwi. Przygotuj je w tartaku albo zdobądź w handlu.",deliver:"Mam deski.",reply:"Dobre deski. Mogę zabrać się za drzwi."},
  {id:"flour",npc:"local4",title:"Mąka dla piekarni",item:"flour",quantity:3,unit:"3 × mąka",ask:"Czy nadal potrzebujesz mąki?",offer:"Zapas mąki się kończy. Dostarcz trzy porcje z młyna, żebym mogła upiec chleb dla mieszkańców.",deliver:"Przyniosłem mąkę.",reply:"Dzięki. Jeszcze dziś rozpalę piec."}
 ]);
+export const CONTRACT_DEADLINES=Object.freeze({
+ herbs:{minutes:2880,outcome:"expired",penalty:-3},
+ wood:{minutes:5760,outcome:"expired",penalty:-2},
+ coal:{minutes:4320,outcome:"expired",penalty:-3},
+ planks:{minutes:4320,outcome:"expired",penalty:-2},
+ flour:{minutes:2880,outcome:"expired",penalty:-3},
+ orchard:{minutes:1440,outcome:"failure",penalty:-2}
+});
+export const contractDeadlineText=id=>{const d=CONTRACT_DEADLINES[id];return d?"Termin: "+(d.minutes===1440?"1 dzień":d.minutes/1440+" dni")+" od przyjęcia. Niedotrzymanie: reputacja "+d.penalty+". Terminowo: reputacja +2.":"";};
 const legacy=[
  {id:"board-road",title:"Myto na trakcie",npc:"scout",name:"Lena",field:"stage",steps:[[1,"Porozmawiaj z Leną","scout"],[2,"Ostrzeż sołtysa Dobromira","elder"],[3,"Zatrzymaj Kruka","thug"],[4,"Rozwiąż sprawę Sęka","chief"],[5,"Wróć do sołtysa","elder"]],text:"Kupcy donoszą o bezprawnym mycie. Szukamy odważnej osoby do wyjaśnienia sprawy."},
  {id:"board-fish",title:"Kolacja dla warty",npc:"inn",name:"Wera",field:"fish",steps:[[1,"Porozmawiaj z Werą","inn"],[2,"Dostarcz Werze rybę lub uzgodniony zamiennik","inn"]],text:"Potrzeba świeżej ryby dla strażników. W karczmie czeka potrzebny sprzęt."},
@@ -35,8 +44,8 @@ const progress=(d,min)=>({kind:"village_progress",field:d.field,min});
 const contact=(npc,name,id)=>goal("contact","Porozmawiaj z: "+name,heard(npc,id+"_accept"),"talk");
 const after=(g,reveal,requires)=>({...g,reveal,requires:[requires]});
 export const BOARD_CONTRACTS=Object.freeze([
- ...SUPPLIES.map(d=>({id:d.id,title:d.title,kind:"contract",issuer:SIDE_CONTACTS[d.npc],text:d.offer,requirement:d.unit})),
- {id:"orchard",title:"Wieści z sadu",kind:"quest",issuer:"Wera",text:"Potrzebuję posłańca, który przekaże Adzie wiadomość w sprawie dostawy owoców."},
+ ...SUPPLIES.map(d=>({id:d.id,title:d.title,kind:"contract",issuer:SIDE_CONTACTS[d.npc],text:d.offer,requirement:d.unit,deadlineText:contractDeadlineText(d.id)})),
+ {id:"orchard",title:"Wieści z sadu",kind:"quest",issuer:"Wera",text:"Potrzebuję posłańca, który przekaże Adzie wiadomość w sprawie dostawy owoców.",deadlineText:contractDeadlineText("orchard")},
  ...legacy.map(d=>({id:d.id,title:d.title,kind:d.id==="board-fish"?"contract":"quest",issuer:d.name,text:d.text,field:d.field}))
 ]);
 export const BOARD_QUEST_IDS=new Set(BOARD_CONTRACTS.map(d=>"side."+d.id+".v1"));
@@ -48,12 +57,12 @@ const qs=[
  quest("captivity","Ci, których zabrano","Ślady zasadzki","prologue_001",all(awake,visit("prologue_001"),any(obs(pro+"cage"),obs(pro+"weapon"),captive("hello:ask_role"))),[
   goal("evidence","Zbadaj porzuconą broń i klatkę albo zapytaj rozbrojonego jeńca o rolę i zasadzkę",any(all(obs(pro+"weapon"),obs(pro+"cage")),all(captive("hello:ask_role"),captive("hello:ask_ambush"))))
  ],2),
- ...SUPPLIES.map(d=>quest(d.id,d.title,SIDE_CONTACTS[d.npc],village,any(heard(d.npc,d.id+"_accept"),noticeTaken(d.id)),[contact(d.npc,SIDE_CONTACTS[d.npc],d.id),after(goal("deliver","Dostarcz "+d.unit+" — "+SIDE_CONTACTS[d.npc],heard(d.npc,d.id+"_deliver"),"deliver"),heard(d.npc,d.id+"_accept"),"contact")],1,"side.brzezina."+d.npc)),
- quest("orchard","Wieści z sadu","Wera",village,any(heard("inn","orchard_accept"),noticeTaken("orchard")),[
+ ...SUPPLIES.map(d=>({...quest(d.id,d.title,SIDE_CONTACTS[d.npc],village,any(heard(d.npc,d.id+"_accept"),noticeTaken(d.id)),[contact(d.npc,SIDE_CONTACTS[d.npc],d.id),after(goal("deliver","Dostarcz "+d.unit+" — "+SIDE_CONTACTS[d.npc],heard(d.npc,d.id+"_deliver"),"deliver"),heard(d.npc,d.id+"_accept"),"contact")],1,"side.brzezina."+d.npc),deadline:CONTRACT_DEADLINES[d.id],abandonable:true,successReputation:2,...(d.id==="planks"?{availability:{kind:"local_reputation",min:-3}}:{})})),
+ {...quest("orchard","Wieści z sadu","Wera",village,any(heard("inn","orchard_accept"),noticeTaken("orchard")),[
   contact("inn","Werą","orchard"),
   after(goal("ada","Przekaż Adzie prośbę Wery o późniejszą dostawę owoców",heard("local0","orchard_message"),"talk"),heard("inn","orchard_accept"),"contact"),
   after(goal("wera","Wróć do Wery z odpowiedzią Ady",heard("inn","orchard_return"),"talk"),heard("local0","orchard_message"),"ada")
- ],2,"side.brzezina.inn"),
+ ],2,"side.brzezina.inn"),deadline:CONTRACT_DEADLINES.orchard,abandonable:true,successReputation:2},
  ...legacy.map(d=>({...quest(d.id,d.title,d.name,village,any(noticeTaken(d.id),progress(d,1)),d.steps.map(([min,label],i)=>({...goal("step"+min,label,progress(d,min),"talk"),...(i?{reveal:progress(d,min-1),requires:["step"+(min-1)]}:{})})),1,d.npc),reward:{legacy:true}})),
  quest("mill-memory","Młyn, który pamiętał","Ślady w starym młynie",OLD_MILL,any(obs(SIDE_MILLSTONE),obs(SIDE_SACK)),[
   goal("stone","Zbadaj stare żarna",obs(SIDE_MILLSTONE)),

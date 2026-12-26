@@ -530,3 +530,6 @@ Partia Quest System 2.0: HEAD i aktualny harmonogram odczytane; modernizacja jed
 
 ### 2026-12-26 — 0.4.3.2
 Checkpoint testów społecznych i alternatywnych zadań; stan opisany w raporcie i handover. Brak pomiaru limitu rozmowy.
+
+### 2026-12-26 — 0.4.3.3
+Checkpoint M13 terminów i konsekwencji. Brak pomiaru limitu rozmowy.

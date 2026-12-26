@@ -101,8 +101,8 @@ import {activeFires,fireNotice} from "../systems/brzezina-fire.js?v=1.0.0";
 import {isBrzezinaStorage,equipmentAccess,equipmentNotice} from "../systems/brzezina-equipment.js?v=1.0.1";
 import {activeSeat,seatOptions,standUp} from "../systems/seating.js?v=1.0.1";
 import {observationFor} from "../systems/observations.js?v=1.0.0";
-import {questConditionMet,updateQuests,questPresentation,validateQuestCatalog,questProgress} from "../systems/quests.js?v=1.3.0";
-import {QUESTS,MAIN_PROLOGUE_ID,FINALE_READY,SHELTER_ID,MILL_ID,GOGOS_ID,OLD_MILL,MILL_ROOM,MILL_CRATE,isOldMillMap,survivorDialogue,jasonFollowup,villageJasonGraph,millJasonGraph,villageTopic,admittedBrzezina,admittedMill,storyActors,canDepart,planArrival,canMillTravel,planMillTravel,closePrologueSideQuests,SIDE_TARGETS,TRAINING_ID,CITY_MAP,CITY_TRAVEL_MINUTES,GOGOS,admittedCity,canCityTravel,planCityTravel,cityTopics,applyCityTopic,questPortalPoint} from "../story/chapter-city.js?v=1.0.7";
+import {questConditionMet,updateQuests,questPresentation,validateQuestCatalog,questProgress,expireQuestDeadlines} from "../systems/quests.js?v=1.3.0";
+import {QUESTS,MAIN_PROLOGUE_ID,FINALE_READY,SHELTER_ID,MILL_ID,GOGOS_ID,OLD_MILL,MILL_ROOM,MILL_CRATE,isOldMillMap,survivorDialogue,jasonFollowup,villageJasonGraph,millJasonGraph,villageTopic,admittedBrzezina,admittedMill,storyActors,canDepart,planArrival,canMillTravel,planMillTravel,closePrologueSideQuests,SIDE_TARGETS,TRAINING_ID,CITY_MAP,CITY_TRAVEL_MINUTES,GOGOS,admittedCity,canCityTravel,planCityTravel,cityTopics,applyCityTopic,questPortalPoint} from "../story/chapter-city.js?v=1.0.8";
 import {sideTopics,applySideTopic} from "../systems/chapter-sidequests.js?v=1.0.1";
 import {loadOldMill} from "./mfs/old-mill.js?v=1.0.0";
 import {CITY_RESIDENTS,CITY_HOME_IDS} from "./city-residents.js?v=1.0.0";
@@ -317,10 +317,12 @@ function notify(message){
 let pendingJasonReactions=[];
 function refreshQuests(announce=true){
  // Prologue pilot is a local personal goal; never activate in legacy/other maps.
+ const deadlines=expireQuestDeadlines(state,QUESTS);
  const boardDev=!activeCampaignId&&isBrzezinaDevMap(state.player.map)&&!labActive();
- if(!boardDev&&((state.player.map!=="prologue_001"&&!(activeCampaignId&&admittedBrzezina(state)&&(isBrzezinaDevMap(state.player.map)||isOldMillMap(state.player.map)||admittedCity(state)&&isNewCity(state.player.map))))||state.player.prologue?.intro==="pending"))return [];
+ if(!boardDev&&((state.player.map!=="prologue_001"&&!(activeCampaignId&&admittedBrzezina(state)&&(isBrzezinaDevMap(state.player.map)||isOldMillMap(state.player.map)||admittedCity(state)&&isNewCity(state.player.map))))||state.player.prologue?.intro==="pending")){if(deadlines.length){if(announce)notify("Nie dotrzymano terminu: "+deadlines[0].title);updateJournalHud();characterRedraw=true;}return deadlines;}
  const catalog=activeCampaignId?QUESTS:boardDev?QUESTS.filter(q=>BOARD_QUEST_IDS.has(q.id)):QUESTS.filter(q=>q.category!=="main"&&!q.id.startsWith("side."));
- const events=updateQuests(state,catalog);
+ const events=[...deadlines,...updateQuests(state,catalog)];
+ if(announce&&deadlines.length)notify("Nie dotrzymano terminu: "+deadlines[0].title);
  if(events.some(e=>e.id===MAIN_PROLOGUE_ID&&e.type==="discovered")&&!state.journal?.tracked){state.journal||=normalizeJournal();state.journal.tracked=MAIN_PROLOGUE_ID;}
  const next=events.find(e=>e.type==="discovered"&&[SHELTER_ID,MILL_ID,GOGOS_ID].includes(e.id));if(next){state.journal||=normalizeJournal();state.journal.tracked=next.id;}
  if(events.some(e=>e.id===GOGOS_ID&&e.type==="success")&&state.journal?.tracked===GOGOS_ID)state.journal.tracked=null;
@@ -2295,7 +2297,7 @@ function renderResidentDialogue(n,topic,message,speech,add){
   for(const t of cityTopics(state,n))choice(t.label,()=>{const result=applyCityTopic(state,n,t.id);if(result.ok){syncPlayerGear();refreshQuests();draw();if(t.id==="training:introduction"&&state.quests[GOGOS_ID]?.status==="success"){saveCurrent(true);notify("Zakończono dostępny wątek główny. Możesz swobodnie poznawać Koronogród.");}else if(t.id.startsWith("training:practice_"))notify("Ćwiczenie magii zakończone.");}go("hub",result.reply);},"city-"+t.id);
   if(n.id==="city_001.oskar"&&canCityTravel(state,"brzezina_001"))choice("Wyruszam z powrotem do Brzeziny.",()=>void travelCity("brzezina_001"),"city-return");
  }
- if(villageNpc&&(activeCampaignId||state.dialogueMemory?.["notice.brzezina"]?.visits))for(const t of sideTopics(state,n))choice(t.label,()=>{const result=applySideTopic(state,n,t.id);if(result.ok){syncPlayerGear();refreshQuests();draw();}go("hub",result.reply);},"side-"+t.id);
+ if(villageNpc&&(activeCampaignId||state.dialogueMemory?.["notice.brzezina"]?.visits))for(const t of sideTopics(state,n))choice(t.label,()=>{const result=applySideTopic(state,n,t.id);if(result.ok)syncPlayerGear();refreshQuests();draw();go("hub",result.reply);},"side-"+t.id);
  if(n.labSteve){
   const lab=state.buildingEdits.labV1;
   choice(lab.quest===0?"Czy masz dla mnie zlecenie?":lab.quest===1?"Przyniosłem deskę.":"Powtórz zlecenie",()=>{
@@ -2485,7 +2487,7 @@ const controls=setupControls((dir,initial)=>{keyboardDirection=null;pressedMoveK
  keyboardQueued=null;return move(dir);
 },mode=>{state.controlMode=mode;},inputDelay,()=>{keyboardQueued=null;});
 const drawCharacterPreview=async(c,valid)=>{const a=playerAppearance;if(!await characterArt.prepareFrame(a)||!valid()||a!==playerAppearance)return false;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;const frame=characterArt.draw(ctx,a,"south",false,96,164,150,0);c.dataset.heldMain=frame?.held?.main||"";c.dataset.heldOff=frame?.held?.off||"";return Boolean(frame);};
-journalUI=setupJournal({getState:()=>state,catalog:QUESTS,canOpen:()=>!combatActive(state)&&!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),onOpen:()=>{path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;},onTrack:()=>{updateJournalHud();characterRedraw=true;refreshMinimap(true);}});
+journalUI=setupJournal({getState:()=>state,catalog:QUESTS,canOpen:()=>!combatActive(state)&&!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),onOpen:()=>{path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;},onTrack:()=>{updateJournalHud();characterRedraw=true;refreshMinimap(true);},onAbandon:()=>{updateJournalHud();characterRedraw=true;refreshMinimap(true);saveCurrent(true);}});
 characterUI=setupCharacterSheet({getState:()=>state,drawHero:drawCharacterPreview,canOpen:()=>!combatActive(state)&&!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),onOpen:()=>{path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;}});
 inventoryUI=setupInventory({getState:()=>state,drawHero:drawCharacterPreview,drawCompanion:async(c,valid,id)=>{const j=manageableCompanion(state,id);if(!j)return false;const a={...stagingAppearance({id,storyRole:"ally"}),held:heldArtwork(j.inventory,j.equipment)};if(!await characterArt.prepareFrame(a,"south","idle")||!valid())return false;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;const frame=characterArt.draw(ctx,a,"south",false,96,164,150,0);c.dataset.heldMain=frame?.held?.main||"";c.dataset.heldOff=frame?.held?.off||"";return !!frame;},attributes:playerAttributes,canOpen:()=>!!openingTreatment&&!heroDefeated()||!combatActive(state)&&!menuActive()&&!activeNpc&&!interiorLoading&&!strategic?.active(),isDev:()=>!activeCampaignId&&document.body.dataset.interface==="dev",onOpen:()=>{path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.setMode(state.controlMode);controls.stop();$("objectPanel")?.remove();interfaceUI.closeOnOverlay();},onClose:()=>{characterRedraw=true;finishOpeningTreatment();},onConsume:(row)=>{if(openingTreatment&&row.itemId==="bandage"){openingTreatment.done=true;$("inventoryTraining").textContent="Opatrunek założony. Zamknij ekwipunek (I lub Esc), aby wrócić do Jasona.";}},onDrop:(uid,amount)=>openingTreatment?{ok:false,message:"Najpierw zakończ ćwiczenie z bandażem."}:dropItem(state,uid,amount),onChange:()=>{characterRedraw=true;$("inventoryMessage").textContent="Zmieniono ekwipunek.";return syncPlayerGear();}});
 async function prepareCampaignFrame(){

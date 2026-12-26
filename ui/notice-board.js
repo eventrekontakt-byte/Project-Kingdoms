@@ -38,6 +38,7 @@ export function openNoticeBoard({getNotices,take,onClose}){
   for(const c of cards){const b=make("button","nb-card");b.type="button";b.dataset.noticeId=c.id;b.setAttribute("aria-pressed",String(c.id===selected));b.append(make("span","nb-kind",kinds[c.kind]),make("strong",null,c.title),make("span","nb-signature",c.issuer));b.onclick=()=>{selected=c.id;render();[...papers.children].find(e=>e.dataset.noticeId===c.id)?.focus({preventScroll:true});};papers.append(b);}
   const c=cards.find(n=>n.id===selected);if(!c){details.append(make("p",null,"Brak aktualnych ogłoszeń."));return;}
   details.append(make("span","nb-kind",kinds[c.kind]),make("h3",null,c.title),make("p",null,c.text),make("p","nb-signature","— "+c.issuer));
+  if(c.deadlineText)details.append(make("p",null,c.deadlineText));
   if(c.requirement)details.append(make("p",null,"Potrzebne: "+c.requirement));
   if(c.kind!=="info"){details.append(make("p",null,"Pierwszy cel: porozmawiaj ze zleceniodawcą."));const actions=make("div","nb-actions"),b=make("button","nb-take","Zabierz ogłoszenie");b.type="button";b.onclick=()=>{const result=take(c.id);status.textContent=result.message;render();if(result.ok)papers.querySelector("[aria-pressed=true]")?.focus({preventScroll:true});};actions.append(b);details.append(actions);}
  };

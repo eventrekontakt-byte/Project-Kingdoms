@@ -47,3 +47,5 @@
 
 #journalPanel .quest-summary{margin:0;line-height:1.55;color:#e3d3b3;font-size:.95rem;overflow-wrap:anywhere}
 @media(max-height:520px){#journalPanel .journal-workspace{min-height:180px}}
+
+#journalPanel .quest-deadline[data-urgent=true]{border-color:#b86c57;background:#482d27;color:#f8d7b4}

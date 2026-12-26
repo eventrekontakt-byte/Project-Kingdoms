@@ -1,6 +1,6 @@
-import {BOARD_CONTRACTS,BOARD_QUEST_IDS,NOTICE_ACTOR,noticeTaken,QUESTS} from "../story/chapter-sidequests.js?v=1.0.5";
+import {BOARD_CONTRACTS,BOARD_QUEST_IDS,NOTICE_ACTOR,noticeTaken,QUESTS} from "../story/chapter-sidequests.js?v=1.0.6";
 import {beginDialogue,rememberDialogueChoice} from "../systems/dialogue.js?v=1.0.0";
-import {questConditionMet,updateQuests} from "../systems/quests.js?v=1.1.0";
+import {questConditionMet,updateQuests,questAvailable} from "../systems/quests.js?v=1.1.0";
 import {normalizeJournal} from "../systems/journal.js?v=1.2.0";
 import {calendarAt} from "../systems/environment.js?v=1.0.0";
 export const NOTICE_BOARD_ID="brzezina_001.noticeboard";
@@ -17,8 +17,8 @@ export function boardNear(s){const p=s.player;return p?.map===BOARD_POINT.map&&p
 const questId=id=>"side."+id+".v1";
 const birthdays=[["Wera",2],["Olek",5],["Ada",32],["Nadzieja",66],["Jaromir",126],["Ida",194],["Witek",252],["Gaja",316]];
 export function notices(s){
- const cards=BOARD_CONTRACTS.filter(d=>!s.quests?.[questId(d.id)]&&!questConditionMet(noticeTaken(d.id),s)&&(!d.field||!s.brzezina?.[d.field])&&!questConditionMet(QUESTS.find(q=>q.id===questId(d.id)).discover,s));
- const info=[{id:"market",kind:"info",title:"Wieści z targu",issuer:"Sołectwo",text:"Handlarze rozstawiają stragany za dnia. Zaopatrzenie zależy od pracy rzemieślników i dostaw mieszkańców."},
+ const cards=BOARD_CONTRACTS.filter(d=>questAvailable(s,QUESTS.find(q=>q.id===questId(d.id)))&&!s.quests?.[questId(d.id)]&&!questConditionMet(noticeTaken(d.id),s)&&(!d.field||!s.brzezina?.[d.field])&&!questConditionMet(QUESTS.find(q=>q.id===questId(d.id)).discover,s));
+ const info=[...(!s.quests?.[questId("planks")]&&!questAvailable(s,QUESTS.find(q=>q.id===questId("planks")))?[{id:"workshop-trust",kind:"info",title:"Warsztat — zamówienia",issuer:"Witek",text:"Nowe zamówienia powierzam osobom, którym ufam. Popraw reputację w Brzezinie do co najmniej −3."}]:[]),{id:"market",kind:"info",title:"Wieści z targu",issuer:"Sołectwo",text:"Handlarze rozstawiają stragany za dnia. Zaopatrzenie zależy od pracy rzemieślników i dostaw mieszkańców."},
  {id:"road-news",kind:"info",title:s.brzezina?.stage>=4?"Trakt znów otwarty":"Ostrożnie na trakcie",issuer:"Straż Brzeziny",text:s.brzezina?.stage>=4?"Poborcy już nie zatrzymują wozów. Kupcy mogą znów podróżować.":"Podróżni powinni zachować ostrożność i zgłaszać straży niepokojące zdarzenia."}];
  const date=calendarAt(s.clock);
  for(const [name,day] of birthdays){const delta=(day-date.yearDay+360)%360;if(delta<=6)info.push({id:"birthday-"+name,kind:"info",title:"Urodziny — "+name,issuer:"Mieszkańcy Brzeziny",text:delta===0?name+" świętuje dziś urodziny. Sąsiedzi składają życzenia.":name+" obchodzi urodziny "+(delta===1?"jutro":"za "+delta+" dni")+". Pamiętajcie o życzeniach!"});}

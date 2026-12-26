@@ -10,9 +10,9 @@ const prefix="prologue_001.obj.";
 const ACTORS={jason:"Jason Woolf",survivor:"Ranny podróżny",prisoner1:"Uprowadzony podróżny",prisoner2:"Uprowadzony podróżny",prisoner3:"Uprowadzony podróżny"};
 const names={tracks1:"Ślady na ziemi",tracks2:"Ślady na ziemi",tracks3:"Ślady na ziemi",wreck1:"Rozbity wóz karawany",wreck2:"Porzucony wóz karawany",weapon:"Porzucona broń",shelter:"Kryjówka",cage:"Klatka jeńców"};
 for(let i=1;i<=8;i++)names["corpse"+i]=[1,4,6].includes(i)?"Poległy ork":"Poległy podróżny";
-import {SIDE_CONTACTS,SUPPLIES,SIDE_MILLSTONE,SIDE_SACK,BOARD_CONTRACTS} from "../story/chapter-sidequests.js?v=1.0.5";
+import {SIDE_CONTACTS,SUPPLIES,SIDE_MILLSTONE,SIDE_SACK,BOARD_CONTRACTS} from "../story/chapter-sidequests.js?v=1.0.6";
 const SIDE_NAMES=Object.fromEntries(Object.entries(SIDE_CONTACTS).map(([id,name])=>["side.brzezina."+id,name]));
-const SIDE_TOPICS={...Object.fromEntries(SUPPLIES.map(d=>["side.brzezina."+d.npc,[d.id+"_accept",d.id+"_deliver"]])),"side.brzezina.inn":["orchard_accept","orchard_return"],"side.brzezina.local0":["orchard_message"],"side.brzezina.local7":["mill_memory"]};
+const SIDE_TOPICS={...Object.fromEntries(SUPPLIES.map(d=>["side.brzezina."+d.npc,[d.id+"_accept",d.id+"_deliver",d.id+"_closed"]])),"side.brzezina.inn":["orchard_accept","orchard_return","orchard_closed"],"side.brzezina.local0":["orchard_message"],"side.brzezina.local7":["mill_memory"]};
 const VILLAGE_NAMES={"ch1.brzezina.inn":"Wera","ch1.brzezina.herbal":"Nadzieja","ch1.brzezina.elder":"Dobromir","ch1.brzezina.local7":"Ida"};
 const VILLAGE_TOPICS={"ch1.brzezina.inn":"shelter","ch1.brzezina.herbal":"aid","ch1.brzezina.elder":"report","ch1.brzezina.local7":"mill"};
 const CAPTIVE_NAMES=Object.freeze({"prologue_001.obj.scout":"Ork zwiadowca","prologue_001.dev.orc_a":"Ork testowy A","prologue_001.dev.orc_b":"Ork testowy B"});
@@ -63,6 +63,6 @@ export function journalView(state,catalog){
  for(const [id,r] of Object.entries(saved.statements))knowledge.push({id,kind:"dialogue",source:actorName(r.actor),sourceId:r.actor,text:r.text,at:r.at,reliability:"Relacja rozmówcy – niezweryfikowana"});
  knowledge.sort((a,b)=>time(b.at)-time(a.at)||a.id.localeCompare(b.id));
  const contacts=Object.entries(state.dialogueMemory||{}).filter(([id,r])=>actorName(id)&&r?.visits>0).map(([id,r])=>({id,name:actorName(id),visits:r.visits,lastDay:r.lastDay||null}));
- const events=tasks.flatMap(q=>[["Odkryto",q.discoveredAt],["Przyjęto",q.acceptedAt],["Zakończono",q.resolvedAt],...q.goals.filter(g=>g.done&&g.at).map(g=>["Cel wykonany — "+g.label,g.at])].filter(([,at])=>at).map(([label,at])=>({id:q.id+":"+label,text:label+": "+q.title,at}))).sort((a,b)=>time(b.at)-time(a.at));
+ const events=tasks.flatMap(q=>[["Odkryto",q.discoveredAt],["Przyjęto",q.acceptedAt],[q.failureReason==="deadline"?"Nie dotrzymano terminu":q.failureReason==="abandoned"?"Porzucono":"Zakończono",q.resolvedAt],...q.goals.filter(g=>g.done&&g.at).map(g=>["Cel wykonany — "+g.label,g.at])].filter(([,at])=>at).map(([label,at])=>({id:q.id+":"+label,text:label+": "+q.title,at}))).sort((a,b)=>time(b.at)-time(a.at));
  return {tasks,knowledge,contacts,events,tracked:trackedQuest(state,catalog)?.id||null};
 }

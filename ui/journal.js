@@ -1,13 +1,14 @@
 import {journalView,setTrackedQuest} from "../systems/journal.js?v=1.2.0";
-import {QUEST_CATEGORIES} from "../systems/quests.js?v=1.1.0";
+import {QUEST_CATEGORIES,changeQuestStatus} from "../systems/quests.js?v=1.1.0";
 import {currentGoal} from "../systems/quest-feedback.js?v=1.1.0";
 const categories=Object.fromEntries(QUEST_CATEGORIES.map((k,i)=>[k,["Główne","Poboczne","Regionalne","Organizacyjne","Zawodowe","Osobiste","Kontrakty","Dynamiczne","Ukryte","Powtarzalne"][i]]));
 const statuses={discovered:"Odkryte",accepted:"Przyjęte",in_progress:"W toku",success:"Sukces",partial_success:"Częściowy sukces",failure:"Porażka",expired:"Wygasłe",rejected:"Odrzucone",cancelled:"Anulowane",suspended:"Wstrzymane",npc_resolved:"Rozwiązane przez NPC"};
 const roles={required:"Obowiązkowy",optional:"Opcjonalny",alternative:"Alternatywny",hidden:"Ukryty"};
 const places={prologue_001:"Skalisty Przesmyk",brzezina_001:"Brzezina",old_mill_001:"Stary młyn",city_001:"Koronogród"};
 const date=c=>c?"Dzień "+c.day+", "+String(c.hour).padStart(2,"0")+":"+String(c.minute).padStart(2,"0"):"Data nieznana";
+const remaining=n=>Math.floor(n/1440)+" d "+Math.floor(n%1440/60)+" h "+n%60+" min";
 const filterNames={active:"Bieżące",completed:"Ukończone",failed:"Nieudane",all:"Wszystkie"};
-export function setupJournal({getState,catalog,canOpen,onOpen,onClose,onTrack}){
+export function setupJournal({getState,catalog,canOpen,onOpen,onClose,onTrack,onAbandon}){
  const $=id=>document.getElementById(id),panel=$("journalPanel"),list=$("journalEntries"),detail=$("journalDetail");
  const make=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;};
  let tab="tasks",filter="active",selected=null;
@@ -16,6 +17,9 @@ export function setupJournal({getState,catalog,canOpen,onOpen,onClose,onTrack}){
   detail.replaceChildren();if(!q){detail.append(make("p","Wybierz zadanie z listy.","journal-placeholder"));return;}
   const heading=make("div",undefined,"quest-detail-heading");heading.append(make("span",categories[q.category],"quest-detail-category"),make("h3",q.title),make("p",statuses[q.status]+(places[q.location]?" · "+places[q.location]:""),"journal-meta"));detail.append(heading);
   const meta=make("dl",undefined,"quest-meta");for(const [k,v] of [["Zleceniodawca / źródło",q.source||"Nieznane"],["Odkryto",date(q.discoveredAt)],...(q.resolvedAt?[["Zakończono",date(q.resolvedAt)]]:[])])meta.append(make("dt",k),make("dd",v));detail.append(meta);
+  if(q.deadlineAt){const block=make("div",undefined,"quest-next quest-deadline");block.dataset.urgent=String(q.remaining!==null&&q.remaining<=360);block.append(make("span","Termin: "+date(q.deadlineAt)));if(q.remaining!==null)block.append(make("p","Pozostało: "+remaining(q.remaining)+" · niedotrzymanie: reputacja "+q.deadlinePenalty));detail.append(block);}
+  if(q.failureReason){const block=make("div",undefined,"quest-next quest-deadline");block.dataset.urgent="true";block.append(make("span",q.failureReason==="deadline"?"Nie dotrzymano terminu":"Porzucono zobowiązanie"),make("p","Zmiana reputacji: "+q.reputationDelta));detail.append(block);}
+  if(!q.failureReason&&q.reputationDelta>0)detail.append(make("p","Reputacja: +"+q.reputationDelta,"journal-meta"));
   if(q.summary)detail.append(make("p",q.summary,"quest-summary"));
   const next=q.statusGroup==="active"&&q.status!=="suspended"?currentGoal(q):null;
   if(next){const focus=make("div",undefined,"quest-next");focus.append(make("span","Aktualny cel"),make("p",next.label));detail.append(focus);}
@@ -27,6 +31,7 @@ export function setupJournal({getState,catalog,canOpen,onOpen,onClose,onTrack}){
   if(q.attempts?.length){const history=make("details");history.append(make("summary","Próby dialogowe ("+q.attempts.length+")"));for(const row of q.attempts)history.append(make("p",row.label+" · "+row.detail,"journal-meta"));detail.append(history);}
   if(q.continuationPending)detail.append(make("p","Dalszy ciąg tego rozdziału jest w przygotowaniu.","journal-meta"));
   if(q.trackable){const track=button(view.tracked===q.id?"Przestań śledzić":"Śledź zadanie",()=>{setTrackedQuest(getState(),catalog,view.tracked===q.id?null:q.id);onTrack?.();render();detail.querySelector("[data-track]")?.focus({preventScroll:true});});track.dataset.track=q.id;track.setAttribute("aria-pressed",String(view.tracked===q.id));track.className="quest-track";detail.append(track);}
+  if(q.abandonable){const abandon=button("Porzuć zadanie",()=>{const confirmation=make("div",undefined,"quest-next");confirmation.append(make("p","Nie będzie można ponownie przyjąć tego zlecenia. Reputacja "+q.abandonPenalty+"."),button("Potwierdź porzucenie",()=>{const def=catalog.find(d=>d.id===q.id);if(changeQuestStatus(getState(),def,"cancel")){onAbandon?.();filter="failed";}render();}),button("Wróć",render));abandon.replaceWith(confirmation);});abandon.className="quest-track";detail.append(abandon);}
  }
  function render(){
   const view=journalView(getState(),catalog),query=$("journalSearch").value.trim().toLocaleLowerCase("pl"),category=$("journalCategory").value,knowledgeFilter=$("journalFilter").value,tasks=tab==="tasks";

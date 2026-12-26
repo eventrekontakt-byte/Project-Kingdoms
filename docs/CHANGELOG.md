@@ -1,3 +1,6 @@
+# Alpha 0.4.3.3 — Quest System 2.0 · 26.12.2026
+Terminy czasu świata, wygasanie, porażka, potwierdzane porzucenie, reakcje NPC i reputacja; kompatybilny zapis. Release 040043, schema 10. [Raport](QUEST-SYSTEM-0.4.3.3.md).
+
 # Alpha 0.4.3.2 — Quest System 2.0 · 26.12.2026
 Testy społeczne M05 z efektywnymi atrybutami, alternatywy w konflikcie o myto i kolacji dla warty, trwałe wyniki, lokalna reputacja oraz karta postaci. Release 040042, schema 10. [Raport](QUEST-SYSTEM-0.4.3.2.md).
 

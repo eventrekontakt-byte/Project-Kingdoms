@@ -1,5 +1,6 @@
-# Alpha 0.4.3.2 — Quest System 2.0 | checkpoint 2026-12-26
+# Alpha 0.4.3.3 — Quest System 2.0 | checkpoint 2026-12-26
 
+- Release 040043: terminy, porażki, porzucanie, reputacja, dostępność zlecenia zależna od zaufania. [Raport](../QUEST-SYSTEM-0.4.3.3.md).
 - Release 040042: testy społeczne M05, alternatywne rozwiązania Kruka/Sęka i kolacji dla warty, reputacja oraz zapis wyników. [Raport](../QUEST-SYSTEM-0.4.3.2.md).
 - Release 040041, wersja widoczna w index.html; baza HEAD a1c3793 (D029). Nowy dziennik, jawne zależności celów M13, grupy alternatywne i migracja liczników trzech zadań Brzeziny. [Raport](../QUEST-SYSTEM-0.4.3.1.md).
 - 0.4.2.20: tablica na targu Brzeziny, pergaminy, zlecenia surowcowe, aktualne zadania i informacje; przyjęcie kieruje do zleceniodawcy, zapis stanu. Urodziny na razie informacyjne. [Raport](../TABLICA_0.4.2.20.md).
@@ -7,6 +8,6 @@
 - 0.4.2.18: główny wątek kończy się pierwszą rozmową z Gogosem w Koronogrodzie; szkolenie opcjonalne. Jason, Marek, wcześniejsze mapy i kampanie zachowane. [Raport](../POLISH_0.4.2.18.md).
 - Istnieją m.in. M13, dziennik, dialogi, DNS, ekwipunek, walka, rozwój, handel, rzemiosło, rolnictwo, budowanie, warsztaty, remonty, atlas, pogoda, fauna, Poligon DEV. Audyt bazowy: 77 definicji przedmiotów w katalogu, 21 receptur, 27 specjalizacji, 8 atutów, 15 historii startowych, 2 czary, poziomy 1–100.
 - Weryfikacja 26.12: Node PASS (nowe testy M13, tablica, prolog, rozdział I, miasto, Brzezina, audyty i feedback), aliasy/offline shell PASS. Brak lokalnej przeglądarki; CI i odbiór ręczny PC/Android/offline do sprawdzenia.
-- **D029:** obowiązuje [nowy harmonogram produkcyjny do 1.0](../PRODUCTION-ROADMAP-1.0.md), szczegółowe wersje w tym dokumencie, skrót w [ROADMAP](ROADMAP.md). Następna partia 0.4.3.3: terminy, porażki i konsekwencje; następnie dynamiczne zlecenia. Testy społeczne i alternatywy w 0.4.3.2 wdrożone w dwóch zadaniach. Sprawdzić HEAD i wcześniej wykonane funkcje. Główna fabuła pozostaje wstrzymana na Gogosie.
+- **D029:** obowiązuje [nowy harmonogram produkcyjny do 1.0](../PRODUCTION-ROADMAP-1.0.md), szczegółowe wersje w tym dokumencie, skrót w [ROADMAP](ROADMAP.md). Następna partia: dynamiczne zlecenia wynikające z rzeczywistych potrzeb NPC i gospodarki, rozwiązywanie zadań przez NPC. Terminy i niepowodzenia są wdrożone w 0.4.3.3. Testy społeczne i alternatywy w 0.4.3.2 wdrożone w dwóch zadaniach. Sprawdzić HEAD i wcześniej wykonane funkcje. Główna fabuła pozostaje wstrzymana na Gogosie.
 - 0.9.X to wyłącznie stabilizacja, QA, korekta statystyk, balans i optymalizacja; bez nowej zawartości i mechanik. Przed 0.9 zamknąć funkcje oraz zakres premiery.
 - Otwarty [BACKLOG](BACKLOG.md), zasady [WORK_RULES](WORK_RULES.md). Nie powielać wcześniejszych etapów.

@@ -1,3 +1,6 @@
+# Alpha 0.4.3.3 — Quest System 2.0: terminy i niepowodzenia
+Sześć zadań czasowych, porzucanie, konsekwencje reputacji, reakcje NPC i warunek zaufania. [Raport](docs/QUEST-SYSTEM-0.4.3.3.md).
+
 # Alpha 0.4.3.2 — Quest System 2.0: testy społeczne
 Perswazja, zastraszanie, alternatywne rozwiązania Brzeziny, praktyka i reputacja. [Raport](docs/QUEST-SYSTEM-0.4.3.2.md).
 
