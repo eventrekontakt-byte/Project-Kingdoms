@@ -49,7 +49,8 @@ export function ensureFauna(state,scene){
    a.mode=a.hp===0?"dead":["idle","walk","flee","flight"].includes(row.mode)?row.mode:"idle";
    if(Number.isInteger(row.alarmTicks)&&row.alarmTicks>0&&a.hp>0)a.alarmTicks=Math.min(12,row.alarmTicks);
    a.cooldown=Number.isInteger(row.cooldown)?Math.max(0,Math.min(16,row.cooldown)):0;
-   if(profile.damage&&a.hp>0&&Number.isInteger(row.windup?.ticks)&&row.windup.ticks>=1&&row.windup.ticks<=5&&valid(scene,row.windup.x,row.windup.y)){a.windup={ticks:row.windup.ticks,x:row.windup.x,y:row.windup.y};a.mode="windup";}
+   if(profile.damage&&a.hp>0&&row.engaged===true)a.engaged=true;
+   if(profile.damage&&a.hp>0&&Number.isInteger(row.windup?.ticks)&&row.windup.ticks>=1&&row.windup.ticks<=5&&valid(scene,row.windup.x,row.windup.y)){a.windup={ticks:row.windup.ticks,x:row.windup.x,y:row.windup.y};a.mode="windup";a.engaged=true;}
    a.turn=Number.isInteger(row.turn)?Math.max(0,Math.min(1000000,row.turn)):0;
    if(Array.isArray(row.loot))a.loot=normalizeInventory(a.loot.flatMap(v=>{const r=row.loot.find(r=>r?.itemId===v.itemId);return Number.isSafeInteger(r?.quantity)&&r.quantity>0?[{...v,uid:r.uid??v.uid,quantity:Math.min(v.quantity,r.quantity)}]:[];}));
   }
@@ -60,9 +61,9 @@ export function ensureFauna(state,scene){
 export function faunaActors(state){if(!state?.player||state.player.map!==FAUNA_MAP&&!regionalMap(state.player.map)||state.player.floor!==0)return [];const row=state.objects?.[key(state.player.map)];return row&&prepared.has(row)&&Array.isArray(row.actors)?row.actors:[];}
 export function hitFauna(a,damage){
  if(!a||a.hp<=0||!Number.isFinite(damage)||damage<=0)return 0;
- const before=a.hp;a.hp=Math.max(0,Math.round((a.hp-damage)*100)/100);a.mode=a.hp===0?"dead":a.species==="raven"?"flight":"flee";delete a.windup;a.cooldown=0;a.hurtTicks=a.hp>0?2:0;if(a.hp===0)a.deathTicks=4;a.alarmTicks=a.hp>0?12:0;return before-a.hp;
+ const before=a.hp;if(FAUNA_SPECIES[a.species]?.damage)a.engaged=true;a.hp=Math.max(0,Math.round((a.hp-damage)*100)/100);a.mode=a.hp===0?"dead":a.species==="raven"?"flight":"flee";delete a.windup;a.cooldown=0;a.hurtTicks=a.hp>0?2:0;if(a.hp===0){a.deathTicks=4;delete a.engaged;}a.alarmTicks=a.hp>0?12:0;return before-a.hp;
 }
-export function stepFauna(state,scene,onAttack=()=>{}){
+export function stepFauna(state,scene,onAttack=()=>{},resolveStrike=null){
  if(!active(state,scene)||state.paused)return false;
  const before=state.objects?.[key(state.player.map)],record=ensureFauna(state,scene);if(!record)return false;
  const p=state.player,actors=record.actors;let changed=record!==before;
@@ -72,10 +73,11 @@ export function stepFauna(state,scene,onAttack=()=>{}){
  const occupiedBy=(a,q)=>distance(q,p)===0||localActors.some(b=>distance(b,q)===0)||actors.some(b=>b!==a&&b.hp>0&&distance(b,q)===0);
  const canMove=(a,q,n)=>terrainStep(state,scene,q,n)&&!scene.objects?.has(n.y*scene.width+n.x)&&!occupiedBy(a,n)&&distance(n,{x:a.homeX,y:a.homeY})<=Math.max(FAUNA_SPECIES[a.species].homeRadius,distance(q,{x:a.homeX,y:a.homeY}));
  // Update only animals near the active hero; no hidden simulation during offline/pause.
- for(const a of actors){if(a.hp<=0){if(a.deathTicks>0){a.deathTicks--;changed=true;if(!a.deathTicks)delete a.deathTicks;}continue;}if(distance(a,p)>24){if(a.windup){delete a.windup;a.mode="idle";changed=true;}continue;}if(a.hurtTicks>0){a.hurtTicks--;changed=true;}
+ for(const a of actors){if(a.hp<=0){if(a.deathTicks>0){a.deathTicks--;changed=true;if(!a.deathTicks)delete a.deathTicks;}continue;}if(distance(a,p)>24){if(a.windup||a.engaged){delete a.windup;delete a.engaged;a.mode="idle";changed=true;}continue;}if(a.hurtTicks>0){a.hurtTicks--;changed=true;}
   const def=FAUNA_SPECIES[a.species],near=threats.reduce((best,t)=>distance(a,t)<distance(a,best)?t:best,p),flee=distance(a,near)<=def.alert||a.alarmTicks>0,mode=flee?(a.species==="raven"?"flight":"flee"):"idle";
   if(def.damage){
    const d=distance(a,p),home={x:a.homeX,y:a.homeY},profile=REGIONAL_TACTICS[a.species]||REGIONAL_TACTICS.default;
+   if(d>8&&a.engaged){delete a.engaged;changed=true;}
    const contact=()=>distance(a,p)===1&&!terrainBlocked(state,scene,p.x,p.y)&&Math.abs(height(scene,p.x,p.y)-height(scene,a.x,a.y))<=1;
    if(a.windup){
     // One telegraphed strike, locked to the threatened tile; fleeing, a hit, a wall
@@ -84,6 +86,7 @@ export function stepFauna(state,scene,onAttack=()=>{}){
     a.windup.ticks--;changed=true;
     if(a.windup.ticks>0)continue;
     delete a.windup;
+    if(resolveStrike){const loss=resolveStrike(a,def.damage);a.cooldown=profile.recovery;a.mode="attack";if(loss)onAttack(def.name,loss,"hit");continue;}
     const damage=Math.round(def.damage*armorDamageMultiplier(equipmentArmor(state.inventory,state.equipment))*100)/100;
     const loss=Math.min(Math.max(0,p.vitals.hp),damage);
     p.vitals.hp=Math.max(0,Math.round((p.vitals.hp-loss)*100)/100);
@@ -102,7 +105,7 @@ export function stepFauna(state,scene,onAttack=()=>{}){
     }
     if(contact()){
      a.direction=dirs.find(([dx,dy])=>a.x+dx===p.x&&a.y+dy===p.y)?.[2]||a.direction;
-     a.windup={ticks:profile.windup,x:p.x,y:p.y};a.mode="windup";changed=true;onAttack(def.name,0,"windup");continue;
+     a.engaged=true;a.windup={ticks:profile.windup,x:p.x,y:p.y};a.mode="windup";changed=true;onAttack(def.name,0,"windup");continue;
     }
     const paths=tacticalSearch(a,(q,n)=>canMove(a,q,n),{maxDepth:10,maxNodes:220});
     const goals=paths.filter(q=>q.first&&distance(q,p)===1&&Math.abs(height(scene,q.x,q.y)-height(scene,p.x,p.y))<=1&&!terrainBlocked(state,scene,p.x,p.y));
@@ -111,7 +114,7 @@ export function stepFauna(state,scene,onAttack=()=>{}){
     const peers=actors.filter(b=>b!==a&&b.hp>0&&FAUNA_SPECIES[b.species].damage&&distance(b,p)<=4);
     const score=q=>q.depth+profile.spread*peers.filter(b=>sector(b)===sector(q)).length;
     const goal=goals.sort((x,y)=>score(x)-score(y)||x.depth-y.depth)[0];
-    if(goal){Object.assign(a,{x:goal.first.x,y:goal.first.y,direction:goal.first.dir,mode:"walk",cooldown:profile.move});changed=true;continue;}
+    if(goal){a.engaged=true;Object.assign(a,{x:goal.first.x,y:goal.first.y,direction:goal.first.dir,mode:"walk",cooldown:profile.move});changed=true;continue;}
    }
    // Lost target: return toward the original territory without regenerating health.
    if(distance(a,home)>0){

@@ -1,3 +1,6 @@
+# Alpha 0.4.5.3 — Combat 2.0: obrona i drużyna w walce regionalnej
+Wspólny HUD starć, wybór celu, blok, parowanie, unik, kontra, kolejka akcji oraz wsparcie towarzyszy z kosztami energii, amunicji i zużyciem sprzętu. [Raport](docs/COMBAT-SYSTEM-0.4.5.3.md).
+
 # Alpha 0.4.5.2 — Combat 2.0: AI i walka regionalna
 Osiągalne cele, wspólne reguły terenu, odwrót, zapowiadane ataki regionalne, zużycie pancerza i stan krytyczny. [Raport](docs/COMBAT-SYSTEM-0.4.5.2.md).
 

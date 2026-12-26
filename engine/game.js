@@ -60,7 +60,7 @@ import {setupInventory} from "../ui/inventory.js?v=1.8.25";
 import {setupCharacterSheet} from "../ui/character-sheet.js?v=1.7.0";
 import {setupJournal} from "../ui/journal.js?v=1.2.0";
 import {normalizeJournal,recordHeard,trackedQuest} from "../systems/journal.js?v=1.2.0";
-import {INN_ADVENTURER,recruitInnAdventurer,JASON,SCOUT,normalizeEncounter,recruitJason,recruitJasonAtAwakening,partyOrder,actorMarker,actorBlocks,yieldCompanion,isYieldableActor,canQueueCombatAction,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles,selectNextEnemy,spawnDevGroup,devHostileMarkers,isHostileId,huntAction} from "../systems/party-combat.js?v=1.8.30";
+import {INN_ADVENTURER,recruitInnAdventurer,JASON,SCOUT,normalizeEncounter,recruitJason,recruitJasonAtAwakening,partyOrder,actorMarker,actorBlocks,yieldCompanion,isYieldableActor,canQueueCombatAction,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles,selectNextEnemy,spawnDevGroup,devHostileMarkers,isHostileId,huntAction,stepRegionalCombat,combatDefense,releaseCombatBlock} from "../systems/party-combat.js?v=1.8.30";
 import {createCombatFeedback,drawCombatActor} from "./combat-feedback.js?v=1.2.0";
 import {createActorMotion} from "./actor-motion.js?v=1.2.0";
 import {consumeItem,vitalLimits,normalizeVitals,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask,conditionEffects,conditionAttributes,conditionSummary,statusSummary,combatActionBlocked,isBrzezinaWell,wellAccess,lowNeeds} from "../systems/vitals.js?v=1.3.4";
@@ -76,7 +76,7 @@ import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "
 import {createInteriorArtwork,drawInteriorArtwork} from "./mfs/interior-assets.js?v=0.3.55";
 import {validateWorld} from "./mfs/validator.js?v=0.3.35";
 import {PROLOGUE_VIEWS,stagingAppearance} from "./prologue-composition.js?v=1.1.0";
-import {faunaActors,stepFauna,FAUNA_SPECIES} from "../systems/fauna.js?v=1.2.0";
+import {faunaActors,FAUNA_SPECIES} from "../systems/fauna.js?v=1.2.0";
 import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.9.2";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
@@ -228,7 +228,7 @@ function visualActorMarker(o,now,fog=null){const marker=actorMarker(state,o);if(
 function playerAttributes(){return conditionAttributes(developedAttributes(state.player),state.player);}
 function movementBurden(){const c=conditionEffects(state.player),burden=inventorySummary(state.inventory,playerAttributes().STR);return {...burden,speed:burden.speed*c.physical*c.movement*armorMobility(state.inventory,state.equipment).speed,movable:burden.movable&&c.movable,critical:c.health==="critical",stunned:!!state.player.vitals?.statusEffects?.stun,knockedDown:!!state.player.vitals?.statusEffects?.knockdown};}
 function canTravel(){const b=movementBurden();if(b.movable)return true;path=[];notify(b.critical?"Stan krytyczny — ruch niedostępny.":b.knockedDown?"Przewrócenie — ruch niedostępny.":b.stunned?"Ogłuszenie — ruch niedostępny.":"Przeciążenie: odłóż część ekwipunku.");return false;}
-function currentPace(b=movementBurden()){return resolveMovementPace(shiftSprint?"sprint":selectedPace,b,state.player.vitals?.energy??0,combatActive(state)&&!!(state.encounter.playerCooldown||state.encounter.blocking||state.encounter.guard));}
+function currentPace(b=movementBurden()){return resolveMovementPace(shiftSprint?"sprint":selectedPace,b,state.player.vitals?.energy??0,combatActive(state)&&!!(state.encounter.playerCooldown||combatDefense(state).blocking||combatDefense(state).guard));}
 function refreshMovementPace(){
  const button=$("movementPace"),actual=currentPace(),requested=shiftSprint?"sprint":selectedPace;
  button.textContent=MOVEMENT_PACES[actual].label;button.dataset.pace=actual;button.hidden=!!strategic?.active();
@@ -423,17 +423,17 @@ let partyPortraitPending=false,partyPortraitReady=false;
 function setPartyExpanded(open){if(open)enqueueTutorial("party");const dock=$("partyDock");dock.dataset.open=String(open);$("partyIcon").setAttribute("aria-expanded",String(open));$("partyFlyout").inert=!open;$("partyFlyout").setAttribute("aria-hidden",String(!open));}
 function preparePartyPortrait(){if(partyPortraitReady||partyPortraitPending)return;partyPortraitPending=true;const a=stagingAppearance({id:JASON,storyRole:"ally"});characterArt.drawPortrait($("partyPortrait"),a).then(ok=>{partyPortraitReady=Boolean(ok);$("partyPortrait").hidden=!ok||$("partyDock").dataset.member!==JASON;$("partyPortraitFallback").hidden=!$("partyPortrait").hidden;}).catch(()=>{}).finally(()=>{partyPortraitPending=false;});}
 let mouseGuardHeld=false;
-function releaseMouseGuard(){if(!mouseGuardHeld)return;mouseGuardHeld=false;if(state.encounter)state.encounter.blocking=false;}
+function releaseMouseGuard(){if(!mouseGuardHeld)return;mouseGuardHeld=false;releaseCombatBlock(state);}
 function encounterHud(){
  const v=combatView(state,mfsScene(state.player.map)),host=$("encounterHud"),local=(state.player.map==="prologue_001"||labActive())&&!strategic?.active();
- const fighting=(local||state.player.map==="brzezina_001")&&v.active,wasFighting=document.body.dataset.combat==="true";document.body.dataset.combat=String(fighting);
+ const fighting=!strategic?.active()&&v.active&&!!v.enemy,wasFighting=document.body.dataset.combat==="true";document.body.dataset.combat=String(fighting);
  const musicMap=strategic?.active()?"world":state.player.map;if(document.body.dataset.musicMap!==musicMap)document.body.dataset.musicMap=musicMap;
  if(fighting&&!wasFighting){
   pendingJasonReactions=pendingJasonReactions.filter(id=>["scout","camp"].includes(id));
   clearNotices();cancelWorldInput();closeObjectPanel();warmCombatClips();}if(!fighting||v.paused||menuActive()){releaseMouseGuard();queuedCombatAction=null;}
  host.hidden=!fighting;
  const present=v.party.filter(a=>{const actor=state.encounter.actors[a.id];return actor.map===state.player.map&&actor.floor===state.player.floor;});
- const ally=present[0],dock=$("partyDock");dock.hidden=(!local&&!(activeCampaignId&&admittedBrzezina(state)&&(isBrzezinaDevMap(state.player.map)||isOldMillMap(state.player.map)||isNewCity(state.player.map))))||!ally;
+ const ally=present[0],dock=$("partyDock");dock.hidden=(!local&&!fighting&&!(activeCampaignId&&admittedBrzezina(state)&&(isBrzezinaDevMap(state.player.map)||isOldMillMap(state.player.map)||isNewCity(state.player.map))))||!ally;
  dock.dataset.member=ally?.id||"";
  $("partyPortraitFallback").textContent=ally?.name?.[0]||"";
  $("partyIcon").setAttribute("aria-label",(ally?.name||"Drużyna")+" — rozkazy");$("partyPortrait").hidden=!partyPortraitReady||ally?.id!==JASON;$("partyPortraitFallback").hidden=!$("partyPortrait").hidden;
@@ -446,7 +446,7 @@ function encounterHud(){
  $("combatControls").hidden=!fighting;$("combatVitals").hidden=!fighting;$("combatPause").hidden=!fighting;
  $("combatStatus").textContent=fighting?"WALKA · Dystans "+v.enemy.range+(v.ranged?" · "+v.ammoLabel+" "+v.ammo+" · Zasięg "+v.range:" · Zasięg "+v.range):v.enemy?.surrendered&&v.enemy.range<=5?v.enemy.name+(v.enemy.released?" — uwolniony.":v.enemy.escaped?" — zerwał eskortę.":v.enemy.captive?" — jeniec ("+(v.enemy.captiveOrder==="hold"?"pozostań":"podążaj")+").":v.enemy.disarmed?" — poddany i rozbrojony.":" — poddał się."):v.enemy?.hp===0&&v.enemy.range<=5?v.enemy.name+" pokonany.":"";
  if(fighting){const hp=$("combatHeroHealth"),en=$("combatHeroEnergy"),enemy=$("combatEnemyHealth");hp.max=v.playerMax;hp.value=v.player.hp;en.max=v.playerMax;en.value=v.player.energy;enemy.max=v.enemy.max;enemy.value=v.enemy.hp;$("combatHeroHealthLabel").textContent="Bohater · "+Math.ceil(v.player.hp)+"/"+v.playerMax+" HP · "+Math.ceil(v.player.energy)+" E"+(statusSummary(v.player)?" · "+statusSummary(v.player):"");$("combatEnemyHealthLabel").textContent=v.enemy.name+(document.body.dataset.interface==="dev"?" · "+v.enemy.styleLabel:"")+" · "+Math.ceil(v.enemy.hp)+"/"+v.enemy.max+" HP"+(v.enemy.statuses?" · "+v.enemy.statuses:"");}
- $("combatPause").textContent=v.paused?"▶":"Ⅱ";$("combatPause").setAttribute("aria-label",v.paused?"Wznów walkę":"Pauza taktyczna");$("combatBlock").setAttribute("aria-pressed",String(!!state.encounter?.blocking));
+ $("combatPause").textContent=v.paused?"▶":"Ⅱ";$("combatPause").setAttribute("aria-label",v.paused?"Wznów walkę":"Pauza taktyczna");$("combatBlock").setAttribute("aria-pressed",String(v.blocking));
  $("combatNextTarget").hidden=!v.active||v.enemyCount<2;$("combatNextTarget").textContent="Zmień cel ("+v.enemyCount+")";
  const busy=!v.active||v.paused||v.cooldown>0||v.player.hp<=0,close=v.pendingRange!==null&&v.pendingRange<=1,aimed=v.pending?.target==="player";
  for(const [id,kind,label] of [["combatLight","light","Atak F"],["combatHeavy","heavy","Ciężki G"],["combatBlock","block","Blok B"],["combatParry","parry","Paruj P"],["combatDodge","dodge","Unik Q"],["combatCounter","counter","Kontra R"]]){
@@ -1479,7 +1479,7 @@ function toTile(e){const rect=canvas.getBoundingClientRect(),{size}=geometry();r
  x:Math.floor(state.camera.x+(e.clientX-rect.left-rect.width/2)/size),
  y:Math.floor(state.camera.y+(e.clientY-rect.top-rect.height/2)/size)
 };}
-canvas.addEventListener("pointerdown",e=>{if(menuActive()||interiorLoading||activeNpc||document.body.dataset.panelOpen==="true")return;if(combatActive(state)){e.preventDefault();drag=null;if(e.pointerType!=="mouse"||state.paused)return;if(e.button===0)combatInput(e.ctrlKey?"counter":e.shiftKey?"heavy":"light");else if(e.button===1)combatInput("dodge");else if(e.button===2){if(e.shiftKey)combatInput("parry");else{mouseGuardHeld=true;if(!state.encounter.blocking)combatInput("block");}}return;}if(e.button!==0)return;if(dialogueView)restoreDialogueView();drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener("pointerdown",e=>{if(menuActive()||interiorLoading||activeNpc||document.body.dataset.panelOpen==="true")return;if(combatActive(state)){e.preventDefault();drag=null;if(e.pointerType!=="mouse"||state.paused)return;if(e.button===0)combatInput(e.ctrlKey?"counter":e.shiftKey?"heavy":"light");else if(e.button===1)combatInput("dodge");else if(e.button===2){if(e.shiftKey)combatInput("parry");else{mouseGuardHeld=true;if(!combatDefense(state).blocking)combatInput("block");}}return;}if(e.button!==0)return;if(dialogueView)restoreDialogueView();drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(Math.abs(dx)+Math.abs(dy)>3){drag.moved=true;const {size}=geometry();state.camera.x-=dx/size;state.camera.y-=dy/size;visual.manualPan=true;visual.recenter=false;if(state.player.map==="prologue_001")characterRedraw=true;else draw();}
@@ -1690,7 +1690,7 @@ function showDeathIfNeeded(){
  if(!heroDefeated()||menu.open||document.body.dataset.mainMenu==="true"||!$("campaignLoading").hidden||!$("narrativeScreen").hidden)return;
  path=[];drag=null;keyboardQueued=keyboardDirection=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();releaseMouseGuard();queuedCombatAction=null;cancelObjectMotion();standUp(state);closeNPCDialogue(true);closeObjectPanel();inventoryUI?.close();journalUI?.close();characterUI?.close();resetTutorialQueue();$("noticeBoard")?.close();interfaceUI.closeOnOverlay();setPartyExpanded(false);if($("pauseMenu").open)$("pauseMenu").close();$("storySpeech").hidden=true;
  // Zero HP can be reached through combat, wildlife, ongoing statuses or an older save.
- if(state.encounter){state.encounter.active=false;state.encounter.pending=null;state.encounter.extraPending={};state.encounter.guard=null;state.encounter.blocking=false;state.encounter.selectedTarget=null;state.encounter.counterTarget=null;state.encounter.counterTicks=0;}
+ if(state.encounter){state.encounter.active=false;state.encounter.pending=null;state.encounter.extraPending={};state.encounter.guard=null;state.encounter.blocking=false;state.encounter.selectedTarget=null;state.encounter.counterTarget=null;state.encounter.counterTicks=0;delete state.encounter.regional;}
  snapVisual();draw();const canReload=livingCheckpoint();$("deathReload").disabled=!canReload;$("deathDetail").textContent=canReload?"Wczytaj ostatni zapis. Postęp od jego wykonania zostanie utracony.":"Brak żywego zapisu tej kampanii. Wybierz inny zapis lub rozpocznij nową grę.";
  menu.showModal();
 }
@@ -2635,7 +2635,7 @@ setInterval(()=>{if(!menuActive()&&!activeNpc&&!state.paused&&!document.hidden&&
   }
  }},25);
 setInterval(()=>{if(!menuActive()&&!interiorLoading&&!state.paused&&!document.hidden){const minutes=encounterSecond(state,{playerExerting:performance.now()-lastFastStep<1050});if(minutes)advanceEncounterClock(state,minutes,combatActive(state)?"high":"normal");syncPlayerGear();characterRedraw=true;refreshQuests();tryJasonReaction();hud();if(!interiorLoading&&++activeSeconds>=300){if(!saveCurrent(true))activeSeconds=240;}}},1000);
-setInterval(()=>{if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active()||document.hidden){queuedCombatAction=null;return;}const guardChanged=mouseGuardHeld&&combatActive(state)&&!state.encounter.blocking&&!state.encounter.guard&&!state.encounter.playerCooldown&&playerCombatAction(state,"block",mfsScene(state.player.map)).ok;const r=stepEncounter(state,mfsScene(state.player.map),{moveCompanion:false,storyCamp:!!activeCampaignId,queuedAction:queuedCombatAction});if(resolveVillageEncounter(state)){refreshQuests();r.changed=true;}if(r.queuedResult||!combatActive(state))queuedCombatAction=null;acceptCombatFeedback(r.feedback);if(r.queuedResult)applyCombatInputResult(r.queuedResult,false);const faunaChanged=stepFauna(state,mfsScene(state.player.map),(name,loss,kind)=>notify(kind==="windup"?name+" przygotowuje atak — zejdź z pola!":name+" · −"+loss+" HP"));if(r.changed||guardChanged||faunaChanged){syncPlayerGear();if(r.events.length)notify(r.events.at(-1));if(!quietPrologueOverview()||r.events.length||guardChanged)draw();encounterHud();}},250);
+setInterval(()=>{if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active()||document.hidden){queuedCombatAction=null;return;}const guardChanged=mouseGuardHeld&&combatActive(state)&&!combatDefense(state).blocking&&!combatDefense(state).guard&&!state.encounter.playerCooldown&&playerCombatAction(state,"block",mfsScene(state.player.map)).ok;const r=stepEncounter(state,mfsScene(state.player.map),{moveCompanion:false,storyCamp:!!activeCampaignId,queuedAction:queuedCombatAction});if(resolveVillageEncounter(state)){refreshQuests();r.changed=true;}if(r.queuedResult||!combatActive(state))queuedCombatAction=null;acceptCombatFeedback(r.feedback);if(r.queuedResult)applyCombatInputResult(r.queuedResult,false);const regional=stepRegionalCombat(state,mfsScene(state.player.map));acceptCombatFeedback(regional.feedback);if(r.changed||guardChanged||regional.changed){syncPlayerGear();const messages=[...r.events,...regional.events];if(messages.length)notify(messages.at(-1));if(!quietPrologueOverview()||messages.length||guardChanged||regional.changed)draw();encounterHud();}},250);
 let lastNpcTick=-Infinity,lastNpcMap=null;
 setInterval(()=>{
  if(menuActive()||interiorLoading||state.paused||strategic.active()||document.hidden)return;

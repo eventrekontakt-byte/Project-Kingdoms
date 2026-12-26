@@ -840,3 +840,6 @@ await import("./combat-2.mjs");
 
 // M08 AI regression suite, run with existing runtime CI.
 await import("./combat-ai.mjs");
+
+// Regional combat regression suite.
+await import("./regional-combat.mjs");

@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import {defaultProfile} from "../systems/hero-profile.js";
+import {normalizeVitals} from "../systems/vitals.js";
+import {normalizeInventory} from "../systems/inventory.js";
+import {ensureFauna} from "../systems/fauna.js?v=1.2.0";
+import {INN_ADVENTURER,normalizeEncounter,combatActive,combatView,playerCombatAction,stepRegionalCombat,stepEncounter,selectNextEnemy,canQueueCombatAction} from "../systems/party-combat.js";
+const map="old_mill_001",scene={id:map,width:48,height:48,blocked:()=>false,objects:new Map(),portals:new Map(),doors:new Map(),tile:()=>"grass"};
+function fixture(){
+ const player={map,floor:0,x:24,y:24,heroProfile:defaultProfile()};player.vitals=normalizeVitals({},player);
+ const state={player,inventory:normalizeInventory([{itemId:"sword"},{itemId:"shield"}]),equipment:{},objects:{},encounter:normalizeEncounter({version:1}),clock:{day:1,hour:10,minute:0}};
+ state.equipment={mainHand:state.inventory[0].uid,offHand:state.inventory[1].uid};
+ const record=ensureFauna(state,scene),wolf=record.actors.find(v=>v.species==="wolf");record.actors=[wolf];Object.assign(wolf,{x:25,y:24,homeX:25,homeY:24});
+ stepRegionalCombat(state,scene);assert.ok(wolf.windup);assert.ok(combatActive(state));
+ return {state,wolf};
+}
+const {state,wolf}=fixture(),hp=state.player.vitals.hp,energy=state.player.vitals.energy;
+const v=combatView(state,scene);assert.equal(v.regional,true);assert.equal(v.enemy.id,wolf.id);assert.equal(v.pending.ticks,3);assert.equal(v.threats.length,1);assert.equal(v.meleeInReach,true);
+assert.ok(playerCombatAction(state,"block",scene).ok);assert.ok(combatView(state,scene).blocking);
+for(let i=0;i<3;i++)stepRegionalCombat(state,scene);
+assert.equal(state.player.vitals.hp,hp-1);assert.equal(state.player.vitals.energy,energy-5);assert.equal(state.inventory[1].condition,99);assert.equal(combatView(state,scene).blocking,false);
+const parry=fixture(),p=parry.state;assert.ok(playerCombatAction(p,"parry",scene).ok);assert.equal(p.player.vitals.energy,energy-8);
+const loaded=structuredClone(p);loaded.encounter=normalizeEncounter(loaded.encounter);const wr=ensureFauna(loaded,scene).actors[0];
+assert.equal(combatView(loaded,scene).guard,"parry");for(let i=0;i<3;i++)stepRegionalCombat(loaded,scene);
+assert.equal(loaded.player.vitals.hp,hp);assert.equal(combatView(loaded,scene).counterTicks,8);
+const hit=playerCombatAction(loaded,"counter",scene);assert.ok(hit.ok);assert.ok(wr.hp<32);assert.equal(loaded.player.vitals.energy,energy-16);assert.equal(playerCombatAction(loaded,"counter",scene).ok,false);
+const evade=fixture();assert.ok(playerCombatAction(evade.state,"dodge",scene).moved);assert.equal(evade.state.player.vitals.energy,energy-10);assert.equal(evade.wolf.windup,undefined);
+for(let i=0;i<3;i++)stepRegionalCombat(evade.state,scene);assert.equal(evade.state.player.vitals.hp,hp);
+console.log("PASS regional HUD, block, energy and shield wear, parry with save, counter, dodge");
+const multi=fixture(),record=ensureFauna(multi.state,scene),b={...structuredClone(multi.wolf),id:"fauna.old_mill_001.wolf.99",x:24,y:25,windup:undefined,engaged:true};record.actors.push(b);
+assert.equal(combatView(multi.state,scene).enemyCount,2);const first=combatView(multi.state,scene).enemy.id;assert.ok(selectNextEnemy(multi.state));assert.notEqual(combatView(multi.state,scene).enemy.id,first);
+multi.state.encounter.playerCooldown=1;assert.ok(canQueueCombatAction(multi.state,"light"));assert.ok(stepEncounter(multi.state,scene,{queuedAction:"light"}).queuedResult.ok);
+const companion=fixture(),cs=companion.state;const other=normalizeEncounter({version:1,members:[INN_ADVENTURER],actors:{[INN_ADVENTURER]:{map,x:26,y:24,order:"assist"}}});cs.encounter.members=other.members;cs.encounter.actors=other.actors;
+const ally=cs.encounter.actors[INN_ADVENTURER],before=companion.wolf.hp,e=ally.vitals.energy;
+stepRegionalCombat(cs,scene);assert.ok(companion.wolf.hp<before);assert.ok(ally.vitals.energy<e);const after=companion.wolf.hp;stepRegionalCombat(cs,scene);assert.equal(companion.wolf.hp,after);
+const hold=fixture();const copy=structuredClone(other);copy.actors[INN_ADVENTURER].order="hold";copy.actors[INN_ADVENTURER].cooldown=0;hold.state.encounter.members=copy.members;hold.state.encounter.actors=copy.actors;
+stepRegionalCombat(hold.state,scene);assert.equal(hold.wolf.hp,32);
+console.log("PASS regional target selection, queued input and real companion attack/hold/cooldown");
