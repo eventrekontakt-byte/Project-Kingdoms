@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {loadBrzezinaDev} from "../engine/mfs/brzezina-dev.js";
 import {registerMfs} from "../engine/mfs/core.js?v=0.3.29";
-import {RECIPES,craftingRows,craftingRecipes,craftPreview,craftBatch,craftQuality,normalizeCraftingSkills,repairCandidates,repairPreview,repairItem,salvageCandidates,salvagePreview,salvageItem,salvageYield} from "../systems/brzezina-crafting.js";
+import {RECIPES,craftingRows,craftingRecipes,craftPreview,craftBatch,craftQuality,normalizeCraftingSkills,repairCandidates,repairPreview,repairItem,salvageCandidates,salvagePreview,salvageItem,salvageYield,improvementPreview,improveItem} from "../systems/brzezina-crafting.js";
 import {recipeById,marketRecipe} from "../systems/crafting-catalog.js?v=1.0.0";
 import {normalizeInventory,definition,addItems,normalizeEquipment} from "../systems/inventory.js?v=1.2.0";
 import {normalizeVitals} from "../systems/vitals.js?v=1.3.4";
@@ -120,3 +120,41 @@ for(const r of RECIPES)for(const condition of [0,20,50,100]){
  assert.ok(salvageCandidates(state,o).some(r=>r.uid===uid));assert.ok(salvageItem(state,o,uid).ok);assert.equal(qty(state,"gambeson"),0);assert.equal(qty(state,"nature.gather_wild_flax"),7);
 }
 console.log("PASS M07/M17 salvage: partial recovery, fee, worn gear, no duplicate, immutable rejection, no craft XP");
+
+// Upgrade and personalize the same row; material/fee/skill gates are atomic.
+{
+ const {state,o}=setup("sword",6,20),[uid]=addItems(state.inventory,[{itemId:"sword",quality:"normal",condition:95,creator:"Witek",origin:"test",rarity:"rare"}]);
+ const iron=qty(state,"iron-bar"),cash=state.brzezina.market.shops.smith.cash;
+ const p=improvementPreview(state,o,uid);assert.ok(p.ok,p.message);assert.equal(p.next,"good");
+ assert.ok(improveItem(state,o,uid).ok);const row=()=>state.inventory.find(r=>r.uid===uid);
+ assert.equal(row().quality,"good");assert.equal(row().condition,95);assert.equal(row().creator,"Witek");assert.equal(row().origin,"test");assert.equal(row().rarity,"rare");
+ assert.equal(qty(state,"iron-bar"),iron-3);assert.equal(state.brzezina.market.shops.smith.cash,cash+9);assert.equal(row().workHistory[0].kind,"upgrade");
+ assert.ok(improveItem(state,o,uid,"personalize","Wierny miecz","Na drogę").ok);assert.equal(row().customName,"Wierny miecz");assert.equal(row().engraving,"Na drogę");assert.equal(row().workHistory.length,2);
+ assert.deepEqual(normalizeInventory(state.inventory).find(r=>r.uid===uid),row());
+ const snapshot=structuredClone(state);assert.equal(improveItem(state,o,uid).ok,false);assert.equal(improveItem(state,o,uid,"personalize","Wierny miecz","Na drogę").ok,false);assert.deepEqual(state,snapshot);
+ assert.ok(improveItem(state,o,uid,"personalize","","").ok);assert.equal(row().customName,undefined);assert.equal(row().engraving,undefined);assert.equal(row().workHistory.length,3);
+}
+for(const alter of [
+ (s,uid)=>s.equipment.mainHand=uid,(s,uid)=>s.inventory.find(r=>r.uid===uid).legal="stolen",(s,uid)=>s.inventory.find(r=>r.uid===uid).rarity="unique",
+ (s,uid)=>s.inventory.find(r=>r.uid===uid).quality="masterwork",(s,uid)=>s.inventory.find(r=>r.uid===uid).quality="legendary",(s,uid)=>s.inventory.find(r=>r.uid===uid).condition=89,
+ s=>s.player.x+=10,s=>s.player.vitals.energy=1,s=>s.inventory.find(r=>r.itemId==="coins").quantity=1,s=>s.paused=true,s=>s.player.craftingSkills.smithing.level=0
+]){
+ const {state,o}=setup("sword",6,20),[uid]=addItems(state.inventory,[{itemId:"sword"}]);alter(state,uid);const snapshot=structuredClone(state);assert.equal(improveItem(state,o,uid).ok,false);assert.deepEqual(state,snapshot);
+}
+{
+ const {state,o}=setup("sword",6,20),[uid]=addItems(state.inventory,[{itemId:"sword"}]);const snap=structuredClone(state);
+ for(const invalid of ["x".repeat(41),"a\u0000b"])assert.equal(improveItem(state,o,uid,"personalize",invalid,"").ok,false);
+ assert.deepEqual(state,snap);
+}
+console.log("PASS M07 upgrade and personalization: skill, resources, identity, history, cap, sanitization, rollback");
+
+{
+ const {state,o}=setup("iron-helmet",6,45),[uid]=addItems(state.inventory,[{itemId:"iron-helmet",quality:"good",condition:100}]);
+ const {equipmentArmor,equipItem}=await import("../systems/inventory.js");
+ assert.ok(improveItem(state,o,uid).ok);assert.equal(state.inventory.find(r=>r.uid===uid).quality,"excellent");
+ assert.ok(equipItem(state.inventory,state.equipment,uid,"head",{STR:10}).ok);
+ assert.ok(Math.abs(equipmentArmor(state.inventory,state.equipment)-10.8)<1e-8);
+ delete state.equipment.head;state.inventory.find(r=>r.uid===uid).condition=95;
+ assert.ok(repairItem(state,o,uid).ok);assert.equal(state.inventory.find(r=>r.uid===uid).workHistory[0].to,"excellent");
+}
+console.log("PASS upgraded armor protection and repair history");

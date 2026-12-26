@@ -591,3 +591,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-26 | 0.4.4.2 | M07 nowe przedmioty, ochrona, rzemiosło i rynek | ../ITEM-SYSTEM-0.4.4.2.md |
 
 | 2026-12-26 | 0.4.4.3 | M07 znaleziska, lektura i demontaż | ../ITEM-SYSTEM-0.4.4.3.md |
+
+| 2026-12-26 | 0.4.4.4 | M07 ulepszanie, personalizacja, lektury i audyt | ../ITEM-SYSTEM-0.4.4.4.md |

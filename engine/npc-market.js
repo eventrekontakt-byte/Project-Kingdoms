@@ -155,8 +155,8 @@ function offers(state,a){
  function offer(k,buy,id,n,variant,source){
   if(!n)return;
   const model=pricing(m,a.id,k,buy,variant,rate),price=unitPrice(model);
-  const {quality="normal",condition=100,creator=null,origin=null}=variant;
-  rows.push({k,buy,id,price,n,model,token:quoteToken(model,source),name:variant.name||name(k),quality,condition,creator,origin});
+  const {quality="normal",condition=100,creator=null,origin=null,engraving=null}=variant;
+  rows.push({k,buy,id,price,n,model,token:quoteToken(model,source),name:variant.name||name(k),quality,condition,creator,origin,engraving});
  }
  for(const [k,n] of Object.entries(s.stock)){
   offer(k,true,k,bulkQuantity(s,k),{quality:"normal",condition:100},[{bulk:bulkQuantity(s,k)}]);

@@ -1,6 +1,6 @@
 import {JASON,companionInventoryView,transferCompanionItem,equipCompanionItem,unequipCompanionItem,consumeForCompanion} from "../systems/party-combat.js?v=1.7.0";
 import {definition,itemName} from "../systems/inventory.js?v=1.1.0";
-import {SLOTS,QUALITY_LABELS} from "../assets/catalogs/items/item-catalog.js?v=1.3.4";
+import {SLOTS,QUALITY_LABELS} from "../assets/catalogs/items/item-catalog.js?v=1.3.5";
 import {consumableEffects} from "../systems/vitals.js?v=1.2.0";
 export function renderCompanionInventory(panel,state,{message="",onClose,onChange}){
  const v=companionInventoryView(state);if(!v){onClose();return;}

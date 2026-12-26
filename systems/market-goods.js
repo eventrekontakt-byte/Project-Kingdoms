@@ -2,14 +2,14 @@
 // "stock" remains the aggregate seen by the economy. "lots" stores the
 // physical merchandise that has individual quality/provenance; the difference
 // is anonymous standard stock from legacy saves and abstract production.
-import {QUALITY,QUALITY_LABELS} from "../assets/catalogs/items/item-catalog.js?v=1.3.4";
+import {QUALITY,QUALITY_LABELS} from "../assets/catalogs/items/item-catalog.js?v=1.3.5";
 import {definition,itemName,conditionMultiplier,normalizeInventory,addItems} from "./inventory.js?v=1.2.0";
 export const MAX_STOCK=99;
 const nsum=rows=>rows.reduce((n,r)=>n+r.quantity,0);
 export const bulkQuantity=(shop,k)=>Math.max(0,(shop.stock[k]||0)-nsum((shop.lots||[]).filter(r=>r.itemId===k)));
 export const itemTradable=(row,state)=>!!definition(row?.itemId)&&row.itemId!=="coins"&&!definition(row.itemId).waterCapacity&&row.legal==="legal"&&Number.isFinite(row.condition)&&row.condition>0&&row.condition<=100&&Object.hasOwn(QUALITY,row.quality)&&!row.legacy&&Number.isSafeInteger(row.quantity)&&row.quantity>0&&!Object.values(state?.equipment||{}).includes(row.uid);
-export const coinTradable=(row,state)=>row.itemId==="coins"&&row.legal==="legal"&&row.condition===100&&row.quality==="normal"&&!row.customName&&!row.legacy&&Number.isSafeInteger(row.quantity)&&row.quantity>0&&!Object.values(state?.equipment||{}).includes(row.uid);
-const generic=row=>row.quality==="normal"&&row.condition===100&&!row.customName&&!row.creator;
+export const coinTradable=(row,state)=>row.itemId==="coins"&&row.legal==="legal"&&row.condition===100&&row.quality==="normal"&&!row.customName&&!row.engraving&&!row.workHistory?.length&&!row.legacy&&Number.isSafeInteger(row.quantity)&&row.quantity>0&&!Object.values(state?.equipment||{}).includes(row.uid);
+const generic=row=>row.quality==="normal"&&row.condition===100&&!row.customName&&!row.creator&&!row.engraving&&!row.workHistory?.length;
 export const playerOfferId=row=>generic(row)?row.itemId:row.itemId+"@"+row.uid;
 export const lotOfferId=row=>row.itemId+"@lot."+row.uid;
 // Keep ordinary stacks as one familiar slot; every distinct named, crafted,
@@ -17,13 +17,13 @@ export const lotOfferId=row=>row.itemId+"@lot."+row.uid;
 export function inventoryTradeGroups(inventory){
  const groups=new Map();
  for(const r of inventory||[]){
-  const id=playerOfferId(r),g=groups.get(id)||{id,k:r.itemId,name:itemName(r),quality:r.quality,condition:r.condition,creator:r.creator,origin:r.origin,rows:[],n:0};
+  const id=playerOfferId(r),g=groups.get(id)||{id,k:r.itemId,name:itemName(r),quality:r.quality,condition:r.condition,creator:r.creator,origin:r.origin,engraving:r.engraving,rows:[],n:0};
   g.n+=r.quantity;g.rows.push(r);if(g.rows.length>1&&g.origin!==r.origin)g.origin=null;groups.set(id,g);
  }
  return [...groups.values()];
 }
 export const tradeLabel=row=>row.name||definition(row.k)?.name||row.k;
-export const tradeDetails=row=>[QUALITY_LABELS[row.quality]||"—",Number.isFinite(row.condition)?Math.round(row.condition*10)/10+"%":"—",row.creator?"Twórca: "+row.creator:"",row.origin?"Pochodzenie: "+row.origin:""].filter(Boolean).join(" · ");
+export const tradeDetails=row=>[QUALITY_LABELS[row.quality]||"—",Number.isFinite(row.condition)?Math.round(row.condition*10)/10+"%":"—",row.creator?"Twórca: "+row.creator:"",row.engraving?"Napis: "+row.engraving:"",row.origin?"Pochodzenie: "+row.origin:""].filter(Boolean).join(" · ");
 export function restoreLots(raw,limits){
  const list=[],counts={};
  if(!Array.isArray(raw))return list;

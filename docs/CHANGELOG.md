@@ -1,3 +1,6 @@
+# Alpha 0.4.4.4 — Item Expansion: ulepszanie i personalizacja
+Ulepszanie jakości, nazwy i napisy, historia wyposażenia, dwie lektury, audyt M07. [Raport](ITEM-SYSTEM-0.4.4.4.md).
+
 # Alpha 0.4.4.3 — Item Expansion: znaleziska i demontaż
 Trzy nowe przedmioty o konkretnych źródłach, lektura książki, częściowy odzysk materiałów w warsztacie. [Raport](ITEM-SYSTEM-0.4.4.3.md).
 

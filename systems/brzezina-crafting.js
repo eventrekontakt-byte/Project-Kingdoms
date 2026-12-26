@@ -2,7 +2,7 @@ import {specializationBonus,recordSpecializationPractice,craftingSpecialization}
 import {awardGeneralXP,perkBonus} from "./progression.js?v=1.0.0";
 // Universal player workshop. One recipe catalog and one validated batch transaction.
 import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
-import {definition,itemName,addItems,inventorySummary} from "./inventory.js?v=1.2.0";
+import {definition,itemName,addItems,inventorySummary,itemText,normalizeWorkHistory} from "./inventory.js?v=1.2.0";
 import {normalizeVitals} from "./vitals.js?v=1.3.4";
 import {campaignMinute} from "./world-items.js?v=1.6.0";
 import {skillThreshold} from "./combat-skills.js?v=1.0.0";
@@ -180,4 +180,44 @@ export function salvageItem(state,o,uid){
   else{state.objects||={};const rec=state.objects[o.id]||={};rec.craftReceipts||=[];addItems(rec.craftReceipts,p.payment.map(({row,qty})=>({...row,quantity:qty,owner:"brzezina.workshop.service",origin:o.id,legal:"legal"})));}
  }
  return {ok:true,message:"Rozmontowano: "+itemName(p.row)+" · odzysk: "+p.recover.map(r=>definition(r.itemId).name+" ×"+r.quantity).join(", ")+".",recipe:p.recipe.id,recover:p.recover};
+}
+
+// Improve the existing physical item, never replace it. Legendary quality is not a workshop upgrade.
+const improvementGrades=["poor","normal","good","excellent","masterwork"];
+export function improvementCandidates(state,o){
+ const recipes=craftingRecipes(o);
+ return (state.inventory||[]).filter(row=>Object.hasOwn(repairProfiles,row.itemId)&&row.quantity===1&&!Object.values(state.equipment||{}).includes(row.uid)&&row.rarity!=="unique"&&recipes.includes(recipeById(repairProfiles[row.itemId].recipe))&&["weapon","armor","clothing","tools","jewelry"].includes(definition(row.itemId)?.category));
+}
+export function improvementPreview(state,o,uid,kind="upgrade",name="",engraving=""){
+ const row=improvementCandidates(state,o).find(v=>v.uid===uid);
+ if(!row||!["upgrade","personalize"].includes(kind))return fail("Wybierz zdjęty przedmiot odpowiedni dla stanowiska. Unikaty są chronione.");
+ const profile=repairProfiles[row.itemId],r=recipeById(profile.recipe),idx=improvementGrades.indexOf(row.quality),upgrade=kind==="upgrade",next=upgrade?(idx>=0?improvementGrades[idx+1]:undefined):row.quality;
+ const level=upgrade?[0,20,45,75][idx]:0,units=upgrade?idx+2:1,minutes=upgrade?20+idx*10:10,energy=upgrade?4+idx*2:2;
+ const cleanName=itemText(name),cleanEngraving=itemText(engraving,64),a=craftAccess(state,o,r,minutes),fee=(a.ok?a.fee:r.fee)*(upgrade?units:1);
+ const mats=craftMaterials(state,{[profile.material]:Math.max(1,units)}),payment=plan((state.inventory||[]).filter(v=>usable(state,v,"coins")),fee),now=campaignMinute(state.clock),skill=craftingRows(state.player).find(s=>s.id===r.skill);
+ const textOK=typeof name==="string"&&typeof engraving==="string"&&cleanName===name.trim()&&cleanEngraving===engraving.trim();
+ const message=row.legal!=="legal"?"Nielegalny przedmiot.":!Number.isFinite(row.condition)||row.condition<90?"Najpierw napraw przedmiot do co najmniej 90%.":upgrade&&(idx<0||!next)?"Osiągnięto najwyższą jakość dostępną w warsztacie.":!upgrade&&!textOK?"Nazwa maks. 40 znaków, napis maks. 64; bez znaków sterujących.":!upgrade&&cleanName===(row.customName||"")&&cleanEngraving===(row.engraving||"")?"Wprowadź zmianę nazwy lub napisu.":!a.ok?a.message:skill.level<level?"Wymagany poziom "+level+": "+skill.label+".":!mats.complete?"Brakuje materiałów.":!payment?"Brakuje monet.":normalizeVitals(state.player.vitals,state.player).energy<Math.max(10,energy)?"Za mało energii do pracy.":now===null||!Number.isSafeInteger(now+minutes)?"Nieprawidłowy zegar kampanii.":"";
+ return {ok:!message,message,row,recipe:r,kind,next,level,skill,materials:mats.materials,inputs:mats.rows,payment,minutes,energy,fee,name:cleanName,engraving:cleanEngraving,now};
+}
+export function improveItem(state,o,uid,kind="upgrade",name="",engraving=""){
+ const p=improvementPreview(state,o,uid,kind,name,engraving);if(!p.ok)return fail(p.message);
+ const sim={player:structuredClone(state.player),clock:structuredClone(state.clock),inventory:structuredClone(state.inventory),equipment:structuredClone(state.equipment||{}),encounter:structuredClone(state.encounter),paused:state.paused};
+ for(const {row,qty} of [...p.inputs,...p.payment])sim.inventory.find(v=>v.uid===row.uid).quantity-=qty;
+ sim.inventory=sim.inventory.filter(v=>v.quantity>0);
+ const target=sim.inventory.find(v=>v.uid===uid),event={kind,minute:p.now,station:o.id};
+ if(kind==="upgrade"){event.from=target.quality;event.to=p.next;target.quality=p.next;}
+ else{if(p.name)target.customName=p.name;else delete target.customName;if(p.engraving)target.engraving=p.engraving;else delete target.engraving;event.name=p.name;event.engraving=p.engraving;}
+ target.workHistory=normalizeWorkHistory([...(target.workHistory||[]),event]);
+ if(!advanceEncounterClock(sim,p.minutes,"normal",p.minutes*60))return fail("Nie można przesunąć zegara.");
+ const after=normalizeVitals(sim.player.vitals,sim.player);if(after.hp<=0)return fail("Praca byłaby przerwana przez krytyczny stan zdrowia.");
+ after.energy=Math.max(0,after.energy-p.energy);sim.player.vitals=after;
+ if(kind==="upgrade")practiceCrafting(sim.player,p.recipe.skill,1);
+ state.inventory.splice(0,state.inventory.length,...sim.inventory);Object.assign(state.clock,sim.clock);state.player.vitals=sim.player.vitals;if(kind==="upgrade")state.player.craftingSkills=sim.player.craftingSkills;
+ if(state.encounter)state.encounter=sim.encounter;
+ if(p.fee){
+  const market=o.id===p.recipe.pilot?state.brzezina?.market:null,account=market?.shops?.[p.recipe.vendor]||market?.people?.[p.recipe.vendor];
+  if(account&&Number.isSafeInteger(account.cash)&&account.cash>=0)account.cash+=p.fee;
+  else{state.objects||={};const rec=state.objects[o.id]||={};rec.craftReceipts||=[];addItems(rec.craftReceipts,p.payment.map(({row,qty})=>({...row,quantity:qty,owner:"brzezina.workshop.service",origin:o.id,legal:"legal"})));}
+ }
+ return {ok:true,message:(kind==="upgrade"?"Ulepszono: ":"Spersonalizowano: ")+itemName(target)+".",recipe:p.recipe.id,uid};
 }

@@ -1,4 +1,4 @@
-import {ITEMS,SLOTS,QUALITY,RARITY_LABELS,legacyItemId} from "../assets/catalogs/items/item-catalog.js?v=1.3.4";
+import {ITEMS,SLOTS,QUALITY,RARITY_LABELS,legacyItemId} from "../assets/catalogs/items/item-catalog.js?v=1.3.5";
 import {trophies} from "./frontier.js?v=1.0.0";
 const finds=new Map(trophies.map(([id,name,art,weightKg,baseValue,category="raw"])=>[id,Object.freeze({...ITEMS[art],id,name,weightKg,baseValue,category,slots:[],stackable:true,effects:category==="food"?[{stat:"satiety",amount:19}]:[]})]));
 export const definition=id=>typeof id==="string"&&Object.hasOwn(ITEMS,id)?ITEMS[id]:finds.get(id)||null;
@@ -15,6 +15,9 @@ export function burdenFor(mass,capacity){
  return {ratio,speed:ratio<=.5?1:ratio<=.75?.95:ratio<=1?.85:ratio<=1.25?.5:0,energy:ratio>.75&&ratio<=1?1.2:1,sprint:ratio<=1,movable:ratio<=1.25};
 }
 function nextUid(used){let n=1;while(used.has("item."+n))n++;const id="item."+n;used.add(id);return id;}
+// Bounded, plain-text personalization and workshop history; old rows remain unchanged.
+export function itemText(value,max=40){return typeof value==="string"?Array.from(value.replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g,"").trim()).slice(0,max).join(""):"";}
+export function normalizeWorkHistory(raw){return Array.isArray(raw)?raw.slice(-12).filter(r=>r&&["upgrade","personalize"].includes(r.kind)&&Number.isSafeInteger(r.minute)&&r.minute>=0&&typeof r.station==="string").map(r=>({kind:r.kind,minute:r.minute,station:itemText(r.station,100),...(r.kind==="upgrade"?{from:Object.hasOwn(QUALITY,r.from)?r.from:"normal",to:Object.hasOwn(QUALITY,r.to)?r.to:"normal"}:{name:itemText(r.name),engraving:itemText(r.engraving,64)})})):[];}
 function canonical(raw,uid,meta={}){
  const obj=raw&&typeof raw==="object"&&!Array.isArray(raw)?raw:{};
  const id=typeof raw==="string"?legacyItemId(raw):obj.itemId;
@@ -25,6 +28,10 @@ function canonical(raw,uid,meta={}){
  }
  const out={...obj,uid,itemId:id,quantity:qty(obj.quantity),quality:Object.hasOwn(QUALITY,obj.quality)?obj.quality:"normal",condition:clamp(Number.isFinite(obj.condition)?obj.condition:100,0,100),rarity:Object.hasOwn(RARITY_LABELS,obj.rarity)?obj.rarity:def.rarity,owner:ownerText(obj.owner??meta.owner),origin:resourceOrigin(id,ownerText(obj.origin??meta.origin)),creator:ownerText(obj.creator),legal:typeof obj.legal==="string"?obj.legal:meta.legal??def.legality};
  if(def.waterCapacity)out.waterPortions=Number.isSafeInteger(obj.waterPortions)?clamp(obj.waterPortions,0,def.waterCapacity):0;
+ const customName=itemText(obj.customName),engraving=itemText(obj.engraving,64),history=normalizeWorkHistory(obj.workHistory);
+ if(customName)out.customName=customName;else delete out.customName;
+ if(engraving)out.engraving=engraving;else delete out.engraving;
+ if(history.length)out.workHistory=history;else delete out.workHistory;
  delete out.name;delete out.legacy;return out;
 }
 function stable(value){if(Array.isArray(value))return "["+value.map(stable).join(",")+"]";if(value&&typeof value==="object")return "{"+Object.keys(value).sort().map(k=>JSON.stringify(k)+":"+stable(value[k])).join(",")+"}";return JSON.stringify(value);}
