@@ -24,3 +24,10 @@ scene.doors.set(6*8+2,{id:"door",initial:"closed"});assert.equal(stationAccess(s
 state.paused=true;assert.equal(stationAccess(state,bed,"sleep").ok,false);state.paused=false;
 state.encounter.actors.ally={id:"ally",map,x:2,y:6,vitals:{hp:10}};assert.equal(stationAccess(state,bed,"sleep").status,"occupied");state.encounter.actors.ally.vitals.hp=0;assert.ok(stationAccess(state,bed,"sleep").ok);
 console.log("PASS RRS access: real station, reserved vs occupied, capacity, releasing, alternate approach, player-seat guard, portals, doors, pause, party and dead actors");
+// Access must be rechecked even after taking a seat.
+p.x=3;p.y=3;assert.ok(takeSeat(state,bench).ok);
+state.paused=true;assert.ok(activeSeat(state));state.paused=false;
+bench.owner="npc";assert.equal(activeSeat(state),null);bench.owner="publiczny";assert.ok(activeSeat(state));
+scene.doors.set(3*8+3,{id:"seat-door",initial:"closed"});assert.equal(activeSeat(state),null);scene.doors.clear();
+assert.ok(activeSeat(state));const stations=bench.stations;bench.stations=[];assert.equal(activeSeat(state),null);bench.stations=stations;standUp(state);
+console.log("PASS active seat: pause preserves, lost access and removed station invalidate");

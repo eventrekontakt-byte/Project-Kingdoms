@@ -641,3 +641,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-27 | 0.4.8.2 | RRS/DNS: żarna i piec, rezerwacja pracy i zwalnianie, kontrola animacji, regresje QA | ../INTERACTION-0.4.8.2.md |
 
 | 2026-12-27 | 0.4.8.3 | CTL/RRS: warstwy ekwipunku, wędka, narzędzia, animacje produkcji i cache | ../INTERACTION-0.4.8.3.md |
+
+| 2026-12-27 | 0.4.8.4 | RRS/CTL: zamknięcie implementacji 0.4.8, akcesoria, utrata dostępu, QA | ../INTERACTION-0.4.8.4.md |

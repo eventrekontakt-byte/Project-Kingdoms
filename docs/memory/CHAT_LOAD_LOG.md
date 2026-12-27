@@ -608,3 +608,6 @@ Checkpoint M13 Koronogrodu i regresji. Brak pomiaru limitu rozmowy.
 
 ### 2026-12-27 — 0.4.8.3
 - Jedna partia CTL/RRS. Odczyt HEAD, handover, CI, wybrane moduły animacji i testy. Node PASS; 040072: 10 PASS i 1 w toku ostatniego odczytu. Monitor wysoki; checkpoint po partii.
+
+### 2026-12-27 — 0.4.8.4
+- Jedna końcowa partia CTL/RRS. Odczyt HEAD, handover, CI, wybrane moduły animacji i stanowisk. Node PASS dla City R1–R24 i głównych testów; 040073: 10 PASS, 1 workflow FAIL (2 renderery). Monitor wysoki; checkpoint, przed dużym 0.4.9 zalecany nowy czat.

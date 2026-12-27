@@ -29,7 +29,7 @@ export function cityRoutineIndex(graph){
 export function cityStationLive(graph,st){
  if(!st)return false;
  const o=graph.scene.records.get(st.objectId),raw=o?.stations?.find(r=>r.id===st.id);
- return Boolean(o&&kindFor(o)===st.kind&&publicAccess(o)&&raw&&publicAccess(raw)&&raw.action===actionFor[st.kind]&&Number.isSafeInteger(raw.capacity)&&raw.capacity>0&&raw.approach?.x===st.x&&raw.approach?.y===st.y&&graph.allowed(st.x,st.y)&&!graph.scene.blocked?.(st.x,st.y));
+ return Boolean(o&&kindFor(o)===st.kind&&publicAccess(o)&&raw&&publicAccess(raw)&&raw.action===actionFor[st.kind]&&Number.isSafeInteger(raw.capacity)&&raw.capacity>0&&raw.approach?.x===st.x&&raw.approach?.y===st.y&&graph.allowed(st.x,st.y)&&!graph.scene.blocked?.(st.x,st.y)&&stationResourceKeys(o,raw).every(k=>st.resourceKeys.includes(k)));
 }
 export const stationClaimed=(claimed,st)=>st.resourceKeys.some(k=>claimed.has(k));
 export const claimCityStation=(claimed,st)=>{for(const k of st.resourceKeys)claimed.add(k);};

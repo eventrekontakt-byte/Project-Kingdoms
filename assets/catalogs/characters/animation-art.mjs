@@ -81,14 +81,43 @@ export function renderAnimationFrame(lib,body,direction,source,selection,palette
   return trans(0,dy)+" "+rotate(angle,x,hip)+" "+scaleAt(x,hip,1,p.legScale);
  }
  const layers=Object.fromEntries(selectedLayers(lib,body,direction,selection,paletteId).map(l=>[l.layer,overlayInner(l.svg)]));
- let figure=group(b.leftLeg,leg(leftHip,p.leftLeg))+group(b.rightLeg,leg(rightHip,p.rightLeg))+group(b.leftArm,armL)+group(b.torso,upper)+group(layers.clothing,upper)+group(layers.armor,upper)+group(b.rightArm,armR)+group(b.head,head)+group(layers.hair,head)+group(layers.beard,head)+group(layers.headgear,head)+group(layers.accessories,upper);
+ // Equipment trim follows the same articulated transforms as the body; it
+ // does not change hitboxes, item properties or the underlying CTL rig.
+ const rect=(x,y,w,h,fill,stroke="#392e25")=>'<rect x="'+fmt(x)+'" y="'+fmt(y)+'" width="'+fmt(w)+'" height="'+fmt(h)+'" rx="'+fmt(.45*k)+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+fmt(.55*k)+'"/>';
+ const dot=(x,y,z,fill)=>'<circle cx="'+fmt(x)+'" cy="'+fmt(y)+'" r="'+fmt(z)+'" fill="'+fill+'" stroke="#433228" stroke-width="'+fmt(.45*k)+'"/>';
+ const line=(points,stroke,width=.7*k)=>'<path d="'+points+'" fill="none" stroke="'+stroke+'" stroke-width="'+fmt(width)+'" stroke-linecap="round"/>';
+ const mark=(id,art)=>art?'<g data-ctl-worn="'+id+'">'+art+'</g>':"";
+ const legWear=x=>{
+  let art="",width=Math.max(2*k,waist*.36),y=hip+1*k;
+  if(selection.worn_legs==="linen-trousers")art+=mark("linen-trousers",rect(x-width/2,y,width,Math.max(k,f-y-2*k),"#9c8b72"));
+  if(selection.worn_legs==="iron-greaves")art+=mark("iron-greaves",rect(x-width/2,f-6*k,width,4.6*k,"#a4afb1","#485355")+line("M "+fmt(x)+" "+fmt(f-5.3*k)+" V "+fmt(f-2*k),"#dce1dc"));
+  if(selection.worn_feet==="leather-boots")art+=mark("leather-boots",rect(x-width*.61,f-2.7*k,width*1.22,3*k,"#5b402c")+line("M "+fmt(x-width*.48)+" "+fmt(f-1*k)+" H "+fmt(x+width*.48),"#a07e57"));
+  return art;
+ };
+ const handWear=(x,ring)=>{
+  let art="",y=r.handY;
+  if(selection.worn_hands==="iron-bracers")art+=mark("iron-bracers",rect(x-1.6*k,y-4*k,3.2*k,2.7*k,"#a6afb1","#505a5c")+line("M "+fmt(x)+" "+fmt(y-3.6*k)+" V "+fmt(y-1.6*k),"#d6dbd8"));
+  if(selection.worn_hands==="leather-gloves")art+=mark("leather-gloves",rect(x-1.3*k,y-1.6*k,2.6*k,2.5*k,"#694832"));
+  if(["iron-ring","amber-ring","ring"].includes(ring)&&selection.worn_hands!=="leather-gloves")art+=mark(ring,dot(x,y+.35*k,.65*k,ring==="amber-ring"?"#d99b3c":"#c4c6bc"));
+  return art;
+ };
+ const cloak=selection.worn_back==="travel-cloak"?mark("travel-cloak",'<path d="M '+fmt(c-torsoW*.40)+' '+fmt(shoulder)+' Q '+fmt(c)+' '+fmt(shoulder-1*k)+' '+fmt(c+torsoW*.4)+' '+fmt(shoulder)+' L '+fmt(c+torsoW*.55)+' '+fmt(f-3*k)+' Q '+fmt(c)+' '+fmt(f-1.5*k)+' '+fmt(c-torsoW*.55)+' '+fmt(f-3*k)+' Z" fill="#534638" stroke="#382f27" stroke-width="'+fmt(.7*k)+'"/>'):"";
+ const leftHand=2*c-r.handX,rightHand=r.handX;
+ let figure=(!r.back?group(cloak,upper):"")+group(b.leftLeg+legWear(leftHip),leg(leftHip,p.leftLeg))+group(b.rightLeg+legWear(rightHip),leg(rightHip,p.rightLeg))+group(b.leftArm+handWear(leftHand,selection.worn_ring2),armL)+group(b.torso,upper)+group(layers.clothing,upper)+group(layers.armor,upper)+(r.back?group(cloak,upper):"")+group(b.rightArm+handWear(rightHand,selection.worn_ring1),armR)+group(b.head,head)+group(layers.hair,head)+group(layers.beard,head)+group(layers.headgear,head)+group(layers.accessories,upper);
  // Articulate trim and belt with the torso, preserving equipped layers and direction.
- if(layers.clothing||layers.armor){
+ if((layers.clothing||layers.armor)&&!(r.back&&cloak)){
   const half=waist*.48,y=hip-k,edge=layers.armor?"#c3cdd0":"#cfaf71";
   const seam='<path d="M '+(c-half)+' '+shoulder+' L '+c+' '+(shoulder+3*k)+' L '+(c+half)+' '+shoulder+' M '+c+' '+(shoulder+3*k)+' V '+y+'" fill="none" stroke="'+edge+'" stroke-width="'+(.59*k)+'"/>';
   const belt='<path d="M '+(c-half)+' '+y+' h '+(2*half)+'" stroke="#483222" stroke-width="'+(1.65*k)+'"/>';
   const clasp=r.back?"":'<rect x="'+(c-.85*k)+'" y="'+(y-.78*k)+'" width="'+(1.7*k)+'" height="'+(1.56*k)+'" fill="#594329" stroke="#efc775" stroke-width="'+(.5*k)+'"/>';
   figure+=group(seam+belt+clasp,upper);
+ }
+ if(!r.back){
+  if(selection.gambeson){let quilt="";for(let i=0;i<3;i++){const y=shoulder+2*k+i*2*k;quilt+=line("M "+fmt(c-waist*.45)+" "+fmt(y)+" L "+fmt(c)+" "+fmt(y+1.6*k)+" L "+fmt(c+waist*.45)+" "+fmt(y),"#c9b394",.55*k);}figure+=group(mark("gambeson",quilt),upper);}
+  const neckItem=selection.worn_neck;
+  if(["garnet-medallion","amber-road-pendant","watch-medallion","wood-pendant"].includes(neckItem))figure+=group(mark(neckItem,line("M "+fmt(c-2*k)+" "+fmt(neck)+" Q "+fmt(c)+" "+fmt(neck+4*k)+" "+fmt(c+2*k)+" "+fmt(neck),"#d6be80")+dot(c,neck+2.7*k,1*k,neckItem==="garnet-medallion"?"#843a38":neckItem==="wood-pendant"?"#98693c":"#d99b3c")),upper);
+  const beltItem=selection.worn_belt;
+  if(["leather-belt","water-flask","purse"].includes(beltItem))figure+=group(mark(beltItem,beltItem==="leather-belt"?rect(c-1.2*k,hip-1.4*k,2.4*k,1.3*k,"#d4ad61"):rect(c+waist*.25,hip-.7*k,2.6*k,3.2*k,beltItem==="water-flask"?"#68777b":"#8a603c")),upper);
  }
  if(!p.rest){
   if(held===null)figure+=group(layers.heldEquipment,armR);

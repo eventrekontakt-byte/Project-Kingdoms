@@ -1,3 +1,6 @@
+# Alpha 0.4.8.4 — Interaction 2.0: zamknięcie etapu
+Zamknięcie zakresu implementacyjnego Interaction 2.0: warstwy ubioru i akcesoriów, aktualizacja dostępu po zmianie wyposażenia MFS, korekta synchronizacji testu połowu, końcowa regresja. [Raport](docs/INTERACTION-0.4.8.4.md).
+
 # Alpha 0.4.8.3 — Interaction 2.0: wyposażenie i animacje
 Wygląd wyposażenia oparty na istniejących warstwach CTL, wędka i narzędzia czynności, moda animacji młyna i pieca, rozdzielony cache klatek i regresje. [Raport](docs/INTERACTION-0.4.8.3.md).
 

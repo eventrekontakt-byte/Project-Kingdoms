@@ -30,7 +30,19 @@ function sceneIndex(scene){
 }
 export function extraNearbyObjects(player,scene=mfsScene(player.map)){
  if(!scene||player.floor!==0||!onGrid(scene,player.x,player.y)||scene.blocked(player.x,player.y))return [];
- return sceneIndex(scene).get(player.y*scene.width+player.x)||[];
+ const rows=new Map(),add=o=>{if(!o||rows.has(o.id))return;rows.set(o.id,o);};
+ // Static index accelerates large maps; resolve actual physical records on
+ // every query. A local scan also discovers newly placed adjacent equipment.
+ const current=o=>o&&o.stations?.some(st=>st.capacity>0&&st.approach?.x===player.x&&st.approach?.y===player.y);
+ for(const cached of sceneIndex(scene).get(player.y*scene.width+player.x)||[]){
+  if(cached.decoration){if(scene.decorations?.some(d=>d.id===cached.id))add(cached);}
+  else{const o=scene.records.get(cached.id);if(current(o))add(o);}
+ }
+ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+  const x=player.x+dx,y=player.y+dy;if(!onGrid(scene,x,y))continue;
+  const o=scene.records.get(scene.objects.get(y*scene.width+x)?.id);if(current(o))add(o);
+ }
+ return [...rows.values()];
 }
 export function objectAtPointer(objects,x,y){
  return objects.find(o=>!o.decoration&&o.blocking!==false&&hasRect(o)&&x>=o.geometry.x&&y>=o.geometry.y&&x<o.geometry.x+o.geometry.w&&y<o.geometry.y+o.geometry.h)

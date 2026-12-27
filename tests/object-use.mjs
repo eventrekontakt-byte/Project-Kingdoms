@@ -76,3 +76,36 @@ const smithAction="craft_"+smith.id,smithArt=interactionAppearance(naked,interac
 assert.equal(smithArt.held.main,"hammer");assert.equal(interactionAppearance(naked,interactionProfile(smithAction,{}),smithAction).held.main,null);
 assert.deepEqual(base.selection,{clothing:"tunic",hair:"braided"});assert.equal(kit.length,8);
 console.log("PASS CTL gear: armor, helmet, removal, rod in four directions, pickaxe/axe, disarm and real anvil tool; no inventory mutation");
+
+// Live local discovery — a cache cannot resurrect removed furniture.
+at(8);assert.ok(extraNearbyObjects(state.player,scene).some(o=>o.id===read.id));
+scene.records.delete(read.id);
+assert.ok(!extraNearbyObjects(state.player,scene).some(o=>o.id===read.id));
+const newDesk=object("workbench",3,8,"craft");
+scene.records.set(newDesk.id,newDesk);objects.set(8*8+3,newDesk);
+assert.ok(extraNearbyObjects(state.player,scene).some(o=>o.id===newDesk.id));
+assert.ok(!extraNearbyObjects(state.player,scene).some(o=>o.id===read.id));
+scene.records.delete(newDesk.id);scene.records.set(read.id,read);objects.set(8*8+3,read);
+
+// Final CTL wear coverage on all rig sizes and facing directions.
+const wearItems=["gambeson","iron-bracers","iron-greaves","leather-boots","travel-cloak","water-flask","garnet-medallion","amber-ring","iron-ring"];
+const fullKit=normalizeInventory(wearItems.map(itemId=>({itemId}))),slots=["body","hands","legs","feet","back","belt","neck","ring1","ring2"];
+const fullGear=Object.fromEntries(slots.map((slot,i)=>[slot,fullKit.find(r=>r.itemId===wearItems[i]).uid]));
+const wear=equippedArtwork(base,fullKit,fullGear);
+assert.equal(wear.gearOverlay.gambeson,true);assert.equal(wear.gearOverlay.worn_ring1,"amber-ring");assert.equal(wear.gearOverlay.worn_belt,"water-flask");
+let checkedFrames=0;
+for(const rig of ctl.entries)for(const dir of ["south","east","north","west"]){
+ const src=await readFile(new URL("../"+rig.directions[dir],import.meta.url),"utf8");
+ for(const clip of ["idle","walk","sit"]){
+  const img=renderAnimationFrame(ctl,rig,dir,src,{...wear.selection,...wear.gearOverlay},"blue",clip,Math.min(1,ctl.animationCatalog.clips.find(c=>c.id===clip).frames-1),null,wear.held);
+  for(const id of ["iron-bracers","iron-greaves","leather-boots","travel-cloak","amber-ring","iron-ring"])assert.ok(img.includes('data-ctl-worn="'+id+'"'),rig.id+" "+dir+" "+clip+" "+id);
+  if(dir!=="north")for(const id of ["gambeson","water-flask","garnet-medallion"])assert.ok(img.includes('data-ctl-worn="'+id+'"'));
+  assert.ok(!/NaN|undefined|Infinity/.test(img));checkedFrames++;
+ }
+}
+const alternatives=normalizeInventory([{itemId:"leather-gloves"},{itemId:"linen-trousers"},{itemId:"purse"},{itemId:"wood-pendant"}]);
+const altSlots={hands:alternatives[0].uid,legs:alternatives[1].uid,belt:alternatives[2].uid,neck:alternatives[3].uid};
+const alt=equippedArtwork(base,alternatives,altSlots),altFrame=renderAnimationFrame(ctl,body,"south",await readFile(new URL("../"+body.directions.south,import.meta.url),"utf8"),{...alt.selection,...alt.gearOverlay},"blue","idle",0,null,alt.held);
+for(const id of ["leather-gloves","linen-trousers","purse","wood-pendant"])assert.ok(altFrame.includes('data-ctl-worn="'+id+'"'));
+assert.ok(!altFrame.includes('data-ctl-worn="iron-greaves"'));
+console.log("PASS final RRS discovery + CTL equipment: "+checkedFrames+" articulated frames on all bodies, four directions and three clips");

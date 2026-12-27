@@ -441,7 +441,11 @@ try{
  await openFishing();assert.match(await page.locator("#objectPanel").textContent(),/Wyposaż wędkę/);await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();
  await page.locator('#quickSlots button[aria-label*="Wędka"]').click();
  await page.waitForFunction(()=>document.querySelector("#world").dataset.heldMain==="fishing-rod",{},{timeout:20000});
- for(let i=0;i<3;i++){await page.keyboard.press("KeyF");if(i===0)await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.playerClip==="fish"&&d.objectActionClip==="fish"&&d.heldMain==="fishing-rod";},{},{timeout:20000});await page.waitForTimeout(1800);}
+ for(let i=0;i<3;i++){
+  await page.keyboard.press("KeyF");
+  await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.playerClip==="fish"&&d.objectActionClip==="fish"&&d.heldMain==="fishing-rod";},{},{timeout:20000});
+  await page.waitForFunction(()=>document.querySelector("#world").dataset.objectActionPending==="false",{},{timeout:20000});
+ }
  await page.keyboard.press("KeyF");await page.waitForFunction(()=>document.querySelector("#toast").textContent.includes("Łowisko wyczerpane"));
  await openFishing();assert.match(await page.locator("#objectPanel").textContent(),/0\/3/);
  await page.locator("#objectPanel").getByRole("button",{name:"Zamknij ×",exact:true}).click();

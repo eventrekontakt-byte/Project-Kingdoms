@@ -64,7 +64,11 @@ export function equippedArtwork(base,inventory,equipment,vitals){
  const item=slot=>definition(inventory?.find(r=>r.uid===equipment?.[slot])?.itemId)?.id;
  const body=item("body"),head=item("head"),armor=body==="chainmail"?"mail":body==="leather-vest"?"leather":null;
  const headgear=({"linen-hood":"hood","leather-cap":"cap","iron-helmet":"helmet"})[head]||null;
- const gearOverlay={armor,headgear,...(body==="linen-tunic"?{clothing:"tunic"}:body==="gambeson"?{clothing:"traveler"}:{})};
+ const gearOverlay={armor,headgear,...(body==="linen-tunic"?{clothing:"tunic"}:body==="gambeson"?{clothing:"traveler",gambeson:true}:{})};
+ // Additional equipment is procedural CTL trim on the corresponding moving rig.
+ for(const [slot,allowed] of Object.entries({hands:["iron-bracers","leather-gloves"],legs:["iron-greaves","linen-trousers"],feet:["leather-boots"],back:["travel-cloak"],belt:["leather-belt","water-flask","purse"],neck:["garnet-medallion","amber-road-pendant","watch-medallion","wood-pendant"],ring1:["iron-ring","amber-ring","ring"],ring2:["iron-ring","amber-ring","ring"]})){
+  const id=item(slot);if(allowed.includes(id))gearOverlay["worn_"+slot]=id;
+ }
  const held=heldArtwork(inventory,equipment);if(vitals?.statusEffects?.disarm)held.main=null;
  return {...base,gearOverlay,held};
 }

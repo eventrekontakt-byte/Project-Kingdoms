@@ -21,7 +21,9 @@ export function activeSeat(state,scene=state.player?mfsScene(state.player.map):n
  const r=state.seating,p=state.player;
  if(!r||!p)return null;
  if(!scene||r.map!==p.map||r.floor!==p.floor||p.x!==r.approach.x||p.y!==r.approach.y||!allowedMap(p.map)||state.worldMode||state.encounter?.active||p.vitals?.hp===0||p.vitals?.statusEffects?.knockdown||p.vitals?.statusEffects?.stun)return null;
- const object=scene.records.get(r.objectId);
+ const object=scene.records.get(r.objectId),owner=object?.owner??object?.ownerId;
+ if(!object||owner&&!["publiczny","gracz"].includes(owner)||!owner&&!scene.id.startsWith("brzezina_001"))return null;
+ const door=scene.doors?.get(p.y*scene.width+p.x);if(door&&(state.doors?.[door.id]||door.initial)!=="open")return null;
  return seatOptions(scene,object).find(s=>s.stationId===r.stationId&&s.approach.x===p.x&&s.approach.y===p.y)||null;
 }
 export function standUp(state){const had=!!state.seating;delete state.seating;return had;}

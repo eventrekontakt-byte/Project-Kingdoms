@@ -11,7 +11,7 @@ const nearest=(g,p)=>({x:Math.max(g.x,Math.min(p.x,g.x+g.w-1)),y:Math.max(g.y,Ma
 // A station owns its approach and, for furniture, the actual seat cell.
 export function stationResourceKeys(o,st){
  const at=st.approach,keys=[st.id,"approach:"+at.x+","+at.y];
- if(["sit","sleep"].includes(st.action)&&o.geometry?.type==="rect"){
+ if(["sit","sleep","rest"].includes(st.action)&&o.geometry?.type==="rect"){
   const p=nearest(o.geometry,at);keys.push("seat:"+o.id+":"+p.x+","+p.y);
  }
  return keys;
@@ -50,7 +50,7 @@ export function stationAccess(state,object,action,scene=mfsScene(state?.player?.
  const door=scene.doors?.get(p.y*scene.width+p.x);if(door&&(state.doors?.[door.id]||door.initial)!=="open")return fail("unavailable","Przejście jest zamknięte.");
  const o=scene.records.get(object?.id);
  if(!o||!dirs.some(([dx,dy])=>{const x=p.x+dx,y=p.y+dy;return x>=0&&y>=0&&x<scene.width&&y<scene.height&&scene.objects.get(y*scene.width+x)?.id===o.id;}))return fail("unavailable","Podejdź do właściwego stanowiska.");
- const candidates=(o.stations||[]).filter(s=>(Array.isArray(action)?action.includes(s.action):s.action===action)&&(!stationId||stationId===s.id)&&s.capacity>0&&s.approach?.x===p.x&&s.approach?.y===p.y);
+ const candidates=(o.stations||[]).filter(s=>(Array.isArray(action)?action.includes(s.action):s.action===action)&&(!stationId||stationId===s.id)&&Number.isSafeInteger(s.capacity)&&s.capacity>0&&s.approach?.x===p.x&&s.approach?.y===p.y);
  let conflict=null;for(const st of candidates){const claim=stationClaim(state,scene,o,st);if(claim.status==="free")return {ok:true,status:"free",o,st};conflict=claim;}
  return conflict?{...conflict,ok:false,message:conflict.status==="occupied"?"Stanowisko jest zajęte.":"Stanowisko jest zarezerwowane przez inną postać."}:fail("unavailable","Podejdź do właściwego stanowiska.");
 }
