@@ -1,3 +1,4 @@
+import {setStationActors,stationAccess} from "../systems/station-access.js?v=1.0.0";
 import {PARTY_MISSIONS,isPartyMission,partyMissionView,applyPartyMission,partyMissionTarget,settleDepartedMissions} from "../systems/party-missions.js?v=1.0.0";
 import {partyScoutBonus,partyNegotiationBonus,partySupportCandidate,recordScoutDiscovery} from "../systems/party-support.js?v=1.0.0";
 import {employmentOffers,completeEmployment} from "../systems/employment.js?v=1.0.0";
@@ -166,7 +167,7 @@ if(cityBundle)npcWorld.register(cityBundle,(s,saved)=>{
    return namedChanged||urbanChanged||crowdChanged;
   }};
 });
-const npcs=createNPCs();state.npcs=npcs;
+const npcs=createNPCs();state.npcs=npcs;setStationActors(state,()=>npcWorld.actors(state));
 state.exploration={};
 const explorer=createExplorer(),fogRenderer=createFogRenderer();
 const initialPayload=serializeGame(state),DEV_SAVE_KEY="kingdoms-dev-sandbox-v1",registry=createCampaignRegistry();
@@ -1654,7 +1655,7 @@ async function ensureBrzezinaDev(){
    npcWorld.register(bundle,()=>{
     villageActors();
     return {scheduled:true,localMeals:true,available:s=>!combatActive(s),actors:villageActors,residents:()=>villageRuntime.day.residents,
-     tick:({brzezina,player,clock,doors},now,focus,path)=>walk(villageRuntime,brzezina,player,clock,now,focus,path,doors)};
+     tick:({brzezina,player,clock,doors},now,focus,path)=>walk(villageRuntime,brzezina,player,clock,now,focus,path,doors,activeSeat(state))};
    });
    registerBrzezinaMining(bundle,data);labTrees=[...registerForestry(bundle,data)];registerFarming(bundle,data);labFish=registerFishing(bundle,data);
    for(const building of bundle.buildings.values())for(const id of building.floorIds)interiorTypes.set(id,building.type);}
@@ -2175,13 +2176,14 @@ function showObjectPanel(object,message=""){
  panel.replaceChildren();delete panel.dataset.container;panel.removeAttribute("aria-modal");panel.setAttribute("aria-label",object.name);
  const heading=make("div",undefined,"object-heading");heading.append(make("h3",object.name),button("Zamknij ×",closeObjectPanel));panel.append(heading);
  nearbyInteractionSelector(panel,object.id);
+ const seats=seatOptions(mfsScene(state.player.map),object);if(seats.length&&!activeSeat(state)){const access=stationAccess(state,object,["sit","rest"]);if(access.status==="occupied"||access.status==="reserved")panel.append(make("p",access.message,"object-status"));}
  if(isInnCounter(object)){for(const n of npcWorld.adjacent(state))panel.append(button("Porozmawiaj z: "+n.name,()=>{closeObjectPanel();openResident(n);}));}
  if(object.description&&object.description!==object.name)panel.append(make("p",object.description));const equipment=equipmentNotice(state,object);if(equipment)panel.append(make("p",equipment,"object-status"));const fire=fireNotice(state,object);if(fire)panel.append(make("p",fire,"object-status"));const meal=mealNotice(state,object);if(meal)panel.append(make("p",meal,"object-status"));const forestry=forestryNotice(state,object);if(forestry)panel.append(make("p",forestry,"object-status"));const mineral=miningNotice(state,object);if(mineral){panel.append(make("p",mineral,"object-status"));panel.append(make("p","Wyposaż kilof, zamknij okno i uderz w złoże kliknięciem lub klawiszem F."));}const farm=farmNotice(state,object);if(farm)panel.append(make("p",farm,"object-status"));const craft=craftingNotice(state,object);if(craft)panel.append(make("p",craft,"object-status"));
  const observation=observationFor(state,object.id);if(observation){const note=make("div",undefined,"object-observation");note.dataset.source=observation.id;note.append(make("h4","Odkryta obserwacja"),make("p",observation.basic));if(observation.detail)note.append(make("p","Szczegół: "+observation.detail));if(observation.firstSeen)note.append(make("small","Pierwsze badanie: dzień "+observation.firstSeen.day+", "+String(observation.firstSeen.hour).padStart(2,"0")+":"+String(observation.firstSeen.minute).padStart(2,"0")));panel.append(note);}
  const actions=make("div",undefined,"object-actions");
  if(craftingRecipes(object).length)actions.append(button("Otwórz warsztat",()=>openCraftWindow({state,object,commit:(id,n,method)=>{const r=craftBatch(state,object,id,n,method,playerAttributes().STR);if(r.ok){syncPlayerGear();startObjectMotion("craft_"+id,object);refreshQuests();draw();}return r;},repair:uid=>{const r=repairItem(state,object,uid);if(r.ok){syncPlayerGear();startObjectMotion("craft_"+r.recipe,object);refreshQuests();draw();}return r;},salvage:uid=>{const r=salvageItem(state,object,uid);if(r.ok){syncPlayerGear();startObjectMotion("craft_"+r.recipe,object);refreshQuests();draw();}return r;},improve:(uid,kind,name,engraving)=>{const r=improveItem(state,object,uid,kind,name,engraving);if(r.ok){syncPlayerGear();startObjectMotion("craft_"+r.recipe,object);refreshQuests();draw();}return r;},onClose:()=>showObjectPanel(object)})));
  for(const action of objectActions(object,state).filter(a=>!a.id.startsWith("craft_")&&a.id!=="mine_ore"&&!(isContainer(object)&&state.objects[object.id]?.opened&&["take","open"].includes(a.id)))){actions.append(button(action.label,()=>{if(action.id==="hunt_light"||action.id==="hunt_heavy"){const r=huntAction(state,mfsScene(state.player.map),object.actorId,action.id==="hunt_heavy"?"heavy":"light");if(r.ok){acceptCombatFeedback(r.feedback);playerFacing=r.direction;syncPlayerGear();if(state.player.map!=="prologue_001")startObjectMotion("hunt",object);closeObjectPanel();draw();encounterHud();notify(r.message);}else showObjectPanel(object,r.message);return;}if(action.id==="talk_captive"){const n=captiveDialogueActor(state,object.actorId);if(!n){notify("Rozmowa jest teraz niedostępna.");return;}closeObjectPanel();showNPCDialogue(n,n.dialogue.start);return;}const previousSeat=activeSeat(state);
- if(action.id==="sit"){const seat=seatOptions(mfsScene(state.player.map),object).find(v=>v.approach.x===state.player.x&&v.approach.y===state.player.y);if(seat&&npcWorld.actors(state).some(n=>n.map===state.player.map&&n.furniturePose?.clip==="sit"&&Math.abs(n.furniturePose.x-seat.x)<.51&&Math.abs(n.furniturePose.y-seat.y)<.51)){showObjectPanel(object,"To miejsce jest zajęte.");return;}}
+
  const result=useObjectResult(state,object,action.id);if(result.ok){syncPlayerGear();const seat=action.id==="sit"?activeSeat(state):action.id==="stand"?previousSeat:null;startObjectMotion(action.id,object,seat);}
  if(action.id==="sit"&&activeSeat(state)){const seat=activeSeat(state);playerFacing=seat.direction;characterArt.prepareFrame(playerAppearance,seat.direction,"sit").then(()=>{characterRedraw=true;});closeObjectPanel();notify(result.message);draw();return;}if(action.id==="stand"&&result.ok){closeObjectPanel();notify(result.message);draw();return;}refreshQuests();draw();showObjectPanel(object,result.message);}));}
  panel.append(actions);

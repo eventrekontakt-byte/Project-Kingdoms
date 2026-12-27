@@ -333,3 +333,6 @@ assert.equal(miningNodes(bundle.scenes.get("brzezina_001")).length,8);
 assert.equal(miningNodes(smithScene).length,0);
 console.log("Brzezina mining audit PASS: eight registered deposits; stone plaza and smithy props do not generate ore");
 
+
+// RRS shared station and reservation regression.
+await import("./station-access.mjs");

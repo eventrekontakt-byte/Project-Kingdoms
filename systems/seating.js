@@ -1,3 +1,4 @@
+import {stationAccess} from "./station-access.js?v=1.0.0";
 // R1B: player use of authored MFS seating stations. Transient session state;
 // collision and save coordinates remain on the legal approach tile.
 import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
@@ -30,8 +31,9 @@ export function takeSeat(state,object,scene=mfsScene(state.player.map)){
  const actual=scene.records.get(object?.id);
  if(!actual)return {ok:false,message:"Nie ma tu miejsca do siedzenia."};
  const owner=actual.owner??actual.ownerId;if(owner&&!["publiczny","gracz"].includes(owner)||!owner&&!scene.id.startsWith("brzezina_001"))return {ok:false,message:"Nie masz uprawnień do tego miejsca."};
- const seat=seatOptions(scene,actual).find(s=>s.approach.x===p.x&&s.approach.y===p.y);
- if(!seat)return {ok:false,message:"Podejdź do wolnego stanowiska przy siedzisku."};
+ const choices=seatOptions(scene,actual).filter(s=>s.approach.x===p.x&&s.approach.y===p.y);
+ if(!choices.length)return {ok:false,message:"Podejdź do wolnego stanowiska przy siedzisku."};
  if(activeSeat(state,scene))return {ok:false,message:"Najpierw wstań."};
+ const options=choices.map(seat=>({seat,access:stationAccess(state,actual,["sit","rest"],scene,seat.stationId)})),free=options.find(r=>r.access.ok);if(!free)return {ok:false,message:options[0].access.message};const seat=free.seat;
  state.seating=seat;return {ok:true,message:"Siadasz. Użyj interakcji lub ruchu, aby wstać."};
 }

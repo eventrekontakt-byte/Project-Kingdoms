@@ -93,9 +93,9 @@ export function present(a,q){
  if(a.id==="chief")return q.stage===3;
  return true;
 }
-export function walk(v,q,p,clock,now,focus,path=[],doors={}){
+export function walk(v,q,p,clock,now,focus,path=[],doors={},playerSeat=null){
  if(v?.day){
-  const moved=stepDay(v,q,p,clock,now,focus,path,doors);
+  const moved=stepDay(v,q,p,clock,now,focus,path,doors,playerSeat);
   settle(q.market,v.day.residents,clock,focus);
   return moved;
  }

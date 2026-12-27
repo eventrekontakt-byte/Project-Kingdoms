@@ -1,3 +1,4 @@
+import {stationAccess} from "./station-access.js?v=1.0.0";
 import {awardCompanionXP} from "./party-progression.js?v=1.0.0";
 import {partyCraftBonus} from "./party-support.js?v=1.0.0";
 import {specializationBonus,recordSpecializationPractice,craftingSpecialization} from "./specializations.js?v=1.0.0";
@@ -23,10 +24,8 @@ export function craftingRecipes(o){
  return RECIPES.filter(r=>r.type===o.type&&o.stations?.some(s=>s.action===r.station&&s.capacity>0)&&(o.id===r.pilot||owned));
 }
 export function craftAccess(state,o,r,minutes=r?.minutes){
- const p=state?.player;if(!p||p.floor!==0||state.paused||state.worldMode||state.encounter?.active||p.vitals?.hp===0||p.vitals?.statusEffects?.stun||p.vitals?.statusEffects?.knockdown)return fail("Nie można teraz pracować.");
- const sc=mfsScene(p.map),actual=sc?.records.get(o?.id);
- if(!craftingRecipes(actual).includes(r)||sc.blocked(p.x,p.y)||!actual.stations.some(s=>s.action===r.station&&s.capacity>0&&s.approach?.x===p.x&&s.approach?.y===p.y))return fail("Podejdź do właściwego stanowiska.");
- if(![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{const x=p.x+dx,y=p.y+dy;return x>=0&&y>=0&&x<sc.width&&y<sc.height&&sc.objects.get(y*sc.width+x)?.id===actual.id;}))return fail("Stanowisko jest poza zasięgiem.");
+ const hit=stationAccess(state,o,r?.station);if(!hit.ok)return fail(hit.message);
+ const actual=hit.o;if(!craftingRecipes(actual).includes(r))return fail("Podejdź do właściwego stanowiska.");
  const owner=actual.owner??actual.ownerId,owned=["gracz","publiczny"].includes(owner),pilot=actual.id===r.pilot&&!owner;
  if(!owned&&!pilot)return fail("Brak prawa korzystania ze stanowiska.");
  if(r.fire){

@@ -1,3 +1,4 @@
+import {stationAccess} from "./station-access.js?v=1.0.0";
 // R2D: explicit inn service and MFS dining stations; physical inventory only.
 import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
 import {definition,itemName,normalizeInventory,addItems,waterPortions} from "./inventory.js?v=1.2.0";
@@ -14,18 +15,11 @@ const hasStation=(o,action)=>o.stations?.some(s=>s.action===action&&s.capacity>0
 export const isDiningTable=o=>isBrzezina(o)&&tableTypes.has(o.type)&&hasStation(o,"eat");
 export const isInnCounter=o=>isBrzezina(o)&&o.id===INN_BAR&&o.type==="bar"&&hasStation(o,"order");
 const fail=message=>({ok:false,message});
-function actualStation(state,object,action){
- const p=state?.player;
- if(!p||p.floor!==0||state.paused||state.worldMode||state.encounter?.active||p.vitals?.hp===0||p.vitals?.statusEffects?.stun||p.vitals?.statusEffects?.knockdown)return null;
- const sc=mfsScene(p.map),o=sc?.records.get(object?.id);
- if(!o||sc.blocked(p.x,p.y)||!o.stations?.some(s=>s.action===action&&s.capacity>0&&s.approach?.x===p.x&&s.approach?.y===p.y))return null;
- return [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{const x=p.x+dx,y=p.y+dy;return x>=0&&y>=0&&x<sc.width&&y<sc.height&&sc.objects.get(y*sc.width+x)?.id===o.id;})?o:null;
-}
 export function mealAccess(state,object){
  const bar=isInnCounter(object),table=isDiningTable(object);
  if(!bar&&!table)return fail("To nie jest stanowisko posiłku.");
- const o=actualStation(state,object,bar?"order":"eat");
- if(!o)return fail("Podejdź do właściwego stanowiska.");
+ const hit=stationAccess(state,object,bar?"order":"eat");
+ if(!hit.ok)return fail(hit.message);const o=hit.o;
  const owner=o.owner??o.ownerId;
  if(!["gracz","publiczny"].includes(owner)&&!( !owner&&(isInnCounter(o)||INN_TABLES.includes(o.id))))return fail("Brak prawa korzystania z wyposażenia.");
  return {ok:true,bar,message:bar?"Zamów żywność lub wyposażenie przy barze.":"Możesz zjeść własną żywność lub napić się z bukłaka."};

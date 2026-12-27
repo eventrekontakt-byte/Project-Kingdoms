@@ -1,3 +1,4 @@
+import {INN_ADVENTURER,innRecruitmentView,recruitInnAdventurer} from "../../systems/party-combat.js";
 import {employmentOffers,completeEmployment} from "../../systems/employment.js";
 import {professionExams,certifyProfession} from "../../systems/professions.js";
 import {trainingLessons,trainSkill} from "../../systems/training.js";
@@ -12,7 +13,7 @@ import {pledgeOption,promiseLabel} from "../../engine/city-reputation.js";
 // matching showNPCDialogue's connected-button guard in the browser.
 export function dialogueHarness(ui){
  let generation=0,buttons=[],speech;
- Object.assign(ui,residentText,{dynamicTopics,applyDynamicTopic,gameMinute,pledgeOption,promiseLabel,employmentOffers,completeEmployment,professionExams,certifyProfession,trainingLessons,trainSkill,activeNpc:null});
+ Object.assign(ui,residentText,{INN_ADVENTURER,innRecruitmentView,recruitInnAdventurer,dynamicTopics,applyDynamicTopic,gameMinute,pledgeOption,promiseLabel,employmentOffers,completeEmployment,professionExams,certifyProfession,trainingLessons,trainSkill,activeNpc:null});
  function el(tag,label){
   return {tag,tagName:tag.toUpperCase(),children:[],dataset:{},textContent:label||"",
    append(...nodes){this.children.push(...nodes);},

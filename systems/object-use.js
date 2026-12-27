@@ -1,3 +1,4 @@
+import {stationAccess} from "./station-access.js?v=1.0.0";
 // MDS/IDS: inspect every authored physical object; execute only real stations,
 // never take decorative props or grant access by the presence of artwork.
 import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
@@ -36,12 +37,7 @@ export function objectAtPointer(objects,x,y){
   ||objects.find(o=>o.decoration&&o.mount==="wall"&&hasRect(o)&&x>=o.geometry.x&&y>=o.geometry.y&&x<o.geometry.x+o.geometry.w&&y<o.geometry.y+o.geometry.h)||null;
 }
 export function stationAt(state,object,action,scene=mfsScene(state.player.map)){
- const p=state.player;if(!canUseObjects(state)||!scene||scene.id!==p.map||p.floor!==0||scene.blocked(p.x,p.y))return null;
- const o=scene.records.get(object?.id);if(!o||!hasRect(o))return null;
- const q=nearest(o.geometry,p);
- if(Math.abs(q.x-p.x)+Math.abs(q.y-p.y)!==1||scene.objects.get(q.y*scene.width+q.x)?.id!==o.id)return null;
- const st=o.stations?.find(s=>s.action===action&&s.capacity>0&&s.approach?.x===p.x&&s.approach?.y===p.y);
- return st?{o,st}:null;
+ const r=stationAccess(state,object,action,scene);return r.ok?{o:r.o,st:r.st}:null;
 }
 const publicOwner=o=>["gracz","publiczny"].includes(o.owner??o.ownerId);
 function guestWash(state,o){

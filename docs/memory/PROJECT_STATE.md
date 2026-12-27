@@ -1,5 +1,6 @@
-# Alpha 0.4.7.9 — Party 2.0 | 2026-12-27
+# Alpha 0.4.8.0 — Interaction 2.0 | 2026-12-27
 
+- Release 040070: wspólne stanowiska, zajętość/rezerwacja, ochrona siedzenia, regresje; [raport](../INTERACTION-0.4.8.0.md).
 - Release 040069: rzeczywista praktyka pozabojowa, powrót Marka, poprawki baru, diagnostyki NPC i offline testu; [raport](../PARTY-0.4.7.9.md).
 - Release 040068: indywidualne XP i atrybuty, tryb ręczny/auto, rzeczywista walka i pomoc; [raport](../PARTY-0.4.7.8.md).
 - Release 040067: odmowa rozkazów, ostrzeżenie, odbudowa zaufania i dobrowolne odejścia opcjonalnych towarzyszy. [Raport](../PARTY-0.4.7.7.md).
@@ -8,4 +9,4 @@
 - Istnieją m.in. dialogi, DNS, ekwipunek, walka, rozwój, handel, rzemiosło, rolnictwo, budowanie, warsztaty, remonty, atlas, pogoda, fauna, Poligon DEV.
 - Główna fabuła kończy się u Gogosa. Nie rozszerzać bez zgody.
 - Node PASS: M11, kampania, rozmowy i wydobycie. Testy przeglądarkowe i pełne offline oczekują; brak lokalnego Chromium.
-- Następna partia: 0.4.8 Interaction 2.0 po weryfikacji CI, zgodnie z D029. Zob. [checkpoint](CHAT_HANDOVER.md) i [backlog](BACKLOG.md).
+- Następna partia: 0.4.8.1 cykl rezerwacji/przerwania, dalsze stanowiska, po weryfikacji CI, zgodnie z D029. Zob. [checkpoint](CHAT_HANDOVER.md) i [backlog](BACKLOG.md).

@@ -369,7 +369,7 @@ try{
  console.log("Brzezina R2D: actual bar purchase, walking to table, meal and water, finite stock, save/reload PASS");
  // DEV fixture at a real public tree approach; use real interaction button.
  const forest=await page.evaluate(async()=>{
-  const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),{forestryActions}=await import("/systems/brzezina-forestry.js?v=1.0.2"),sc=mfsScene("brzezina_001");
+  const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),release=document.documentElement.innerHTML.match(/game-r(\d+)\.js\?v=\d+/)?.[1],{forestryActions}=await import("/systems/brzezina-forestry-r"+release+".js?v="+release),sc=mfsScene("brzezina_001");
   for(const o of sc.records.values())if(o.type==="tree")for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const p={map:sc.id,floor:0,x:o.geometry.x+dx,y:o.geometry.y+dy};if(forestryActions({player:p,objects:{}},o).length)return {id:o.id,...p};}
   throw Error("No public forestry station");
  });

@@ -199,6 +199,7 @@ export function useObjectResult(state,object,action){
  const actual=nearbyObjects(state.player,state).find(o=>o.id===object?.id);
  if(!actual||!objectActions(actual,state).some(a=>a.id===action))return {ok:false,message:"Ta interakcja nie jest teraz dostępna."};
  if(action.startsWith("object_"))return performExtraObjectAction(state,actual,action);
+ if(action==="sit"&&seatOptions(mfsScene(state.player.map),actual).length)return takeSeat(state,actual);
  const stamp=()=>JSON.stringify([state.objects?.[actual.id]||{opened:false,inspected:false},state.player.vitals,state.player.prologue,state.inventory,state.clock,state.seating,state.encounter?.actors,state.quests,state.chapter]);
  const before=stamp(),message=useObject(state,actual,action);
  return {ok:["inspect","read","mill_inspect","mill_read"].includes(action)||action==="sit"&&actual.kind==="sit"||stamp()!==before,message};

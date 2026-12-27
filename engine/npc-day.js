@@ -162,7 +162,7 @@ export function startSchedule(v,bundle,q,p,clock,profiles){
   const g=bed.geometry;
   // CTL sleep is horizontal (head to the right); furniture rotation uses
   // the source bed facing north, so align the head to its actual pillow.
-  a.bedFurniture={...g,objectId:bed.id,map,clip:"sleep",x:g.x+g.w/2,y:g.y+g.h/2,depth:g.y+g.h+.02,direction:"south",rotation:((bed.rotation||0)-90)*Math.PI/180};
+  a.bedFurniture={...g,objectId:bed.id,stationId:bed.stations[0].id,map,clip:"sleep",x:g.x+g.w/2,y:g.y+g.h/2,depth:g.y+g.h+.02,direction:"south",rotation:((bed.rotation||0)-90)*Math.PI/180};
   a.bed=onMap(map,bed.stations[0].approach);claimed.add(cell(a.bed));
  }
  const previous=q.routines||{};
@@ -224,7 +224,11 @@ export function threshold(v,from,to){
 }
 // A visit is a short interaction at a real destination, rather than an 85-minute
 // idle pose. Economic settlement is performed by the market only when ready.
-export function stepDay(v,q,p,clock,now,focus,path=[],doors={}){
+export function playerSeatBlocks(a,phase,seat){
+ const pose=phase==="rest"?a.seatFurniture:["breakfast","lunch","supper"].includes(phase)?a.mealFurniture:null;
+ return !!(seat&&pose&&seat.map===pose.map&&seat.objectId===pose.objectId&&(seat.stationId===pose.stationId||Math.floor(seat.x)===Math.floor(pose.x)&&Math.floor(seat.y)===Math.floor(pose.y)));
+}
+export function stepDay(v,q,p,clock,now,focus,path=[],doors={},playerSeat=null){
  const {residents,entries,scenes,outside}=v.day;
  const used=new Set(v.actors.map(cell));used.add(cell(p));
  for(const a of residents)if(a.started>=0&&now<a.started+a.duration){
@@ -240,6 +244,7 @@ export function stepDay(v,q,p,clock,now,focus,path=[],doors={}){
   if(a.id===focus||a.talk||a.wait>now)continue;
   const phase=timetable(a,clock,q.market),target=destination(a,phase),oldActivity=a.activity;
   if(phase!==a.phase){a.route=[];a.waiting=false;a.errandStarted=null;a.errandReady=false;changed=true;}
+  if(playerSeatBlocks(a,phase,playerSeat)){if(!a.waiting)changed=true;a.waiting=true;a.route=[];a.wait=now+400;describe(a,phase,now);continue;}
   describe(a,phase,now);
   if(same(a,target)){
    a.waiting=false;describe(a,phase,now);

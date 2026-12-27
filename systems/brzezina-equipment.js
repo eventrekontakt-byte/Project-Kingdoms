@@ -1,3 +1,4 @@
+import {stationAccess} from "./station-access.js?v=1.0.0";
 // R2A: actual equipment use, not a grant of property ownership.
 // Inn room 1 is the only commissioned lodging/deposit service in this alpha.
 import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
@@ -12,18 +13,9 @@ export const isBrzezinaStorage=o=>hasStation(o,"storage");
 export const isBrzezinaBed=o=>BEDS.has(o?.type)&&hasStation(o,"sleep");
 const allowedOwner=o=>["gracz","publiczny"].includes(o.owner??o.ownerId);
 const fail=message=>({ok:false,put:false,message});
-function actualStation(state,object,action){
- const p=state?.player;if(!p||p.floor!==0||state.worldMode||state.paused||state.encounter?.active||p.vitals?.hp===0||p.vitals?.statusEffects?.stun||p.vitals?.statusEffects?.knockdown)return null;
- const scene=mfsScene(p.map),o=scene?.records.get(object?.id);
- if(!o||scene.blocked(p.x,p.y))return null;
- const station=o.stations?.find(s=>s.action===action&&s.capacity>0&&s.approach?.x===p.x&&s.approach?.y===p.y);
- if(!station)return null;
- const adjacent=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{const x=p.x+dx,y=p.y+dy;return x>=0&&y>=0&&x<scene.width&&y<scene.height&&scene.objects.get(y*scene.width+x)?.id===o.id;});
- return adjacent?{o,station}:null;
-}
 export function equipmentAccess(state,object,action){
- const s=actualStation(state,object,action);
- if(!s)return fail("Podejdź do właściwego stanowiska; użycie wymaga aktywnej gry.");
+ const s=stationAccess(state,object,action);
+ if(!s.ok)return fail(s.message);
  const o=s.o;
  if(action==="storage"&&!isBrzezinaStorage(o)||action==="sleep"&&!isBrzezinaBed(o))return fail("Ta czynność nie jest dostępna.");
  if(allowedOwner(o))return {ok:true,put:true,message:"Masz prawo korzystać z wyposażenia."};

@@ -1,3 +1,6 @@
+# Alpha 0.4.8.0 — Interaction 2.0: dostęp do stanowisk
+Wspólna kontrola MFS/RRS, rzeczywiste zajęcie i rezerwacja, ochrona wieloosobowych mebli, poprawki CI. [Raport](docs/INTERACTION-0.4.8.0.md).
+
 # Alpha 0.4.7.9 — Party 2.0: praktyka pozabojowa i powrót
 XP za wsparcie logistyczne, negocjacje, rzemiosło i zwiad; ponowna rekrutacja Marka z zachowanym rozwojem; poprawki regresji. [Raport](docs/PARTY-0.4.7.9.md).
 
