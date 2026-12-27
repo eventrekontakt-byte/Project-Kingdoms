@@ -1,3 +1,6 @@
+# Alpha 0.4.7.5 — Party 2.0: mag i specjalista
+Wszystkie 10 ról M11, rzeczywiste czary towarzyszy z własną maną i rzemieślnicze wsparcie specjalisty. [Raport](docs/PARTY-0.4.7.5.md).
+
 # Alpha 0.4.7.4 — Party 2.0: zwiadowca i negocjator
 Zwiadowca zwiększa pole widzenia, negocjator wspiera rzeczywiste próby społeczne, zależnie od relacji i stanu. Poprawki siatki ekwipunku i regresji. [Raport](docs/PARTY-0.4.7.4.md).
 

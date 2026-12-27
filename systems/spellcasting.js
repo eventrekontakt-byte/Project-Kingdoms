@@ -1,6 +1,5 @@
-import {normalizeMagic,spendMana,SPELLS} from "./magic.js?v=1.0.0";
+import {normalizeMagic,spendMana,SPELLS,spellPower} from "./magic.js?v=1.0.0";
 import {vitalLimits,normalizeVitals,combatActionBlocked} from "./vitals.js?v=1.3.4";
-import {developedAttributes} from "./progression.js?v=1.0.0";
 import {faunaActors,hitFauna,FAUNA_SPECIES} from "./fauna.js?v=1.2.0";
 const fail=message=>({ok:false,message});
 const distance=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
@@ -18,13 +17,12 @@ export function castSpell(state,id,scene,targetId=null){
  const p=state.player,m=normalizeMagic(p.magic,p),spec=SPELLS[id];if(!spec||!m?.known.includes(id))return fail("Nie znasz tego zaklęcia.");
  if(state.paused||state.worldMode||!(p.vitals?.hp>0)||scene?.id!==p.map||combatActionBlocked(p.vitals,"heavy")||p.vitals?.statusEffects?.panic)return fail("Nie możesz teraz rzucić zaklęcia.");
  if(m.mp<spec.cost)return fail("Za mało many.");
- const attributes=developedAttributes(p),factor=.75*(1+.025*(attributes.INT-10));
  if(id==="heal"){
   const v=normalizeVitals(p.vitals,p),limit=vitalLimits(p).hp;if(v.hp>=limit)return fail("Masz pełne zdrowie.");
-  const before=v.hp,amount=Math.max(1,Math.round(14*factor));spendMana(p,spec.cost);v.hp=Math.min(limit,v.hp+amount);p.vitals=v;
+  const before=v.hp,amount=spellPower(p,"heal");spendMana(p,spec.cost);v.hp=Math.min(limit,v.hp+amount);p.vitals=v;
   return {ok:true,id,message:"Opatrzenie: +"+Math.round(v.hp-before)+" HP.",target:{x:p.x,y:p.y},color:"#b2f3b1"};
  }
  const target=spellTargets(state,scene).find(a=>a.id===targetId);if(!target)return fail("Nie ma wrogiego celu w zasięgu lub linia czaru jest zasłonięta.");
- spendMana(p,spec.cost);const damage=hitFauna(target,Math.max(1,Math.round(16*factor)),state);
+ spendMana(p,spec.cost);const damage=hitFauna(target,spellPower(p,"spark"),state);
  return {ok:true,id,message:"Iskra: "+Math.round(damage)+" obrażeń.",target:{x:target.x,y:target.y},color:"#ffd582"};
 }

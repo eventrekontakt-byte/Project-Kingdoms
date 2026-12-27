@@ -9,10 +9,10 @@ export function maxMana(player,potential=player?.magic?.potential){
  const {WIL,INT}=developedAttributes(player);
  return Math.max(0,Math.round((20+3*WIL+2*INT)*POTENTIAL[potential]*100)/100);
 }
-export function normalizeMagic(raw,player){
- if(raw?.version!==1||raw.awakened!==true||!Object.hasOwn(POTENTIAL,raw.potential)||raw.manifestation!=="mill-seal")return null;
+export function normalizeMagic(raw,player,manifestation="mill-seal"){
+ if(raw?.version!==1||raw.awakened!==true||!Object.hasOwn(POTENTIAL,raw.potential)||raw.manifestation!==manifestation)return null;
  const max=maxMana(player,raw.potential);
- return {version:1,awakened:true,potential:raw.potential,manifestation:"mill-seal",mp:Number.isFinite(raw.mp)?Math.max(0,Math.min(max,raw.mp)):0,known:Array.isArray(raw.known)?Object.keys(SPELLS).filter(id=>raw.known.includes(id)):[]};
+ return {version:1,awakened:true,potential:raw.potential,manifestation,mp:Number.isFinite(raw.mp)?Math.max(0,Math.min(max,raw.mp)):0,known:Array.isArray(raw.known)?Object.keys(SPELLS).filter(id=>raw.known.includes(id)):[]};
 }
 export function revealMagic(player){
  if(normalizeMagic(player.magic,player))return false;
@@ -20,8 +20,8 @@ export function revealMagic(player){
  player.magic={version:1,awakened:true,potential:"medium",manifestation:"mill-seal",mp:max-FIRST_MANIFESTATION_COST,known:[]};
  return true;
 }
-export function regenerateMana(player,seconds,inCombat=false){
- const magic=normalizeMagic(player.magic,player);
+export function regenerateMana(player,seconds,inCombat=false,manifestation="mill-seal"){
+ const magic=normalizeMagic(player.magic,player,manifestation);
  if(!magic||!(player.vitals?.hp>0)||!Number.isFinite(seconds)||seconds<=0)return false;
  const max=maxMana(player,magic.potential);
  magic.mp=Math.min(max,Math.round((magic.mp+max*(inCombat?.0025:.02)*seconds)*100)/100);
@@ -32,7 +32,10 @@ export function learnSpell(player,id){
  const m=normalizeMagic(player.magic,player);if(!m||!Object.hasOwn(SPELLS,id))return false;
  if(!m.known.includes(id))m.known.push(id);player.magic=m;return true;
 }
-export function spendMana(player,cost){
- const m=normalizeMagic(player.magic,player);if(!m||!Number.isFinite(cost)||cost<0||m.mp<cost)return false;
+export function spendMana(player,cost,manifestation="mill-seal"){
+ const m=normalizeMagic(player.magic,player,manifestation);if(!m||!Number.isFinite(cost)||cost<0||m.mp<cost)return false;
  m.mp=Math.round((m.mp-cost)*100)/100;player.magic=m;return true;
 }
+
+// Shared M09 novice spell potency for hero and trained companions.
+export function spellPower(player,id){const base=id==="spark"?16:id==="heal"?14:0;return base?Math.max(1,Math.round(base*.75*(1+.025*(developedAttributes(player).INT-10)))):0;}

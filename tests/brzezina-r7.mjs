@@ -295,7 +295,7 @@ addItems(artisan.inventory,[{itemId:"coins",quantity:2,legal:"legal"},{itemId:"g
 const craftStart=campaignMinute(artisan.clock);assert.match(useObject(artisan,saw,"craft_plank"),/Wytworzono/);
 assert.equal(artisan.inventory.find(r=>r.itemId==="plank").quantity,1);assert.equal(artisan.inventory.some(r=>r.itemId==="wood"),false);assert.equal(artisan.objects[saw.id].craftReceipts[0].quantity,1);
 const quern=craftAt(RECIPES[1]);assert.match(useObject(artisan,quern,"craft_flour"),/Wytworzono/);assert.equal(artisan.inventory.find(r=>r.itemId==="flour").quantity,1);assert.equal(artisan.inventory.some(r=>r.itemId==="coins"),false);
-const cookStove=craftAt(RECIPES[2]);assert.equal(craftActions(artisan,cookStove).length,1);assert.match(useObject(artisan,cookStove,"craft_fish"),/nocleg/i);
+const cookStove=craftAt(RECIPES[2]);assert.ok(craftActions(artisan,cookStove).some(a=>a.id==="craft_fish"));assert.match(useObject(artisan,cookStove,"craft_fish"),/nocleg/i);
 artisan.objects[GUEST_ROOM.bed]={lodgingUntil:craftStart+240};assert.match(useObject(artisan,cookStove,"craft_fish"),/żaru/);
 artisan.objects[cookStove.id]={fireUntil:craftStart+120};assert.match(useObject(artisan,cookStove,"craft_fish"),/Wytworzono/);
 assert.equal(artisan.inventory.find(r=>r.itemId==="cooked-fish").quantity,1);assert.equal(artisan.inventory.some(r=>r.itemId==="river-fish"),false);

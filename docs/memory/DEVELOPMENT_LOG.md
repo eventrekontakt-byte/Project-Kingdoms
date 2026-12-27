@@ -623,3 +623,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-27 | 0.4.7.3 | M11: logistyk, dowódca, zaufanie, regresje | ../PARTY-0.4.7.3.md |
 
 | 2026-12-27 | 0.4.7.4 | M11: zwiadowca, negocjator, regresje | ../PARTY-0.4.7.4.md |
+
+| 2026-12-27 | 0.4.7.5 | M11: mag i specjalista, komplet ról, regresje | ../PARTY-0.4.7.5.md |

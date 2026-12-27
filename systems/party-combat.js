@@ -1,8 +1,9 @@
+import {CRAFT_SKILLS} from "./crafting-catalog.js?v=1.0.0";
 import {normalizeBond,bondView,bondEvent,bondDamage,recordBondStrike,resolveBondOpponent,advanceBondNeeds} from "./party-bonds.js?v=1.0.0";
 import {terrainBlocked,terrainStep,tacticalSearch} from "./tactical-grid.js?v=1.0.0";
 import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
 import {finishTollOpponent} from "./toll-resolution.js?v=1.0.0";
-import {regenerateMana} from "./magic.js?v=1.0.0";
+import {regenerateMana,normalizeMagic,maxMana,spendMana,SPELLS,spellPower} from "./magic.js?v=1.0.0";
 import {specializationBonus,recordSpecializationPractice,combatSpecialization} from "./specializations.js?v=1.0.0";
 import {developedAttributes,developedBase,perkBonus} from "./progression.js?v=1.0.0";
 import {normalizeCombatSkills,weaponSkill,combatSkillLevel,grantCombatPractice,combatSkillRows} from "./combat-skills.js?v=1.0.0";
@@ -54,7 +55,7 @@ export function hostileRetreatReason(a,healthRatio){
 export const PARTY_ORDERS=Object.freeze(["assist","follow","hold","guard","retreat"]);
 // GMS M11 roles are duties, not classes or M05 specialization levels.
 export const PARTY_ROLES=Object.freeze({warrior:"Wojownik",defender:"Obrońca",marksman:"Strzelec",mage:"Mag",medic:"Medyk",scout:"Zwiadowca",specialist:"Specjalista",logistician:"Logistyk",negotiator:"Negocjator",commander:"Dowódca"});
-export const ACTIVE_PARTY_ROLES=Object.freeze(["warrior","defender","marksman","medic","logistician","commander","scout","negotiator"]);
+export const ACTIVE_PARTY_ROLES=Object.freeze(["warrior","defender","marksman","medic","logistician","commander","scout","negotiator","mage","specialist"]);
 function normalizePartyRoles(raw){
  const roles=ACTIVE_PARTY_ROLES.filter(role=>Array.isArray(raw)&&raw.includes(role));
  return roles.length?roles:["warrior"];
@@ -65,7 +66,8 @@ export function setCompanionRoles(state,id,roles){
 }
 export function companionRoleView(a){
  const roles=normalizePartyRoles(a.roles),ranged=isBow(a)&&ammoCount(a)>0,medicine=a.inventory.reduce((n,row)=>n+(medicalSupply(a,row)?row.quantity:0),0);
- return {assigned:roles,labels:roles.map(role=>PARTY_ROLES[role]),ranged,medicine,ready:roles.includes("warrior")||roles.includes("defender")||roles.includes("marksman")&&ranged||roles.includes("medic")&&medicine>0||roles.includes("logistician")&&a.loyalty>=20&&(companionSupplyView(a).food>0||companionSupplyView(a).water>0)||roles.includes("commander")&&a.loyalty>=20||roles.some(r=>r==="scout"||r==="negotiator")&&a.loyalty>=40};
+ const magic=normalizeMagic(a.magic,asPlayer(a),"trained-companion"),mage=!!magic?.known.includes("spark"),specialties=Object.entries(a.craftingSkills||{}).filter(([,v])=>v.level>=20).map(([id,v])=>({id,label:CRAFT_SKILLS[id],level:v.level}));
+ return {magic:mage?{mp:magic.mp,max:maxMana(asPlayer(a)),ready:magic.mp>=SPELLS.spark.cost}:null,specialties,assigned:roles,labels:roles.map(role=>PARTY_ROLES[role]),ranged,medicine,ready:roles.includes("mage")&&mage&&magic.mp>=SPELLS.spark.cost||roles.includes("specialist")&&specialties.length>0||roles.includes("warrior")||roles.includes("defender")||roles.includes("marksman")&&ranged||roles.includes("medic")&&medicine>0||roles.includes("logistician")&&a.loyalty>=20&&(companionSupplyView(a).food>0||companionSupplyView(a).water>0)||roles.includes("commander")&&a.loyalty>=20||roles.some(r=>r==="scout"||r==="negotiator")&&a.loyalty>=40};
 }
 export const KUBA="dev.kuba",LAB="brzezina_001.poligon";
 const combatMap=map=>map===MAP||map===LAB||map==="brzezina_001";
@@ -92,13 +94,15 @@ const directions=[[0,-1,"north"],[1,0,"east"],[0,1,"south"],[-1,0,"west"]];
 const eightDirections=[...directions,[1,1,"east"],[1,-1,"east"],[-1,1,"west"],[-1,-1,"west"]];
 const distance=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const clamp=(v,min,max,d)=>Number.isFinite(v)?Math.min(max,Math.max(min,v)):d;
-const actorProfile=id=>({attributes:{STR:SPECS[id].STR,DEX:SPECS[id].DEX,END:SPECS[id].END},modifiers:{}});
+const actorProfile=id=>({attributes:{STR:SPECS[id].STR,DEX:SPECS[id].DEX,END:SPECS[id].END,...(id===JASON?{INT:18,WIL:18}:id===KUBA?{INT:12,WIL:12}:{})},modifiers:{}});
 const blank=()=>({version:1,members:[],actors:{},active:false,selectedTarget:null,counterTarget:null,playerCooldown:0,blocking:false,clockSeconds:0,pending:null,extraPending:{},guard:null,counterTicks:0,strikes:0,rng:0,playerFacing:"south",log:[]});
-const createActor=id=>{const spec=SPECS[id],inventory=normalizeInventory([...(spec.weapon?[{itemId:spec.weapon,quantity:1,owner:id,origin:id}]:[]),...(spec.loot||[]).map(row=>({...row,owner:id,origin:id}))]);return {id,...(id===JASON?{balanceRevision:2}:{}),map:MAP,floor:0,x:spec.x,y:spec.y,direction:"south",order:"assist",roles:["warrior"],autoSupply:true,combatSkills:normalizeCombatSkills(undefined,{oneHanded:spec.skill}),loyalty:spec.loyalty||0,bond:normalizeBond(),vitals:normalizeVitals(undefined,{heroProfile:actorProfile(id)}),inventory,equipment:inventory.length?{mainHand:inventory[0].uid}:{},cooldown:0};};
+const actorMagic=(a,raw)=>{if(![JASON,KUBA].includes(a.id))return null;const p=asPlayer(a);return normalizeMagic(raw===undefined?{version:1,awakened:true,potential:"medium",manifestation:"trained-companion",mp:maxMana(p,"medium"),known:["spark"]}:raw,p,"trained-companion");};
+const actorCrafting=(id,raw)=>Object.fromEntries(Object.keys(CRAFT_SKILLS).map(k=>[k,{level:Math.trunc(clamp(raw?.[k]?.level,0,100,id===KUBA&&k==="carpentry"?40:id===INN_ADVENTURER&&k==="cooking"?30:0)),xp:0}]));
+const createActor=id=>{const spec=SPECS[id],inventory=normalizeInventory([...(spec.weapon?[{itemId:spec.weapon,quantity:1,owner:id,origin:id}]:[]),...(spec.loot||[]).map(row=>({...row,owner:id,origin:id}))]);const a={id,...(id===JASON?{balanceRevision:2}:{}),map:MAP,floor:0,x:spec.x,y:spec.y,direction:"south",order:"assist",roles:["warrior"],autoSupply:true,combatSkills:normalizeCombatSkills(undefined,{oneHanded:spec.skill}),loyalty:spec.loyalty||0,bond:normalizeBond(),vitals:normalizeVitals(undefined,{heroProfile:actorProfile(id)}),inventory,equipment:inventory.length?{mainHand:inventory[0].uid}:{},cooldown:0};a.magic=actorMagic(a);a.craftingSkills=actorCrafting(id);return a;};
 export function normalizeEncounter(raw){
  const out=blank();if(raw?.version!==1)return out;
  for(const id of Object.keys(SPECS)){const r=raw.actors?.[id];const village=typeof r?.map==="string"&&(/^brzezina_001(?:\.b\d{3}\.f[0-9]+|\.p\d{3}\.dom|\.poligon|\.lowy)?$/.test(r.map))&&(id===JASON||id===INN_ADVENTURER||id===KUBA||r.map===LAB&&DEV_HOSTILES.includes(id)||r.map==="brzezina_001"&&Object.values(VILLAGE_HOSTILES).includes(id)||RESCUE_IDS.includes(id)),city=/^city_001(?:\.b\d{3}\.f\d+)?$/.test(r?.map)&&(id===INN_ADVENTURER||id===KUBA),mill=["old_mill_001","old_mill_001.b001.f0"].includes(r?.map)&&[JASON,INN_ADVENTURER,KUBA].includes(id),limit=city?192:village?120:mill?48:96;if(!r||!Number.isInteger(r.x)||!Number.isInteger(r.y)||r.x<0||r.y<0||r.x>=limit||r.y>=limit)continue;
-  const a=createActor(id);a.x=r.x;a.y=r.y;if(village||mill||city){a.map=r.map;a.floor=0;}a.direction=directions.some(d=>d[2]===r.direction)?r.direction:"south";a.order=PARTY_ORDERS.includes(r.order)?r.order:"assist";a.roles=normalizePartyRoles(r.roles);a.autoSupply=r.autoSupply!==false;a.combatSkills=normalizeCombatSkills(r.combatSkills,{oneHanded:SPECS[id].skill});a.loyalty=clamp(r.loyalty,0,100,a.loyalty);a.bond=normalizeBond(r.bond);a.vitals=normalizeVitals(r.vitals,{heroProfile:actorProfile(id)});if(id===JASON){
+  const a=createActor(id);a.x=r.x;a.y=r.y;if(village||mill||city){a.map=r.map;a.floor=0;}a.direction=directions.some(d=>d[2]===r.direction)?r.direction:"south";a.order=PARTY_ORDERS.includes(r.order)?r.order:"assist";a.roles=normalizePartyRoles(r.roles);a.magic=actorMagic(a,r.magic);a.craftingSkills=actorCrafting(id,r.craftingSkills);a.autoSupply=r.autoSupply!==false;a.combatSkills=normalizeCombatSkills(r.combatSkills,{oneHanded:SPECS[id].skill});a.loyalty=clamp(r.loyalty,0,100,a.loyalty);a.bond=normalizeBond(r.bond);a.vitals=normalizeVitals(r.vitals,{heroProfile:actorProfile(id)});if(id===JASON){
    // Legacy 108-HP companion: preserve proportional wounds and fatigue, never revive a fallen actor.
    const max=vitalLimits(asPlayer(a)).hp;if(r.balanceRevision!==2){for(const k of ["hp","energy"])if(Number.isFinite(r.vitals?.[k]))a.vitals[k]=round(Math.min(max,Math.max(0,r.vitals[k])*max/108));}
    if(a.combatSkills.oneHanded.level<SPECS[JASON].skill)a.combatSkills.oneHanded={level:SPECS[JASON].skill,xp:a.combatSkills.oneHanded.xp};
@@ -303,7 +307,8 @@ export function actorMarker(state,o){
  return {...o,geometry:{...o.geometry,x:a.x,y:a.y},runtimeActor:a};
 }
 export function playerAttributesForCombat(p){return conditionAttributes(developedAttributes(p),p);}
-const asPlayer=a=>({heroProfile:actorProfile(a.id),vitals:a.vitals});
+const asPlayer=a=>({heroProfile:actorProfile(a.id),vitals:a.vitals,magic:a.magic});
+function regeneratePartyMana(state,seconds){for(const a of localParty(state)){const p=asPlayer(a);if(regenerateMana(p,seconds,combatActive(state),"trained-companion"))a.magic=p.magic;}}
 // PARTY-001C: physical items, existing M07/M10 rules, proximity and combat checks.
 export function manageableCompanion(state,id=JASON){
  const a=actorAt(state,id),p=state.player;
@@ -639,12 +644,13 @@ export function companionTactic(state,a){
  if(active&&a.order==="assist"){
   const roles=companionRoleView(a);
   if(roles.assigned.includes("defender"))return {order:"guard",reason:"Rola obrońcy — osłona bohatera"};
+  if(roles.assigned.includes("mage")&&!roles.assigned.some(r=>r==="warrior"||r==="marksman"&&roles.ranged))return {order:"follow",reason:roles.magic?.ready?"Mag — wsparcie zaklęciem":"Mag — brak zaklęcia lub many"};
   if(roles.assigned.includes("medic")&&!roles.assigned.some(r=>r==="warrior"||r==="defender"||r==="marksman"&&roles.ranged))return {order:"follow",reason:roles.medicine?"Medyk — wsparcie rannych":"Medyk — brak środków leczniczych"};
   if(roles.assigned.includes("marksman")&&!roles.ranged&&!roles.assigned.includes("warrior"))return {order:"follow",reason:"Strzelec — brak sprawnego łuku lub strzał"};
   if(!roles.assigned.some(r=>r==="warrior"||r==="defender"||r==="marksman"&&roles.ranged)){
    if(roles.assigned.includes("commander"))return {order:"follow",reason:a.loyalty<20?"Dowódca — odmawia wsparcia":"Dowódca — wspiera morale"};
    if(roles.assigned.includes("logistician"))return {order:"follow",reason:"Logistyk — unika bezpośredniej walki"};
-   if(roles.assigned.includes("scout")||roles.assigned.includes("negotiator"))return {order:"follow",reason:"Wsparcie pozabojowe — podąża za bohaterem"};
+   if(roles.assigned.includes("scout")||roles.assigned.includes("negotiator")||roles.assigned.includes("specialist"))return {order:"follow",reason:"Wsparcie pozabojowe — podąża za bohaterem"};
   }
  }
  return {order:a.order,reason:""};
@@ -681,6 +687,20 @@ function medicAction(state,scene,a,events){
  if(target.actor!==a&&(target.actor.vitals.hp>hp||bleeding&&!target.actor.vitals.statusEffects?.bleeding))bondEvent(a,state.clock?.day,"medic");
  a.vitals.energy=round(Math.max(0,a.vitals.energy-5));a.cooldown=8;
  events.push(SPECS[a.id].name+" leczy: "+target.name+" · "+r.message);return true;
+}
+// M11: same M09 spell cost/power, no spell acquisition through assignment.
+function mageAction(state,scene,a,events,feedback,regional=false){
+ if(state.worldMode||!combatActive(state)||!["assist","guard"].includes(a.order)||companionTactic(state,a).order==="retreat"||a.loyalty<40||a.vitals.morale<35||a.cooldown||combatActionBlocked(a.vitals,"heavy")||!normalizePartyRoles(a.roles).includes("mage")||state.player.vitals.hp<=0)return false;
+ const p=asPlayer(a),magic=normalizeMagic(a.magic,p,"trained-companion"),spec=SPELLS.spark;
+ if(!magic?.known.includes("spark")||magic.mp<spec.cost||a.order==="guard"&&distance(a,state.player)>2)return false;
+ const targets=(regional?regionalEnemies(state):eligibleHostiles(state)).filter(t=>Math.max(Math.abs(a.x-t.x),Math.abs(a.y-t.y))>0&&Math.max(Math.abs(a.x-t.x),Math.abs(a.y-t.y))<=spec.range&&shotTrace(state,scene,a,t,a.id).clear).sort((x,y)=>distance(a,x)-distance(a,y)||x.id.localeCompare(y.id));
+ const t=targets[0];if(!t||!spendMana(p,spec.cost,"trained-companion"))return false;
+ a.magic=p.magic;a.cooldown=8;a.direction=attackDirection(a,t);
+ const damage=spellPower(p,"spark");
+ feedback.push({kind:"attack",actor:a.id,target:t.id,action:"light",direction:a.direction});
+ if(regional){const before=t.hp,actual=hitFauna(t,damage,state,a.id);if(actual>0)feedback.push({kind:"hit",target:t.id,amount:actual,direction:a.direction});if(before>0&&t.hp===0)feedback.push({kind:"defeat",target:t.id});events.push(SPECS[a.id].name+": Iskra · "+actual+" HP.");}
+ else{const before=t.vitals.hp;hitActor(t,damage,feedback,t.id,a.direction,{},undefined,false,false,state,a.id);events.push(SPECS[a.id].name+": Iskra · "+round(before-t.vitals.hp)+" HP.");}
+ return true;
 }
 function stepRetreat(state,scene,a,enemy){
  if(distance(a,enemy)>=4)return false;
@@ -955,7 +975,7 @@ export function stepEncounter(state,scene,{moveCompanion=true,storyCamp=false,qu
  const s=j?nearestEnemy(state,j):null;
  if(j&&conditionEffects(asPlayer(j)).movable&&distance(j,p)===0){const tile=directions.map(([dx,dy,dir])=>({x:j.x+dx,y:j.y+dy,dir})).find(q=>q.x>=0&&q.y>=0&&q.x<scene.width&&q.y<scene.height&&!scene.blocked(q.x,q.y)&&!occupied(state,q.x,q.y,j.id));if(tile){j.x=tile.x;j.y=tile.y;j.direction=tile.dir;j.cooldown=2;changed=true;}}
  if(j&&j.vitals.hp>0&&!j.cooldown&&!combatActionBlocked(j.vitals,"light")){
-  const tactic=companionTactic(state,j);if(!scriptedActive(state)&&regionalActive(state))continue;if(scriptedActive(state)&&(medicAction(state,scene,j,events)||commanderAction(state,scene,j,events))){changed=true;continue;}
+  const tactic=companionTactic(state,j);if(!scriptedActive(state)&&regionalActive(state))continue;if(scriptedActive(state)&&(medicAction(state,scene,j,events)||commanderAction(state,scene,j,events)||mageAction(state,scene,j,events,feedback))){changed=true;continue;}
  const assisting=e.active&&s?.vitals.hp>0&&(tactic.order==="assist"||tactic.order==="guard"&&distance(j,p)<=2),bow=isBow(j),arrows=ammoCount(j),burden=partyBurden(j),cost=Math.ceil(5*burden.energy);
   if(bow&&assisting&&arrows>0&&distance(j,s)>=1&&distance(j,s)<=holderGear(j).range&&shotTrace(state,scene,j,s,j.id).clear){
    if(j.vitals.energy>=cost){const ticks=holderGear(j).lightTicks;const r=fireBow(state,scene,j,j,s,j.id,false,partyAttributes(j),skillFor(j),feedback,events);if(r.ok){j.vitals.energy-=cost;j.cooldown=Math.max(3,ticks);j.direction=r.direction;events.push(r.message);changed=true;}}
@@ -993,12 +1013,12 @@ export function advanceEncounterStatuses(state,seconds){
 }
 export function advanceEncounterClock(state,minutes,activity="normal",statusSeconds=0){
  if(state.paused||!advanceWorldClock(state,minutes,activity))return false;
- advanceEncounterNeeds(state,minutes,activity);if(statusSeconds){advanceEncounterStatuses(state,statusSeconds);regenerateMana(state.player,statusSeconds,combatActive(state));}consumeCompanionSupplies(state);return true;
+ advanceEncounterNeeds(state,minutes,activity);if(statusSeconds){advanceEncounterStatuses(state,statusSeconds);regenerateMana(state.player,statusSeconds,combatActive(state));regeneratePartyMana(state,statusSeconds);}consumeCompanionSupplies(state);return true;
 }
 export function restParty(state,minutes,{restNearby=true}={}){
  if(combatActive(state))return failParty("Nie można odpoczywać podczas walki.");
  const result=restPlayer(state,minutes);if(!result.ok)return result;
- advanceEncounterNeeds(state,minutes,"low");advanceEncounterStatuses(state,minutes*60);regenerateMana(state.player,minutes*60,false);
+ advanceEncounterNeeds(state,minutes,"low");advanceEncounterStatuses(state,minutes*60);regenerateMana(state.player,minutes*60,false);regeneratePartyMana(state,minutes*60);
  const e=state.encounter,p=state.player,rested=[];
  for(const id of restNearby?e?.members||[]:[]){
   const a=e.actors[id];if(!a||a.vitals.hp<=0||a.map!==p.map||a.floor!==p.floor||distance(a,p)>2)continue;
@@ -1009,7 +1029,7 @@ export function restParty(state,minutes,{restNearby=true}={}){
 export function encounterSecond(state,{playerExerting=false}={}){
  if(state.paused)return 0;
  advanceEncounterStatuses(state,1);
- const e=state.encounter||blank(),activeNow=combatActive(state);regenerateMana(state.player,1,activeNow);let minutes=1;
+ const e=state.encounter||blank(),activeNow=combatActive(state);regenerateMana(state.player,1,activeNow);regeneratePartyMana(state,1);let minutes=1;
  if(activeNow){e.clockSeconds++;minutes=e.clockSeconds>=60?1:0;if(minutes)e.clockSeconds=0;}
  const regen=(p,cooldown,holder,localCombat)=>{p.vitals=normalizeVitals(p.vitals,p);const v=p.vitals,max=vitalLimits(p).energy;if(v.hp>0&&(!localCombat||cooldown===0))v.energy=round(Math.min(max,v.energy+max*(localCombat?.02:.05)*conditionEffects(p).energy*armorMobility(holder.inventory,holder.equipment).energy));};
  if(!playerExerting)regen(state.player,e.playerCooldown||(combatDefense(state).blocking||combatDefense(state).guard?1:0),state,activeNow);
@@ -1099,7 +1119,7 @@ export function stepRegionalCombat(state,scene){
   for(const j of localParty(state)){
    const tactic=companionTactic(state,j);
    if(j.cooldown||!conditionEffects(asPlayer(j)).movable)continue;
-   if(medicAction(state,scene,j,events)||commanderAction(state,scene,j,events)){changed=true;continue;}
+   if(medicAction(state,scene,j,events)||commanderAction(state,scene,j,events)||mageAction(state,scene,j,events,feedback,true)){changed=true;continue;}
    if(!["assist","guard","retreat"].includes(tactic.order))continue;
    const a=regionalEnemies(state).sort((x,y)=>distance(j,x)-distance(j,y))[0];if(!a)break;
    if(tactic.order==="retreat"){if(stepRetreat(state,scene,j,a)){j.cooldown=3;changed=true;}continue;}

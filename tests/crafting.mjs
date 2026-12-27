@@ -158,3 +158,23 @@ console.log("PASS M07 upgrade and personalization: skill, resources, identity, h
  assert.ok(repairItem(state,o,uid).ok);assert.equal(state.inventory.find(r=>r.uid===uid).workHistory[0].to,"excellent");
 }
 console.log("PASS upgraded armor protection and repair history");
+
+// M11 actual workshop integration: preview and output share the bonus,
+// only a trained, eligible nearby member; no bypass of inputs or qualifications.
+{
+ const {KUBA,normalizeEncounter,setCompanionRoles}=await import("../systems/party-combat.js");
+ const {partyCraftBonus}=await import("../systems/party-support.js");
+ const {state,o}=setup("plank"),base=craftPreview(state,o,"plank");
+ const sc=bundle.scenes.get(state.player.map),p=state.player;
+ state.encounter=normalizeEncounter({version:1,members:[KUBA],actors:{[KUBA]:{map:p.map,x:p.x,y:p.y}}});
+ const k=state.encounter.actors[KUBA];
+ const spots=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:p.x+dx,y:p.y+dy})).filter(q=>q.x>=0&&q.y>=0&&q.x<sc.width&&q.y<sc.height&&!sc.blocked(q.x,q.y));
+ assert.ok(setCompanionRoles(state,KUBA,["specialist"]));
+ assert.ok(spots.some(q=>{Object.assign(k,q);return partyCraftBonus(state,"carpentry",sc);}));
+ const before=structuredClone(state),withSupport=craftPreview(state,o,"plank");assert.deepEqual(state,before);
+ assert.equal(withSupport.support.bonus,4);assert.equal(withSupport.quality.score,base.quality.score+4);assert.ok(withSupport.ok);
+ k.order="hold";assert.equal(craftPreview(state,o,"plank").quality.score,base.quality.score);k.order="assist";
+ const result=craftBatch(state,o,"plank");assert.ok(result.ok);assert.equal(result.quality,withSupport.quality.quality);assert.equal(qty(state,"wood"),0);assert.equal(qty(state,"plank"),1);assert.equal(state.player.progression.totalXP,5);
+ assert.equal(craftBatch(state,o,"plank").ok,false);
+}
+console.log("PASS M11 specialist: real workshop preview and transaction, matching skill, no extra output or XP");

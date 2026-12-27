@@ -1,3 +1,4 @@
+import {partyCraftBonus} from "./party-support.js?v=1.0.0";
 import {specializationBonus,recordSpecializationPractice,craftingSpecialization} from "./specializations.js?v=1.0.0";
 import {awardGeneralXP,perkBonus} from "./progression.js?v=1.0.0";
 // Universal player workshop. One recipe catalog and one validated batch transaction.
@@ -54,10 +55,11 @@ export function craftPreview(state,o,id,batches=1,method="standard"){
  const a=craftAccess(state,o,r,minutes),fee=(a.ok?a.fee:r.fee)*batches;
  const selected=craftMaterials(state,spec.inputs),{materials,rows:inputs,complete,score:materialQuality}=selected;
  const payment=plan((state.inventory||[]).filter(row=>usable(state,row,"coins")),fee);
- const quality=complete?craftQuality(skill.level,materialQuality,100,100,50,m.bonus+perkBonus(state.player,"craftQuality"),specializationBonus(state.player,craftingSpecialization(id))):null;
+ const support=a.ok?partyCraftBonus(state,r.skill):null;
+ const quality=complete?craftQuality(skill.level,materialQuality,100,100,50,m.bonus+perkBonus(state.player,"craftQuality")+(support?.bonus||0),specializationBonus(state.player,craftingSpecialization(id))):null;
  const missing=missingMaterial(spec.inputs,k=>available(state,k)),now=campaignMinute(state.clock);
  let message=!a.ok?a.message:skill.level<r.minLevel?"Wymagany poziom "+r.minLevel+": "+skill.label+".":skill.level<m.level?"Metoda wymaga poziomu "+m.level+".":missing?"Brakuje surowca: "+definition(missing[0]).name+".":!payment?"Brakuje monet na użycie stanowiska.":normalizeVitals(state.player.vitals,state.player).energy<Math.max(10,energy)?"Za mało energii do pracy.":now===null||!Number.isSafeInteger(now+minutes)?"Nieprawidłowy zegar kampanii.":"";
- return {ok:!message,message,recipe:r,batches,method,minutes,energy,fee,skill,materials,quantity:spec.quantity,quality,inputs,payment,availableCoins:available(state,"coins")};
+ return {ok:!message,message,recipe:r,batches,method,minutes,energy,fee,skill,materials,quantity:spec.quantity,quality,support,inputs,payment,availableCoins:available(state,"coins")};
 }
 export function craftingNotice(state,o){return craftingRecipes(o).length?"Stanowisko rzemieślnicze · "+craftingRecipes(o).length+" receptur.":"";}
 export function craftActions(state,o){return craftingRecipes(o).map(r=>({id:"craft_"+r.id,label:r.label}));}
