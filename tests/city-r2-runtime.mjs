@@ -138,3 +138,18 @@ const delayed=createInteriorArtwork({base,fetcher:fetchURL,loadImage:async url=>
 await delayed.prime();const speculative=delayed.warm(inn,"inn");const waiting=delayed.get(inn,"inn");assert.equal(waiting.status,"loading");assert.equal(waiting.prepared,null);
 releaseImages();await Promise.all([speculative,waiting.done]);assert.equal(waiting.status,"ready");assert.equal(requests,plan.needed.size);assert.equal(waiting.completed,waiting.total);
 console.log("Interior reveal: priming, synchronous revisit and deduplicated speculative loading verified");
+
+// Cache must distinguish actual equipment on the same actor/body/direction.
+const {equippedArtwork,normalizeInventory}=await import("../systems/inventory.js");
+const kit=normalizeInventory([{itemId:"chainmail"},{itemId:"iron-helmet"},{itemId:"fishing-rod"}]);
+const gear={body:kit[0].uid,head:kit[1].uid,mainHand:kit[2].uid},equipped=equippedArtwork(hero,kit,gear);
+assert.ok(await character.prepareFrame(equipped,"south","idle"));
+const gearedFrame=character.draw(fakeCanvas,equipped,"south",false,0,0,32,0);
+assert.deepEqual(gearedFrame.gear,{armor:"mail",headgear:"helmet"});assert.equal(gearedFrame.held.main,"fishing-rod");
+const bare=equippedArtwork(hero,kit,{});
+assert.ok(await character.prepareFrame(bare,"south","idle"));
+const bareFrame=character.draw(fakeCanvas,bare,"south",false,0,0,32,0);
+assert.deepEqual(bareFrame.gear,{armor:null,headgear:null});assert.equal(bareFrame.held.main,null);
+assert.deepEqual(character.draw(fakeCanvas,equipped,"south",false,0,0,32,0).gear,gearedFrame.gear);
+assert.ok(character.stats().cache<=4);
+console.log("CTL equipment cache PASS: separate equipped and unequipped frames without stale overlay");

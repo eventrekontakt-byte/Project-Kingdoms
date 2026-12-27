@@ -96,12 +96,13 @@ export function interactionProfile(action,object={}){
  else if(action.startsWith("meal_eat"))clip="eat";
  else if(action.startsWith("meal_drink")||action==="drink")clip="drink";
  else if(action==="fill")clip="draw_water";
- else if(action==="fish")clip="fish";
+ else if(action==="fish")return {clip:"fish",duration:1800,tool:"fishing-rod"};
  else if(action==="mine_ore")return {clip:"mine",duration:1800,tool:"pickaxe"};
  else if(action==="forestry_fell")return {clip:"chop",duration:1800,tool:"axe"};
  else if(action.startsWith("craft_")){
   const facility=recipeById(action.slice(6))?.facility;
   clip=({saw:"saw",mill:"mill",inn:"cook",bakery:"cook",carpenter:"carve",smelter:"smelt",smith:"smith",herbs:"mix",sewing:"sew"})[facility]||"work";duration=1800;
+  if(facility==="smith"&&object.type==="anvil"&&object.stations?.some(s=>s.action==="smith"&&s.capacity>0))return {clip,duration,fixtureTool:"hammer"};
  }
  else if(action.startsWith("farm_")&&action!=="farm_inspect"){clip="farm";duration=1500;}
  else if(action==="mill_manifest")clip="reach";
@@ -109,6 +110,12 @@ export function interactionProfile(action,object={}){
  else if(action==="take"||action==="put"||action==="pickup"||action==="gather"||action==="free_hostages"||action==="disarm")clip="lift";
  else if(action==="open"||action==="close"||action==="lock"||action==="unlock"||action==="door"||action==="mill_manifest"||action.startsWith("meal_buy")||action==="fire_buy")clip="reach";
  return {clip,duration};
+}
+// Station tools are visual attachments, not new inventory or capability.
+// Handheld tools always come from the already-equipped, validated action.
+export function interactionAppearance(base,profile,action){
+ const main=["hunt","free_swing"].includes(action)?base.held?.main:profile.tool&&base.held?.main===profile.tool?profile.tool:profile.fixtureTool||null;
+ return {...base,held:{main:main||null,off:null}};
 }
 export function interactionTarget(player,object){
  const g=object?.geometry;if(!g||!Number.isFinite(g.x)||!Number.isFinite(g.y))return {direction:"south",x:player.x+.5,y:player.y+.5};

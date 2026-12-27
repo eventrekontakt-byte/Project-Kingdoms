@@ -1,0 +1,10 @@
+# 0.4.8.3 — Interaction 2.0 / sprzęt i czynności
+
+D029, CTL, RRS. Bez zmian mechanicznych w wyposażeniu, ekonomii, fabule lub mapach.
+
+- Warstwa wyposażenia wyprowadzana z faktycznych slotów: kolczuga i skórzany pancerz, hełm/czepiec/kaptur oraz tunika. Ubranie bazowe, twarz, włosy i kolor postaci pozostają. Kaftan pikowany wykorzystuje dostępny wariant podróżnika jako przybliżenie, a pozostałe sloty bez osobnych warstw CTL (ręce/nogi/stopy/płaszcz) nie otrzymały nowych modeli.
+- Wspólny resolver wyglądu gracza, towarzyszy i aktorów runtime, podgląd w ekwipunku i widok świata; ręka główna respektuje rozbrojenie. Cache uwzględnia gearOverlay niezależnie od dłoni, fryzury i bazowego presetu. Zmiana wyglądu anuluje stare przejściowe animacje, nowe klatki są przygotowywane asynchronicznie.
+- Wędka, wcześniej niewidoczna, ma proceduralny wariant CTL (drewno, żyłka i spławik), bez osobnego pliku graficznego do rejestracji AGES. Akcja połowu używa jej tylko wtedy, gdy jest rzeczywiście wyposażona; podobnie topór i kilof. Kowalstwo przy poprawnym, fizycznym kowadle wykorzystuje istniejący wizualny młotek CTL, bez dodawania przedmiotu ani zmiany kosztów. Pozostałe narzędzia stacjonarne korzystają z istniejących animacji.
+- Pracownik młyna używa zapętlonego klipu mill, piekarz cook, wyłącznie przy aktywnym stanowisku. Unieważnienie stanowiska kończy animację jak w 040072.
+- Node PASS: 612 klatek object-use oraz scenariusze wyposażenia i wędki we wszystkich kierunkach, rzeczywiste generowanie SVG, osobne klatki cache dla ubranej i nieubranej postaci, City R2/R21, city-r2-runtime, prologue-artwork, progression, hero/profile, crafting, Brzezina visibility, station-access, party-roles/autonomy, offline-shell (734 URL / 86 modułów). Test browser rozszerzony o wizualną wędkę po wyposażeniu i w animacji; nie uruchomiony lokalnie. Odbiór graficzny rzeczywistej przeglądarki/Androida oczekuje.
+- CI 040072: 10 PASS, 1 trwał w chwili odczytu. Brzezina r7 i City runtime zaliczone — poprzednie regresje zamknięte.

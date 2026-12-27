@@ -1,3 +1,6 @@
+# Alpha 0.4.8.3 — Interaction 2.0: wyposażenie i animacje
+Wygląd wyposażenia oparty na istniejących warstwach CTL, wędka i narzędzia czynności, moda animacji młyna i pieca, rozdzielony cache klatek i regresje. [Raport](docs/INTERACTION-0.4.8.3.md).
+
 # Alpha 0.4.8.2 — Interaction 2.0: produkcja i stanowiska
 Rezerwacje żaren i pieca w Koronogrodzie, walidacja MFS podczas pracy i drogi, przerwanie animacji i produkcji bez rozliczenia przy utracie stanowiska, korekty QA. [Raport](docs/INTERACTION-0.4.8.2.md).
 

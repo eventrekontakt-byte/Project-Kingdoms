@@ -57,7 +57,17 @@ export function addItems(inventory,items,meta={}){
  }
  return added;
 }
-export function heldArtwork(inventory,equipment){const art=slot=>definition(inventory.find(r=>r.uid===equipment?.[slot])?.itemId)?.heldArt||null;return {main:art("mainHand"),off:equipment?.offHand===equipment?.mainHand?null:art("offHand")};}
+export function heldArtwork(inventory,equipment){const art=slot=>{const d=definition(inventory?.find(r=>r.uid===equipment?.[slot])?.itemId);return d?.heldArt||(d?.id==="fishing-rod"?"fishing-rod":null);};return {main:art("mainHand"),off:equipment?.offHand===equipment?.mainHand?null:art("offHand")};}
+// Use existing CTL layers: clothes are still the base design, while actual
+// equipped body/head gear overrides the corresponding layers. No item mutation.
+export function equippedArtwork(base,inventory,equipment,vitals){
+ const item=slot=>definition(inventory?.find(r=>r.uid===equipment?.[slot])?.itemId)?.id;
+ const body=item("body"),head=item("head"),armor=body==="chainmail"?"mail":body==="leather-vest"?"leather":null;
+ const headgear=({"linen-hood":"hood","leather-cap":"cap","iron-helmet":"helmet"})[head]||null;
+ const gearOverlay={armor,headgear,...(body==="linen-tunic"?{clothing:"tunic"}:body==="gambeson"?{clothing:"traveler"}:{})};
+ const held=heldArtwork(inventory,equipment);if(vitals?.statusEffects?.disarm)held.main=null;
+ return {...base,gearOverlay,held};
+}
 export function itemName(row){return row?.customName||definition(row?.itemId)?.name||row?.name||"Nieznany przedmiot";}
 export function waterPortions(row){const def=definition(row?.itemId);return def?.waterCapacity&&Number.isSafeInteger(row?.waterPortions)?clamp(row.waterPortions,0,def.waterCapacity):0;}
 export function itemUnitMass(row){const def=definition(row?.itemId);return def?def.weightKg+waterPortions(row)*(def.waterPortionKg||0):0;}

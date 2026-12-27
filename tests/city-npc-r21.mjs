@@ -163,7 +163,7 @@ assert.equal(stationClaim(hero,wScene,wObject,wStation).status,"reserved");
 for(let j=1;j<65&&resumed.work.phase!=="perform";j++)stepCityBackground(city,[resumed],f.player,{},j*1000,time());
 assert.equal(resumed.work.phase,"perform");
 assert.equal(stationClaim(hero,wScene,wObject,wStation).status,"occupied");
-assert.equal(workshopPose(city,resumed).clip,"work");
+assert.equal(workshopPose(city,resumed).clip,"mill");
 const stockBefore=structuredClone(resumed.market),accountBefore=structuredClone(resumed.account),originalStations=wObject.stations;
 wObject.stations=[];
 assert.equal(workshopPose(city,resumed),null);

@@ -95,6 +95,12 @@ export function renderAnimationFrame(lib,body,direction,source,selection,palette
   else{
    const hand=(shape,left)=>{
     if(!shape)return "";
+    if(shape==="fishing-rod"){
+     const x=r.handX,y=r.handY,tipX=Math.min(S-3*k,x+7*k),tipY=Math.max(3*k,y-18*k);
+     const rod='<path d="M '+(x-3*k)+' '+(y+7*k)+' Q '+(x+6*k)+' '+(y-14*k)+' '+tipX+' '+tipY+'" fill="none" stroke="#997246" stroke-width="'+(1.7*k)+'" stroke-linecap="round"/>';
+     const line='<path d="M '+tipX+' '+tipY+' Q '+(tipX+2*k)+' '+(tipY+9*k)+' '+(tipX+1*k)+' '+Math.min(S-2*k,y+7*k)+'" fill="none" stroke="#dbcfaa" stroke-width="'+(.64*k)+'"/><circle cx="'+(tipX+1*k)+'" cy="'+Math.min(S-2*k,y+7*k)+'" r="'+(1.4*k)+'" fill="#b44b40"/>';
+     return '<g data-ctl-hand="main" data-ctl-item="fishing-rod">'+group(rod+line,armR)+'</g>';
+    }
     if(shape==="shortbow"||shape==="longbow"){const x=r.handX,y=r.handY,a=(shape==="longbow"?11:9)*k,b=(shape==="longbow"?23:14)*k;return '<g data-ctl-hand="main" data-ctl-item="'+shape+'">'+group('<path d="M '+(x-a)+' '+(y-b)+' Q '+(x+a)+' '+y+' '+(x-a)+' '+(y+b)+'" stroke="#9a7145" stroke-width="'+(2.2*k)+'" stroke-linecap="round" fill="none"/><path d="M '+(x-a)+' '+(y-b)+' L '+(x-a)+' '+(y+b)+'" stroke="#dbcfaa" stroke-width="'+(.7*k)+'" fill="none"/>',armR)+'</g>';}
     if(shape==="crossbow"){const x=r.handX,y=r.handY;return '<g data-ctl-hand="main" data-ctl-item="crossbow">'+group('<path d="M '+x+' '+(y+8*k)+' V '+(y-16*k)+'" stroke="#745139" stroke-width="'+(3*k)+'" stroke-linecap="round"/><path d="M '+(x-12*k)+' '+(y-8*k)+' Q '+x+' '+(y-24*k)+' '+(x+12*k)+' '+(y-8*k)+'" fill="none" stroke="#a9b5b6" stroke-width="'+(2*k)+'"/><path d="M '+(x-12*k)+' '+(y-8*k)+' H '+(x+12*k)+'" stroke="#ded0ac" stroke-width="'+(.7*k)+'"/>',armR)+'</g>';}
     if(shape==="spear"||shape==="halberd"){

@@ -40,3 +40,39 @@ for(const [action,clip] of [["sit","sit_down"],["stand","stand_up"],["rest","sle
 const facilities={saw:"saw",mill:"mill",inn:"cook",bakery:"cook",carpenter:"carve",smelter:"smelt",smith:"smith",herbs:"mix",sewing:"sew"};
 for(const r of RECIPES)assert.equal(interactionProfile("craft_"+r.id).clip,facilities[r.facility],r.id);
 console.log("PASS object-use: seat, storage, fire, finite water, prayer, bed access, décor targeting and "+frames+" actual CTL SVG frames");
+
+// CTL equipment and tools: actual equipped IDs, independent from gameplay
+// stats; each overlay is generated through the existing directional rig.
+const {equippedArtwork,equipItem}=await import("../systems/inventory.js?v=1.2.0");
+const {interactionAppearance}=await import("../systems/object-use.js");
+const {selectedLayers}=await import("../assets/catalogs/characters/layer-art.mjs");
+const base={bodyId:body.id,preset:"custom-hero",palette:"blue",selection:{clothing:"tunic",hair:"braided"},player:true};
+const kit=normalizeInventory(["chainmail","leather-vest","iron-helmet","linen-hood","fishing-rod","pickaxe","axe","shield"].map(itemId=>({itemId}))),gear={};
+const attrs={STR:30,DEX:30,CON:30},equip=(itemId,slot)=>assert.ok(equipItem(kit,gear,kit.find(r=>r.itemId===itemId).uid,slot,attrs).ok);
+const naked=equippedArtwork(base,kit,gear);
+assert.deepEqual(naked.gearOverlay,{armor:null,headgear:null});assert.equal(naked.held.main,null);
+equip("chainmail","body");equip("iron-helmet","head");equip("fishing-rod","mainHand");
+const armed=equippedArtwork(base,kit,gear);
+assert.deepEqual(armed.gearOverlay,{armor:"mail",headgear:"helmet"});assert.equal(armed.held.main,"fishing-rod");
+const fishing=interactionAppearance(armed,interactionProfile("fish"),"fish");
+assert.equal(fishing.held.main,"fishing-rod");assert.deepEqual(fishing.gearOverlay,armed.gearOverlay);
+for(const dir of ["south","east","north","west"]){
+ const src=await readFile(new URL("../"+body.directions[dir],import.meta.url),"utf8"),selection={...armed.selection,...armed.gearOverlay};
+ assert.ok(selectedLayers(ctl,body,dir,selection,"blue").some(l=>l.layer==="armor"&&l.id==="mail"));
+ const img=renderAnimationFrame(ctl,body,dir,src,selection,"blue","fish",2,null,fishing.held);
+ assert.match(img,/data-ctl-item="fishing-rod"/);assert.ok(!/NaN|undefined|Infinity/.test(img));
+ const unarmed=renderAnimationFrame(ctl,body,dir,src,{...base.selection,...naked.gearOverlay},"blue","fish",2,null,naked.held);
+ assert.doesNotMatch(unarmed,/data-ctl-item="fishing-rod"/);assert.notEqual(img,unarmed);
+}
+equip("leather-vest","body");equip("linen-hood","head");equip("pickaxe","mainHand");
+const miner=equippedArtwork(base,kit,gear);assert.deepEqual(miner.gearOverlay,{armor:"leather",headgear:"hood"});assert.equal(interactionAppearance(miner,interactionProfile("mine_ore"),"mine_ore").held.main,"pickaxe");
+assert.equal(interactionAppearance(miner,interactionProfile("fish"),"fish").held.main,null);
+equip("axe","mainHand");const woodworker=equippedArtwork(base,kit,gear);
+assert.equal(interactionAppearance(woodworker,interactionProfile("forestry_fell"),"forestry_fell").held.main,"axe");
+assert.equal(equippedArtwork(base,kit,gear,{statusEffects:{disarm:1}}).held.main,null);
+delete gear.body;delete gear.head;assert.deepEqual(equippedArtwork(base,kit,gear).gearOverlay,naked.gearOverlay);
+const smith=RECIPES.find(r=>r.facility==="smith"),anvil={type:"anvil",stations:[{action:"smith",capacity:1}]};
+const smithAction="craft_"+smith.id,smithArt=interactionAppearance(naked,interactionProfile(smithAction,anvil),smithAction);
+assert.equal(smithArt.held.main,"hammer");assert.equal(interactionAppearance(naked,interactionProfile(smithAction,{}),smithAction).held.main,null);
+assert.deepEqual(base.selection,{clothing:"tunic",hair:"braided"});assert.equal(kit.length,8);
+console.log("PASS CTL gear: armor, helmet, removal, rod in four directions, pickaxe/axe, disarm and real anvil tool; no inventory mutation");

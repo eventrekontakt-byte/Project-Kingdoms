@@ -43,7 +43,7 @@ function job(site,phase="enter"){
 export function workshopPose(city,n){
  const w=n.work;
  if(!city||w?.phase!=="perform"||n.danger||n.escaped||n.departed||(n.vitals?.hp??1)<=0||!liveWorkshop(city,w)||!at(n,w.target))return null;
- return {clip:"work",direction:w.direction,dx:0,dy:0};
+ return {clip:w.type==="millstone"?"mill":"cook",direction:w.direction,dx:0,dy:0};
 }
 export function startWorkshop(city,n,stop,actors,player,doors,now){
  const site=workshop(city,stop,true);

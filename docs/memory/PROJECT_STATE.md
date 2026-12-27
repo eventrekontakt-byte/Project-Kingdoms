@@ -1,5 +1,6 @@
-# Alpha 0.4.8.2 — Interaction 2.0 | 2026-12-27
+# Alpha 0.4.8.3 — Interaction 2.0 | 2026-12-27
 
+- Release 040073: warstwy wyposażenia CTL, wędka, narzędzia akcji, animacje młyna/pieca, cache wyglądu; [raport](../INTERACTION-0.4.8.3.md).
 - Release 040072: rezerwacja fizycznych stanowisk produkcyjnych Koronogrodu, koniec animacji po przerwaniu, regresje; [raport](../INTERACTION-0.4.8.2.md).
 - Release 040071: rezerwacje stanowisk Koronogrodu, atomowe rozpoczęcie i przerwanie, kontrola żywego MFS, bez dodatkowego ledgeru; [raport](../INTERACTION-0.4.8.1.md).
 - Release 040070: wspólne stanowiska, zajętość/rezerwacja, ochrona siedzenia, regresje; [raport](../INTERACTION-0.4.8.0.md).

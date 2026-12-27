@@ -1,12 +1,12 @@
-# Aktywny backlog — 0.4.8.2 / D029 · 2026-12-27
+# Aktywny backlog — 0.4.8.3 / D029 · 2026-12-27
 
 Kolejność i zakres przyszłych wersji: [PRODUCTION-ROADMAP-1.0](../PRODUCTION-ROADMAP-1.0.md). Wersja 0.4.2.20 istnieje; nie powtarzać wdrożenia tablicy/zakupu/remontów. Zawsze porównać aktywną implementację (w tym wersjonowane importy) ze stanem poniżej.
 
 | Priorytet | Zadanie |
 |---|---|
 | P0, przed rozbudową | Sprawdzić HEAD, CI i regresje aktywnego wydania; ręczny odbiór PC/Android/offline ścieżki fabularnej do Gogosa oraz 0.4.2.19 remontów i 0.4.2.20 tablicy. Krytyczne błędy pierwsze. |
-| P0, następna planowana partia | 0.4.8.3: animacje narzędzi/czynności, zmiana wyposażenia i pozostałe rzeczywiste braki RRS. 0.4.8.2: produkcja NPC Koronogrodu, rezerwacja, przerwanie i koniec animacji. 0.4.8.1: miejskie stanowiska publiczne i cykl rezerwacji/przerwania wdrożone. 0.4.8.0: wspólny resolver i istniejące roszczenia aktorów. 0.4.7.9: praktyka pozabojowa i ponowna rekrutacja Marka wdrożone. 0.4.7.8: indywidualny rozwój towarzyszy wdrożony. 0.4.7.7: konflikt, ostrzeżenia, odmowa, odbudowa zaufania i odejścia. Odrębnie zdrada i dalsze kategorie. 0.4.7.6: osobiste prośby Marka i Kuby DEV. 0.4.7.5: mag, specjalista. 0.4.7.4: zwiadowca, negocjator; 0.4.7.3 logistyk, dowódca; 0.4.7.2 lojalność/morale; 0.4.7.1 indywidualne rozkazy/medyk. |
-| P0, zaległe CI | CI 040071: 7 PASS, Brzezina r7 FAIL (adapter importów naprawiony lokalnie), City runtime FAIL (przejściowa animacja walki: asercja i pauza w jednej kolejce przeglądarki, odbiór oczekuje), City NPC w toku. 040072 oczekuje na CI. Lokalny Playwright/Chromium niedostępny. |
+| P0, następna planowana partia | 0.4.8.4: końcowy audyt luk RRS/CTL, pozostałe warstwy wyposażenia i animacji, regresja przed 0.4.9. 0.4.8.3: wyposażenie ciała/głowy/dłoni, narzędzia i animacje produkcji. 0.4.8.2: produkcja NPC Koronogrodu, rezerwacja, przerwanie i koniec animacji. 0.4.8.1: miejskie stanowiska publiczne i cykl rezerwacji/przerwania wdrożone. 0.4.8.0: wspólny resolver i istniejące roszczenia aktorów. 0.4.7.9: praktyka pozabojowa i ponowna rekrutacja Marka wdrożone. 0.4.7.8: indywidualny rozwój towarzyszy wdrożony. 0.4.7.7: konflikt, ostrzeżenia, odmowa, odbudowa zaufania i odejścia. Odrębnie zdrada i dalsze kategorie. 0.4.7.6: osobiste prośby Marka i Kuby DEV. 0.4.7.5: mag, specjalista. 0.4.7.4: zwiadowca, negocjator; 0.4.7.3 logistyk, dowódca; 0.4.7.2 lojalność/morale; 0.4.7.1 indywidualne rozkazy/medyk. |
+| P0, zaległe CI | CI 040072: 10 PASS, w tym Brzezina r7 i City runtime; City NPC w toku ostatniego odczytu. 040073 oczekuje na CI; nowa asercja wędki w browser. Lokalny Playwright/Chromium niedostępny. |
 | P1, 0.4.4 | Rozszerzenie istniejącej bazy przedmiotów; grafiki, jakość, pochodzenie, zużycie i naprawy. |
 | P1, 0.4.5–0.4.8 | Rozszerzenie walki, towarzyszy, rozwoju, nauczycieli, interakcji i RRS; zweryfikować istniejące testy i funkcje, uzupełnić rzeczywiste braki. |
 | P1, 0.4.9 / 0.5.0–0.5.1 | Zaległe bramki odbioru MTL/MFS/MDS, Koronogród r2 i Brzezina r7, AGES/legacy, DNS/RRS; nie zastępować map bez odbioru. |
