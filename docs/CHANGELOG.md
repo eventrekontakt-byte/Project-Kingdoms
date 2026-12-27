@@ -1,3 +1,6 @@
+# Alpha 0.4.7.1 — Party 2.0: indywidualne rozkazy i medyk
+Uniwersalny wybór członka drużyny, indywidualne role i rozkazy, aktywna rola medyka z prawdziwymi lekami, dodatkowy Marek na Poligonie DEV i poprawny limit bazowego LDR. [Raport](PARTY-0.4.7.1.md).
+
 # Alpha 0.4.6.4 — Character Progression: praca dorywcza
 8 rzeczywistych pracodawców w Brzezinie i Koronogrodzie oferuje płatne zlecenia produkcyjne. Wypłata z funduszy NPC, prawdziwe zapasy, kwalifikacje, praktyka zawodowa, regionalna reputacja i limit czasu. [Raport](PROGRESSION-0.4.6.4.md).
 

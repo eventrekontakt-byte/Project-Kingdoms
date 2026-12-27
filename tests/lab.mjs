@@ -10,8 +10,8 @@ import {estateManager,grant,amount,capacity,shape} from "../engine/estate.js?v=1
 registerMfs(bundle);
 const state={buildingEdits:{},inventory:[],equipment:{},player:{...bundle.spawn},clock:{day:1,hour:8,minute:0},camera:{zoom:1}};
 const m=estateManager(bundle,state),p=m.plots.get(grant),act=(op,args)=>m.change(grant,op,args);
-import {labBundle,prepareLab,roundLab,warpLab,giveLab,kits,WILD,drawLab} from "../engine/lab.js";
-import {LAB,KUBA,DEV_HOSTILES,combatView,stepEncounter,playerCombatAction,combatActive} from "../systems/party-combat.js?v=1.8.30";
+import {labBundle,prepareLab,roundLab,warpLab,addLabPartner,giveLab,kits,WILD,drawLab} from "../engine/lab.js";
+import {LAB,KUBA,INN_ADVENTURER,DEV_HOSTILES,combatView,stepEncounter,playerCombatAction,combatActive} from "../systems/party-combat.js?v=1.8.30";
 import {craftingRecipes,craftAccess,RECIPES} from "../systems/brzezina-crafting.js?v=1.0.0";
 const lab=labBundle().scenes.get(LAB);
 const canvas=new Proxy({}, {get:(target,key)=>target[key]??(()=>{}),set:(target,key,value)=>(target[key]=value,true)});
@@ -98,3 +98,8 @@ for(let i=0;i<60;i++){
 }
 assert.ok(hits);assert.ok(enemy.vitals.hp<100);
 console.log("PASS barter, light attacks, enemy HP",enemy.vitals.hp);
+
+warpLab(state,{map:LAB,x:17,y:6});assert.ok(addLabPartner(state));assert.equal(addLabPartner(state),false);assert.equal(state.encounter.members.filter(id=>id===INN_ADVENTURER).length,1);
+warpLab(state,{map:WILD,x:17,y:3});const party=state.encounter.members.map(id=>state.encounter.actors[id]);assert.equal(party.length,2);assert.ok(party.every(a=>a.map===WILD));assert.equal(new Set([state.player,...party].map(a=>a.x+","+a.y)).size,3);
+const two=loadGame(JSON.stringify(serializeGame(state)));assert.ok(two);assert.deepEqual(two.encounter.members,state.encounter.members.slice().sort((a,b)=>a===INN_ADVENTURER?-1:b===INN_ADVENTURER?1:0));
+console.log("PASS DEV optional second companion, no duplicate, shared warp, separate cells and save");

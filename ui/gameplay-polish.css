@@ -110,3 +110,6 @@ body[data-combat=true] #toast{top:48px;bottom:auto}
 @media(max-width:649px){.narrative-art-layer::after{background-position:center 12%}}
 @media(prefers-reduced-motion:reduce){.narrative-art-layer{transition:none}}
 .narrative-screen .narrative-art{position:absolute;inset:0;width:100%;height:100%;min-height:0;z-index:0;overflow:hidden;background:#0b0d0e}
+
+#partyMemberPicker:not([hidden]){display:grid;gap:4px;padding:6px 0;border-bottom:1px solid var(--panel-rim)}
+#partyMemberPicker select{width:100%;min-height:34px;background:#282722;color:#ece2c9;border:1px solid var(--panel-rim);padding:4px 6px}

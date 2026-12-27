@@ -362,7 +362,7 @@ console.log("PARTY-002C: guard without pursuit, guard attack, retreat, severe HP
 
 {
  const {PARTY_ROLES,ACTIVE_PARTY_ROLES,setCompanionRoles,companionRoleView,companionTactic}=await import("../systems/party-combat.js");
- assert.equal(Object.keys(PARTY_ROLES).length,10);assert.equal(ACTIVE_PARTY_ROLES.length,3);
+ assert.equal(Object.keys(PARTY_ROLES).length,10);assert.equal(ACTIVE_PARTY_ROLES.length,4);
  const f=structuredClone(partyTest),j=f.encounter.actors[JASON];f.encounter.active=false;j.order="assist";
  assert.deepEqual(companionRoleView(j).assigned,["warrior"]);assert.ok(setCompanionRoles(f,JASON,["warrior","defender","defender"]));assert.deepEqual(j.roles,["warrior","defender"]);
  assert.equal(setCompanionRoles(f,JASON,[]),false);assert.equal(setCompanionRoles(f,JASON,["mage"]),false);
@@ -855,3 +855,6 @@ await import("./professions.mjs");
 
 // M06/M19 paid employment regression.
 await import("./employment.mjs");
+
+// M11 active medic and per-member role regression.
+await import("./party-roles.mjs");

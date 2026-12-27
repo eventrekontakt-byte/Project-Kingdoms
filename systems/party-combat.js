@@ -3,7 +3,7 @@ import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
 import {finishTollOpponent} from "./toll-resolution.js?v=1.0.0";
 import {regenerateMana} from "./magic.js?v=1.0.0";
 import {specializationBonus,recordSpecializationPractice,combatSpecialization} from "./specializations.js?v=1.0.0";
-import {developedAttributes,perkBonus} from "./progression.js?v=1.0.0";
+import {developedAttributes,developedBase,perkBonus} from "./progression.js?v=1.0.0";
 import {normalizeCombatSkills,weaponSkill,combatSkillLevel,grantCombatPractice,combatSkillRows} from "./combat-skills.js?v=1.0.0";
 // PARTY-001A / COMBAT-001B. Local real-time actors, no plot flags or level scaling.
 import {normalizeVitals,vitalLimits,conditionEffects,conditionAttributes,advanceNeeds,advanceWorldClock,restPlayer,conditionSummary,consumeItem,consumableEffects,applyCombatStatus,advanceStatuses,statusSummary,combatActionBlocked} from "./vitals.js?v=1.3.3";
@@ -53,7 +53,7 @@ export function hostileRetreatReason(a,healthRatio){
 export const PARTY_ORDERS=Object.freeze(["assist","follow","hold","guard","retreat"]);
 // GMS M11 roles are duties, not classes or M05 specialization levels.
 export const PARTY_ROLES=Object.freeze({warrior:"Wojownik",defender:"Obrońca",marksman:"Strzelec",mage:"Mag",medic:"Medyk",scout:"Zwiadowca",specialist:"Specjalista",logistician:"Logistyk",negotiator:"Negocjator",commander:"Dowódca"});
-export const ACTIVE_PARTY_ROLES=Object.freeze(["warrior","defender","marksman"]);
+export const ACTIVE_PARTY_ROLES=Object.freeze(["warrior","defender","marksman","medic"]);
 function normalizePartyRoles(raw){
  const roles=ACTIVE_PARTY_ROLES.filter(role=>Array.isArray(raw)&&raw.includes(role));
  return roles.length?roles:["warrior"];
@@ -63,8 +63,8 @@ export function setCompanionRoles(state,id,roles){
  a.roles=normalizePartyRoles(roles);return true;
 }
 export function companionRoleView(a){
- const roles=normalizePartyRoles(a.roles),ranged=isBow(a)&&ammoCount(a)>0;
- return {assigned:roles,labels:roles.map(role=>PARTY_ROLES[role]),ranged,ready:roles.includes("warrior")||roles.includes("defender")||ranged};
+ const roles=normalizePartyRoles(a.roles),ranged=isBow(a)&&ammoCount(a)>0,medicine=a.inventory.reduce((n,row)=>n+(medicalSupply(a,row)?row.quantity:0),0);
+ return {assigned:roles,labels:roles.map(role=>PARTY_ROLES[role]),ranged,medicine,ready:roles.includes("warrior")||roles.includes("defender")||roles.includes("marksman")&&ranged||roles.includes("medic")&&medicine>0};
 }
 export const KUBA="dev.kuba",LAB="brzezina_001.poligon";
 const combatMap=map=>map===MAP||map===LAB||map==="brzezina_001";
@@ -124,7 +124,7 @@ export function normalizeEncounter(raw){
  }
  return out;
 }
-export function partyLimit(player){return Math.max(2,Math.min(6,2+Math.floor(clamp(developedAttributes(player).LDR,1,20,10)/5)));}
+export function partyLimit(player){return Math.max(2,Math.min(6,2+Math.floor(clamp(developedBase(player).LDR,1,20,10)/5)));}
 export function actorAt(state,id){return state?.encounter?.actors?.[id]||null;}
 export function beginVillageEncounter(state,n,scene){
  const p=state.player,id=VILLAGE_HOSTILES[n?.id],q=state.brzezina;
@@ -239,11 +239,11 @@ function validPending(state,id,v){
  export function pendingAttacker(state){const v=state.encounter?.pending;return v&&validPending(state,intentId(v),v)?actorAt(state,intentId(v)):null;}
 export function pendingThreats(state){const e=state.encounter||blank();return pendingEntries(e).filter(([id,v])=>validPending(state,id,v)).map(([id,v])=>({id,name:SPECS[id].name,...v,focused:v===e.pending,guard:v===e.pending?e.guard:null})).sort((a,b)=>Number(b.focused)-Number(a.focused)||a.ticks-b.ticks);}
 export function devHostileMarkers(state){return DEV_HOSTILES.map(id=>actorAt(state,id)).filter(Boolean).map(a=>({id:a.id,type:"actor_marker",storyRole:"hostile",name:SPECS[a.id].name,geometry:{x:a.x,y:a.y,w:1,h:1}}));}
-export function labParty(state,point){
- if(!state.buildingEdits?.labV1||!point)return;
- const e=state.encounter,a=e.actors[KUBA]??=createActor(KUBA);
+export function labParty(state,point,id=KUBA){
+ if(!state.buildingEdits?.labV1||!point||![KUBA,INN_ADVENTURER].includes(id))return;
+ const e=state.encounter,a=e.actors[id]??=createActor(id);
  Object.assign(a,{map:point.map,floor:0,x:point.x,y:point.y,cooldown:0});
- if(!e.members.includes(KUBA))e.members.push(KUBA);
+ if(!e.members.includes(id))e.members.push(id);
  return a;
 }
 export function clearArena(state){
@@ -345,6 +345,9 @@ export function consumeForCompanion(state,id,source,uid){
 }
 // PARTY-002B: M10 threshold, actual M07 supplies, no player inventory access.
 export const AUTO_SUPPLY_THRESHOLD=50;
+function medicalSupply(a,row){
+ return definition(row?.itemId)?.category==="medicine"&&row.condition>0&&Number.isSafeInteger(row.quantity)&&row.quantity>0&&!Object.values(a.equipment||{}).includes(row.uid)&&consumableEffects(row).some(e=>e.stat==="hp"&&e.amount>0);
+}
 function usableSupply(a,row,stat){
  if(!row||!Number.isSafeInteger(row.quantity)||row.quantity<1||row.condition<=0)return false;
  const flask=Boolean(definition(row.itemId)?.waterCapacity);
@@ -614,9 +617,29 @@ export function companionTactic(state,a){
  if(active&&a.order==="assist"){
   const roles=companionRoleView(a);
   if(roles.assigned.includes("defender"))return {order:"guard",reason:"Rola obrońcy — osłona bohatera"};
+  if(roles.assigned.includes("medic")&&!roles.assigned.some(r=>r==="warrior"||r==="defender"||r==="marksman"&&roles.ranged))return {order:"follow",reason:roles.medicine?"Medyk — wsparcie rannych":"Medyk — brak środków leczniczych"};
   if(roles.assigned.includes("marksman")&&!roles.ranged&&!roles.assigned.includes("warrior"))return {order:"follow",reason:"Strzelec — brak sprawnego łuku lub strzał"};
  }
  return {order:a.order,reason:""};
+}
+// M11 medic: real medicine from the assigned companion, one adjacent patient
+// and one action per cooldown. Explicit hold/follow/retreat and panic have priority.
+function medicAction(state,scene,a,events){
+ if(!combatActive(state)||!["assist","guard"].includes(a.order)||companionTactic(state,a).order==="retreat"||!normalizePartyRoles(a.roles).includes("medic")||a.cooldown||a.vitals.energy<5||combatActionBlocked(a.vitals,"light"))return false;
+ const p=state.player,patientList=[{actor:p,player:p,id:"player",name:"Bohater"},...localParty(state).map(j=>({actor:j,player:asPlayer(j),id:j.id,name:SPECS[j.id].name}))];
+ const meds=a.inventory.filter(row=>medicalSupply(a,row));if(!meds.length)return false;
+ const patients=patientList.filter(t=>{const v=t.player.vitals;return v?.hp>0&&distance(a,t.actor)<=5&&(a.order!=="guard"||distance(t.actor,p)<=2)&&(v.hp/vitalLimits(t.player).hp<=.5||v.statusEffects?.bleeding&&meds.some(row=>row.itemId==="bandage"));}).sort((x,y)=>x.player.vitals.hp/vitalLimits(x.player).hp-y.player.vitals.hp/vitalLimits(y.player).hp||distance(a,x.actor)-distance(a,y.actor));
+ const target=patients[0];if(!target)return false;
+ if(distance(a,target.actor)>1){if(stepToward(state,scene,a,target.actor,1)){a.cooldown=3;return true;}return false;}
+ if(target.actor!==a&&distance(a,target.actor)===0||distance(a,target.actor)===1&&!terrainStep(state,scene,a,target.actor))return false;
+ const hp=target.player.vitals.hp,missing=vitalLimits(target.player).hp-hp,bleeding=!!target.player.vitals.statusEffects?.bleeding;
+ const medicine=meds.filter(row=>missing>0||bleeding&&row.itemId==="bandage").sort((x,y)=>Number(bleeding&&y.itemId==="bandage")-Number(bleeding&&x.itemId==="bandage")||Math.abs(missing-consumableEffects(x).find(e=>e.stat==="hp").amount)-Math.abs(missing-consumableEffects(y).find(e=>e.stat==="hp").amount))[0];
+ if(!medicine)return false;
+ const proxy={player:target.player,inventory:a.inventory,equipment:a.equipment},r=consumeItem(proxy,medicine.uid);
+ if(!r.ok)return false;
+ target.actor.vitals=proxy.player.vitals;
+ a.vitals.energy=round(Math.max(0,a.vitals.energy-5));a.cooldown=8;
+ events.push(SPECS[a.id].name+" leczy: "+target.name+" · "+r.message);return true;
 }
 function stepRetreat(state,scene,a,enemy){
  if(distance(a,enemy)>=4)return false;
@@ -891,7 +914,7 @@ export function stepEncounter(state,scene,{moveCompanion=true,storyCamp=false,qu
  const s=j?nearestEnemy(state,j):null;
  if(j&&conditionEffects(asPlayer(j)).movable&&distance(j,p)===0){const tile=directions.map(([dx,dy,dir])=>({x:j.x+dx,y:j.y+dy,dir})).find(q=>q.x>=0&&q.y>=0&&q.x<scene.width&&q.y<scene.height&&!scene.blocked(q.x,q.y)&&!occupied(state,q.x,q.y,j.id));if(tile){j.x=tile.x;j.y=tile.y;j.direction=tile.dir;j.cooldown=2;changed=true;}}
  if(j&&j.vitals.hp>0&&!j.cooldown&&!combatActionBlocked(j.vitals,"light")){
-  const tactic=companionTactic(state,j);if(!scriptedActive(state)&&regionalActive(state)&&["assist","guard","retreat"].includes(tactic.order))return false;
+  const tactic=companionTactic(state,j);if(!scriptedActive(state)&&regionalActive(state))continue;if(scriptedActive(state)&&medicAction(state,scene,j,events)){changed=true;continue;}
  const assisting=e.active&&s?.vitals.hp>0&&(tactic.order==="assist"||tactic.order==="guard"&&distance(j,p)<=2),bow=isBow(j),arrows=ammoCount(j),burden=partyBurden(j),cost=Math.ceil(5*burden.energy);
   if(bow&&assisting&&arrows>0&&distance(j,s)>=1&&distance(j,s)<=holderGear(j).range&&shotTrace(state,scene,j,s,j.id).clear){
    if(j.vitals.energy>=cost){const ticks=holderGear(j).lightTicks;const r=fireBow(state,scene,j,j,s,j.id,false,partyAttributes(j),skillFor(j),feedback,events);if(r.ok){j.vitals.energy-=cost;j.cooldown=Math.max(3,ticks);j.direction=r.direction;events.push(r.message);changed=true;}}
@@ -1032,7 +1055,9 @@ export function stepRegionalCombat(state,scene){
   const p=state.player;
   for(const j of localParty(state)){
    const tactic=companionTactic(state,j);
-   if(j.cooldown||!conditionEffects(asPlayer(j)).movable||!["assist","guard","retreat"].includes(tactic.order))continue;
+   if(j.cooldown||!conditionEffects(asPlayer(j)).movable)continue;
+   if(medicAction(state,scene,j,events)){changed=true;continue;}
+   if(!["assist","guard","retreat"].includes(tactic.order))continue;
    const a=regionalEnemies(state).sort((x,y)=>distance(j,x)-distance(j,y))[0];if(!a)break;
    if(tactic.order==="retreat"){if(stepRetreat(state,scene,j,a)){j.cooldown=3;changed=true;}continue;}
    if(tactic.order==="guard"&&distance(j,p)>2){if(stepToward(state,scene,j,p,2)){j.cooldown=3;changed=true;}continue;}

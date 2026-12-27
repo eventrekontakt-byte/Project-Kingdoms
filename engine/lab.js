@@ -1,6 +1,6 @@
 import {mfsScene,registerMfs} from "./mfs/core.js?v=0.3.29";
 import {drawInteriorFurniture,drawInteriorTile} from "./mfs/interior-renderer.js?v=0.3.39";
-import {LAB,KUBA,DEV_HOSTILES,labParty,clearArena,spawnDevGroup,normalizeEncounter} from "../systems/party-combat.js?v=1.8.30";
+import {LAB,KUBA,INN_ADVENTURER,DEV_HOSTILES,labParty,clearArena,spawnDevGroup,normalizeEncounter} from "../systems/party-combat.js?v=1.8.30";
 import {RECIPES,normalizeCraftingSkills} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {addItems,normalizeInventory,normalizeEquipment,definition} from "../systems/inventory.js?v=1.2.0";
 import {normalizeVitals} from "../systems/vitals.js?v=1.3.4";
@@ -124,11 +124,19 @@ export function warpLab(state,goal,busy=()=>false){
  const yFor=(x,y)=>y*sc.width+x;
  const cells=[[0,0],[0,1],[1,0],[0,-1],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]].map(([u,v])=>({x:goal.x+u,y:goal.y+v,map:sc.id,floor:0,z:0})).filter(q=>free(q.x,q.y));
  if(!cells.length)throw Error("Brak wolnego miejsca.");
- const k=state.encounter.actors[KUBA];
- if(k&&cells.length<2)throw Error("Brak miejsca dla Kuby.");
+ const members=state.encounter.members.map(id=>state.encounter.actors[id]).filter(Boolean);
+ if(cells.length<members.length+1)throw Error("Brak wolnego miejsca dla całej drużyny.");
  clearArena(state);Object.assign(state.player,cells[0]);
- if(k)Object.assign(k,cells[1],{cooldown:0});
+ members.forEach((a,i)=>Object.assign(a,cells[i+1],{cooldown:0}));
  state.camera={x:cells[0].x+.5,y:cells[0].y+.5,zoom:1};state.paused=false;
+}
+export function addLabPartner(state,busy=()=>false){
+ if(!state.buildingEdits?.labV1||state.player.map!==LAB||state.encounter.members.includes(INN_ADVENTURER))return false;
+ const sc=mfsScene(LAB),p=state.player;
+ for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]]){
+  const x=p.x+dx,y=p.y+dy;if(sc.blocked(x,y)||sc.portals.has(y*sc.width+x)||busy(LAB,x,y)||Object.values(state.encounter.actors).some(a=>a.map===LAB&&a.x===x&&a.y===y))continue;
+  const a=labParty(state,{map:LAB,x,y},INN_ADVENTURER);if(a)return true;
+ }return false;
 }
 export function roundLab(state,style){
  if(!state.buildingEdits?.labV1||state.player.map!==LAB)return false;

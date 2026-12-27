@@ -615,3 +615,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-26 | 0.4.6.3 | M06: 18 profesji, egzaminy, regionalna reputacja dostaw | ../PROGRESSION-0.4.6.3.md |
 
 | 2026-12-26 | 0.4.6.4 | M06/M19: płatne zlecenia produkcyjne u 8 NPC | ../PROGRESSION-0.4.6.4.md |
+
+| 2026-12-27 | 0.4.7.1 | M11: uniwersalne rozkazy, medyk, drugi towarzysz testowy | ../PARTY-0.4.7.1.md |
