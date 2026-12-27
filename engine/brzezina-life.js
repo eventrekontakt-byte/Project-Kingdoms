@@ -1,3 +1,4 @@
+import {partyNegotiationBonus} from "../systems/party-support.js?v=1.0.0";
 import {normalizeContracts} from "../systems/dynamic-contracts.js?v=1.0.0";
 import {socialChance,resolveSocialCheck} from "../systems/social-checks.js?v=1.0.0";
 import {normalizeToll,finishTollOpponent,tollChoices,attemptToll} from "../systems/toll-resolution.js?v=1.0.0";
@@ -127,7 +128,7 @@ const lines={
  thug:"Trzy monety od koła. Piesi płacą podwójnie. Masz z tym jakiś problem?",
  chief:"Kruk uciekł? Został mi jeszcze ten rozkaz. Kto mi udowodni, że jest fałszywy?"
 };
-const breadSpec=q=>({attribute:"CHA",skill:"persuasion",difficulty:14,modifier:Math.max(-10,Math.min(10,q.localReputation||0))});
+const breadSpec=(q,state)=>{const support=partyNegotiationBonus(state,"persuasion");return {attribute:"CHA",skill:"persuasion",difficulty:14,modifier:Math.max(-10,Math.min(10,q.localReputation||0))+support,support};};
 const usableBread=s=>(s.inventory||[]).filter(r=>r.itemId==="bread"&&r.legal==="legal"&&r.condition>0&&Number.isSafeInteger(r.quantity)&&r.quantity>0&&!Object.values(s.equipment||{}).includes(r.uid));
 const enoughBread=s=>usableBread(s).reduce((n,r)=>n+r.quantity,0)>=3;
 export function choices(a,q,state){
@@ -141,7 +142,7 @@ export function choices(a,q,state){
  if(a.id==="elder"&&q.stage===4){line="Wozy znów przejeżdżają. Przyjmij zapasy na drogę.";offer("finish","Odbierz 3 chleby i 2 bandaże");}
  if(a.id==="inn"&&!q.fish)offer("rod","Przyjmij wędkę i 3 ziarna");
  if(a.id==="inn"&&q.fish===1){line="Na zachodzie, przy brzegu (15, 53), użyj interakcji i wybierz łowienie.";offer("fish","Oddaj rybę za 2 pieczone ryby");}
- if(a.id==="inn"&&q.fish===1&&state&&!q.fishCheck&&enoughBread(state)){const p=socialChance(state.player,breadSpec(q));if(p)offer("social-bread","[Perswazja · CHA "+Number(p.value.toFixed(1))+" · "+p.chance+"%] Zaproponuj 3 chleby zamiast ryby (+4 reputacji, bez nagrody rzeczowej).");}
+ if(a.id==="inn"&&q.fish===1&&state&&!q.fishCheck&&enoughBread(state)){const spec=breadSpec(q,state),p=socialChance(state.player,spec);if(p)offer("social-bread","[Perswazja · CHA "+Number(p.value.toFixed(1))+" · "+p.chance+"%"+(spec.support?" · negocjator +"+spec.support+" pkt proc.":"")+"] Zaproponuj 3 chleby zamiast ryby (+4 reputacji, bez nagrody rzeczowej).");}
  if(a.id==="smith"&&!q.letter)offer("letter","Zabierz list do strażnicy");
  if(a.id==="guard"&&q.letter===1)offer("seal","Weź odcisk pieczęci");
  if(a.id==="smith"&&q.letter===2)offer("verify","Porównaj pieczęcie · 2 bandaże");
@@ -166,7 +167,7 @@ export function act(state,v,a,id,roll){
  if(!q||!v.actors.includes(a)||!present(a,q)||(q.fight&&q.fight.id!==a.id)||p.map!==a.map||p.floor!==0||dist(a,p)!==1||state.paused||state.worldMode||state.encounter?.active||!p.vitals?.hp||!choices(a,q,state).actions.some(([key])=>key===id))return "Podejdź na sąsiednie pole i wznów grę.";
  if(id==="social-bread"){
   if(q.fish!==1||q.fishCheck||!enoughBread(state))return "Potrzebujesz trzech legalnie zdobytych chlebów.";
-  const r=resolveSocialCheck(p,breadSpec(q),roll);if(!r)return "Nie udało się rozstrzygnąć próby.";
+  const r=resolveSocialCheck(p,breadSpec(q,state),roll);if(!r)return "Nie udało się rozstrzygnąć próby.";
   q.fishCheck={success:r.success,chance:r.chance};
   if(!r.success)return "Perswazja — niepowodzenie ("+r.chance+"%). Wera nadal prosi o rybę. Chleb pozostaje w ekwipunku.";
   let left=3;for(const row of usableBread(state)){const n=Math.min(left,row.quantity);row.quantity-=n;left-=n;if(!row.quantity)state.inventory.splice(state.inventory.indexOf(row),1);if(!left)break;}

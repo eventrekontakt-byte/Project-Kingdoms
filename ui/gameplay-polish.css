@@ -113,3 +113,12 @@ body[data-combat=true] #toast{top:48px;bottom:auto}
 
 #partyMemberPicker:not([hidden]){display:grid;gap:4px;padding:6px 0;border-bottom:1px solid var(--panel-rim)}
 #partyMemberPicker select{width:100%;min-height:34px;background:#282722;color:#ece2c9;border:1px solid var(--panel-rim);padding:4px 6px}
+
+/* Prevent compressed auto-grid tracks from overlapping neighboring hit targets. */
+.inventory-pack{container-type:inline-size}
+#inventoryList{grid-auto-rows:max-content;align-items:start}
+@supports (width:1cqw){
+ #inventoryList{grid-auto-rows:calc((100cqw - 15px)/6);align-items:stretch}
+ #inventoryList>.inventory-item,#inventoryList>.inventory-empty-cell{box-sizing:border-box;width:100%;height:100%;aspect-ratio:auto;margin:0;min-height:0;min-width:0;align-self:stretch}
+ @media(max-width:400px){#inventoryList{grid-auto-rows:calc((100cqw - 12px)/5)}}
+}

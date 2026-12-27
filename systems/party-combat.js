@@ -54,7 +54,7 @@ export function hostileRetreatReason(a,healthRatio){
 export const PARTY_ORDERS=Object.freeze(["assist","follow","hold","guard","retreat"]);
 // GMS M11 roles are duties, not classes or M05 specialization levels.
 export const PARTY_ROLES=Object.freeze({warrior:"Wojownik",defender:"Obrońca",marksman:"Strzelec",mage:"Mag",medic:"Medyk",scout:"Zwiadowca",specialist:"Specjalista",logistician:"Logistyk",negotiator:"Negocjator",commander:"Dowódca"});
-export const ACTIVE_PARTY_ROLES=Object.freeze(["warrior","defender","marksman","medic","logistician","commander"]);
+export const ACTIVE_PARTY_ROLES=Object.freeze(["warrior","defender","marksman","medic","logistician","commander","scout","negotiator"]);
 function normalizePartyRoles(raw){
  const roles=ACTIVE_PARTY_ROLES.filter(role=>Array.isArray(raw)&&raw.includes(role));
  return roles.length?roles:["warrior"];
@@ -65,7 +65,7 @@ export function setCompanionRoles(state,id,roles){
 }
 export function companionRoleView(a){
  const roles=normalizePartyRoles(a.roles),ranged=isBow(a)&&ammoCount(a)>0,medicine=a.inventory.reduce((n,row)=>n+(medicalSupply(a,row)?row.quantity:0),0);
- return {assigned:roles,labels:roles.map(role=>PARTY_ROLES[role]),ranged,medicine,ready:roles.includes("warrior")||roles.includes("defender")||roles.includes("marksman")&&ranged||roles.includes("medic")&&medicine>0||roles.includes("logistician")&&a.loyalty>=20&&(companionSupplyView(a).food>0||companionSupplyView(a).water>0)||roles.includes("commander")&&a.loyalty>=20};
+ return {assigned:roles,labels:roles.map(role=>PARTY_ROLES[role]),ranged,medicine,ready:roles.includes("warrior")||roles.includes("defender")||roles.includes("marksman")&&ranged||roles.includes("medic")&&medicine>0||roles.includes("logistician")&&a.loyalty>=20&&(companionSupplyView(a).food>0||companionSupplyView(a).water>0)||roles.includes("commander")&&a.loyalty>=20||roles.some(r=>r==="scout"||r==="negotiator")&&a.loyalty>=40};
 }
 export const KUBA="dev.kuba",LAB="brzezina_001.poligon";
 const combatMap=map=>map===MAP||map===LAB||map==="brzezina_001";
@@ -644,6 +644,7 @@ export function companionTactic(state,a){
   if(!roles.assigned.some(r=>r==="warrior"||r==="defender"||r==="marksman"&&roles.ranged)){
    if(roles.assigned.includes("commander"))return {order:"follow",reason:a.loyalty<20?"Dowódca — odmawia wsparcia":"Dowódca — wspiera morale"};
    if(roles.assigned.includes("logistician"))return {order:"follow",reason:"Logistyk — unika bezpośredniej walki"};
+   if(roles.assigned.includes("scout")||roles.assigned.includes("negotiator"))return {order:"follow",reason:"Wsparcie pozabojowe — podąża za bohaterem"};
   }
  }
  return {order:a.order,reason:""};

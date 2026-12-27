@@ -1,3 +1,4 @@
+import {partyNegotiationBonus} from "./party-support.js?v=1.0.0";
 // Local Brzezina conflict state. One outcome per actual opponent, no repeat awards.
 import {socialChance,resolveSocialCheck} from "./social-checks.js?v=1.0.0";
 const routes=new Set(["combat","persuasion","intimidation","evidence"]);
@@ -40,16 +41,16 @@ function context(state,actor,id){
  if(q.tollChecks?.[key])return null;
  const difficulty=(actor==="thug"?{persuade:23,intimidate:26,reason:18}:{persuade:34,intimidate:38,reason:24})[id];
  const modifier=(q.letter===3?14:0)+(q.fish===2?10:0)+clamp(q.localReputation||0,-10,10);
- return {key,...s,difficulty,modifier};
+ const support=partyNegotiationBonus(state,s.skill);return {key,...s,difficulty,modifier:modifier+support,support};
 }
 export function tollChoices(state,actor){
- return Object.keys(specs).flatMap(id=>{const c=context(state,actor,id);const p=c&&socialChance(state.player,c);return p?[["social-"+id,"["+c.label+" · "+c.attribute+" "+Number(p.value.toFixed(1))+" · "+p.chance+"%] "+c.text]]:[];});
+ return Object.keys(specs).flatMap(id=>{const c=context(state,actor,id);const p=c&&socialChance(state.player,c);return p?[["social-"+id,"["+c.label+" · "+c.attribute+" "+Number(p.value.toFixed(1))+" · "+p.chance+"%"+(c.support?" · negocjator +"+c.support+" pkt proc.":"")+"] "+c.text]]:[];});
 }
 export function attemptToll(state,actor,id,roll){
  const c=context(state,actor,id);if(!c)return {ok:false,message:"Ta próba nie jest już dostępna. Zdobądź nowe dowody lub wybierz inne rozwiązanie."};
  const result=resolveSocialCheck(state.player,c,roll);if(!result)return {ok:false,message:"Nie można rozstrzygnąć próby."};
  const q=state.brzezina;q.tollChecks??={};q.tollChecks[c.key]={success:result.success,chance:result.chance,roll:result.roll};
- const prefix=c.label+" — "+(result.success?"sukces":"niepowodzenie")+" ("+result.chance+"%). ";
+ const prefix=c.label+" — "+(result.success?"sukces":"niepowodzenie")+" ("+result.chance+"%"+(c.support?", wsparcie negocjatora +"+c.support+" pkt proc.":"")+"). ";
  if(result.success){finishTollOpponent(q,actor,c.route);return {ok:true,success:true,message:prefix+names[actor]+" ustępuje. "+(actor==="thug"?"Zdradza kryjówkę Sęka.":"Trakt jest wolny.")};}
  return {ok:true,success:false,message:prefix+names[actor]+" odmawia. Możesz spróbować innego podejścia lub wrócić z nowym dowodem albo wsparciem warty."};
 }

@@ -1,3 +1,5 @@
+import {PERKS} from "../systems/progression.js";
+import {SPECIALIZATIONS} from "../systems/specializations.js";
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
 import {mkdir,unlink,symlink,utimes,readFile} from "node:fs/promises";
@@ -90,10 +92,10 @@ try{
  assert.match(await page.locator("#characterLevel").textContent(),/Poziom 1 \/ 100/);
  assert.equal(await page.locator("#characterDevelop button:disabled").count(),8);
  await page.locator("#characterPerkDetails summary").click();
- assert.equal(await page.locator("#characterPerks [data-perk]").count(),8);
- assert.equal(await page.locator("#characterPerks button:disabled").count(),8);
- await page.locator("#characterSpecializationDetails summary").click();assert.equal(await page.locator("#characterSpecializations button:disabled").count(),6);
- await page.locator("#characterSpecializationFilter").selectOption("craft");assert.equal(await page.locator("#characterSpecializations button:disabled").count(),21);
+ assert.equal(await page.locator("#characterPerks [data-perk]").count(),PERKS.length);
+ assert.equal(await page.locator("#characterPerks button:disabled").count(),PERKS.length);
+ await page.locator("#characterSpecializationDetails summary").click();assert.equal(await page.locator("#characterSpecializations button:disabled").count(),SPECIALIZATIONS.filter(s=>s.group==="combat").length);
+ await page.locator("#characterSpecializationFilter").selectOption("craft");assert.equal(await page.locator("#characterSpecializations button:disabled").count(),SPECIALIZATIONS.filter(s=>s.group==="craft").length);
  await page.locator("#characterClose").click();
  await page.locator("#characterPanel").waitFor({state:"hidden"});
  const fresh=await read();

@@ -56,10 +56,11 @@ const v=populate(bundle,q,p,clock),smith=v.day.residents.find(n=>n.id==="smith")
 const sell=offers(state,smith).find(o=>!o.buy&&o.k==="dagger");assert.ok(sell);assert.equal(exchangeBasket(state,v,smith,[{...sell,quantity:1}]).ok,true);assert.equal(qty(state,"dagger"),0);assert.ok(q.market.shops.smith.lots.some(r=>r.itemId==="dagger"&&r.creator==="gracz"));
 console.log("PASS physical ore → charcoal → ingot → blade → merchant (quality/provenance retained)");
 const m=marketState(),s=m.shops.smith;
-Object.assign(s.stock,{wood:2,charcoal:0,"iron-ore":0,"iron-bar":0,axe:3,pickaxe:2});
+Object.assign(s.stock,{wood:2,charcoal:0,"iron-ore":0,"iron-bar":0,axe:3,pickaxe:2,"iron-helmet":2,"iron-nails":18,"iron-rivets":24,"iron-bracers":2});
 putStock(s,"iron-ore",{lots:normalizeInventory([{itemId:"iron-ore",quantity:4,quality:"excellent",origin:node.id}])},"smith");
 settle(m,[{...smith,phase:"work",working:true,arrived:true,waiting:false,activity:"praca",offset:0}],{day:1,hour:8,minute:0});
 assert.equal(s.stock.wood,0);assert.equal(s.stock.charcoal,0);assert.equal(s.stock["iron-ore"],0);assert.equal(s.stock["iron-bar"],2);
+assert.equal(s.lots.filter(r=>r.itemId==="iron-bar").reduce((n,r)=>n+r.quantity,0),2);
 assert.ok(s.lots.filter(r=>r.itemId==="iron-bar").every(r=>r.quality==="excellent"&&r.creator.endsWith(".smith")));
 assert.deepEqual(marketState(m),m);
 console.log("PASS NPC multi-step manufacture actually consumes fuel and ore, output quality from material lots, save");

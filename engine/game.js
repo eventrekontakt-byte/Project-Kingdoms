@@ -1,3 +1,4 @@
+import {partyScoutBonus,partyNegotiationBonus} from "../systems/party-support.js?v=1.0.0";
 import {employmentOffers,completeEmployment} from "../systems/employment.js?v=1.0.0";
 import {professionExams,certifyProfession} from "../systems/professions.js?v=1.0.0";
 import {studyBook} from "../systems/book-study.js?v=1.0.0";
@@ -356,7 +357,7 @@ function localExploration(){
  if(strategic?.active()||!activeCampaignId&&!outdoorMap(state.player.map))return null;
  const p=state.player,{w,h}=mapSize(p.map),weather=environmentWeather(),outside=outdoorMap(p.map);
  const opaque=(x,y)=>{const t=tileAt(p.map,p.floor,x,y);if(["wall","rock","rampart","void"].includes(t))return true;if(t==="door"){const d=doorAt(p.map,p.floor,x,y);return !!d&&(state.doors[d.id]||d.initial)!=="open";}return false;};
- return explorer.observe({memory:state.exploration??={},map:p.map,floor:p.floor,w,h,x:p.x,y:p.y,radius:observationRadius(state.clock,weather,outside),revision:JSON.stringify(state.doors||{}),opaque});
+ return explorer.observe({memory:state.exploration??={},map:p.map,floor:p.floor,w,h,x:p.x,y:p.y,radius:observationRadius(state.clock,weather,outside)+(outside&&!combatActive(state)?partyScoutBonus(state):0),revision:JSON.stringify(state.doors||{}),opaque});
 }
 function refreshMinimap(force=false){minimap.refresh(force);}
 function regionalBlock(x,y){return state.player.map!=="prologue_001"&&faunaActors(state).some(a=>a.hp>0&&a.x===x&&a.y===y&&FAUNA_SPECIES[a.species]?.damage);}
@@ -754,6 +755,7 @@ function openLab(){
  btn("Drużyna • test dowódcy",()=>{labWarp(hub);if(!state.encounter.members.includes(INN_ADVENTURER)&&!addLabPartner(state,(map,x,y)=>!!npcWorld.at(state,{map,floor:0},x,y)))throw Error("Brak miejsca dla Marka.");
   const a=state.encounter.actors[KUBA],m=state.encounter.actors[INN_ADVENTURER];a.loyalty=85;a.vitals.morale=100;a.vitals.energy=100;a.order="assist";m.loyalty=45;m.vitals.morale=25;m.order="assist";m.bond.events=m.bond.events.filter(e=>e.kind!=="rally");delete m.bond.counts.rally;setCompanionRoles(state,KUBA,["commander"]);labWarp(arena);if(!roundLab(state,"melee"))throw Error("Brak przeciwników.");
  });
+ btn("Drużyna • test zwiadowcy i negocjatora",()=>{labWarp(hub);const a=state.encounter.actors[KUBA];a.loyalty=85;Object.assign(a.vitals,{morale:100,energy:100,satiety:100,hydration:100,rest:100});a.order="follow";setCompanionRoles(state,KUBA,["scout","negotiator"]);notify("Zwiad +"+partyScoutBonus(state)+" pól · negocjacje +"+partyNegotiationBonus(state,"persuasion")+" pkt proc.");});
  el("h3","Hala rzemiosła");
  el("p","Po przeniesieniu użyj E. Zestaw surowców zawiera składniki wybranego przepisu.");
  const scene=mfsScene(LAB);

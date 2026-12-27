@@ -1,3 +1,6 @@
+# Alpha 0.4.7.4 — Party 2.0: zwiadowca i negocjator
+Zwiadowca zwiększa pole widzenia, negocjator wspiera rzeczywiste próby społeczne, zależnie od relacji i stanu. Poprawki siatki ekwipunku i regresji. [Raport](docs/PARTY-0.4.7.4.md).
+
 # Alpha 0.4.7.3 — Party 2.0: logistyk i dowódca
 Logistyk dzieli się realnymi zapasami, dowódca wspiera morale w obu trybach walki, lojalność ogranicza współpracę; naprawiono regresje dialogów i zapisu relacji. [Raport](docs/PARTY-0.4.7.3.md).
 

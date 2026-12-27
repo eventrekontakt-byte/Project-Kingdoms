@@ -48,3 +48,20 @@ assert.match(act(f.state,f.v,wera,"social-bread",()=>0),/sukces/);assert.equal(f
 const fail=make(),w=near(fail,"inn");fail.q.fish=1;fail.state.inventory=[{uid:"a",itemId:"bread",quantity:3,legal:"legal",condition:100}];act(fail.state,fail.v,w,"social-bread",()=>.99);assert.equal(fail.q.fish,1);assert.equal(fail.state.inventory[0].quantity,3);assert.ok(!choices(w,fail.q,fail.state).actions.some(([id])=>id==="social-bread"));assert.ok(choices(w,fail.q,fail.state).actions.some(([id])=>id==="fish"));
 updateQuests(f.state,QUESTS);const meal=journalView(f.state,QUESTS).tasks.find(q=>q.id==="side.board-fish.v1");assert.equal(meal.status,"success");assert.match(meal.outcomes[0].label,/chleba/);
 console.log("PASS alternative meal, legal inventory, no item loss on failure, normal fallback and journal outcome");
+
+// Real conversation uses the same support in preview and roll; the original
+// evidence/attempt guard remains authoritative.
+const {INN_ADVENTURER,normalizeEncounter,setCompanionRoles}=await import("../systems/party-combat.js");
+const {partyNegotiationBonus}=await import("../systems/party-support.js");
+const {mfsScene}=await import("../engine/mfs/core.js?v=0.3.29");
+function addNegotiator(t){
+ const p=t.state.player,sc=mfsScene(p.map),pos=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:p.x+dx,y:p.y+dy})).find(pos=>!sc.blocked(pos.x,pos.y)&&!sc.doors?.has(pos.y*sc.width+pos.x));assert.ok(pos);
+ t.state.encounter=normalizeEncounter({version:1,members:[INN_ADVENTURER],actors:{[INN_ADVENTURER]:{...pos,map:p.map}}});
+ const a=t.state.encounter.actors[INN_ADVENTURER];a.loyalty=85;Object.assign(a.vitals,{satiety:100,hydration:100,rest:100,energy:100,morale:100});assert.ok(setCompanionRoles(t.state,INN_ADVENTURER,["negotiator"]));assert.equal(partyNegotiationBonus(t.state,"persuasion"),8);return a;
+}
+const n=make(),k=near(n,"thug");const chance=label=>Number(label.match(/([\d.]+)%/)[1]);
+const label=()=>choices(k,n.q,n.state).actions.find(([id])=>id==="social-persuade")[1],before=chance(label());addNegotiator(n);
+assert.equal(chance(label()),before+8);assert.match(label(),/negocjator \+8/);
+assert.match(act(n.state,n.v,k,"social-persuade",()=> (before+4)/100),/sukces/);assert.equal(n.q.stage,3);assert.equal(n.q.tollChecks["thug:persuade:0"].chance,before+8);
+const mealSupport=make(),w2=near(mealSupport,"inn");mealSupport.q.fish=1;mealSupport.state.inventory=[{uid:"a",itemId:"bread",quantity:3,legal:"legal",condition:100}];const mealLabel=()=>choices(w2,mealSupport.q,mealSupport.state).actions.find(([id])=>id==="social-bread")[1],mealBefore=chance(mealLabel());addNegotiator(mealSupport);assert.equal(chance(mealLabel()),mealBefore+8);assert.match(act(mealSupport.state,mealSupport.v,w2,"social-bread",()=> (mealBefore+4)/100),/sukces/);assert.equal(mealSupport.q.fishCheck.chance,mealBefore+8);assert.equal(mealSupport.state.inventory.length,0);
+console.log("PASS M11: support changes the outcome of actual toll and meal checks, same preview and committed odds");
