@@ -1,3 +1,6 @@
+# Alpha 0.4.8.2 — Interaction 2.0: produkcja i stanowiska
+Rezerwacje żaren i pieca w Koronogrodzie, walidacja MFS podczas pracy i drogi, przerwanie animacji i produkcji bez rozliczenia przy utracie stanowiska, korekty QA. [Raport](INTERACTION-0.4.8.2.md).
+
 # Alpha 0.4.8.1 — Interaction 2.0: rezerwacje miejskie
 Wspólny cykl rezerwacji i przerwania publicznych stanowisk Koronogrodu; fizyczne pola siedzisk i podejścia, jeden aktywny task, kontrola stanu oraz korekta testu warsztatu. [Raport](INTERACTION-0.4.8.1.md).
 

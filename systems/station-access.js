@@ -22,21 +22,30 @@ function matchesPose(pose,o,st,scene){
  if(o.geometry?.type!=="rect"||!Number.isFinite(pose.x)||!Number.isFinite(pose.y))return false;
  const cell=nearest(o.geometry,st.approach);return Math.floor(pose.x)===cell.x&&Math.floor(pose.y)===cell.y;
 }
+// Production workers retain their street anchor separately; their physical
+// claim belongs to the interior MFS scene and is derived from the live job.
+function workMatches(a,scene,o,st){
+ const w=a.work;
+ if(!w||a.danger||w.target?.map!==scene.id||!["enter","perform"].includes(w.phase))return false;
+ const keys=stationResourceKeys(o,st);
+ return Array.isArray(w.resourceKeys)?w.resourceKeys.some(k=>keys.includes(k)):w.station===st.id;
+}
+const routineMatches=(a,scene,st,phase)=>a.map===scene.id&&a.routine?.stationId===st.id&&a.routine.phase===phase;
 export function stationClaim(state,scene,o,st){
  const actors=new Set([...(state.npcs||[]),...Object.values(state.encounter?.actors||{}),...(sources.get(state)?.()||[])]);
  const at={...st.approach,map:scene.id,floor:0};
  for(const a of actors){if(!active(a))continue;
-  if(same(a,at)||matchesPose(a.furniturePose,o,st,scene)||a.routine?.stationId===st.id&&a.routine.phase==="perform")return {status:"occupied",actorId:a.id};
+  if(same(a,at)||matchesPose(a.furniturePose,o,st,scene)||routineMatches(a,scene,st,"perform")||workMatches(a,scene,o,st)&&a.work.phase==="perform")return {status:"occupied",actorId:a.id};
  }
  for(const a of actors){if(!active(a)||a.waiting)continue;
   const [target,pose]=targetFor(a);
-  if(target?.map===pose?.map&&matchesPose(pose,o,st,scene)||same(target,at)||a.routine?.stationId===st.id&&a.routine.phase==="travel")return {status:"reserved",actorId:a.id};
+  if(target?.map===pose?.map&&matchesPose(pose,o,st,scene)||same(target,at)||routineMatches(a,scene,st,"travel")||workMatches(a,scene,o,st)&&a.work.phase==="enter")return {status:"reserved",actorId:a.id};
  }
  return {status:"free"};
 }
 export function stationAccess(state,object,action,scene=mfsScene(state?.player?.map),stationId=null){
  const p=state?.player,fail=(status,message)=>({ok:false,status,message});
- if(!p||!scene||scene.id!==p.map||p.floor!==0||state.paused||state.worldMode||state.encounter?.active||p.vitals?.hp===0||p.vitals?.statusEffects?.stun||p.vitals?.statusEffects?.knockdown)return fail("unavailable","Nie można teraz korzystać ze stanowiska.");
+ if(!p||!scene||scene.id!==p.map||p.floor!==0||state.paused||state.worldMode||state.cityTask||state.encounter?.active||p.vitals?.hp===0||p.vitals?.statusEffects?.stun||p.vitals?.statusEffects?.knockdown)return fail("unavailable","Nie można teraz korzystać ze stanowiska.");
  if(!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.x<0||p.y<0||p.x>=scene.width||p.y>=scene.height||scene.blocked(p.x,p.y)||scene.portals?.has(p.y*scene.width+p.x))return fail("unavailable","Podejdź do właściwego stanowiska.");
  const door=scene.doors?.get(p.y*scene.width+p.x);if(door&&(state.doors?.[door.id]||door.initial)!=="open")return fail("unavailable","Przejście jest zamknięte.");
  const o=scene.records.get(object?.id);

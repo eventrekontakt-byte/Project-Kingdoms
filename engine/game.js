@@ -88,6 +88,7 @@ import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.9.2";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
 import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.215";
+import {workshopPose} from "./city-workshop.js?v=1.2.0";
 import {stationLabel,localStation,stationOptions,beginStationTask,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.5";
 import {relationshipView} from "./city-relations.js?v=1.0.0";
 import {socialView} from "./city-social.js?v=1.7.0";
@@ -987,7 +988,7 @@ function drawNPCs(cx,cy,w,h,size,actors=npcs,depth=[],onSprite=()=>{},fog=null){
   if(sx<-size||sy<-size||sx>w+size||sy>h+size)continue;
   inFrame++;
   depth.push({id:n.id,depth:furniture?.depth??y+.88,priority:furniture?2:0,draw:()=>{
-  const pose=furniture||(!walking&&n.innActivity==="work"?{clip:"work",direction:n.direction,dx:0,dy:0}:null)||(!walking&&n.phase==="errand"&&n.errandStarted!=null?{clip:"work",direction:n.direction,dx:0,dy:0}:!walking&&n.working&&n.bedFurniture?{clip:"work",direction:n.direction,dx:0,dy:0}:!walking&&n.work?.phase==="perform"?{clip:"work",direction:n.direction,dx:0,dy:0}:!walking&&n.indoor&&!n.work&&!n.home?.sleep?.walk&&n.home?.sleep?.minutes<480?{clip:"sleep",direction:n.direction,dx:0,dy:0}:!walking&&n.routine&&marketGraph?stationPose(marketGraph,n,n.routine):null);
+  const pose=furniture||(!walking&&n.innActivity==="work"?{clip:"work",direction:n.direction,dx:0,dy:0}:null)||(!walking&&n.phase==="errand"&&n.errandStarted!=null?{clip:"work",direction:n.direction,dx:0,dy:0}:!walking&&n.working&&n.bedFurniture?{clip:"work",direction:n.direction,dx:0,dy:0}:!walking&&n.work?.phase==="perform"?workshopPose(cityBundle,n):!walking&&n.indoor&&!n.work&&!n.home?.sleep?.walk&&n.home?.sleep?.minutes<480?{clip:"sleep",direction:n.direction,dx:0,dy:0}:!walking&&n.routine&&marketGraph?stationPose(marketGraph,n,n.routine):null);
   const sleeping=furniture?.clip==="sleep",sitting=furniture?.clip==="sit";
   let rendered;
   if(sleeping){

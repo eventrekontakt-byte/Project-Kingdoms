@@ -637,3 +637,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-27 | 0.4.8.0 | RRS: wspólny resolver, zajęcie/rezerwacja, ochrona siedzeń i poprawki CI | ../INTERACTION-0.4.8.0.md |
 
 | 2026-12-27 | 0.4.8.1 | RRS/DNS: rezerwacje publicznych stanowisk, przerwanie i test regresji | ../INTERACTION-0.4.8.1.md |
+
+| 2026-12-27 | 0.4.8.2 | RRS/DNS: żarna i piec, rezerwacja pracy i zwalnianie, kontrola animacji, regresje QA | ../INTERACTION-0.4.8.2.md |

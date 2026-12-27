@@ -191,7 +191,7 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
   const a=actors[(start+i)%actors.length];
   if(a.talk||listening(a)||now<a.nextMove||a.routine?.phase==="perform")continue;
   if(a.work){
-   if(routines&&steps<CITY_NPC_RULES.stepsPerTick&&stepWorkshop(bundle,a,actors,player,doors,minute,now,used,depots(bundle,graph),clock)){steps++;changed=true;}
+   if(routines&&steps<CITY_NPC_RULES.stepsPerTick&&stepWorkshop(bundle,a,[...actors,...external],player,doors,minute,now,used,depots(bundle,graph),clock)){steps++;changed=true;}
    continue;
   }
   if(a.home.sleep){
@@ -274,7 +274,7 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
    if(at===job.cell){
     if(needsWorkshop(a)){
      if(steps>=CITY_NPC_RULES.stepsPerTick)continue;
-     if(startWorkshop(bundle,a,job,actors,player,doors,now)){
+     if(startWorkshop(bundle,a,job,[...actors,...external],player,doors,now)){
       steps++;used.delete(at);reserved.add(at);changed=true;
      }else a.nextMove=now+880;
      continue;

@@ -1,0 +1,10 @@
+# 0.4.8.2 — Interaction 2.0 / produkcja Koronogrodu
+
+D029, MDS §65–67. Rozszerzenie dwóch istniejących fizycznych produkcji DNS (żarna i piec), bez rozszerzenia fabuły i map.
+
+- Stanowisko produkcyjne ma runtime target z ID sceny i klucze zasobów wyprowadzane z rzeczywistego MFS. Resolver RRS rozpoznaje rezerwację w drodze i zajęcie podczas pracy. Zakończenie lub przerwanie zwalnia rezerwację, rzeczywiste pole zajmuje postać do zejścia z niego. Istniejąca blokada wejścia kolejnego pracownika do warsztatu trwa do wyjścia poprzedniego, by zachować logistykę ruchu. Imienne NPC i drużyna są uwzględniane w ruchu po wnętrzu.
+- Kontrola aktualnego wyposażenia, capacity, akcji, podejścia i kolizji niezależnie od cache. Usunięcie stanowiska anuluje drogę albo pracę bez rozliczenia, odtworzenie pozwala rozpocząć nową czynność. Realna produkcja nadal weryfikuje zawartość magazynu, płace, zawód i termin. Nie ma dodatkowej serializacji roszczeń: odtworzenie z istniejącego zapisu i MFS.
+- Animacja pracy tylko przy aktualnym, fizycznie osiągniętym stanowisku i poprawnym stanie aktora. Gracz z aktywnym zadaniem miejskim nie może rozpocząć innej akcji RRS.
+- Poprawka CI Brzezina: rzeczywiste zależności adaptera VM (obecność Marka i wrogowie), test widoczności przechodzi lokalnie. City runtime: asercja animacji krótkiego ciosu przed pauzą w tym samym zadaniu przeglądarki, nadal sprawdza realny cios, animację, pauzę i zapis; hipoteza opóźnienia automatyzacji, wymaga potwierdzenia w CI. Lokalny brak działającego Playwright/Chromium.
+- Node PASS: pełna seria City R1–R24, R21 wraz z nowymi scenariuszami rezerwacji, odtworzenia, anulowania, braku rozliczenia, przerwania drogi i odtworzenia stanowiska; station-access, Brzezina visibility, city-npc-panel, crafting (58 receptur), estate-production (8 typów), progression, offline-shell (734 URL / 86 modułów). Brak nowego testu przeglądarkowego w środowisku lokalnym.
+- Dalsze animacje narzędzi i aktualizacja wyglądu po zmianie wyposażenia pozostają kolejną partią. Nie dodano nowych punktów produkcyjnych ani alternatywnej ekonomii.

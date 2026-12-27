@@ -1,9 +1,9 @@
 import {readFile,writeFile} from "node:fs/promises";
 import assert from "node:assert/strict";
 // Publish immutable physical paths as well as a release-specific cache key.
-const release="040071";
+const release="040072";
 const groups={
- engine:["game","fauna-artwork","notice-board","lab","world-atlas","atlas-camera","atlas-areas","atlas-projection","resident-dialogue","npc-day","city-npc-routine","city-npc","city-runtime","city-social","city-stations","npc-market","npc-social","npc-world","brzezina-day","brzezina-life","brzezina-market","brzezina-residents","character-artwork","estate","city-crime","brzezina-mining","mining-art","brzezina-resources"],
+ engine:["game","fauna-artwork","notice-board","lab","world-atlas","atlas-camera","atlas-areas","atlas-projection","resident-dialogue","npc-day","city-npc-routine","city-npc","city-runtime","city-social","city-stations","city-workshop","npc-market","npc-social","npc-world","brzezina-day","brzezina-life","brzezina-market","brzezina-residents","character-artwork","estate","city-crime","brzezina-mining","mining-art","brzezina-resources"],
  ui:["journal","notice-board","world-atlas","inventory","trade","item-art","item-drag","item-layout","crafting","character-sheet","estate","estate-workshop","minimap","minimap-controls"],
  save:["storage"],
  systems:["dynamic-contracts","social-checks","toll-resolution","quest-feedback","station-access","object-use","seating","brzezina-meals","brzezina-equipment","brzezina-fire","chapter-sidequests","magic","journal","environment","specializations","progression","vitals","character-sheet","party-combat","tactical-grid","fauna","frontier","training","spellcasting","observations","quests","brzezina-crafting","crafting-catalog","interactions","estate-production","market-goods","mining","world-items","inventory","book-study","brzezina-forestry","professions","employment","party-bonds","party-progression","party-support","party-missions"]
