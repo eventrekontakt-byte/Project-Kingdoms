@@ -1,3 +1,4 @@
+import {recordBondStrike,resolveBondOpponent} from "./party-bonds.js?v=1.0.0";
 import {terrainBlocked,terrainStep,tacticalSearch} from "./tactical-grid.js?v=1.0.0";
 import {regional,regionalMap,population} from "./frontier.js?v=1.0.0";
 import {FAUNA_MAP,FAUNA_SPECIES as original,FAUNA_SPAWNS} from "../assets/catalogs/fauna/fauna-catalog.js?v=1.0.0";
@@ -108,13 +109,14 @@ export function regionalDefend(a,attacker,damage,{heavy=false,counter=false,rang
  if(kind==="parry")a.cooldown=Math.min(a.cooldown,2);
  return {damage:reduced,kind:kind==="parry"?"parry":"block"};
 }
-export function hitFauna(a,damage,state=null){
+export function hitFauna(a,damage,state=null,attackerId=null){
  if(!a||a.hp<=0||!Number.isFinite(damage)||damage<=0)return 0;
  const before=a.hp;if(FAUNA_SPECIES[a.species]?.damage)a.engaged=true;a.hp=Math.max(0,Math.round((a.hp-damage)*100)/100);a.mode=a.hp===0?"dead":a.species==="raven"?"flight":"flee";delete a.windup;delete a.guard;delete a.defenseDue;a.cooldown=0;a.hurtTicks=a.hp>0?2:0;if(a.hp===0){a.deathTicks=4;delete a.engaged;if(state&&regionalXP(a))awardGeneralXP(state,"regional:"+a.species,regionalXP(a));}a.alarmTicks=a.hp>0?12:0;
  if(REGIONAL_DEFENSE[a.species]){
   a.morale=Math.max(0,(a.morale??100)-Math.ceil(90*(before-a.hp)/FAUNA_SPECIES[a.species].hp));
   if(a.hp===0&&state)for(const peer of faunaActors(state)){if(peer!==a&&peer.hp>0&&REGIONAL_DEFENSE[peer.species]&&distance(a,peer)<=6)peer.morale=Math.max(0,(peer.morale??100)-25);}
  }
+ if(state&&FAUNA_SPECIES[a.species]?.damage){recordBondStrike(state,attackerId,a.id,before-a.hp,state.player?.map);if(!a.hp)resolveBondOpponent(state,a.id,state.player?.map);}
  return before-a.hp;
 }
 export function stepFauna(state,scene,onAttack=()=>{},resolveStrike=null){

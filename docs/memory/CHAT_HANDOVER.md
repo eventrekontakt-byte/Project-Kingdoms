@@ -1,5 +1,6 @@
-# Alpha 0.4.7.1 — Party 2.0 | checkpoint 2026-12-27
+# Alpha 0.4.7.2 — Party 2.0 | checkpoint 2026-12-27
 
+- Release 040062: Sześć progów lojalności, reakcje na realne leczenie, odpoczynek, potrzeby i walkę, samodzielny odwrót oraz odmowa walki, historia reakcji i scenariusze DEV. [Raport](../PARTY-0.4.7.2.md). Następnie 0.4.7.3: dalsze role i konsekwencje relacji, z zachowaniem ścieżki fabularnej do Gogosa.
 - Release 040061: Uniwersalny wybór członka drużyny, indywidualne role i rozkazy, aktywna rola medyka z prawdziwymi lekami, dodatkowy Marek na Poligonie DEV i poprawny limit bazowego LDR. [Raport](../PARTY-0.4.7.1.md).
 - Release 040060: 8 rzeczywistych pracodawców w Brzezinie i Koronogrodzie oferuje płatne zlecenia produkcyjne. Wypłata z funduszy NPC, prawdziwe zapasy, kwalifikacje, praktyka zawodowa, regionalna reputacja i limit czasu. [Raport](../PROGRESSION-0.4.6.4.md).
 - Release 040059: 18 profesji powiązanych z aktualnymi umiejętnościami, sześć stopni GMS, potwierdzanie kwalifikacji przez nauczycieli, obserwowanie dowolnej profesji i regionalna reputacja z rzeczywistych dostaw. [Raport](../PROGRESSION-0.4.6.3.md).

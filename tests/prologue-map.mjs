@@ -858,3 +858,6 @@ await import("./employment.mjs");
 
 // M11 active medic and per-member role regression.
 await import("./party-roles.mjs");
+
+// M11 event-driven loyalty and morale.
+await import("./party-bonds.mjs");

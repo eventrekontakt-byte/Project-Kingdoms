@@ -1,3 +1,6 @@
+# Alpha 0.4.7.2 — Party 2.0: lojalność i morale
+Sześć progów lojalności, reakcje na realne leczenie, odpoczynek, potrzeby i walkę, samodzielny odwrót oraz odmowa walki, historia reakcji i scenariusze DEV. [Raport](PARTY-0.4.7.2.md).
+
 # Alpha 0.4.7.1 — Party 2.0: indywidualne rozkazy i medyk
 Uniwersalny wybór członka drużyny, indywidualne role i rozkazy, aktywna rola medyka z prawdziwymi lekami, dodatkowy Marek na Poligonie DEV i poprawny limit bazowego LDR. [Raport](PARTY-0.4.7.1.md).
 
