@@ -1,3 +1,6 @@
+# Alpha 0.4.7.6 — Party 2.0: osobiste zadania
+Dwie pierwsze prośby towarzyszy, fizyczne dostawy, jednorazowe XP, konsekwencje dla relacji i dziennik. Naprawy NPC i panelu rozkazów. [Raport](PARTY-0.4.7.6.md).
+
 # Alpha 0.4.7.5 — Party 2.0: mag i specjalista
 Wszystkie 10 ról M11, rzeczywiste czary towarzyszy z własną maną i rzemieślnicze wsparcie specjalisty. [Raport](PARTY-0.4.7.5.md).
 

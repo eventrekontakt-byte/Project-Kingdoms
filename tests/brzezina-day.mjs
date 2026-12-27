@@ -14,6 +14,11 @@ const key=a=>[a.map,a.x,a.y].join(":");
 const p={...bundle.spawn,floor:0};
 p.vitals=normalizeVitals({},p);
 const q=villageState(),v=populate(bundle,q,p,clock(0));
+// World/estate/DEV portals may refer to a separately registered scene.
+const street=bundle.scenes.get(village),outer={...bundle,scenes:new Map(bundle.scenes)};
+const portals=new Map(street.portals),externalCell=street.tiles.findIndex((t,k)=>t==="road"&&!portals.has(k)&&!street.doors.has(k)&&!street.objects.has(k));
+assert.ok(externalCell>=0);portals.set(externalCell,{map:"external-test",x:1,y:1});outer.scenes.set(village,{...street,portals});
+const externalRuntime=populate(outer,villageState(),p,clock(0));assert.equal(externalRuntime.day.residents.length,19);
 const list=v.day.residents;
 assert.equal(list.length,19);
 assert.equal(new Set(list.map(a=>key(a.bed))).size,19);

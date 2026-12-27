@@ -1,3 +1,4 @@
+import {PARTY_MISSIONS,isPartyMission,partyMissionView,applyPartyMission,partyMissionTarget} from "../systems/party-missions.js?v=1.0.0";
 import {partyScoutBonus,partyNegotiationBonus} from "../systems/party-support.js?v=1.0.0";
 import {employmentOffers,completeEmployment} from "../systems/employment.js?v=1.0.0";
 import {professionExams,certifyProfession} from "../systems/professions.js?v=1.0.0";
@@ -321,7 +322,7 @@ function notify(message){
  next();
 }
 let pendingJasonReactions=[];
-const questCatalog=s=>[...QUESTS,...dynamicCatalog(s)];
+const questCatalog=s=>[...QUESTS,...PARTY_MISSIONS,...dynamicCatalog(s)];
 function refreshQuests(announce=true){
  // Prologue pilot is a local personal goal; never activate in legacy/other maps.
  const dynamicEvents=syncDynamicContracts(state,{create:(isBrzezinaDevMap(state.player.map)||isNewCity(state.player.map))&&!labActive()});
@@ -391,7 +392,7 @@ function updateCityPromises(){
  }
 }
 function updateJournalHud(){updateCityPromises();
- const book=$("villageDevBook");book.hidden=!!activeCampaignId||!isBrzezinaDevMap(state.player.map);
+ const book=$("villageDevBook");book.hidden=!!activeCampaignId||!isBrzezinaDevMap(state.player.map)||state.player.map===LAB;
  $("villageDevBookEstate").hidden=!!activeCampaignId||state.player.map!=="brzezina_001";
  if(!book.hidden&&brzezinaBundle&&!(activeCampaignId&&admittedBrzezina(state))){
   const residents=npcWorld.actors(state),out=residents.filter(a=>a.map===village).length,here=residents.filter(a=>a.map===state.player.map).length;
@@ -401,7 +402,7 @@ function updateJournalHud(){updateCityPromises();
   $("villageDevBook").textContent=book.textContent;$("villageDevBook").title=book.title;
   if(!villageRuntime){$("trackedQuestTitle").textContent="Mieszkańcy niedostępni";$("trackedQuestGoal").textContent=problem?.message||"Nie udało się uruchomić mieszkańców.";return;}
   const el=$("trackedQuestHud"),q=state.brzezina,rows=tasks(villageRuntime,q);
-  if(!BOARD_QUEST_IDS.has(selectedHudTask()?.id)&&selectedHudTask()?.category!=="dynamic"){
+  if(!BOARD_QUEST_IDS.has(selectedHudTask()?.id)&&selectedHudTask()?.category!=="dynamic"&&!isPartyMission(selectedHudTask()?.id)){
   const [title,goal]=rows.find(([,g])=>!g.startsWith("✓"))||rows[0];
   el.hidden=false;el.dataset.signature="brzezina";
   $("trackedQuestTitle").textContent=title;$("trackedQuestGoal").textContent=goal;
@@ -413,6 +414,7 @@ function tryJasonReaction(){if(state.player.map!=="prologue_001"||!pendingJasonR
 let speechTimer;function storySpeech(name,line){const el=$("storySpeech");el.textContent=name+": "+line;el.hidden=false;clearTimeout(speechTimer);speechTimer=setTimeout(()=>el.hidden=true,6500);}
 
 function activeQuestMarkers(fog){const task=selectedHudTask(),p=state.player;
+ if(isPartyMission(task?.id)){const a=partyMissionTarget(state,task.id);if(!a||a.map!==p.map||a.floor!==p.floor||fog&&fog.status(a.x,a.y)<2)return [];return [{id:a.id,x:a.x,y:a.y,map:p.map,floor:p.floor,color:"#a8d7f0"}];}
  if(task?.category==="dynamic"&&!(task.location==="city_001"?isNewCity(p.map):isBrzezinaDevMap(p.map)))return [];
  if(task?.location==="city_001"&&task.category!=="main"&&!isNewCity(p.map))return [];
  if(task?.location==="brzezina_001"&&task.category!=="main"&&!isBrzezinaDevMap(p.map))return [];
@@ -448,6 +450,8 @@ function encounterHud(){
 
  $("partyStatus").textContent=ally?ally.name+" · Lojalność "+Math.round(ally.loyalty)+" ("+ally.bond.tier+") · "+v.party.length+"/"+v.limit:"";
  if(ally){$("partyMorale").textContent="Morale "+Math.round(ally.bond.morale)+"/100";$("partyBondHistory").textContent=ally.bond.events.slice(-4).reverse().map(e=>"Dzień "+e.day+": "+e.label+(e.loyalty?" · L "+(e.loyalty>0?"+":"")+e.loyalty:"")+(e.morale?" · M "+(e.morale>0?"+":"")+e.morale:"")).join(" • ")||"Brak zmian."; $("partyHp").setAttribute("aria-label","Zdrowie — "+ally.name);$("partyEnergy").setAttribute("aria-label","Energia — "+ally.name);$("partyHp").max=ally.max;$("partyHp").value=ally.hp;$("partyEnergy").max=ally.max;$("partyEnergy").value=ally.energy;$("partyVitals").textContent="HP "+Math.ceil(ally.hp)+"/"+ally.max+" · E "+Math.ceil(ally.energy);$("partyNeeds").textContent="Sytość "+Math.ceil(ally.needs.satiety)+" · Woda "+Math.ceil(ally.needs.hydration)+" · Wypocz. "+Math.ceil(ally.needs.rest);$("partyCondition").textContent=ally.condition;$("partyCondition").hidden=!ally.condition;$("partySkills").textContent=ally.skills.filter(s=>s.level||s.xp).map(s=>s.label+" "+s.level+" ("+s.xp+"/"+(s.next||"MAX")+" XP)").join(" · ")||"Brak praktyki bojowej";$("partyTactic").textContent=ally.tactic.reason;$("partyTactic").hidden=!ally.tactic.reason;$("partyRoleSummary").textContent="Role: "+ally.roles.labels.join(", ")+(ally.roles.assigned.includes("mage")?(ally.roles.magic?" · MP "+Math.floor(ally.roles.magic.mp)+"/"+ally.roles.magic.max:" · brak zaklęcia"):"")+(ally.roles.assigned.includes("specialist")?" · "+(ally.roles.specialties.map(s=>s.label+" "+s.level).join(", ")||"brak kwalifikacji"):"");$("partyRoles").querySelectorAll("button[data-role]").forEach(b=>{b.setAttribute("aria-pressed",String(ally.roles.assigned.includes(b.dataset.role)));b.disabled=fighting||ally.hp<=0;});$("partySupplies").textContent="Zapasy: jedzenie "+ally.supplies.food+" · woda "+ally.supplies.water+" · leki "+ally.roles.medicine;$("partyAutoSupply").textContent="Autozapasy: "+(ally.supplies.auto?"wł.":"wył.");$("partyAutoSupply").setAttribute("aria-pressed",String(ally.supplies.auto));$("partyAutoSupply").disabled=ally.hp<=0;$("partyIcon").dataset.order=ally.order;$("partyIcon").title=ally.name+" — "+({assist:"Wspieraj",follow:"Podążaj",hold:"Zostań",guard:"Broń bohatera",retreat:"Wycofaj się"}[ally.order]);$("partyIcon").dataset.critical=String(ally.hp<=0);if(ally.id===JASON)preparePartyPortrait();}
+ const mission=ally?partyMissionView(state,ally.id):null;
+ $("partyMission").hidden=!mission;$("partyMissionTitle").textContent=mission?.title||"";$("partyMissionText").textContent=mission?mission.text+(mission.reason?" "+mission.reason:""):"";$("partyMissionAction").hidden=!mission?.action;$("partyMissionAction").disabled=!mission?.enabled;$("partyMissionAction").textContent=mission?.action==="deliver"?"Przekaż przedmioty":"Przyjmij prośbę";
  $("partyOrders").querySelectorAll("button").forEach(b=>{b.disabled=!ally||ally.hp<=0;b.setAttribute("aria-pressed",String(ally?.order===b.dataset.order));});
  $("partyGear").disabled=!ally||!manageableCompanion(state,ally.id);$("partyTalk").disabled=!ally||ally.hp<=0||fighting||!companionDialogue(ally.id);$("partyTalk").title=fighting?"Rozmowa po zakończeniu starcia.":"Rozmowa wymaga podejścia do towarzysza.";
  $("combatControls").hidden=!fighting;$("combatVitals").hidden=!fighting;$("combatPause").hidden=!fighting;
@@ -741,6 +745,7 @@ function openLab(){
   btn(name,()=>{state.buildingEdits.labV1.mode=key;labWarp({map:LAB,x:steve().x,y:8});});
  btn("Steve • głód i pragnienie",()=>{const n=steve();n.vitals.satiety=10;n.vitals.hydration=10;labWarp({map:LAB,x:n.x,y:8});});
  btn("Przywołaj Kubę",()=>{labWarp({map:state.player.map,x:state.player.x,y:state.player.y});state.encounter.actors[KUBA].order="assist";});
+ btn("Kuba • prośba osobista",()=>{labWarp(hub);giveLab(state,{plank:1});});
  btn("Kuba • zostań",()=>{partyOrder(state,KUBA,"hold");});
  btn("Kuba • niskie morale",()=>{const a=state.encounter.actors[KUBA];if(a)a.vitals.morale=15;});
  btn("Kuba • odmowa walki",()=>{const a=state.encounter.actors[KUBA];if(a){a.loyalty=10;a.vitals.morale=30;}});
@@ -2506,8 +2511,9 @@ function performInteraction(){if(menuActive()||activeNpc)return;
  const oldDoor=legacyDoor&&(state.doors?.[legacyDoor.id]||legacyDoor.initial),message=interact(state);
  if(legacyDoor&&(state.doors?.[legacyDoor.id]||legacyDoor.initial)!==oldDoor)startObjectMotion("door",legacyDoor);
  notify(message);path=[];draw();}
-$("combatLight").onclick=()=>combatInput("light");$("combatHeavy").onclick=()=>combatInput("heavy");$("combatBlock").onclick=()=>combatInput("block");$("combatParry").onclick=()=>combatInput("parry");$("combatDodge").onclick=()=>combatInput("dodge");$("combatCounter").onclick=()=>combatInput("counter");$("combatPause").onclick=()=>{if(combatActive(state)){releaseMouseGuard();state.paused=!state.paused;draw();}};$("partyIcon").onclick=()=>setPartyExpanded($("partyDock").dataset.open!=="true");for(const b of $("partyOrders").querySelectorAll("button"))b.onclick=()=>{if(partyOrder(state,$("partyDock").dataset.member,b.dataset.order)){encounterHud();if(!combatActive(state))saveCurrent(true);}};
+$("combatLight").onclick=()=>combatInput("light");$("combatHeavy").onclick=()=>combatInput("heavy");$("combatBlock").onclick=()=>combatInput("block");$("combatParry").onclick=()=>combatInput("parry");$("combatDodge").onclick=()=>combatInput("dodge");$("combatCounter").onclick=()=>combatInput("counter");$("combatPause").onclick=()=>{if(combatActive(state)){releaseMouseGuard();state.paused=!state.paused;draw();}};$("partyIcon").onclick=()=>setPartyExpanded($("partyDock").dataset.open!=="true");for(const b of $("partyOrders").querySelectorAll("button"))b.onclick=()=>{if(partyOrder(state,$("partyDock").dataset.member,b.dataset.order)){setPartyExpanded(false);encounterHud();if(!combatActive(state))saveCurrent(true);}};
 for(const b of $("partyRoles").querySelectorAll("button[data-role]"))b.onclick=()=>{const ally=combatView(state).party.find(a=>a.id===$("partyDock").dataset.member);if(!ally)return;const roles=ally.roles.assigned.includes(b.dataset.role)?ally.roles.assigned.filter(role=>role!==b.dataset.role):[...ally.roles.assigned,b.dataset.role];if(!roles.length){notify("Zachowaj przynajmniej jedną rolę.");return;}if(setCompanionRoles(state,ally.id,roles)){saveCurrent(true);encounterHud();}};
+$("partyMissionAction").onclick=()=>{if(menuActive()||activeNpc||combatActive(state)||interiorLoading||strategic?.active())return;const id=$("partyDock").dataset.member,view=partyMissionView(state,id);if(!view?.action)return;const r=applyPartyMission(state,id,view.action);notify(r.message);if(r.ok){syncPlayerGear();updateJournalHud();saveCurrent(true);refreshMinimap(true);draw();}encounterHud();};
 $("partyAutoSupply").onclick=()=>{const ally=combatView(state).party.find(a=>a.id===$("partyDock").dataset.member);if(ally&&setCompanionAutoSupply(state,ally.id,!ally.supplies.auto)){if(!combatActive(state))saveCurrent(true);encounterHud();}};
 $("partyGear").onclick=()=>{if(menuActive()||activeNpc||combatActive(state)||interiorLoading||strategic?.active())return;setPartyExpanded(false);showCompanionInventory();};
 $("partyMember").onchange=()=>{const id=$("partyMember").value;if(combatView(state).party.some(a=>a.id===id)){ $("partyDock").dataset.member=id;encounterHud();}};

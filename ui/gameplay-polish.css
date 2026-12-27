@@ -122,3 +122,5 @@ body[data-combat=true] #toast{top:48px;bottom:auto}
  #inventoryList>.inventory-item,#inventoryList>.inventory-empty-cell{box-sizing:border-box;width:100%;height:100%;aspect-ratio:auto;margin:0;min-height:0;min-width:0;align-self:stretch}
  @media(max-width:400px){#inventoryList{grid-auto-rows:calc((100cqw - 12px)/5)}}
 }
+
+#partyMission:not([hidden]){display:grid;gap:4px;padding:7px 0;border-top:1px solid #675b42}#partyMissionTitle{font-size:.82rem}#partyMissionText{line-height:1.35}#partyMissionAction{width:100%;min-height:32px;text-align:left}

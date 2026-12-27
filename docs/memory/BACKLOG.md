@@ -1,12 +1,12 @@
-# Aktywny backlog — 0.4.7.5 / D029 · 2026-12-27
+# Aktywny backlog — 0.4.7.6 / D029 · 2026-12-27
 
 Kolejność i zakres przyszłych wersji: [PRODUCTION-ROADMAP-1.0](../PRODUCTION-ROADMAP-1.0.md). Wersja 0.4.2.20 istnieje; nie powtarzać wdrożenia tablicy/zakupu/remontów. Zawsze porównać aktywną implementację (w tym wersjonowane importy) ze stanem poniżej.
 
 | Priorytet | Zadanie |
 |---|---|
 | P0, przed rozbudową | Sprawdzić HEAD, CI i regresje aktywnego wydania; ręczny odbiór PC/Android/offline ścieżki fabularnej do Gogosa oraz 0.4.2.19 remontów i 0.4.2.20 tablicy. Krytyczne błędy pierwsze. |
-| P0, następna planowana partia | 0.4.7.6 Party 2.0: osobiste misje towarzyszy; dalsze partie — konsekwencje relacji i rozwój. 0.4.7.5: mag, specjalista. 0.4.7.4: zwiadowca, negocjator; 0.4.7.3 logistyk, dowódca; 0.4.7.2 lojalność/morale; 0.4.7.1 indywidualne rozkazy/medyk. |
-| P0, zaległe CI | Siatka ekwipunku PASS CI 040064. Odbiór poprawki testu dziennika (J), reprodukcja panelu obiektu Brzeziny, rozmowy w mieście i dialogu offline. Brak lokalnego Chromium. |
+| P0, następna planowana partia | 0.4.7.7 Party 2.0: bezpieczne konsekwencje relacji, ostrzeżenia, odmowa i odejścia; później rozwój. 0.4.7.6: osobiste prośby Marka i Kuby DEV. 0.4.7.5: mag, specjalista. 0.4.7.4: zwiadowca, negocjator; 0.4.7.3 logistyk, dowódca; 0.4.7.2 lojalność/morale; 0.4.7.1 indywidualne rozkazy/medyk. |
+| P0, zaległe CI | CI 040065: Brzezina r7 i walidacja mapy PASS, 4 AGES PASS; stack NPC i rozkazy naprawiono w 040066; odbiór nowego testu osobistej misji, reprodukcja panelu obiektu Brzeziny, rozmowy w mieście i dialogu offline. Brak lokalnego Chromium. |
 | P1, 0.4.4 | Rozszerzenie istniejącej bazy przedmiotów; grafiki, jakość, pochodzenie, zużycie i naprawy. |
 | P1, 0.4.5–0.4.8 | Rozszerzenie walki, towarzyszy, rozwoju, nauczycieli, interakcji i RRS; zweryfikować istniejące testy i funkcje, uzupełnić rzeczywiste braki. |
 | P1, 0.4.9 / 0.5.0–0.5.1 | Zaległe bramki odbioru MTL/MFS/MDS, Koronogród r2 i Brzezina r7, AGES/legacy, DNS/RRS; nie zastępować map bez odbioru. |

@@ -870,3 +870,6 @@ await import("./party-recon.mjs");
 
 // M11 mage and specialist.
 await import("./party-mage-specialist.mjs");
+
+// M11 personal companion requests.
+await import("./party-missions.mjs");

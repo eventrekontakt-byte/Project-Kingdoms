@@ -71,7 +71,10 @@ export function startSchedule(v,bundle,q,p,clock,profiles){
   for(const k of rasterize(z.geometry,street.width,street.height))excluded.add(cell(point(street,k)));
  }
  for(const [k,to] of street.portals){
-  const scene=scenes.get(to.map),exit=[...scene.portals].find(([,e])=>e.map===outside);
+  const scene=scenes.get(to.map);
+  // External world/DEV links are not resident home/work interiors.
+  if(!scene)continue;
+  const exit=[...scene.portals].find(([,e])=>e.map===outside);
   if(!exit)continue;
   const [back,landing]=exit;
   entries.set(to.map,{front:point(street,k),back:point(scene,back),landing,inside:to,
