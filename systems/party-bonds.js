@@ -1,3 +1,4 @@
+import {awardCompanionXP} from "./party-progression.js?v=1.0.0";
 // M11: durable trust and transient morale. Event rules are alpha balance.
 export const LOYALTY_TIERS=Object.freeze([{min:0,label:"Ryzyko odejścia"},{min:20,label:"Niezadowolony"},{min:40,label:"Neutralny"},{min:60,label:"Lojalny"},{min:80,label:"Przywiązany"},{min:100,label:"Oddany"}]);
 const rules=Object.freeze({reconcile:{label:"Rozmowa i odbudowa zaufania",loyalty:6,morale:12,cap:1},personal_success:{label:"Spełniono osobistą prośbę",loyalty:8,morale:10},personal_abandon:{label:"Porzucono osobistą prośbę",loyalty:-5,morale:-6},supply:{label:"Podzielono się zapasami",loyalty:0,morale:3,cap:2},rally:{label:"Wsparcie dowódcy",loyalty:0,morale:8,cap:2},care:{label:"Pomoc bohatera",loyalty:2,morale:8,cap:2},rest:{label:"Wspólny odpoczynek",loyalty:1,morale:5,cap:1},victory:{label:"Wspólnie pokonany przeciwnik",loyalty:1,morale:6,cap:3},medic:{label:"Udzielona pomoc medyczna",loyalty:1,morale:3,cap:1},neglect:{label:"Niezaspokojone potrzeby",loyalty:-1,morale:0},wound:{label:"Odniesione obrażenia",loyalty:0,morale:0},loss:{label:"Towarzysz padł w walce",loyalty:0,morale:-15},recovery:{label:"Odzyskiwanie morale",loyalty:0,morale:3}});
@@ -54,7 +55,7 @@ export function resolveBondOpponent(state,targetId,map){
  if(!dayValid(state?.clock?.day)||!keyValid(targetId)||!keyValid(map))return [];
  const gained=[];
  for(const id of state.encounter?.members||[]){const a=state.encounter.actors[id];if(!a)continue;const b=liveBond(a,state.clock.day),found=b.contributions.some(c=>c.id===targetId&&c.map===map&&c.day===b.day);b.contributions=b.contributions.filter(c=>c.id!==targetId||c.map!==map);
-  if(found&&a.vitals.hp>0&&nearby(a,state.player)&&a.map===map&&bondEvent(a,b.day,"victory"))gained.push(id);
+  if(found&&a.vitals.hp>0&&nearby(a,state.player)&&a.map===map){awardCompanionXP(state,a,"victory",25);if(bondEvent(a,b.day,"victory"))gained.push(id);}
  }return gained;
 }
 // Need exposure is measured in campaign minutes, not rendered frames. Linear

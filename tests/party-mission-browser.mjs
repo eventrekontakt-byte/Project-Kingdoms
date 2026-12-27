@@ -21,6 +21,15 @@ try{
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-poligon-v1")));
  assert.equal(saved.state.quests["party.kuba.repair.v1"].status,"success");
  assert.equal(saved.state.encounter.actors["dev.kuba"].inventory.filter(r=>r.itemId==="plank").reduce((n,r)=>n+r.quantity,0),1);
+ await page.locator("#partyDevelopmentSummary").click();
+ assert.match(await page.locator("#partyDevelopmentSummary").textContent(),/poziom 1/);
+ assert.equal(await page.locator("#partyAttributes button").count(),8);
+ assert.equal(await page.locator("#partyAttributes button:not(:disabled)").count(),0);
+ await page.locator("#partyDevelopmentMode").click();
+ assert.equal(await page.locator("#partyDevelopmentMode").getAttribute("aria-pressed"),"true");
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-poligon-v1")).state.encounter.actors["dev.kuba"].developmentMode),"auto");
+ await page.locator("#partyDevelopmentMode").click();await page.locator("#partyDevelopmentSummary").click();
+ console.log("PASS DEV companion development browser: manual/auto, disabled unaffordable attributes, saved mode");
  await page.keyboard.press("Escape");await page.keyboard.press("KeyJ");await page.locator("#journalPanel").waitFor({state:"visible"});
  await page.locator('[data-quest-filter="completed"]').click();
  const entry=page.locator('[data-quest-id="party.kuba.repair.v1"]');await entry.waitFor({state:"visible"});await entry.click();

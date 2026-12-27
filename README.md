@@ -1,3 +1,6 @@
+# Alpha 0.4.7.8 — Party 2.0: indywidualny rozwój
+Niezależne XP i poziomy za faktyczny udział, ręczne lub automatyczne rozwijanie atrybutów oraz zapis. [Raport](docs/PARTY-0.4.7.8.md).
+
 # Alpha 0.4.7.7 — Party 2.0: autonomia i konflikty
 Ostrzeżenia, odmowa rozkazów, odbudowa zaufania i bezpieczne odejście opcjonalnych towarzyszy, z trwałym zapisem. [Raport](docs/PARTY-0.4.7.7.md).
 

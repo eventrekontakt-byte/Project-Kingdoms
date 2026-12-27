@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import {MAP,JASON,SCOUT,INN_ADVENTURER,normalizeEncounter,combatView,stepEncounter,changeCompanionDevelopment,trainCompanionAttribute} from "../systems/party-combat.js";
+import {defaultProfile} from "../systems/hero-profile.js";
+import {normalizeVitals,vitalLimits} from "../systems/vitals.js";
+import {recordBondStrike,resolveBondOpponent} from "../systems/party-bonds.js";
+import {awardCompanionXP,companionDevelopmentView} from "../systems/party-progression.js";
+const player={map:MAP,floor:0,x:35,y:46,heroProfile:defaultProfile()};player.vitals=normalizeVitals({},player);
+const state={player,inventory:[],equipment:{},objects:{},clock:{day:1,hour:10,minute:0},encounter:normalizeEncounter({version:1,actors:{[JASON]:{x:34,y:46,balanceRevision:2},[INN_ADVENTURER]:{x:35,y:47},[SCOUT]:{x:33,y:46}},members:[JASON,INN_ADVENTURER]})};
+const {actors}=state.encounter,j=actors[JASON],m=actors[INN_ADVENTURER],e=actors[SCOUT],view=()=>companionDevelopmentView(m);
+assert.equal(view().totalXP,0);assert.equal(view().mode,"manual");
+assert.equal(companionDevelopmentView(j).attributes.find(a=>a.id==="END").value,25);
+assert.equal(vitalLimits(j).hp,160);
+state.encounter.active=true;e.vitals.hp=1;e.cooldown=10;m.order="hold";
+const scene={id:MAP,width:96,height:96,blocked:()=>false,objects:new Map(),portals:new Map(),doors:new Map(),tile:()=>"grass"};
+stepEncounter(state,scene,{moveCompanion:false});
+assert.equal(e.vitals.hp,0);assert.equal(j.progression.totalXP,25);assert.equal(m.progression.totalXP,0);
+stepEncounter(state,scene,{moveCompanion:false});assert.equal(j.progression.totalXP,25);
+recordBondStrike(state,m.id,"zero",0,MAP);resolveBondOpponent(state,"zero",MAP);assert.equal(view().totalXP,0);
+for(let i=0;i<5;i++){recordBondStrike(state,m.id,"target"+i,1,MAP);recordBondStrike(state,m.id,"target"+i,1,MAP);resolveBondOpponent(state,"target"+i,MAP);resolveBondOpponent(state,"target"+i,MAP);}
+assert.equal(view().totalXP,125);assert.equal(view().level,2);assert.equal(view().attributePoints,1);
+recordBondStrike(state,m.id,"six",1,MAP);resolveBondOpponent(state,"six",MAP);assert.equal(view().totalXP,143); // diminishing returns
+recordBondStrike(state,m.id,"far",1,MAP);m.x=80;resolveBondOpponent(state,"far",MAP);assert.equal(view().totalXP,143);assert.equal(changeCompanionDevelopment(state,m.id,"auto"),false);m.x=35;
+state.clock.day++;recordBondStrike(state,m.id,"newday",1,MAP);resolveBondOpponent(state,"newday",MAP);assert.equal(view().totalXP,168);
+assert.equal(state.player.progression,undefined);
+state.encounter.active=false;
+awardCompanionXP(state,m,"test",1000);assert.ok(view().attributePoints>=3);
+const end=view().attributes.find(a=>a.id==="END").value,hp=m.vitals.hp;
+assert.equal(trainCompanionAttribute(state,m.id,"END"),true);assert.equal(view().attributes.find(a=>a.id==="END").value,end+1);assert.equal(m.vitals.hp,hp);assert.equal(vitalLimits(m).hp,60+4*(end+1));
+m.roles=["mage"];awardCompanionXP(state,m,"test2",1000);const int=view().attributes.find(a=>a.id==="INT").value;
+assert.equal(changeCompanionDevelopment(state,m.id,"auto"),true);assert.equal(view().attributes.find(a=>a.id==="INT").value,int);awardCompanionXP(state,m,"test3",500);assert.ok(view().attributes.find(a=>a.id==="INT").value>int);assert.equal(trainCompanionAttribute(state,m.id,"END"),false);
+const old=view();const raw=JSON.parse(JSON.stringify(state.encounter));raw.actors[m.id].heroProfile.attributes.STR=999;
+const restored=normalizeEncounter(raw);assert.deepEqual(companionDevelopmentView(restored.actors[m.id]),old);
+assert.equal(combatView(state,scene).party.find(a=>a.id===m.id).development.totalXP,old.totalXP);
+m.departed=true;assert.equal(awardCompanionXP(state,m,"test",1000),null);
+console.log("PASS M11/M05 development: actual strike and victory, no passive or duplicate XP, diminishing returns, range, day reset, independent ledger, manual and automatic allocation, effective limits, preserved Jason, save validation");

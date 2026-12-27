@@ -28,4 +28,5 @@ const regional=fixture(),r=regional.state,rs={...scene,id:"old_mill_001",width:4
 const record=ensureFauna(r,rs),wolf=record.actors.find(a=>a.species==="wolf");record.actors=[wolf];Object.assign(wolf,{x:27,y:24,engaged:true,homeX:27,homeY:24});
 assert.ok(combatView(r,rs).regional);const rh=r.player.vitals.hp;assert.ok(stepRegionalCombat(r,rs).events.some(e=>e.includes("leczy")));assert.equal(r.player.vitals.hp,rh+10);assert.equal(companionRoleView(regional.j).medicine,1);
 const base=defaultProfile();base.attributes.LDR=14;base.modifiers={LDR:5};assert.equal(partyLimit({heroProfile:base}),4);
+assert.equal(regional.j.progression.totalXP,10);
 console.log("PASS M11: independent roles and orders, medic actual bandages, adjacent hero and companion, cooldown, pause, explicit orders, walls, no revival, real regional combat, saved role and supplies, base LDR capacity");

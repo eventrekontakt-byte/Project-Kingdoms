@@ -876,3 +876,6 @@ await import("./party-missions.mjs");
 
 // M11 voluntary separation and conflict recovery.
 await import("./party-autonomy.mjs");
+
+// M11 independent companion development.
+await import("./party-progression.mjs");

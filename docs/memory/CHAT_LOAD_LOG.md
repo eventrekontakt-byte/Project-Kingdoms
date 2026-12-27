@@ -590,3 +590,6 @@ Checkpoint M13 Koronogrodu i regresji. Brak pomiaru limitu rozmowy.
 
 ### 2026-12-27 — 0.4.7.7
 - Jedna partia M11. HEAD, handover, GMS M11, D029, CI i wybrane moduły drużyny, zadań oraz UI. Node PASS; browser niezweryfikowany lokalnie; monitor umiarkowany, checkpoint po partii.
+
+### 2026-12-27 — 0.4.7.8
+- Jedna partia M11/M05, HEAD, handover, GMS, roadmap, CI i wybrane moduły rozwoju, walki, zapisu oraz UI. Node PASS; browser niezweryfikowany lokalnie; monitor podwyższony, checkpoint po partii.

@@ -37,6 +37,7 @@ function commander(){const f=fixture();assert.ok(setCompanionRoles(f.state,JASON
 const c=commander(),energy=c.j.vitals.energy;
 assert.equal(companionTactic(c.state,c.j).order,"follow");
 assert.ok(stepEncounter(c.state,scene,{moveCompanion:false}).events.some(e=>e.includes("podnosi morale")));
+assert.equal(c.j.progression.totalXP,8);assert.equal(c.m.progression.totalXP,0);
 assert.equal(c.m.vitals.morale,38);assert.equal(c.j.vitals.energy,energy-6);assert.equal(c.j.cooldown,12);
 stepEncounter(c.state,scene,{moveCompanion:false});assert.equal(c.m.vitals.morale,38);
 c.j.cooldown=0;stepEncounter(c.state,scene,{moveCompanion:false});assert.equal(c.m.vitals.morale,46);
