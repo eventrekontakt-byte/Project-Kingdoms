@@ -88,7 +88,7 @@ import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.9.2";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
 import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.215";
-import {stationLabel,localStation,stationOptions,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.5";
+import {stationLabel,localStation,stationOptions,beginStationTask,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.5";
 import {relationshipView} from "./city-relations.js?v=1.0.0";
 import {socialView} from "./city-social.js?v=1.7.0";
 import {cityNpcRoutineView} from "./city-npc-routine.js?v=1.2.0";
@@ -162,7 +162,7 @@ if(cityBundle)npcWorld.register(cityBundle,(s,saved)=>{
   tick(s,now,focus,path){
    const party=runtimeActors().filter(a=>a.vitals.hp>0&&!a.escaped);
    const namedChanged=named.tick(s,now,focus,path,[...cityBackground,...cityCrowd.actors,...party]);
-   let urbanChanged=false;if(now-cityUrbanTick>=200){cityUrbanTick=now;urbanChanged=stepCityBackground(cityBundle,cityBackground,s.player,s.doors,now,s.clock,cityBackground.find(n=>n.id===focus),cityIncident(),[...named.actors(),...party]);}
+   let urbanChanged=false;if(now-cityUrbanTick>=200){cityUrbanTick=now;urbanChanged=stepCityBackground(cityBundle,cityBackground,s.player,s.doors,now,s.clock,cityBackground.find(n=>n.id===focus),cityIncident(),[...named.actors(),...party],checkedStationTask(marketGraph,cityBackground,s,s.cityTask));}
    const crowdChanged=stepCityCrowd(cityCrowd,marketGraph,s.player,s.clock,s.player.map===CITY_MAP?localExploration():null,[...cityBackground,...named.actors(),...party],now);
    return namedChanged||urbanChanged||crowdChanged;
   }};
@@ -504,7 +504,7 @@ function cityIncident(){
  if(p.map!=="city_001"||p.floor!==0||activeCampaignId!==null||gameMinute(state.clock)>=cityDrill?.until)cityDrill=null;
  return combatActive(state)?p:cityDrill;
 }
-function syncCityNeeds(){if(cityBundle){const elapsed=cityNeedsClock.sync(cityBackground,state.clock,{active:isNewCity(state.player.map)&&!state.paused&&!strategic?.active(),player:state.player});if(elapsed)advanceCityBackgroundRoutines(cityBundle,cityBackground,elapsed,state.clock,cityIncident());if(state.cityTask){const msg=tickStation(marketGraph,cityBackground,state,elapsed);if(msg)notify(msg);}}}
+function syncCityNeeds(){if(cityBundle){const elapsed=cityNeedsClock.sync(cityBackground,state.clock,{active:isNewCity(state.player.map)&&!state.paused&&!strategic?.active(),player:state.player});if(elapsed)advanceCityBackgroundRoutines(cityBundle,cityBackground,elapsed,state.clock,cityIncident(),checkedStationTask(marketGraph,cityBackground,state,state.cityTask));if(state.cityTask){const msg=tickStation(marketGraph,cityBackground,state,elapsed);if(msg)notify(msg);}}}
 function refreshCityNpcNeeds(){
  const panel=$("objectPanel"),id=panel?.dataset.npcId,block=$("cityNpcNeeds");if(!id||!block)return;
  const n=cityBackground.find(a=>a.id===id);if(!n||state.player.map!==n.map){closeObjectPanel();return;}
@@ -2478,8 +2478,8 @@ function renderMarketOptions(panel,st){
   const btn=el("button",stationLabel[action.kind]+" · "+action.remaining+" min");btn.dataset.marketAction=action.kind;
   btn.onclick=()=>{
    if(!panel.isConnected||state.paused||state.cityTask||strategic.active())return;
-   syncCityNeeds();const task=checkedStationTask(marketGraph,cityBackground,state,action);if(!task){showMarketStation(st);return;}
-   state.cityTask=task;closeObjectPanel();draw();notify("Rozpoczęto czynność. Interakcja przerywa.");
+   syncCityNeeds();if(!beginStationTask(marketGraph,cityBackground,state,action)){showMarketStation(st);return;}
+   closeObjectPanel();draw();notify("Rozpoczęto czynność. Interakcja przerywa.");
   };panel.append(btn);
  }
 }

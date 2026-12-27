@@ -599,3 +599,6 @@ Checkpoint M13 Koronogrodu i regresji. Brak pomiaru limitu rozmowy.
 
 ### 2026-12-27 — 0.4.8.0
 - Jedna partia RRS. HEAD, handover, MFS/MDS, roadmap, CI, wybrane działania/stanowiska i testy. Node PASS; browser poprzedniej wersji częściowo potwierdzony, nowa wersja oczekuje. Monitor wysoki, checkpoint po partii.
+
+### 2026-12-27 — 0.4.8.1
+- Jedna partia RRS/DNS. Odczyt HEAD, handover, CI i modułów stanowisk/rutyn. Node PASS dla progression, pełnej serii City R1–R24 i offline; browser 040070 9 PASS, 1 FAIL fixture, 1 w trakcie. Monitor wysoki; checkpoint po partii.

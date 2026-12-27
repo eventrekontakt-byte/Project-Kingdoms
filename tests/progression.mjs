@@ -57,7 +57,7 @@ assert.deepEqual(normalizeProgression({totalXP:xpAt(100),perks:["iron-resilience
 // Check the actual personal-workshop transaction preview, not merely a formula.
 const {registerMfs}=await import("../engine/mfs/core.js?v=0.3.29"),{craftPreview}=await import("../systems/brzezina-crafting.js"),{normalizeInventory}=await import("../systems/inventory.js?v=1.2.0");
 const facility={id:"test.perk.saw",type:"saw_bench",owner:"gracz",stations:[{action:"saw",capacity:1,approach:{x:1,y:1}}]};
-registerMfs({scenes:new Map([["test-perk-workshop",{width:3,height:3,blocked:()=>false,records:new Map([[facility.id,facility]]),objects:new Map([[5,facility]])}]])});
+registerMfs({scenes:new Map([["test-perk-workshop",{id:"test-perk-workshop",width:3,height:3,blocked:()=>false,records:new Map([[facility.id,facility]]),objects:new Map([[5,facility]])}]])});
 const work={player:{...fresh(5),map:"test-perk-workshop",floor:0,x:1,y:1},clock:{day:1,hour:8,minute:0},inventory:normalizeInventory([{itemId:"wood",quantity:2}]),equipment:{}};
 const ordinary=craftPreview(work,facility,"plank");assert.ok(ordinary.ok,ordinary.message);assert.ok(spendPerk(work.player,"careful-craft"));const improved=craftPreview(work,facility,"plank");assert.ok(improved.ok,improved.message);assert.equal(improved.quality.score,ordinary.quality.score+3);assert.equal(improved.minutes,ordinary.minutes);assert.equal(improved.energy,ordinary.energy);assert.deepEqual(improved.materials,ordinary.materials);
 console.log("PASS M05 perks: 18 catalog IDs, level/attribute/prerequisite/cost gates, legacy normalization, no healing/reset, persisted purchases, HP/energy/needs and actual crafting preview");

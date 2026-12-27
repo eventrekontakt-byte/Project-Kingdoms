@@ -15,7 +15,7 @@ import {meetNeighbors,advanceTalks,restoreMeetings,saveMeetings} from "./city-so
 import {rasterize} from "./mfs/core.js?v=0.3.29";
 import {cityNpcProfile} from "./city-npc-appearance.js?v=1.0.0";
 import {cityNpcVitals,cityNpcNeedPace,gameMinute} from "./city-npc-needs.js?v=1.0.0";
-import {CITY_ROUTINE_RULES,cityRoutineIndex,cityDayPhase,restoreCityRoutine,exportCityRoutine,releaseCityRoutine,chooseCityRoutine,cityRoutineWanted,beginCityRoutine,arriveCityRoutine,cityRoutineSegment,advanceCityRoutineActions} from "./city-npc-routine.js?v=1.2.0";
+import {CITY_ROUTINE_RULES,cityRoutineIndex,validateCityClaims,cityDayPhase,restoreCityRoutine,exportCityRoutine,releaseCityRoutine,chooseCityRoutine,cityRoutineWanted,beginCityRoutine,arriveCityRoutine,cityRoutineSegment,advanceCityRoutineActions} from "./city-npc-routine.js?v=1.2.0";
 export const CITY_NPC_RULES=Object.freeze({version:1,maxActors:24,sector:16,sectorRadius:2,plansPerTick:2,stepsPerTick:8,searchLimit:240,walkRadius:10});
 const cache=new WeakMap(),cursors=new WeakMap(),dirs=[[1,0,"right"],[0,1,"down"],[-1,0,"left"],[0,-1,"up"]];
 const directions=new Set(dirs.map(v=>v[2]));
@@ -159,16 +159,16 @@ function plan(graph,a,occupied){
  const path=[];for(let k=target;k!==start;k=parent.get(k))path.push(k);
  a.path=path.reverse();a.goal=target;a.goalName=graph.zoneByCell.get(target)?.name||null;return true;
 }
-export function advanceCityBackgroundRoutines(bundle,actors,elapsed,clock,incident=null){
+export function advanceCityBackgroundRoutines(bundle,actors,elapsed,clock,incident=null,playerTask=null){
  const minute=gameMinute(clock);
  if(!bundle||minute===null||!Number.isSafeInteger(elapsed)||elapsed<1)return 0;
  const graph=cityPublicNavigation(bundle);
  react(actors,minute,localIncident(graph.scene,incident),releaseCityRoutine);
  for(const n of actors){if(n.work)advanceWorkshop(bundle,n,depots(bundle,graph),clock,minute,elapsed);checkDeadline(n,minute);advanceHousehold(n,elapsed,minute);}
  advanceTalks(graph,actors,elapsed,clock);
- return advanceCityRoutineActions(graph,actors,elapsed,clock);
+ return advanceCityRoutineActions(graph,actors,elapsed,clock,playerTask);
 }
-export function stepCityBackground(bundle,actors,player,doors,now,clock=null,speaker=null,incident=null,external=[]){
+export function stepCityBackground(bundle,actors,player,doors,now,clock=null,speaker=null,incident=null,external=[],playerTask=null){
  if(!bundle||!player||!bundle.scenes.has(player.map)||player.floor||!Number.isFinite(now)||!actors.length)return false;
  const graph=cityPublicNavigation(bundle),s=graph.scene,used=new Set(actors.filter(a=>!a.home.sleep&&!a.work).map(a=>key(s,a.x,a.y)));
  for(const a of external)if(a.map===s.id&&isPoint(s,a.x,a.y))used.add(key(s,a.x,a.y));
@@ -179,6 +179,7 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
  const minute=gameMinute(clock),routines=minute!==null?cityRoutineIndex(graph):null;
  const event=localIncident(s,incident);
  const start=cursors.get(actors)||0;let changed=react(actors,minute,event,releaseCityRoutine),plans=0,steps=0;
+ if(routines&&validateCityClaims(graph,actors,clock,playerTask))changed=true;
  if(routines)updateLabor(actors,clock,minute,depots(bundle,graph));
  // A distant unfinished journey cannot monopolize a public approach.
  if(routines)for(const a of actors)if(a.routine?.phase==="travel"&&!nearSector(a,focus)){releaseCityRoutine(a,minute,5);changed=true;}
@@ -300,7 +301,7 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
    if(plans>=CITY_NPC_RULES.plansPerTick)continue;plans++;
    if(routines){
     if(a.routine&&!cityRoutineWanted(a,clock))releaseCityRoutine(a);
-    const candidate=chooseCityRoutine(graph,a,actors,clock,occupied);
+    const candidate=chooseCityRoutine(graph,a,actors,clock,occupied,playerTask);
     // Reassess at every segment boundary; a new feasible higher need interrupts the outing.
     if(a.routine&&candidate&&candidate.kind!==a.routine.kind){releaseCityRoutine(a);beginCityRoutine(a,candidate);changed=true;}
     else if(!a.routine&&candidate){beginCityRoutine(a,candidate);changed=true;}

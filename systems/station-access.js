@@ -8,6 +8,14 @@ const active=a=>a&&!a.escaped&&!a.departed&&(a.vitals?.hp??1)>0;
 const same=(a,b)=>a?.map===b?.map&&(a.floor??0)===(b.floor??0)&&a.x===b.x&&a.y===b.y;
 const targetFor=a=>a.phase==="sleep"?[a.bed,a.bedFurniture]:a.phase==="rest"?[a.seat,a.seatFurniture]:["breakfast","lunch","supper"].includes(a.phase)?[a.phase==="lunch"?a.breakSpot:a.table,a.mealFurniture]:a.phase==="work"?[a.job,null]:[];
 const nearest=(g,p)=>({x:Math.max(g.x,Math.min(p.x,g.x+g.w-1)),y:Math.max(g.y,Math.min(p.y,g.y+g.h-1))});
+// A station owns its approach and, for furniture, the actual seat cell.
+export function stationResourceKeys(o,st){
+ const at=st.approach,keys=[st.id,"approach:"+at.x+","+at.y];
+ if(["sit","sleep"].includes(st.action)&&o.geometry?.type==="rect"){
+  const p=nearest(o.geometry,at);keys.push("seat:"+o.id+":"+p.x+","+p.y);
+ }
+ return keys;
+}
 function matchesPose(pose,o,st,scene){
  if(!pose||pose.map!==scene.id||pose.objectId!==o.id)return false;
  if(pose.stationId===st.id||pose.clip==="sleep"&&(o.stations||[]).filter(s=>s.action==="sleep").length===1)return true;

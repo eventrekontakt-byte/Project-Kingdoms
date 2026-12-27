@@ -1,5 +1,6 @@
-# Alpha 0.4.8.0 — Interaction 2.0 | 2026-12-27
+# Alpha 0.4.8.1 — Interaction 2.0 | 2026-12-27
 
+- Release 040071: rezerwacje stanowisk Koronogrodu, atomowe rozpoczęcie i przerwanie, kontrola żywego MFS, bez dodatkowego ledgeru; [raport](../INTERACTION-0.4.8.1.md).
 - Release 040070: wspólne stanowiska, zajętość/rezerwacja, ochrona siedzenia, regresje; [raport](../INTERACTION-0.4.8.0.md).
 - Release 040069: rzeczywista praktyka pozabojowa, powrót Marka, poprawki baru, diagnostyki NPC i offline testu; [raport](../PARTY-0.4.7.9.md).
 - Release 040068: indywidualne XP i atrybuty, tryb ręczny/auto, rzeczywista walka i pomoc; [raport](../PARTY-0.4.7.8.md).

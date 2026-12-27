@@ -1,3 +1,6 @@
+# Alpha 0.4.8.1 — Interaction 2.0: rezerwacje miejskie
+Wspólny cykl rezerwacji i przerwania publicznych stanowisk Koronogrodu; fizyczne pola siedzisk i podejścia, jeden aktywny task, kontrola stanu oraz korekta testu warsztatu. [Raport](INTERACTION-0.4.8.1.md).
+
 # Alpha 0.4.8.0 — Interaction 2.0: dostęp do stanowisk
 Wspólna kontrola MFS/RRS, rzeczywiste zajęcie i rezerwacja, ochrona wieloosobowych mebli, poprawki CI. [Raport](INTERACTION-0.4.8.0.md).
 

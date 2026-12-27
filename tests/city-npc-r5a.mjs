@@ -63,3 +63,42 @@ const original=state.inventory[0];state.inventory=[{...original,uid:"replacement
 tickStation(graph,[],state,1);
 assert.equal(state.cityTask,null);assert.equal(state.inventory[0].waterPortions,1);
 console.log("R5B PASS: reserved approaches, resumed countdown, flask identity");
+
+// RRS: one concrete claim, transactional start, interrupt without rewards,
+// and no NPC intent on a player-reserved resource even if its tile looks free.
+const {beginStationTask}=await import("../engine/city-stations.js");
+const {cityStationConflict,validateCityClaims}=await import("../engine/city-npc-routine.js?v=1.2.0");
+const {stationResourceKeys}=await import("../systems/station-access.js?v=1.0.0");
+Object.assign(state.player,{x:well.x,y:well.y});state.inventory[0].waterPortions=1;
+const newFill=choices().find(a=>a.kind==="fill");
+assert.ok(beginStationTask(graph,[],state,newFill));
+assert.equal(beginStationTask(graph,[],state,newFill),false);
+assert.equal(stationOptions(graph,[],state,well).actions.length,0);
+npc.vitals.hydration=5;npc.vitals.rest=100;
+assert.equal(chooseCityRoutine(graph,npc,[npc],{day:1,hour:20,minute:0},new Set())?.id,well.id);
+assert.notEqual(chooseCityRoutine(graph,npc,[npc],{day:1,hour:20,minute:0},new Set(),state.cityTask)?.id,well.id);
+state.player.vitals.statusEffects={stun:1};
+assert.match(tickStation(graph,[],state,3),/Przerwano/);
+assert.equal(state.inventory[0].waterPortions,1);assert.equal(state.cityTask,null);
+delete state.player.vitals.statusEffects;
+assert.ok(beginStationTask(graph,[],state,newFill));
+const obj=s.records.get(well.objectId),old=obj.stations;
+obj.stations=[];
+assert.match(tickStation(graph,[],state,3),/Przerwano/);
+assert.equal(state.inventory[0].waterPortions,1);
+obj.stations=old;
+assert.ok(beginStationTask(graph,[],state,newFill));
+state.worldMode=true;assert.match(tickStation(graph,[],state,3),/Przerwano/);state.worldMode=false;
+assert.ok(beginStationTask(graph,[],state,newFill));
+assert.match(tickStation(graph,[],state,3),/Napełniono/);
+assert.equal(tickStation(graph,[],state,3),"");
+assert.equal(state.inventory[0].waterPortions,3);
+const furniture={id:"bench",geometry:{type:"rect",x:10,y:10,w:2,h:1}};
+const slot=(id,x,y)=>({resourceKeys:stationResourceKeys(furniture,{id,action:"sit",approach:{x,y}})});
+assert.ok(cityStationConflict(slot("north",10,9),slot("south",10,11)));
+assert.equal(cityStationConflict(slot("north",10,9),slot("other",11,9)),false);
+const [a,b]=createCityBackground(city,2);
+beginCityRoutine(a,well);beginCityRoutine(b,well);
+assert.ok(validateCityClaims(graph,[a,b],{day:1,hour:20,minute:0}));
+assert.equal(a.routine.stationId,well.id);assert.equal(b.routine,null);
+console.log("RRS PASS: duplicate starts, physical seat keys, reciprocal claim, stun, removed station, world mode and one completion");
