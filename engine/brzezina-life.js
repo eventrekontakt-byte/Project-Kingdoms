@@ -1,4 +1,5 @@
-import {partyNegotiationBonus} from "../systems/party-support.js?v=1.0.0";
+import {awardCompanionXP} from "../systems/party-progression.js?v=1.0.0";
+import {partyNegotiationSupport} from "../systems/party-support.js?v=1.0.0";
 import {normalizeContracts} from "../systems/dynamic-contracts.js?v=1.0.0";
 import {socialChance,resolveSocialCheck} from "../systems/social-checks.js?v=1.0.0";
 import {normalizeToll,finishTollOpponent,tollChoices,attemptToll} from "../systems/toll-resolution.js?v=1.0.0";
@@ -73,6 +74,19 @@ export function populate(bundle,q,p,clock){
  }
  return v;
 }
+// Restore only the existing guest representation, on a legal unoccupied cell.
+export function placeReturningInnGuest(v,state,bundle){
+ const guest=v?.actors.find(a=>a.id==="inn_adventurer"),a=state.encounter?.actors?.inn_adventurer;
+ if(!guest)return true;
+ if(!a?.departed||a.vitals.hp<=0){delete guest.returningPlacement;return true;}
+ if(guest.returningPlacement)return true;
+ const room=bundle?.scenes.get("brzezina_001.b001.f0");if(!room)return false;
+ const occupied=[state.player,...v.actors.filter(n=>n!==guest&&present(n,state.brzezina)),...Object.values(state.encounter.actors).filter(n=>!n.escaped&&n.vitals.hp>0)];
+ const legal=(x,y)=>x>=0&&y>=0&&x<room.width&&y<room.height&&!room.blocked(x,y)&&!room.portals.has(y*room.width+x)&&!room.doors.has(y*room.width+x)&&!occupied.some(n=>n.map===room.id&&(n.floor??0)===0&&n.x===x&&n.y===y);
+ const cells=[];for(let y=1;y<room.height-1;y++)for(let x=1;x<room.width-1;x++)if(legal(x,y))cells.push({x,y});
+ const target=a.map===room.id?a:guest,point=cells.sort((x,y)=>dist(x,target)-dist(y,target)||x.y-y.y||x.x-y.x)[0];
+ if(!point)return false;Object.assign(guest,point,{map:room.id,floor:0,returningPlacement:true});return true;
+}
 export function present(a,q){
  if(a.id==="inn_adventurer"&&q.adventurerRecruited)return false;
  if(a.id==="thug")return q.stage===2;
@@ -128,7 +142,7 @@ const lines={
  thug:"Trzy monety od koła. Piesi płacą podwójnie. Masz z tym jakiś problem?",
  chief:"Kruk uciekł? Został mi jeszcze ten rozkaz. Kto mi udowodni, że jest fałszywy?"
 };
-const breadSpec=(q,state)=>{const support=partyNegotiationBonus(state,"persuasion");return {attribute:"CHA",skill:"persuasion",difficulty:14,modifier:Math.max(-10,Math.min(10,q.localReputation||0))+support,support};};
+const breadSpec=(q,state)=>{const helper=partyNegotiationSupport(state,"persuasion"),support=helper?.bonus||0;return {helper,attribute:"CHA",skill:"persuasion",difficulty:14,modifier:Math.max(-10,Math.min(10,q.localReputation||0))+support,support};};
 const usableBread=s=>(s.inventory||[]).filter(r=>r.itemId==="bread"&&r.legal==="legal"&&r.condition>0&&Number.isSafeInteger(r.quantity)&&r.quantity>0&&!Object.values(s.equipment||{}).includes(r.uid));
 const enoughBread=s=>usableBread(s).reduce((n,r)=>n+r.quantity,0)>=3;
 export function choices(a,q,state){
@@ -167,8 +181,9 @@ export function act(state,v,a,id,roll){
  if(!q||!v.actors.includes(a)||!present(a,q)||(q.fight&&q.fight.id!==a.id)||p.map!==a.map||p.floor!==0||dist(a,p)!==1||state.paused||state.worldMode||state.encounter?.active||!p.vitals?.hp||!choices(a,q,state).actions.some(([key])=>key===id))return "Podejdź na sąsiednie pole i wznów grę.";
  if(id==="social-bread"){
   if(q.fish!==1||q.fishCheck||!enoughBread(state))return "Potrzebujesz trzech legalnie zdobytych chlebów.";
-  const r=resolveSocialCheck(p,breadSpec(q,state),roll);if(!r)return "Nie udało się rozstrzygnąć próby.";
+  const spec=breadSpec(q,state),r=resolveSocialCheck(p,spec,roll);if(!r)return "Nie udało się rozstrzygnąć próby.";
   q.fishCheck={success:r.success,chance:r.chance};
+  if(spec.helper)awardCompanionXP(state,state.encounter?.actors?.[spec.helper.actorId],"negotiation",12);
   if(!r.success)return "Perswazja — niepowodzenie ("+r.chance+"%). Wera nadal prosi o rybę. Chleb pozostaje w ekwipunku.";
   let left=3;for(const row of usableBread(state)){const n=Math.min(left,row.quantity);row.quantity-=n;left-=n;if(!row.quantity)state.inventory.splice(state.inventory.indexOf(row),1);if(!left)break;}
   q.fish=2;q.fishRoute="bread";q.localReputation=Math.min(100,(q.localReputation||0)+4);

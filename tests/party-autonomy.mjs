@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {MAP,LAB,KUBA,JASON,INN_ADVENTURER,SCOUT,normalizeEncounter,advancePartyAutonomy,advanceEncounterClock,companionAutonomyView,reconcileCompanion,partyOrder,companionTactic,actorBlocks,localParty,labParty,recruitInnAdventurer} from "../systems/party-combat.js";
+import {MAP,LAB,KUBA,JASON,INN_ADVENTURER,SCOUT,normalizeEncounter,advancePartyAutonomy,advanceEncounterClock,companionAutonomyView,reconcileCompanion,partyOrder,companionTactic,actorBlocks,localParty,labParty,recruitInnAdventurer,innRecruitmentView,syncInnAdventurerPresence} from "../systems/party-combat.js";
 import {normalizeVitals} from "../systems/vitals.js";
 import {normalizeInventory} from "../systems/inventory.js";
 import {normalizeBond} from "../systems/party-bonds.js";
@@ -23,6 +23,23 @@ assert.deepEqual(advancePartyAutonomy(resumed,1),[a.id]);const departed=resumed.
 assert.ok(departed.departed&&departed.escaped);assert.deepEqual(departed.inventory,inventory);assert.equal(actorBlocks(resumed,departed.x,departed.y),false);assert.equal(localParty(resumed).length,0);
 assert.deepEqual(advancePartyAutonomy(resumed,500),[]);assert.equal(recruitInnAdventurer(resumed,{id:a.id,map:INN,x:13,y:12}),false);
 const corrupt=structuredClone(resumed.encounter);corrupt.members=[a.id];const decoded=normalizeEncounter(corrupt);assert.deepEqual(decoded.members,[]);assert.ok(decoded.actors[a.id].departed);assert.deepEqual(decoded.actors[a.id].inventory,inventory);
+// Return is explicit after the next campaign day; original actor is retained.
+const returnState={...resumed,encounter:normalizeEncounter(JSON.parse(JSON.stringify(resumed.encounter)))};
+const returnActor=returnState.encounter.actors[a.id],guest={id:a.id,map:INN,x:13,y:12};
+returnActor.progression.totalXP=225;returnActor.developmentMode="auto";const previousInventory=structuredClone(returnActor.inventory),previousHp=returnActor.vitals.hp;
+assert.equal(returnActor.departedDay,1);assert.equal(returnState.brzezina.adventurerRecruited,false);
+assert.match(innRecruitmentView(returnState,guest,scene(INN)).reason,/jutro/);
+assert.equal(recruitInnAdventurer(returnState,guest,scene(INN)),false);
+returnState.clock={...returnState.clock,day:2};
+assert.equal(recruitInnAdventurer(returnState,{...guest,x:15},scene(INN)),false);
+assert.equal(recruitInnAdventurer(returnState,guest,{...scene(INN),blocked:(x,y)=>x===13&&y===12}),false);
+returnState.paused=true;assert.equal(recruitInnAdventurer(returnState,guest,scene(INN)),false);returnState.paused=false;
+assert.ok(recruitInnAdventurer(returnState,guest,scene(INN)));assert.equal(returnState.encounter.actors[a.id],returnActor);assert.equal(returnState.encounter.members.filter(id=>id===a.id).length,1);assert.ok(!returnActor.departed&&!returnActor.escaped&&!returnActor.bond.conflict);
+assert.equal(returnActor.progression.totalXP,225);assert.equal(returnActor.developmentMode,"auto");assert.equal(returnActor.vitals.hp,previousHp);assert.deepEqual(returnActor.inventory,previousInventory);assert.equal(returnState.brzezina.adventurerRecruited,true);
+assert.equal(recruitInnAdventurer(returnState,guest,scene(INN)),false);
+const legacy={...resumed,brzezina:{adventurerRecruited:true},encounter:normalizeEncounter(JSON.parse(JSON.stringify(resumed.encounter)))};
+delete legacy.encounter.actors[a.id].departedDay;legacy.encounter=normalizeEncounter(legacy.encounter);syncInnAdventurerPresence(legacy);assert.equal(legacy.brzezina.adventurerRecruited,false);
+legacy.encounter.actors[a.id].vitals.hp=0;syncInnAdventurerPresence(legacy);assert.equal(legacy.brzezina.adventurerRecruited,true);assert.equal(recruitInnAdventurer(legacy,guest,scene(INN)),false);
 const r=fixture();advancePartyAutonomy(r.state,1);advancePartyAutonomy(r.state,100);
 assert.ok(reconcileCompanion(r.state,r.a.id,scene(INN)).ok);assert.equal(r.a.loyalty,16);assert.equal(r.a.vitals.morale,37);assert.equal(r.a.bond.conflictMinutes,100);
 assert.ok(!reconcileCompanion(r.state,r.a.id,scene(INN)).ok);r.a.vitals.morale=41;advancePartyAutonomy(r.state,1);assert.equal(r.a.bond.conflict,false);assert.equal(r.a.bond.conflictMinutes,0);assert.ok(r.state.encounter.members.includes(r.a.id));assert.ok(partyOrder(r.state,r.a.id,"guard"));

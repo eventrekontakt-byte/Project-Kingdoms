@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {MAP,JASON,INN_ADVENTURER,normalizeEncounter,setCompanionRoles,companionTactic} from "../systems/party-combat.js";
-import {partyScoutBonus,partyNegotiationBonus,partySupportCandidate} from "../systems/party-support.js";
+import {partyScoutBonus,partyNegotiationBonus,partySupportCandidate,recordScoutDiscovery} from "../systems/party-support.js";
 import {observeMap} from "../systems/environment.js";
 import {normalizeVitals} from "../systems/vitals.js";
 import {defaultProfile} from "../systems/hero-profile.js";
@@ -27,3 +27,10 @@ for(const invalid of [
 const f=fixture();f.m.roles=["warrior"];assert.equal(partyScoutBonus(f.state,{...scene,blocked:(x,y)=>x===34&&y===46}),0);assert.equal(partyScoutBonus(f.state,{...scene,doors:new Map([[46*96+34,{id:"d",initial:"closed"}]])}),0);
 f.state.paused=true;assert.equal(partyScoutBonus(f.state,scene),0);f.state.paused=false;f.state.encounter.active=true;assert.equal(partyScoutBonus(f.state,scene),0);assert.equal(partyNegotiationBonus(f.state,"persuasion",scene),0);
 console.log("PASS M11 scout/negotiator: real effective fog radius, obstacles, retained exploration, trust/needs/range/conditions, pure preview, nonstacking, saved roles");
+
+const xpScout=fixture();xpScout.state.clock={day:1,hour:10,minute:0};const chosen=partySupportCandidate(xpScout.state,"scout",scene),p=xpScout.state.player;
+const unaided=observeMap(null,96,96,p.x,p.y,12),revealed=observeMap(unaided.record,96,96,p.x,p.y,14);
+assert.ok(recordScoutDiscovery(xpScout.state,chosen,unaided.record,revealed,12)?.earned===2);
+assert.equal(recordScoutDiscovery(xpScout.state,chosen,revealed.record,revealed,12),null);assert.equal(chosen.progression.totalXP,2);
+assert.equal(recordScoutDiscovery(xpScout.state,chosen,unaided.record,{...revealed,settled:true},12),null);
+console.log("PASS M11 scout practice: new visible outer tiles only, no repeat for already observed area, no settled map reward");

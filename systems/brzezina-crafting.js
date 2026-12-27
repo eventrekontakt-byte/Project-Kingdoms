@@ -1,3 +1,4 @@
+import {awardCompanionXP} from "./party-progression.js?v=1.0.0";
 import {partyCraftBonus} from "./party-support.js?v=1.0.0";
 import {specializationBonus,recordSpecializationPractice,craftingSpecialization} from "./specializations.js?v=1.0.0";
 import {awardGeneralXP,perkBonus} from "./progression.js?v=1.0.0";
@@ -87,6 +88,7 @@ export function craftBatch(state,o,id,batches=1,method="standard",str=10){
  practiceCrafting(sim.player,r.skill,batches);recordSpecializationPractice(sim.player,craftingSpecialization(id),batches);
  state.inventory.splice(0,state.inventory.length,...sim.inventory);Object.assign(state.clock,sim.clock);state.player.vitals=sim.player.vitals;state.player.craftingSkills=sim.player.craftingSkills;state.player.specializations=sim.player.specializations;
  if(state.encounter)state.encounter=sim.encounter;
+ if(preview.support)awardCompanionXP(state,state.encounter?.actors?.[preview.support.actorId],"craft-support",Math.min(40,8*batches));
  if(fee){
   const market=o.id===r.pilot?state.brzezina?.market:null,account=market?.shops?.[r.vendor]||market?.people?.[r.vendor];
   if(account&&Number.isSafeInteger(account.cash)&&account.cash>=0)account.cash+=fee;

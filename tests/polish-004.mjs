@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {normalizeEncounter,stepCaptives,SCOUT,JASON,INN_ADVENTURER,recruitInnAdventurer,stepInnAdventurer,actorBlocks,actorMarker} from "../systems/party-combat.js";
+import {normalizeEncounter,stepCaptives,SCOUT,JASON,INN_ADVENTURER,recruitInnAdventurer,stepInnAdventurer,actorBlocks,actorMarker,advancePartyAutonomy} from "../systems/party-combat.js";
 import {loadBrzezinaDev} from "../engine/mfs/brzezina-dev.js";
-import {villageState,populate,present} from "../engine/brzezina-life.js";
+import {villageState,populate,present,placeReturningInnGuest} from "../engine/brzezina-life.js";
 import {stepRefugees,INN,resetRefugeeMotion,darkInterior} from "../engine/campaign-polish.js";
+import {registerMfs} from "../engine/mfs/core.js?v=0.3.29";
+import {serializeGame,loadGame} from "../save/storage.js";
+import {normalizeVitals} from "../systems/vitals.js";
 import {validateMap} from "../engine/mfs/validator.js";
 const json=async path=>JSON.parse(await readFile(path,"utf8"));
 const m=await json("maps/prologue_001/manifest.json"),layers=Object.fromEntries(await Promise.all(Object.entries(m.files).map(async ([k,p])=>[k,await json("maps/prologue_001/"+p)])));layers.interiors=[];
@@ -16,7 +19,7 @@ assert.ok(a.escaped);assert.notDeepEqual([a.x,a.y],start);assert.ok([0,95].inclu
 assert.ok(!actorBlocks(state,a.x,a.y));assert.equal(actorMarker(state,{id:a.id}),null);
 assert.ok(!layers.infrastructure.some(o=>o.id==="prologue_001.obj.chief"));
 const {bundle}=await loadBrzezinaDev("maps/",async path=>({ok:true,json:()=>json(path)}));
-const q=villageState(),v=populate(bundle,q,bundle.spawn,{day:1,hour:12,minute:0});
+registerMfs(bundle);const q=villageState(),v=populate(bundle,q,bundle.spawn,{day:1,hour:12,minute:0});
 const guests=v.actors.filter(a=>a.innGuest);assert.equal(guests.length,4);assert.ok(guests.every(a=>a.map===INN));
 assert.ok(q.market.shops.inn_merchant);
 const inn=bundle.scenes.get(INN),marek=guests.find(a=>a.id===INN_ADVENTURER);
@@ -25,4 +28,15 @@ const st={player:{map:INN,floor:0,...adjacent},encounter:normalizeEncounter({ver
 assert.ok(recruitInnAdventurer(st,marek));assert.ok(!present(marek,q));assert.ok(normalizeEncounter(st.encounter).members.includes(INN_ADVENTURER));assert.ok(villageState(q).adventurerRecruited);
 resetRefugeeMotion();const others=guests.filter(n=>present(n,q)),before=others.map(n=>[n.x,n.y]);for(let t=0;t<20000;t+=500)stepRefugees(st,bundle,others,t);assert.ok(others.some((n,i)=>n.x!==before[i][0]||n.y!==before[i][1]));
 assert.ok(darkInterior({hour:23},INN));assert.ok(!darkInterior({hour:12},INN));
+// Actual tavern, original Marek guest, real save/load and next-day return.
+st.clock={day:5,hour:12,minute:0};st.player.vitals=normalizeVitals({},st.player);st.inventory=[];st.equipment={};st.objects={};
+const member=st.encounter.actors[INN_ADVENTURER];member.loyalty=10;member.vitals.morale=25;member.progression.totalXP=333;const gear=structuredClone(member.inventory);
+advancePartyAutonomy(st,1);assert.deepEqual(advancePartyAutonomy(st,120),[INN_ADVENTURER]);assert.ok(present(marek,q));
+const legacy=serializeGame(st);legacy.state.brzezina.adventurerRecruited=true;const back=loadGame(JSON.stringify(legacy));assert.ok(back);assert.equal(back.brzezina.adventurerRecruited,false);
+const returnedRuntime=populate(bundle,back.brzezina,back.player,back.clock),guest=returnedRuntime.actors.find(a=>a.id===INN_ADVENTURER);
+assert.ok(placeReturningInnGuest(returnedRuntime,back,bundle));assert.ok(present(guest,back.brzezina));assert.equal(returnedRuntime.actors.filter(a=>a.id===INN_ADVENTURER).length,1);
+const contact=[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>({x:guest.x+x,y:guest.y+y})).find(t=>!inn.blocked(t.x,t.y));Object.assign(back.player,contact);
+assert.equal(recruitInnAdventurer(back,guest,inn),false);back.clock.day++;assert.ok(recruitInnAdventurer(back,guest,inn));assert.ok(!present(guest,back.brzezina));
+const again=loadGame(JSON.stringify(serializeGame(back)));assert.equal(again.encounter.actors[INN_ADVENTURER].progression.totalXP,333);assert.deepEqual(again.encounter.actors[INN_ADVENTURER].inventory,gear);assert.equal(again.encounter.members.filter(id=>id===INN_ADVENTURER).length,1);
+console.log("PASS Marek: real tavern guest, legacy save migration, next-day return, identity and equipment preserved");
 console.log("PASS POLISH-004: real prologue exit, deleted phantom, inn guests, shop, recruitment and night");

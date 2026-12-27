@@ -109,7 +109,7 @@ export function normalizeEncounter(raw){
    // Legacy 108-HP companion: preserve proportional wounds and fatigue, never revive a fallen actor.
    const max=vitalLimits(asPlayer(a)).hp;if(r.balanceRevision!==2){for(const k of ["hp","energy"])if(Number.isFinite(r.vitals?.[k]))a.vitals[k]=round(Math.min(max,Math.max(0,r.vitals[k])*max/108));}
    if(a.combatSkills.oneHanded.level<SPECS[JASON].skill)a.combatSkills.oneHanded={level:SPECS[JASON].skill,xp:a.combatSkills.oneHanded.xp};
-  }a.inventory=normalizeInventory(r.inventory??a.inventory);a.equipment=normalizeEquipment(r.equipment??a.equipment,a.inventory);a.cooldown=Math.trunc(clamp(r.cooldown,0,20,0));if([KUBA,INN_ADVENTURER].includes(id)&&r.departed===true){a.departed=true;a.escaped=true;}if(isHostileId(id)){a.combatStyle=normalizeHostileStyle(r.combatStyle);if(r.surrendered===true&&a.vitals.hp>0)a.surrendered=true;if(r.surrendered===true||r.released===true){if(r.disarmed===true)a.disarmed=true;if(r.released===true){a.released=true;if(a.vitals.hp>0)a.surrendered=true;}
+  }a.inventory=normalizeInventory(r.inventory??a.inventory);a.equipment=normalizeEquipment(r.equipment??a.equipment,a.inventory);a.cooldown=Math.trunc(clamp(r.cooldown,0,20,0));if([KUBA,INN_ADVENTURER].includes(id)&&r.departed===true){a.departed=true;a.escaped=true;a.departedDay=Number.isSafeInteger(r.departedDay)&&r.departedDay>=0?r.departedDay:0;}if(isHostileId(id)){a.combatStyle=normalizeHostileStyle(r.combatStyle);if(r.surrendered===true&&a.vitals.hp>0)a.surrendered=true;if(r.surrendered===true||r.released===true){if(r.disarmed===true)a.disarmed=true;if(r.released===true){a.released=true;if(a.vitals.hp>0)a.surrendered=true;}
  if(r.escaped===true){a.escaped=true;if(a.vitals.hp>0)a.surrendered=true;}
  if(a.surrendered&&!a.escaped&&(a.released||r.fleeing===true))a.fleeing=true;if(a.surrendered&&!a.escaped&&!a.fleeing)a.surrenderTicks=Math.trunc(clamp(r.surrenderTicks,0,48,0));
  if(a.surrendered&&a.disarmed&&!a.released&&!a.escaped&&!a.fleeing&&r.captive===true){a.captive=true;a.captiveOrder=r.captiveOrder==="hold"?"hold":"follow";a.unattendedTicks=Math.trunc(clamp(r.unattendedTicks,0,47,0));}}}if(RESCUE_IDS.includes(id)){a.escort=true;a.inventory=[];a.equipment={};a.roles=[];a.autoSupply=false;}out.actors[id]=a;
@@ -250,7 +250,7 @@ export function devHostileMarkers(state){return DEV_HOSTILES.map(id=>actorAt(sta
 export function labParty(state,point,id=KUBA){
  if(!state.buildingEdits?.labV1||!point||![KUBA,INN_ADVENTURER].includes(id))return;
  const e=state.encounter,a=e.actors[id]??=createActor(id);
- if(a.departed){if(a.vitals.hp<=0)return;delete a.departed;delete a.escaped;a.loyalty=Math.max(40,a.loyalty);a.vitals.morale=Math.max(40,a.vitals.morale);advanceBondConflict(a,0);}
+ if(a.departed){if(a.vitals.hp<=0)return;delete a.departed;delete a.escaped;delete a.departedDay;a.loyalty=Math.max(40,a.loyalty);a.vitals.morale=Math.max(40,a.vitals.morale);advanceBondConflict(a,0);}
  Object.assign(a,{map:point.map,floor:0,x:point.x,y:point.y,cooldown:0});
  if(!e.members.includes(id))e.members.push(id);
  return a;
@@ -293,9 +293,29 @@ export function recruitJasonAtAwakening(state,scene){
  if(state.encounter?.members?.includes(JASON))return state.encounter.actors?.[JASON]?.vitals.hp>0;
  return recruitJasonInternal(state,scene,6);
 }
-export function recruitInnAdventurer(state,n){
- const e=state.encounter,p=state.player;if(!e||n?.id!==INN_ADVENTURER||state.paused||e.active||state.brzezina?.adventurerRecruited||e.actors[n.id]||n.map!==p.map||p.floor!==0||distance(n,p)>1||e.members.includes(n.id)||e.members.length>=partyLimit(p))return false;
- const a=createActor(n.id);Object.assign(a,{map:n.map,floor:0,x:n.x,y:n.y,order:"follow"});e.actors[n.id]=a;e.members.push(n.id);state.brzezina.adventurerRecruited=true;return true;
+// The guest NPC is the only representation of a departed Marek outside the party.
+export function syncInnAdventurerPresence(state){
+ const a=state.encounter?.actors?.[INN_ADVENTURER];
+ if(state.brzezina&&!state.buildingEdits?.labV1&&a)state.brzezina.adventurerRecruited=!a.departed||a.vitals.hp<=0;
+}
+export function innRecruitmentView(state,n,scene=mfsScene(state.player?.map)){
+ const e=state.encounter,p=state.player,a=e?.actors?.[INN_ADVENTURER],returning=a?.departed===true;
+ const deny=reason=>({ok:false,returning,reason});
+ if(!e||!state.brzezina||n?.id!==INN_ADVENTURER||state.paused||state.worldMode||combatActive(state)||p.vitals?.hp<=0||n.map!==p.map||p.floor!==0||distance(n,p)!==1||e.members.includes(n.id))return deny("Podejdź do Marka poza walką.");
+ if(e.members.length>=partyLimit(p))return deny("Drużyna jest pełna.");
+ if(!returning&&(a||state.brzezina.adventurerRecruited))return deny("Marek nie może teraz dołączyć.");
+ if(returning){
+  if(a.vitals.hp<=0||state.buildingEdits?.labV1||n.map!=="brzezina_001.b001.f0")return deny("Marek nie może teraz wrócić.");
+  if(!Number.isSafeInteger(state.clock?.day)||state.clock.day<=a.departedDay)return deny("Potrzebuję czasu. Porozmawiajmy jutro.");
+  if(!scene||scene.id!==p.map||!terrainStep(state,scene,p,n))return deny("Podejdź do Marka bez przeszkód.");
+ }
+ return {ok:true,returning,reason:""};
+}
+export function recruitInnAdventurer(state,n,scene=mfsScene(state.player?.map)){
+ const view=innRecruitmentView(state,n,scene);if(!view.ok)return false;
+ const e=state.encounter,a=view.returning?e.actors[n.id]:createActor(n.id);
+ if(view.returning){delete a.departed;delete a.escaped;delete a.departedDay;a.loyalty=Math.max(40,a.loyalty);a.vitals.morale=Math.max(40,a.vitals.morale);advanceBondConflict(a,0);}
+ Object.assign(a,{map:n.map,floor:0,x:n.x,y:n.y,order:"follow",cooldown:0});e.actors[n.id]=a;e.members.push(n.id);state.brzezina.adventurerRecruited=true;return true;
 }
 // The same movement and combat rules apply to all present party members.
 export function localParty(state){
@@ -400,7 +420,7 @@ export function consumeCompanionSupplies(state,scene=mfsScene(state.player?.map)
     if(!donor)continue;
     const row=donor.inventory.find(row=>usableSupply(donor,row,stat));
     const proxy={player:asPlayer(a),inventory:donor.inventory,equipment:donor.equipment},r=consumeItem(proxy,row.uid);
-    if(r.ok){a.vitals=proxy.player.vitals;bondEvent(a,state.clock?.day,"supply");events.push(SPECS[donor.id].name+" dzieli się zapasami z: "+SPECS[a.id].name+" · "+r.message);}
+    if(r.ok){a.vitals=proxy.player.vitals;bondEvent(a,state.clock?.day,"supply");awardCompanionXP(state,donor,"logistics",5);events.push(SPECS[donor.id].name+" dzieli się zapasami z: "+SPECS[a.id].name+" · "+r.message);}
    }
   }
  }
@@ -1018,7 +1038,7 @@ export function advancePartyAutonomy(state,minutes){
  for(const a of localParty(state)){
   const elapsed=advanceBondConflict(a,minutes);
   if(!elapsed||!mayDepart(state,a)||!refuge(state,a)||distance(a,state.player)>3)continue;
-  a.departed=true;a.escaped=true;if(a.id===INN_ADVENTURER&&!state.buildingEdits?.labV1&&state.brzezina)state.brzezina.adventurerRecruited=true;a.order="hold";a.cooldown=0;a.bond.contributions=[];
+  a.departed=true;a.escaped=true;a.departedDay=Number.isSafeInteger(state.clock?.day)?state.clock.day:0;syncInnAdventurerPresence(state);a.order="hold";a.cooldown=0;a.bond.contributions=[];
   e.members=e.members.filter(id=>id!==a.id);events.push(a.id);
  }
  return events;

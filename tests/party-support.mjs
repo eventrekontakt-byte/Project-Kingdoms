@@ -19,7 +19,7 @@ assert.ok(setCompanionRoles(state,JASON,["logistician"]));
 assert.equal(consumeCompanionSupplies(state,scene).length,2);
 assert.equal(j.inventory[0].quantity,1);assert.equal(j.inventory[1].waterPortions,1);
 assert.ok(m.vitals.satiety>20&&m.vitals.hydration>20);assert.equal(m.vitals.morale,36);assert.deepEqual(state.inventory,hero);
-assert.equal(j.vitals.satiety,100);assert.equal(j.vitals.hydration,100);
+assert.equal(j.vitals.satiety,100);assert.equal(j.vitals.hydration,100);assert.equal(j.progression.totalXP,10);assert.equal(m.progression.totalXP,0);m.vitals.satiety=m.vitals.hydration=100;assert.equal(consumeCompanionSupplies(state,scene).length,0);assert.equal(j.progression.totalXP,10);
 assert.deepEqual(normalizeEncounter(JSON.parse(JSON.stringify(state.encounter))).actors[JASON].roles,["logistician"]);
 for(const block of [
  f=>f.j.order="hold",f=>f.j.order="retreat",f=>f.j.loyalty=19,f=>f.m.loyalty=19,

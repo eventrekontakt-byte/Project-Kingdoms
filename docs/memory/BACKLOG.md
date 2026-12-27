@@ -1,12 +1,12 @@
-# Aktywny backlog — 0.4.7.8 / D029 · 2026-12-27
+# Aktywny backlog — 0.4.7.9 / D029 · 2026-12-27
 
 Kolejność i zakres przyszłych wersji: [PRODUCTION-ROADMAP-1.0](../PRODUCTION-ROADMAP-1.0.md). Wersja 0.4.2.20 istnieje; nie powtarzać wdrożenia tablicy/zakupu/remontów. Zawsze porównać aktywną implementację (w tym wersjonowane importy) ze stanem poniżej.
 
 | Priorytet | Zadanie |
 |---|---|
 | P0, przed rozbudową | Sprawdzić HEAD, CI i regresje aktywnego wydania; ręczny odbiór PC/Android/offline ścieżki fabularnej do Gogosa oraz 0.4.2.19 remontów i 0.4.2.20 tablicy. Krytyczne błędy pierwsze. |
-| P0, następna planowana partia | Domknąć M11: rzeczywista praktyka pozabojowa i bezpieczna ponowna rekrutacja; potem 0.4.8. 0.4.7.8: indywidualny rozwój towarzyszy wdrożony. 0.4.7.7: konflikt, ostrzeżenia, odmowa, odbudowa zaufania i odejścia. Odrębnie ponowna rekrutacja i zdrada. 0.4.7.6: osobiste prośby Marka i Kuby DEV. 0.4.7.5: mag, specjalista. 0.4.7.4: zwiadowca, negocjator; 0.4.7.3 logistyk, dowódca; 0.4.7.2 lojalność/morale; 0.4.7.1 indywidualne rozkazy/medyk. |
-| P0, zaległe CI | CI 040067: 6/10 PASS, Brzezina live NPC PASS; otwarte timeout baru DEV, dialog offline ask_ambush, City NPC dialog, idle overview City runtime; odbiór autonomii i rozwoju. Brak lokalnego Chromium. |
+| P0, następna planowana partia | 0.4.8 Interaction 2.0: audyt istniejących interakcji, RRS, stanowisk i animacji. 0.4.7.9: praktyka pozabojowa i ponowna rekrutacja Marka wdrożone. 0.4.7.8: indywidualny rozwój towarzyszy wdrożony. 0.4.7.7: konflikt, ostrzeżenia, odmowa, odbudowa zaufania i odejścia. Odrębnie zdrada i dalsze kategorie. 0.4.7.6: osobiste prośby Marka i Kuby DEV. 0.4.7.5: mag, specjalista. 0.4.7.4: zwiadowca, negocjator; 0.4.7.3 logistyk, dowódca; 0.4.7.2 lojalność/morale; 0.4.7.1 indywidualne rozkazy/medyk. |
+| P0, zaległe CI | CI 040068: 6/10 PASS, Brzezina live NPC, browser DEV misji/rozwoju/autonomii PASS. Cztery niezaliczone workflow (bar DEV, offline bandaż, dwa City NPC pauza): poprawki w 040069; ponowny odbiór. Brak lokalnego Chromium. |
 | P1, 0.4.4 | Rozszerzenie istniejącej bazy przedmiotów; grafiki, jakość, pochodzenie, zużycie i naprawy. |
 | P1, 0.4.5–0.4.8 | Rozszerzenie walki, towarzyszy, rozwoju, nauczycieli, interakcji i RRS; zweryfikować istniejące testy i funkcje, uzupełnić rzeczywiste braki. |
 | P1, 0.4.9 / 0.5.0–0.5.1 | Zaległe bramki odbioru MTL/MFS/MDS, Koronogród r2 i Brzezina r7, AGES/legacy, DNS/RRS; nie zastępować map bez odbioru. |

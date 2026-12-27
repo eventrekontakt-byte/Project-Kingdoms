@@ -631,3 +631,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-27 | 0.4.7.7 | M11: autonomia, ostrzeżenie, odmowa, pojednanie i bezpieczne odejście | ../PARTY-0.4.7.7.md |
 
 | 2026-12-27 | 0.4.7.8 | M11/M05: indywidualny XP, ręczny i automatyczny przydział atrybutów i zapis | ../PARTY-0.4.7.8.md |
+
+| 2026-12-27 | 0.4.7.9 | M11/M05/M12: praktyka pozabojowa, powrót Marka, regresje offline/bar/City NPC | ../PARTY-0.4.7.9.md |

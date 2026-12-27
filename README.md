@@ -1,3 +1,6 @@
+# Alpha 0.4.7.9 — Party 2.0: praktyka pozabojowa i powrót
+XP za wsparcie logistyczne, negocjacje, rzemiosło i zwiad; ponowna rekrutacja Marka z zachowanym rozwojem; poprawki regresji. [Raport](docs/PARTY-0.4.7.9.md).
+
 # Alpha 0.4.7.8 — Party 2.0: indywidualny rozwój
 Niezależne XP i poziomy za faktyczny udział, ręczne lub automatyczne rozwijanie atrybutów oraz zapis. [Raport](docs/PARTY-0.4.7.8.md).
 

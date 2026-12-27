@@ -175,6 +175,6 @@ console.log("PASS upgraded armor protection and repair history");
  assert.equal(withSupport.support.bonus,4);assert.equal(withSupport.quality.score,base.quality.score+4);assert.ok(withSupport.ok);
  k.order="hold";assert.equal(craftPreview(state,o,"plank").quality.score,base.quality.score);k.order="assist";
  const result=craftBatch(state,o,"plank");assert.ok(result.ok);assert.equal(result.quality,withSupport.quality.quality);assert.equal(qty(state,"wood"),0);assert.equal(qty(state,"plank"),1);assert.equal(state.player.progression.totalXP,5);
- assert.equal(craftBatch(state,o,"plank").ok,false);
+ assert.equal(state.encounter.actors[KUBA].progression.totalXP,8);assert.equal(craftBatch(state,o,"plank").ok,false);assert.equal(state.encounter.actors[KUBA].progression.totalXP,8);
 }
-console.log("PASS M11 specialist: real workshop preview and transaction, matching skill, no extra output or XP");
+console.log("PASS M11 specialist: real workshop preview and transaction, matching skill, no extra output, committed support XP");

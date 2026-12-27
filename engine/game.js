@@ -1,5 +1,5 @@
 import {PARTY_MISSIONS,isPartyMission,partyMissionView,applyPartyMission,partyMissionTarget,settleDepartedMissions} from "../systems/party-missions.js?v=1.0.0";
-import {partyScoutBonus,partyNegotiationBonus} from "../systems/party-support.js?v=1.0.0";
+import {partyScoutBonus,partyNegotiationBonus,partySupportCandidate,recordScoutDiscovery} from "../systems/party-support.js?v=1.0.0";
 import {employmentOffers,completeEmployment} from "../systems/employment.js?v=1.0.0";
 import {professionExams,certifyProfession} from "../systems/professions.js?v=1.0.0";
 import {studyBook} from "../systems/book-study.js?v=1.0.0";
@@ -28,7 +28,7 @@ import {conversation} from "./npc-social.js?v=1.1.0";
 import {createNpcWorld,createNamedPopulation,residentOptions,contact} from "./npc-world.js?v=1.3.0";
 import {marketPanel,exchange,exchangeBasket,tradeInfo} from "./brzezina-market.js?v=1.3.0";
 import {threshold,whereabouts} from "./brzezina-day.js?v=1.4.0";
-import {village,villageState,populate,present,walk,tasks,choices,act} from "./brzezina-life.js?v=1.5.0";
+import {village,villageState,populate,present,placeReturningInnGuest,walk,tasks,choices,act} from "./brzezina-life.js?v=1.5.0";
 import {goalView} from "./city-goals.js?v=1.0.0";
 import {promiseList,promiseLabel,pledgeOption,promise,reputation,checkDeadline} from "./city-reputation.js?v=1.2.0";
 import {familyView} from "./city-family.js?v=1.1.0";
@@ -66,7 +66,7 @@ import {setupInventory} from "../ui/inventory.js?v=1.8.25";
 import {setupCharacterSheet} from "../ui/character-sheet.js?v=1.7.0";
 import {setupJournal} from "../ui/journal.js?v=1.2.0";
 import {normalizeJournal,recordHeard,trackedQuest} from "../systems/journal.js?v=1.2.0";
-import {INN_ADVENTURER,recruitInnAdventurer,JASON,SCOUT,normalizeEncounter,recruitJason,recruitJasonAtAwakening,partyOrder,companionAutonomyView,reconcileCompanion,labParty,actorMarker,actorBlocks,yieldCompanion,isYieldableActor,canQueueCombatAction,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles,changeCompanionDevelopment,trainCompanionAttribute,selectNextEnemy,spawnDevGroup,devHostileMarkers,isHostileId,huntAction,stepRegionalCombat,combatDefense,releaseCombatBlock} from "../systems/party-combat.js?v=1.8.30";
+import {INN_ADVENTURER,recruitInnAdventurer,innRecruitmentView,syncInnAdventurerPresence,JASON,SCOUT,normalizeEncounter,recruitJason,recruitJasonAtAwakening,partyOrder,companionAutonomyView,reconcileCompanion,labParty,actorMarker,actorBlocks,yieldCompanion,isYieldableActor,canQueueCombatAction,combatActive,combatView,playerCombatAction,stepEncounter,encounterSecond,manageableCompanion,stepCompanionMovement,advanceEncounterClock,setCompanionAutoSupply,setCompanionRoles,changeCompanionDevelopment,trainCompanionAttribute,selectNextEnemy,spawnDevGroup,devHostileMarkers,isHostileId,huntAction,stepRegionalCombat,combatDefense,releaseCombatBlock} from "../systems/party-combat.js?v=1.8.30";
 import {createCombatFeedback,drawCombatActor} from "./combat-feedback.js?v=1.2.0";
 import {createActorMotion} from "./actor-motion.js?v=1.2.0";
 import {consumeItem,vitalLimits,normalizeVitals,regenerateEnergy,nearFreshWater,drinkAtStream,fillFlask,conditionEffects,conditionAttributes,conditionSummary,statusSummary,combatActionBlocked,isBrzezinaWell,wellAccess,lowNeeds} from "../systems/vitals.js?v=1.3.4";
@@ -355,11 +355,14 @@ function environmentWeather(){
  }
  return cachedWeather;
 }
-function localExploration(){
+function localExploration(committedMove=false){
  if(strategic?.active()||!activeCampaignId&&!outdoorMap(state.player.map))return null;
  const p=state.player,{w,h}=mapSize(p.map),weather=environmentWeather(),outside=outdoorMap(p.map);
  const opaque=(x,y)=>{const t=tileAt(p.map,p.floor,x,y);if(["wall","rock","rampart","void"].includes(t))return true;if(t==="door"){const d=doorAt(p.map,p.floor,x,y);return !!d&&(state.doors[d.id]||d.initial)!=="open";}return false;};
- return explorer.observe({memory:state.exploration??={},map:p.map,floor:p.floor,w,h,x:p.x,y:p.y,radius:observationRadius(state.clock,weather,outside)+(outside&&!combatActive(state)?partyScoutBonus(state):0),revision:JSON.stringify(state.doors||{}),opaque});
+ const memory=state.exploration??={},base=observationRadius(state.clock,weather,outside),scout=outside&&!combatActive(state)?partySupportCandidate(state,"scout"):null;
+ const prior=memory[p.map+":"+p.floor],observed=explorer.observe({memory,map:p.map,floor:p.floor,w,h,x:p.x,y:p.y,radius:base+(scout?2:0),revision:JSON.stringify(state.doors||{}),opaque});
+ if(committedMove&&scout&&memory[p.map+":"+p.floor]!==prior&&memory[p.map+":"+p.floor]===observed?.record)recordScoutDiscovery(state,scout,prior,observed,base);
+ return observed;
 }
 function refreshMinimap(force=false){minimap.refresh(force);}
 function regionalBlock(x,y){return state.player.map!=="prologue_001"&&faunaActors(state).some(a=>a.hp>0&&a.x===x&&a.y===y&&FAUNA_SPECIES[a.species]?.damage);}
@@ -1509,7 +1512,7 @@ function move(dir,fromPath=false){
  const dest=arrival;
  if(dest){if(!enterWithParty(previous,dest))return false;if(p.map===TAVERN_MAP){state.camera.zoom=clampZoom(state.camera.zoom);}notify(mapName(p.map,p.floor));}
  const duration=localStepDuration(d[0],d[1],burden.speed*MOVEMENT_PACES[pace].speed,VIS.stepMs),cost=paceStepCost(pace,d[0],d[1],burden.energy,duration);if(cost){lastFastStep=now;p.vitals=normalizeVitals(p.vitals,p);p.vitals.energy=Math.max(0,Math.round((p.vitals.energy-cost)*100)/100);}
- lastLocalStep=now;startVisualStep(previous,now,duration,pace);nextLocalStep=now+duration;enqueueTutorial("movement");draw();return true;
+ if(!dest)localExploration(true);lastLocalStep=now;startVisualStep(previous,now,duration,pace);nextLocalStep=now+duration;enqueueTutorial("movement");draw();return true;
 }
 function findPath(goal){
  if(!$("worldMapOverlay").hidden)return [];
@@ -1529,8 +1532,11 @@ canvas.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return
 });
 canvas.addEventListener("pointerup",e=>{if(combatActive(state)){drag=null;return;}if(!drag||drag.id!==e.pointerId)return;
  if(!drag.moved){
-  path=[];if(menuActive()||activeNpc||interiorLoading||state.paused){drag=null;return;}
+  path=[];if(menuActive()||activeNpc||interiorLoading){drag=null;return;}
   const goal=toTile(e);
+  // Pause freezes movement and actions, but the existing DEV read-only
+  // inspection is intentionally available for an adjacent city resident.
+  if(state.paused){drag=null;if(document.body.dataset.interface==="dev"&&isNewCity(state.player.map)){const n=npcWorld.at(state,state.player,goal.x,goal.y);if(n&&cityBackground.includes(n)&&npcWorld.adjacent(state).includes(n))openResident(n);}return;}
   const boardClick=nearbyObjects(state.player,state).find(o=>isNoticeBoard(o.id)&&o.geometry.x===goal.x&&o.geometry.y===goal.y);if(boardClick&&!state.plotMode){drag=null;showObjectPanel(boardClick);return;}
   const story=!labActive()&&storyVillageActors().find(n=>n.x===goal.x&&n.y===goal.y);if(story&&canSpeakTo(story)){drag=null;if(!state.encounter?.members.includes(story.id))talkRefugee(story);return;}
   if(useEquippedAt(goal,false)){drag=null;return;}
@@ -1930,7 +1936,7 @@ function villageActors(){
   state.brzezina=villageState(state.brzezina);
   villageRuntime=populate(brzezinaBundle,state.brzezina,state.player,state.clock);
  }
- return villageRuntime.actors.filter(a=>present(a,state.brzezina)&&!state.encounter?.actors?.[VILLAGE_HOSTILES[a.id]]);
+ syncInnAdventurerPresence(state);const guestReady=placeReturningInnGuest(villageRuntime,state,brzezinaBundle);return villageRuntime.actors.filter(a=>(a.id!==INN_ADVENTURER||guestReady)&&present(a,state.brzezina)&&!state.encounter?.actors?.[VILLAGE_HOSTILES[a.id]]);
 }
 function villageDistanceFrom(p,a){return Math.abs(p.x-a.x)+Math.abs(p.y-a.y);}
 function villageDistance(a){return a.map===state.player.map?villageDistanceFrom(state.player,a):Infinity;}
@@ -2169,6 +2175,7 @@ function showObjectPanel(object,message=""){
  panel.replaceChildren();delete panel.dataset.container;panel.removeAttribute("aria-modal");panel.setAttribute("aria-label",object.name);
  const heading=make("div",undefined,"object-heading");heading.append(make("h3",object.name),button("Zamknij ×",closeObjectPanel));panel.append(heading);
  nearbyInteractionSelector(panel,object.id);
+ if(isInnCounter(object)){for(const n of npcWorld.adjacent(state))panel.append(button("Porozmawiaj z: "+n.name,()=>{closeObjectPanel();openResident(n);}));}
  if(object.description&&object.description!==object.name)panel.append(make("p",object.description));const equipment=equipmentNotice(state,object);if(equipment)panel.append(make("p",equipment,"object-status"));const fire=fireNotice(state,object);if(fire)panel.append(make("p",fire,"object-status"));const meal=mealNotice(state,object);if(meal)panel.append(make("p",meal,"object-status"));const forestry=forestryNotice(state,object);if(forestry)panel.append(make("p",forestry,"object-status"));const mineral=miningNotice(state,object);if(mineral){panel.append(make("p",mineral,"object-status"));panel.append(make("p","Wyposaż kilof, zamknij okno i uderz w złoże kliknięciem lub klawiszem F."));}const farm=farmNotice(state,object);if(farm)panel.append(make("p",farm,"object-status"));const craft=craftingNotice(state,object);if(craft)panel.append(make("p",craft,"object-status"));
  const observation=observationFor(state,object.id);if(observation){const note=make("div",undefined,"object-observation");note.dataset.source=observation.id;note.append(make("h4","Odkryta obserwacja"),make("p",observation.basic));if(observation.detail)note.append(make("p","Szczegół: "+observation.detail));if(observation.firstSeen)note.append(make("small","Pierwsze badanie: dzień "+observation.firstSeen.day+", "+String(observation.firstSeen.hour).padStart(2,"0")+":"+String(observation.firstSeen.minute).padStart(2,"0")));panel.append(note);}
  const actions=make("div",undefined,"object-actions");
@@ -2392,7 +2399,7 @@ function renderResidentDialogue(n,topic,message,speech,add){
  if(trainingLessons(state,n).length)choice("Chcę się czegoś nauczyć.",()=>go("training"),"training");
  choice("Porozmawiaj",()=>go("social"),"social");
  if(villageNpc||!urban)choice(villageNpc?"Co dzieje się we wsi?":"Co słychać w okolicy?",()=>go("village"),"village");
- if(n.id==="inn_adventurer"&&activeCampaignId)choice("Dołącz do mojej drużyny.",()=>{if(recruitInnAdventurer(state,n)){closeNPCDialogue();encounterHud();draw();notify("Marek dołączył do drużyny.");}else go("hub","Nie mogę teraz dołączyć.");},"recruit-adventurer");
+ if(n.id===INN_ADVENTURER&&activeCampaignId){const v=innRecruitmentView(state,n);choice(v.returning?"Czy możemy znów wyruszyć razem?":"Dołącz do mojej drużyny.",()=>{const result=innRecruitmentView(state,n);if(result.ok&&recruitInnAdventurer(state,n)){closeNPCDialogue();encounterHud();saveCurrent(true);draw();notify(result.returning?"Marek wrócił do drużyny.":"Marek dołączył do drużyny.");}else go("hub",result.reason||"Nie mogę teraz dołączyć.");},"recruit-adventurer");}
  if(hasTrade)choice("Handluj",()=>go("trade"),"trade");
  if(n.vitals)choice("Czy czegoś ci potrzeba?",()=>go("help"),"help");
  if(urban&&n.map==="city_001"&&canRob(state,n)||!villageNpc&&npcWorld.crime?.(state,n))choice("Kradzież · zabierz 1 chleb",()=>go("crime"),"crime");
@@ -2487,6 +2494,7 @@ function performInteraction(){if(menuActive()||activeNpc)return;
  if(activeSeat(state)){const seat=activeSeat(state);standUp(state);startObjectMotion("stand",{id:seat.objectId},seat);notify("Wstajesz.");draw();return;}if(combatActive(state)){notify("Najpierw zakończ starcie lub wycofaj się.");return;}if(interiorLoading&&!strategic.active())return;if(strategic.active()){if(!strategic.interact())notify("Podejdź do oznaczonej lokacji, aby wejść.");return;}
  if(state.cityTask){state.cityTask=null;notify("Przerwano czynność.");draw();return;}
  const board=nearbyObjects(state.player,state).find(o=>isNoticeBoard(o.id));if(board){showObjectPanel(board);return;}
+ const bar=nearbyObjects(state.player,state).find(o=>isInnCounter(o)&&mealAccess(state,o).ok);if(bar){showObjectPanel(bar);return;}
  const nearbyStory=!labActive()&&storyVillageActors().find(n=>!state.encounter?.members.includes(n.id)&&Math.abs(n.x-state.player.x)+Math.abs(n.y-state.player.y)<=1);
  if(nearbyStory){talkRefugee(nearbyStory);return;}
  const villager=npcWorld.adjacent(state)[0];
