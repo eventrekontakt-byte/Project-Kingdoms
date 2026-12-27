@@ -54,7 +54,7 @@ export function hostileRetreatReason(a,healthRatio){
 export const PARTY_ORDERS=Object.freeze(["assist","follow","hold","guard","retreat"]);
 // GMS M11 roles are duties, not classes or M05 specialization levels.
 export const PARTY_ROLES=Object.freeze({warrior:"Wojownik",defender:"Obrońca",marksman:"Strzelec",mage:"Mag",medic:"Medyk",scout:"Zwiadowca",specialist:"Specjalista",logistician:"Logistyk",negotiator:"Negocjator",commander:"Dowódca"});
-export const ACTIVE_PARTY_ROLES=Object.freeze(["warrior","defender","marksman","medic"]);
+export const ACTIVE_PARTY_ROLES=Object.freeze(["warrior","defender","marksman","medic","logistician","commander"]);
 function normalizePartyRoles(raw){
  const roles=ACTIVE_PARTY_ROLES.filter(role=>Array.isArray(raw)&&raw.includes(role));
  return roles.length?roles:["warrior"];
@@ -65,7 +65,7 @@ export function setCompanionRoles(state,id,roles){
 }
 export function companionRoleView(a){
  const roles=normalizePartyRoles(a.roles),ranged=isBow(a)&&ammoCount(a)>0,medicine=a.inventory.reduce((n,row)=>n+(medicalSupply(a,row)?row.quantity:0),0);
- return {assigned:roles,labels:roles.map(role=>PARTY_ROLES[role]),ranged,medicine,ready:roles.includes("warrior")||roles.includes("defender")||roles.includes("marksman")&&ranged||roles.includes("medic")&&medicine>0};
+ return {assigned:roles,labels:roles.map(role=>PARTY_ROLES[role]),ranged,medicine,ready:roles.includes("warrior")||roles.includes("defender")||roles.includes("marksman")&&ranged||roles.includes("medic")&&medicine>0||roles.includes("logistician")&&a.loyalty>=20&&(companionSupplyView(a).food>0||companionSupplyView(a).water>0)||roles.includes("commander")&&a.loyalty>=20};
 }
 export const KUBA="dev.kuba",LAB="brzezina_001.poligon";
 const combatMap=map=>map===MAP||map===LAB||map==="brzezina_001";
@@ -364,7 +364,7 @@ export function setCompanionAutoSupply(state,id,enabled){
  const a=actorAt(state,id);if(!a||!state.encounter.members.includes(id)||a.vitals.hp<=0||typeof enabled!=="boolean")return false;
  a.autoSupply=enabled;return true;
 }
-export function consumeCompanionSupplies(state){
+export function consumeCompanionSupplies(state,scene=mfsScene(state.player?.map)){
  const e=state.encounter,events=[];
  if(!e||state.paused||combatActive(state))return events;
  for(const id of e.members){
@@ -374,6 +374,23 @@ export function consumeCompanionSupplies(state){
    const row=a.inventory.find(row=>usableSupply(a,row,stat));if(!row)continue;
    const proxy={player:asPlayer(a),inventory:a.inventory,equipment:a.equipment},r=consumeItem(proxy,row.uid);
    if(r.ok){a.vitals=proxy.player.vitals;events.push(SPECS[id].name+": "+r.message);}
+  }
+ }
+ // The recipient consumes a real portion from the donor, not a copied item.
+ // Own autosupplies always have priority; sharing only happens on an adjacent
+ // reachable tile in a loaded scene, and never draws from the hero's inventory.
+ if(scene?.id===state.player.map&&state.player.vitals?.hp>0){
+  const party=localParty(state);
+  for(const a of party){
+   if(a.autoSupply===false||a.loyalty<20)continue;
+   for(const stat of ["hydration","satiety"]){
+    if(a.vitals[stat]>35||a.inventory.some(row=>usableSupply(a,row,stat)))continue;
+    const donor=party.find(d=>d!==a&&d.autoSupply!==false&&d.loyalty>=20&&d.vitals.morale>20&&d.vitals[stat]>60&&["assist","guard","follow"].includes(d.order)&&conditionEffects(asPlayer(d)).movable&&normalizePartyRoles(d.roles).includes("logistician")&&distance(d,a)===1&&terrainStep(state,scene,d,a)&&d.inventory.some(row=>usableSupply(d,row,stat)));
+    if(!donor)continue;
+    const row=donor.inventory.find(row=>usableSupply(donor,row,stat));
+    const proxy={player:asPlayer(a),inventory:donor.inventory,equipment:donor.equipment},r=consumeItem(proxy,row.uid);
+    if(r.ok){a.vitals=proxy.player.vitals;bondEvent(a,state.clock?.day,"supply");events.push(SPECS[donor.id].name+" dzieli się zapasami z: "+SPECS[a.id].name+" · "+r.message);}
+   }
   }
  }
  if(events.length)appendLog(e,events);
@@ -624,8 +641,25 @@ export function companionTactic(state,a){
   if(roles.assigned.includes("defender"))return {order:"guard",reason:"Rola obrońcy — osłona bohatera"};
   if(roles.assigned.includes("medic")&&!roles.assigned.some(r=>r==="warrior"||r==="defender"||r==="marksman"&&roles.ranged))return {order:"follow",reason:roles.medicine?"Medyk — wsparcie rannych":"Medyk — brak środków leczniczych"};
   if(roles.assigned.includes("marksman")&&!roles.ranged&&!roles.assigned.includes("warrior"))return {order:"follow",reason:"Strzelec — brak sprawnego łuku lub strzał"};
+  if(!roles.assigned.some(r=>r==="warrior"||r==="defender"||r==="marksman"&&roles.ranged)){
+   if(roles.assigned.includes("commander"))return {order:"follow",reason:a.loyalty<20?"Dowódca — odmawia wsparcia":"Dowódca — wspiera morale"};
+   if(roles.assigned.includes("logistician"))return {order:"follow",reason:"Logistyk — unika bezpośredniej walki"};
+  }
  }
  return {order:a.order,reason:""};
+}
+// M11 command: one real action with energy, range, morale and trust checks.
+function commanderAction(state,scene,a,events){
+ if(!combatActive(state)||!["assist","guard"].includes(a.order)||companionTactic(state,a).order==="retreat"||a.loyalty<20||a.vitals.morale<40||!normalizePartyRoles(a.roles).includes("commander")||a.cooldown||a.vitals.energy<6||combatActionBlocked(a.vitals,"light"))return false;
+ const p=state.player;
+ if(p.vitals?.hp<=0||!conditionEffects(asPlayer(a)).movable)return false;
+ const targets=localParty(state).filter(t=>t!==a&&t.loyalty>=20&&t.vitals.morale<=55&&distance(a,t)>0&&distance(a,t)<=4&&(a.order!=="guard"||distance(t,p)<=2)&&traceShot({width:scene.width,height:scene.height,blocked:(x,y)=>terrainBlocked(state,scene,x,y)},a,t,[]).clear).sort((x,y)=>x.vitals.morale-y.vitals.morale||distance(a,x)-distance(a,y)||x.id.localeCompare(y.id));
+ for(const t of targets){
+  if(!bondEvent(t,state.clock?.day,"rally"))continue;
+  a.vitals.energy=round(a.vitals.energy-6);a.cooldown=12;
+  events.push(SPECS[a.id].name+" podnosi morale: "+SPECS[t.id].name+".");return true;
+ }
+ return false;
 }
 // M11 medic: real medicine from the assigned companion, one adjacent patient
 // and one action per cooldown. Explicit hold/follow/retreat and panic have priority.
@@ -920,7 +954,7 @@ export function stepEncounter(state,scene,{moveCompanion=true,storyCamp=false,qu
  const s=j?nearestEnemy(state,j):null;
  if(j&&conditionEffects(asPlayer(j)).movable&&distance(j,p)===0){const tile=directions.map(([dx,dy,dir])=>({x:j.x+dx,y:j.y+dy,dir})).find(q=>q.x>=0&&q.y>=0&&q.x<scene.width&&q.y<scene.height&&!scene.blocked(q.x,q.y)&&!occupied(state,q.x,q.y,j.id));if(tile){j.x=tile.x;j.y=tile.y;j.direction=tile.dir;j.cooldown=2;changed=true;}}
  if(j&&j.vitals.hp>0&&!j.cooldown&&!combatActionBlocked(j.vitals,"light")){
-  const tactic=companionTactic(state,j);if(!scriptedActive(state)&&regionalActive(state))continue;if(scriptedActive(state)&&medicAction(state,scene,j,events)){changed=true;continue;}
+  const tactic=companionTactic(state,j);if(!scriptedActive(state)&&regionalActive(state))continue;if(scriptedActive(state)&&(medicAction(state,scene,j,events)||commanderAction(state,scene,j,events))){changed=true;continue;}
  const assisting=e.active&&s?.vitals.hp>0&&(tactic.order==="assist"||tactic.order==="guard"&&distance(j,p)<=2),bow=isBow(j),arrows=ammoCount(j),burden=partyBurden(j),cost=Math.ceil(5*burden.energy);
   if(bow&&assisting&&arrows>0&&distance(j,s)>=1&&distance(j,s)<=holderGear(j).range&&shotTrace(state,scene,j,s,j.id).clear){
    if(j.vitals.energy>=cost){const ticks=holderGear(j).lightTicks;const r=fireBow(state,scene,j,j,s,j.id,false,partyAttributes(j),skillFor(j),feedback,events);if(r.ok){j.vitals.energy-=cost;j.cooldown=Math.max(3,ticks);j.direction=r.direction;events.push(r.message);changed=true;}}
@@ -1064,7 +1098,7 @@ export function stepRegionalCombat(state,scene){
   for(const j of localParty(state)){
    const tactic=companionTactic(state,j);
    if(j.cooldown||!conditionEffects(asPlayer(j)).movable)continue;
-   if(medicAction(state,scene,j,events)){changed=true;continue;}
+   if(medicAction(state,scene,j,events)||commanderAction(state,scene,j,events)){changed=true;continue;}
    if(!["assist","guard","retreat"].includes(tactic.order))continue;
    const a=regionalEnemies(state).sort((x,y)=>distance(j,x)-distance(j,y))[0];if(!a)break;
    if(tactic.order==="retreat"){if(stepRetreat(state,scene,j,a)){j.cooldown=3;changed=true;}continue;}

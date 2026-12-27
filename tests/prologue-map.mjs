@@ -362,7 +362,7 @@ console.log("PARTY-002C: guard without pursuit, guard attack, retreat, severe HP
 
 {
  const {PARTY_ROLES,ACTIVE_PARTY_ROLES,setCompanionRoles,companionRoleView,companionTactic}=await import("../systems/party-combat.js");
- assert.equal(Object.keys(PARTY_ROLES).length,10);assert.equal(ACTIVE_PARTY_ROLES.length,4);
+ assert.equal(Object.keys(PARTY_ROLES).length,10);assert.deepEqual(ACTIVE_PARTY_ROLES,["warrior","defender","marksman","medic","logistician","commander"]);
  const f=structuredClone(partyTest),j=f.encounter.actors[JASON];f.encounter.active=false;j.order="assist";
  assert.deepEqual(companionRoleView(j).assigned,["warrior"]);assert.ok(setCompanionRoles(f,JASON,["warrior","defender","defender"]));assert.deepEqual(j.roles,["warrior","defender"]);
  assert.equal(setCompanionRoles(f,JASON,[]),false);assert.equal(setCompanionRoles(f,JASON,["mage"]),false);
@@ -375,7 +375,7 @@ console.log("PARTY-002C: guard without pursuit, guard attack, retreat, severe HP
  j.inventory=combatInventory([{itemId:"shortbow"},{itemId:"arrow",quantity:2}]);j.equipment={mainHand:j.inventory[0].uid,offHand:j.inventory[0].uid};assert.equal(companionTactic(f,j).order,"assist");assert.equal(companionRoleView(j).ranged,true);j.inventory.pop();assert.equal(companionTactic(f,j).order,"follow");
  f.encounter.active=false;assert.ok(setCompanionRoles(f,JASON,["warrior","marksman"]));f.encounter.active=true;assert.equal(companionTactic(f,j).order,"assist");
 }
-console.log("PARTY-002D: 10 role definitions, 3 assignable duties, migration, guard precedence, marksman supplies and persistence");
+console.log("PARTY-002D: 10 role definitions, 6 assignable duties, migration, guard precedence, marksman supplies and persistence");
 
 {
  const {advanceEncounterStatuses}=await import("../systems/party-combat.js");
@@ -861,3 +861,6 @@ await import("./party-roles.mjs");
 
 // M11 event-driven loyalty and morale.
 await import("./party-bonds.mjs");
+
+// M11 logistician and commander roles.
+await import("./party-support.mjs");

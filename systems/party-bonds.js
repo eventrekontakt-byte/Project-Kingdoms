@@ -1,6 +1,6 @@
 // M11: durable trust and transient morale. Event rules are alpha balance.
 export const LOYALTY_TIERS=Object.freeze([{min:0,label:"Ryzyko odejścia"},{min:20,label:"Niezadowolony"},{min:40,label:"Neutralny"},{min:60,label:"Lojalny"},{min:80,label:"Przywiązany"},{min:100,label:"Oddany"}]);
-const rules=Object.freeze({care:{label:"Pomoc bohatera",loyalty:2,morale:8,cap:2},rest:{label:"Wspólny odpoczynek",loyalty:1,morale:5,cap:1},victory:{label:"Wspólnie pokonany przeciwnik",loyalty:1,morale:6,cap:3},medic:{label:"Udzielona pomoc medyczna",loyalty:1,morale:3,cap:1},neglect:{label:"Niezaspokojone potrzeby",loyalty:-1,morale:0},wound:{label:"Odniesione obrażenia",loyalty:0,morale:0},loss:{label:"Towarzysz padł w walce",loyalty:0,morale:-15},recovery:{label:"Odzyskiwanie morale",loyalty:0,morale:3}});
+const rules=Object.freeze({supply:{label:"Podzielono się zapasami",loyalty:0,morale:3,cap:2},rally:{label:"Wsparcie dowódcy",loyalty:0,morale:8,cap:2},care:{label:"Pomoc bohatera",loyalty:2,morale:8,cap:2},rest:{label:"Wspólny odpoczynek",loyalty:1,morale:5,cap:1},victory:{label:"Wspólnie pokonany przeciwnik",loyalty:1,morale:6,cap:3},medic:{label:"Udzielona pomoc medyczna",loyalty:1,morale:3,cap:1},neglect:{label:"Niezaspokojone potrzeby",loyalty:-1,morale:0},wound:{label:"Odniesione obrażenia",loyalty:0,morale:0},loss:{label:"Towarzysz padł w walce",loyalty:0,morale:-15},recovery:{label:"Odzyskiwanie morale",loyalty:0,morale:3}});
 const finite=(n,min,max,fallback=0)=>Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback;
 const integer=(n,max)=>Number.isSafeInteger(n)?finite(n,0,max):0;
 const dayValid=d=>Number.isSafeInteger(d)&&d>0;
@@ -10,7 +10,7 @@ export function normalizeBond(raw){
  const b={version:1,day:0,counts:{},stress:0,neglect:0,recovery:0,contributions:[],events:[]};
  if(raw?.version!==1)return b;
  b.day=dayValid(raw.day)?raw.day:0;
- for(const [id,r] of Object.entries(rules))if(r.cap)b.counts[id]=integer(raw.counts?.[id],r.cap);
+ for(const [id,r] of Object.entries(rules))if(r.cap){const count=integer(raw.counts?.[id],r.cap);if(count)b.counts[id]=count;}
  b.stress=finite(raw.stress,0,59.999);b.neglect=finite(raw.neglect,0,179.999);b.recovery=finite(raw.recovery,0,59.999);
  if(Array.isArray(raw.contributions))b.contributions=raw.contributions.filter(c=>c&&keyValid(c.id)&&keyValid(c.map)&&dayValid(c.day)).slice(-12).map(c=>({id:c.id,map:c.map,day:c.day}));
  if(Array.isArray(raw.events))b.events=raw.events.filter(e=>e&&Object.hasOwn(rules,e.kind)&&dayValid(e.day)&&Number.isFinite(e.loyalty)&&Number.isFinite(e.morale)).slice(-6).map(e=>({kind:e.kind,day:e.day,loyalty:finite(e.loyalty,-100,100),morale:finite(e.morale,-100,100)}));

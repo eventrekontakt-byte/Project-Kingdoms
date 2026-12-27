@@ -1,3 +1,6 @@
+# Alpha 0.4.7.3 — Party 2.0: logistyk i dowódca
+Logistyk dzieli się realnymi zapasami, dowódca wspiera morale w obu trybach walki, lojalność ogranicza współpracę; naprawiono regresje dialogów i zapisu relacji. [Raport](PARTY-0.4.7.3.md).
+
 # Alpha 0.4.7.2 — Party 2.0: lojalność i morale
 Sześć progów lojalności, reakcje na realne leczenie, odpoczynek, potrzeby i walkę, samodzielny odwrót oraz odmowa walki, historia reakcji i scenariusze DEV. [Raport](PARTY-0.4.7.2.md).
 

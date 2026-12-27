@@ -19,5 +19,5 @@ assert.ok(consumeItem(state,state.inventory[0].uid).ok);assert.equal(p.vitals.hp
 assert.match(inventory,/onConsume\(row\)/);assert.equal(reactionGraph("wreck").nodes.reaction_wreck.choices[0].id,"ack");assert.match(source,/n\.reactionDialogue=true;n\.dialogue=graph;showNPCDialogue/);
 assert.match(source,/Zabierz wszystko/);assert.match(source,/transferObjectItem\(state,object,"take",row.uid,row.quantity\)/);
 for(const tab of ["inventory","tasks","skills","map"])assert.equal(html.split('data-character-tab="'+tab+'"').length-1,3);
-assert.equal(new Set(perkRows(p).map(v=>v.group)).size,4);assert.match(sheet,/skill-connection/);assert.match(sheet,/spendPerk\(getState\(\).player,perk.id\)/);
+assert.deepEqual(new Set(perkRows(p).map(v=>v.group)),new Set(["Zdrowie","Energia","Przetrwanie","Rzemiosło","Walka wręcz","Strzelectwo","Dialog","Surowce","Handel"]));assert.match(sheet,/skill-connection/);assert.match(sheet,/spendPerk\(getState\(\).player,perk.id\)/);
 console.log("PASS POLISH-003: one-time bandage, actual healing, resume same dialogue memory, reactions, real transfer and progression UI wiring");

@@ -745,6 +745,15 @@ function openLab(){
  btn("Kuba • odmowa walki",()=>{const a=state.encounter.actors[KUBA];if(a){a.loyalty=10;a.vitals.morale=30;}});
  btn("Kuba • przywróć zaufanie",()=>{const a=state.encounter.actors[KUBA];if(a){a.loyalty=85;a.vitals.morale=100;}});
  btn("Dodaj Marka do drużyny testowej",()=>{labWarp(hub);if(!state.encounter.members.includes(INN_ADVENTURER)&&!addLabPartner(state,(map,x,y)=>!!npcWorld.at(state,{map,floor:0},x,y)))throw Error("Brak miejsca dla Marka.");});
+ btn("Drużyna • test logistyka",()=>{labWarp(hub);if(!state.encounter.members.includes(INN_ADVENTURER)&&!addLabPartner(state,(map,x,y)=>!!npcWorld.at(state,{map,floor:0},x,y)))throw Error("Brak miejsca dla Marka.");
+  const a=state.encounter.actors[KUBA],m=state.encounter.actors[INN_ADVENTURER];a.loyalty=85;a.vitals.morale=100;a.vitals.satiety=a.vitals.hydration=100;a.order="follow";a.autoSupply=true;m.loyalty=45;m.vitals.satiety=m.vitals.hydration=20;m.autoSupply=true;
+  setCompanionRoles(state,KUBA,["logistician"]);addItems(a.inventory,[{itemId:"bread",quantity:2},{itemId:"water-flask",quantity:1,waterPortions:2}]);m.inventory=m.inventory.filter(row=>!["food","drink"].includes(itemDefinition(row.itemId)?.category)&&!itemDefinition(row.itemId)?.waterCapacity);
+  const scene=mfsScene(LAB),tile=[[1,0],[0,1],[-1,0],[0,-1]].map(([dx,dy])=>({x:a.x+dx,y:a.y+dy})).find(q=>!scene.blocked(q.x,q.y)&&!scene.portals.has(q.y*scene.width+q.x)&&!(state.player.x===q.x&&state.player.y===q.y)&&!npcWorld.at(state,{map:LAB,floor:0},q.x,q.y));if(!tile)throw Error("Brak sąsiedniego pola.");Object.assign(m,tile);
+
+ });
+ btn("Drużyna • test dowódcy",()=>{labWarp(hub);if(!state.encounter.members.includes(INN_ADVENTURER)&&!addLabPartner(state,(map,x,y)=>!!npcWorld.at(state,{map,floor:0},x,y)))throw Error("Brak miejsca dla Marka.");
+  const a=state.encounter.actors[KUBA],m=state.encounter.actors[INN_ADVENTURER];a.loyalty=85;a.vitals.morale=100;a.vitals.energy=100;a.order="assist";m.loyalty=45;m.vitals.morale=25;m.order="assist";m.bond.events=m.bond.events.filter(e=>e.kind!=="rally");delete m.bond.counts.rally;setCompanionRoles(state,KUBA,["commander"]);labWarp(arena);if(!roundLab(state,"melee"))throw Error("Brak przeciwników.");
+ });
  el("h3","Hala rzemiosła");
  el("p","Po przeniesieniu użyj E. Zestaw surowców zawiera składniki wybranego przepisu.");
  const scene=mfsScene(LAB);

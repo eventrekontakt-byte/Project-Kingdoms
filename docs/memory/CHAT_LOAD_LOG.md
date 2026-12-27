@@ -575,3 +575,6 @@ Checkpoint M13 Koronogrodu i regresji. Brak pomiaru limitu rozmowy.
 
 ### 2026-12-26 — 0.4.6.1
 - Checkpoint M04/M05: szkolenia, katalog nauczycieli, regresja. Następna partia atuty i nauka z ksiąg.
+
+### 2026-12-27 — 0.4.7.3
+- Jedna partia M11. Odczyt HEAD, handover, GMS M11, D029 oraz selektywnie system drużyny i testy. Node PASS; brak lokalnego Chromium; CI poprzednika sprawdzone. Monitor: umiarkowane, checkpoint gotowy, następna partia po poleceniu.
