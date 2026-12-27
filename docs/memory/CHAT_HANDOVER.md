@@ -1,8 +1,8 @@
-# Alpha 0.4.7.6 — Party 2.0 | checkpoint 2026-12-27
+# Alpha 0.4.7.7 — Party 2.0 | checkpoint 2026-12-27
 
-- Release 040066: osobiste prośby Marka i Kuby DEV; fizyczna dostawa, dziennik, XP raz, sukces +8 L/+10 M, porzucenie −5 L/−6 M. Naprawy harmonogramu NPC dla zewnętrznych portali oraz zamykania panelu po rozkazie. [Raport](../PARTY-0.4.7.6.md).
-- Bazowy commit c6e6b78; 0.4.7.5 wszystkie 10 ról M11. Poprzednie: lojalność/morale, medyk, logistyk, dowódca, zwiadowca, negocjator.
-- Następna partia 0.4.7.7: bezpieczne konsekwencje relacji, ostrzeżenia, odmowa, dobrowolne odejścia bez blokady wątku; dalej rozwój towarzyszy. Nie powielać M11.
-- Node PASS: prologue-map, party-missions, lab (save/load), chapter-one, city-chapter, quest-system-2, quest-deadlines, brzezina-day w dwóch interwałach, offline shell. CI 040065: 6/11 workflow PASS; City NPC Node PASS. Naprawiony stack NPC (portal spoza bundle), panel rozkazów; nowy test browser misji DEV. Nadal otwarte testy przeglądarkowe obiektów/warsztatu Brzeziny, rozmowy miasta i dialogu offline; brak lokalnego Chromium.
+- Release 040067: konflikt, odmowa, 120 min grace, rozmowa raz dziennie +6 L/+12 M; bezpieczne odejście Marka (karczma) i opcjonalnych DEV, zachowane wyposażenie, wygaśnięcie prośby; Jason chroniony. [Raport](../PARTY-0.4.7.7.md).
+- Bazowy commit 012e2eb; 0.4.7.6 prośby osobiste, 0.4.7.5 wszystkie 10 ról M11. Ponowna rekrutacja kampanijna i zdrada odroczone.
+- Następna partia 0.4.7.8: indywidualny rozwój towarzyszy, nagrody za rzeczywisty udział, przydział i zapis, M11/M05. Nie powielać M11.
+- Node PASS: prologue-map, autonomy, lab (save/load po odejściu), quests, chapter-one, city-chapter, audit-party, offline shell. CI 040066: 7/11 PASS, w tym Brzezina live NPC browser, test misji DEV i kampanii PASS; City runtime timeout ukrytego ekwipunku, test teraz I. Otwarte przeglądarkowe obiekty Brzeziny DEV, rozmowa miasta i dialog offline. Nowy browser test autonomii oczekuje; brak lokalnego Chromium.
 - Główna fabuła kończy się u Gogosa. Bez rozbudowy do czasu zgody.
 - Obowiązuje [D029](../PRODUCTION-ROADMAP-1.0.md), [BACKLOG](BACKLOG.md), [WORK_RULES](WORK_RULES.md). 0.9.X wyłącznie QA, poprawki, balans i optymalizacja.

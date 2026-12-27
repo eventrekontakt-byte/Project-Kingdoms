@@ -26,4 +26,17 @@ try{
  const entry=page.locator('[data-quest-id="party.kuba.repair.v1"]');await entry.waitFor({state:"visible"});await entry.click();
  assert.match(await page.locator("#journalDetail").textContent(),/Zapas na naprawy/);assert.deepEqual(errors,[]);
  console.log("PASS DEV personal mission browser: panel accept/delivery, durable save, completed journal entry");
+ await page.keyboard.press("Escape");await page.locator("#journalPanel").waitFor({state:"hidden"});
+ const labAction=async name=>{await page.keyboard.press("F8");await page.locator("#labPanel").getByRole("button",{name,exact:true}).click();await page.locator("#labPanel").waitFor({state:"hidden"});};
+ await labAction("Kuba • test konfliktu");
+ if(await page.locator("#partyIcon").getAttribute("aria-expanded")!=="true")await page.locator("#partyIcon").click();
+ assert.match(await page.locator("#partyAutonomyText").textContent(),/Odmawia wsparcia/);
+ await page.locator("#partyOrders [data-order=guard]").click();assert.equal(await page.locator("#partyIcon").getAttribute("aria-expanded"),"true");
+ await page.locator("#partyReconcile").click();assert.ok(await page.locator("#partyReconcile").isDisabled());
+ await page.keyboard.press("Escape");await labAction("Kuba • test konfliktu");await labAction("Kuba • upływ ostrzeżenia");
+ await page.locator("#partyDock").waitFor({state:"hidden"});
+ const departed=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-poligon-v1")));
+ assert.ok(departed.state.encounter.actors["dev.kuba"].departed);assert.ok(!departed.state.encounter.members.includes("dev.kuba"));
+ await labAction("Kuba • powrót DEV");await page.locator("#partyIcon").waitFor({state:"visible"});assert.deepEqual(errors,[]);
+ console.log("PASS DEV autonomy browser: refusal, reconciliation, separation and controlled return");
 }finally{await browser.close();}

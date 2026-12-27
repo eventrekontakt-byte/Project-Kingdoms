@@ -1,3 +1,6 @@
+# Alpha 0.4.7.7 — Party 2.0: autonomia i konflikty
+Ostrzeżenia, odmowa rozkazów, odbudowa zaufania i bezpieczne odejście opcjonalnych towarzyszy, z trwałym zapisem. [Raport](docs/PARTY-0.4.7.7.md).
+
 # Alpha 0.4.7.6 — Party 2.0: osobiste zadania
 Dwie pierwsze prośby towarzyszy, fizyczne dostawy, jednorazowe XP, konsekwencje dla relacji i dziennik. Naprawy NPC i panelu rozkazów. [Raport](docs/PARTY-0.4.7.6.md).
 

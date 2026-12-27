@@ -35,6 +35,15 @@ assert.equal(completeReload.quests[devQuest].status,"success");
 assert.ok(!applyPartyMission(completeReload,KUBA,"deliver",lab).ok);
 assert.equal(completeReload.encounter.actors[KUBA].inventory.find(r=>r.itemId==="plank").quantity,1);
 console.log("PASS DEV personal request: actual save/load before and after transfer");
+const {advancePartyAutonomy,labParty}=await import("../systems/party-combat.js");
+const departState=loadGame(JSON.stringify(serializeGame(completeReload))),kuba=departState.encounter.actors[KUBA];
+kuba.loyalty=10;kuba.vitals.morale=25;
+advancePartyAutonomy(departState,1);advancePartyAutonomy(departState,120);
+const departedReload=loadGame(JSON.stringify(serializeGame(departState)));
+assert.ok(departedReload.encounter.actors[KUBA].departed);assert.ok(!departedReload.encounter.members.includes(KUBA));
+assert.deepEqual(departedReload.encounter.actors[KUBA].inventory,kuba.inventory);
+assert.ok(labParty(departedReload,{map:LAB,x:18,y:6},KUBA));assert.ok(departedReload.encounter.members.includes(KUBA));assert.ok(!departedReload.encounter.actors[KUBA].departed);
+console.log("PASS DEV autonomy: actual save/load after departure, inventory retained and explicit return");
 for(const [id,r] of Object.entries(m.get()))if(r.building){
  assert.equal(Object.keys(r.building.workshops).length,4);
  warpLab(state,{map:id+".dom",x:2,y:3});

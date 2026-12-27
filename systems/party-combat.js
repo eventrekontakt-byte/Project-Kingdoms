@@ -1,5 +1,5 @@
 import {CRAFT_SKILLS} from "./crafting-catalog.js?v=1.0.0";
-import {normalizeBond,bondView,bondEvent,bondDamage,recordBondStrike,resolveBondOpponent,advanceBondNeeds} from "./party-bonds.js?v=1.0.0";
+import {normalizeBond,bondView,bondEvent,bondDamage,recordBondStrike,resolveBondOpponent,advanceBondNeeds,advanceBondConflict,refusesSupport,CONFLICT_GRACE} from "./party-bonds.js?v=1.0.0";
 import {terrainBlocked,terrainStep,tacticalSearch} from "./tactical-grid.js?v=1.0.0";
 import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
 import {finishTollOpponent} from "./toll-resolution.js?v=1.0.0";
@@ -106,12 +106,12 @@ export function normalizeEncounter(raw){
    // Legacy 108-HP companion: preserve proportional wounds and fatigue, never revive a fallen actor.
    const max=vitalLimits(asPlayer(a)).hp;if(r.balanceRevision!==2){for(const k of ["hp","energy"])if(Number.isFinite(r.vitals?.[k]))a.vitals[k]=round(Math.min(max,Math.max(0,r.vitals[k])*max/108));}
    if(a.combatSkills.oneHanded.level<SPECS[JASON].skill)a.combatSkills.oneHanded={level:SPECS[JASON].skill,xp:a.combatSkills.oneHanded.xp};
-  }a.inventory=normalizeInventory(r.inventory??a.inventory);a.equipment=normalizeEquipment(r.equipment??a.equipment,a.inventory);a.cooldown=Math.trunc(clamp(r.cooldown,0,20,0));if(isHostileId(id)){a.combatStyle=normalizeHostileStyle(r.combatStyle);if(r.surrendered===true&&a.vitals.hp>0)a.surrendered=true;if(r.surrendered===true||r.released===true){if(r.disarmed===true)a.disarmed=true;if(r.released===true){a.released=true;if(a.vitals.hp>0)a.surrendered=true;}
+  }a.inventory=normalizeInventory(r.inventory??a.inventory);a.equipment=normalizeEquipment(r.equipment??a.equipment,a.inventory);a.cooldown=Math.trunc(clamp(r.cooldown,0,20,0));if([KUBA,INN_ADVENTURER].includes(id)&&r.departed===true){a.departed=true;a.escaped=true;}if(isHostileId(id)){a.combatStyle=normalizeHostileStyle(r.combatStyle);if(r.surrendered===true&&a.vitals.hp>0)a.surrendered=true;if(r.surrendered===true||r.released===true){if(r.disarmed===true)a.disarmed=true;if(r.released===true){a.released=true;if(a.vitals.hp>0)a.surrendered=true;}
  if(r.escaped===true){a.escaped=true;if(a.vitals.hp>0)a.surrendered=true;}
  if(a.surrendered&&!a.escaped&&(a.released||r.fleeing===true))a.fleeing=true;if(a.surrendered&&!a.escaped&&!a.fleeing)a.surrenderTicks=Math.trunc(clamp(r.surrenderTicks,0,48,0));
  if(a.surrendered&&a.disarmed&&!a.released&&!a.escaped&&!a.fleeing&&r.captive===true){a.captive=true;a.captiveOrder=r.captiveOrder==="hold"?"hold":"follow";a.unattendedTicks=Math.trunc(clamp(r.unattendedTicks,0,47,0));}}}if(RESCUE_IDS.includes(id)){a.escort=true;a.inventory=[];a.equipment={};a.roles=[];a.autoSupply=false;}out.actors[id]=a;
  }
- out.members=Array.isArray(raw.members)?[JASON,INN_ADVENTURER,KUBA].filter(id=>raw.members.includes(id)&&out.actors[id]):[];
+ out.members=Array.isArray(raw.members)?[JASON,INN_ADVENTURER,KUBA].filter(id=>raw.members.includes(id)&&out.actors[id]&&!out.actors[id].departed):[];
  out.active=raw.active===true&&HOSTILE_IDS.some(id=>isFightingHostile(out.actors[id]));out.selectedTarget=isHostileId(raw.selectedTarget)&&isFightingHostile(out.actors[raw.selectedTarget])?raw.selectedTarget:null;out.playerCooldown=Math.trunc(clamp(raw.playerCooldown,0,20,0));out.blocking=raw.blocking===true&&out.active;out.clockSeconds=Math.trunc(clamp(raw.clockSeconds,0,59,0));
  out.strikes=Math.trunc(clamp(raw.strikes,0,1000000,0));out.rng=Number.isInteger(raw.rng)&&raw.rng>=0&&raw.rng<=4294967295?raw.rng:0;out.playerFacing=validFacing(raw.playerFacing)?raw.playerFacing:"south";out.log=Array.isArray(raw.log)?raw.log.filter(x=>typeof x==="string").slice(-8).map(x=>x.slice(0,180)):[];
  const attacker=raw.pending?.attacker??SCOUT;
@@ -247,6 +247,7 @@ export function devHostileMarkers(state){return DEV_HOSTILES.map(id=>actorAt(sta
 export function labParty(state,point,id=KUBA){
  if(!state.buildingEdits?.labV1||!point||![KUBA,INN_ADVENTURER].includes(id))return;
  const e=state.encounter,a=e.actors[id]??=createActor(id);
+ if(a.departed){if(a.vitals.hp<=0)return;delete a.departed;delete a.escaped;a.loyalty=Math.max(40,a.loyalty);a.vitals.morale=Math.max(40,a.vitals.morale);advanceBondConflict(a,0);}
  Object.assign(a,{map:point.map,floor:0,x:point.x,y:point.y,cooldown:0});
  if(!e.members.includes(id))e.members.push(id);
  return a;
@@ -301,7 +302,7 @@ export function localParty(state){
 export function stepInnAdventurer(state,scene,elapsed){
  return stepMember(state,scene,elapsed,INN_ADVENTURER);
 }
-export function partyOrder(state,id,order){const e=state.encounter,a=actorAt(state,id);if(!a||!e.members.includes(id)||a.vitals.hp<=0||!PARTY_ORDERS.includes(order))return false;a.order=order;return true;}
+export function partyOrder(state,id,order){const e=state.encounter,a=actorAt(state,id);if(!a||!e.members.includes(id)||a.vitals.hp<=0||!PARTY_ORDERS.includes(order)||["assist","guard"].includes(order)&&refusesSupport(a))return false;a.order=order;return true;}
 export function actorMarker(state,o){
  const a=actorAt(state,o.id);if(!a)return o;if(a.escaped)return null;
  return {...o,geometry:{...o.geometry,x:a.x,y:a.y},runtimeActor:a};
@@ -639,7 +640,7 @@ export function companionTactic(state,a){
  if(active&&a.vitals.statusEffects?.panic)return {order:"retreat",reason:"Panika — samodzielny odwrót"};
  if(active&&["assist","guard"].includes(a.order)&&conditionEffects(asPlayer(a)).health==="severe")return {order:"retreat",reason:"Ciężki uraz — samodzielny odwrót"};
  if(active&&["assist","guard"].includes(a.order)&&a.vitals.morale<=20)return {order:"retreat",reason:"Załamanie morale — samodzielny odwrót"};
- if(active&&["assist","guard"].includes(a.order)&&a.loyalty<20&&a.vitals.morale<40)return {order:"follow",reason:"Brak zaufania — odmowa walki"};
+ if(active&&["assist","guard"].includes(a.order)&&refusesSupport(a))return {order:"follow",reason:"Brak zaufania — odmowa walki"};
  // Explicit orders other than support always take precedence.
  if(active&&a.order==="assist"){
   const roles=companionRoleView(a);
@@ -988,12 +989,41 @@ export function stepEncounter(state,scene,{moveCompanion=true,storyCamp=false,qu
  if(moveCompanion&&stepCompanionMovement(state,scene))changed=true;
  endIfNeeded(state,events);if(stepCaptives(state,scene,events))changed=true;if(storyCamp&&stepRescueEscort(state,scene))changed=true;if(events.length)appendLog(e,events);return {changed:changed||events.length>0,events,feedback,queuedResult};
 }
+// M11 voluntary separation: protected plot actors never depart. Optional actors
+// leave only in a defined refuge, after warning and a full grace interval.
+const refuge=(state,a)=>state.buildingEdits?.labV1&&a.map===LAB||a.id===INN_ADVENTURER&&a.map==="brzezina_001.b001.f0";
+const mayDepart=(state,a)=>[INN_ADVENTURER,KUBA].includes(a.id)&&(a.id!==KUBA||!!state.buildingEdits?.labV1);
+export function companionAutonomyView(state,id){
+ const a=actorAt(state,id);if(!a)return null;
+ const b=normalizeBond(a.bond),risk=refusesSupport(a),protectedActor=!mayDepart(state,a);
+ const waiting=protectedActor?"Nie opuści drużyny w tej części fabuły.":b.conflictMinutes>=CONFLICT_GRACE?"Odejdzie w najbliższym bezpiecznym schronieniu.":"Czas na poprawę relacji: "+Math.ceil(CONFLICT_GRACE-b.conflictMinutes)+" min.";
+ const ready=a.loyalty<40&&a.vitals.hp>0&&!a.departed&&!state.paused&&!state.worldMode&&!combatActive(state)&&!!manageableCompanion(state,id)&&Math.min(a.vitals.satiety,a.vitals.hydration,a.vitals.rest)>=50;
+ const today=b.day===state.clock?.day&&b.counts.reconcile>=1;
+ return {risk,phase:a.departed?"departed":risk?"conflict":a.loyalty<40?"unhappy":"stable",protectedActor,canReconcile:ready&&!today,reason:risk?"Odmawia wsparcia. "+waiting+" Rozmowa: potrzeby ≥50, raz dziennie.":a.loyalty<40?"Niezadowolony — zadbaj o potrzeby (≥50) i porozmawiaj raz dziennie.":"",today};
+}
+export function reconcileCompanion(state,id,scene=mfsScene(state.player?.map)){
+ const a=actorAt(state,id),view=companionAutonomyView(state,id),p=state.player;
+ if(!view?.canReconcile||scene?.id!==p.map||distance(a,p)===0||!traceShot({width:scene.width,height:scene.height,blocked:(x,y)=>terrainBlocked(state,scene,x,y)},p,a,[]).clear)return failParty("Rozmowa wymaga kontaktu poza walką, zaspokojonych potrzeb (50+) i jest dostępna raz dziennie.");
+ if(!bondEvent(a,state.clock?.day,"reconcile"))return failParty("Nie udało się odbudować zaufania.");
+ advanceBondConflict(a,0);return {ok:true,message:SPECS[id].name+": rozmowa pomogła odbudować zaufanie."};
+}
+export function advancePartyAutonomy(state,minutes){
+ if(!Number.isFinite(minutes)||minutes<=0||state.paused||state.worldMode||combatActive(state)||!(state.player?.vitals?.hp>0))return [];
+ const e=state.encounter,events=[];
+ for(const a of localParty(state)){
+  const elapsed=advanceBondConflict(a,minutes);
+  if(!elapsed||!mayDepart(state,a)||!refuge(state,a)||distance(a,state.player)>3)continue;
+  a.departed=true;a.escaped=true;if(a.id===INN_ADVENTURER&&!state.buildingEdits?.labV1&&state.brzezina)state.brzezina.adventurerRecruited=true;a.order="hold";a.cooldown=0;a.bond.contributions=[];
+  e.members=e.members.filter(id=>id!==a.id);events.push(a.id);
+ }
+ return events;
+}
 // PARTY-002A: all elapsed campaign minutes use one needs path (real-time, travel, rest).
 function advanceEncounterNeeds(state,minutes,activity){
  const e=state.encounter;if(!e)return;
  const active=combatActive(state);
  for(const a of Object.values(e.actors)){
-  if(a.vitals.hp<=0)continue;
+  if(a.vitals.hp<=0||a.departed)continue;
   const ap=asPlayer(a),level=activity==="normal"&&e.members.includes(a.id)&&a.order==="hold"?"low":activity;
   const before=a.vitals;advanceNeeds(ap,minutes,level);a.vitals=ap.vitals;if(e.members.includes(a.id))advanceBondNeeds(a,state.clock?.day,minutes,before,a.vitals,active);
  }
@@ -1004,7 +1034,7 @@ export function advanceEncounterStatuses(state,seconds){
  const playerBefore=state.player.vitals?.hp,damage=advanceStatuses(state.player,seconds);
  if(damage&&playerBefore>0&&state.player.vitals.hp===0)events.push("Bohater w stanie krytycznym wskutek krwawienia.");
  for(const a of Object.values(e?.actors||{})){
-  const proxy=asPlayer(a),before=a.vitals.hp;if(before<=0)continue;
+  const proxy=asPlayer(a),before=a.vitals.hp;if(before<=0||a.departed)continue;
   const damage=advanceStatuses(proxy,seconds);a.vitals=proxy.vitals;
   if(damage>0){bondDamage(state,a,damage,vitalLimits(asPlayer(a)).hp);if(a.vitals.hp===0&&isHostileId(a.id))resolveBondOpponent(state,a.id,a.map);}
   if(damage&&a.vitals.hp===0)events.push(SPECS[a.id].name+": stan krytyczny wskutek krwawienia.");
@@ -1013,7 +1043,7 @@ export function advanceEncounterStatuses(state,seconds){
 }
 export function advanceEncounterClock(state,minutes,activity="normal",statusSeconds=0){
  if(state.paused||!advanceWorldClock(state,minutes,activity))return false;
- advanceEncounterNeeds(state,minutes,activity);if(statusSeconds){advanceEncounterStatuses(state,statusSeconds);regenerateMana(state.player,statusSeconds,combatActive(state));regeneratePartyMana(state,statusSeconds);}consumeCompanionSupplies(state);return true;
+ advanceEncounterNeeds(state,minutes,activity);if(statusSeconds){advanceEncounterStatuses(state,statusSeconds);regenerateMana(state.player,statusSeconds,combatActive(state));regeneratePartyMana(state,statusSeconds);}consumeCompanionSupplies(state);advancePartyAutonomy(state,minutes);return true;
 }
 export function restParty(state,minutes,{restNearby=true}={}){
  if(combatActive(state))return failParty("Nie można odpoczywać podczas walki.");
@@ -1024,7 +1054,7 @@ export function restParty(state,minutes,{restNearby=true}={}){
   const a=e.actors[id];if(!a||a.vitals.hp<=0||a.map!==p.map||a.floor!==p.floor||distance(a,p)>2)continue;
   const limits=vitalLimits(asPlayer(a));const oldRest=a.vitals.rest;a.vitals.rest=Math.min(limits.rest,a.vitals.rest+12*minutes/60);if(oldRest<=50&&a.vitals.rest-oldRest>=5)bondEvent(a,state.clock?.day,"rest");a.vitals.energy=limits.energy;rested.push(SPECS[id].name);
  }
- const supplies=consumeCompanionSupplies(state);return {...result,message:result.message+(rested.length?" Odpoczywa także: "+rested.join(", ")+".":"")+(supplies.length?" "+supplies.join(" · "):"")};
+ const supplies=consumeCompanionSupplies(state);advancePartyAutonomy(state,minutes);return {...result,message:result.message+(rested.length?" Odpoczywa także: "+rested.join(", ")+".":"")+(supplies.length?" "+supplies.join(" · "):"")};
 }
 export function encounterSecond(state,{playerExerting=false}={}){
  if(state.paused)return 0;
@@ -1033,7 +1063,7 @@ export function encounterSecond(state,{playerExerting=false}={}){
  if(activeNow){e.clockSeconds++;minutes=e.clockSeconds>=60?1:0;if(minutes)e.clockSeconds=0;}
  const regen=(p,cooldown,holder,localCombat)=>{p.vitals=normalizeVitals(p.vitals,p);const v=p.vitals,max=vitalLimits(p).energy;if(v.hp>0&&(!localCombat||cooldown===0))v.energy=round(Math.min(max,v.energy+max*(localCombat?.02:.05)*conditionEffects(p).energy*armorMobility(holder.inventory,holder.equipment).energy));};
  if(!playerExerting)regen(state.player,e.playerCooldown||(combatDefense(state).blocking||combatDefense(state).guard?1:0),state,activeNow);
- for(const a of Object.values(e.actors)){if(a.vitals.hp<=0)continue;const ap=asPlayer(a);if((a.movePace==="sprint"||a.movePace==="jog")&&(a.cooldown>0||(followWait.get(a)||0)>0))continue;regen(ap,a.cooldown||(pendingFor(e,a.id)?1:0),a,activeNow&&sameLocation(a,state.player));a.vitals=ap.vitals;}
+ for(const a of Object.values(e.actors)){if(a.vitals.hp<=0||a.departed)continue;const ap=asPlayer(a);if((a.movePace==="sprint"||a.movePace==="jog")&&(a.cooldown>0||(followWait.get(a)||0)>0))continue;regen(ap,a.cooldown||(pendingFor(e,a.id)?1:0),a,activeNow&&sameLocation(a,state.player));a.vitals=ap.vitals;}
  return minutes;
 }
 

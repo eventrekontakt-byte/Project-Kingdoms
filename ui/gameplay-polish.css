@@ -124,3 +124,5 @@ body[data-combat=true] #toast{top:48px;bottom:auto}
 }
 
 #partyMission:not([hidden]){display:grid;gap:4px;padding:7px 0;border-top:1px solid #675b42}#partyMissionTitle{font-size:.82rem}#partyMissionText{line-height:1.35}#partyMissionAction{width:100%;min-height:32px;text-align:left}
+
+#partyAutonomy:not([hidden]){display:grid;gap:4px;padding:5px;border:1px solid #a87d45;border-radius:4px;color:#edc580}#partyReconcile{min-height:32px;text-align:left}

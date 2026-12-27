@@ -1,15 +1,16 @@
 // M11: durable trust and transient morale. Event rules are alpha balance.
 export const LOYALTY_TIERS=Object.freeze([{min:0,label:"Ryzyko odejścia"},{min:20,label:"Niezadowolony"},{min:40,label:"Neutralny"},{min:60,label:"Lojalny"},{min:80,label:"Przywiązany"},{min:100,label:"Oddany"}]);
-const rules=Object.freeze({personal_success:{label:"Spełniono osobistą prośbę",loyalty:8,morale:10},personal_abandon:{label:"Porzucono osobistą prośbę",loyalty:-5,morale:-6},supply:{label:"Podzielono się zapasami",loyalty:0,morale:3,cap:2},rally:{label:"Wsparcie dowódcy",loyalty:0,morale:8,cap:2},care:{label:"Pomoc bohatera",loyalty:2,morale:8,cap:2},rest:{label:"Wspólny odpoczynek",loyalty:1,morale:5,cap:1},victory:{label:"Wspólnie pokonany przeciwnik",loyalty:1,morale:6,cap:3},medic:{label:"Udzielona pomoc medyczna",loyalty:1,morale:3,cap:1},neglect:{label:"Niezaspokojone potrzeby",loyalty:-1,morale:0},wound:{label:"Odniesione obrażenia",loyalty:0,morale:0},loss:{label:"Towarzysz padł w walce",loyalty:0,morale:-15},recovery:{label:"Odzyskiwanie morale",loyalty:0,morale:3}});
+const rules=Object.freeze({reconcile:{label:"Rozmowa i odbudowa zaufania",loyalty:6,morale:12,cap:1},personal_success:{label:"Spełniono osobistą prośbę",loyalty:8,morale:10},personal_abandon:{label:"Porzucono osobistą prośbę",loyalty:-5,morale:-6},supply:{label:"Podzielono się zapasami",loyalty:0,morale:3,cap:2},rally:{label:"Wsparcie dowódcy",loyalty:0,morale:8,cap:2},care:{label:"Pomoc bohatera",loyalty:2,morale:8,cap:2},rest:{label:"Wspólny odpoczynek",loyalty:1,morale:5,cap:1},victory:{label:"Wspólnie pokonany przeciwnik",loyalty:1,morale:6,cap:3},medic:{label:"Udzielona pomoc medyczna",loyalty:1,morale:3,cap:1},neglect:{label:"Niezaspokojone potrzeby",loyalty:-1,morale:0},wound:{label:"Odniesione obrażenia",loyalty:0,morale:0},loss:{label:"Towarzysz padł w walce",loyalty:0,morale:-15},recovery:{label:"Odzyskiwanie morale",loyalty:0,morale:3}});
 const finite=(n,min,max,fallback=0)=>Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback;
 const integer=(n,max)=>Number.isSafeInteger(n)?finite(n,0,max):0;
 const dayValid=d=>Number.isSafeInteger(d)&&d>0;
 const keyValid=k=>typeof k==="string"&&k.length<=150&&/^[a-z0-9_.-]+$/i.test(k);
 const round=n=>Math.round(n*100)/100;
 export function normalizeBond(raw){
- const b={version:1,day:0,counts:{},stress:0,neglect:0,recovery:0,contributions:[],events:[]};
+ const b={version:1,day:0,counts:{},stress:0,neglect:0,recovery:0,conflict:false,conflictMinutes:0,contributions:[],events:[]};
  if(raw?.version!==1)return b;
  b.day=dayValid(raw.day)?raw.day:0;
+ b.conflict=raw.conflict===true;b.conflictMinutes=b.conflict?finite(raw.conflictMinutes,0,120):0;
  for(const [id,r] of Object.entries(rules))if(r.cap){const count=integer(raw.counts?.[id],r.cap);if(count)b.counts[id]=count;}
  b.stress=finite(raw.stress,0,59.999);b.neglect=finite(raw.neglect,0,179.999);b.recovery=finite(raw.recovery,0,59.999);
  if(Array.isArray(raw.contributions))b.contributions=raw.contributions.filter(c=>c&&keyValid(c.id)&&keyValid(c.map)&&dayValid(c.day)).slice(-12).map(c=>({id:c.id,map:c.map,day:c.day}));
@@ -72,4 +73,15 @@ export function advanceBondNeeds(actor,day,minutes,before,after,combat=false){
   if(safe>0&&actor.vitals.hp>0){b.recovery+=safe;const n=Math.floor((b.recovery+1e-8)/60);b.recovery=Math.max(0,b.recovery-n*60);if(n)apply(actor,b,day,"recovery",0,3*n);}
   else b.recovery=0;
  }
+}
+
+// Grace period is measured in safe campaign minutes, not rendered frames.
+export const CONFLICT_GRACE=120;
+export const refusesSupport=a=>a?.loyalty<20&&a?.vitals?.morale<40;
+export function advanceBondConflict(a,minutes){
+ const b=normalizeBond(a.bond);
+ if(!refusesSupport(a)){if(b.conflict){b.conflict=false;b.conflictMinutes=0;a.bond=b;}return false;}
+ if(!b.conflict){if(minutes>0){b.conflict=true;b.conflictMinutes=0;a.bond=b;}return false;}
+ if(Number.isFinite(minutes)&&minutes>0){b.conflictMinutes=Math.min(CONFLICT_GRACE,b.conflictMinutes+minutes);a.bond=b;}
+ return b.conflictMinutes>=CONFLICT_GRACE;
 }

@@ -4,7 +4,7 @@ import {INN_ADVENTURER,KUBA,manageableCompanion,combatActive,transferCompanionIt
 import {terrainBlocked} from "./tactical-grid.js?v=1.0.0";
 import {traceShot} from "./ranged-combat.js?v=1.0.1";
 import {beginDialogue,rememberDialogueChoice} from "./dialogue.js?v=1.0.0";
-import {changeQuestStatus,updateQuests} from "./quests.js?v=1.1.0";
+import {changeQuestStatus,updateQuests,resolveQuestExternally} from "./quests.js?v=1.1.0";
 import {bondEvent} from "./party-bonds.js?v=1.0.0";
 const data=Object.freeze([
  {id:"party.marek.supplies.v1",actor:INN_ADVENTURER,title:"Zapasy na dalszą drogę",source:"Marek",recipient:"Markowi",summary:"Marek chce sam zadbać o posiłki podczas wyprawy. Prosi o dwa chleby i kawałek sera.",items:[["bread",2,"chleb ×2"],["cheese",1,"ser ×1"]],difficulty:2},
@@ -72,3 +72,5 @@ export function abandonPartyMission(state,id){
  const a=state.encounter?.actors?.[d.actor];if(a?.vitals?.hp>0)bondEvent(a,state.clock?.day,"personal_abandon");return true;
 }
 export function partyMissionTarget(state,id){const d=byQuest(id);return d&&active(state.quests?.[id])?member(state,d):null;}
+
+export function settleDepartedMissions(state){const closed=[];for(const d of data){if(!state.encounter?.actors?.[d.actor]?.departed||!state.quests?.[d.id])continue;if(resolveQuestExternally(state,quest(d),"cancelled",null,"companion_departed"))closed.push(d.id);}return closed;}

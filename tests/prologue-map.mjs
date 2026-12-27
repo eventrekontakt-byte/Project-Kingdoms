@@ -873,3 +873,6 @@ await import("./party-mage-specialist.mjs");
 
 // M11 personal companion requests.
 await import("./party-missions.mjs");
+
+// M11 voluntary separation and conflict recovery.
+await import("./party-autonomy.mjs");

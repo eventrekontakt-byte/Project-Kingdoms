@@ -93,12 +93,12 @@ export function validateQuestCatalog(list){
 }
 export function normalizeQuests(raw){
  if(!raw||typeof raw!=="object"||Array.isArray(raw))return {};
- return Object.fromEntries(Object.entries(raw).filter(([id,r])=>key(id)&&r?.id===id&&r.version===QUEST_VERSION&&QUEST_STATES.includes(r.status)).slice(0,512).map(([id,r])=>[id,{version:QUEST_VERSION,id,status:r.status,discoveredAt:stamp(r.discoveredAt),acceptedAt:stamp(r.acceptedAt),resolvedAt:stamp(r.resolvedAt),...(key(r.resolvedBy)?{resolvedBy:r.resolvedBy}:{}),...(stamp(r.deadlineAt)?{deadlineAt:stamp(r.deadlineAt)}:{}),...(["deadline","abandoned","supply_withdrawn"].includes(r.failureReason)?{failureReason:r.failureReason}:{}),...(Number.isInteger(r.reputationDelta)&&r.reputationDelta>=-20&&r.reputationDelta<=20?{reputationDelta:r.reputationDelta}:{}),goals:Object.fromEntries(Object.entries(r.goals&&typeof r.goals==="object"&&!Array.isArray(r.goals)?r.goals:{}).filter(([gid,g])=>key(gid)&&g?.done===true).slice(0,128).map(([gid,g])=>[gid,{done:true,at:stamp(g.at)}]))}]));
+ return Object.fromEntries(Object.entries(raw).filter(([id,r])=>key(id)&&r?.id===id&&r.version===QUEST_VERSION&&QUEST_STATES.includes(r.status)).slice(0,512).map(([id,r])=>[id,{version:QUEST_VERSION,id,status:r.status,discoveredAt:stamp(r.discoveredAt),acceptedAt:stamp(r.acceptedAt),resolvedAt:stamp(r.resolvedAt),...(key(r.resolvedBy)?{resolvedBy:r.resolvedBy}:{}),...(stamp(r.deadlineAt)?{deadlineAt:stamp(r.deadlineAt)}:{}),...(["deadline","abandoned","supply_withdrawn","companion_departed"].includes(r.failureReason)?{failureReason:r.failureReason}:{}),...(Number.isInteger(r.reputationDelta)&&r.reputationDelta>=-20&&r.reputationDelta<=20?{reputationDelta:r.reputationDelta}:{}),goals:Object.fromEntries(Object.entries(r.goals&&typeof r.goals==="object"&&!Array.isArray(r.goals)?r.goals:{}).filter(([gid,g])=>key(gid)&&g?.done===true).slice(0,128).map(([gid,g])=>[gid,{done:true,at:stamp(g.at)}]))}]));
 }
 // An external resolution never pays XP or the player's promised reward.
-export function resolveQuestExternally(state,q,status,npc=null){
+export function resolveQuestExternally(state,q,status,npc=null,reason="supply_withdrawn"){
  const r=state.quests?.[q.id];if(!r||terminal.has(r.status)||!["npc_resolved","cancelled"].includes(status))return false;
- r.status=status;r.resolvedAt=stamp(state.clock);if(status==="cancelled")r.failureReason="supply_withdrawn";
+ r.status=status;r.resolvedAt=stamp(state.clock);if(status==="cancelled")r.failureReason=reason==="companion_departed"?"companion_departed":"supply_withdrawn";
  if(typeof npc==="string"&&key(npc))r.resolvedBy=npc;
  if(state.journal?.tracked===q.id)state.journal.tracked=null;return true;
 }
