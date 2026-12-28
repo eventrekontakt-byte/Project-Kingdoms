@@ -25,7 +25,7 @@ const original=JSON.stringify(input.data),plan=seed=>planBrzezina(input.data,s.w
 const a=plan(input.config.seed),b=plan(input.config.seed),c=plan(input.config.seed+1);
 assert.equal(JSON.stringify(input.data),original);assert.equal(a.terrain.hydrology.bodies.length,1);assert.equal(a.terrain.hydrology.bodies[0].flowing,true);assert.equal(a.terrain.hydrology.bridges.length,0);
 assert.deepEqual(a.dressing.details,b.dressing.details);assert.notDeepEqual(a.dressing.details,c.dressing.details);assert.deepEqual(a.terrain.surface,c.terrain.surface);
-assert.equal(a.trees.length,91);for(const k of p.cells)assert.ok(!a.dressing.byCell.has(k));
+assert.equal(a.trees.length,91);assert.ok(a.trees.every(x=>x.b));assert.ok(a.terrain.complete);for(const k of p.cells)assert.ok(!a.dressing.byCell.has(k));
 for(const path of p.needed)assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).includes("<svg"));
 const spots=registerFishing(bundle,input.data),reaches=new Set(spots.map(x=>x.id));assert.equal(spots.length,88);assert.equal(reaches.size,4);
 for(const spot of spots){assert.ok(p.reachable.has(spot.y*s.width+spot.x));assert.equal(s.tile(spot.waterX,spot.waterY),"water");assert.ok(spot.id.startsWith("fish:"+s.id+":"));}

@@ -5,7 +5,7 @@ const find=(catalog,id)=>catalog?.entries?.find(e=>e.id===id);
 export function resolveNatureObject(o,catalog){
  const g=o?.geometry;
  if(o?.type!=="tree"||g?.type!=="point")return null;
- const names={"Brzoza":"tree_birch","Dąb":"tree_oak","Klon":"tree_maple","Sosna":"tree_pine","Świerk":"tree_spruce","Jodła":"tree_fir","Wierzba":"tree_willow"};
+ const names={"Brzoza":"tree_birch","Dąb":"tree_oak","Klon":"tree_maple","Sosna":"tree_pine","Świerk":"tree_spruce","Jodła":"tree_fir","Wierzba":"tree_willow","Topola":"tree_poplar"};
  const e=Object.hasOwn(names,o.name)?find(catalog,names[o.name]):null,vs=variants(e,"default");
  if(!vs.length||!e.footprint?.w||!e.footprint?.h)return null;
  const v=vs[hash(o.id)%vs.length],{w,h}=e.footprint;

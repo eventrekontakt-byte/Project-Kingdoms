@@ -1,5 +1,5 @@
 // OTL visual binding. Authored MFS geometry, blocking and stations are not changed.
-const allowed=new Set(["farm_well","well","market_stall","bench","outdoor_trough","outdoor_hay","farm_fence","rural_work_marker"]);
+const allowed=new Set(["farm_well","well","market_stall","bench","outdoor_trough","outdoor_hay","farm_fence","rural_work_marker","wood_crates_outdoor","outdoor_campfire"]);
 export function resolveOutdoorObject(o,catalog){
  const g=o?.geometry;
  if(!allowed.has(o?.type)||g?.type!=="rect"||![g.x,g.y,g.w,g.h].every(Number.isInteger)||g.w<1||g.h<1)return null;

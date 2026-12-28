@@ -7,7 +7,7 @@ try{
  page.on("pageerror",e=>errors.push(String(e)));page.on("request",r=>{if(r.url().includes("/maps/ages_test_"))requests.push(r.url());});
  await page.addInitScript(()=>localStorage.setItem("kingdoms-tutorial-v1",JSON.stringify({enabled:false,seen:[]})));
  async function menu(){await page.locator("#bootContinueButton").click({timeout:120000});await page.locator("#narrativeScreen").waitFor({state:"visible"});await page.locator("#narrativeSkip").click();await page.waitForFunction(()=>document.body.dataset.startup==="menu"&&!document.querySelector("#mainNew").disabled,{},{timeout:60000});}
- async function launch(id,button,biome){if(!await page.locator("#mainPaneDev").isVisible())await page.locator("#mainDevMenu").click();await page.selectOption("#agesMap",id);if(biome)await page.selectOption("#agesBiome",biome);await page.locator(button).click();await page.waitForFunction(id=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&document.querySelector("#world").dataset.agesArt==="ready"&&document.querySelector("#world").dataset.agesMap===id,id,{timeout:120000});}
+ async function launch(id,button,biome){if(!await page.locator("#mainPaneDev").isVisible())await page.locator("#mainDevMenu").click();await page.selectOption("#agesMap",id);if(biome)await page.selectOption("#agesBiome",biome);await page.locator(button).click();await page.waitForFunction(id=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&!!document.querySelector("#world").dataset.agesArt&&document.querySelector("#world").dataset.agesMap===id,id,{timeout:120000});assert.equal(await page.locator("#world").getAttribute("data-ages-art"),"ready","Incomplete AGES bindings for "+id);}
  async function at(x,y){await page.waitForFunction(([x,y])=>document.querySelector("#coordinates").textContent.startsWith("Pozycja: "+x+", "+y+" •"),[x,y]);await page.waitForFunction(()=>document.querySelector("#world").dataset.playerMoving==="false");}
  const snapshot=()=>page.evaluate(()=>{const d=document.querySelector("#world").dataset;return {map:d.agesMap,seed:d.agesSeed,profile:d.agesProfile,details:d.agesDetails,bridges:d.agesBridges,bodies:d.agesWaterBodies,scarps:d.agesScarps,steep:d.agesSteep};});
  const slots=()=>page.evaluate(()=>Object.fromEntries(["kingdoms-dev-sandbox-v1","kingdoms-campaigns-v1","kingdoms-ages-test-001-v1","kingdoms-ages-test-002-v1","kingdoms-ages-test-profile-v1","kingdoms-ages-test-002-profile-v1"].map(k=>[k,localStorage.getItem(k)])));
@@ -64,5 +64,14 @@ try{
  await page.screenshot({path:"qa-artifacts/ages-wild/05-nyra-pilot.png"});
  await page.reload({waitUntil:"domcontentloaded"});await menu();await launch("river_nyra_east_001","#mainAgesResume");await at(42,3);
  assert.deepEqual(await slots(),beforeRiver);assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-forest-west-v1")),savedForest);
+ await back();const beforeWatchtower=await slots(),savedRiver=await page.evaluate(()=>localStorage.getItem("kingdoms-side-nyra-east-v1"));
+ await launch("watchtower_001","#mainAges");await at(3,25);
+ const tower=await snapshot();assert.equal(tower.profile,"forest-deciduous");assert.equal(tower.bridges,"0");
+ await page.waitForFunction(()=>document.querySelector("#world").dataset.faunaVisible!==undefined);await save();
+ const towerSave=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-side-watchtower-v1")));
+ assert.equal(towerSave.state.player.map,"watchtower_001");assert.equal(towerSave.state.objects["fauna:watchtower_001:v1"].actors.length,3);
+ await page.screenshot({path:"qa-artifacts/ages-wild/06-watchtower-pilot.png"});
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await launch("watchtower_001","#mainAgesResume");await at(3,25);
+ assert.deepEqual(await slots(),beforeWatchtower);assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-nyra-east-v1")),savedRiver);
  assert.deepEqual(errors,[]);console.log("AGES-007B WILD browser PASS",JSON.stringify({first,alpine,bridgeSteps:route.length}));
 }finally{await browser.close();}

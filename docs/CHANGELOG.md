@@ -1,3 +1,6 @@
+# Alpha 0.5.0.4 — World Expansion: Stara Strażnica (DEV)
+Trzecia fizyczna mapa MFS (48×48), AGES v9, 10 fragmentów ruin, 31 drzew, 3 bandytów, 10 zasobów, 2 pojemniki z jednorazowym łupem, 4 zarezerwowane kierunki wyjścia. Korekta wiązań NTL Łęgów Nyry. [Raport](WORLD-EXPANSION-0.5.0.4.md).
+
 # Alpha 0.5.0.3 — World Expansion: Łęgi Nyry (DEV)
 Druga fizyczna mapa MFS (112×80), AGES v9 Mokradła, 91 drzew, 24 zasoby, 6 zwierząt, 88 punktów połowu w 4 niezależnych odcinkach. Wspólne zbieractwo, hydrologia i rybołówstwo, bez nowej przeprawy. [Raport](WORLD-EXPANSION-0.5.0.3.md).
 

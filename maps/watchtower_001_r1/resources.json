@@ -1,0 +1,62 @@
+[
+  {
+    "id": "watchtower_001.resource.01",
+    "x": 7,
+    "y": 22,
+    "assetId": "gather_branches"
+  },
+  {
+    "id": "watchtower_001.resource.02",
+    "x": 11,
+    "y": 28,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "watchtower_001.resource.03",
+    "x": 18,
+    "y": 10,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "watchtower_001.resource.04",
+    "x": 30,
+    "y": 10,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "watchtower_001.resource.05",
+    "x": 36,
+    "y": 29,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "watchtower_001.resource.06",
+    "x": 27,
+    "y": 36,
+    "assetId": "gather_branches"
+  },
+  {
+    "id": "watchtower_001.resource.07",
+    "x": 19,
+    "y": 38,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "watchtower_001.resource.08",
+    "x": 9,
+    "y": 39,
+    "assetId": "gather_branches"
+  },
+  {
+    "id": "watchtower_001.resource.09",
+    "x": 40,
+    "y": 18,
+    "assetId": "gather_branches"
+  },
+  {
+    "id": "watchtower_001.resource.10",
+    "x": 42,
+    "y": 35,
+    "assetId": "rock_small"
+  }
+]

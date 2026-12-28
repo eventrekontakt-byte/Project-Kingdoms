@@ -1,10 +1,11 @@
-# Aktywny backlog — 0.5.0.3 / D029–D030 · 2026-12-28
+# Aktywny backlog — 0.5.0.4 / D029–D030 · 2026-12-28
 
 Kolejność i zakres przyszłych wersji: [PRODUCTION-ROADMAP-1.0](../PRODUCTION-ROADMAP-1.0.md). Wersja 0.4.2.20 istnieje; nie powtarzać wdrożenia tablicy/zakupu/remontów. Zawsze porównać aktywną implementację (w tym wersjonowane importy) ze stanem poniżej.
 
 | Priorytet | Zadanie |
 |---|---|
 | P0, przed rozbudową | Sprawdzić HEAD, CI i regresje aktywnego wydania; ręczny odbiór PC/Android/offline ścieżki fabularnej do Gogosa oraz 0.4.2.19 remontów i 0.4.2.20 tablicy. Krytyczne błędy pierwsze. |
+| P0, 0.5.0.4 | Strażnica DEV, 31/31 Node PASS; poprawa bindingów AGES Łęgów. Następne: CI, pilotaż połączonych map Las–Strażnica w DEV; odbiór MDS przed kampanią. |
 | P0, 0.5.0.3 | Łęgi Nyry DEV (AGES v9, istniejące fishing), 29/29 Node PASS. Odbiór CI, grywalne przejścia po akceptacji MDS, kolejny kandydat Stara strażnica. Wszystkie nowe lokacje: AGES oraz istniejące katalogi (D030). |
 | P0, 0.5.0.2 | Las Zachodni gotowy w DEV; odbiór CI i wizualny; mapa Łęgi Nyry, fizyczna bramka po odbiorze strażnicy, odnowienie populacji w 0.5.3. |
 | P0, 0.5.0.1 | Atlas: 11 nowych rezerwacji i 12 profili. Następne: odbiór CI, pierwsza fizyczna mapa leśna i rzeczna oraz realne bramki, zasoby i fauna; brak nowych grywalnych lokacji. |

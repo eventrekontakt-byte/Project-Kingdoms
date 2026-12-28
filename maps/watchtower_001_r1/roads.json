@@ -1,0 +1,65 @@
+[
+  {
+    "id": "watchtower_001.road.west-east",
+    "name": "Las Zachodni – przeprawa",
+    "class": "R5",
+    "width": 1,
+    "surface": "dirt",
+    "geometry": {
+      "type": "polyline",
+      "width": 1,
+      "points": [
+        {
+          "x": 0,
+          "y": 25
+        },
+        {
+          "x": 47,
+          "y": 25
+        }
+      ]
+    }
+  },
+  {
+    "id": "watchtower_001.road.south",
+    "name": "Ścieżka ku Koronogrodowi",
+    "class": "R5",
+    "width": 1,
+    "surface": "dirt",
+    "geometry": {
+      "type": "polyline",
+      "width": 1,
+      "points": [
+        {
+          "x": 24,
+          "y": 25
+        },
+        {
+          "x": 24,
+          "y": 47
+        }
+      ]
+    }
+  },
+  {
+    "id": "watchtower_001.road.crypt",
+    "name": "Ścieżka ku katakumbom",
+    "class": "R5",
+    "width": 1,
+    "surface": "dirt",
+    "geometry": {
+      "type": "polyline",
+      "width": 1,
+      "points": [
+        {
+          "x": 40,
+          "y": 25
+        },
+        {
+          "x": 40,
+          "y": 47
+        }
+      ]
+    }
+  }
+]

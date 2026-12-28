@@ -31,7 +31,7 @@ export function planBrzezinaTerrain(data,width,height,atl,{mapId="brzezina_001",
  }
  const materials=new Map(),paths=new Set(),used=new Set([...surface,"bank","bridge_edge",...(organic?["meadow","yard","field_path"]:[])]);
  for(const key of used){
-  const id="atl.terrain."+(biome?.materials[key]||TERRAIN_IDS[key]),e=atl?.entries?.find(e=>e.id===id);
+  const id=key==="wall"?"atl.exterior.rubble":"atl.terrain."+(biome?.materials[key]||TERRAIN_IDS[key]),e=atl?.entries?.find(e=>e.id===id);
   const variants=["v1","v2","v3"].map(v=>chooseVariant("ATL",e,v)).map(v=>v&&validSprite(v.sprite)?v.sprite:null);
   materials.set(key,variants);for(const path of variants)if(path)paths.add(path);
  }

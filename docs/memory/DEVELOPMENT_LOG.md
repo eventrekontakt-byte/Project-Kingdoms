@@ -669,3 +669,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-28 | 0.5.0.2 | Las Zachodni MFS review/DEV, zasoby i fauna; testy lokalne | ../WORLD-EXPANSION-0.5.0.2.md |
 
 | 2026-12-28 | 0.5.0.3 | Łęgi Nyry MFS/AGES, współdzielone rybołówstwo, 29/29 Node PASS; D030 | ../WORLD-EXPANSION-0.5.0.3.md |
+
+| 2026-12-28 | 0.5.0.4 | Strażnica MFS/AGES, 2 kontenery, bandyci, 4 wyjścia, poprawa Łęgów; 31/31 Node PASS | ../WORLD-EXPANSION-0.5.0.4.md |
