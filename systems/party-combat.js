@@ -12,7 +12,7 @@ import {developedAttributes,developedBase,perkBonus} from "./progression.js?v=1.
 import {normalizeCombatSkills,weaponSkill,combatSkillLevel,grantCombatPractice,combatSkillRows} from "./combat-skills.js?v=1.0.0";
 // PARTY-001A / COMBAT-001B. Local real-time actors, no plot flags or level scaling.
 import {normalizeVitals,vitalLimits,conditionEffects,conditionAttributes,advanceNeeds,advanceWorldClock,restPlayer,conditionSummary,consumeItem,consumableEffects,applyCombatStatus,advanceStatuses,statusSummary,combatActionBlocked} from "./vitals.js?v=1.3.3";
-import {conditionMultiplier,normalizeInventory,normalizeEquipment,inventorySummary,addItems,itemName,definition,equipItem,unequip,waterPortions,armorPieces,equipmentArmor,armorMobility,armorDamageMultiplier} from "./inventory.js?v=1.2.0";
+import {conditionMultiplier,normalizeInventory,normalizeEquipment,inventorySummary,addItems,itemName,definition,equippedItem,equipItem,unequip,waterPortions,armorPieces,equipmentArmor,armorMobility,armorDamageMultiplier} from "./inventory.js?v=1.2.0";
 import {QUALITY} from "../assets/catalogs/items/item-catalog.js?v=1.3.6";
 import {WALK_STEP_MS,localStepDuration,diagonalClear,MOVEMENT_PACES,followerPace,paceStepCost} from "../engine/movement.js?v=1.1.0";
 import {WEAPON_PROFILES,validFacing,strikeModifiers,scoutHeavy,nextCombatRoll,criticalChance} from "./combat-rules.js?v=1.0.4";
@@ -320,12 +320,12 @@ export function recruitInnAdventurer(state,n,scene=mfsScene(state.player?.map)){
 // The same movement and combat rules apply to all present party members.
 export function localParty(state){
  const {player:p,encounter:e}=state;
- return (e?.members||[]).map(id=>e.actors[id]).filter(a=>a?.vitals.hp>0&&!a.escaped&&a.map===p.map&&a.floor===p.floor);
+ return (e?.members||[]).map(id=>e.actors[id]).filter(a=>a?.vitals.hp>0&&!a.escaped&&!a.departed&&a.map===p.map&&a.floor===p.floor);
 }
 export function stepInnAdventurer(state,scene,elapsed){
  return stepMember(state,scene,elapsed,INN_ADVENTURER);
 }
-export function partyOrder(state,id,order){const e=state.encounter,a=actorAt(state,id);if(!a||!e.members.includes(id)||a.vitals.hp<=0||!PARTY_ORDERS.includes(order)||["assist","guard"].includes(order)&&refusesSupport(a))return false;a.order=order;return true;}
+export function partyOrder(state,id,order){const e=state.encounter,a=actorAt(state,id);if(!a||!e.members.includes(id)||a.vitals.hp<=0||a.escaped||a.departed||!PARTY_ORDERS.includes(order)||["assist","guard"].includes(order)&&refusesSupport(a))return false;a.order=order;return true;}
 export function actorMarker(state,o){
  const a=actorAt(state,o.id);if(!a)return o;if(a.escaped)return null;
  return {...o,geometry:{...o.geometry,x:a.x,y:a.y},runtimeActor:a};
@@ -336,7 +336,10 @@ function regeneratePartyMana(state,seconds){for(const a of localParty(state)){co
 // PARTY-001C: physical items, existing M07/M10 rules, proximity and combat checks.
 export function manageableCompanion(state,id=JASON){
  const a=actorAt(state,id),p=state.player;
- return a&&state.encounter.members.includes(id)&&a.vitals.hp>0&&p.map===a.map&&p.floor===a.floor&&distance(p,a)<=2&&normalizeVitals(p.vitals,p).hp>0&&!combatActive(state)?a:null;
+ if(!a||!p||!state.encounter?.members.includes(id)||!(a.vitals.hp>0)||a.escaped||a.departed||state.worldMode||p.map!==a.map||p.floor!==a.floor||![p.x,p.y,a.x,a.y].every(Number.isInteger)||distance(p,a)>2||normalizeVitals(p.vitals,p).hp<=0||combatActive(state))return null;
+ const scene=mfsScene(p.map);
+ if(scene&&!traceShot({width:scene.width,height:scene.height,blocked:(x,y)=>terrainBlocked(state,scene,x,y)},p,a).clear)return null;
+ return a;
 }
 const failParty=message=>({ok:false,message});
 const partyAttributes=a=>conditionAttributes(a.heroProfile?developedAttributes(asPlayer(a)):actorProfile(a.id).attributes,asPlayer(a));
@@ -351,7 +354,7 @@ export function transferCompanionItem(state,id,direction,uid,amount){
  const a=manageableCompanion(state,id);if(!a)return failParty("Podejdź do towarzysza poza walką.");
  if(!["give","take"].includes(direction)||!Number.isSafeInteger(amount)||amount<1)return failParty("Nieprawidłowy transfer.");
  const giving=direction==="give",from=giving?state.inventory:a.inventory,to=giving?a.inventory:state.inventory,equipment=giving?state.equipment:a.equipment;
- const row=from.find(r=>r.uid===uid);if(!row||row.quantity<amount)return failParty("Nie ma takiej ilości.");
+ const row=from.find(r=>r.uid===uid);if(!row||!Number.isSafeInteger(row.quantity)||row.quantity<amount)return failParty("Nie ma takiej ilości.");
  if(Object.values(equipment||{}).includes(uid))return failParty("Najpierw zdejmij wyposażenie.");
  const moved={...row,quantity:amount,owner:giving?a.id:"gracz"};
  addItems(to,[moved]);row.quantity-=amount;if(!row.quantity)from.splice(from.indexOf(row),1);
@@ -431,7 +434,7 @@ const round=v=>Math.round(v*100)/100;
 export function meleeDamage({base,quality=1,condition=1,str=10,skill=0,heavy=false,armor=0,block=0,counter=false,rear=false,critical=false,specialization=0}){
  return round(Math.max(0,base*quality*condition*(1+.025*(str-10))*(.75+.005*skill)*(heavy?1.5:1)*(counter?1.25:1)*(rear?1.25:1)*(critical?1.5:1)*armorDamageMultiplier(armor)*(1-clamp(block,0,.95,0))*(1+clamp(specialization,0,.25,0))));
 }
-function gear(inventory,equipment){const row=(inventory||[]).find(r=>r.uid===equipment?.mainHand),profile=Object.hasOwn(RANGED_PROFILES,row?.itemId)?RANGED_PROFILES[row.itemId]:Object.hasOwn(WEAPON_PROFILES,row?.itemId)?WEAPON_PROFILES[row.itemId]:null;return profile&&row.condition>0?{name:row.itemId,...profile,quality:QUALITY[row.quality]||1,condition:conditionMultiplier(row.condition)}:{name:"unarmed",...WEAPON_PROFILES.unarmed,quality:1,condition:1};}
+function gear(inventory,equipment){const row=equippedItem(inventory,equipment,"mainHand"),profile=Object.hasOwn(RANGED_PROFILES,row?.itemId)?RANGED_PROFILES[row.itemId]:Object.hasOwn(WEAPON_PROFILES,row?.itemId)?WEAPON_PROFILES[row.itemId]:null;return profile&&row.condition>0?{name:row.itemId,...profile,quality:QUALITY[row.quality]||1,condition:conditionMultiplier(row.condition)}:{name:"unarmed",...WEAPON_PROFILES.unarmed,quality:1,condition:1};}
 const holderGear=holder=>gear(holder.inventory,(holder.player||holder).vitals?.statusEffects?.disarm?{}:holder.equipment);
 const isBow=holder=>!!holderGear(holder).ammo;
 const ammoCount=holder=>isBow(holder)?arrowCount(holder.inventory,holderGear(holder).ammo):0;
@@ -487,7 +490,7 @@ function wearSlot(holder,slot,amount,events){
 function damageLabel(m){return (m.critical?" · KRYTYK":"")+(m.rear?" · OD TYŁU":"");}
 function armorWear(holder,events){for(const {slot} of armorPieces(holder.inventory,holder.equipment))wearSlot(holder,slot,1,events);}
 function playerArmor(state){return equipmentArmor(state.inventory,state.equipment);}
-function blockInfo(state){const shield=(state.inventory||[]).find(r=>r.uid===state.equipment?.offHand&&r.itemId==="shield"&&r.condition>0);return shield?{reduction:.7+.1*conditionMultiplier(shield.condition),cost:5,slot:"offHand"}:meleeReady(state)?{reduction:.3+.1*holderGear(state).condition,cost:5,slot:"mainHand"}:{reduction:.3,cost:5,slot:null};}
+function blockInfo(state){const shield=equippedItem(state.inventory,state.equipment,"offHand");return shield?.itemId==="shield"?{reduction:.7+.1*conditionMultiplier(shield.condition),cost:5,slot:"offHand"}:meleeReady(state)?{reduction:.3+.1*holderGear(state).condition,cost:5,slot:"mainHand"}:{reduction:.3,cost:5,slot:null};}
 function occupied(state,x,y,except){return state.player.x===x&&state.player.y===y||faunaActors(state).some(a=>a.id!==except&&a.hp>0&&FAUNA_SPECIES[a.species]?.damage&&a.x===x&&a.y===y)||Object.values(state.encounter.actors).some(a=>a.id!==except&&a.map===state.player.map&&a.floor===state.player.floor&&a.x===x&&a.y===y&&a.vitals.hp>0&&!a.escaped);}
 export function actorBlocks(state,x,y){return faunaActors(state).some(a=>a.hp>0&&FAUNA_SPECIES[a.species]?.damage&&a.x===x&&a.y===y)||Object.values(state.encounter?.actors||{}).some(a=>a.map===state.player.map&&a.floor===state.player.floor&&a.x===x&&a.y===y&&a.vitals.hp>0&&!a.escaped);}
 // Player priority: yield to a free side tile; in a one-tile corridor swap with the departing hero.

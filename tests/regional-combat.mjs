@@ -67,7 +67,7 @@ const {revealMagic,learnSpell}=await import("../systems/magic.js");
 const {castSpell}=await import("../systems/spellcasting.js");
 const mage=fixture();mage.wolf.hp=1;assert.ok(revealMagic(mage.state.player));assert.ok(learnSpell(mage.state.player,"spark"));
 assert.ok(castSpell(mage.state,"spark",scene,mage.wolf.id).ok);assert.equal(mage.state.player.progression.totalXP,20);assert.equal(castSpell(mage.state,"spark",scene,mage.wolf.id).ok,false);assert.equal(mage.state.player.progression.totalXP,20);
-const bow=fixture();bow.wolf.hp=1;bow.state.inventory=normalizeInventory([{itemId:"shortbow"},{itemId:"arrow",quantity:3}]);bow.state.equipment={mainHand:bow.state.inventory[0].uid};bow.state.encounter.rng=1;
+const bow=fixture();bow.wolf.hp=1;bow.state.inventory=normalizeInventory([{itemId:"shortbow"},{itemId:"arrow",quantity:3}]);bow.state.equipment={mainHand:bow.state.inventory[0].uid,offHand:bow.state.inventory[0].uid};bow.state.encounter.rng=1;
 assert.ok(playerCombatAction(bow.state,"light",scene).ok);assert.equal(bow.wolf.hp,0);assert.equal(bow.state.player.progression.totalXP,20);
 console.log("PASS regional XP across magic and archery, no repeat award");
 
@@ -99,7 +99,7 @@ const axeGuard=defended("raider");assert.equal(regionalDefend(axeGuard.enemy,axe
 const expired=defended("brigand");for(let i=0;i<REGIONAL_DEFENSE.brigand.ticks;i++)stepRegionalCombat(expired.state,expired.area);assert.equal(regionalGuard(expired.enemy),null);
 const broken=defended("brigand");broken.enemy.loot.find(i=>i.itemId==="shield").condition=0;assert.equal(regionalGuard(broken.enemy),null);assert.equal(regionalDefend(broken.enemy,broken.state.player,10).damage,10);
 const manaGuard=defended("cutthroat");assert.ok(revealMagic(manaGuard.state.player));assert.ok(learnSpell(manaGuard.state.player,"spark"));assert.ok(castSpell(manaGuard.state,"spark",manaGuard.area,manaGuard.enemy.id).ok);assert.ok(manaGuard.enemy.hp<29);assert.equal(regionalGuard(manaGuard.enemy),null);
-const screen=fixture();screen.state.inventory=normalizeInventory([{itemId:"shortbow"},{itemId:"arrow",quantity:2}]);screen.state.equipment={mainHand:screen.state.inventory[0].uid};screen.wolf.x=27;delete screen.wolf.windup;ensureFauna(screen.state,scene).actors.push({...structuredClone(screen.wolf),id:"fauna.old_mill_001.wolf.99",x:25,engaged:false});
+const screen=fixture();screen.state.inventory=normalizeInventory([{itemId:"shortbow"},{itemId:"arrow",quantity:2}]);screen.state.equipment={mainHand:screen.state.inventory[0].uid,offHand:screen.state.inventory[0].uid};screen.wolf.x=27;delete screen.wolf.windup;ensureFauna(screen.state,scene).actors.push({...structuredClone(screen.wolf),id:"fauna.old_mill_001.wolf.99",x:25,engaged:false});
 assert.equal(playerCombatAction(screen.state,"light",scene).ok,false);assert.equal(screen.state.inventory[1].quantity,2);
 console.log("PASS regional guards: AI, HUD, save, parry, flanking, heavy, counter, shield, ranged, magic, expiry, worn equipment and third-actor obstruction");
 

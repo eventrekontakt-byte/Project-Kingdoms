@@ -46,7 +46,7 @@ for(const map of ["brzezina_001","old_mill_001","brzezina_001.lowy"]){
  s.paused=true;stepEncounter(s,sc);stepFauna(s,sc);assert.equal(s.encounter.playerCooldown,3);
 }
 const hunt=setup("old_mill_001"),mill=scene("old_mill_001");
-hunt.inventory=normalizeInventory([{itemId:"shortbow"},{itemId:"arrow",quantity:3}]);hunt.equipment.mainHand=hunt.inventory[0].uid;
+hunt.inventory=normalizeInventory([{itemId:"shortbow"},{itemId:"arrow",quantity:3}]);hunt.equipment.mainHand=hunt.equipment.offHand=hunt.inventory[0].uid;
 const target=ensureFauna(hunt,mill).actors.find(a=>a.species==="wolf");Object.assign(target,{x:42,y:40});
 hunt.encounter.rng=12345;assert.ok(huntAction(hunt,mill,target.id).ok);assert.equal(hunt.inventory.find(r=>r.itemId==="arrow").quantity,2);
 assert.equal(huntAction(hunt,mill,target.id).ok,false);

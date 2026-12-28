@@ -57,11 +57,21 @@ export function addItems(inventory,items,meta={}){
  }
  return added;
 }
-export function heldArtwork(inventory,equipment){const art=slot=>{const d=definition(inventory?.find(r=>r.uid===equipment?.[slot])?.itemId);return d?.heldArt||(d?.id==="fishing-rod"?"fishing-rod":null);};return {main:art("mainHand"),off:equipment?.offHand===equipment?.mainHand?null:art("offHand")};}
+// Single authoritative read of a worn item: invalid, destroyed or incomplete
+// two-handed assignments are never treated as functioning equipment.
+export function equippedItem(inventory,equipment,slot){
+ if(!Object.hasOwn(SLOTS,slot))return null;
+ const uid=equipment?.[slot];if(!validUid(uid))return null;
+ const row=Array.isArray(inventory)?inventory.find(r=>r?.uid===uid):null,def=definition(row?.itemId);
+ if(!def||row.quantity!==1||def.stackable||!Number.isFinite(row.condition)||row.condition<=0)return null;
+ if(def.twoHanded)return ["mainHand","offHand"].includes(slot)&&def.slots.includes("mainHand")&&equipment.mainHand===uid&&equipment.offHand===uid?row:null;
+ return def.slots.includes(slot)?row:null;
+}
+export function heldArtwork(inventory,equipment){const art=slot=>{const d=definition(equippedItem(inventory,equipment,slot)?.itemId);return d?.heldArt||(d?.id==="fishing-rod"?"fishing-rod":null);};return {main:art("mainHand"),off:equipment?.offHand===equipment?.mainHand?null:art("offHand")};}
 // Use existing CTL layers: clothes are still the base design, while actual
 // equipped body/head gear overrides the corresponding layers. No item mutation.
 export function equippedArtwork(base,inventory,equipment,vitals){
- const item=slot=>definition(inventory?.find(r=>r.uid===equipment?.[slot])?.itemId)?.id;
+ const item=slot=>definition(equippedItem(inventory,equipment,slot)?.itemId)?.id;
  const body=item("body"),head=item("head"),armor=body==="chainmail"?"mail":body==="leather-vest"?"leather":null;
  const headgear=({"linen-hood":"hood","leather-cap":"cap","iron-helmet":"helmet"})[head]||null;
  const gearOverlay={armor,headgear,...(body==="linen-tunic"?{clothing:"tunic"}:body==="gambeson"?{clothing:"traveler",gambeson:true}:{})};
@@ -83,8 +93,8 @@ export function inventorySummary(inventory,str){
 export function normalizeEquipment(raw,inventory){
  const out={};if(!raw||typeof raw!=="object")return out;
  for(const slot of Object.keys(SLOTS)){
-  const uid=raw[slot],row=inventory.find(r=>r.uid===uid),def=definition(row?.itemId);
-  if(!def||row.quantity!==1||def.stackable||row.condition<=0)continue;
+  const uid=raw[slot],row=equippedItem(inventory,raw,slot),def=definition(row?.itemId);
+  if(!def)continue;
   if(def.twoHanded){if(slot==="mainHand"&&raw.offHand===uid){out.mainHand=uid;out.offHand=uid;}continue;}
   if(def.slots.includes(slot)&&!Object.values(out).includes(uid)&&!out[slot])out[slot]=uid;
  }
@@ -97,7 +107,7 @@ export function unequip(equipment,slot){
 export function equipItem(inventory,equipment,uid,slot,attributes={}){
  const row=inventory.find(r=>r.uid===uid),def=definition(row?.itemId);
  if(!def||!def.slots.includes(slot)||def.stackable)return {ok:false,reason:"Przedmiot nie pasuje do tego miejsca."};
- if(row.condition<=0)return {ok:false,reason:"Przedmiot jest zniszczony."};
+ if(!Number.isFinite(row.condition)||row.condition<=0||!Number.isSafeInteger(row.quantity)||row.quantity<1)return {ok:false,reason:"Przedmiot jest zniszczony lub nieprawidłowy."};
  if(Object.entries(def.requirements).some(([k,v])=>!Number.isFinite(attributes[k])||attributes[k]<v))return {ok:false,reason:"Nie spełniasz wymagań wyposażenia."};
  let selected=row;
  if(row.quantity>1){row.quantity--;selected={...row,uid:nextUid(new Set(inventory.map(r=>r.uid))),quantity:1};inventory.push(selected);}
@@ -111,7 +121,7 @@ export function equipItem(inventory,equipment,uid,slot,attributes={}){
 // Real equipped armor, including clothing. Rarity is deliberately independent of protection.
 export function armorPieces(inventory,equipment){
  const slots=["head","body","hands","legs","feet","back"],seen=new Set(),out=[];
- for(const slot of slots){const row=(inventory||[]).find(r=>r.uid===equipment?.[slot]),def=definition(row?.itemId);
+ for(const slot of slots){const row=equippedItem(inventory,equipment,slot),def=definition(row?.itemId);
   if(!def?.slots.includes(slot)||!Number.isFinite(def.armor)||def.armor<=0||row.quantity!==1||!Number.isFinite(row.condition)||row.condition<=0||seen.has(row.uid))continue;
   seen.add(row.uid);out.push({slot,row,protection:def.armor*(QUALITY[row.quality]??1)*conditionMultiplier(row.condition)});
  }

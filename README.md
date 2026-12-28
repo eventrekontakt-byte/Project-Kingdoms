@@ -1,3 +1,6 @@
+# Alpha 0.4.9.2 — RPG Integration: wyposażenie i drużyna
+Spójność ekwipunku, walki, wyglądu i zapisu; fizyczny dostęp do ekwipunku drużyny; regeneracja listy offline. [Raport](docs/INTEGRATION-0.4.9.2.md).
+
 # Alpha 0.4.9.1 — RPG Integration: dialog, cele i nagrody
 Spójność zadań i dialogów, atomowa realizacja rozmów, pojedyncza nagroda szkolenia i czyszczenie śledzenia. [Raport](docs/INTEGRATION-0.4.9.1.md).
 

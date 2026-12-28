@@ -1,6 +1,7 @@
-# Alpha 0.4.9.1 — RPG Integration | 2026-12-28
+# Alpha 0.4.9.2 — RPG Integration | 2026-12-28
 
-- Release 040076: atomowe dialogi i szkolenie, blokada zawieszonych zadań, 100 XP jednorazowo, czyszczenie śledzenia; 34/34 Node PASS; CI oczekuje. [Raport](../INTEGRATION-0.4.9.1.md).
+- Release 040077: resolver wyposażenia, ochrony wymiany drużyny, regeneracja offline 714 URL / 87 modułów; 34/34 Node PASS; CI oczekuje. [Raport](../INTEGRATION-0.4.9.2.md).
+- Release 040076: atomowe dialogi i szkolenie, blokada zawieszonych zadań, 100 XP jednorazowo, czyszczenie śledzenia; 34/34 Node PASS; 10/11 CI PASS, offline FAIL naprawiony lokalnie w 040077. [Raport](../INTEGRATION-0.4.9.1.md).
 - Release 040075: izolacja kampanii, zapis jako odłączona migawka, ochrona przy błędzie i walidacja zegara; schemat 10, CI integracji 11/11 PASS. [Raport](../INTEGRATION-0.4.9.0.md).
 - Release 040074: zakres implementacyjny i automatyczny odbiór Interaction 2.0 zamknięte (11/11 CI PASS); warstwy pozostałych slotów, aktualny dostęp RRS, korekta QA; [raport](../INTERACTION-0.4.8.4.md). Odbiór całości 0.4.X w RPG Integration.
 - Release 040073: warstwy wyposażenia CTL, wędka, narzędzia akcji, animacje młyna/pieca, cache wyglądu; [raport](../INTERACTION-0.4.8.3.md).
