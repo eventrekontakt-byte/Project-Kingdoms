@@ -66,8 +66,9 @@ for(const p of tavernPortals())if(p.to)PORTALS.push([TAVERN_MAP,...p.from,TAVERN
 const portalIndex=new Map(PORTALS.map(([m,f,x,y,tm,tf,tx,ty])=>[portalKey(m,f,x,y),{map:tm,floor:tf,x:tx,y:ty}]));
 export function validLocation(map,floor){if(mfsScene(map))return floor===0;return Boolean(LOCATIONS[map]&&Number.isInteger(floor)&&floor>=0&&floor<LOCATIONS[map].floors);}
 export function mapSize(map){const l=mfsScene(map)||LOCATIONS[map];return l?{w:l.width,h:l.height}:{w:0,h:0};}
-export function objectAt(map,floor,x,y){const s=mfsScene(map);if(s)return floor===0?s.objects.get(y*s.width+x)||null:null;return map===TAVERN_MAP?tavernObject(floor,x,y):CITY_INTERIORS[map]?interiorObjectAt(map,x,y):OBJECTS[portalKey(map,floor,x,y)]||null;}
-export function transitionAt(map,floor,x,y){const s=mfsScene(map);if(s)return floor===0?s.portals.get(y*s.width+x)||null:null;return portalIndex.get(portalKey(map,floor,x,y))||null;}
+const sceneCell=(s,floor,x,y)=>floor===0&&Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<s.width&&y<s.height;
+export function objectAt(map,floor,x,y){const s=mfsScene(map);if(s)return sceneCell(s,floor,x,y)?s.objects.get(y*s.width+x)||null:null;return map===TAVERN_MAP?tavernObject(floor,x,y):CITY_INTERIORS[map]?interiorObjectAt(map,x,y):OBJECTS[portalKey(map,floor,x,y)]||null;}
+export function transitionAt(map,floor,x,y){const s=mfsScene(map);if(s)return sceneCell(s,floor,x,y)?s.portals.get(y*s.width+x)||null:null;return portalIndex.get(portalKey(map,floor,x,y))||null;}
 export const DOORS={
  "overworld:0:24:20":{id:"keep-main",name:"Brama warowni",initial:"open"},
  "keep:0:8:12":{id:"keep-main",name:"Brama warowni",initial:"open"},
@@ -78,7 +79,7 @@ export const DOORS={
  "overworld:0:11:31":{id:"warehouse-main",name:"Drzwi magazynu",initial:"locked"},
  "warehouse:0:0:4":{id:"warehouse-main",name:"Drzwi magazynu",initial:"locked"}
 };
-export function doorAt(map,floor,x,y){const s=mfsScene(map);if(s)return floor===0?s.doors.get(y*s.width+x)||null:null;return DOORS[portalKey(map,floor,x,y)]||null;}
+export function doorAt(map,floor,x,y){const s=mfsScene(map);if(s)return sceneCell(s,floor,x,y)?s.doors.get(y*s.width+x)||null:null;return DOORS[portalKey(map,floor,x,y)]||null;}
 export function defaultDoors(){return Object.fromEntries(Object.values(DOORS).map(d=>[d.id,d.initial]));}
 const entrances=BUILDINGS.map(b=>[BUILDING_ENTRIES[b.id].x,BUILDING_ENTRIES[b.id].y]);
 export function tileAt(map,floor,x,y){

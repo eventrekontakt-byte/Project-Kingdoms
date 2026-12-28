@@ -34,7 +34,7 @@ const a=crowd.actors[0];assert.ok(yieldCityCrowd(crowd,graph,p,a.x,a.y,[],1100))
 console.log("PASS fog-aware crowd: hidden spawn, legal cells, day/night caps and player priority");
 assert.ok(validateQuestCatalog(QUESTS));assert.equal(QUESTS.find(q=>q.id===TRAINING_ID).category,"side");
 const jason="prologue_001.obj.jason";
-const s={...state,player:{...p,map:"brzezina_001",x:1,y:1,prologue:{awakening:"complete"}},quests:{[MAIN_PROLOGUE_ID]:{status:"success"},[MILL_ID]:{status:"success"}},encounter:{actors:{[jason]:{map:"brzezina_001",x:1,y:2,vitals:{hp:100}}}},dialogueMemory:{},inventory:[],equipment:{}};
+const s={...state,player:{...p,map:"brzezina_001",x:1,y:1,prologue:{awakening:"complete"}},quests:{[MAIN_PROLOGUE_ID]:{status:"success"},[MILL_ID]:{status:"success"}},encounter:{members:[jason],actors:{[jason]:{id:jason,map:"brzezina_001",floor:0,x:1,y:2,vitals:{hp:100}}}},dialogueMemory:{},inventory:[],equipment:{}};
 assert.ok(!admittedCity(s));revealMagic(s.player);assert.ok(admittedCity(s));
 updateQuests(s,QUESTS);const moved=planCityTravel(s,b.spawn,graph.scene);assert.equal(s.player.map,"brzezina_001");assert.equal(moved.player.map,"city_001");assert.equal(moved.encounter.actors[jason].order,"hold");updateQuests(moved,QUESTS);
 const g={id:GOGOS,map:"city_001",floor:0,x:10,y:75};Object.assign(moved.player,{x:11,y:75});

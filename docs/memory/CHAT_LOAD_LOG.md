@@ -623,3 +623,6 @@ Checkpoint M13 Koronogrodu i regresji. Brak pomiaru limitu rozmowy.
 
 ### 2026-12-28 — 0.4.9.2
 - HEAD, handover, CI 040076, D029, wyposażenie/drużyna; 34 Node PASS, release/offline PASS. Monitor wysoki (orientacyjnie), utrwalony checkpoint. Zalecana nowa rozmowa przed dużą partią.
+
+### 2026-12-28 — 0.4.9.3
+- HEAD, D029, CI 040077 (11/11 PASS), przejścia i świat, 31 Node PASS, 370 miejsc przybycia, 89 modułów i offline PASS. Monitor wysoki (orientacyjnie), checkpoint. Zalecana nowa rozmowa przed dużą partią.

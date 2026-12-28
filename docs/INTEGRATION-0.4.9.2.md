@@ -7,3 +7,5 @@ D029, trzecia partia integracji, bez nowej fabuły i zmiany schematu zapisu (10)
 - CI 040076: 10/11 workflow PASS; Offline readiness odrzucony na porównaniu listy zasobów, nie na teście przeglądarkowym. Release 040077 generuje listę automatycznie: 714 dokładnych aktywnych URL, 87 zsynchronizowanych modułów. Usunięto nieaktywne odwołania.
 
 Walidacja: 33 dotychczasowe testy Node + equipment-integration = 34/34 PASS, release-engine i offline-shell PASS. Test dołączony do CI RPG Integration. Wyniki CI 040077 i ręczny odbiór urządzeń jeszcze do potwierdzenia. Następna partia: spójność stanów świata, przejść, zadań i interakcji; następnie urządzenia i wydajność. Fabuła kończy się u Gogosa.
+
+Odbiór 040077: GitHub Actions 11/11 workflow PASS, w tym RPG Integration, offline i przeglądarkowa kontrola rendererów.

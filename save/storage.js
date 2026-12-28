@@ -19,7 +19,7 @@ import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
 import {defaultObjects} from "../systems/interactions.js?v=0.3.151";
 export const SAVE_KEY="project-kingdoms-alpha-01";
 export const SAVE_SCHEMA=10;
-export const SAVE_APP="0.4.9.2-alpha";
+export const SAVE_APP="0.4.9.3-alpha";
 // Keep object identity for controllers, but remove fields absent from the incoming campaign.
 export function restoreSavedRecord(target,source){const snapshot=structuredClone(source);for(const key of Object.keys(target))delete target[key];Object.assign(target,snapshot);return target;}
 export const LEGACY_BACKUP_KEY=SAVE_KEY+"-before-city-r2";

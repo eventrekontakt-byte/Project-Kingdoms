@@ -191,3 +191,16 @@ const afterRevisit=planRevisit(revisited,input.bundle.spawn,actual);assert.ok(ta
 const sideSaved=loadGame(JSON.stringify(serializeGame(afterRevisit)));assert.ok(sideSaved);assert.equal(sideSaved.quests[sq("mill-memory")].status,"success");assert.ok(journalView(sideSaved,SIDE_CATALOG).knowledge.some(k=>k.source==="Żarna — stary młyn"));assert.ok(journalView(sideSaved,SIDE_CATALOG).knowledge.some(k=>k.source==="Ida"&&k.text.includes("Maksym")));
 assert.equal(sideSaved.quests[GOGOS_ID].status,"in_progress");
 console.log("PASS CH1-SIDE-001: 12 optional quests, both captive paths, expiry, actual inventory consumption, adjacent NPC, quest XP once, MFS objects, revisit, journal/save");
+
+// Real authored landing cells across all registered campaign scenes, including
+// the city school and multiple interior floors, must be legal destinations.
+const {portalArrivalAvailable}=await import("../engine/campaign-polish.js");
+let verifiedLandings=0;
+for(const bundle of [input.bundle,city])for(const scene of bundle.scenes.values())for(const destination of scene.portals.values()){
+ assert.ok(portalArrivalAvailable({doors:{}},destination),scene.id+" -> "+JSON.stringify(destination));
+ verifiedLandings++;
+}
+assert.ok(verifiedLandings>100);
+const unavailableJason=structuredClone(campaign);unavailableJason.encounter.actors["prologue_001.obj.jason"].escaped=true;assert.equal(canCityTravel(unavailableJason,CITY_MAP),false);
+unavailableJason.encounter.actors["prologue_001.obj.jason"].escaped=false;unavailableJason.encounter.members=[];assert.equal(canCityTravel(unavailableJason,CITY_MAP),false);
+console.log("PASS actual campaign portal landings:",verifiedLandings,"and city travel rejects escaped/non-member Jason");

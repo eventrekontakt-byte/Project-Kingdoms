@@ -1,5 +1,5 @@
 // CH1-003: actual campaign continuation into Koronogród (stable city_001 IDs).
-import {followThroughDoor} from "../engine/campaign-polish.js?v=1.0.2";
+import {followThroughDoor,followsPortal} from "../engine/campaign-polish.js?v=1.0.2";
 import {QUESTS as BASE, GOGOS_ID, MILL_ID, MAIN_PROLOGUE_ID, admittedBrzezina, villageJasonGraph as baseVillageGraph, SIDE_TARGETS as BASE_TARGETS} from "./chapter-sidequests.js?v=1.0.6";
 import {normalizeMagic,learnSpell,spendMana} from "../systems/magic.js?v=1.0.0";
 import {beginDialogue,rememberDialogueChoice} from "../systems/dialogue.js?v=1.2.0";
@@ -49,19 +49,19 @@ export const SIDE_TARGETS={...BASE_TARGETS,[TRAINING_ID]:Object.fromEntries(["th
 export const admittedCity=s=>admittedBrzezina(s)&&s.quests?.[MILL_ID]?.status==="success"&&!!normalizeMagic(s.player?.magic,s.player);
 export function canCityTravel(s,destination){
  const p=s.player,j=s.encounter?.actors?.[JASON];if(!admittedCity(s)||!p||p.floor!==0||s.worldMode||s.paused||s.encounter?.active||!(p.vitals?.hp>0))return false;
- if(destination===CITY_MAP)return p.map===VILLAGE&&j?.map===VILLAGE&&j.vitals?.hp>0&&Math.abs(j.x-p.x)+Math.abs(j.y-p.y)<=2;
+ if(destination===CITY_MAP)return p.map===VILLAGE&&j?.map===VILLAGE&&j.floor===p.floor&&!j.escaped&&!j.departed&&s.encounter?.members?.includes(JASON)&&j.vitals?.hp>0&&Math.abs(j.x-p.x)+Math.abs(j.y-p.y)<=2;
  return destination===VILLAGE&&p.map===CITY_MAP&&p.x<=13&&Math.abs(p.y-75)<=3;
 }
 export function planCityTravel(snapshot,spawn,scene,reserved=[]){
  if(!canCityTravel(snapshot,spawn.map)||scene?.id!==spawn.map||spawn.floor!==0)throw Error("Podróż nie jest jeszcze dostępna.");
- const used=new Set([...reserved,...Object.values(snapshot.encounter?.actors||{}).filter(a=>a.map===spawn.map&&a.vitals?.hp>0)].filter(a=>a.x!=null).map(a=>a.x+","+a.y));
+ const used=new Set([...reserved,...Object.values(snapshot.encounter?.actors||{}).filter(a=>a.map===spawn.map&&!a.escaped&&!a.departed&&a.vitals?.hp>0)].filter(a=>a.x!=null).map(a=>a.x+","+a.y));
  const free=(x,y)=>x>=0&&y>=0&&x<scene.width&&y<scene.height&&!scene.blocked(x,y)&&!scene.portals?.has(y*scene.width+x)&&!scene.doors?.has(y*scene.width+x)&&!used.has(x+","+y);
  let target=null;for(let r=0;r<=4&&!target;r++)for(let dx=-r;dx<=r&&!target;dx++)for(let dy=-r;dy<=r&&!target;dy++)if(Math.abs(dx)+Math.abs(dy)===r&&free(spawn.x+dx,spawn.y+dy))target={x:spawn.x+dx,y:spawn.y+dy};
  if(!target)throw Error("Nie ma bezpiecznego miejsca przybycia.");
  const out=structuredClone(snapshot);Object.assign(out.player,spawn,target,{z:scene.elevation?.[target.y*scene.width+target.x]||0});out.camera={x:target.x+.5,y:target.y+.5,zoom:1};out.worldMode=false;out.cityTask=null;
  for(const id of out.encounter?.members||[]){
   const a=out.encounter.actors[id];
-  if(id===JASON||!a||a.map!==snapshot.player.map||a.order==="hold"||a.vitals.hp<=0)continue;
+  if(id===JASON||!followsPortal(a,snapshot.player))continue;
   if(!followThroughDoor(out,a,snapshot.player,out.player,scene,reserved.map(n=>({...n,map:spawn.map}))))
    throw Error("Brak wolnego miejsca dla drużyny przy wejściu.");
  }

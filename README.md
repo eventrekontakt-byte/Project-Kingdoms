@@ -1,3 +1,6 @@
+# Alpha 0.4.9.3 — RPG Integration: świat i przejścia
+Walidacja granic map MFS, wspólny plan przejścia bohatera i drużyny, ochrona zajętych pól przybycia, aktualizacja eksploracji i śledzenia zadań. [Raport](docs/INTEGRATION-0.4.9.3.md).
+
 # Alpha 0.4.9.2 — RPG Integration: wyposażenie i drużyna
 Spójność ekwipunku, walki, wyglądu i zapisu; fizyczny dostęp do ekwipunku drużyny; regeneracja listy offline. [Raport](docs/INTEGRATION-0.4.9.2.md).
 

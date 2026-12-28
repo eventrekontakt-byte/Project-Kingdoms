@@ -1,0 +1,25 @@
+import assert from "node:assert/strict";
+import {registerMfs} from "../engine/mfs/core.js?v=0.3.29";
+import {objectAt,doorAt,transitionAt} from "../engine/world.js";
+import {planPartyPortal,portalArrivalAvailable,followThroughDoor} from "../engine/campaign-polish.js";
+import {normalizeEncounter,JASON,INN_ADVENTURER} from "../systems/party-combat.js";
+import {serializeGame,loadGame} from "../save/storage.js";
+const a="brzezina_001",b="brzezina_001.b001.f0",w=8,h=8;
+const make=id=>({id,width:w,height:h,doors:new Map(),portals:new Map(),objects:new Map(),tile(x,y){return Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<w&&y<h?"grass":"void";},blocked(x,y){return this.tile(x,y)==="void";}});
+const ext=make(a),inn=make(b),dest={map:b,floor:0,x:3,y:3},player={map:a,floor:0,x:3,y:2};
+ext.portals.set(7,dest);ext.doors.set(7,{id:"gate",initial:"open"});ext.objects.set(7,{id:"fixture"});
+registerMfs({scenes:new Map([[a,ext],[b,inn]])});
+for(const f of [objectAt,doorAt,transitionAt]){assert.ok(f(a,0,7,0));assert.equal(f(a,0,-1,1),null);assert.equal(f(a,0,7.5,0),null);assert.equal(f(a,1,7,0),null);}
+const state={player,clock:{day:1,hour:8,minute:0},inventory:[],equipment:{},doors:{},objects:{},encounter:normalizeEncounter({version:1,members:[JASON,INN_ADVENTURER],actors:{[JASON]:{...player,x:2},[INN_ADVENTURER]:{...player,x:4}}})};
+const resident={id:"resident",...dest};
+assert.equal(portalArrivalAvailable(state,dest,[resident]),false);
+assert.equal(portalArrivalAvailable(state,{...dest,x:-1}),false);
+assert.equal(portalArrivalAvailable(state,dest,[{...resident,floor:1}]),true);
+inn.doors.set(27,{id:"landing",initial:"closed"});assert.equal(portalArrivalAvailable(state,dest),false);state.doors.landing="open";assert.ok(portalArrivalAvailable(state,dest));inn.doors.clear();
+const before=structuredClone(state);assert.equal(planPartyPortal(state,player,dest,inn,[resident]),null);assert.deepEqual(state,before);
+const arrivals=planPartyPortal(state,player,dest,inn);assert.equal(arrivals.length,2);assert.equal(new Set(arrivals.map(x=>x.x+","+x.y)).size,2);assert.ok(arrivals.every(x=>x.map===b&&!(x.x===dest.x&&x.y===dest.y)));assert.deepEqual(state,before);
+const j=state.encounter.actors[JASON],m=state.encounter.actors[INN_ADVENTURER];j.escaped=true;m.order="hold";assert.deepEqual(planPartyPortal(state,player,dest,inn),[]);assert.equal(followThroughDoor(state,j,player,dest,inn),false);j.escaped=false;m.order="assist";
+const savedBlock=inn.blocked;inn.blocked=(x,y)=>x!==dest.x||y!==dest.y;assert.equal(planPartyPortal(state,player,dest,inn),null);inn.blocked=savedBlock;
+Object.assign(state.player,dest);for(const x of arrivals)Object.assign(state.encounter.actors[x.id],x);
+const restored=loadGame(JSON.stringify(serializeGame(state)));assert.ok(restored);assert.equal(restored.player.map,b);for(const x of arrivals)assert.deepEqual([restored.encounter.actors[x.id].map,restored.encounter.actors[x.id].x,restored.encounter.actors[x.id].y],[x.map,x.x,x.y]);
+console.log("PASS bounds, occupied/closed arrival, floor isolation, all-or-nothing party planning, escaped/hold exclusion and save round trip");
