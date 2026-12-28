@@ -653,3 +653,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-28 | 0.4.9.2 | Ekwipunek/walka/CTL/drużyna, 34/34 Node PASS, offline 714 URL PASS; CI oczekuje | ../INTEGRATION-0.4.9.2.md |
 
 | 2026-12-28 | 0.4.9.3 | Granice MFS, przejścia, drużyna, eksploracja/cele; 31/31 Node PASS, 370 miejsc przybycia; 040077 11/11 CI PASS | ../INTEGRATION-0.4.9.3.md |
+
+| 2026-12-28 | 0.4.9.4 | F8, mapa i dotyk, resize, flyout; 34/34 Node PASS, 716 URL; browser/Android niepotwierdzone | ../INTEGRATION-0.4.9.4.md |

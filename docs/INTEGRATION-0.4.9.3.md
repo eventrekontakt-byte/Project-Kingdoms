@@ -8,3 +8,5 @@ D029, czwarta partia integracji, bez nowej fabuły i zmiany schematu zapisu (10)
 - Release 040078: 89 modułów, w tym po raz pierwszy immutable world i campaign-polish. 715 dokładnych adresów aktywnej listy offline, generacja i kontrola PASS.
 
 Walidacja: 31/31 skryptów Node PASS, w tym world-integration, zapis, kampania, 370 rzeczywistych punktów docelowych portali Brzeziny i Koronogrodu, szerokie portale, budynki własne, city-r2-runtime i audyty. Nowy test sprawdza blokadę niepoprawnego/zajętego pola, piętra, wspólne planowanie, rozkaz czekania i zapis. CI 040077: 11/11 workflow PASS, w tym offline, RPG Integration i oba renderery przeglądarkowe. CI 040078 oczekuje; ręczny odbiór Android/PC nadal otwarty. Następne: audyt interfejsu/sterowania, odporność na zmianę rozmiaru, optymalizacja i urządzenia.
+
+Odbiór 040078: 9/11 workflow PASS, 1 FAIL (City r2 runtime, timeout na ponownym F8 w party-mission-browser), 1 w trakcie przy odczycie. Poprawka cyklu dialogu w 040079; ponowna walidacja CI wymagana.

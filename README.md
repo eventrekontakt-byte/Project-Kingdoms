@@ -1,3 +1,6 @@
+# Alpha 0.4.9.4 — RPG Integration: interfejs i sterowanie
+Stabilizacja Poligonu DEV, sterowania dotykowego i gestów mapy, anulowanie nieaktualnych wejść, ograniczenie panelu drużyny do obszaru gry. [Raport](docs/INTEGRATION-0.4.9.4.md).
+
 # Alpha 0.4.9.3 — RPG Integration: świat i przejścia
 Walidacja granic map MFS, wspólny plan przejścia bohatera i drużyny, ochrona zajętych pól przybycia, aktualizacja eksploracji i śledzenia zadań. [Raport](docs/INTEGRATION-0.4.9.3.md).
 

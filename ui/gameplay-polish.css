@@ -74,7 +74,10 @@ body:has(#partyDock[data-open=true]) #quickHud{visibility:hidden}
 :is(#gameShell,dialog,#mainMenu) button:focus-visible{outline:2px solid #f1cf83;outline-offset:2px}
 :is(#gameShell,dialog,#mainMenu) button:disabled{opacity:.55;cursor:default;filter:saturate(.55)}
 :is(#inventoryPanel,#journalPanel,#characterPanel,#objectPanel,#npcDialoguePanel,#partyFlyout,#tradePanel,#pauseMenu,#craftPanel,#deathMenu) :is(button,input,select){box-sizing:border-box}
-#partyFlyout{max-height:calc(100dvh - 82px);overflow-y:auto}
+/* The dock is bounded by the actual game area, not the full viewport.
+   Its transparent free space does not intercept game input. */
+#partyDock{bottom:max(8px,env(safe-area-inset-bottom))}
+#partyFlyout{max-height:100%;min-height:0;overflow-y:auto;touch-action:pan-y}
 #extraCompanion:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-block:1px solid var(--panel-rim)}
 #extraCompanion small{flex:1 0 100%}
 #extraCompanion button{flex:1;min-height:34px}

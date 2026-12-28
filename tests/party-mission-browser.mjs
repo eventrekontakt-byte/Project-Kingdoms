@@ -29,6 +29,15 @@ try{
  assert.equal(await page.locator("#partyDevelopmentMode").getAttribute("aria-pressed"),"true");
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-dev-poligon-v1")).state.encounter.actors["dev.kuba"].developmentMode),"auto");
  await page.locator("#partyDevelopmentMode").click();await page.locator("#partyDevelopmentSummary").click();
+ // Small screens must keep every order accessible within the game area.
+ for(const viewport of [{width:853,height:394},{width:394,height:853}]){
+  await page.setViewportSize(viewport);
+  const flyout=page.locator("#partyFlyout"),world=page.locator("#world");
+  await page.waitForFunction(()=>{const a=document.querySelector("#partyFlyout").getBoundingClientRect(),b=document.querySelector("#world").getBoundingClientRect();return a.height>0&&a.bottom<=b.bottom+1;});
+  const f=await flyout.boundingBox(),w=await world.boundingBox();assert.ok(f.y+f.height<=w.y+w.height+1);
+  assert.ok(await flyout.evaluate(el=>el.clientHeight>0&&el.scrollHeight>=el.clientHeight));
+ }
+ await page.setViewportSize({width:1366,height:768});
  console.log("PASS DEV companion development browser: manual/auto, disabled unaffordable attributes, saved mode");
  await page.keyboard.press("Escape");await page.keyboard.press("KeyJ");await page.locator("#journalPanel").waitFor({state:"visible"});
  await page.locator('[data-quest-filter="completed"]').click();
@@ -37,7 +46,10 @@ try{
  console.log("PASS DEV personal mission browser: panel accept/delivery, durable save, completed journal entry");
  await page.keyboard.press("Escape");await page.locator("#journalPanel").waitFor({state:"hidden"});
  const labAction=async name=>{await page.keyboard.press("F8");await page.locator("#labPanel").getByRole("button",{name,exact:true}).click();await page.locator("#labPanel").waitFor({state:"hidden"});};
- await labAction("Kuba • test konfliktu");
+ await page.keyboard.press("F8");await page.locator("#labPanel").waitFor({state:"visible"});
+ await page.evaluate(()=>{const fire=()=>window.dispatchEvent(new KeyboardEvent("keydown",{code:"F8",bubbles:true}));fire();fire();});
+ assert.ok(await page.locator("#labPanel").isVisible(),"same-turn close/reopen");
+ await page.keyboard.press("F8");await labAction("Kuba • test konfliktu");
  if(await page.locator("#partyIcon").getAttribute("aria-expanded")!=="true")await page.locator("#partyIcon").click();
  assert.match(await page.locator("#partyAutonomyText").textContent(),/Odmawia wsparcia/);
  await page.locator("#partyOrders [data-order=guard]").click();assert.equal(await page.locator("#partyIcon").getAttribute("aria-expanded"),"true");

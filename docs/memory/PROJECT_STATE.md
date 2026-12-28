@@ -1,6 +1,7 @@
-# Alpha 0.4.9.3 — RPG Integration | 2026-12-28
+# Alpha 0.4.9.4 — RPG Integration | 2026-12-28
 
-- Release 040078: granice MFS, wspólny plan przejścia drużyny, aktualizacja eksploracji i zadań; 31/31 Node PASS, 370 miejsc przybycia, offline 715 URL / 89 modułów PASS; CI oczekuje. [Raport](../INTEGRATION-0.4.9.3.md).
+- Release 040079: F8, sterowanie, bufor, flyout; 34/34 Node PASS, 716 URL / 91 modułów; CI oczekuje, lokalna przeglądarka niedostępna. [Raport](../INTEGRATION-0.4.9.4.md).
+- Release 040078: granice MFS, wspólny plan przejścia drużyny, aktualizacja eksploracji i zadań; 31/31 Node PASS, 370 miejsc przybycia, offline 715 URL / 89 modułów PASS; 9 PASS, 1 FAIL (F8), 1 oczekuje przy odczycie. [Raport](../INTEGRATION-0.4.9.3.md).
 - Release 040077: resolver wyposażenia, ochrony wymiany drużyny, regeneracja offline 714 URL / 87 modułów; 34/34 Node PASS; 11/11 CI PASS. [Raport](../INTEGRATION-0.4.9.2.md).
 - Release 040076: atomowe dialogi i szkolenie, blokada zawieszonych zadań, 100 XP jednorazowo, czyszczenie śledzenia; 34/34 Node PASS; 10/11 CI PASS, offline FAIL naprawiony lokalnie w 040077. [Raport](../INTEGRATION-0.4.9.1.md).
 - Release 040075: izolacja kampanii, zapis jako odłączona migawka, ochrona przy błędzie i walidacja zegara; schemat 10, CI integracji 11/11 PASS. [Raport](../INTEGRATION-0.4.9.0.md).
