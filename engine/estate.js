@@ -409,6 +409,7 @@ export function estateManager(bundle,state,actors=()=>[]){
   for(const [id,r] of Object.entries(display(records)))if(r.unowned){
    const b=r.building,p=plots.get(id);if(legal(p,b))for(const k of p.cells)if(fits(b,k%w,Math.floor(k/w)))walls.push(k);
   }
+  s.geometryRevision=(s.geometryRevision||0)+1;
   for(const [k,t] of base)s.tiles[k]=t;
   for(const k of walls)s.tiles[k]="wall";
   // Keep the registered scene identity stable for movement and party followers.
@@ -417,11 +418,11 @@ export function estateManager(bundle,state,actors=()=>[]){
   for(const id of plots.keys()){
    const map=estateMap(id),old=mfsScene(map);
    if(records[id]?.building?.stage!==3){
-    if(old?.estate===id){old.tiles.fill("void");old.doors.clear();old.portals.clear();old.places=[];}
+    if(old?.estate===id){old.geometryRevision=(old.geometryRevision||0)+1;old.tiles.fill("void");old.doors.clear();old.portals.clear();old.places=[];}
     continue;
    }
    const {room,arrival,door,x,y}=interior(id,records[id]),k=key(x,y);
-   if(old)Object.assign(old,room);
+   if(old){const geometryRevision=(old.geometryRevision||0)+1;Object.assign(old,room,{geometryRevision});}
    else registerMfs({scenes:new Map([[map,room]])});
    s.tiles[k]="door";s.portals.set(k,arrival);s.doors.set(k,door);
    const d=shape(records[id].building);

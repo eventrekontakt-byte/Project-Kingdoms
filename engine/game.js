@@ -371,7 +371,7 @@ function localExploration(committedMove=false){
  const p=state.player,{w,h}=mapSize(p.map),weather=environmentWeather(),outside=outdoorMap(p.map);
  const opaque=(x,y)=>{const t=tileAt(p.map,p.floor,x,y);if(["wall","rock","rampart","void"].includes(t))return true;if(t==="door"){const d=doorAt(p.map,p.floor,x,y);return !!d&&(state.doors[d.id]||d.initial)!=="open";}return false;};
  const memory=state.exploration??={},base=observationRadius(state.clock,weather,outside),scout=outside&&!combatActive(state)?partySupportCandidate(state,"scout"):null;
- const prior=memory[p.map+":"+p.floor],observed=explorer.observe({memory,map:p.map,floor:p.floor,w,h,x:p.x,y:p.y,radius:base+(scout?2:0),revision:JSON.stringify(state.doors||{}),opaque});
+ const prior=memory[p.map+":"+p.floor],observed=explorer.observe({memory,map:p.map,floor:p.floor,w,h,x:p.x,y:p.y,radius:base+(scout?2:0),revision:(mfsScene(p.map)?.geometryRevision||0)+"|"+JSON.stringify(state.doors||{}),opaque});
  if(committedMove&&scout&&memory[p.map+":"+p.floor]!==prior&&memory[p.map+":"+p.floor]===observed?.record)recordScoutDiscovery(state,scout,prior,observed,base);
  return observed;
 }

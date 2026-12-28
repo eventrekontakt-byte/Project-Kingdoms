@@ -1,6 +1,7 @@
-# Alpha 0.4.9.4 — RPG Integration | 2026-12-28
+# Alpha 0.4.9.5 — RPG Integration | 2026-12-28
 
-- Release 040079: F8, sterowanie, bufor, flyout; 34/34 Node PASS, 716 URL / 91 modułów; CI oczekuje, lokalna przeglądarka niedostępna. [Raport](../INTEGRATION-0.4.9.4.md).
+- Release 040080: inkrementalna mgła/minimapa, rewizje, zapis wnętrz; 138/138 Node PASS, 716 URL / 92 moduły; CI oczekuje. [Raport](../INTEGRATION-0.4.9.5.md).
+- Release 040079: F8, sterowanie, bufor, flyout; 34/34 Node PASS, 716 URL / 91 modułów; 11/11 CI PASS, lokalna przeglądarka niedostępna. [Raport](../INTEGRATION-0.4.9.4.md).
 - Release 040078: granice MFS, wspólny plan przejścia drużyny, aktualizacja eksploracji i zadań; 31/31 Node PASS, 370 miejsc przybycia, offline 715 URL / 89 modułów PASS; 9 PASS, 1 FAIL (F8), 1 oczekuje przy odczycie. [Raport](../INTEGRATION-0.4.9.3.md).
 - Release 040077: resolver wyposażenia, ochrony wymiany drużyny, regeneracja offline 714 URL / 87 modułów; 34/34 Node PASS; 11/11 CI PASS. [Raport](../INTEGRATION-0.4.9.2.md).
 - Release 040076: atomowe dialogi i szkolenie, blokada zawieszonych zadań, 100 XP jednorazowo, czyszczenie śledzenia; 34/34 Node PASS; 10/11 CI PASS, offline FAIL naprawiony lokalnie w 040077. [Raport](../INTEGRATION-0.4.9.1.md).
@@ -18,4 +19,4 @@
 - Istnieją m.in. dialogi, DNS, ekwipunek, walka, rozwój, handel, rzemiosło, rolnictwo, budowanie, warsztaty, remonty, atlas, pogoda, fauna, Poligon DEV.
 - Główna fabuła kończy się u Gogosa. Nie rozszerzać bez zgody.
 - Node PASS: M11, kampania, rozmowy i wydobycie. CI 040074: wszystkie 11 workflow PASS, w tym legacy/AGES browser i offline. Ręczny odbiór PC/Android/PWA pozostaje otwarty.
-- Następna partia: 0.4.9 RPG Integration: odbiór fundamentów, zapis, kampania do Gogosa i urządzenia, zgodnie z D029. Zob. [checkpoint](CHAT_HANDOVER.md) i [backlog](BACKLOG.md).
+- Następna partia: odbiór CI 040080, potem 0.5.0 World Expansion według D029; fizyczny odbiór urządzeń pozostaje otwarty. Zob. [checkpoint](CHAT_HANDOVER.md) i [backlog](BACKLOG.md).

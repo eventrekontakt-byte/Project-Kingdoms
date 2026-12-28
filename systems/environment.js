@@ -29,11 +29,16 @@ export function explorationKey(map,floor){return String(map)+":"+String(floor);}
 function validRecord(v){return v&&validDimensions(v.w,v.h)&&typeof v.bits==="string"&&v.bits.length===Math.ceil(v.w*v.h/4)&&/^[0-9a-f]+$/.test(v.bits);}
 export function normalizeExploration(value){
  const result={};if(!value||typeof value!=="object"||Array.isArray(value))return result;
- for(const [k,v] of Object.entries(value).slice(0,MAX_RECORDS))if(/^[a-zA-Z0-9_-]{1,100}:[0-9]{1,2}$/.test(k)&&validRecord(v))result[k]={w:v.w,h:v.h,bits:v.bits};
+ for(const [k,v] of Object.entries(value).slice(0,MAX_RECORDS))if(/^[a-zA-Z0-9_.-]{1,100}:[0-9]{1,2}$/.test(k)&&validRecord(v))result[k]={w:v.w,h:v.h,bits:v.bits};
  return result;
 }
-function decode(record,w,h){const b=new Uint8Array(w*h);if(validRecord(record)&&record.w===w&&record.h===h)for(let i=0;i<b.length;i++)b[i]=(parseInt(record.bits[i>>2],16)>>(i&3))&1;return b;}
-function encode(b){const out=[];for(let i=0;i<b.length;i+=4){let n=0;for(let j=0;j<4&&i+j<b.length;j++)n|=(b[i+j]?1:0)<<j;out.push(n.toString(16));}return out.join("");}
+function decode(record,w,h){
+ const b=new Uint8Array(w*h);if(validRecord(record)&&record.w===w&&record.h===h)for(let i=0;i<b.length;i+=4){const n=parseInt(record.bits[i>>2],16);for(let j=0;j<4&&i+j<b.length;j++)b[i+j]=(n>>j)&1;}return b;
+}
+function patchBits(bits,changes){
+ if(!changes.size)return bits;
+ let at=0,out="";for(const [i,n] of [...changes].sort((a,b)=>a[0]-b[0])){out+=bits.slice(at,i)+n.toString(16);at=i+1;}return out+bits.slice(at);
+}
 // An opaque endpoint is visible, but blocks tiles behind it. No diagonal
 // leakage through two touching opaque tiles.
 export function lineVisible(x,y,tx,ty,opaque=()=>false){
@@ -43,27 +48,33 @@ export function lineVisible(x,y,tx,ty,opaque=()=>false){
   if(x===tx&&y===ty)return true;if(opaque(x,y))return false;
  }return true;
 }
-export function observeMap(record,w,h,x,y,radius,opaque=()=>false){
+export function observeMap(record,w,h,x,y,radius,opaque=()=>false,previous=null,settled=false){
  if(!validDimensions(w,h)||!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=w||y>=h)return null;
- const r=Math.max(1,Math.min(32,Math.floor(Number.isFinite(radius)?radius:1))),seen=decode(record,w,h),visible=new Uint8Array(w*h);
- for(let yy=Math.max(0,y-r);yy<=Math.min(h-1,y+r);yy++)for(let xx=Math.max(0,x-r);xx<=Math.min(w-1,x+r);xx++){
+ const r=Math.max(1,Math.min(32,Math.floor(Number.isFinite(radius)?radius:1))),same=!!previous&&previous.record===record&&previous.w===w&&previous.h===h&&!!previous.settled===settled;
+ const valid=same||validRecord(record)&&record.w===w&&record.h===h;
+ const seen=same?previous.seen.slice():settled?new Uint8Array(w*h).fill(1):decode(valid?record:null,w,h),visible=new Uint8Array(w*h);
+ const bits=settled?"f".repeat(Math.ceil(w*h/4)):valid?record.bits:"0".repeat(Math.ceil(w*h/4)),changes=new Map();
+ if(!settled&&(w*h)%4){const j=bits.length-1,n=parseInt(bits[j],16),masked=n&((1<<((w*h)%4))-1);if(masked!==n)changes.set(j,masked);}
+ let explored=same?previous.exploredCount:settled?w*h:seen.reduce((sum,n)=>sum+n,0),visibleCount=0;
+ const bounds={l:Math.max(0,x-r),t:Math.max(0,y-r),r:Math.min(w-1,x+r),b:Math.min(h-1,y+r)};
+ for(let yy=bounds.t;yy<=bounds.b;yy++)for(let xx=bounds.l;xx<=bounds.r;xx++){
   if((xx-x)**2+(yy-y)**2>r*r||!lineVisible(x,y,xx,yy,opaque))continue;
-  const i=yy*w+xx;visible[i]=1;seen[i]=1;
+  const i=yy*w+xx;visible[i]=1;visibleCount++;
+  if(!seen[i]){seen[i]=1;explored++;const j=i>>2;changes.set(j,(changes.get(j)??parseInt(bits[j],16))|(1<<(i&3)));}
  }
  const status=(xx,yy)=>Number.isInteger(xx)&&Number.isInteger(yy)&&xx>=0&&yy>=0&&xx<w&&yy<h?(visible[yy*w+xx]?2:seen[yy*w+xx]?1:0):0;
- return {w,h,seen,visible,status,record:{w,h,bits:encode(seen)}};
+ return {w,h,seen,visible,status,record:{w,h,bits:patchBits(bits,changes)},...(settled?{settled:true}:{}),bounds,token:{},previousToken:same?previous.token:null,visibleCount,exploredCount:explored};
 }
 export function createExplorer(){
- let prior=null,key="",source=null;
- return {reset(){prior=null;key="";source=null;},observe({memory,map,floor,w,h,x,y,radius,revision="",opaque}){
+ let prior=null,key="",source=null,idBefore="",recordRef=null;
+ return {reset(){prior=null;key="";source=null;idBefore="";recordRef=null;},observe({memory,map,floor,w,h,x,y,radius,revision="",opaque}){
   if(!memory||typeof memory!=="object")return null;
-  const id=explorationKey(map,floor),k=[id,w,h,x,y,radius,revision].join("|");
-  if(source===memory&&key===k)return prior;
-  source=memory;key=k;const settled=map==="brzezina_001"||map==="city_001"||map==="site-city1";
-  prior=observeMap(memory[id],w,h,x,y,radius,opaque);
-  if(prior&&settled){prior.seen.fill(1);prior.record.bits="f".repeat(Math.ceil(w*h/4));prior.settled=true;}
+  const id=explorationKey(map,floor),k=[id,w,h,x,y,radius,revision].join("|"),record=memory[id];
+  if(source===memory&&key===k&&recordRef===record)return prior;
+  const previous=source===memory&&idBefore===id?prior:null,settled=map==="brzezina_001"||map==="city_001"||map==="site-city1";
+  source=memory;key=k;idBefore=id;prior=observeMap(record,w,h,x,y,radius,opaque,previous,settled);
   if(prior&&(Object.hasOwn(memory,id)||Object.keys(memory).length<MAX_RECORDS))memory[id]=prior.record;
-  return prior;
+  recordRef=memory[id];return prior;
  }};
 }
 const seasonal={spring:null,summer:"rgba(220,169,74,.045)",autumn:"rgba(154,93,37,.11)",winter:"rgba(165,195,220,.15)"};

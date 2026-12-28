@@ -25,7 +25,7 @@ for(const plot of m.plots.values())for(let type=0;type<plans.length;type++)for(l
  if(!layout){skipped++;continue;}
  count++;seen.add(plot.id);
  const b={...layout,roof:0,stage:3},id=plot.id,d=shape(b),records={[id]:{...props,building:b}};
- m.sync(records);state.buildingEdits.estatesV1=records;
+ const rev=s.geometryRevision||0;m.sync(records);assert.ok(s.geometryRevision>rev);state.buildingEdits.estatesV1=records;
  const ext={map:s.id,floor:0,x:d.entryX,y:d.entryY};
  const door=doorAt(s.id,0,d.x,d.y),dest=transitionAt(s.id,0,d.x,d.y);
  assert.equal(door.owner,"gracz");assert.equal(dest.map,estateMap(id));
@@ -50,7 +50,7 @@ for(const plot of m.plots.values())for(let type=0;type<plans.length;type++)for(l
  }
  const invalid=structuredClone(records);invalid[id].building.side=8;assert.throws(()=>m.sync(invalid));
  assert.deepEqual(transitionAt(s.id,0,d.x,d.y),dest);
- m.sync({});assert.equal(doorAt(s.id,0,d.x,d.y),null);
+ const roomRev=sc.geometryRevision||0;m.sync({});assert.ok(sc.geometryRevision>roomRev);assert.equal(doorAt(s.id,0,d.x,d.y),null);
  assert.ok(blocked(dest.map,0,dest.x,dest.y));assert.equal(sc.portals.size,0);
 }
 assert.deepEqual([...s.doors],staticDoors);assert.deepEqual([...s.portals],staticPortals);

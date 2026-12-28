@@ -655,3 +655,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-28 | 0.4.9.3 | Granice MFS, przejścia, drużyna, eksploracja/cele; 31/31 Node PASS, 370 miejsc przybycia; 040077 11/11 CI PASS | ../INTEGRATION-0.4.9.3.md |
 
 | 2026-12-28 | 0.4.9.4 | F8, mapa i dotyk, resize, flyout; 34/34 Node PASS, 716 URL; browser/Android niepotwierdzone | ../INTEGRATION-0.4.9.4.md |
+
+| 2026-12-28 | 0.4.9.5 | Inkrementalna mgła/minimapa, rewizje geometrii, zapis wnętrz; 138/138 Node PASS; 040079 11/11 CI PASS | ../INTEGRATION-0.4.9.5.md |

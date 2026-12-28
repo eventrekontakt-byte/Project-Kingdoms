@@ -1,4 +1,5 @@
 // Touch-friendly independent map controls. No main-map movement until explicit route action.
+import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
 import {beginPointerDrag,dragMoved,updatePointerDrag} from "./pointer-gesture.js?v=1.0.0";
 import {createMinimap,mapTransform,minimapTile,localPlaces,searchPlaces} from "./minimap.js?v=0.3.140";
 const KEY="kingdoms-minimap-options-v1",clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -6,7 +7,7 @@ export function setupMinimap({getFrame,onRoute,onCancel,onCenterMain}){
  const $=id=>document.getElementById(id),canvas=$("localMinimap"),panel=$("minimapPanel"),renderer=createMinimap(canvas);
  let prefs={size:"small",zoom:1,npcs:true,camera:true,places:false,collapsed:false};
  try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v){if(["small","medium","large","full"].includes(v.size))prefs.size=v.size;if(Number.isFinite(v.zoom))prefs.zoom=clamp(v.zoom,1,6);for(const k of ["npcs","camera","places","collapsed"])if(typeof v[k]==="boolean")prefs[k]=v[k];}}catch{}
- let center=null,following=true,waypoint=null,places=[],knownPlaces=[],mapKey="",drag=null,expanded=false,lastFog=undefined;
+ let center=null,following=true,waypoint=null,places=[],knownPlaces=[],mapKey="",mapRevision=null,drag=null,expanded=false,lastFog=undefined;
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch{}};
  function apply(){
   panel.dataset.size=prefs.size;
@@ -32,9 +33,12 @@ export function setupMinimap({getFrame,onRoute,onCancel,onCenterMain}){
   $("minimapRoute").disabled=!waypoint;$("minimapClear").disabled=!waypoint;
  }
  function refresh(force=false){
-  const f=getFrame(),p=f.player,key=p.map+":"+p.floor;
+  const f=getFrame(),p=f.player,key=p.map+":"+p.floor,revision=mfsScene(p.map)?.geometryRevision||0;
   if(key!==mapKey){drag=null;
-   mapKey=key;center=null;following=true;waypoint=null;places=localPlaces(p.map,p.floor);lastFog=undefined;$("minimapSearch").value="";targetInfo();
+   mapKey=key;mapRevision=revision;center=null;following=true;waypoint=null;places=localPlaces(p.map,p.floor);lastFog=undefined;$("minimapSearch").value="";targetInfo();
+  }else if(mapRevision!==revision){
+   mapRevision=revision;drag=null;places=localPlaces(p.map,p.floor);lastFog=undefined;force=true;
+   if(waypoint?.id){const updated=places.find(q=>q.id===waypoint.id);waypoint=updated?{...updated}:null;targetInfo();}
   }
   if(lastFog!==f.fog||lastFog===undefined){knownPlaces=f.fog?places.filter(a=>f.fog.status(a.x,a.y)>0):places;lastFog=f.fog;options();}
   if(prefs.collapsed||f.hidden)return false;

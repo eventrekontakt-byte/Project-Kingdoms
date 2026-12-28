@@ -1,9 +1,9 @@
 import {readFile,writeFile} from "node:fs/promises";
 import assert from "node:assert/strict";
 // Publish immutable physical paths as well as a release-specific cache key.
-const release="040079";
+const release="040080";
 const groups={
- engine:["game","world","campaign-polish","fauna-artwork","notice-board","lab","world-atlas","atlas-camera","atlas-areas","atlas-projection","resident-dialogue","npc-day","city-npc-routine","city-npc","city-runtime","city-social","city-stations","city-workshop","npc-market","npc-social","npc-world","brzezina-day","brzezina-life","brzezina-market","brzezina-residents","character-artwork","estate","city-crime","brzezina-mining","mining-art","brzezina-resources"],
+ engine:["game","fog-of-war","world","campaign-polish","fauna-artwork","notice-board","lab","world-atlas","atlas-camera","atlas-areas","atlas-projection","resident-dialogue","npc-day","city-npc-routine","city-npc","city-runtime","city-social","city-stations","city-workshop","npc-market","npc-social","npc-world","brzezina-day","brzezina-life","brzezina-market","brzezina-residents","character-artwork","estate","city-crime","brzezina-mining","mining-art","brzezina-resources"],
  ui:["journal","controls","pointer-gesture","notice-board","world-atlas","inventory","trade","item-art","item-drag","item-layout","crafting","character-sheet","estate","estate-workshop","minimap","minimap-controls"],
  story:["chapter-city"],
  save:["storage"],
