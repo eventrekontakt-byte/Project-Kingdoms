@@ -643,3 +643,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-27 | 0.4.8.3 | CTL/RRS: warstwy ekwipunku, wędka, narzędzia, animacje produkcji i cache | ../INTERACTION-0.4.8.3.md |
 
 | 2026-12-27 | 0.4.8.4 | RRS/CTL: zamknięcie implementacji 0.4.8, akcesoria, utrata dostępu, QA | ../INTERACTION-0.4.8.4.md |
+
+| 2026-12-28 | 0.4.8.4 — odbiór automatyczny | GitHub Actions 11/11 PASS, Brzezina DEV legacy i AGES PASS, etap zamknięty; bez zmiany kodu i numeru wersji | ../INTERACTION-0.4.8.4.md |

@@ -1,4 +1,4 @@
-# Aktywny backlog — 0.4.8.4 / D029 · 2026-12-27
+# Aktywny backlog — 0.4.8.4 / D029 · 2026-12-28
 
 Kolejność i zakres przyszłych wersji: [PRODUCTION-ROADMAP-1.0](../PRODUCTION-ROADMAP-1.0.md). Wersja 0.4.2.20 istnieje; nie powtarzać wdrożenia tablicy/zakupu/remontów. Zawsze porównać aktywną implementację (w tym wersjonowane importy) ze stanem poniżej.
 
@@ -6,7 +6,7 @@ Kolejność i zakres przyszłych wersji: [PRODUCTION-ROADMAP-1.0](../PRODUCTION-
 |---|---|
 | P0, przed rozbudową | Sprawdzić HEAD, CI i regresje aktywnego wydania; ręczny odbiór PC/Android/offline ścieżki fabularnej do Gogosa oraz 0.4.2.19 remontów i 0.4.2.20 tablicy. Krytyczne błędy pierwsze. |
 | P0, następna planowana partia | 0.4.9: RPG Integration — odbiór i regresja fundamentów, stabilizacja wątku do Gogosa, PC/Android/PWA i kompatybilność zapisu. 0.4.8.4: zakres implementacji Interaction 2.0 zamknięty. 0.4.8.3: wyposażenie ciała/głowy/dłoni, narzędzia i animacje produkcji. 0.4.8.2: produkcja NPC Koronogrodu, rezerwacja, przerwanie i koniec animacji. 0.4.8.1: miejskie stanowiska publiczne i cykl rezerwacji/przerwania wdrożone. 0.4.8.0: wspólny resolver i istniejące roszczenia aktorów. 0.4.7.9: praktyka pozabojowa i ponowna rekrutacja Marka wdrożone. 0.4.7.8: indywidualny rozwój towarzyszy wdrożony. 0.4.7.7: konflikt, ostrzeżenia, odmowa, odbudowa zaufania i odejścia. Odrębnie zdrada i dalsze kategorie. 0.4.7.6: osobiste prośby Marka i Kuby DEV. 0.4.7.5: mag, specjalista. 0.4.7.4: zwiadowca, negocjator; 0.4.7.3 logistyk, dowódca; 0.4.7.2 lojalność/morale; 0.4.7.1 indywidualne rozkazy/medyk. |
-| P0, zaległe CI | CI 040073: 10 PASS, Brzezina DEV browser FAIL oba renderery na wyczerpaniu łowiska; korekta synchronizacji z animacją w 040074, czeka odbiór. Lokalny Playwright/Chromium niedostępny. |
+| Zamknięte CI 0.4.8 | 040074: 11/11 workflow PASS, w tym oba renderery Brzezina DEV browser i offline. Ręczny odbiór urządzeń oraz pełnej kampanii w 0.4.9. |
 | P1, 0.4.4 | Rozszerzenie istniejącej bazy przedmiotów; grafiki, jakość, pochodzenie, zużycie i naprawy. |
 | P1, 0.4.5–0.4.8 | Rozszerzenie walki, towarzyszy, rozwoju, nauczycieli, interakcji i RRS; zweryfikować istniejące testy i funkcje, uzupełnić rzeczywiste braki. |
 | P1, 0.4.9 / 0.5.0–0.5.1 | Zaległe bramki odbioru MTL/MFS/MDS, Koronogród r2 i Brzezina r7, AGES/legacy, DNS/RRS; nie zastępować map bez odbioru. |

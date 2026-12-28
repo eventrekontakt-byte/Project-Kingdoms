@@ -1,6 +1,6 @@
-# Alpha 0.4.8.4 — Interaction 2.0 | 2026-12-27
+# Alpha 0.4.8.4 — Interaction 2.0 | 2026-12-28
 
-- Release 040074: zakres implementacyjny Interaction 2.0 zamknięty; warstwy pozostałych slotów, aktualny dostęp RRS, korekta QA; [raport](../INTERACTION-0.4.8.4.md). Odbiór całości 0.4.X w RPG Integration.
+- Release 040074: zakres implementacyjny i automatyczny odbiór Interaction 2.0 zamknięte (11/11 CI PASS); warstwy pozostałych slotów, aktualny dostęp RRS, korekta QA; [raport](../INTERACTION-0.4.8.4.md). Odbiór całości 0.4.X w RPG Integration.
 - Release 040073: warstwy wyposażenia CTL, wędka, narzędzia akcji, animacje młyna/pieca, cache wyglądu; [raport](../INTERACTION-0.4.8.3.md).
 - Release 040072: rezerwacja fizycznych stanowisk produkcyjnych Koronogrodu, koniec animacji po przerwaniu, regresje; [raport](../INTERACTION-0.4.8.2.md).
 - Release 040071: rezerwacje stanowisk Koronogrodu, atomowe rozpoczęcie i przerwanie, kontrola żywego MFS, bez dodatkowego ledgeru; [raport](../INTERACTION-0.4.8.1.md).
@@ -12,5 +12,5 @@
 - 0.4.6: nauczyciele, atuty (18 w 9 grupach), lektury, profesje (18), akord (8 pracodawców); 0.4.5: wspólne starcia, obrona, AI, morale i amunicja; 0.4.4: 125 przedmiotów, 58 receptur; 0.4.3: M13, alternatywy, terminy, tablice w dwóch osadach; 0.4.2.19/20: remonty i tablica.
 - Istnieją m.in. dialogi, DNS, ekwipunek, walka, rozwój, handel, rzemiosło, rolnictwo, budowanie, warsztaty, remonty, atlas, pogoda, fauna, Poligon DEV.
 - Główna fabuła kończy się u Gogosa. Nie rozszerzać bez zgody.
-- Node PASS: M11, kampania, rozmowy i wydobycie. Testy przeglądarkowe i pełne offline oczekują; brak lokalnego Chromium.
-- Następna partia: 0.4.8.1 cykl rezerwacji/przerwania, dalsze stanowiska, po weryfikacji CI, zgodnie z D029. Zob. [checkpoint](CHAT_HANDOVER.md) i [backlog](BACKLOG.md).
+- Node PASS: M11, kampania, rozmowy i wydobycie. CI 040074: wszystkie 11 workflow PASS, w tym legacy/AGES browser i offline. Ręczny odbiór PC/Android/PWA pozostaje otwarty.
+- Następna partia: 0.4.9 RPG Integration: odbiór fundamentów, zapis, kampania do Gogosa i urządzenia, zgodnie z D029. Zob. [checkpoint](CHAT_HANDOVER.md) i [backlog](BACKLOG.md).
