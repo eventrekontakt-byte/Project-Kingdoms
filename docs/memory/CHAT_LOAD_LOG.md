@@ -641,3 +641,6 @@ Checkpoint M13 Koronogrodu i regresji. Brak pomiaru limitu rozmowy.
 
 ### 2026-12-28 — 0.5.0.0
 - Scalenie PR #3, audyt D029/GMS M15/MFS i atlasu/strategicznego świata/PMG; atlas kampanii, 22 Node PASS, 95 modułów, offline PASS; Chromium niedostępny, CI oczekuje. Monitor umiarkowany (orientacyjnie), checkpoint. Kontynuacja możliwa w bieżącej rozmowie.
+
+### 2026-12-28 — 0.5.0.1
+Checkpoint atlasu z 11 rezerwacjami. Testy lokalne zakończone; zdalny odbiór otwarty. Szacunek kontekstu: wysokie, pozostała pojemność nieustalona; przed kolejną obszerną partią odczytać CHAT_HANDOVER.

@@ -1,4 +1,6 @@
-# Alpha 0.5.0.0 — World Expansion | 2026-12-28
+# Alpha 0.5.0.1 — World Expansion: lokacje poboczne
+
+- Release 050001: 11 nowych punktów Doliny Koronnej, 12 profili aktywności (wraz ze Starą strażnicą), 4 istniejące prototypy podziemi, 11 odgałęzień bez skrótów fabularnych, filtrowanie atlasu. Wszystkie nowe punkty pozostają rezerwacjami, nie grywalnymi mapami. 22/22 zestawów Node PASS; CI nowej wersji do odbioru. [Raport](../WORLD-EXPANSION-0.5.0.1.md).
 
 - Release 050000: atlas kampanii, aktualna pozycja, odkrycie, blokada roboczej trasy, Koronogród; 22/22 Node PASS, 95 modułów / 716 URL, CI oczekuje. [Raport](../WORLD-EXPANSION-0.5.0.0.md).
 - Release 040081: wspólna pętla renderowania NPC/drużyny, HUD, prefetch, leniwy SFX i singleton audio; 39/39 Node PASS, 716 URL / 95 modułów; 11/11 różnych workflow CI PASS, brak lokalnego Chromium i pomiaru FPS. [Raport](../INTEGRATION-0.4.9.6.md).

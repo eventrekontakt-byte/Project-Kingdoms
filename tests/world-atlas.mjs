@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {atlasRoute,validateAtlas,validateAtlasRegistry,connectionMetrics,atlasLocationForMap,atlasContext,atlasPreview} from "../engine/world-atlas.js";
+import {atlasRoute,validateAtlas,validateAtlasRegistry,connectionMetrics,atlasLocationForMap,atlasContext,atlasPreview,atlasMatchesFilter,SIDE_KINDS} from "../engine/world-atlas.js";
 const json=async path=>JSON.parse(await readFile(new URL("../"+path,import.meta.url),"utf8"));
 const data=await json("maps/atlas-region-v1.json"),world=await json("maps/world.json");
 assert.equal(validateAtlas(data),data);
-assert.equal(data.locations.length,6);assert.equal(data.connections.length,7);
-assert.equal(data.locations.filter(x=>x.status==="planned").length,3);
+assert.equal(data.locations.length,17);assert.equal(data.connections.length,18);
+assert.equal(data.locations.filter(x=>x.status==="planned").length,14);
 const manifests={};
 for(const l of data.locations.filter(l=>l.manifest&&l.id!=="rocky-pass"))manifests[l.id]=await json("maps/"+l.manifest);
 assert.equal(validateAtlasRegistry(data,world,manifests),true);
@@ -40,7 +40,7 @@ cam.pan(1e6,-1e6);assert.equal(cam.x,0);assert.equal(cam.y,cam.h-cam.height*cam.
 cam.zoomAt(1e9);assert.equal(cam.zoom,8);cam.zoomAt(.0001);assert.equal(cam.zoom,1);
 cam.resize(350,500);assert.equal(cam.zoom,1);assert.ok(cam.y>0);cam.zoomAt(2);cam.reset();assert.equal(cam.zoom,1);
 console.log("PASS Valden, banks of Nyra; camera focus, clamping, min/max zoom, resize");
-console.log("PASS six atlas locations, three proposed maps, seven connected tracts; shortest paths, crossing gate, duplicate/unregistered validation");
+console.log("PASS 17 atlas locations, 14 proposed maps, 18 connected tracts; shortest paths, crossing gate, duplicate/unregistered validation");
 
 const {validateWorldAreas,hitWorldArea,containsArea,areaBounds}=await import("../engine/atlas-areas.js");
 const areas=validateWorldAreas(await json("maps/atlas-world-regions-v1.json"));
@@ -119,9 +119,44 @@ assert.equal(atlasPreview(data,"brzezina","city",village),null,"cannot traverse 
 assert.ok(atlasPreview(data,"brzezina","rocky-pass",village));
 assert.equal(JSON.stringify(exploration),before,"atlas is read-only");
 const dev=atlasContext(data,{mapId:"old_mill_001",campaign:false});
-assert.equal(dev.currentId,null);assert.equal(dev.visibleIds.size,6);assert.ok(atlasPreview(data,"brzezina","city",dev).planned);
+assert.equal(dev.currentId,null);assert.equal(dev.visibleIds.size,17);assert.ok(atlasPreview(data,"brzezina","city",dev).planned);
 const offmap=atlasContext(data,{mapId:"old_mill_001",campaign:true,exploration});
 assert.equal(offmap.currentId,null);assert.equal(offmap.visibleIds.has("brzezina"),true);
 assert.equal(atlasContext(data,{campaign:true}).originId,null);
 assert.equal(data.locations.find(l=>l.id==="city").name,"Koronogród");
 console.log("PASS campaign atlas: known/visited/current, MFS interiors, draft route guard, no save mutation");
+
+
+// Side-location production reservations: no fake playable map, unique IDs,
+// legal local geometry and existing item/enemy catalogue references.
+const {ITEMS}=await import("../assets/catalogs/items/item-catalog.js");
+const {FAUNA_SPECIES}=await import("../assets/catalogs/fauna/fauna-catalog.js");
+const {regional}=await import("../systems/frontier.js");
+const species={...FAUNA_SPECIES,...regional},side=data.locations.filter(l=>SIDE_KINDS.includes(l.kind));
+assert.equal(side.length,12);
+assert.equal(side.filter(l=>l.kind==="forest").length,4);
+assert.equal(side.filter(l=>l.kind==="river").length,2);
+assert.equal(side.filter(l=>l.kind==="cave").length,2);
+assert.equal(side.filter(l=>l.profile.prototype).length,4);
+for(const l of side){
+ assert.equal(l.status,"planned");assert.equal(atlasLocationForMap(data,l.mapId),null);
+ assert.ok(!world.locations.some(row=>row.mapId===l.mapId));
+ assert.ok(atlasMatchesFilter(l,"side")&&atlasMatchesFilter(l,l.kind)&&!atlasMatchesFilter(l,"settlements"));
+ for(const id of l.profile.fauna)assert.ok(species[id]&&!species[id].damage,l.id+" "+id);
+ for(const id of l.profile.hostiles)assert.ok(species[id]?.damage>0,l.id+" "+id);
+ for(const id of l.profile.resources)assert.ok(ITEMS[id],l.id+" "+id);
+ if(l.profile.prototype){const m=await json("maps/"+l.profile.prototype);assert.equal(m.mapId,l.mapId);assert.equal(m.status,"review");assert.deepEqual(l.size,[m.width,m.height]);}
+ const route=atlasPreview(data,"brzezina",l.id,dev);assert.ok(route?.planned);
+ assert.equal(atlasPreview(data,"brzezina",l.id,village),null);
+}
+for(const alter of [
+ d=>d.locations.find(l=>l.id==="western-forest").profile.activities.push("teleport"),
+ d=>d.locations.find(l=>l.id==="western-forest").profile.activities.push("hunt"),
+ d=>d.locations.find(l=>l.id==="nyra-wetlands").profile.resources=[],
+ d=>d.locations.find(l=>l.id==="spring-cave").profile.prototype="underground_mine_001/manifest.json",
+ d=>d.locations.find(l=>l.id==="city-grove").profile.hostiles=["wolf"],
+ d=>d.locations.find(l=>l.id==="western-forest").profile=null
+]){const bad=structuredClone(data);alter(bad);assert.throws(()=>validateAtlas(bad));}
+assert.equal(data.locations.filter(l=>atlasMatchesFilter(l,"settlements")).length,5);
+assert.equal(data.locations.filter(l=>atlasMatchesFilter(l,"side")).length,12);
+console.log("PASS side reservations: 12 profiles, 4 reused prototypes, item/foe IDs, filters, route isolation");

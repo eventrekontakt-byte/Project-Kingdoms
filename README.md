@@ -1,3 +1,6 @@
+# Alpha 0.5.0.1 — World Expansion: lokacje poboczne
+11 nowych punktów Doliny Koronnej, 12 profili aktywności (wraz ze Starą strażnicą), 4 istniejące prototypy podziemi, 11 odgałęzień bez skrótów fabularnych, filtrowanie atlasu. Wszystkie nowe punkty pozostają rezerwacjami, nie grywalnymi mapami. [Raport](docs/WORLD-EXPANSION-0.5.0.1.md).
+
 # Alpha 0.5.0.0 — World Expansion: atlas kampanii
 Rzeczywista pozycja bohatera, znane i odwiedzone lokacje, rozdzielenie podglądu DEV od kampanii, blokada roboczych traktów i nazwa Koronogród. [Raport](docs/WORLD-EXPANSION-0.5.0.0.md).
 
