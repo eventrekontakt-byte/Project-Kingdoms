@@ -343,8 +343,8 @@ function refreshQuests(announce=true){
  const catalog=activeCampaignId?questCatalog(state):boardDev?questCatalog(state).filter(q=>BOARD_QUEST_IDS.has(q.id)||CITY_BOARD_QUEST_IDS.has(q.id)||q.category==="dynamic"):QUESTS.filter(q=>q.category!=="main"&&!q.id.startsWith("side."));
  const events=[...deadlines,...updateQuests(state,catalog)];
  if(announce&&deadlines.length)notify((deadlines[0].type==="npc_resolved"?"NPC zrealizował dostawę: ":deadlines[0].type==="cancelled"?"Potrzeba zniknęła: ":"Nie dotrzymano terminu: ")+deadlines[0].title);
- if(events.some(e=>e.id===MAIN_PROLOGUE_ID&&e.type==="discovered")&&!state.journal?.tracked){state.journal||=normalizeJournal();state.journal.tracked=MAIN_PROLOGUE_ID;}
- const next=events.find(e=>e.type==="discovered"&&[SHELTER_ID,MILL_ID,GOGOS_ID].includes(e.id));if(next){state.journal||=normalizeJournal();state.journal.tracked=next.id;}
+ if(events.some(e=>e.id===MAIN_PROLOGUE_ID&&e.type==="discovered"&&["accepted","in_progress","discovered"].includes(state.quests[e.id]?.status))&&!state.journal?.tracked){state.journal||=normalizeJournal();state.journal.tracked=MAIN_PROLOGUE_ID;}
+ const next=events.find(e=>e.type==="discovered"&&[SHELTER_ID,MILL_ID,GOGOS_ID].includes(e.id)&&["accepted","in_progress","discovered"].includes(state.quests[e.id]?.status));if(next){state.journal||=normalizeJournal();state.journal.tracked=next.id;}
  if(events.some(e=>e.id===GOGOS_ID&&e.type==="success")&&state.journal?.tracked===GOGOS_ID)state.journal.tracked=null;
  if(announce){const e=events.find(x=>x.type==="success")||events.find(x=>x.type==="discovered");if(e)notify((e.type==="success"?"Ukończono: ":[MAIN_PROLOGUE_ID,SHELTER_ID,MILL_ID,GOGOS_ID].includes(e.id)?"Zadanie główne: ":(e.id.startsWith("side.")||e.id===TRAINING_ID)?"Zadanie poboczne: ":"Nowy cel osobisty: ")+e.title);}
  if(announce&&activeCampaignId&&state.player.map==="prologue_001"){

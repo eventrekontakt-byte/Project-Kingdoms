@@ -1,3 +1,6 @@
+# Alpha 0.4.9.1 — RPG Integration: dialog, cele i nagrody
+Spójność zadań i dialogów, atomowa realizacja rozmów, pojedyncza nagroda szkolenia i czyszczenie śledzenia. [Raport](INTEGRATION-0.4.9.1.md).
+
 # Alpha 0.4.9.0 — RPG Integration: integralność zapisu
 Izolacja kampanii i odłączona migawka zapisu; walidacja zegara, ochrona ostatniego zapisu przy błędzie i osobne CI integracji. [Raport](INTEGRATION-0.4.9.0.md).
 

@@ -617,3 +617,6 @@ Checkpoint M13 Koronogrodu i regresji. Brak pomiaru limitu rozmowy.
 
 ### 2026-12-28 — 0.4.9.0
 - Odczyt HEAD, handover, sekcji D029, zapisu i testów; 133 bazowe oraz 61 ponowne Node PASS, aktualizacja CI, offline PASS. Monitor wysoki (orientacyjnie), checkpoint zamknięty. Przed większą partią zalecany nowy czat.
+
+### 2026-12-28 — 0.4.9.1
+- HEAD, handover, D029, dialogi/questy; 34 Node PASS, offline 735 URL / 87 modułów, CI 040075 11/11. Monitor wysoki (orientacyjnie), checkpoint zamknięty. Nowy czat zalecany przed dużą partią.

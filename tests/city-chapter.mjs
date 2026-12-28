@@ -6,7 +6,7 @@ import {createNamedPopulation} from "../engine/npc-world.js";
 import {CITY_RESIDENTS,CITY_HOME_IDS} from "../engine/city-residents.js";
 import {createCityCrowd,stepCityCrowd,yieldCityCrowd} from "../engine/city-crowd.js";
 import {QUESTS,MAIN_PROLOGUE_ID,MILL_ID,GOGOS_ID,GOGOS,TRAINING_ID,CITY_SIDE,admittedCity,planCityTravel,cityTopics,applyCityTopic} from "../story/chapter-city.js";
-import {validateQuestCatalog,updateQuests} from "../systems/quests.js";
+import {validateQuestCatalog,updateQuests,changeQuestStatus} from "../systems/quests.js";
 import {defaultProfile} from "../systems/hero-profile.js";
 import {addItems} from "../systems/inventory.js";
 import {normalizeVitals} from "../systems/vitals.js";
@@ -38,6 +38,35 @@ const s={...state,player:{...p,map:"brzezina_001",x:1,y:1,prologue:{awakening:"c
 assert.ok(!admittedCity(s));revealMagic(s.player);assert.ok(admittedCity(s));
 updateQuests(s,QUESTS);const moved=planCityTravel(s,b.spawn,graph.scene);assert.equal(s.player.map,"brzezina_001");assert.equal(moved.player.map,"city_001");assert.equal(moved.encounter.actors[jason].order,"hold");updateQuests(moved,QUESTS);
 const g={id:GOGOS,map:"city_001",floor:0,x:10,y:75};Object.assign(moved.player,{x:11,y:75});
+// Transactional regression: failed recording, exhausted mana or suspended
+// quests must not advance any dialogue, reward, item or spell.
+const probe=structuredClone(moved),lesson=id=>{assert.ok(applyCityTopic(probe,g,"training:"+id).ok);updateQuests(probe,QUESTS);};
+for(const id of ["introduction","theory","spark"])lesson(id);
+const frozen=structuredClone(probe);frozen.player.magic.mp=0;const empty=structuredClone(frozen);
+assert.equal(applyCityTopic(frozen,g,"training:practice_spark").ok,false);assert.deepEqual(frozen,empty);
+const fullMemory=structuredClone(probe),choices=fullMemory.dialogueMemory[GOGOS].choices;
+while(Object.keys(choices).length<128)choices["filler:"+Object.keys(choices).length]=1;
+const beforeMemory=structuredClone(fullMemory);
+assert.equal(applyCityTopic(fullMemory,g,"training:practice_spark").ok,false);assert.deepEqual(fullMemory,beforeMemory);
+const training=QUESTS.find(q=>q.id===TRAINING_ID);assert.ok(changeQuestStatus(probe,training,"suspend"));
+assert.ok(!cityTopics(probe,g).some(t=>t.id.startsWith("training:")));assert.equal(applyCityTopic(probe,g,"training:practice_spark").ok,false);
+assert.ok(changeQuestStatus(probe,training,"resume"));
+for(const id of ["practice_spark","heal","practice_heal"])lesson(id);
+const beforeXP=probe.player.progression.totalXP;probe.journal.tracked=TRAINING_ID;lesson("finish");
+assert.equal(probe.player.progression.totalXP-beforeXP,100);assert.equal(probe.journal.tracked,null);
+assert.equal(applyCityTopic(probe,g,"training:finish").ok,false);updateQuests(probe,QUESTS);assert.equal(probe.player.progression.totalXP-beforeXP,100);
+const fullLedger=structuredClone(moved);while(Object.keys(fullLedger.quests).length<512)fullLedger.quests["filler."+Object.keys(fullLedger.quests).length]={status:"success"};
+const d0=CITY_SIDE[0],npc0={...g,id:"city_001."+d0.giver};
+assert.ok(!cityTopics(fullLedger,npc0).some(t=>t.id.endsWith("_accept")));
+const delivery=structuredClone(moved),deliveryId="side."+d0.id+".v1",deliveryDef=QUESTS.find(q=>q.id===deliveryId);
+assert.ok(applyCityTopic(delivery,npc0,"city:"+d0.id+"_accept").ok);updateQuests(delivery,QUESTS);
+addItems(delivery.inventory,[{itemId:d0.item,quantity:d0.quantity}]);delivery.journal.tracked=deliveryId;
+assert.ok(changeQuestStatus(delivery,deliveryDef,"suspend"));assert.equal(delivery.journal.tracked,null);
+const beforeDelivery=structuredClone(delivery);
+assert.equal(applyCityTopic(delivery,npc0,"city:"+d0.id+"_finish").ok,false);assert.deepEqual(delivery,beforeDelivery);
+assert.ok(changeQuestStatus(delivery,deliveryDef,"resume"));assert.ok(applyCityTopic(delivery,npc0,"city:"+d0.id+"_finish").ok);
+updateQuests(delivery,QUESTS);assert.equal(delivery.quests[deliveryId].status,"success");
+console.log("PASS transactional city dialogue, memory cap, mana, suspended quests, journal tracking and exactly 100 XP");
 for(const topic of ["introduction","theory","spark","practice_spark","heal","practice_heal","finish"]){assert.equal(cityTopics(moved,g)[0].id,"training:"+topic);assert.ok(applyCityTopic(moved,g,"training:"+topic).ok,topic);updateQuests(moved,QUESTS);if(topic==="introduction"){assert.equal(moved.quests[GOGOS_ID].status,"success");assert.equal(moved.quests[TRAINING_ID],undefined);}}
 assert.equal(moved.quests[GOGOS_ID].status,"success");assert.equal(moved.quests[TRAINING_ID].status,"success");assert.deepEqual(normalizeMagic(moved.player.magic,moved.player).known,["spark","heal"]);
 assert.equal(Object.keys(normalizeJournal(moved.journal).statements).filter(k=>k.includes(":training:")).length,7);

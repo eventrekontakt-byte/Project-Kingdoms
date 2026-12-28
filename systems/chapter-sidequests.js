@@ -7,7 +7,7 @@ const questId=id=>"side."+id+".v1",actor=npc=>"side.brzezina."+npc;
 const heard=(s,npc,id)=>(s.dialogueMemory?.[actor(npc)]?.choices?.["side:"+id]||0)>0;
 const definition=id=>QUESTS.find(q=>q.id===questId(id));
 const open=(s,id)=>["accepted","in_progress"].includes(s.quests?.[questId(id)]?.status)&&!questDeadlineElapsed(s,definition(id));
-const fresh=(s,id)=>!s.quests?.[questId(id)]&&questAvailable(s,definition(id));
+const fresh=(s,id)=>Object.keys(s.quests||{}).length<512&&!s.quests?.[questId(id)]&&questAvailable(s,definition(id));
 const village=map=>map==="brzezina_001"||map?.startsWith("brzezina_001.");
 const eligible=(s,n)=>(admittedBrzezina(s)||(!s.player?.prologue&&s.dialogueMemory?.["notice.brzezina"]?.visits))&&!!SIDE_CONTACTS[n?.id]&&village(s.player?.map)&&n.map===s.player.map&&n.floor===s.player.floor&&Number.isFinite(n.x)&&Number.isFinite(n.y)&&Math.abs(n.x-s.player.x)+Math.abs(n.y-s.player.y)<=1&&!s.paused&&!s.worldMode&&!s.encounter?.active&&s.player.vitals?.hp>0&&!n.sleeping&&!n.home?.sleep;
 const materialRows=(s,item)=>(s.inventory||[]).filter(r=>r.itemId===item&&r.legal==="legal"&&r.condition>0&&Number.isSafeInteger(r.quantity)&&r.quantity>0&&!Object.values(s.equipment||{}).includes(r.uid));

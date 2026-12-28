@@ -111,7 +111,7 @@ export function changeQuestStatus(state,q,action){
  const next={accept:{discovered:"accepted"},reject:{discovered:"rejected"},cancel:{accepted:"cancelled",in_progress:"cancelled",suspended:"cancelled"},suspend:{accepted:"suspended",in_progress:"suspended"},resume:{suspended:"in_progress"}}[action]?.[r.status];
  if(!next||action==="accept"&&!questAvailable(state,q))return false;
  if(action==="cancel"&&q.abandonable){closeQuest(state,q,r,next,"abandoned",state.clock,q.deadline?Math.ceil(q.deadline.penalty/2):0);return true;}
- r.status=next;if(action==="accept"){r.acceptedAt=stamp(state.clock);startsDeadline(r,q,state.clock);}if(terminal.has(next))r.resolvedAt=stamp(state.clock);return true;
+ r.status=next;if(action==="accept"){r.acceptedAt=stamp(state.clock);startsDeadline(r,q,state.clock);}if(terminal.has(next))r.resolvedAt=stamp(state.clock);if(!questTrackable(next)&&state.journal?.tracked===q.id)state.journal.tracked=null;return true;
 }
 // Required stage prerequisites are explicit; reveal is a presentation rule only.
 const goalReady=(g,r)=>!(g.requires||[]).some(id=>!r.goals[id]?.done);
@@ -140,9 +140,11 @@ export function updateQuests(state,list,{allowDiscovery=true}={}){
    if(met&&!r.goals[g.id]?.done){r.goals[g.id]={done:true,at:stamp(state.clock)};events.push({id:q.id,type:"goal",goal:g.id,title:q.title});}
    if(g.live&&!met&&r.goals[g.id])delete r.goals[g.id];
   }
-  if(orderedGoals(q)&&!q.deferred&&goalsSatisfied(q,r)){r.status="success";r.resolvedAt=stamp(state.clock);const region=q.location==="city_001"?state.cityEconomy:state.brzezina;if(q.successReputation&&region){const old=region.localReputation||0;region.localReputation=Math.min(100,old+q.successReputation);r.reputationDelta=region.localReputation-old;}if(!q.reward?.legacy)awardGeneralXP(state,"quest:"+q.id,q.difficulty>=5?100:25+10*q.difficulty,{repeatable:false});events.push({id:q.id,type:"success",title:q.title});}
+  if(orderedGoals(q)&&!q.deferred&&goalsSatisfied(q,r)){r.status="success";r.resolvedAt=stamp(state.clock);if(state.journal?.tracked===q.id)state.journal.tracked=null;const region=q.location==="city_001"?state.cityEconomy:state.brzezina;if(q.successReputation&&region){const old=region.localReputation||0;region.localReputation=Math.min(100,old+q.successReputation);r.reputationDelta=region.localReputation-old;}if(!q.reward?.legacy)awardGeneralXP(state,"quest:"+q.id,q.difficulty>=5?100:25+10*q.difficulty,{repeatable:false});events.push({id:q.id,type:"success",title:q.title});}
   else r.status="in_progress";
  }
+ // Legacy saves may still point at an already closed/suspended objective.
+ const tracked=state.journal?.tracked;if(tracked&&state.quests[tracked]&&!questTrackable(state.quests[tracked].status))state.journal.tracked=null;
  return events;
 }
 export function questPresentation(state,list){

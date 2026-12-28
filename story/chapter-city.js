@@ -37,14 +37,14 @@ const citySideQuests=CITY_SIDE.map(d=>({...quest(sideId(d),d.title,actor(d.giver
   {...goal("contact","Porozmawiaj z: "+d.contactName,sideCondition(d,d.contact,"contact")),requires:["briefing"]},
   {...goal("return","Wróć do: "+d.source,sideCondition(d,d.giver,"finish")),requires:["contact"]}])
  ]),reward:{legacy:true},summary:d.brief}));
-export const QUESTS=Object.freeze([...BASE.map(q=>q.id!==GOGOS_ID?q:{...q,deferred:false,goals:[...q.goals.filter(g=>g.id==="return"),goal("city","Dotrzyj do Koronogrodu",visit(CITY_MAP),"visit"),goal("gogos","Znajdź Gogosa w miejskiej szkole",training("introduction"))]}),quest(TRAINING_ID,"Pierwsza lekcja Formistów",GOGOS,"Gogos",training("theory"),[
+export const QUESTS=Object.freeze([...BASE.map(q=>q.id!==GOGOS_ID?q:{...q,deferred:false,goals:[...q.goals.filter(g=>g.id==="return"),goal("city","Dotrzyj do Koronogrodu",visit(CITY_MAP),"visit"),goal("gogos","Znajdź Gogosa w miejskiej szkole",training("introduction"))]}),{...quest(TRAINING_ID,"Pierwsza lekcja Formistów",GOGOS,"Gogos",training("theory"),[
  goal("theory","Poznaj zasadę przepływu Esencji Dusz",training("theory")),
  goal("spark","Naucz się Iskry",training("spark")),
  goal("practice_spark","Wykonaj ćwiczenie z Iskrą",training("practice_spark")),
  goal("heal","Naucz się Opatrzenia",training("heal")),
  goal("practice_heal","Wykonaj ćwiczenie z Opatrzeniem",training("practice_heal")),
  goal("finish","Zakończ szkolenie u Gogosa",training("finish"))
-],"side",[GOGOS_ID]),...citySideQuests]);
+],"side",[GOGOS_ID]),reward:{legacy:true}},...citySideQuests]);
 export const SIDE_TARGETS={...BASE_TARGETS,[TRAINING_ID]:Object.fromEntries(["theory","spark","practice_spark","heal","practice_heal","finish"].map(id=>[id,[GOGOS]])),...Object.fromEntries(CITY_SIDE.map(d=>[sideId(d),d.item?{briefing:[actor(d.giver)],deliver:[actor(d.giver)]}:{briefing:[actor(d.giver)],contact:[actor(d.contact)],return:[actor(d.giver)]}]))};
 export const admittedCity=s=>admittedBrzezina(s)&&s.quests?.[MILL_ID]?.status==="success"&&!!normalizeMagic(s.player?.magic,s.player);
 export function canCityTravel(s,destination){
@@ -98,13 +98,15 @@ const lessons=[
  action("practice_heal","Przeprowadzę ćwiczenie Opatrzenia (8 MP).","Zapanowałeś nad przepływem. Umiejętność leczenia wymaga jeszcze więcej cierpliwości niż atak."),
  action("finish","Czy jestem gotów na dalszą drogę?","Opanowałeś podstawy. Pamiętaj, by używać ich rozważnie. Jason poszukuje Klejnotów Adanosa — nie ujawniaj tego każdemu. Na razie ćwicz w swoim tempie i poznawaj Koronogród. Nie musisz podejmować kolejnego zadania.")
 ];
+const activeQuest=r=>["accepted","in_progress"].includes(r?.status);
+const canStartQuest=(s,id)=>s.quests?.[id]?["discovered","accepted","in_progress"].includes(s.quests[id].status):Object.keys(s.quests||{}).length<512;
 export function cityTopics(s,n){
  if(!(admittedCity(s)||!s.player?.prologue&&s.dialogueMemory?.[CITY_NOTICE_ACTOR]?.visits)||!n?.id?.startsWith("city_001.")||!s.player.map.startsWith("city_001"))return [];
  const out=[];
- if(n.id===GOGOS&&admittedCity(s)){const next=lessons.find(a=>!known(s,GOGOS,"training:"+a.id));if(next&&(next.id==="introduction"||s.quests?.[GOGOS_ID]?.status==="success"))out.push({...next,id:"training:"+next.id});}
+ if(n.id===GOGOS&&admittedCity(s)){const next=lessons.find(a=>!known(s,GOGOS,"training:"+a.id));if(next&&(next.id==="introduction"?activeQuest(s.quests?.[GOGOS_ID]):s.quests?.[GOGOS_ID]?.status==="success"&&(next.id==="theory"?canStartQuest(s,TRAINING_ID):activeQuest(s.quests?.[TRAINING_ID]))))out.push({...next,id:"training:"+next.id});}
  for(const d of CITY_SIDE){
   const accepted=known(s,actor(d.giver),sideKey(d,"accept")),finished=known(s,actor(d.giver),sideKey(d,"finish"));
-  if(finished||["success","partial_success","failure","expired","rejected","cancelled","npc_resolved"].includes(s.quests?.[sideId(d)]?.status))continue;
+  if(finished||!(accepted?activeQuest(s.quests?.[sideId(d)]):canStartQuest(s,sideId(d))))continue;
   if(n.id===actor(d.giver)){
    if(!accepted)out.push(action(sideKey(d,"accept"),d.ask,d.brief));
    else if(d.item||known(s,actor(d.contact),sideKey(d,"contact")))out.push(action(sideKey(d,"finish"),d.item?"Przyniosłem "+d.label+".":"Wracam z odpowiedzią.",d.finish));
@@ -114,17 +116,24 @@ export function cityTopics(s,n){
  return out;
 }
 export function applyCityTopic(s,n,id){
- const p=s.player;if(s.paused||s.worldMode||s.encounter?.active||!p.vitals?.hp||n.sleeping||n.map!==p.map||(n.floor||0)!==p.floor||Math.abs(n.x-p.x)+Math.abs(n.y-p.y)!==1)return {ok:false,reply:"Podejdź do rozmówcy, gdy będzie dostępny."};
+ const p=s.player;if(!p||!n||s.paused||s.worldMode||s.encounter?.active||!(p.vitals?.hp>0)||n.sleeping||n.home?.sleep||n.vitals?.hp===0||n.escaped||n.map!==p.map||(n.floor||0)!==p.floor||Math.abs(n.x-p.x)+Math.abs(n.y-p.y)!==1)return {ok:false,reply:"Podejdź do rozmówcy, gdy będzie dostępny."};
  const t=cityTopics(s,n).find(a=>a.id===id);if(!t)return {ok:false,reply:"Nie ma teraz takiej sprawy."};
- if(id==="training:spark"||id==="training:heal"){if(!learnSpell(p,id.split(":")[1]))return {ok:false,reply:"Najpierw opanuj podstawy."};}
- if(id.startsWith("training:practice_")&&(!normalizeMagic(p.magic,p)?.known.includes(id.split("_")[1])||!spendMana(p,8)))return {ok:false,reply:"Brakuje ci many. Odpocznij chwilę i spróbuj ponownie."};
- const d=CITY_SIDE.find(d=>sideKey(d,"finish")===id);
+ // Prepare a detached transaction: a rejected dialogue must not teach a spell,
+ // drain mana, consume goods, pay coins or advance dialogue counters.
+ const sim={...s,player:structuredClone(p),dialogueMemory:structuredClone(s.dialogueMemory||{}),journal:structuredClone(s.journal||{tracked:null,statements:{}}),inventory:structuredClone(s.inventory||[])};
+ const d=CITY_SIDE.find(d=>sideKey(d,"finish")===id),rows=d?.item?sim.inventory.filter(r=>r.itemId===d.item&&itemTradable(r,sim)):[];
+ if(d?.item&&rows.reduce((a,r)=>a+r.quantity,0)<d.quantity)return {ok:false,reply:"Potrzebuję jeszcze "+d.label+" legalnego towaru."};
+ if(!mark(sim,n,id,t.reply))return {ok:false,reply:"Nie udało się zapisać rozmowy."};
+ if(id==="training:spark"||id==="training:heal"){if(!learnSpell(sim.player,id.split(":")[1]))return {ok:false,reply:"Najpierw opanuj podstawy."};}
+ if(id.startsWith("training:practice_")&&(!normalizeMagic(sim.player.magic,sim.player)?.known.includes(id.split("_")[1])||!spendMana(sim.player,8)))return {ok:false,reply:"Brakuje ci many. Odpocznij chwilę i spróbuj ponownie."};
  if(d){
-  let rows=[];if(d.item){rows=(s.inventory||[]).filter(r=>r.itemId===d.item&&itemTradable(r,s));if(rows.reduce((a,r)=>a+r.quantity,0)<d.quantity)return {ok:false,reply:"Potrzebuję jeszcze "+d.label+" legalnego towaru."};}
-  if(!mark(s,n,id,t.reply))return {ok:false,reply:"Nie udało się zapisać rozmowy."};
-  if(d.item){let left=d.quantity;for(const r of rows){const q=Math.min(left,r.quantity);r.quantity-=q;left-=q;if(!left)break;}s.inventory=s.inventory.filter(r=>r.quantity>0);}
-  addItems(s.inventory??=[],[{itemId:"coins",quantity:d.reward}]);awardGeneralXP(s,sideId(d),30,{repeatable:false});
+  if(d.item){let left=d.quantity;for(const r of rows){const q=Math.min(left,r.quantity);r.quantity-=q;left-=q;if(!left)break;}sim.inventory=sim.inventory.filter(r=>r.quantity>0);}
+  addItems(sim.inventory,[{itemId:"coins",quantity:d.reward}]);awardGeneralXP(sim,sideId(d),30,{repeatable:false});
  }
- if(!d&&!mark(s,n,id,t.reply))return {ok:false,reply:"Nie udało się zapisać rozmowy."};if(id==="training:finish")awardGeneralXP(s,TRAINING_ID,100,{repeatable:false});
+ if(id==="training:finish")awardGeneralXP(sim,TRAINING_ID,100,{repeatable:false});
+ s.dialogueMemory=sim.dialogueMemory;s.journal=sim.journal;
+ if(id==="training:spark"||id==="training:heal"||id.startsWith("training:practice_"))p.magic=sim.player.magic;
+ if(d||id==="training:finish")p.progression=sim.player.progression;
+ if(d)s.inventory=sim.inventory;
  return {ok:true,reply:t.reply+(d?" Otrzymujesz "+d.reward+" monet.":"")};
 }

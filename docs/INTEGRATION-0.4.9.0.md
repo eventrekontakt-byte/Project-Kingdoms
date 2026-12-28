@@ -9,7 +9,7 @@ D029, pierwsza partia odbioru fundamentów 0.4.3–0.4.8. Bez rozbudowy fabuły,
 - Nowe workflow RPG Integration: testy kampanii, zadań, zapisu, rozwoju, drużyny i interakcji oraz osobny test przeglądarkowy. Dodatkowa asercja izolacji legacy → kampania w dotychczasowym E2E.
 
 ## Walidacja
-- Szeroka regresja bazowa: 133/133 skryptów Node PASS; po zmianach 61/61 ukierunkowanych testów PASS (w tym nowy test). Osobna ponowna symulacja rynku Brzeziny w toku przy checkpointcie; wcześniej PASS.
+- Szeroka regresja bazowa: 133/133 skryptów Node PASS; po zmianach 61/61 ukierunkowanych testów PASS (w tym nowy test). Osobna ponowna symulacja rynku Brzeziny również PASS.
 - Test save-integration: migawka niezależna w obie strony, przykładowe zapisy schematów 1–10, nieprawidłowy zegar, przełączenie kampanii, zachowanie ostatniego zapisu po wyjątku.
-- Wydanie 040075: 86 zsynchronizowanych modułów, 734 aktywne adresy offline. CI nowego wydania oczekuje.
+- Wydanie 040075: 86 zsynchronizowanych modułów, 734 aktywne adresy offline. CI 040075: 11/11 workflow PASS, w tym RPG Integration campaign-state i campaign-browser.
 - Lokalny Chromium nie ma pliku wykonywalnego (wrapper istnieje), więc automatyka przeglądarkowa powierzona CI. Fizyczny PC/Android/PWA i pełna kampania do Gogosa nadal do odbioru.
