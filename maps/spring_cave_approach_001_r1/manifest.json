@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0.0",
+  "mdsVersion": "1.0",
+  "mapId": "spring_cave_approach_001",
+  "mapRevision": 1,
+  "kind": "test",
+  "name": "Przedpole Jaskini Źródeł — DEV",
+  "sourceType": "manual",
+  "status": "review",
+  "previewOnly": true,
+  "width": 48,
+  "height": 40,
+  "tileMeters": 1,
+  "baseTilePixels": 32,
+  "elevationStepMeters": 0.5,
+  "interiorScale": 2,
+  "sectorSize": 16,
+  "files": {
+    "terrain": "terrain.json",
+    "parcels": "parcels.json",
+    "roads": "roads.json",
+    "fortifications": "fortifications.json",
+    "buildings": "buildings.json",
+    "infrastructure": "infrastructure.json",
+    "npcZones": "npc_zones.json",
+    "portals": "portals.json"
+  },
+  "interiors": [],
+  "spawnPoints": [
+    {
+      "id": "spring_cave_approach_001.spawn.default",
+      "sceneId": "spring_cave_approach_001",
+      "x": 24,
+      "y": 12,
+      "role": "default"
+    }
+  ]
+}

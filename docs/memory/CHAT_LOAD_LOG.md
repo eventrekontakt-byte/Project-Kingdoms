@@ -659,3 +659,6 @@ Checkpoint połączenia dwóch map DEV. Ocena kontekstu: wysokie, pojemność ni
 
 ### 2026-12-28 — 0.5.0.6
 Checkpoint adaptacji istniejącego prototypu podziemia. Ocena kontekstu: wysokie, pojemność nieustalona; przed kolejną partią odczytać handover.
+
+### 2026-12-28 — 0.5.0.7
+Checkpoint fizycznego przedpola, połączenia DEV oraz korekty regresji overview. Ocena kontekstu: wysokie, pojemność nieustalona; przed kolejną partią odczytać handover.

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "spring_cave_approach_001.trail",
+    "name": "Górski szlak do źródeł",
+    "class": "R5",
+    "width": 1,
+    "surface": "dirt",
+    "geometry": {
+      "type": "polyline",
+      "width": 1,
+      "points": [
+        {
+          "x": 24,
+          "y": 8
+        },
+        {
+          "x": 24,
+          "y": 39
+        }
+      ]
+    }
+  }
+]

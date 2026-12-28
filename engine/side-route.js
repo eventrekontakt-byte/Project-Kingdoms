@@ -5,6 +5,20 @@ export const SIDE_ROUTE_ID="side_route_dev";
 export const SIDE_ROUTE_MAPS=Object.freeze(["forest_west_001","watchtower_001"]);
 export const SIDE_ROUTE_KEYS=Object.freeze({save:"kingdoms-side-route-v1",seed:"kingdoms-side-route-seed-v1",profile:"kingdoms-side-route-profile-v1"});
 export const isSideRouteMap=id=>SIDE_ROUTE_MAPS.includes(id);
+export const CAVE_ROUTE_ID="cave_route_dev";
+export const CAVE_ROUTE_MAPS=Object.freeze(["spring_cave_approach_001","underground_cave_001"]);
+export const CAVE_ROUTE_KEYS=Object.freeze({save:"kingdoms-side-cave-route-v1",seed:"kingdoms-side-cave-route-seed-v1",profile:"kingdoms-side-cave-route-profile-v1"});
+export const isCaveRouteMap=id=>CAVE_ROUTE_MAPS.includes(id);
+export function buildCaveRouteLinks(surface,cave){
+ const opening=surface?.records.get(CAVE_ROUTE_MAPS[0]+".entrance");
+ if(surface?.id!==CAVE_ROUTE_MAPS[0]||cave?.id!==CAVE_ROUTE_MAPS[1]||opening?.type!=="outdoor_rock_recess"||opening.geometry.x!==23||opening.geometry.y!==6||opening.geometry.w!==2||opening.geometry.h!==2)throw Error("Nieprawidłowe wejście do jaskini DEV.");
+ const gate=(s,x,y,landX,landY,arrivalFacing)=>{
+  if(s.blocked(x,y)||s.blocked(landX,landY)||Math.abs(x-landX)+Math.abs(y-landY)!==1||s.objects.has(landY*s.width+landX))throw Error("Niedostępny próg jaskini DEV.");
+  return {map:s.id,x,y,landing:{map:s.id,floor:0,x:landX,y:landY},arrivalFacing};
+ };
+ const a=gate(surface,24,8,24,9,"south"),b=gate(cave,4,23,5,23,"east");
+ return new Map([[a.map,Object.freeze({...a,dest:Object.freeze(b.landing),facing:b.arrivalFacing})],[b.map,Object.freeze({...b,dest:Object.freeze(a.landing),facing:a.arrivalFacing})]]);
+}
 export function buildSideRouteLinks(forest,tower){
  const gate=(scene,id,site,direction,dx)=>{
   if(scene?.id!==id)throw Error("Nieprawidłowa mapa szlaku DEV.");
@@ -22,11 +36,11 @@ export function sideRouteGate(links,p){
  return link&&p.floor===0&&p.x===link.x&&p.y===link.y?link:null;
 }
 export function sideRouteExit(links,p,dx,dy){
- const link=sideRouteGate(links,p);return link&&dx===link.dx&&dy===link.dy?link:null;
+ const link=sideRouteGate(links,p);return link&&Number.isInteger(link.dx)&&Number.isInteger(link.dy)&&dx===link.dx&&dy===link.dy?link:null;
 }
 export function planSideRouteTravel(state,link,scene,actors=[]){
  const p=state.player;
- if(!link||!isSideRouteMap(p.map)||!isSideRouteMap(link.dest.map)||p.map===link.dest.map||p.map!==link.map||p.floor!==0||p.x!==link.x||p.y!==link.y||state.paused||state.worldMode||state.encounter?.active||p.vitals?.hp<=0||scene?.id!==link.dest.map||scene.blocked(link.dest.x,link.dest.y))return null;
+ if(!link||!(isSideRouteMap(p.map)&&isSideRouteMap(link.dest.map)||isCaveRouteMap(p.map)&&isCaveRouteMap(link.dest.map))||p.map===link.dest.map||p.map!==link.map||p.floor!==0||p.x!==link.x||p.y!==link.y||state.paused||state.worldMode||state.encounter?.active||p.vitals?.hp<=0||scene?.id!==link.dest.map||scene.blocked(link.dest.x,link.dest.y))return null;
  const dest={...link.dest},shadow={...state,objects:{...state.objects},player:{...p,...dest}};
  const record=ensureFauna(shadow,scene);
  const fauna=(record?.actors||[]).filter(a=>a.hp>0&&FAUNA_SPECIES[a.species]?.damage).map(a=>({...a,map:dest.map,floor:0}));

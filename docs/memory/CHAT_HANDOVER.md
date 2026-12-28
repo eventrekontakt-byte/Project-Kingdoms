@@ -1,5 +1,5 @@
-# Alpha 0.5.0.6 — World Expansion: Jaskinia Źródeł (DEV)
-- Main b460100, 0.4.9.6. #9 (050005) 11/11 różnych zarejestrowanych workflow CI PASS, również połączony szlak przeglądarkowo. 050006: CI do odbioru.
-- Jaskinia 38×28, AGES v9 skała/rumosz, 435 dostępnych kratek, 2 zbiorniki, 6 zasobów, 3 złoża żelaza (54 szt.), 2 wilki, skrytka, mgła w podziemiu i osobny zapis. Stary prototyp zachowany. 34/34 Node PASS, 100 modułów / 766 URL offline. [Raport](../WORLD-EXPANSION-0.5.0.6.md).
-- Następne: potwierdzenie CI, odbiór grafiki/MDS, otoczenie wejścia i połączenie fizyczne DEV; potem kolejne lokacje. D029/D030 obowiązują, żadnej aktywacji kampanii bez odbioru.
+# Alpha 0.5.0.7 — World Expansion: przedpole i wejście Jaskini Źródeł (DEV)
+- Main b460100, 0.4.9.6. #10 (050006) 11/12 workflow CI PASS, AGES Wild PASS; City r2 runtime FAIL (overview Przesmyku), poprawiono zbędne odświeżanie; CI 050007 oczekuje.
+- Przedpole 48×40, 1377 dostępnych kratek, 21 sosen, 182 detale, 10 zasobów, 4 zwierzęta; AGES v9. Wspólny szlak DEV: E (24,8) → (5,23); E (4,23) → (24,9), oddzielny slot, poprzednie zapisy bez zmian. 39/39 Node PASS, 100 modułów/777 URL offline. [Raport](../WORLD-EXPANSION-0.5.0.7.md).
+- Następne: potwierdzenie CI (w tym City r2 runtime), odbiór grafiki/MDS, Katakumby Zapomnianych z AGES, dalsze połączenia DEV. D029/D030; żadnej aktywacji kampanii bez odbioru.
 - [BACKLOG](BACKLOG.md), [WORK_RULES](WORK_RULES.md).

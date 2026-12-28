@@ -1,6 +1,8 @@
-# Alpha 0.5.0.6 — World Expansion: Jaskinia Źródeł (DEV)
+# Alpha 0.5.0.7 — World Expansion: przedpole i wejście Jaskini Źródeł (DEV)
 
-- Release 050006: Adaptacja istniejącego prototypu podziemia 38×28 do AGES v9, dwa zbiorniki, 6 zasobów, 3 wyczerpywalne złoża żelaza, 2 wilki, skrytka, mgła i własny zapis DEV. Bez aktywacji kampanii. 34/34 Node PASS, 100 modułów/766 URL offline, CI otwarte. [Raport](../WORLD-EXPANSION-0.5.0.6.md).
+- Release 050007: Nowa mapa 48×40, AGES v9, 21 sosen, 182 detale, 10 zasobów, 4 zwierzęta; dwukierunkowe wejście E/Zbadaj, wspólny izolowany zapis powierzchni i podziemia. Korekta postoju widoku Skalistego Przesmyku. 39/39 Node PASS, 100 modułów/777 URL offline, CI otwarte. [Raport](../WORLD-EXPANSION-0.5.0.7.md).
+
+- Release 050006: Adaptacja istniejącego prototypu podziemia 38×28 do AGES v9, dwa zbiorniki, 6 zasobów, 3 wyczerpywalne złoża żelaza, 2 wilki, skrytka, mgła i własny zapis DEV. Bez aktywacji kampanii. 34/34 Node PASS, 100 modułów/766 URL offline, 11/12 CI PASS (City r2 runtime FAIL — korekta 050007). [Raport](../WORLD-EXPANSION-0.5.0.6.md).
 
 - Release 050005: Dwukierunkowe przejścia piesze Las Zachodni ↔ Stara Strażnica, istniejące MFS/AGES, wspólny stan obu map i niezależny slot zapisu. Brak aktywacji w kampanii. 32/32 Node PASS, 96 modułów/751 URL offline, 11/11 zarejestrowanych workflow CI PASS. [Raport](../WORLD-EXPANSION-0.5.0.5.md).
 

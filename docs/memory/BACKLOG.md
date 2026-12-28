@@ -1,11 +1,12 @@
-# Aktywny backlog — 0.5.0.6 / D029–D030 · 2026-12-28
+# Aktywny backlog — 0.5.0.7 / D029–D030 · 2026-12-28
 
 Kolejność i zakres przyszłych wersji: [PRODUCTION-ROADMAP-1.0](../PRODUCTION-ROADMAP-1.0.md). Wersja 0.4.2.20 istnieje; nie powtarzać wdrożenia tablicy/zakupu/remontów. Zawsze porównać aktywną implementację (w tym wersjonowane importy) ze stanem poniżej.
 
 | Priorytet | Zadanie |
 |---|---|
 | P0, przed rozbudową | Sprawdzić HEAD, CI i regresje aktywnego wydania; ręczny odbiór PC/Android/offline ścieżki fabularnej do Gogosa oraz 0.4.2.19 remontów i 0.4.2.20 tablicy. Krytyczne błędy pierwsze. |
-| P0, 0.5.0.6 | Jaskinia Źródeł DEV (MFS/AGES), górnictwo, fauna, skrytka i zapisy. Odbiór CI/grafiki, otoczenie wejścia, dalsze połączenia DEV. Kampania czeka na odbiór MDS. |
+| P0, 0.5.0.7 | Przedpole–Jaskinia wspólny DEV, korekta idle overview Przesmyku; odbiór CI/grafiki, następnie Katakumby w AGES i dalsze połączenia DEV. |
+| P0, 0.5.0.6 | Jaskinia Źródeł DEV, 11/12 CI PASS (AGES Wild PASS); City r2 runtime do odbioru w 050007. |
 | P0, 0.5.0.5 | Szlak Las–Strażnica DEV, wspólny zapis; 11/11 zarejestrowanych workflow CI PASS. |
 | P0, 0.5.0.4 | Strażnica DEV, 31/31 Node PASS; 12/12 różnych workflow CI PASS. |
 | P0, 0.5.0.3 | Łęgi Nyry DEV (AGES v9, istniejące fishing), 29/29 Node PASS. Odbiór CI, grywalne przejścia po akceptacji MDS, kolejny kandydat Stara strażnica. Wszystkie nowe lokacje: AGES oraz istniejące katalogi (D030). |

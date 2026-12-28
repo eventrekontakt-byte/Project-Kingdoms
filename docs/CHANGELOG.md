@@ -1,3 +1,6 @@
+# Alpha 0.5.0.7 — World Expansion: przedpole i wejście Jaskini Źródeł (DEV)
+Nowa mapa 48×40, AGES v9, 21 sosen, 182 detale, 10 zasobów, 4 zwierzęta; dwukierunkowe wejście E/Zbadaj, wspólny izolowany zapis powierzchni i podziemia. Korekta postoju widoku Skalistego Przesmyku. [Raport](WORLD-EXPANSION-0.5.0.7.md).
+
 # Alpha 0.5.0.6 — World Expansion: Jaskinia Źródeł (DEV)
 Adaptacja istniejącego prototypu podziemia 38×28 do AGES v9, dwa zbiorniki, 6 zasobów, 3 wyczerpywalne złoża żelaza, 2 wilki, skrytka, mgła i własny zapis DEV. Bez aktywacji kampanii. [Raport](WORLD-EXPANSION-0.5.0.6.md).
 
