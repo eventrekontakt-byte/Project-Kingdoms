@@ -1,3 +1,6 @@
+# Alpha 0.5.0.5 — World Expansion: połączony szlak DEV
+Dwukierunkowe przejścia piesze Las Zachodni ↔ Stara Strażnica, istniejące MFS/AGES, wspólny stan obu map i niezależny slot zapisu. Brak aktywacji w kampanii. [Raport](docs/WORLD-EXPANSION-0.5.0.5.md).
+
 # Alpha 0.5.0.4 — World Expansion: Stara Strażnica (DEV)
 Trzecia fizyczna mapa MFS (48×48), AGES v9, 10 fragmentów ruin, 31 drzew, 3 bandytów, 10 zasobów, 2 pojemniki z jednorazowym łupem, 4 zarezerwowane kierunki wyjścia. Korekta wiązań NTL Łęgów Nyry. [Raport](docs/WORLD-EXPANSION-0.5.0.4.md).
 

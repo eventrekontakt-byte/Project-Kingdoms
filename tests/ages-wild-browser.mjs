@@ -7,7 +7,7 @@ try{
  page.on("pageerror",e=>errors.push(String(e)));page.on("request",r=>{if(r.url().includes("/maps/ages_test_"))requests.push(r.url());});
  await page.addInitScript(()=>localStorage.setItem("kingdoms-tutorial-v1",JSON.stringify({enabled:false,seen:[]})));
  async function menu(){await page.locator("#bootContinueButton").click({timeout:120000});await page.locator("#narrativeScreen").waitFor({state:"visible"});await page.locator("#narrativeSkip").click();await page.waitForFunction(()=>document.body.dataset.startup==="menu"&&!document.querySelector("#mainNew").disabled,{},{timeout:60000});}
- async function launch(id,button,biome){if(!await page.locator("#mainPaneDev").isVisible())await page.locator("#mainDevMenu").click();await page.selectOption("#agesMap",id);if(biome)await page.selectOption("#agesBiome",biome);await page.locator(button).click();await page.waitForFunction(id=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&!!document.querySelector("#world").dataset.agesArt&&document.querySelector("#world").dataset.agesMap===id,id,{timeout:120000});assert.equal(await page.locator("#world").getAttribute("data-ages-art"),"ready","Incomplete AGES bindings for "+id);}
+ async function launch(id,button,biome,map=id){if(!await page.locator("#mainPaneDev").isVisible())await page.locator("#mainDevMenu").click();await page.selectOption("#agesMap",id);if(biome)await page.selectOption("#agesBiome",biome);await page.locator(button).click();await page.waitForFunction(id=>document.querySelector("#mainMenu").hidden&&document.querySelector("#campaignLoading").hidden&&!!document.querySelector("#world").dataset.agesArt&&document.querySelector("#world").dataset.agesMap===id,map,{timeout:120000});assert.equal(await page.locator("#world").getAttribute("data-ages-art"),"ready","Incomplete AGES bindings for "+id);}
  async function at(x,y){await page.waitForFunction(([x,y])=>document.querySelector("#coordinates").textContent.startsWith("Pozycja: "+x+", "+y+" •"),[x,y]);await page.waitForFunction(()=>document.querySelector("#world").dataset.playerMoving==="false");}
  const snapshot=()=>page.evaluate(()=>{const d=document.querySelector("#world").dataset;return {map:d.agesMap,seed:d.agesSeed,profile:d.agesProfile,details:d.agesDetails,bridges:d.agesBridges,bodies:d.agesWaterBodies,scarps:d.agesScarps,steep:d.agesSteep};});
  const slots=()=>page.evaluate(()=>Object.fromEntries(["kingdoms-dev-sandbox-v1","kingdoms-campaigns-v1","kingdoms-ages-test-001-v1","kingdoms-ages-test-002-v1","kingdoms-ages-test-profile-v1","kingdoms-ages-test-002-profile-v1"].map(k=>[k,localStorage.getItem(k)])));
@@ -73,5 +73,21 @@ try{
  await page.screenshot({path:"qa-artifacts/ages-wild/06-watchtower-pilot.png"});
  await page.reload({waitUntil:"domcontentloaded"});await menu();await launch("watchtower_001","#mainAgesResume");await at(3,25);
  assert.deepEqual(await slots(),beforeWatchtower);assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-nyra-east-v1")),savedRiver);
+ await back();const independent=await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith("kingdoms-side-")).map(k=>[k,localStorage.getItem(k)])));
+ await launch("side_route_dev","#mainAges",null,"forest_west_001");await at(123,63);
+ for(let x=124;x<=127;x++){await page.keyboard.press("ArrowRight");await at(x,63);}
+ assert.equal(await page.locator("#world").getAttribute("data-side-route-gate"),"watchtower_001");await page.keyboard.press("ArrowRight");await at(1,25);
+ assert.equal((await snapshot()).map,"watchtower_001");assert.equal(await page.locator("#world").getAttribute("data-ages-art"),"ready");
+ await page.waitForFunction(()=>document.querySelector("#world").dataset.faunaVisible!==undefined);await save();
+ const linked=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-side-route-v1")));
+ assert.equal(linked.state.player.map,"watchtower_001");assert.ok(linked.state.objects["fauna:forest_west_001:v1"]);assert.ok(linked.state.objects["fauna:watchtower_001:v1"]);
+ await page.screenshot({path:"qa-artifacts/ages-wild/07-linked-tower.png"});
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await launch("side_route_dev","#mainAgesResume",null,"watchtower_001");await at(1,25);
+ await page.keyboard.press("ArrowLeft");await at(0,25);assert.equal(await page.locator("#world").getAttribute("data-side-route-gate"),"forest_west_001");
+ await page.evaluate(()=>document.querySelector("#interactMobile").click());await at(126,63);
+ assert.equal((await snapshot()).map,"forest_west_001");assert.equal(await page.locator("#world").getAttribute("data-ages-art"),"ready");await save();
+ const isolated=await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),Object.keys(independent));assert.deepEqual(isolated,independent);
+ assert.deepEqual(await slots(),beforeWatchtower);
+ await page.screenshot({path:"qa-artifacts/ages-wild/08-linked-forest.png"});
  assert.deepEqual(errors,[]);console.log("AGES-007B WILD browser PASS",JSON.stringify({first,alpine,bridgeSteps:route.length}));
 }finally{await browser.close();}

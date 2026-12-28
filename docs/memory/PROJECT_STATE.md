@@ -1,4 +1,7 @@
-# Alpha 0.5.0.4 — World Expansion: Stara Strażnica (DEV)
+# Alpha 0.5.0.5 — World Expansion: połączony szlak DEV
+
+- Release 050005: Dwukierunkowe przejścia piesze Las Zachodni ↔ Stara Strażnica, istniejące MFS/AGES, wspólny stan obu map i niezależny slot zapisu. Brak aktywacji w kampanii. 32/32 Node PASS, 96 modułów/751 URL offline, CI otwarte. [Raport](../WORLD-EXPANSION-0.5.0.5.md).
+
 
 - Release 050004: Trzecia fizyczna mapa MFS (48×48), AGES v9, 10 fragmentów ruin, 31 drzew, 3 bandytów, 10 zasobów, 2 pojemniki z jednorazowym łupem, 4 zarezerwowane kierunki wyjścia. Korekta wiązań NTL Łęgów Nyry. 31/31 Node PASS, 750 URL offline, CI otwarte. [Raport](../WORLD-EXPANSION-0.5.0.4.md).
 

@@ -653,3 +653,6 @@ Checkpoint fizycznej mapy nadrzecznej DEV i regresji testu przeglądarkowego. Oc
 
 ### 2026-12-28 — 0.5.0.4
 Checkpoint fizycznej Strażnicy DEV oraz korekty regresji AGES. Ocena kontekstu: wysokie, pojemność nieustalona; przed kolejną partią odczytać handover.
+
+### 2026-12-28 — 0.5.0.5
+Checkpoint połączenia dwóch map DEV. Ocena kontekstu: wysokie, pojemność nieustalona; przed kolejną partią odczytać handover.
