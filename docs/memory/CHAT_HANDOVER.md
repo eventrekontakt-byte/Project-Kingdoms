@@ -1,6 +1,6 @@
-# Alpha 0.4.9.5 — RPG Integration | checkpoint 2026-12-28
+# Alpha 0.4.9.6 — RPG Integration | checkpoint 2026-12-28
 
-- Release 040080: inkrementalna mgła świata/minimapy, rewizje geometrii posiadłości, zapis wiedzy o wnętrzach MFS. [Raport](../INTEGRATION-0.4.9.5.md). Schemat zapisu 10.
-- Bazowy commit 1fd70f4; 040079 wszystkie 11 workflow CI PASS (F8, małe ekrany, kampania, offline). 040080: 138/138 skryptów Node nieprzeglądarkowych PASS, 716 URL / 92 moduły, release i offline PASS; CI oczekuje. Syntetyczny pomiar 80 obserwacji: 97,6–98,5% mniej aktualizowanych pikseli maski; nie jest to FPS. Ręczne urządzenia niepotwierdzone.
-- Następne: potwierdzić CI 040080, zamknąć automatyczny zakres 0.4.9; ręczny odbiór Android/PC/PWA pozostaje otwarty. Następnie 0.5.0 World Expansion według D029; najpierw sprawdzić istniejący atlas, podróże i PMG. Fabuła kończy się u Gogosa; nie rozszerzać bez zgody.
+- Release 040081: wspólne renderowanie ruchu NPC/drużyny, ograniczenie HUD w ładowaniu wnętrza, prefetchu w pauzie i menu, leniwa kolekcja aktorów SFX, jedna instancja audio. [Raport](../INTEGRATION-0.4.9.6.md). Schemat zapisu 10.
+- Bazowy commit 027b757 (040080): inkrementalna mgła, minimapa, rewizje geometrii i 138 Node PASS według poprzedniego raportu; CI 10 PASS / 1 anulowany na 040080; Brzezina live NPC zaliczona na 040081. 040079: 11/11 CI PASS. 040081: 39/39 Node PASS, 716 URL / 95 modułów; release/offline PASS; 11/11 różnych workflow CI PASS na a95ec67. Chromium lokalnie niedostępny; brak pomiaru FPS i ręcznego odbioru Android/PC.
+- Następne: zakres automatyczny 0.4.9 zamknięty; scalenie PR #3 i weryfikacja publikacji; profil wydajności oraz ręczne PC/Android/PWA (kampania do Gogosa, remonty, tablica, F8, flyout, offline) pozostają otwarte. Po publikacji 0.5.0 World Expansion według D029; najpierw sprawdzić istniejący atlas, podróże i PMG. Nie rozszerzać fabuły.
 - Obowiązuje [D029](../PRODUCTION-ROADMAP-1.0.md), [BACKLOG](BACKLOG.md), [WORK_RULES](WORK_RULES.md). 0.9.X wyłącznie QA, poprawki, balans i optymalizacja.
