@@ -1,4 +1,6 @@
-# Alpha 0.5.0.1 — World Expansion: lokacje poboczne
+# Alpha 0.5.0.2 — World Expansion: Las Zachodni (DEV)
+
+- Release 050002: Pierwsza fizyczna mapa poboczna w MFS (128×112), 305 drzew, 5 polan, 18 stabilnych zasobów, 9 zwierząt, wydzielony zapis DEV, mgła i odnawianie części zasobów. Rezerwacja atlasu pozostaje planowana do odbioru mapy. Test MFS i integracja pilota PASS. [Raport](../WORLD-EXPANSION-0.5.0.2.md).
 
 - Release 050001: 11 nowych punktów Doliny Koronnej, 12 profili aktywności (wraz ze Starą strażnicą), 4 istniejące prototypy podziemi, 11 odgałęzień bez skrótów fabularnych, filtrowanie atlasu. Wszystkie nowe punkty pozostają rezerwacjami, nie grywalnymi mapami. 22/22 zestawów Node PASS; CI nowej wersji do odbioru. [Raport](../WORLD-EXPANSION-0.5.0.1.md).
 

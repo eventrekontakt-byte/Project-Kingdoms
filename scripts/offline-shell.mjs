@@ -32,6 +32,7 @@ async function files(dir){
 }
 const villageDir="maps/brzezina_001_r7",villageManifest=JSON.parse(await read(villageDir+"/manifest.json"));
 for(const p of ["manifest.json",...Object.values(villageManifest.files),...villageManifest.interiors])add(villageDir+"/"+p);
+await files("maps/forest_west_001_r1");
 await files("assets/sprites/items/icons-r03231");
 add("index.html");add("manifest.json");
 const list=["./",...[...seen].sort().map(p=>"./"+p)];

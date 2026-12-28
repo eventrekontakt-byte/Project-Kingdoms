@@ -644,3 +644,6 @@ Checkpoint M13 Koronogrodu i regresji. Brak pomiaru limitu rozmowy.
 
 ### 2026-12-28 — 0.5.0.1
 Checkpoint atlasu z 11 rezerwacjami. Testy lokalne zakończone; zdalny odbiór otwarty. Szacunek kontekstu: wysokie, pozostała pojemność nieustalona; przed kolejną obszerną partią odczytać CHAT_HANDOVER.
+
+### 2026-12-28 — 0.5.0.2
+Checkpoint fizycznej mapy DEV. Ocena kontekstu: wysokie, pojemność nieustalona; przed kolejną partią odczytać handover.

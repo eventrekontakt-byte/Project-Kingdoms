@@ -1,5 +1,5 @@
-# Alpha 0.5.0.1 — World Expansion: lokacje poboczne
-- Main b460100: 0.4.9.6. PR #4 (050000, 9ca0ef0) — 10 odrębnych workflow PASS, City NPC w toku przy sprawdzeniu. 050001 rozwija PR #4.
-- 11 nowych punktów Doliny Koronnej, 12 profili aktywności (wraz ze Starą strażnicą), 4 istniejące prototypy podziemi, 11 odgałęzień bez skrótów fabularnych, filtrowanie atlasu. Wszystkie nowe punkty pozostają rezerwacjami, nie grywalnymi mapami. 22/22 zestawów Node PASS, release 95 modułów; testy browser poszerzone, lokalnie nieuruchomione. [Raport](../WORLD-EXPANSION-0.5.0.1.md).
-- Następne: potwierdzenie CI, fizyczne bramki i pierwsza mapa leśna oraz rzeczna wg MDS/MFS, potem fauna i zasoby z istniejących systemów. Nie rozwijać wątku poza Gogosa.
-- Obowiązuje [D029](../PRODUCTION-ROADMAP-1.0.md), [BACKLOG](BACKLOG.md), [WORK_RULES](WORK_RULES.md).
+# Alpha 0.5.0.2 — World Expansion: Las Zachodni (DEV)
+- Main b460100, 0.4.9.6. PR #4 (050000) 11/11 różnych workflow PASS; PR #5 (050001) 10/10 zarejestrowanych workflow PASS, brak City NPC. 050002 rozwija oba PR.
+- Pierwsza fizyczna mapa poboczna w MFS (128×112), 305 drzew, 5 polan, 18 stabilnych zasobów, 9 zwierząt, wydzielony zapis DEV, mgła i odnawianie części zasobów. Rezerwacja atlasu pozostaje planowana do odbioru mapy. [Raport](../WORLD-EXPANSION-0.5.0.2.md). Lokalny MFS 0 ERROR/0 WARNING, 27/27 zestawów Node PASS; 95 modułów / 728 URL; browser rozszerzony, lokalnie nieuruchomiony.
+- Następne: CI, odbiór graficzny Lasu Zachodniego, kandydat Łęgi Nyry; realna bramka do strażnicy po odbiorze. Brak poszerzenia głównej fabuły poza Gogosa.
+- [D029](../PRODUCTION-ROADMAP-1.0.md), [BACKLOG](BACKLOG.md), [WORK_RULES](WORK_RULES.md).

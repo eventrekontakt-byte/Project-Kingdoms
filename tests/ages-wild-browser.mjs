@@ -46,5 +46,12 @@ try{
  await page.screenshot({path:"qa-artifacts/ages-wild/03-alpine.png"});
  await back();await launch("ages_test_001","#mainAgesResume");await at(39,44);const final=await slots();assert.equal(final["kingdoms-ages-test-001-v1"],one["kingdoms-ages-test-001-v1"]);
  assert.equal(final["kingdoms-dev-sandbox-v1"],before["kingdoms-dev-sandbox-v1"]);assert.equal(final["kingdoms-campaigns-v1"],before["kingdoms-campaigns-v1"]);
+ await back();await launch("forest_west_001","#mainAges");await at(123,63);
+ assert.equal((await snapshot()).profile,"forest-deciduous");await page.waitForFunction(()=>document.querySelector("#world").dataset.faunaVisible!==undefined);await save();
+ const forestSave=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-side-forest-west-v1")));
+ assert.equal(forestSave.state.player.map,"forest_west_001");assert.equal(forestSave.state.objects["fauna:forest_west_001:v1"].actors.length,9);
+ await page.screenshot({path:"qa-artifacts/ages-wild/04-forest-pilot.png"});
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await launch("forest_west_001","#mainAgesResume");await at(123,63);
+ assert.deepEqual(await slots(),final);
  assert.deepEqual(errors,[]);console.log("AGES-007B WILD browser PASS",JSON.stringify({first,alpine,bridgeSteps:route.length}));
 }finally{await browser.close();}

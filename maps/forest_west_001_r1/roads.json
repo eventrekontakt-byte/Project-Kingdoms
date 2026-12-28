@@ -1,0 +1,35 @@
+[
+  {
+    "id": "forest_west_001.trail",
+    "name": "Ścieżka od strażnicy",
+    "class": "R5",
+    "width": 1,
+    "surface": "dirt",
+    "geometry": {
+      "type": "polyline",
+      "width": 1,
+      "points": [
+        {
+          "x": 127,
+          "y": 63
+        },
+        {
+          "x": 99,
+          "y": 63
+        },
+        {
+          "x": 99,
+          "y": 54
+        },
+        {
+          "x": 65,
+          "y": 54
+        },
+        {
+          "x": 65,
+          "y": 47
+        }
+      ]
+    }
+  }
+]

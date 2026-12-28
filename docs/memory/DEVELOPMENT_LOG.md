@@ -665,3 +665,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-28 | 0.5.0.0 | Main 0.4.9.6 scalona; atlas kampanii pozycja/odkrycie, izolacja planowanego grafu, 22/22 Node PASS, 95 modułów / 716 URL | ../WORLD-EXPANSION-0.5.0.0.md |
 
 | 2026-12-28 | 0.5.0.1 | 11 rezerwacji, 12 profili, filtry; 22/22 Node PASS, CI otwarte | ../WORLD-EXPANSION-0.5.0.1.md |
+
+| 2026-12-28 | 0.5.0.2 | Las Zachodni MFS review/DEV, zasoby i fauna; testy lokalne | ../WORLD-EXPANSION-0.5.0.2.md |
