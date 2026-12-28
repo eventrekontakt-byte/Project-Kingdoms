@@ -13,16 +13,17 @@ import {drawRuralRegion,drawRuralObject} from "./mfs/rural-areas.js?v=0.3.42";
 import {readManagedCatalog,chooseVariant,validSprite} from "./asset-overrides.js?v=0.3.50";
 import {resolveBuildingExterior,drawBuildingExterior} from "./mfs/building-exteriors.js?v=1.0.0";
 import {resolveNatureObject,resolveCropRegion,drawNatureObject,drawCropRegion} from "./mfs/nature-exteriors.js?v=1.1.0";
+import {resolveCatacombObject} from "./side-catacomb.js?v=1.0.0";
 import {resolveOutdoorObject,drawOutdoorObject} from "./mfs/object-exteriors.js?v=1.0.0";
 const palette={grass:"#57794b",meadow:"#7a9658",water:"#326e9c",road:"#baa17d",stone:"#94938c",wood:"#b39972",wall:"#4a5058",tree:"#285d38",object:"#ad8050",void:"#161e26",hill:"#69774d","forest-floor":"#3e5e3b",rock:"#76766b",marble:"#d2d1c5",rampart:"#a4a6a3"};
-export function planBrzezina(data,width,height,{atl,ntl,otl},options={}){
+export function planBrzezina(data,width,height,{atl,ntl,otl,ftl},options={}){
  const ground=Array(width*height).fill(data.terrain.defaultTile);
  const paint=(o,t)=>{for(const k of rasterize(o.geometry,width,height))ground[k]=t;};
  for(const r of data.terrain.regions)paint(r,r.tile);
  for(const r of data.roads)paint(r,"road");
  const buildings=data.buildings.map(o=>({o,b:resolveBuildingExterior(o,atl)}));
  const trees=data.infrastructure.filter(o=>o.type==="tree").map(o=>({o,b:resolveNatureObject(o,ntl)}));
- const props=data.infrastructure.filter(o=>o.type!=="tree").map(o=>({o,b:resolveOutdoorObject(o,otl)}));
+ const props=data.infrastructure.filter(o=>o.type!=="tree").map(o=>({o,b:options.catacomb?resolveCatacombObject(o,ftl,otl):resolveOutdoorObject(o,otl)}));
  const rural=data.terrain.regions.filter(r=>r.rural).map(o=>({o,b:resolveCropRegion(o,ntl)}));
  // Explicit seed varies only compatible visual variants; legacy zero keeps original bindings.
  if(options.seed){
@@ -54,8 +55,8 @@ export function planBrzezina(data,width,height,{atl,ntl,otl},options={}){
  return {width,height,ground,buildings,trees,props,rural,farmStages,stump:stump&&validSprite(stump.sprite)?stump.sprite:null,paths:[...paths],terrain,dressing,settlement};
 }
 export async function prepareBrzezinaArtwork(data,width,height,base,options={}){
- const [atl,ntl,otl]=await Promise.all(["ATL","NTL","OTL"].map(lib=>readManagedCatalog(base,lib).catch(()=>null)));
- const plan=planBrzezina(data,width,height,{atl,ntl,otl},options),images=new Map();
+ const [atl,ntl,otl,ftl]=await Promise.all([...["ATL","NTL","OTL"],...(options.catacomb?["FTL"]:[])].map(lib=>readManagedCatalog(base,lib).catch(()=>null)));
+ const plan=planBrzezina(data,width,height,{atl,ntl,otl,ftl},options),images=new Map();
  const allPaths=[...new Set([...plan.paths,...plan.terrain.paths,...plan.dressing.paths])];
  await Promise.all(allPaths.map(path=>new Promise(resolve=>{const img=new Image();img.onload=()=>{images.set(path,img);resolve();};img.onerror=()=>resolve();img.src=new URL(path,base);})));
  const complete=(!plan.terrain.hydroAssets||plan.terrain.hydroAssets.complete)&&plan.buildings.every(x=>x.b)&&plan.trees.every(x=>x.b)&&plan.props.every(x=>x.b)&&plan.rural.filter(x=>x.o.rural.kind==="crop").every(x=>x.b);

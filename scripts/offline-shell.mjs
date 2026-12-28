@@ -37,6 +37,8 @@ await files("maps/river_nyra_east_001_r1");
 await files("maps/watchtower_001_r1");
 await files("maps/underground_cave_001_r1");
 await files("maps/spring_cave_approach_001_r1");
+await files("maps/underground_catacomb_001_r1");
+for(const id of ["stone_sarcophagus","relic_pedestal"])for(const style of ["plain","artisan","ornate"])add("assets/sprites/furniture/"+id+"/v1/"+style+".svg");
 await files("assets/sprites/items/icons-r03231");
 add("index.html");add("manifest.json");
 const list=["./",...[...seen].sort().map(p=>"./"+p)];

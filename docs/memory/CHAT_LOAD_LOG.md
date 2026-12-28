@@ -662,3 +662,6 @@ Checkpoint adaptacji istniejącego prototypu podziemia. Ocena kontekstu: wysokie
 
 ### 2026-12-28 — 0.5.0.7
 Checkpoint fizycznego przedpola, połączenia DEV oraz korekty regresji overview. Ocena kontekstu: wysokie, pojemność nieustalona; przed kolejną partią odczytać handover.
+
+### 2026-12-28 — 0.5.0.8
+Checkpoint fizycznych katakumb oraz zarządzanych grafik FTL. Ocena kontekstu: wysokie, pojemność nieustalona; przed kolejną partią odczytać handover.

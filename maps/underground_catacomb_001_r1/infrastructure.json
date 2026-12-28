@@ -1,0 +1,288 @@
+[
+  {
+    "id": "underground_catacomb_001.o1",
+    "type": "stone_sarcophagus",
+    "name": "Sarkofag",
+    "geometry": {
+      "type": "rect",
+      "x": 5,
+      "y": 12,
+      "w": 2,
+      "h": 2
+    },
+    "blocking": true,
+    "underground": true,
+    "stations": [
+      {
+        "id": "underground_catacomb_001.o1.s1",
+        "action": "inspect",
+        "capacity": 1,
+        "approach": {
+          "x": 5,
+          "y": 14
+        }
+      }
+    ],
+    "container": true,
+    "loot": [
+      {
+        "itemId": "coins",
+        "quantity": 3
+      },
+      {
+        "itemId": "bone-shard",
+        "quantity": 2
+      }
+    ],
+    "templateRef": {
+      "id": "stone_sarcophagus",
+      "version": 1
+    }
+  },
+  {
+    "id": "underground_catacomb_001.o2",
+    "type": "stone_sarcophagus",
+    "name": "Sarkofag",
+    "geometry": {
+      "type": "rect",
+      "x": 18,
+      "y": 12,
+      "w": 2,
+      "h": 2
+    },
+    "blocking": true,
+    "underground": true,
+    "stations": [
+      {
+        "id": "underground_catacomb_001.o2.s1",
+        "action": "inspect",
+        "capacity": 1,
+        "approach": {
+          "x": 18,
+          "y": 14
+        }
+      }
+    ],
+    "container": true,
+    "loot": [
+      {
+        "itemId": "iron-ring",
+        "quantity": 1
+      },
+      {
+        "itemId": "coins",
+        "quantity": 5
+      }
+    ],
+    "templateRef": {
+      "id": "stone_sarcophagus",
+      "version": 1
+    }
+  },
+  {
+    "id": "underground_catacomb_001.o3",
+    "type": "stone_sarcophagus",
+    "name": "Sarkofag",
+    "geometry": {
+      "type": "rect",
+      "x": 31,
+      "y": 12,
+      "w": 2,
+      "h": 2
+    },
+    "blocking": true,
+    "underground": true,
+    "stations": [
+      {
+        "id": "underground_catacomb_001.o3.s1",
+        "action": "inspect",
+        "capacity": 1,
+        "approach": {
+          "x": 31,
+          "y": 14
+        }
+      }
+    ],
+    "container": true,
+    "loot": [
+      {
+        "itemId": "bronze-clasp",
+        "quantity": 1
+      },
+      {
+        "itemId": "bone-shard",
+        "quantity": 3
+      }
+    ],
+    "templateRef": {
+      "id": "stone_sarcophagus",
+      "version": 1
+    }
+  },
+  {
+    "id": "underground_catacomb_001.o4",
+    "type": "relic_pedestal",
+    "name": "Relikwiarz",
+    "geometry": {
+      "type": "rect",
+      "x": 18,
+      "y": 3,
+      "w": 2,
+      "h": 2
+    },
+    "blocking": true,
+    "underground": true,
+    "stations": [
+      {
+        "id": "underground_catacomb_001.o4.s1",
+        "action": "inspect",
+        "capacity": 1,
+        "approach": {
+          "x": 18,
+          "y": 5
+        }
+      }
+    ],
+    "container": true,
+    "loot": [
+      {
+        "itemId": "ancient-seal",
+        "quantity": 1
+      },
+      {
+        "itemId": "coins",
+        "quantity": 12
+      }
+    ],
+    "templateRef": {
+      "id": "relic_pedestal",
+      "version": 1
+    }
+  },
+  {
+    "id": "underground_catacomb_001.o5",
+    "type": "prop_burial_urn",
+    "name": "Urna",
+    "geometry": {
+      "type": "rect",
+      "x": 35,
+      "y": 4,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false,
+    "underground": true,
+    "stations": [
+      {
+        "id": "underground_catacomb_001.o5.s1",
+        "action": "inspect",
+        "capacity": 1,
+        "approach": {
+          "x": 35,
+          "y": 5
+        }
+      }
+    ],
+    "container": true,
+    "loot": [
+      {
+        "itemId": "coins",
+        "quantity": 4
+      }
+    ],
+    "templateRef": {
+      "id": "prop_burial_urn",
+      "version": 1
+    }
+  },
+  {
+    "id": "underground_catacomb_001.o6",
+    "type": "prop_mine_lamp",
+    "name": "Lampa",
+    "geometry": {
+      "type": "rect",
+      "x": 5,
+      "y": 24,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false,
+    "underground": true,
+    "templateRef": {
+      "id": "prop_mine_lamp",
+      "version": 1
+    }
+  },
+  {
+    "id": "underground_catacomb_001.lamp.1",
+    "type": "prop_mine_lamp",
+    "name": "Stara lampa",
+    "geometry": {
+      "type": "rect",
+      "x": 10,
+      "y": 15,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false,
+    "underground": true,
+    "templateRef": {
+      "id": "prop_mine_lamp",
+      "version": 1
+    }
+  },
+  {
+    "id": "underground_catacomb_001.lamp.2",
+    "type": "prop_mine_lamp",
+    "name": "Stara lampa",
+    "geometry": {
+      "type": "rect",
+      "x": 24,
+      "y": 17,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false,
+    "underground": true,
+    "templateRef": {
+      "id": "prop_mine_lamp",
+      "version": 1
+    }
+  },
+  {
+    "id": "underground_catacomb_001.lamp.3",
+    "type": "prop_mine_lamp",
+    "name": "Stara lampa",
+    "geometry": {
+      "type": "rect",
+      "x": 31,
+      "y": 17,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false,
+    "underground": true,
+    "templateRef": {
+      "id": "prop_mine_lamp",
+      "version": 1
+    }
+  },
+  {
+    "id": "underground_catacomb_001.lamp.4",
+    "type": "prop_mine_lamp",
+    "name": "Stara lampa",
+    "geometry": {
+      "type": "rect",
+      "x": 23,
+      "y": 4,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false,
+    "underground": true,
+    "templateRef": {
+      "id": "prop_mine_lamp",
+      "version": 1
+    }
+  }
+]

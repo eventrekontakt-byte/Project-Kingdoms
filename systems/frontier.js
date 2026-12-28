@@ -12,6 +12,7 @@ export const regional={
 };
 const populations={
  underground_cave_001:"wolf wolf",
+ underground_catacomb_001:"skeleton skeleton skeleton skeleton",
  spring_cave_approach_001:"rabbit roe fox wolf",
  watchtower_001:"cutthroat cutthroat cutthroat",
  river_nyra_east_001:"rabbit roe rabbit rabbit roe rabbit",
@@ -26,6 +27,7 @@ const populations={
 export const regionalMap=id=>Object.hasOwn(populations,id);
 export function population(scene){
  if(scene.id==="spring_cave_approach_001")return [[8,29,"rabbit"],[14,33,"roe"],[39,30,"fox"],[40,14,"wolf"]].map(([x,y,species],i)=>({id:"fauna."+scene.id+"."+species+"."+i,species,x,y}));
+ if(scene.id==="underground_catacomb_001")return [[8,17],[21,16],[34,16],[34,5]].map(([x,y],i)=>({id:"fauna."+scene.id+".skeleton."+i,species:"skeleton",x,y}));
  if(scene.id==="underground_cave_001")return [[27,20],[11,8]].map(([x,y],i)=>({id:"fauna."+scene.id+".wolf."+i,species:"wolf",x,y}));
  if(scene.id==="watchtower_001")return [[20,19],[28,22],[30,30]].map(([x,y],i)=>({id:"fauna."+scene.id+".cutthroat."+i,species:"cutthroat",x,y}));
  return populations[scene.id].split(" ").map((species,i)=>({id:"fauna."+scene.id+"."+species+"."+i,species,x:Math.floor(scene.width*(.1+((i*37+13)%80)/100)),y:Math.floor(scene.height*(.1+((i*51+7)%80)/100))}));

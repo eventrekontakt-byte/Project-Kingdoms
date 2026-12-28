@@ -18,7 +18,7 @@ import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
 import {OBJECTS,objectAt,doorAt,mapSize} from "../engine/world.js?v=0.3.29";
 export function defaultObjects(){return Object.fromEntries(Object.values(OBJECTS).map(o=>[o.id,{opened:false,inspected:false}]));}
 // M07: physical storage. Runtime MFS records remain immutable; contents live in campaign state.
-export function isContainer(o){if(isBrzezinaObject(o)||isBrzezinaStorage(o))return isBrzezinaStorage(o);return !!o&&(["container","chest"].includes(o.kind)||["crate","chest","barrel","corpse","wagon"].includes(o.type)||o.type==="wood_crates_outdoor"&&o.container===true);}
+export function isContainer(o){if(isBrzezinaObject(o)||isBrzezinaStorage(o))return isBrzezinaStorage(o);return !!o&&(["container","chest"].includes(o.kind)||["crate","chest","barrel","corpse","wagon"].includes(o.type)||["wood_crates_outdoor","stone_sarcophagus","relic_pedestal","prop_burial_urn"].includes(o.type)&&o.container===true);}
 const hasOwner=o=>Boolean(o.owner&&o.owner!=="publiczny"&&o.owner!=="gracz");
 // Defeated hostile inventory remains the sole source of loot.
 export const SCOUT_CORPSE_ID=SCOUT+".body";

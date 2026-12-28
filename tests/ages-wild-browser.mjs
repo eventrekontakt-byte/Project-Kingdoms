@@ -113,5 +113,15 @@ try{
  await page.evaluate(()=>document.querySelector("#interactMobile").click());await at(24,9);assert.equal((await snapshot()).map,"spring_cave_approach_001");await save();
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-spring-cave-v1")),standaloneCave);assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-route-v1")),routeSave);
  await page.screenshot({path:"qa-artifacts/ages-wild/10-cave-approach.png"});
+ await back();const approachState=await page.evaluate(()=>localStorage.getItem("kingdoms-side-cave-route-v1"));
+ await launch("underground_catacomb_001","#mainAges");await at(5,26);
+ assert.equal((await snapshot()).profile,"alpine");assert.equal((await snapshot()).seed,"93117");assert.equal(await page.locator("#world").getAttribute("data-ages-art"),"ready");
+ await page.waitForFunction(()=>document.querySelector("#world").dataset.faunaVisible!==undefined);await save();
+ const crypt=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-side-catacomb-v1")));
+ assert.equal(crypt.state.player.map,"underground_catacomb_001");assert.ok(crypt.state.inventory.some(r=>r.itemId==="sword"));assert.equal(crypt.state.objects["fauna:underground_catacomb_001:v1"].actors.length,4);assert.ok(crypt.state.exploration["underground_catacomb_001:0"]);
+ await page.screenshot({path:"qa-artifacts/ages-wild/11-catacombs.png"});
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await launch("underground_catacomb_001","#mainAgesResume");await at(5,26);
+ assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-cave-route-v1")),approachState);
+ assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-spring-cave-v1")),standaloneCave);
  assert.deepEqual(errors,[]);console.log("AGES-007B WILD browser PASS",JSON.stringify({first,alpine,bridgeSteps:route.length}));
 }finally{await browser.close();}
