@@ -1,3 +1,6 @@
+# Alpha 0.4.9.6 — RPG Integration: wydajność renderowania i audio
+Wspólna pętla renderowania dla NPC i drużyny, ograniczenie pracy HUD i prefetchu pod overlayem, leniwa kolekcja aktorów audio i jednolity moduł dźwięku. Zachowano inkrementalną mgłę 0.4.9.5. [Raport](INTEGRATION-0.4.9.6.md).
+
 # Alpha 0.4.9.5 — RPG Integration: wydajność i odbiór
 Inkrementalna mgła wojny i minimapa, aktualizacja geometrii po zmianach posiadłości, zachowanie odkrytych wnętrz w zapisie i pełna regresja fundamentów. [Raport](INTEGRATION-0.4.9.5.md).
 

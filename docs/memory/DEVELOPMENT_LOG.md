@@ -657,3 +657,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-28 | 0.4.9.4 | F8, mapa i dotyk, resize, flyout; 34/34 Node PASS, 716 URL; browser/Android niepotwierdzone | ../INTEGRATION-0.4.9.4.md |
 
 | 2026-12-28 | 0.4.9.5 | Inkrementalna mgła/minimapa, rewizje geometrii, zapis wnętrz; 138/138 Node PASS; 040079 11/11 CI PASS | ../INTEGRATION-0.4.9.5.md |
+
+| 2026-12-28 | 0.4.9.6 | Render/HUD/SFX na bazie mgły 040080, 39/39 Node PASS, 95 modułów / 716 URL; pomiar FPS i Android otwarte | ../INTEGRATION-0.4.9.6.md |

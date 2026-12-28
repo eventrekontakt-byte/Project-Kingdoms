@@ -1,5 +1,6 @@
-# Alpha 0.4.9.5 — RPG Integration | 2026-12-28
+# Alpha 0.4.9.6 — RPG Integration | 2026-12-28
 
+- Release 040081: wspólna pętla renderowania NPC/drużyny, HUD, prefetch, leniwy SFX i singleton audio; 39/39 Node PASS, 716 URL / 95 modułów; CI oczekuje, brak lokalnego Chromium i pomiaru FPS. [Raport](../INTEGRATION-0.4.9.6.md).
 - Release 040080: inkrementalna mgła/minimapa, rewizje, zapis wnętrz; 138/138 Node PASS, 716 URL / 92 moduły; CI oczekuje. [Raport](../INTEGRATION-0.4.9.5.md).
 - Release 040079: F8, sterowanie, bufor, flyout; 34/34 Node PASS, 716 URL / 91 modułów; 11/11 CI PASS, lokalna przeglądarka niedostępna. [Raport](../INTEGRATION-0.4.9.4.md).
 - Release 040078: granice MFS, wspólny plan przejścia drużyny, aktualizacja eksploracji i zadań; 31/31 Node PASS, 370 miejsc przybycia, offline 715 URL / 89 modułów PASS; 9 PASS, 1 FAIL (F8), 1 oczekuje przy odczycie. [Raport](../INTEGRATION-0.4.9.3.md).
