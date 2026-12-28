@@ -635,3 +635,6 @@ Checkpoint M13 Koronogrodu i regresji. Brak pomiaru limitu rozmowy.
 
 ### 2026-12-28 — 0.4.9.6
 - HEAD, D029, 11/11 CI 040079, render i audio, dołączenie aktualizacji mgły 027b757, 39 Node PASS, 95 modułów i offline PASS. Lokalny Chromium niedostępny. Monitor wysoki (orientacyjnie), checkpoint. Zalecana nowa rozmowa przed dużą partią.
+
+### 2026-12-28 — odbiór CI 0.4.9.6
+- Weryfikacja 11/11 różnych workflow PASS na a95ec67 (push + pull_request), dokumentacja i checkpoint. Monitor niski (orientacyjnie); nie wymaga zmiany czatu. Ręczne urządzenia otwarte.
