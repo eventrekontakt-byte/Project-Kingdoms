@@ -49,7 +49,7 @@ import {loadBrzezinaDev,isBrzezinaDevMap} from "./mfs/brzezina-dev.js?v=1.0.0";
 import {prepareBrzezinaArtwork,drawBrzezina} from "./brzezina-artwork.js?v=2.5.0";
 import {prepareBrzezinaResources} from "./brzezina-resources.js?v=1.0.0";
 import {prepareBrzezinaAges} from "./ages-brzezina.js?v=1.3.0";
-import {loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID} from "./mfs/ages-dev-r050002.js?v=050002";
+import {loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID,SIDE_RIVER_ID,isSidePilot} from "./mfs/ages-dev-r050003.js?v=050003";
 import {prepareAgesArtwork,drawAges,newAgesSeed,agesOptions} from "./ages-visual.js?v=1.9.0";
 import {isBiomeId} from "./ages-biomes.js?v=1.2.0";
 import {setupTutorial,enqueueTutorial,pumpTutorial,tutorialActive,resetTutorialQueue} from "../ui/tutorial.js?v=1.0.1";
@@ -144,7 +144,7 @@ try{$("brzezinaRenderer").value=localStorage.getItem(BRZEZINA_RENDERER_KEY)==="l
 let millInput=null,millArt=null,millPromise=null;
 let agesInput=null,agesArt=null,sideResources=null,agesSeed=null,agesFXTime=0,agesWaterVisible=false,activeAgesSession=false;
 const agesInputs=new Map();
-const agesKeys=id=>id===SIDE_FOREST_ID?{save:"kingdoms-side-forest-west-v1",seed:"kingdoms-side-forest-west-seed-v1",profile:"kingdoms-side-forest-west-profile-v1"}:id===AGES_WILD_ID?{save:"kingdoms-ages-test-002-v1",seed:"kingdoms-ages-test-002-seed-v1",profile:"kingdoms-ages-test-002-profile-v1"}:{save:"kingdoms-ages-test-001-v1",seed:"kingdoms-ages-test-seed-v1",profile:"kingdoms-ages-test-profile-v1"};
+const agesKeys=id=>id===SIDE_RIVER_ID?{save:"kingdoms-side-nyra-east-v1",seed:"kingdoms-side-nyra-east-seed-v1",profile:"kingdoms-side-nyra-east-profile-v1"}:id===SIDE_FOREST_ID?{save:"kingdoms-side-forest-west-v1",seed:"kingdoms-side-forest-west-seed-v1",profile:"kingdoms-side-forest-west-profile-v1"}:id===AGES_WILD_ID?{save:"kingdoms-ages-test-002-v1",seed:"kingdoms-ages-test-002-seed-v1",profile:"kingdoms-ages-test-002-profile-v1"}:{save:"kingdoms-ages-test-001-v1",seed:"kingdoms-ages-test-seed-v1",profile:"kingdoms-ages-test-profile-v1"};
 const currentAgesId=()=>agesInput?.bundle.manifest.mapId||AGES_TEST_ID;
 const npcWorld=createNpcWorld();
 const mapsBase=new URL("../maps/",import.meta.url).href;
@@ -678,7 +678,7 @@ function warmNearbyInterior(now){
  if(!nearest){lastWarmKey="";return;}if(lastWarmKey===nearest.map)return;
  if(interiorArt.warm(mfsScene(nearest.map),interiorTypes.get(nearest.map)))lastWarmKey=nearest.map;
 }
-function activeNature(){return state.player.map==="prologue_001"?prologueArt?.nature:state.player.map==="city_001"?natureArt:state.player.map==="brzezina_001"?brzezinaResources:state.player.map===SIDE_FOREST_ID?sideResources:null;}
+function activeNature(){return state.player.map==="prologue_001"?prologueArt?.nature:state.player.map==="city_001"?natureArt:state.player.map==="brzezina_001"?brzezinaResources:isSidePilot(state.player.map)?sideResources:null;}
 const groundImages=new Map();
 function groundImage(row){const def=itemDefinition(row.itemId),src=def?.sprite||itemIconPath(def);if(!src)return null;if(!groundImages.has(src)){if(groundImages.size>=48)groundImages.delete(groundImages.keys().next().value);const im=new Image();im.onload=()=>{characterRedraw=true;};im.src=new URL("../"+src,import.meta.url).href;groundImages.set(src,im);}const im=groundImages.get(src);return im.complete&&im.naturalWidth?im:null;}
 function drawWorldItems(cx,cy,w,h,size,left,right,top,bottom,depth,fog=null){
@@ -1494,7 +1494,7 @@ function move(dir,fromPath=false){
  const door=doorAt(p.map,p.floor,nx,ny);if(door&&(state.doors[door.id]||door.initial)!=="open"){if(!fromPath)notify(door.name+": użyj Zbadaj / Otwórz (E)");path=[];draw();return false;}
  if(p.map==="site-city1"){const gate=cityGateBarrierAt(nx,ny);if(gate&&state.gateStates[gate.id]==="closed"){if(!fromPath)notify(gate.name+": krata zamknięta — podejdź i użyj Zbadaj");path=[];draw();return false;}}
  const bounds=mapSize(p.map);
- if(p.map===SIDE_FOREST_ID&&(nx<0||ny<0||nx>=bounds.w||ny>=bounds.h)){if(!fromPath)notify("Wyjście do strażnicy — oczekuje na odbiór mapy.");return false;}
+ if(isSidePilot(p.map)&&(nx<0||ny<0||nx>=bounds.w||ny>=bounds.h)){if(!fromPath)notify("Wyjście do "+(p.map===SIDE_FOREST_ID?"strażnicy":"Brzeziny")+" — oczekuje na odbiór mapy.");return false;}
  if(siteForMap(p.map)&&(nx<0||ny<0||nx>=bounds.w||ny>=bounds.h)){
   if(p.map==="prologue_001"||activeCampaignId&&(isBrzezinaDevMap(p.map)||isOldMillMap(p.map))){if(!fromPath)notify("Dalsza podróż zostanie odblokowana wraz z zadaniem głównym.");return false;}
   if(activeCampaignId&&p.map===CITY_MAP){if(nx<0&&canCityTravel(state,"brzezina_001"))void travelCity("brzezina_001");else if(!fromPath)notify("Do Brzeziny prowadzi zachodnia brama. Pozostałe drogi zostaną odblokowane później.");return false;}
@@ -1823,6 +1823,7 @@ async function startAgesPreview(same=false,resume=false,mapId=$("agesMap").value
  let input=agesInputs.get(mapId);
  if(!input){input=await loadAgesDev(mapsBase,fetch,mapId);registerMfs(input.bundle);npcWorld.register(input.bundle);
   for(const building of input.bundle.buildings.values())for(const id of building.floorIds)interiorTypes.set(id,building.type);
+  if(mapId===SIDE_RIVER_ID)registerFishing(input.bundle,input.data);
   agesInputs.set(mapId,input);
  }
  const keys=agesKeys(mapId),stored=localStorage.getItem(keys.seed),previous=stored!==null?Number(stored):null;
@@ -1830,8 +1831,8 @@ async function startAgesPreview(same=false,resume=false,mapId=$("agesMap").value
  let savedVisual=null;if(resume)try{savedVisual=JSON.parse(localStorage.getItem(keys.profile)||"null");}catch{}
  const allowed=id=>isBiomeId(id)||id==="regional"&&!!input.config.regional;
  const selected=$("agesBiome").value,profileId=resume?(allowed(savedVisual?.profileId)?savedVisual.profileId:input.config.profileId):(allowed(selected)?selected:input.config.profileId);
- const seed=mapId===SIDE_FOREST_ID?input.config.seed:resume&&Number.isInteger(savedVisual?.seed)&&savedVisual.seed>=0&&savedVisual.seed<=0xffffffff?savedVisual.seed:same?(valid?previous:input.config.seed):newAgesSeed(valid?previous:null);
- const config={...input.config,profileId:mapId===SIDE_FOREST_ID?input.config.profileId:profileId};$("agesBiome").value=config.profileId;
+ const seed=isSidePilot(mapId)?input.config.seed:resume&&Number.isInteger(savedVisual?.seed)&&savedVisual.seed>=0&&savedVisual.seed<=0xffffffff?savedVisual.seed:same?(valid?previous:input.config.seed):newAgesSeed(valid?previous:null);
+ const config={...input.config,profileId:isSidePilot(mapId)?input.config.profileId:profileId};$("agesBiome").value=config.profileId;
  $("campaignLoadingDetail").textContent="AGES: generowanie grafiki · seed "+seed;
  const base=new URL("../",import.meta.url),resources=input.resources?await prepareSideResources(input,base):null;
  const art=resources?{...await prepareBrzezinaArtwork(input.data,input.bundle.manifest.width,input.bundle.manifest.height,base,{...agesOptions(input.bundle.manifest,config,seed),resourceCells:resources.plan.cells}),seed,profileId:config.profileId,profileVersion:config.profileVersion}:await prepareAgesArtwork(input.bundle.manifest,input.data,base,config,seed);
@@ -1839,13 +1840,14 @@ async function startAgesPreview(same=false,resume=false,mapId=$("agesMap").value
  if(!raw){const payload=freshPayload(),spawn=input.bundle.spawn;
   Object.assign(payload.state.player,spawn,{z:elevationAt(spawn.map,spawn.x,spawn.y,spawn.floor)});
   payload.state.camera={x:spawn.x+.5,y:spawn.y+.5,zoom:1};payload.state.worldMode=false;payload.state.paused=false;
+  if(mapId===SIDE_RIVER_ID){addItems(payload.state.inventory,[{itemId:"fishing-rod",quantity:1},{itemId:"grain",quantity:12}],{owner:"gracz",origin:"dev.fishing-kit",legal:"legal"});}
   raw=JSON.stringify(payload);
  }
  const data=loadGame(raw);if(!data||!(data.player.map===mapId||data.player.map.startsWith(mapId+".")))throw Error("Zapis Test AGES niezgodny. Oryginał zachowany.");
  agesInput=input;agesArt=art;sideResources=resources;agesSeed=seed;agesFXTime=0;localStorage.setItem(keys.seed,String(seed));$("agesMap").value=mapId;activeCampaignId=null;activeAgesSession=true;applyCampaign(data);
  $("activeCampaign").textContent=input.bundle.manifest.name+" · DEV";$("saveStatus").textContent="Osobny zapis AGES";notify(input.bundle.manifest.name+" · seed "+seed);
 }
-$("agesMap").addEventListener("change",()=>{const wild=$("agesMap").value===AGES_WILD_ID;$("agesRegionalOption").disabled=!wild;$("agesRegionalOption").hidden=!wild;$("agesBiome").value=wild?"regional":$("agesMap").value===SIDE_FOREST_ID?"forest-deciduous":"rural-temperate";$("agesBiome").disabled=$("agesMap").value===SIDE_FOREST_ID;});
+$("agesMap").addEventListener("change",()=>{const wild=$("agesMap").value===AGES_WILD_ID;$("agesRegionalOption").disabled=!wild;$("agesRegionalOption").hidden=!wild;$("agesBiome").value=wild?"regional":$("agesMap").value===SIDE_FOREST_ID?"forest-deciduous":$("agesMap").value===SIDE_RIVER_ID?"wetland":"rural-temperate";$("agesBiome").disabled=isSidePilot($("agesMap").value);});
 for(const [id,same] of [["agesNewSeedBtn",false],["agesSameSeedBtn",true]])$(id).addEventListener("click",()=>{
  if(activeCampaignId!==null||combatActive(state)){notify("Test AGES jest dostępny poza walką w DEV.");return;}
  if(activeAgesSession)$("agesMap").value=currentAgesId();
@@ -2534,7 +2536,7 @@ function performInteraction(){if(menuActive()||activeNpc)return;
  const rescue=nearbyObjects(state.player,state).find(o=>o.kind==="rescue_survivor"||o.id==="prologue_001.obj.cage"&&objectActions(o,state).some(a=>a.id==="free_hostages"));if(rescue){showObjectPanel(rescue);return;}
  const surrendered=nearbyObjects(state.player,state).find(o=>o.kind==="surrendered");if(surrendered){showObjectPanel(surrendered);return;}
  const deposit=nearbyObjects(state.player,state).find(o=>o.kind==="mining");if(deposit){showObjectPanel(deposit);return;}
- const worldNearby=nearbyWorldItems(state,activeNature(),mapSize(state.player.map));if(worldNearby.some(e=>e.items.length)||(isBrzezinaDevMap(state.player.map)||state.player.map===SIDE_FOREST_ID)&&worldNearby.some(e=>e.resource)){showWorldItems();return;}
+ const worldNearby=nearbyWorldItems(state,activeNature(),mapSize(state.player.map));if(worldNearby.some(e=>e.items.length)||(isBrzezinaDevMap(state.player.map)||isSidePilot(state.player.map))&&worldNearby.some(e=>e.resource)){showWorldItems();return;}
  const well=nearbyObjects(state.player,state).find(o=>isBrzezinaWell(o)&&wellAccess(state,o.id,{drinkOnly:true}).ok);if(well){showWaterPanel("",well.id);return;}
  const workshop=nearbyObjects(state.player,state).find(o=>craftActions(state,o).length);if(workshop){showObjectPanel(workshop);return;}
  const dining=nearbyObjects(state.player,state).find(o=>(isDiningTable(o)||isInnCounter(o))&&mealAccess(state,o).ok);if(dining){showObjectPanel(dining);return;}

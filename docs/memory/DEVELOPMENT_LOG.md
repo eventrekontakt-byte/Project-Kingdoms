@@ -667,3 +667,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-28 | 0.5.0.1 | 11 rezerwacji, 12 profili, filtry; 22/22 Node PASS, CI otwarte | ../WORLD-EXPANSION-0.5.0.1.md |
 
 | 2026-12-28 | 0.5.0.2 | Las Zachodni MFS review/DEV, zasoby i fauna; testy lokalne | ../WORLD-EXPANSION-0.5.0.2.md |
+
+| 2026-12-28 | 0.5.0.3 | Łęgi Nyry MFS/AGES, współdzielone rybołówstwo, 29/29 Node PASS; D030 | ../WORLD-EXPANSION-0.5.0.3.md |

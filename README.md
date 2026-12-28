@@ -1,3 +1,6 @@
+# Alpha 0.5.0.3 — World Expansion: Łęgi Nyry (DEV)
+Druga fizyczna mapa MFS (112×80), AGES v9 Mokradła, 91 drzew, 24 zasoby, 6 zwierząt, 88 punktów połowu w 4 niezależnych odcinkach. Wspólne zbieractwo, hydrologia i rybołówstwo, bez nowej przeprawy. [Raport](docs/WORLD-EXPANSION-0.5.0.3.md).
+
 # Alpha 0.5.0.2 — World Expansion: Las Zachodni (DEV)
 Pierwsza fizyczna mapa poboczna w MFS (128×112), 305 drzew, 5 polan, 18 stabilnych zasobów, 9 zwierząt, wydzielony zapis DEV, mgła i odnawianie części zasobów. Rezerwacja atlasu pozostaje planowana do odbioru mapy. [Raport](docs/WORLD-EXPANSION-0.5.0.2.md).
 

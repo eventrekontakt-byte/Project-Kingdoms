@@ -647,3 +647,6 @@ Checkpoint atlasu z 11 rezerwacjami. Testy lokalne zakończone; zdalny odbiór o
 
 ### 2026-12-28 — 0.5.0.2
 Checkpoint fizycznej mapy DEV. Ocena kontekstu: wysokie, pojemność nieustalona; przed kolejną partią odczytać handover.
+
+### 2026-12-28 — 0.5.0.3
+Checkpoint fizycznej mapy nadrzecznej DEV i regresji testu przeglądarkowego. Ocena kontekstu: wysokie, pojemność nieustalona; przed kolejną partią odczytać handover.

@@ -1,0 +1,146 @@
+[
+  {
+    "id": "river_nyra_east_001.resource.01",
+    "x": 20,
+    "y": 5,
+    "assetId": "gather_reed"
+  },
+  {
+    "id": "river_nyra_east_001.resource.02",
+    "x": 24,
+    "y": 6,
+    "assetId": "gather_wild_flax"
+  },
+  {
+    "id": "river_nyra_east_001.resource.03",
+    "x": 21,
+    "y": 12,
+    "assetId": "herb_mint"
+  },
+  {
+    "id": "river_nyra_east_001.resource.04",
+    "x": 25,
+    "y": 13,
+    "assetId": "herb_mint"
+  },
+  {
+    "id": "river_nyra_east_001.resource.05",
+    "x": 28,
+    "y": 19,
+    "assetId": "gather_reed"
+  },
+  {
+    "id": "river_nyra_east_001.resource.06",
+    "x": 32,
+    "y": 20,
+    "assetId": "gather_wild_flax"
+  },
+  {
+    "id": "river_nyra_east_001.resource.07",
+    "x": 28,
+    "y": 25,
+    "assetId": "herb_mint"
+  },
+  {
+    "id": "river_nyra_east_001.resource.08",
+    "x": 32,
+    "y": 26,
+    "assetId": "herb_mint"
+  },
+  {
+    "id": "river_nyra_east_001.resource.09",
+    "x": 25,
+    "y": 32,
+    "assetId": "gather_reed"
+  },
+  {
+    "id": "river_nyra_east_001.resource.10",
+    "x": 29,
+    "y": 33,
+    "assetId": "gather_wild_flax"
+  },
+  {
+    "id": "river_nyra_east_001.resource.11",
+    "x": 16,
+    "y": 39,
+    "assetId": "herb_mint"
+  },
+  {
+    "id": "river_nyra_east_001.resource.12",
+    "x": 20,
+    "y": 40,
+    "assetId": "herb_mint"
+  },
+  {
+    "id": "river_nyra_east_001.resource.13",
+    "x": 19,
+    "y": 45,
+    "assetId": "gather_reed"
+  },
+  {
+    "id": "river_nyra_east_001.resource.14",
+    "x": 23,
+    "y": 46,
+    "assetId": "gather_wild_flax"
+  },
+  {
+    "id": "river_nyra_east_001.resource.15",
+    "x": 23,
+    "y": 52,
+    "assetId": "herb_mint"
+  },
+  {
+    "id": "river_nyra_east_001.resource.16",
+    "x": 27,
+    "y": 53,
+    "assetId": "herb_mint"
+  },
+  {
+    "id": "river_nyra_east_001.resource.17",
+    "x": 30,
+    "y": 59,
+    "assetId": "gather_reed"
+  },
+  {
+    "id": "river_nyra_east_001.resource.18",
+    "x": 34,
+    "y": 60,
+    "assetId": "gather_wild_flax"
+  },
+  {
+    "id": "river_nyra_east_001.resource.19",
+    "x": 25,
+    "y": 66,
+    "assetId": "herb_mint"
+  },
+  {
+    "id": "river_nyra_east_001.resource.20",
+    "x": 29,
+    "y": 67,
+    "assetId": "herb_mint"
+  },
+  {
+    "id": "river_nyra_east_001.resource.21",
+    "x": 23,
+    "y": 73,
+    "assetId": "gather_reed"
+  },
+  {
+    "id": "river_nyra_east_001.resource.22",
+    "x": 27,
+    "y": 74,
+    "assetId": "gather_wild_flax"
+  },
+  {
+    "id": "river_nyra_east_001.resource.23",
+    "x": 20,
+    "y": 77,
+    "assetId": "herb_mint"
+  },
+  {
+    "id": "river_nyra_east_001.resource.24",
+    "x": 24,
+    "y": 76,
+    "assetId": "herb_mint"
+  }
+]

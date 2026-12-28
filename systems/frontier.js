@@ -11,6 +11,7 @@ export const regional={
  brigand:profile("Zbrojny rozbójnik",65,9,"#55626d",[["mace"],["shield"],["coins",7],["bronze-clasp"]])
 };
 const populations={
+ river_nyra_east_001:"rabbit roe rabbit rabbit roe rabbit",
  forest_west_001:"roe rabbit fox rabbit wolf roe rabbit wolf fox",
  "brzezina_001.lowy":"wolf raider rabbit fox boar roe cutthroat raven skeleton brigand",
  brzezina_001:"rabbit roe fox rabbit raven fox roe rabbit",

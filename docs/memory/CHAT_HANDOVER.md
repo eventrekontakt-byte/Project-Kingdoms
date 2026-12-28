@@ -1,5 +1,5 @@
-# Alpha 0.5.0.2 — World Expansion: Las Zachodni (DEV)
-- Main b460100, 0.4.9.6. PR #4 (050000) 11/11 różnych workflow PASS; PR #5 (050001) 10/10 zarejestrowanych workflow PASS, brak City NPC. 050002 rozwija oba PR.
-- Pierwsza fizyczna mapa poboczna w MFS (128×112), 305 drzew, 5 polan, 18 stabilnych zasobów, 9 zwierząt, wydzielony zapis DEV, mgła i odnawianie części zasobów. Rezerwacja atlasu pozostaje planowana do odbioru mapy. [Raport](../WORLD-EXPANSION-0.5.0.2.md). Lokalny MFS 0 ERROR/0 WARNING, 27/27 zestawów Node PASS; 95 modułów / 728 URL; browser rozszerzony, lokalnie nieuruchomiony.
-- Następne: CI, odbiór graficzny Lasu Zachodniego, kandydat Łęgi Nyry; realna bramka do strażnicy po odbiorze. Brak poszerzenia głównej fabuły poza Gogosa.
-- [D029](../PRODUCTION-ROADMAP-1.0.md), [BACKLOG](BACKLOG.md), [WORK_RULES](WORK_RULES.md).
+# Alpha 0.5.0.3 — World Expansion: Łęgi Nyry (DEV)
+- Main b460100, 0.4.9.6. PR #4 (050000) 11/11 workflow PASS; #5 (050001) 10/10 zarejestrowanych PASS. #6 (050002) AGES Wild FAIL (test snapshot przed autozapisem), poprawione w 050003, CI nowej wersji do odbioru.
+- Druga fizyczna mapa MFS (112×80), AGES v9 Mokradła, 91 drzew, 24 zasoby, 6 zwierząt, 88 punktów połowu w 4 niezależnych odcinkach. Wspólne zbieractwo, hydrologia i rybołówstwo, bez nowej przeprawy. 29/29 Node PASS, 95 modułów / 739 URL, MFS 0 ERROR/0 WARNING. [Raport](../WORLD-EXPANSION-0.5.0.3.md). Browser test rozszerzony, lokalnie nieuruchomiony.
+- D030: każda nowa lokacja poboczna używa AGES, nie duplikować generatora; MFS pozostaje stabilną geometrią. Następne: potwierdzenie CI, odbiór graficzny dwóch map i Stara strażnica jako kandydat fizycznego połączenia. Nie rozszerzać fabuły poza Gogosa.
+- Obowiązuje [D029](../PRODUCTION-ROADMAP-1.0.md), [D030](DECISIONS.md), [BACKLOG](BACKLOG.md), [WORK_RULES](WORK_RULES.md).

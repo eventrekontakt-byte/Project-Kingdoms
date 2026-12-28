@@ -46,12 +46,23 @@ try{
  await page.screenshot({path:"qa-artifacts/ages-wild/03-alpine.png"});
  await back();await launch("ages_test_001","#mainAgesResume");await at(39,44);const final=await slots();assert.equal(final["kingdoms-ages-test-001-v1"],one["kingdoms-ages-test-001-v1"]);
  assert.equal(final["kingdoms-dev-sandbox-v1"],before["kingdoms-dev-sandbox-v1"]);assert.equal(final["kingdoms-campaigns-v1"],before["kingdoms-campaigns-v1"]);
- await back();await launch("forest_west_001","#mainAges");await at(123,63);
+ await back();const beforeForest=await slots();await launch("forest_west_001","#mainAges");await at(123,63);
  assert.equal((await snapshot()).profile,"forest-deciduous");await page.waitForFunction(()=>document.querySelector("#world").dataset.faunaVisible!==undefined);await save();
  const forestSave=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-side-forest-west-v1")));
  assert.equal(forestSave.state.player.map,"forest_west_001");assert.equal(forestSave.state.objects["fauna:forest_west_001:v1"].actors.length,9);
  await page.screenshot({path:"qa-artifacts/ages-wild/04-forest-pilot.png"});
  await page.reload({waitUntil:"domcontentloaded"});await menu();await launch("forest_west_001","#mainAgesResume");await at(123,63);
- assert.deepEqual(await slots(),final);
+ assert.deepEqual(await slots(),beforeForest);
+ await back();const beforeRiver=await slots(),savedForest=await page.evaluate(()=>localStorage.getItem("kingdoms-side-forest-west-v1"));
+ await launch("river_nyra_east_001","#mainAges");await at(42,3);
+ const nyra=await snapshot();assert.equal(nyra.profile,"wetland");assert.equal(nyra.bodies,"1");assert.equal(nyra.bridges,"0");
+ const fishing=await page.evaluate(async()=>{const {mfsScene}=await import("/engine/mfs/core.js?v=0.3.29"),{fishingSpot}=await import("/systems/brzezina-fishing.js?v=1.0.0"),s=mfsScene("river_nyra_east_001");const ids=new Set();let count=0;for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++){const spot=fishingSpot({player:{map:s.id,floor:0,x,y}});if(spot){ids.add(spot.id);count++;}}return {count,reaches:ids.size};});
+ assert.deepEqual(fishing,{count:88,reaches:4});
+ await page.waitForFunction(()=>document.querySelector("#world").dataset.faunaVisible!==undefined);await save();
+ const riverSave=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-side-nyra-east-v1")));
+ assert.equal(riverSave.state.player.map,"river_nyra_east_001");assert.ok(riverSave.state.inventory.some(x=>x.itemId==="fishing-rod"));assert.equal(riverSave.state.objects["fauna:river_nyra_east_001:v1"].actors.length,6);
+ await page.screenshot({path:"qa-artifacts/ages-wild/05-nyra-pilot.png"});
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await launch("river_nyra_east_001","#mainAgesResume");await at(42,3);
+ assert.deepEqual(await slots(),beforeRiver);assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-forest-west-v1")),savedForest);
  assert.deepEqual(errors,[]);console.log("AGES-007B WILD browser PASS",JSON.stringify({first,alpine,bridgeSteps:route.length}));
 }finally{await browser.close();}

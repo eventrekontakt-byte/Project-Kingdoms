@@ -1,0 +1,1003 @@
+[
+  {
+    "id": "river_nyra_east_001.tree.001",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 49,
+      "y": 8
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.002",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 52,
+      "y": 8
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.003",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 56,
+      "y": 7
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.004",
+    "type": "tree",
+    "name": "Wierzba",
+    "geometry": {
+      "type": "point",
+      "x": 49,
+      "y": 12
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.005",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 53,
+      "y": 11
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.006",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 55,
+      "y": 10
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.007",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 60,
+      "y": 11
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.008",
+    "type": "tree",
+    "name": "Wierzba",
+    "geometry": {
+      "type": "point",
+      "x": 45,
+      "y": 15
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.009",
+    "type": "tree",
+    "name": "Wierzba",
+    "geometry": {
+      "type": "point",
+      "x": 57,
+      "y": 15
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.010",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 81,
+      "y": 16
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.011",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 85,
+      "y": 16
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.012",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 48,
+      "y": 19
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.013",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 51,
+      "y": 18
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.014",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 55,
+      "y": 20
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.015",
+    "type": "tree",
+    "name": "Wierzba",
+    "geometry": {
+      "type": "point",
+      "x": 60,
+      "y": 19
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.016",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 63,
+      "y": 20
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.017",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 68,
+      "y": 19
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.018",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 72,
+      "y": 18
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.019",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 83,
+      "y": 18
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.020",
+    "type": "tree",
+    "name": "Wierzba",
+    "geometry": {
+      "type": "point",
+      "x": 89,
+      "y": 20
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.021",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 49,
+      "y": 22
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.022",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 63,
+      "y": 22
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.023",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 67,
+      "y": 22
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.024",
+    "type": "tree",
+    "name": "Wierzba",
+    "geometry": {
+      "type": "point",
+      "x": 72,
+      "y": 24
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.025",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 75,
+      "y": 22
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.026",
+    "type": "tree",
+    "name": "Wierzba",
+    "geometry": {
+      "type": "point",
+      "x": 79,
+      "y": 24
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.027",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 88,
+      "y": 24
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.028",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 92,
+      "y": 24
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.029",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 64,
+      "y": 28
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.030",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 67,
+      "y": 28
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.031",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 71,
+      "y": 27
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.032",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 76,
+      "y": 28
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.033",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 81,
+      "y": 26
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.034",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 85,
+      "y": 27
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.035",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 87,
+      "y": 27
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.036",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 96,
+      "y": 27
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.037",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 64,
+      "y": 30
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.038",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 69,
+      "y": 32
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.039",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 72,
+      "y": 31
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.040",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 75,
+      "y": 31
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.041",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 84,
+      "y": 30
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.042",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 88,
+      "y": 31
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.043",
+    "type": "tree",
+    "name": "Wierzba",
+    "geometry": {
+      "type": "point",
+      "x": 91,
+      "y": 32
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.044",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 63,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.045",
+    "type": "tree",
+    "name": "Wierzba",
+    "geometry": {
+      "type": "point",
+      "x": 72,
+      "y": 34
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.046",
+    "type": "tree",
+    "name": "Wierzba",
+    "geometry": {
+      "type": "point",
+      "x": 77,
+      "y": 35
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.047",
+    "type": "tree",
+    "name": "Wierzba",
+    "geometry": {
+      "type": "point",
+      "x": 81,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.048",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 84,
+      "y": 35
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.049",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 89,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.050",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 92,
+      "y": 35
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.051",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 96,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.052",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 77,
+      "y": 40
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.053",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 85,
+      "y": 40
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.054",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 89,
+      "y": 40
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.055",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 65,
+      "y": 54
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.056",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 71,
+      "y": 54
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.057",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 75,
+      "y": 56
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.058",
+    "type": "tree",
+    "name": "Wierzba",
+    "geometry": {
+      "type": "point",
+      "x": 83,
+      "y": 56
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.059",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 96,
+      "y": 55
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.060",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 100,
+      "y": 56
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.061",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 105,
+      "y": 55
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.062",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 67,
+      "y": 58
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.063",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 81,
+      "y": 59
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.064",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 95,
+      "y": 60
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.065",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 101,
+      "y": 59
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.066",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 104,
+      "y": 60
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.067",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 109,
+      "y": 60
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.068",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 59,
+      "y": 62
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.069",
+    "type": "tree",
+    "name": "Wierzba",
+    "geometry": {
+      "type": "point",
+      "x": 63,
+      "y": 62
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.070",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 79,
+      "y": 64
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.071",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 83,
+      "y": 63
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.072",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 91,
+      "y": 62
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.073",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 96,
+      "y": 63
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.074",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 100,
+      "y": 63
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.075",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 104,
+      "y": 62
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.076",
+    "type": "tree",
+    "name": "Wierzba",
+    "geometry": {
+      "type": "point",
+      "x": 57,
+      "y": 66
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.077",
+    "type": "tree",
+    "name": "Wierzba",
+    "geometry": {
+      "type": "point",
+      "x": 63,
+      "y": 68
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.078",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 72,
+      "y": 66
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.079",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 77,
+      "y": 67
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.080",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 80,
+      "y": 68
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.081",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 96,
+      "y": 68
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.082",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 109,
+      "y": 67
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.083",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 57,
+      "y": 71
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.084",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 72,
+      "y": 70
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.085",
+    "type": "tree",
+    "name": "Wierzba",
+    "geometry": {
+      "type": "point",
+      "x": 97,
+      "y": 71
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.086",
+    "type": "tree",
+    "name": "Olsza",
+    "geometry": {
+      "type": "point",
+      "x": 99,
+      "y": 71
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.087",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 104,
+      "y": 72
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.088",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 79,
+      "y": 74
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.089",
+    "type": "tree",
+    "name": "Wierzba",
+    "geometry": {
+      "type": "point",
+      "x": 95,
+      "y": 74
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.090",
+    "type": "tree",
+    "name": "Topola",
+    "geometry": {
+      "type": "point",
+      "x": 101,
+      "y": 74
+    },
+    "blocking": true
+  },
+  {
+    "id": "river_nyra_east_001.tree.091",
+    "type": "tree",
+    "name": "Wierzba",
+    "geometry": {
+      "type": "point",
+      "x": 103,
+      "y": 76
+    },
+    "blocking": true
+  }
+]
