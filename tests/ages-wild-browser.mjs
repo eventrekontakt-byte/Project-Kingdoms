@@ -89,5 +89,16 @@ try{
  const isolated=await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),Object.keys(independent));assert.deepEqual(isolated,independent);
  assert.deepEqual(await slots(),beforeWatchtower);
  await page.screenshot({path:"qa-artifacts/ages-wild/08-linked-forest.png"});
+ await back();const routeSave=await page.evaluate(()=>localStorage.getItem("kingdoms-side-route-v1"));
+ await launch("underground_cave_001","#mainAges");await at(4,23);
+ assert.equal((await snapshot()).profile,"alpine");assert.equal((await snapshot()).seed,"19371");
+ await page.waitForFunction(()=>document.querySelector("#world").dataset.faunaVisible!==undefined);
+ await save();const cave=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-side-spring-cave-v1")));
+ assert.equal(cave.state.player.map,"underground_cave_001");assert.ok(cave.state.inventory.some(r=>r.itemId==="pickaxe"));assert.equal(cave.state.objects["fauna:underground_cave_001:v1"].actors.length,2);
+ assert.ok(cave.state.exploration["underground_cave_001:0"]);
+ await page.screenshot({path:"qa-artifacts/ages-wild/09-spring-cave.png"});
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await launch("underground_cave_001","#mainAgesResume");await at(4,23);
+ assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-route-v1")),routeSave);
+ assert.deepEqual(await slots(),beforeWatchtower);
  assert.deepEqual(errors,[]);console.log("AGES-007B WILD browser PASS",JSON.stringify({first,alpine,bridgeSteps:route.length}));
 }finally{await browser.close();}

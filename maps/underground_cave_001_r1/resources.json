@@ -1,0 +1,38 @@
+[
+  {
+    "id": "underground_cave_001.resource.01",
+    "x": 7,
+    "y": 24,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "underground_cave_001.resource.02",
+    "x": 15,
+    "y": 21,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "underground_cave_001.resource.03",
+    "x": 19,
+    "y": 12,
+    "assetId": "gather_moss"
+  },
+  {
+    "id": "underground_cave_001.resource.04",
+    "x": 26,
+    "y": 18,
+    "assetId": "gather_moss"
+  },
+  {
+    "id": "underground_cave_001.resource.05",
+    "x": 28,
+    "y": 5,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "underground_cave_001.resource.06",
+    "x": 10,
+    "y": 6,
+    "assetId": "gather_moss"
+  }
+]

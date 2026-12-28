@@ -656,3 +656,6 @@ Checkpoint fizycznej Strażnicy DEV oraz korekty regresji AGES. Ocena kontekstu:
 
 ### 2026-12-28 — 0.5.0.5
 Checkpoint połączenia dwóch map DEV. Ocena kontekstu: wysokie, pojemność nieustalona; przed kolejną partią odczytać handover.
+
+### 2026-12-28 — 0.5.0.6
+Checkpoint adaptacji istniejącego prototypu podziemia. Ocena kontekstu: wysokie, pojemność nieustalona; przed kolejną partią odczytać handover.

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "underground_cave_001.deposit.iron1",
+    "map": "underground_cave_001",
+    "x": 10,
+    "y": 21,
+    "capacity": 12,
+    "richness": 0,
+    "itemId": "iron-ore",
+    "name": "Złoże rudy żelaza"
+  },
+  {
+    "id": "underground_cave_001.deposit.iron2",
+    "map": "underground_cave_001",
+    "x": 26,
+    "y": 11,
+    "capacity": 18,
+    "richness": 1,
+    "itemId": "iron-ore",
+    "name": "Złoże rudy żelaza"
+  },
+  {
+    "id": "underground_cave_001.deposit.iron3",
+    "map": "underground_cave_001",
+    "x": 32,
+    "y": 5,
+    "capacity": 24,
+    "richness": 2,
+    "itemId": "iron-ore",
+    "name": "Złoże rudy żelaza"
+  }
+]

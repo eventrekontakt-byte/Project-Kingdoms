@@ -1,0 +1,43 @@
+[
+  {
+    "id": "underground_cave_001.o2",
+    "type": "wood_crates_outdoor",
+    "name": "Skrytka dawnych poszukiwaczy",
+    "geometry": {
+      "type": "rect",
+      "x": 7,
+      "y": 5,
+      "w": 2,
+      "h": 1
+    },
+    "blocking": true,
+    "container": true,
+    "loot": [
+      {
+        "itemId": "coins",
+        "quantity": 9
+      },
+      {
+        "itemId": "bandage",
+        "quantity": 2
+      },
+      {
+        "itemId": "road-ration",
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "id": "underground_cave_001.o4",
+    "type": "outdoor_campfire",
+    "name": "Wygasłe obozowisko",
+    "geometry": {
+      "type": "rect",
+      "x": 5,
+      "y": 21,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false
+  }
+]

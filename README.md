@@ -1,3 +1,6 @@
+# Alpha 0.5.0.6 — World Expansion: Jaskinia Źródeł (DEV)
+Adaptacja istniejącego prototypu podziemia 38×28 do AGES v9, dwa zbiorniki, 6 zasobów, 3 wyczerpywalne złoża żelaza, 2 wilki, skrytka, mgła i własny zapis DEV. Bez aktywacji kampanii. [Raport](docs/WORLD-EXPANSION-0.5.0.6.md).
+
 # Alpha 0.5.0.5 — World Expansion: połączony szlak DEV
 Dwukierunkowe przejścia piesze Las Zachodni ↔ Stara Strażnica, istniejące MFS/AGES, wspólny stan obu map i niezależny slot zapisu. Brak aktywacji w kampanii. [Raport](docs/WORLD-EXPANSION-0.5.0.5.md).
 

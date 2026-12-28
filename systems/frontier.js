@@ -11,6 +11,7 @@ export const regional={
  brigand:profile("Zbrojny rozbójnik",65,9,"#55626d",[["mace"],["shield"],["coins",7],["bronze-clasp"]])
 };
 const populations={
+ underground_cave_001:"wolf wolf",
  watchtower_001:"cutthroat cutthroat cutthroat",
  river_nyra_east_001:"rabbit roe rabbit rabbit roe rabbit",
  forest_west_001:"roe rabbit fox rabbit wolf roe rabbit wolf fox",
@@ -23,6 +24,7 @@ const populations={
 };
 export const regionalMap=id=>Object.hasOwn(populations,id);
 export function population(scene){
+ if(scene.id==="underground_cave_001")return [[27,20],[11,8]].map(([x,y],i)=>({id:"fauna."+scene.id+".wolf."+i,species:"wolf",x,y}));
  if(scene.id==="watchtower_001")return [[20,19],[28,22],[30,30]].map(([x,y],i)=>({id:"fauna."+scene.id+".cutthroat."+i,species:"cutthroat",x,y}));
  return populations[scene.id].split(" ").map((species,i)=>({id:"fauna."+scene.id+"."+species+"."+i,species,x:Math.floor(scene.width*(.1+((i*37+13)%80)/100)),y:Math.floor(scene.height*(.1+((i*51+7)%80)/100))}));
 }
