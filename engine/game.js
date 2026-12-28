@@ -2578,7 +2578,7 @@ function openGameAtlas(){
  const canOpen=()=>!menuActive()&&!activeNpc&&!interiorLoading&&!combatActive(state)&&!strategic.active();
  if(!canOpen()){notify("Atlas jest dostępny poza rozmową, walką i ekranami gry.");return;}
  interfaceUI.closeOnOverlay();
- openAtlas({mapId:state.player.map,canOpen,onOpen:()=>{path=[];drag=null;keyboardQueued=null;keyboardDirection=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();},onError:notify});
+ openAtlas({getContext:()=>({mapId:state.player.map,campaign:!!activeCampaignId,exploration:state.exploration,knownMapIds:activeCampaignId?["prologue_001",...(admittedBrzezina(state)?["brzezina_001"]:[]),...(admittedCity(state)?["city_001"]:[])]:[]}),canOpen,onOpen:()=>{path=[];drag=null;keyboardQueued=null;keyboardDirection=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();},onError:notify});
 }
 $("openWorldAtlas").addEventListener("click",openGameAtlas);
 $("worldMapMobile").addEventListener("click",()=>{if(strategic.active())strategic.close();else openGameAtlas();});

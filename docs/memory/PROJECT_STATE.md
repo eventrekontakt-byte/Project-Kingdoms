@@ -1,5 +1,6 @@
-# Alpha 0.4.9.6 — RPG Integration | 2026-12-28
+# Alpha 0.5.0.0 — World Expansion | 2026-12-28
 
+- Release 050000: atlas kampanii, aktualna pozycja, odkrycie, blokada roboczej trasy, Koronogród; 22/22 Node PASS, 95 modułów / 716 URL, CI oczekuje. [Raport](../WORLD-EXPANSION-0.5.0.0.md).
 - Release 040081: wspólna pętla renderowania NPC/drużyny, HUD, prefetch, leniwy SFX i singleton audio; 39/39 Node PASS, 716 URL / 95 modułów; 11/11 różnych workflow CI PASS, brak lokalnego Chromium i pomiaru FPS. [Raport](../INTEGRATION-0.4.9.6.md).
 - Release 040080: inkrementalna mgła/minimapa, rewizje, zapis wnętrz; 138/138 Node PASS, 716 URL / 92 moduły; 10 PASS / 1 anulowany; brakujący workflow zaliczony na 040081. [Raport](../INTEGRATION-0.4.9.5.md).
 - Release 040079: F8, sterowanie, bufor, flyout; 34/34 Node PASS, 716 URL / 91 modułów; 11/11 CI PASS, lokalna przeglądarka niedostępna. [Raport](../INTEGRATION-0.4.9.4.md).
@@ -20,4 +21,4 @@
 - Istnieją m.in. dialogi, DNS, ekwipunek, walka, rozwój, handel, rzemiosło, rolnictwo, budowanie, warsztaty, remonty, atlas, pogoda, fauna, Poligon DEV.
 - Główna fabuła kończy się u Gogosa. Nie rozszerzać bez zgody.
 - Node PASS: M11, kampania, rozmowy i wydobycie. CI 040074: wszystkie 11 workflow PASS, w tym legacy/AGES browser i offline. Ręczny odbiór PC/Android/PWA pozostaje otwarty.
-- Następna partia: publikacja PR #3 (040081), odbiór automatyczny 0.4.9 zakończony; potem 0.5.0 World Expansion według D029; fizyczny odbiór urządzeń pozostaje otwarty. Zob. [checkpoint](CHAT_HANDOVER.md) i [backlog](BACKLOG.md).
+- Następna partia: 0.5.0 — odbiór atlasu, integracja prawdziwych traktów i bramek MFS, PMG według D029 według D029; fizyczny odbiór urządzeń pozostaje otwarty. Zob. [checkpoint](CHAT_HANDOVER.md) i [backlog](BACKLOG.md).

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 2,
+  "revision": 3,
   "status": "draft",
   "dimension": "Minarol",
   "region": "Dolina Koronna",
@@ -313,14 +313,14 @@
     },
     {
       "id": "city",
-      "name": "Miasto 1",
+      "name": "Koronogród",
       "mapId": "city_001",
       "kind": "city",
       "status": "review",
       "x": 22,
       "y": 48,
       "manifest": "city_001_r2/manifest.json",
-      "description": "Na zachód od Nyry. Rozbudowany prototyp miasta z własną gospodarką i mieszkańcami; nazwa robocza."
+      "description": "Na zachód od Nyry. Miasto z własną gospodarką, mieszkańcami i murami miejskimi."
     }
   ],
   "connections": [

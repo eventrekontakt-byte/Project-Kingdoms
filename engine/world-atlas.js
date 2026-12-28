@@ -57,15 +57,16 @@ export function connectionMetrics(data,c){
 }
 // Deterministic lowest walking-time route across explicit links. For preview
 // only; no teleportation, unlock, reward or world-clock change.
-export function atlasRoute(data,from,to){
- if(!data.locations.some(l=>l.id===from)||!data.locations.some(l=>l.id===to))return null;
+export function atlasRoute(data,from,to,{allowedIds=null}={}){
+ const allowed=id=>!allowedIds||allowedIds.has(id);
+ if(!allowed(from)||!allowed(to)||!data.locations.some(l=>l.id===from)||!data.locations.some(l=>l.id===to))return null;
  const best=new Map([[from,0]]),parents=new Map(),queue=[from];
  while(queue.length){
   queue.sort((a,b)=>best.get(a)-best.get(b)||a.localeCompare(b));const id=queue.shift(),cost=best.get(id);
   if(id===to)break;
   for(const c of data.connections){
    if(c.from!==id&&c.to!==id)continue;
-   const next=c.from===id?c.to:c.from,m=connectionMetrics(data,c),total=cost+m.minutes;
+   const next=c.from===id?c.to:c.from;if(!allowed(next))continue;const m=connectionMetrics(data,c),total=cost+m.minutes;
    if(total>=(best.get(next)??Infinity))continue;
    best.set(next,total);parents.set(next,{previous:id,connection:c,...m});if(!queue.includes(next))queue.push(next);
   }
@@ -85,4 +86,32 @@ export function validateAtlasRegistry(data,world,manifests={}){
   if(manifests[loc.id]&&manifests[loc.id].mapId!==loc.mapId)throw Error("Niezgodne ID mapy: "+loc.id);
  }
  return true;
+}
+
+
+// Resolve the registered parent of an MFS interior without pretending an
+// unregistered map (e.g. the Old Mill or Poligon) is the Rocky Pass.
+export function atlasLocationForMap(data,mapId){
+ if(typeof mapId!=="string")return null;
+ return data.locations.find(l=>l.status!=="planned"&&(mapId===l.mapId||mapId.startsWith(l.mapId+".")))||null;
+}
+export function atlasContext(data,{mapId=null,campaign=false,exploration={},knownMapIds=[]}={}){
+ const currentId=atlasLocationForMap(data,mapId)?.id||null,visitedIds=new Set(),knownIds=new Set();
+ const resolve=(map,set)=>{const l=atlasLocationForMap(data,map);if(l)set.add(l.id);};
+ for(const key of Object.keys(exploration||{})){
+  const separator=key.lastIndexOf(":");
+  if(separator>0&&/^\d+$/.test(key.slice(separator+1)))resolve(key.slice(0,separator),visitedIds);
+ }
+ if(currentId)visitedIds.add(currentId);
+ for(const id of knownMapIds)resolve(id,knownIds);
+ for(const id of visitedIds)knownIds.add(id);
+ const visibleIds=new Set(data.locations.filter(l=>!campaign||knownIds.has(l.id)).map(l=>l.id));
+ const originId=currentId||data.locations.find(l=>visibleIds.has(l.id))?.id||null;
+ return {currentId,visitedIds,visibleIds,originId,campaign:!!campaign};
+}
+export function atlasPreview(data,from,to,context){
+ const route=atlasRoute(data,from,to,{allowedIds:context?.visibleIds||null});
+ if(!route)return null;
+ const ids=[from,...route.legs.map(l=>l.to)];
+ return {...route,planned:ids.some(id=>data.locations.find(l=>l.id===id)?.status==="planned")};
 }

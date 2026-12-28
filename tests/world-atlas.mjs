@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {atlasRoute,validateAtlas,validateAtlasRegistry,connectionMetrics} from "../engine/world-atlas.js";
+import {atlasRoute,validateAtlas,validateAtlasRegistry,connectionMetrics,atlasLocationForMap,atlasContext,atlasPreview} from "../engine/world-atlas.js";
 const json=async path=>JSON.parse(await readFile(new URL("../"+path,import.meta.url),"utf8"));
 const data=await json("maps/atlas-region-v1.json"),world=await json("maps/world.json");
 assert.equal(validateAtlas(data),data);
@@ -98,3 +98,30 @@ assert.ok(Math.abs(regionScreen.x+detail.source[0]*regionScreen.scale-regionCam.
 assert.ok(Math.abs(regionScreen.y+detail.source[1]*regionScreen.scale-regionCam.y)<1e-10);
 const badView=structuredClone(data);badView.detailView.source[0]=1500;assert.throws(()=>validateDetailView(badView));
 console.log("PASS physical-plate crop, Nyra registration, all route geometry, continuous reversible camera projection");
+
+
+// Campaign information is scoped to the real map and known/visited locations,
+// never to the draft graph's suggested locations.
+assert.equal(atlasLocationForMap(data,"city_001.b007.f0").id,"city");
+assert.equal(atlasLocationForMap(data,"brzezina_001.b001.f0").id,"brzezina");
+assert.equal(atlasLocationForMap(data,"city_001_fake"),null);
+assert.equal(atlasLocationForMap(data,"old_mill_001"),null);
+assert.equal(atlasLocationForMap(data,"farm_001"),null);
+const first=atlasContext(data,{mapId:"prologue_001",campaign:true});
+assert.equal(first.currentId,"rocky-pass");assert.deepEqual([...first.visibleIds],["rocky-pass"]);
+assert.equal(atlasPreview(data,"rocky-pass","brzezina",first),null);
+const exploration={"prologue_001:0":{}, "brzezina_001.b001.f0:0":{}, "farm_001:0":{}};
+const before=JSON.stringify(exploration);
+const village=atlasContext(data,{mapId:"brzezina_001.b001.f0",campaign:true,exploration,knownMapIds:["city_001"]});
+assert.equal(village.currentId,"brzezina");assert.deepEqual([...village.visibleIds],["rocky-pass","brzezina","city"]);
+assert.equal(village.visitedIds.has("city"),false);assert.equal(village.visitedIds.has("brzezina"),true);
+assert.equal(atlasPreview(data,"brzezina","city",village),null,"cannot traverse unknown/proposed crossing");
+assert.ok(atlasPreview(data,"brzezina","rocky-pass",village));
+assert.equal(JSON.stringify(exploration),before,"atlas is read-only");
+const dev=atlasContext(data,{mapId:"old_mill_001",campaign:false});
+assert.equal(dev.currentId,null);assert.equal(dev.visibleIds.size,6);assert.ok(atlasPreview(data,"brzezina","city",dev).planned);
+const offmap=atlasContext(data,{mapId:"old_mill_001",campaign:true,exploration});
+assert.equal(offmap.currentId,null);assert.equal(offmap.visibleIds.has("brzezina"),true);
+assert.equal(atlasContext(data,{campaign:true}).originId,null);
+assert.equal(data.locations.find(l=>l.id==="city").name,"Koronogród");
+console.log("PASS campaign atlas: known/visited/current, MFS interiors, draft route guard, no save mutation");

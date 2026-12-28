@@ -1,4 +1,4 @@
-import {validateAtlas,validateAtlasRegistry,atlasRoute} from "../engine/world-atlas.js?v=2.0.0";
+import {validateAtlas,validateAtlasRegistry,atlasContext,atlasPreview} from "../engine/world-atlas.js?v=2.0.0";
 import {AtlasCamera} from "../engine/atlas-camera.js?v=1.0.0";
 import {validateWorldAreas,hitWorldArea,areaBounds} from "../engine/atlas-areas.js?v=1.0.0";
 import {validateDetailView,projectRegional,regionalPolyline,cameraPose,interpolatePose,screenProjection} from "../engine/atlas-projection.js?v=1.0.0";
@@ -12,7 +12,7 @@ let loading=null,atlas=null,dialog=null,observer=null,trigger=null,images=null,w
 let areaSelection={geographic:null,political:null},hoverArea=null;
 const areaPaths=new WeakMap();
 let flight=null,flightFrame=0,savedWorldCamera=null,regionalTargets=[];
-let selected="brzezina",origin="rocky-pass",canvas=null,camera=null,view="world",layer="geographic";
+let context=null,selected="brzezina",origin="rocky-pass",canvas=null,camera=null,view="world",layer="geographic";
 const root=new URL("../",import.meta.url);
 async function getAtlas(){
  const resp=await fetch(new URL("maps/world.json",root));if(!resp.ok)throw Error("Brak rejestru świata");
@@ -25,14 +25,14 @@ async function getAtlas(){
  validateDetailView(data,areas.width,areas.height);
  return {data,images:Object.fromEntries(art),areas};
 }
-export async function openAtlas({mapId=null,canOpen=()=>true,onOpen=()=>{},onError=message=>{$("mainStatus").textContent=message;}}={}){
+export async function openAtlas({mapId=null,campaign=false,exploration={},knownMapIds=[],getContext=null,canOpen=()=>true,onOpen=()=>{},onError=message=>{$("mainStatus").textContent=message;}}={}){
  if(dialog?.open||loading||!canOpen())return false;
  trigger=document.activeElement;
  if(trigger?.tagName==="BUTTON")trigger.disabled=true;
  try{
   loading=atlas?Promise.resolve({data:atlas,images,areas:worldAreas}):getAtlas();const result=await loading;
   if(!canOpen())return false;atlas=result.data;images=result.images;worldAreas=result.areas;areaSelection={geographic:null,political:null};hoverArea=null;
-  origin=atlas.locations.find(l=>l.mapId===mapId)?.id||"rocky-pass";selected=origin==="brzezina"?"city":"brzezina";view="world";layer="geographic";savedWorldCamera=null;flight=null;regionalTargets=[];
+  context=atlasContext(atlas,getContext?.()||{mapId,campaign,exploration,knownMapIds});origin=context.originId;selected=visibleLocations().find(l=>l.id===(origin==="brzezina"?"city":"brzezina"))?.id||visibleLocations().find(l=>l.id!==origin)?.id||origin;view="world";layer="geographic";savedWorldCamera=null;flight=null;regionalTargets=[];
   build();onOpen();dialog.showModal();resetCamera();render();canvas.focus({preventScroll:true});return true;
  }catch(error){onError("Atlas: "+error.message);return false;}
  finally{loading=null;if(trigger?.tagName==="BUTTON")trigger.disabled=false;}
@@ -104,11 +104,15 @@ function renderWorldInfo(){
  title.textContent=a?.name||(layer==="geographic"?"Krainy Minarolu":"Państwa Minarolu");
  selection.replaceChildren();
  if(!a){selection.append(el("p","atlas-note","Kliknij obszar na mapie lub wybierz go z listy, aby zobaczyć jego granice i informacje."));return;}
- selection.append(el("p","atlas-area-kind",a.kind),el("p","atlas-note atlas-area-description",a.description));
- if(a.facts){const dl=el("dl","atlas-area-facts");for(const [k,v] of Object.entries(a.facts)){dl.append(el("dt","",k),el("dd","",v));}selection.append(dl);}
+ const restricted=context.campaign&&a.regional;
+ selection.append(el("p","atlas-area-kind",a.kind),el("p","atlas-note atlas-area-description",restricted?(layer==="geographic"?"Dolina Nyry u podnóża Gór Koronnych.":"Państwo, w którym rozpoczyna się kampania."):a.description));
+ if(a.facts){const dl=el("dl","atlas-area-facts");for(const [k,v] of Object.entries(a.facts)){dl.append(el("dt","",k),el("dd","",restricted&&k==="Lokacje"?(visibleLocations().map(l=>l.name).join(", ")||"Nieodkryte"):v));}selection.append(dl);}
  if(a.regional)selection.append(button("atlasFocus","Otwórz mapę Doliny Koronnej",()=>navigate("region")));
 }
-function selectLocation(id){if(flight)return;selected=id;if(view!=="region")navigate("region");else render();}
+const visibleLocations=()=>atlas.locations.filter(l=>context.visibleIds.has(l.id));
+const routePreview=()=>atlasPreview(atlas,origin,selected,context);
+function selectLocation(id){if(flight||!context.visibleIds.has(id))return;selected=id;if(view!=="region")navigate("region");else render();}
+function campaignLabel(){return context.campaign?"Bohater jest poza zarejestrowanymi lokacjami atlasu.":"Podgląd regionu · bez pozycji bohatera.";}
 function build(){
  if(dialog){dialog.remove();observer?.disconnect();}
  dialog=el("dialog","atlas-dialog");dialog.setAttribute("aria-label","Atlas Minarolu");dialog.id="worldAtlas";
@@ -120,16 +124,18 @@ function build(){
  const toolbar=el("div","atlas-tools");const zv=el("output","","100%");zv.id="atlasZoomValue";
  toolbar.append(button("atlasOut","−",()=>{camera.zoomAt(1/1.5);paint();},"Oddal mapę"),zv,button("atlasIn","+",()=>{camera.zoomAt(1.5);paint();},"Przybliż mapę"),button("atlasReset","Całość",()=>{camera.reset();paint();},"Pokaż cały bieżący obszar"));mapWrap.append(toolbar);
  const summary=el("section","atlas-route-summary");summary.id="atlasRoute";summary.setAttribute("aria-live","polite");
- const legend=el("div","atlas-legend");legend.id="atlasLegend";for(const [state,label] of Object.entries(status)){const line=el("span");const dot=el("i");dot.style.background=color[state];line.append(dot,document.createTextNode(label));legend.append(line);}
+ const legend=el("div","atlas-legend");legend.id="atlasLegend";for(const [label,shade] of context.campaign?[["Odwiedzona","#446c52"],["Znana","#9a784a"],["Bohater","#b6e6ff"]]:Object.entries(status).map(([state,label])=>[label,color[state]])){const line=el("span");const dot=el("i");dot.style.background=shade;line.append(dot,document.createTextNode(label));legend.append(line);}
  const details=el("aside","atlas-details");
  const worldInfo=el("section","atlas-world-info");worldInfo.id="atlasWorldInfo";
  const areaTitle=el("h3","atlas-area-title");areaTitle.id="atlasAreaTitle";const areaInfo=el("div","atlas-world-selection");areaInfo.id="atlasWorldSelection";const live=el("div","atlas-area-live");live.setAttribute("aria-live","polite");live.append(areaTitle,areaInfo);
  const areaSelect=el("select","atlas-select");areaSelect.id="atlasAreaSelect";areaSelect.onchange=()=>selectArea(areaSelect.value,!!areaSelect.value);
  worldInfo.append(live,areaSelect);details.append(worldInfo);
- const regional=el("section","atlas-regional");regional.id="atlasRegional";regional.append(summary,legend,el("p","atlas-note","Valden · Nyra · Góry Koronne. Położenie i odległości lokacji są robocze."));
- const field=el("label","atlas-label","Początek trasy"),from=el("select","atlas-select");from.id="atlasOrigin";for(const l of atlas.locations){const o=el("option","",l.name);o.value=l.id;from.append(o);}from.value=origin;from.onchange=()=>{if(flight)return;origin=from.value;render();};field.append(from);regional.append(field);
+ const regional=el("section","atlas-regional");regional.id="atlasRegional";const current=el("p","atlas-note");current.id="atlasCurrentLocation";const playerLocation=atlas.locations.find(l=>l.id===context.currentId);
+ current.textContent=playerLocation?"Położenie bohatera: "+playerLocation.name:campaignLabel();
+ regional.append(current,summary,legend,el("p","atlas-note",context.campaign?"Widoczne są znane lokacje. Trasy są podglądem, nie umożliwiają teleportacji.":"Valden · Nyra · Góry Koronne. Położenie i odległości lokacji są robocze."));
+ const field=el("label","atlas-label","Początek trasy"),from=el("select","atlas-select");from.id="atlasOrigin";for(const l of visibleLocations()){const o=el("option","",l.name);o.value=l.id;from.append(o);}from.value=origin||"";from.disabled=!origin;from.onchange=()=>{if(flight)return;origin=from.value;render();};field.append(from);regional.append(field);
  regional.append(el("h3","","Lokacje regionu"));details.append(regional);const list=el("div","atlas-list");list.id="atlasLocations";
- for(const l of atlas.locations){const b=el("button","atlas-location");b.type="button";b.dataset.loc=l.id;b.append(el("strong","",l.name),el("small","",kind[l.kind]+" · "+status[l.status]));b.onclick=()=>selectLocation(l.id);list.append(b);}
+ for(const l of visibleLocations()){const b=el("button","atlas-location");b.type="button";b.dataset.loc=l.id;b.append(el("strong","",l.name),el("small","",kind[l.kind]+" · "+(context.campaign?(context.visitedIds.has(l.id)?"Odwiedzona":"Znana"):status[l.status])));b.onclick=()=>selectLocation(l.id);list.append(b);}
  const info=el("section","atlas-info");info.id="atlasInfo";info.setAttribute("aria-live","polite");regional.append(list,info);content.append(mapWrap,details);dialog.append(content);document.body.append(dialog);
  bindGestures();
  observer=new ResizeObserver(()=>{if(dialog?.open&&camera)paint();});observer.observe(canvas);
@@ -141,11 +147,11 @@ function render(){
  for(const [id,key] of [["atlasGeographic","geographic"],["atlasPolitical","political"]]){$(id).hidden=view!=="world";$(id).setAttribute("aria-pressed",String(key===layer));}
  if(view==="world")renderWorldInfo();
  $("atlasWorldInfo").hidden=view!=="world";$("atlasRegional").hidden=view!=="region";$("atlasLegend").hidden=view!=="region";$("atlasRoute").hidden=view!=="region";$("atlasInfo").hidden=view!=="region";
- const l=atlas.locations.find(l=>l.id===selected),route=atlasRoute(atlas,origin,selected),src=atlas.locations.find(l=>l.id===origin);
+ const l=atlas.locations.find(l=>l.id===selected),route=routePreview(),src=atlas.locations.find(l=>l.id===origin);
  for(const b of dialog.querySelectorAll("[data-loc]"))b.setAttribute("aria-pressed",String(view==="region"&&b.dataset.loc===selected));
- const info=$("atlasInfo"),summary=$("atlasRoute");summary.replaceChildren();info.replaceChildren(el("h3","",l.name),el("p","atlas-note",l.description));
+ const info=$("atlasInfo"),summary=$("atlasRoute");summary.replaceChildren();info.replaceChildren();if(!l){info.append(el("p","atlas-note","Brak znanych lokacji w tym regionie."));paint();return;}info.append(el("h3","",l.name),el("p","atlas-note",l.description));
  if(l.size)info.append(el("p","atlas-note","Proponowana mapa lokalna: "+l.size.join(" × ")+" pól."));
- if(route){const via=route.legs.map(e=>atlas.locations.find(l=>l.id===e.to).name);summary.append(el("strong","atlas-route-value",(route.meters/1000).toLocaleString("pl-PL",{maximumFractionDigits:1})+" km · "+Math.floor(route.minutes/60)+" h "+route.minutes%60+" min"),el("p","atlas-route-path",[src.name,...via].join(" → ")));}
+ if(route){const via=route.legs.map(e=>atlas.locations.find(l=>l.id===e.to).name);summary.append(el("strong","atlas-route-value",(route.meters/1000).toLocaleString("pl-PL",{maximumFractionDigits:1})+" km · "+Math.floor(route.minutes/60)+" h "+route.minutes%60+" min"),el("p","atlas-route-path",[src.name,...via].join(" → ")));if(route.planned)summary.append(el("p","atlas-note","Trasa robocza przez planowane lokacje. Niedostępna w rozgrywce."));else if(context.campaign)summary.append(el("p","atlas-note","Podgląd trasy pieszej — podróż odbywa się w świecie gry."));}else summary.append(el("p","atlas-note","Brak znanego traktu między wybranymi lokacjami."));
  paint();
 }
 function hit(x,y){
@@ -225,14 +231,15 @@ function drawRegionOverlay(c,m,w,h,opacity=1,interactive=false){
   c.strokeStyle=active?"rgba(86,39,18,.92)":"rgba(54,39,20,.78)";c.lineWidth=active?5.4:3;c.stroke();
   c.strokeStyle=active?"#ffe09a":"#d6b17c";c.lineWidth=active?2.7:1.35;c.stroke();
  };
- for(const e of atlas.connections)line(e,false);
- for(const leg of atlasRoute(atlas,origin,selected)?.legs||[])line(leg.connection,true);
+ for(const e of atlas.connections)if(context.visibleIds.has(e.from)&&context.visibleIds.has(e.to))line(e,false);
+ for(const leg of routePreview()?.legs||[])line(leg.connection,true);
  c.setLineDash([]);
- const markers=atlas.locations.map(l=>({...l,...pointOnScreen(projectRegional(atlas,l.x,l.y),m)})).filter(p=>p.x>=bounds.x&&p.x<=bounds.x+bounds.w&&p.y>=bounds.y&&p.y<=bounds.y+bounds.h);
+ const markers=visibleLocations().map(l=>({...l,...pointOnScreen(projectRegional(atlas,l.x,l.y),m)})).filter(p=>p.x>=bounds.x&&p.x<=bounds.x+bounds.w&&p.y>=bounds.y&&p.y<=bounds.y+bounds.h);
  for(const p of markers){
   const radius=p.kind==="city"?7:5.5;
   if(p.id===selected||p.id===origin){c.strokeStyle="#251d15";c.lineWidth=4;c.beginPath();c.arc(p.x,p.y,radius+4,0,Math.PI*2);c.stroke();c.strokeStyle=p.id===selected?"#ffe19b":"#9de0c0";c.lineWidth=2;c.stroke();}
-  c.fillStyle=color[p.status];c.strokeStyle="#fff0c8";c.lineWidth=1.6;
+  if(p.id===context.currentId){c.beginPath();c.arc(p.x,p.y,radius+8,0,Math.PI*2);c.strokeStyle="#b6e6ff";c.lineWidth=2;c.stroke();}
+  c.fillStyle=context.campaign?(context.visitedIds.has(p.id)?"#446c52":"#9a784a"):color[p.status];c.strokeStyle="#fff0c8";c.lineWidth=1.6;
   c.beginPath();
   if(p.kind==="city")c.rect(p.x-radius,p.y-radius,radius*2,radius*2);
   else if(p.kind==="ruin"||p.kind==="story"){c.moveTo(p.x,p.y-radius-1);c.lineTo(p.x+radius+2,p.y+radius);c.lineTo(p.x-radius-2,p.y+radius);c.closePath();}
@@ -240,7 +247,7 @@ function drawRegionOverlay(c,m,w,h,opacity=1,interactive=false){
  }
  c.font="bold "+(w<440?11:13)+"px Georgia";c.textBaseline="middle";c.textAlign="left";
  // Give selected and origin labels priority in crowded locations.
- markers.sort((a,b)=>Number(b.id===selected||b.id===origin)-Number(a.id===selected||a.id===origin));
+ markers.sort((a,b)=>Number(b.id===context.currentId||b.id===selected||b.id===origin)-Number(a.id===context.currentId||a.id===selected||a.id===origin));
  placeRegionalLabels(c,markers,bounds);
  for(const p of markers){if(!p.label)continue;const q=p.label;
   c.lineWidth=3.5;c.strokeStyle="#342417";c.fillStyle="#fff1cd";
@@ -269,9 +276,9 @@ function paint(){
  if(flight){paintFlight(c,w,h);return;}
  camera.resize(w,h);const m=screenProjection(cameraPose(camera,view,atlas.detailView),w,h);
  canvas.dataset.zoom=String(Math.round(camera.zoom*100));canvas.dataset.view=view;canvas.dataset.layer=view==="region"?"geographic":layer;canvas.dataset.camera=JSON.stringify([camera.x,camera.y]);$( "atlasZoomValue").textContent=canvas.dataset.zoom+"%";$("atlasOut").disabled=camera.zoom<=1;$("atlasIn").disabled=camera.zoom>=camera.maxZoom;
- if(view==="world"){canvas.dataset.selectedArea=activeArea()?.id||"";canvas.dataset.areaCount=String(areas().length);delete canvas.dataset.plateSource;delete canvas.dataset.regionalTargets;plate(c,m,layer);worldOutline(c,m,layer);return;}
+ if(view==="world"){canvas.dataset.selectedArea=activeArea()?.id||"";canvas.dataset.areaCount=String(areas().length);delete canvas.dataset.plateSource;delete canvas.dataset.regionalTargets;delete canvas.dataset.currentLocation;plate(c,m,layer);worldOutline(c,m,layer);return;}
  delete canvas.dataset.selectedArea;delete canvas.dataset.areaCount;
- canvas.dataset.plateSource=JSON.stringify(atlas.detailView.source);
+ canvas.dataset.plateSource=JSON.stringify(atlas.detailView.source);canvas.dataset.currentLocation=context.currentId||"";
  const crop=cropRect(m);c.save();c.beginPath();c.rect(crop.x,crop.y,crop.w,crop.h);c.clip();plate(c,m,"geographic");c.restore();
  drawRegionOverlay(c,m,w,h,1,true);
  canvas.dataset.regionalTargets=JSON.stringify(regionalTargets.map(({id,x,y,label})=>({id,x,y,label})));

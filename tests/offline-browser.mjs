@@ -95,7 +95,7 @@ await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await f
  assert.equal(await selection(),"");assert.equal(await selector.locator("option").count(),20);
  assert.equal(await page.locator("#atlasRegional").isVisible(),false);
  await clickMap(640,471);assert.equal(await selection(),"crown-valley");assert.equal(await title.textContent(),"Dolina Koronna");assert.equal(await atlasCanvas.getAttribute("data-view"),"world");
- assert.match(await page.locator("#atlasWorldSelection").textContent(),/Brzezina.*Miasto 1/);
+ assert.match(await page.locator("#atlasWorldSelection").textContent(),/Brzezina.*Koronogród/);
  assert.equal(await page.locator("#atlasFocus").isVisible(),true);
  await mkdir("qa-artifacts/atlas",{recursive:true});await page.screenshot({path:"qa-artifacts/atlas/world-geographic.png"});
  await clickMap(872,399);assert.equal(await selection(),"crown-mountains");assert.equal(await title.textContent(),"Góry Koronne");assert.equal(await page.locator("#atlasFocus").count(),0);
@@ -166,7 +166,7 @@ await page.goto("http://127.0.0.1:8000/",{waitUntil:"domcontentloaded"});await f
  await page.emulateMedia({reducedMotion:"no-preference"});
  await page.setViewportSize({width:853,height:394});await page.waitForTimeout(200);
  await page.locator('[data-loc="city"]').click();assert.equal(await atlasCanvas.getAttribute("data-view"),"region");
- assert.match(await page.locator("#atlasRoute").textContent(),/Brzezina.*Przeprawa pod Olszą.*Miasto 1/);
+ assert.match(await page.locator("#atlasRoute").textContent(),/Brzezina.*Przeprawa pod Olszą.*Koronogród/);assert.match(await page.locator("#atlasRoute").textContent(),/Niedostępna w rozgrywce/);assert.match(await page.locator("#atlasCurrentLocation").textContent(),/bez pozycji bohatera/);
  await mkdir("qa-artifacts/atlas",{recursive:true});await page.screenshot({path:"qa-artifacts/atlas/landscape.png"});
  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(200);await page.screenshot({path:"qa-artifacts/atlas/portrait.png"});
  assert.equal(await page.locator("#worldAtlas").evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);

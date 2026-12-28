@@ -638,3 +638,6 @@ Checkpoint M13 Koronogrodu i regresji. Brak pomiaru limitu rozmowy.
 
 ### 2026-12-28 — odbiór CI 0.4.9.6
 - Weryfikacja 11/11 różnych workflow PASS na a95ec67 (push + pull_request), dokumentacja i checkpoint. Monitor niski (orientacyjnie); nie wymaga zmiany czatu. Ręczne urządzenia otwarte.
+
+### 2026-12-28 — 0.5.0.0
+- Scalenie PR #3, audyt D029/GMS M15/MFS i atlasu/strategicznego świata/PMG; atlas kampanii, 22 Node PASS, 95 modułów, offline PASS; Chromium niedostępny, CI oczekuje. Monitor umiarkowany (orientacyjnie), checkpoint. Kontynuacja możliwa w bieżącej rozmowie.
