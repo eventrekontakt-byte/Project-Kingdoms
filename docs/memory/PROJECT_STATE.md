@@ -1,5 +1,6 @@
-# Alpha 0.4.8.4 — Interaction 2.0 | 2026-12-28
+# Alpha 0.4.9.0 — RPG Integration | 2026-12-28
 
+- Release 040075: izolacja kampanii, zapis jako odłączona migawka, ochrona przy błędzie i walidacja zegara; schemat 10, nowe CI integracji. [Raport](../INTEGRATION-0.4.9.0.md).
 - Release 040074: zakres implementacyjny i automatyczny odbiór Interaction 2.0 zamknięte (11/11 CI PASS); warstwy pozostałych slotów, aktualny dostęp RRS, korekta QA; [raport](../INTERACTION-0.4.8.4.md). Odbiór całości 0.4.X w RPG Integration.
 - Release 040073: warstwy wyposażenia CTL, wędka, narzędzia akcji, animacje młyna/pieca, cache wyglądu; [raport](../INTERACTION-0.4.8.3.md).
 - Release 040072: rezerwacja fizycznych stanowisk produkcyjnych Koronogrodu, koniec animacji po przerwaniu, regresje; [raport](../INTERACTION-0.4.8.2.md).

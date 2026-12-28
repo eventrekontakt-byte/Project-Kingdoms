@@ -19,11 +19,14 @@ import {mfsScene} from "../engine/mfs/core.js?v=0.3.29";
 import {defaultObjects} from "../systems/interactions.js?v=0.3.151";
 export const SAVE_KEY="project-kingdoms-alpha-01";
 export const SAVE_SCHEMA=10;
+export const SAVE_APP="0.4.9.0-alpha";
+// Keep object identity for controllers, but remove fields absent from the incoming campaign.
+export function restoreSavedRecord(target,source){const snapshot=structuredClone(source);for(const key of Object.keys(target))delete target[key];Object.assign(target,snapshot);return target;}
 export const LEGACY_BACKUP_KEY=SAVE_KEY+"-before-city-r2";
 function normalizeObjectLoot(objects){const result=structuredClone(objects||defaultObjects());for(const [id,rec] of Object.entries(result))if(rec&&Array.isArray(rec.loot)&&(rec.lootCanonical||id.startsWith("worlditem:drop:")))rec.loot=normalizeInventory(rec.loot);return result;}
 export function serializeGame(state){
  const inventory=normalizeInventory(state.inventory),encounter=normalizeEncounter(state.encounter);
- const payload={schema:SAVE_SCHEMA,app:"0.3.61-alpha",savedAt:new Date().toISOString(),state:{
+ const payload={schema:SAVE_SCHEMA,app:SAVE_APP,savedAt:new Date().toISOString(),state:{
   player:{...state.player,socialSkills:normalizeSocialSkills(state.player),magic:normalizeMagic(state.player.magic,state.player)||undefined,progression:normalizeProgression(state.player.progression,state.player),specializations:normalizeSpecializations(state.player.specializations,state.player),combatSkills:normalizeCombatSkills(state.player.combatSkills),vitals:normalizeVitals(state.player.vitals,state.player)},camera:{...state.camera},clock:{...state.clock},controlMode:state.controlMode,paused:state.paused,worldRegion:state.worldRegion||"pogranicze",worldPosition:{...state.worldPosition},worldMode:Boolean(state.worldMode),worldTravelMinutes:state.worldTravelMinutes||0,
   exploration:normalizeExploration(state.exploration),buildingEdits:structuredClone(state.buildingEdits||{}),plotEdits:structuredClone(state.plotEdits||{}),gateStates:structuredClone(state.gateStates||{}),
   npcState:(state.npcs||[]).map(n=>({id:n.id,map:n.map,x:n.x,y:n.y,direction:n.direction,indoors:Boolean(n.indoors),indoorActivity:n.indoorActivity||null,phase:n.phase||"",met:n.met||0})),
@@ -35,16 +38,16 @@ export function serializeGame(state){
   dialogueMemory:normalizeDialogueMemory(state.dialogueMemory),quests:normalizeQuests(state.quests),journal:normalizeJournal(state.journal),encounter,inventory,inventoryLayout:normalizeItemLayout(state.inventoryLayout,inventory,encounter.actors[JASON]?.inventory||[],Object.fromEntries(encounter.members.filter(id=>id!==JASON).map(id=>[id,encounter.actors[id].inventory]))),equipment:normalizeEquipment(state.equipment,inventory),crimes:state.crimes||0,reputation:state.reputation||0,
   objects:normalizeObjectLoot(state.objects),doors:structuredClone(state.doors||defaultDoors())
  }};
- return payload;
+ return structuredClone(payload);
 }
 export function saveGame(state,key=SAVE_KEY){
- const payload=serializeGame(state);
- try{const raw=localStorage.getItem(key);if(raw){let prev=null;try{prev=JSON.parse(raw);}catch{}if(key===SAVE_KEY&&mfsScene("city_001")&&prev?.schema<10&&!localStorage.getItem(LEGACY_BACKUP_KEY))localStorage.setItem(LEGACY_BACKUP_KEY,raw);if(!mfsScene("city_001")&&prev?.state?.player?.map?.startsWith("city_001"))return false;}localStorage.setItem(key,JSON.stringify(payload));return true;}catch(e){console.error("Save failed",e);return false;}
+ try{const payload=serializeGame(state);const raw=localStorage.getItem(key);if(raw){let prev=null;try{prev=JSON.parse(raw);}catch{}if(key===SAVE_KEY&&mfsScene("city_001")&&prev?.schema<10&&!localStorage.getItem(LEGACY_BACKUP_KEY))localStorage.setItem(LEGACY_BACKUP_KEY,raw);if(!mfsScene("city_001")&&prev?.state?.player?.map?.startsWith("city_001"))return false;}localStorage.setItem(key,JSON.stringify(payload));return true;}catch(e){console.error("Save failed",e);return false;}
 }
 export function loadGame(rawOverride){
  try{
   const raw=rawOverride===undefined?localStorage.getItem(SAVE_KEY):rawOverride;if(!raw)return null;
   const data=JSON.parse(raw);if(![1,2,3,4,5,6,7,8,9,10].includes(data.schema)||!data.state?.player||!data.state?.clock)return null;
+  const {day,hour,minute}=data.state.clock;if(!Number.isSafeInteger(day)||day<1||!Number.isInteger(hour)||hour<0||hour>=24||!Number.isInteger(minute)||minute<0||minute>=60)return null;
   let p=data.state.player;if(Object.hasOwn(p,"prologue")){const prologue=normalizePrologue(p.prologue);if(!prologue)return null;p.prologue=prologue;}if(Object.hasOwn(p,"heroProfile")){const profile=normalizeProfile(p.heroProfile);if(!profile)return null;p.heroProfile=profile;}if(p.hero){const hero=normalizeHero(p.hero);if(hero)p.hero=hero;else delete p.hero;}p.progression=normalizeProgression(p.progression,p);p.socialSkills=normalizeSocialSkills(p);p.combatSkills=normalizeCombatSkills(p.combatSkills);p.specializations=normalizeSpecializations(p.specializations,p);p.vitals=normalizeVitals(p.vitals,p);const magic=normalizeMagic(p.magic,p);if(magic)p.magic=magic;else delete p.magic;let cityMigrated=false;const city=mfsScene("city_001");
   if(city&&(p.map==="site-city1"||p.map.startsWith("interior-city1-"))){
    if(rawOverride===undefined&&!localStorage.getItem(LEGACY_BACKUP_KEY))localStorage.setItem(LEGACY_BACKUP_KEY,raw);

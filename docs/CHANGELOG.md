@@ -1,3 +1,6 @@
+# Alpha 0.4.9.0 — RPG Integration: integralność zapisu
+Izolacja kampanii i odłączona migawka zapisu; walidacja zegara, ochrona ostatniego zapisu przy błędzie i osobne CI integracji. [Raport](INTEGRATION-0.4.9.0.md).
+
 # Alpha 0.4.8.4 — Interaction 2.0: zamknięcie etapu
 Zamknięcie zakresu implementacyjnego Interaction 2.0: warstwy ubioru i akcesoriów, aktualizacja dostępu po zmianie wyposażenia MFS, korekta synchronizacji testu połowu, końcowa regresja. Odbiór automatyczny 2026-12-28: 11/11 workflow CI PASS. [Raport](INTERACTION-0.4.8.4.md).
 
