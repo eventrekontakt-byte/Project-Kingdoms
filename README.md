@@ -1,3 +1,6 @@
+# Alpha 0.4.9.5 — RPG Integration: wydajność renderowania i audio
+Wspólna pętla renderowania dla NPC i drużyny, ograniczenie pracy HUD i prefetchu pod overlayem, leniwa kolekcja aktorów audio i jednolity moduł dźwięku. [Raport](docs/INTEGRATION-0.4.9.5.md).
+
 # Alpha 0.4.9.4 — RPG Integration: interfejs i sterowanie
 Stabilizacja Poligonu DEV, sterowania dotykowego i gestów mapy, anulowanie nieaktualnych wejść, ograniczenie panelu drużyny do obszaru gry. [Raport](docs/INTEGRATION-0.4.9.4.md).
 

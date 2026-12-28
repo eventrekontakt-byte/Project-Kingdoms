@@ -284,7 +284,7 @@ function animateVisual(now){
  const p=state.player;showDeathIfNeeded();if(objectMotion&&(menuActive(true)||activeNpc||!sameInteractionPosition(objectMotion.anchor,p)||document.hidden||state.paused||state.encounter?.active||strategic?.active()))cancelObjectMotion();
  if(visual.map!==p.map||visual.floor!==p.floor){snapVisual();}
  const heroWasMoving=advancePlayerVisual(now);
- scanNPCs(now,p,[...npcs,...ambient.actors,...cityBackground,...cityCrowd.actors,...(namedCityRuntime?.actors()||[]),...runtimeActors()],tileAt,!menuActive()&&!activeNpc&&!interiorLoading&&!document.hidden&&!state.paused&&!strategic?.active());
+ scanNPCs(now,p,()=>[...npcs,...ambient.actors,...cityBackground,...cityCrowd.actors,...(namedCityRuntime?.actors()||[]),...runtimeActors()],tileAt,!menuActive()&&!activeNpc&&!interiorLoading&&!document.hidden&&!state.paused&&!strategic?.active());
  if(menuActive()||activeNpc||interiorLoading||document.hidden||state.paused){keyboardQueued=null;keyboardDirection=null;pressedMoveKeys.clear();}else if((keyboardQueued||keyboardDirection)&&now>=nextKeyboardTry&&now>=nextLocalStep){const dir=keyboardQueued||keyboardDirection;keyboardQueued=null;const ok=move(dir);nextKeyboardTry=performance.now()+(ok?inputDelay(dir):90);}
  const dialogueMoving=!!dialogueMotion;
  if(dialogueMotion){const m=dialogueMotion,t=Math.max(0,Math.min(1,(now-m.started)/DIALOGUE_CAMERA_MS)),e=t*t*(3-2*t);for(const k of ["x","y","zoom"])state.camera[k]=m.from[k]+(m.to[k]-m.from[k])*e;if(t>=1){dialogueMotion=null;if(m.returning)restoreDialogueView();}}
@@ -303,11 +303,11 @@ function animateVisual(now){
  if(isAgesExterior(p.map)&&agesWaterVisible&&!state.paused&&!menuActive()&&!document.hidden&&!strategic?.active())agesFXTime+=dt*1000;
  // Do not redraw an idle map 60 times per second on mobile.
  const cameraMoving=visual.recenter||dialogueMoving||(!dialogueView&&!visual.manualPan&&Math.abs(visual.cameraTargetX-state.camera.x)+Math.abs(visual.cameraTargetY-state.camera.y)>.002);
- warmNearbyInterior(now);
+ if(!menuActive()&&!document.hidden&&!state.paused&&!strategic?.active())warmNearbyInterior(now);
  const companionMoving=actorMotion.moving(runtimeActors().filter(a=>!activeCampaignId||isObserved(lastPrologueFog,a)),now),combatVisual=["prologue_001","brzezina_001",LAB].includes(p.map)&&combatFeedback.active(prologueFXTime),combatChanged=combatVisual||combatWasVisual;combatWasVisual=combatVisual;
  const spellMoving=!!spellFX;if(spellFX&&now-spellFX.at>=600)spellFX=null;
  const moving=spellMoving||heroWasMoving||visual.active||cameraMoving||!quietPrologueOverview()&&(companionMoving||(!state.paused&&combatChanged)||npcMoving(npcs,p,now)||npcMoving(ambient.actors,p,now)||npcMoving(npcWorld.actors(state),p,now)||npcMoving(cityCrowd.actors,p,now));
- if((!menuActive()||awakeningDialogue||objectMotion&&!menuActive(true))&&!document.hidden&&!strategic?.active()&&(objectMotion||interiorLoading||characterRedraw||moving||(!state.paused&&(!quietPrologueOverview()&&characterVisible||p.map==="prologue_001"&&prologueFXVisible||p.map==="brzezina_001"&&brzezinaWaterVisible||isAgesExterior(p.map)&&agesWaterVisible)&&now-visual.lastPaint>=125))&&(!dialogueMotion&&dialogueMoving||heroWasMoving&&!visual.active||now-visual.lastPaint>=(heroWasMoving||visual.active||combatVisual?24:40))){draw(true);visual.lastPaint=now;characterRedraw=false;}
+ if((!menuActive()||awakeningDialogue||objectMotion&&!menuActive(true))&&!document.hidden&&!strategic?.active()&&(objectMotion||interiorLoading||characterRedraw||moving||(!state.paused&&(!quietPrologueOverview()&&characterVisible||p.map==="prologue_001"&&prologueFXVisible||p.map==="brzezina_001"&&brzezinaWaterVisible||isAgesExterior(p.map)&&agesWaterVisible)&&now-visual.lastPaint>=125))&&(!dialogueMotion&&dialogueMoving||heroWasMoving&&!visual.active||now-visual.lastPaint>=(heroWasMoving||visual.active||combatVisual?24:40))){draw(true);}
  requestAnimationFrame(animateVisual);
 }
 const notices=[];
@@ -857,7 +857,7 @@ function draw(animationOnly=false){
  ensureValidPosition();
  if(!Number.isInteger(state.player.z))state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);
  if(!["city_001","prologue_001","brzezina_001",...AGES_TEST_IDS].includes(state.player.map)||document.body.dataset.interface==="player")state.camera.zoom=clampZoom(state.camera.zoom);
- const {w,h,size}=geometry();if(!w||!h)return;ctx.clearRect(0,0,w,h);
+ const {w,h,size}=geometry();if(!w||!h)return;visual.lastPaint=performance.now();characterRedraw=false;ctx.clearRect(0,0,w,h);
  const p=state.player;
  if(!isAgesExterior(p.map)){agesWaterVisible=false;for(const k of ["agesArt","agesMap","agesSeed","agesProfile","agesProfileVersion","agesRegions","agesRegionBlend","agesOrganic","agesTracks","agesVegetation","agesTall","agesFlowers","agesHydrology","agesBridges","agesWaterBodies","agesRiverStones","agesHydroAssets","agesTopography","agesSlopes","agesSteep","agesScarps","agesExposed","agesOccupational","agesYards","agesDetails","agesLod","agesCache","agesWater","agesFinishes"])delete canvas.dataset[k];}
  if(p.map!=="brzezina_001"){brzezinaWaterVisible=false;for(const k of ["brzezinaArt","brzezinaBuildings","brzezinaTrees","brzezinaProps","brzezinaCropTiles","brzezinaTerrain","brzezinaTerrainLod","brzezinaTerrainChunks","brzezinaTerrainCache","brzezinaDressing","brzezinaWater","brzezinaFX","brzezinaApproaches","brzezinaShadows","brzezinaThresholds","brzezinaRenderer","brzezinaProfile","brzezinaProfileVersion","brzezinaSeed","brzezinaOccupational","brzezinaHydroAssets","brzezinaResources","brzezinaResourceArt"])delete canvas.dataset[k];}
@@ -883,7 +883,7 @@ function draw(animationOnly=false){
    // Never paint a legacy room while managed images are still being decoded.
    setInteriorLoading(true,art);ctx.fillStyle="#101923";ctx.fillRect(0,0,w,h);
    for(const k of ["assetFurniture","assetDecorations","assetTiles","assetVisibleFurniture","assetVisibleDecorations"])canvas.dataset[k]="0";
-   hud();lastHudAt=now;return;
+   if(!animationOnly||now-lastHudAt>=250){hud();lastHudAt=now;}return;
   }
   setInteriorLoading(false,art);ctx.save();ctx.translate(w/2-cx*size,h/2-cy*size);ctx.scale(size,size);
   const counts=drawInteriorArtwork(ctx,mfsInterior,{l:left,r:right,t:top,b:bottom},art.prepared,isBrzezinaDevMap(p.map)?visibleVillageDoors():state.doors,item=>depth.push({...item,kind:"furniture",draw:()=>{ctx.save();ctx.translate(w/2-cx*size,h/2-cy*size);ctx.scale(size,size);item.draw();ctx.restore();}}));ctx.restore();
@@ -2714,7 +2714,7 @@ window.addEventListener("keydown",e=>{
 window.addEventListener("keyup",e=>{if(e.code==="ShiftLeft"||e.code==="ShiftRight"){shiftSprint=e.shiftKey;refreshMovementPace();}if(!KEY_DIRECTIONS[e.code])return;pressedMoveKeys.delete(e.code);keyboardDirection=keyboardMove(pressedMoveKeys);if(pressedMoveKeys.size&& !keyboardDirection)keyboardQueued=null;});
 function cancelKeyboardInput(){shiftSprint=false;queuedCombatAction=null;refreshMovementPace();keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();}
 window.addEventListener("blur",cancelKeyboardInput);document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelKeyboardInput();});
-let companionTick=performance.now();setInterval(()=>{const now=performance.now(),dt=Math.min(100,now-companionTick);companionTick=now;if(!menuActive()&&!activeNpc&&!state.paused&&!document.hidden&&!strategic.active()&&!interiorLoading&&stepCompanionMovement(state,companionScene(),dt)&&!quietPrologueOverview()){characterRedraw=true;draw();}},25);
+let companionTick=performance.now();setInterval(()=>{const now=performance.now(),dt=Math.min(100,now-companionTick);companionTick=now;if(!menuActive()&&!activeNpc&&!state.paused&&!document.hidden&&!strategic.active()&&!interiorLoading&&stepCompanionMovement(state,companionScene(),dt)&&!quietPrologueOverview()){characterRedraw=true;}},25);
 setInterval(()=>{if(!menuActive()&&!activeNpc&&!state.paused&&!document.hidden&&path.length&&!strategic.active()&&!interiorLoading&&performance.now()>=Math.max(nextPathStep,nextLocalStep)){nextPathStep=performance.now()+8;const route=path,goal=route.at(-1),step=route.shift(),p=state.player,dx=step.x-p.x,dy=step.y-p.y;
   const dir=Object.keys(MOVE_VECTORS).find(k=>MOVE_VECTORS[k][0]===dx&&MOVE_VECTORS[k][1]===dy);
   if(!dir||!move(dir,true)){
@@ -2742,7 +2742,7 @@ setInterval(()=>{
  const panel=$("objectPanel"),focus=activeNpc?.id||panel?.dataset.villager||(panel?.querySelector("#cityNpcGreet")?panel.dataset.speaker:null);
  const refugees=activeCampaignId&&admittedBrzezina(state)&&isBrzezinaDevMap(state.player.map)&&stepRefugees(state,brzezinaBundle,npcWorld.actors(state),now);
  const changed=npcWorld.tick(state,now,focus,path);
- if(changed!==null){if(changed||refugees)draw();return;}
+ if(changed!==null){if(changed||refugees)characterRedraw=true;return;}
   const changedFixed=stepNPCs(npcs,state.player,state.clock,now,state.gateStates,ambient.actors);
  let changedAmbient=false;
  if(state.player.map==="site-city1"||state.player.map.startsWith("interior-city1-")){
@@ -2752,7 +2752,7 @@ setInterval(()=>{
   const walked=moveAmbientPopulation(ambient,state.player,state.camera,view,state.clock,now,npcs,state.gateStates);
   changedAmbient=created||observed||walked;
  }
- if(changedFixed||changedAmbient)draw();
+ if(changedFixed||changedAmbient)characterRedraw=true;
 },40);
 new ResizeObserver(resize).observe(canvas);
 setupTutorial({canAuto:()=>!!activeCampaignId&&!heroDefeated()&&!awakeningLocked&&!document.hidden&&document.body.dataset.mainMenu!=="true"&&$("campaignLoading").hidden&&$("narrativeScreen").hidden});

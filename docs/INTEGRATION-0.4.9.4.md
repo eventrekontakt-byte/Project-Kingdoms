@@ -8,3 +8,5 @@ D029, piąta partia integracji, bez nowej fabuły i zmiany schematu zapisu (10).
 - Release 040079: 91 modułów, w tym immutable controls oraz wspólny pointer-gesture. 716 aktywnych URL offline, wygenerowana i zweryfikowana lista.
 
 Walidacja: 34/34 ukierunkowanych Node PASS, w tym input-integration, stan drużyny, kampania, zapis, portale i city-r2-runtime. Release check, offline-shell i test offline PASS; składnia aktywnych modułów oraz zmienionego testu browser PASS. Próba lokalnego uruchomienia Playwright z systemowym Chromium nie powiodła się — brak /usr/lib/chromium/chromium. Nie przypisujemy lokalnego wyniku testom przeglądarkowym, geometrii CSS ani Androidowi. CI 040078 w momencie odczytu: 9 PASS, 1 FAIL (powyżej), 1 oczekuje; CI 040079 oczekuje. Następne: potwierdzenie wszystkich CI, odbiór urządzeń, audyt wydajności i zamknięcie 0.4.9.
+
+Odbiór 040079 (HEAD 1fd70f4): wszystkie 11/11 workflow GitHub Actions zakończone sukcesem, w tym City r2 runtime i regresja F8, RPG Integration, offline i oba renderery Brzeziny. Odbiór ręczny urządzeń nadal otwarty.
