@@ -1,13 +1,8 @@
-# Alpha 0.5.0.15 — Szlaki Doliny Koronnej
+# Alpha 0.5.0.16 — Wyprawy w kampanii
 
-Poligon DEV otrzymał dwa szlaki z niezależnymi zapisami. Łącznie 9 lokacji atlasu, 2 przedpola i 18 wyjść. M otwiera atlas regionalny ze wskazaniem pierwszego wyjścia. Podejdź do podanych współrzędnych i użyj E lub Zbadaj. Odległość i czas są orientacyjne.
+Po przebudzeniu bohatera otwórz atlas (M), wybierz Dolinę Koronną, następnie cel i Wyrusz. W terenie powrót odbywa się przez wskazanie miejsca rozpoczęcia wyprawy. Gra zapisuje podróż w aktywnej kampanii. Poligon zachowuje własne zapisy.
 
-# Alpha 0.5.0.14 — Siedem map Doliny Koronnej
-
-Poligon DEV zawiera teraz prototypy 14/14 planowanych lokacji pobocznych. Siedem nowych map ma własne zapisy, profile AGES v9 i ręcznie zaprojektowany teren MFS. Kampania i graf atlasu pozostają bez zmian.
-
-Lokalnie przeszło 36 zestawów integracyjnych Node oraz world-atlas i offline-shell. Test valley-seven sprawdza m.in. kompletność powiązań drzew i rekwizytów, zbieranie, pokonanie aktora, połów, wydobycie i ponowne wczytanie stanu. Walidator MFS nie zgłosił błędów ani ostrzeżeń. Lokalny Chromium nie ma binarnego pliku przeglądarki. Sprawdzić wynik AGES Wild Valley w CI, obrazy, czytelność i sterowanie na PC oraz Androidzie. Następnie odbiór MDS, bramy i połączenia z kampanią według D029/D030. Nie odblokowywać automatycznie planowanych punktów atlasu.
-
+Sprawdzić CI i ręcznie odebrać mapy na PC i Androidzie.
 
 Kolejność i zakres przyszłych wersji: [PRODUCTION-ROADMAP-1.0](../PRODUCTION-ROADMAP-1.0.md). Wersja 0.4.2.20 istnieje; nie powtarzać wdrożenia tablicy/zakupu/remontów. Zawsze porównać aktywną implementację (w tym wersjonowane importy) ze stanem poniżej.
 

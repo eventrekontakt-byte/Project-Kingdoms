@@ -1,3 +1,7 @@
+# Alpha 0.5.0.16 — Wyprawy w kampanii
+
+Po przebudzeniu bohatera otwórz atlas (M), wybierz Dolinę Koronną, następnie cel i Wyrusz. W terenie powrót odbywa się przez wskazanie miejsca rozpoczęcia wyprawy. Gra zapisuje podróż w aktywnej kampanii. Poligon zachowuje własne zapisy.
+
 # Alpha 0.5.0.15 — Szlaki Doliny Koronnej
 
 Poligon DEV otrzymał dwa szlaki z niezależnymi zapisami. Łącznie 9 lokacji atlasu, 2 przedpola i 18 wyjść. M otwiera atlas regionalny ze wskazaniem pierwszego wyjścia. Podejdź do podanych współrzędnych i użyj E lub Zbadaj. Odległość i czas są orientacyjne.

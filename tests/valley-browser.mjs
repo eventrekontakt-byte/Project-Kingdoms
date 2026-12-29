@@ -36,7 +36,7 @@ try{
  await launch("nyra_route_dev","#mainAges",null,"farm_001");await at(4,22);
  await page.evaluate(()=>document.querySelector("#worldMapMobile").click());
  await page.locator('[data-loc="western-forest"]').click();
- assert.match(await page.locator("#atlasRoute").textContent,/Pierwsze wyjście \(0, 22\)/);
+ assert.match(await page.locator("#atlasRoute").textContent(),/Pierwsze wyjście \(0, 22\)/);
  await page.locator("#atlasClose").click();
  for(let x=3;x>=0;x--){await page.keyboard.press("ArrowLeft");await at(x,22);}
  await page.keyboard.press("KeyE");await at(46,25);assert.equal((await snapshot()).map,"crossing_001");

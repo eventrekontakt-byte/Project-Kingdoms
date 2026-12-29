@@ -160,3 +160,26 @@ for(const alter of [
 assert.equal(data.locations.filter(l=>atlasMatchesFilter(l,"settlements")).length,5);
 assert.equal(data.locations.filter(l=>atlasMatchesFilter(l,"side")).length,12);
 console.log("PASS side reservations: 12 profiles, 4 reused prototypes, item/foe IDs, filters, route isolation");
+{
+ const {excursionContext,excursionRoute}=await import("../engine/world-atlas.js");
+ const {isSidePilot}=await import("../engine/mfs/ages-dev-r050016.js");
+ const hubs=data.locations.filter(l=>l.status!=="planned"),covered=new Set();
+ for(const hub of hubs){
+  const home=hub.mapId,trip=excursionContext(data,home,home);
+  for(const other of hubs)assert.equal(excursionRoute(data,home,home,other.mapId),null);
+  for(const goal of data.locations.filter(l=>trip.reachable.has(l.id)&&l!==hub)){
+   assert.ok(isSidePilot(goal.mapId));covered.add(goal.id);
+   const there=excursionRoute(data,home,home,goal.mapId);
+   assert.ok(there.minutes>0);
+   const ctx=atlasContext(data,{campaign:true,mapId:goal.mapId,excursion:{home}});
+   assert.equal(ctx.currentId,goal.id);assert.ok(ctx.visitedIds.has(goal.id));
+   const back=atlasPreview(data,goal.id,hub.id,ctx);
+   assert.ok(back.excursion);assert.equal(back.minutes,there.minutes);
+   assert.ok(back.legs.every(l=>trip.reachable.has(l.to)));
+  }
+ }
+ assert.equal(covered.size,14);
+ assert.equal(excursionContext(data,"ages_test_001","prologue_001"),null);
+ assert.equal(excursionContext(data,"farm_001","prologue_001"),null);
+ console.log("PASS campaign excursions",covered.size);
+}

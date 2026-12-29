@@ -1,5 +1,5 @@
 // Strategic geography is independent of the metre-scale MFS locations.
-// Draft atlas never mutates the campaign or enables entry into review maps.
+// Route planning is pure. Campaign travel validates the active hub separately.
 const idOK=v=>typeof v==="string"&&/^[a-z0-9_-]+$/.test(v);
 const kinds=new Set(["story","village","city","farm","crossing","ruin","forest","river","cave","camp","mine"]);
 const states=new Set(["campaign","review","planned"]);
@@ -123,27 +123,54 @@ export function atlasLocationForMap(data,mapId){
  if(typeof mapId!=="string")return null;
  return data.locations.find(l=>l.status!=="planned"&&(mapId===l.mapId||mapId.startsWith(l.mapId+".")))||null;
 }
-export function atlasContext(data,{guide=null,mapId=null,campaign=false,exploration={},knownMapIds=[]}={}){
+export function atlasContext(data,{excursion=null,guide=null,mapId=null,campaign=false,exploration={},knownMapIds=[]}={}){
  if(guide&&!campaign){
   const visible=data.locations.filter(l=>guide.steps.has(l.mapId)),currentId=visible.find(l=>l.mapId===guide.current)?.id;
   if(currentId)return {guide,currentId,originId:currentId,visibleIds:new Set(visible.map(l=>l.id)),visitedIds:new Set([currentId]),campaign:false};
  }
- const currentId=atlasLocationForMap(data,mapId)?.id||null,visitedIds=new Set(),knownIds=new Set();
- const resolve=(map,set)=>{const l=atlasLocationForMap(data,map);if(l)set.add(l.id);};
+ const trip=campaign&&excursion?excursionContext(data,mapId,excursion.home):null;
+ const currentId=trip?.current.id||atlasLocationForMap(data,mapId)?.id||null,visitedIds=new Set(),knownIds=new Set();
+ const resolve=(map,set)=>{const l=atlasLocationForMap(data,map)||(trip&&data.locations.find(l=>l.mapId===map&&trip.reachable.has(l.id)));if(l)set.add(l.id);};
  for(const key of Object.keys(exploration||{})){
   const separator=key.lastIndexOf(":");
   if(separator>0&&/^\d+$/.test(key.slice(separator+1)))resolve(key.slice(0,separator),visitedIds);
  }
  if(currentId)visitedIds.add(currentId);
  for(const id of knownMapIds)resolve(id,knownIds);
+ if(trip)for(const id of trip.reachable)knownIds.add(id);
  for(const id of visitedIds)knownIds.add(id);
  const visibleIds=new Set(data.locations.filter(l=>!campaign||knownIds.has(l.id)).map(l=>l.id));
  const originId=currentId||data.locations.find(l=>visibleIds.has(l.id))?.id||null;
- return {currentId,visitedIds,visibleIds,originId,campaign:!!campaign};
+ return {currentId,visitedIds,visibleIds,originId,campaign:!!campaign,...(trip?{trip,travel:excursion.travel}:{})};
 }
 export function atlasPreview(data,from,to,context){
+ if(context?.trip&&context.trip.current.id===from&&context.trip.reachable.has(to)&&from!==to){
+  const route=atlasRoute(data,from,to,{allowedIds:context.trip.reachable});
+  return route?{...route,excursion:true,planned:false}:null;
+ }
  const route=atlasRoute(data,from,to,{allowedIds:context?.visibleIds||null});
  if(!route)return null;
  const ids=[from,...route.legs.map(l=>l.to)];
  return {...route,planned:ids.some(id=>data.locations.find(l=>l.id===id)?.status==="planned")};
+}
+
+// Only side trips from the current story hub. Other hubs remain story transitions.
+export function excursionContext(data,from,home){
+ const hub=data.locations.find(l=>l.mapId===home&&l.status!=="planned");
+ const current=data.locations.find(l=>l.mapId===from);
+ if(!hub||!current)return null;
+ const eligible=new Set(data.locations.filter(l=>l===hub||l.status==="planned").map(l=>l.id));
+ const reachable=new Set([hub.id]);
+ for(const id of reachable)for(const edge of data.connections){
+  const next=edge.from===id?edge.to:edge.to===id?edge.from:null;
+  if(eligible.has(next))reachable.add(next);
+ }
+ if(!reachable.has(current.id))return null;
+ return {current,hub,reachable};
+}
+export function excursionRoute(data,from,home,to){
+ const trip=excursionContext(data,from,home);
+ const goal=data.locations.find(l=>l.mapId===to);
+ if(!trip||!goal||from===to||!trip.reachable.has(goal.id))return null;
+ return atlasRoute(data,trip.current.id,goal.id,{allowedIds:trip.reachable});
 }

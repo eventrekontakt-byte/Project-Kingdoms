@@ -1,10 +1,7 @@
-# Alpha 0.5.0.15 — Szlaki Doliny Koronnej
+# Alpha 0.5.0.16 — Wyprawy w kampanii
 
-Poligon DEV otrzymał dwa szlaki z niezależnymi zapisami. Łącznie 9 lokacji atlasu, 2 przedpola i 18 wyjść. M otwiera atlas regionalny ze wskazaniem pierwszego wyjścia. Podejdź do podanych współrzędnych i użyj E lub Zbadaj. Odległość i czas są orientacyjne.
+Po przebudzeniu bohatera otwórz atlas (M), wybierz Dolinę Koronną, następnie cel i Wyrusz. W terenie powrót odbywa się przez wskazanie miejsca rozpoczęcia wyprawy. Gra zapisuje podróż w aktywnej kampanii. Poligon zachowuje własne zapisy.
 
-- Szlak Nyry zaczyna się przy zagrodzie. Zachodnie wyjście (0, 22) prowadzi do przeprawy, dalej do strażnicy, lasu i katakumb. Wschodnie (35, 22) prowadzi na trakt pod skarpą i do kryjówki.
-- Szlak Żelaznego Grzbietu zaczyna się w Lesie Południowym. Z końca ścieżki (115, 80) przejdziesz do Skalnej Groty. Wyjście (44, 29) prowadzi na przedpole kopalni.
+Wszystkie 14 lokacji z atlasu r4 korzysta z istniejących danych MFS i AGES. Atlas udostępnia wyłącznie trasy osiągalne z aktualnej mapy fabularnej przez punkty poboczne. Przesmyk prowadzi do Boru i Jaskini Źródeł. Brzezina udostępnia też Las Południowy, grotę, kopalnię i Łęgi. Koronogród udostępnia Zakole i Zagajnik. Oba ośrodki łączy sieć bocznych dróg przez przeprawę, strażnicę i zagrodę. Wyprawa nie przenosi do innej mapy fabularnej.
 
-Współrzędne odnoszą się do map lokalnych. Przedpole dzieli znacznik z podziemiem. Kampania, zapisy pojedynczych map i starych tras pozostają osobne. Zapis szlaku Nyry to kingdoms-route-nyra-v1, górskiego kingdoms-route-ridge-v1.
-
-Wersja 0.5.0.14 przeszła CI. Dla 0.5.0.15 lokalnie przeszło 14 zestawów Node, w tym valley-links, world-atlas i offline-shell. Scenariusz przeglądarkowy w CI sprawdza atlas i przejście zagroda–przeprawa z powrotem. Pozostaje kontrola PC/Android, MDS oraz bramy kampanii. Bór Koronny i Jaskinia Źródeł łączą się z Przesmykiem, Łęgi z Brzeziną, Zakole i Zagajnik z Koronogrodem według projektu atlasu. Nie aktywowano tych połączeń.
+Trasa zużywa czas według atlasu. Pole powrotu zapisuje się w objects pod valley.return.v1. Przed wczytaniem odtwarzane są mapa, zasoby i grafika. Schemat zapisu pozostaje bez zmian. Test world-atlas obejmuje zasięg, powrót i blokadę skrótów. Test campaign-browser sprawdza podróż z Jasonem, wczytanie i powrót do Przesmyku. W valley-browser poprawiono odczyt textContent(). Pozostaje ręczny odbiór grafiki i obsługi na Androidzie.

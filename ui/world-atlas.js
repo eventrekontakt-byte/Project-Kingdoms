@@ -137,7 +137,7 @@ function build(){
  worldInfo.append(live,areaSelect);details.append(worldInfo);
  const regional=el("section","atlas-regional");regional.id="atlasRegional";const current=el("p","atlas-note");current.id="atlasCurrentLocation";const playerLocation=atlas.locations.find(l=>l.id===context.currentId);
  current.textContent=playerLocation?"Położenie bohatera: "+playerLocation.name:campaignLabel();
- regional.append(current,summary,legend,el("p","atlas-note",context.guide?"Wybierz cel, aby sprawdzić pierwsze wyjście. Czas marszu jest orientacyjny.":context.campaign?"Widoczne są znane lokacje. Trasy są podglądem, nie umożliwiają teleportacji.":"Valden · Nyra · Góry Koronne. Położenie i odległości lokacji są robocze."));
+ regional.append(current,summary,legend,el("p","atlas-note",context.guide?"Wybierz cel, aby sprawdzić pierwsze wyjście. Czas marszu jest orientacyjny.":context.trip?"Wybierz cel wyprawy. Wrócisz do miejsca wyjścia.":context.campaign?"Widoczne są znane lokacje. Trasy są podglądem, nie umożliwiają teleportacji.":"Valden · Nyra · Góry Koronne. Położenie i odległości lokacji są robocze."));
  const field=el("label","atlas-label","Początek trasy"),from=el("select","atlas-select");from.id="atlasOrigin";for(const l of visibleLocations()){const o=el("option","",l.name);o.value=l.id;from.append(o);}from.value=origin||"";from.disabled=!origin;from.onchange=()=>{if(flight)return;origin=from.value;render();};field.append(from);regional.append(field);
  const filterField=el("label","atlas-label","Typ lokacji"),filter=el("select","atlas-select");filter.id="atlasCategory";
  const filterChoices=[["all","Wszystkie"],["settlements","Osady i trakty"],["side","Lokacje poboczne"],...SIDE_KINDS.map(k=>[k,kind[k]])];
@@ -160,7 +160,7 @@ function render(){
  const l=atlas.locations.find(l=>l.id===selected),route=routePreview(),src=atlas.locations.find(l=>l.id===origin);
  for(const b of dialog.querySelectorAll("[data-loc]")){b.hidden=!filteredLocations().some(l=>l.id===b.dataset.loc);b.setAttribute("aria-pressed",String(view==="region"&&b.dataset.loc===selected));}
  const info=$("atlasInfo"),summary=$("atlasRoute");summary.replaceChildren();info.replaceChildren();if(!l){info.append(el("p","atlas-note","Brak znanych lokacji w tym regionie."));paint();return;}info.append(el("h3","",l.name),el("p","atlas-note",l.description));
- if(l.size&&!context.guide)info.append(el("p","atlas-note","Proponowana mapa lokalna: "+l.size.join(" × ")+" pól."));
+ if(l.size&&!context.guide&&!context.trip)info.append(el("p","atlas-note","Proponowana mapa lokalna: "+l.size.join(" × ")+" pól."));
  if(l.profile){
   const p=l.profile,dl=el("dl","atlas-area-facts"),row=(name,value)=>{if(value)dl.append(el("dt","",name),el("dd","",value));};
   row("Aktywności",p.activities.map(a=>ACTIVITY_LABELS[a]).join(", "));
@@ -168,10 +168,16 @@ function render(){
   row("Przeciwnicy",p.hostiles.map(id=>species[id]?.name||id).join(", "));
   row("Surowce",p.resources.map(id=>ITEMS[id]?.name||id).join(", "));
   row("Ryzyko",p.risk==="low"?"Niskie":"Umiarkowane");
-  info.append(el("p","atlas-note",!context.guide&&l.status==="planned"?"Plan produkcyjny — nieaktywny w rozgrywce.":"Profil lokacji"),dl);
-  if(p.prototype&&!context.guide)info.append(el("p","atlas-note","Istniejący prototyp MFS — oczekuje na odbiór i podłączenie."));
+  info.append(el("p","atlas-note",!context.guide&&!context.trip&&l.status==="planned"?"Plan produkcyjny — nieaktywny w rozgrywce.":"Profil lokacji"),dl);
+  if(p.prototype&&!context.guide&&!context.trip)info.append(el("p","atlas-note","Istniejący prototyp MFS — oczekuje na odbiór i podłączenie."));
  }
- if(route){const via=route.legs.map(e=>atlas.locations.find(l=>l.id===e.to).name);summary.append(el("strong","atlas-route-value",(route.meters/1000).toLocaleString("pl-PL",{maximumFractionDigits:1})+" km · "+Math.floor(route.minutes/60)+" h "+route.minutes%60+" min"),el("p","atlas-route-path",[src.name,...via].join(" → ")));if(context.guide){
+ if(route){const via=route.legs.map(e=>atlas.locations.find(l=>l.id===e.to).name);summary.append(el("strong","atlas-route-value",(route.meters/1000).toLocaleString("pl-PL",{maximumFractionDigits:1})+" km · "+Math.floor(route.minutes/60)+" h "+route.minutes%60+" min"),el("p","atlas-route-path",[src.name,...via].join(" → ")));if(route.excursion){
+   const go=button("atlasTravel",l===context.trip.hub?"Wróć do miejsca wyjścia":"Wyrusz",()=>{
+    if(!dialog.open||go.disabled)return;
+    go.disabled=true;dialog.close();context.travel(l.mapId);
+   });
+   summary.append(go);
+  }else if(context.guide){
    const gate=context.guide.steps.get(l.mapId);
    summary.append(el("p","atlas-note",gate?"Pierwsze wyjście ("+gate.x+", "+gate.y+"). Podejdź i użyj E lub Zbadaj.":"Jesteś na miejscu."));
   }else if(route.planned)summary.append(el("p","atlas-note","Trasa robocza przez planowane lokacje. Niedostępna w rozgrywce."));else if(context.campaign)summary.append(el("p","atlas-note","Podgląd trasy pieszej — podróż odbywa się w świecie gry."));}else summary.append(el("p","atlas-note","Brak znanego traktu między wybranymi lokacjami."));
