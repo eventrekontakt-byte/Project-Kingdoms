@@ -11095,6 +11095,102 @@
         "collision": "map-authoritative",
         "visualOnly": true
       }
+    },
+    {
+      "id": "otl.mine_cart.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "mine_cart",
+        "version": 1
+      },
+      "name": "Wózek górniczy",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 2,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/mine_cart/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/mine_cart/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/mine_cart/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "underground-expansion-001",
+      "tags": [
+        "mine",
+        "underground"
+      ],
+      "settlementTypes": [],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
+    },
+    {
+      "id": "otl.mine_support.v1",
+      "sourceKind": "outdoor-map",
+      "sourceRef": {
+        "id": "mine_support",
+        "version": 1
+      },
+      "name": "Drewniana podpora",
+      "mount": "world",
+      "category": "outdoor_infrastructure",
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "blocking": true,
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/objects/mine_support/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/objects/mine_support/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/objects/mine_support/v1/ornate.svg"
+        }
+      ],
+      "fallback": "neutral-preview",
+      "theme": "outdoor",
+      "pack": "underground-expansion-001",
+      "tags": [
+        "mine",
+        "underground"
+      ],
+      "settlementTypes": [],
+      "placementRules": {
+        "preserveAccess": true,
+        "collision": "map-authoritative"
+      }
     }
   ],
   "themes": [

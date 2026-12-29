@@ -1,0 +1,230 @@
+[
+  {
+    "id": "underground_mine_001.o4",
+    "type": "mine_cart",
+    "name": "Porzucony wózek górniczy",
+    "geometry": {
+      "type": "rect",
+      "x": 15,
+      "y": 24,
+      "w": 2,
+      "h": 1
+    },
+    "blocking": true,
+    "underground": true,
+    "templateRef": {
+      "id": "mine_cart",
+      "version": 1
+    },
+    "container": true,
+    "loot": [
+      {
+        "itemId": "iron-ore",
+        "quantity": 3
+      },
+      {
+        "itemId": "copper-ore",
+        "quantity": 2
+      }
+    ],
+    "stations": [
+      {
+        "id": "underground_mine_001.o4.s1",
+        "action": "open",
+        "capacity": 1,
+        "approach": {
+          "x": 15,
+          "y": 25
+        }
+      }
+    ]
+  },
+  {
+    "id": "underground_mine_001.o5",
+    "type": "mine_support",
+    "name": "Drewniana podpora",
+    "geometry": {
+      "type": "rect",
+      "x": 29,
+      "y": 21,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": true,
+    "underground": true,
+    "templateRef": {
+      "id": "mine_support",
+      "version": 1
+    }
+  },
+  {
+    "id": "underground_mine_001.o6",
+    "type": "mine_support",
+    "name": "Drewniana podpora",
+    "geometry": {
+      "type": "rect",
+      "x": 40,
+      "y": 27,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": true,
+    "underground": true,
+    "templateRef": {
+      "id": "mine_support",
+      "version": 1
+    }
+  },
+  {
+    "id": "underground_mine_001.cache",
+    "type": "wood_crates_outdoor",
+    "name": "Skrzynie górnicze",
+    "geometry": {
+      "type": "rect",
+      "x": 5,
+      "y": 23,
+      "w": 2,
+      "h": 1
+    },
+    "blocking": true,
+    "underground": true,
+    "templateRef": {
+      "id": "wood_crates_outdoor",
+      "version": 1
+    },
+    "container": true,
+    "loot": [
+      {
+        "itemId": "coins",
+        "quantity": 10
+      },
+      {
+        "itemId": "bandage",
+        "quantity": 2
+      },
+      {
+        "itemId": "road-ration",
+        "quantity": 1
+      }
+    ],
+    "stations": [
+      {
+        "id": "underground_mine_001.cache.s1",
+        "action": "open",
+        "capacity": 1,
+        "approach": {
+          "x": 5,
+          "y": 24
+        }
+      }
+    ]
+  },
+  {
+    "id": "underground_mine_001.lamp1",
+    "type": "prop_mine_lamp",
+    "name": "Lampa górnicza",
+    "geometry": {
+      "type": "rect",
+      "x": 5,
+      "y": 28,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false,
+    "underground": true,
+    "templateRef": {
+      "id": "prop_mine_lamp",
+      "version": 1
+    }
+  },
+  {
+    "id": "underground_mine_001.lamp2",
+    "type": "prop_mine_lamp",
+    "name": "Lampa górnicza",
+    "geometry": {
+      "type": "rect",
+      "x": 8,
+      "y": 13,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false,
+    "underground": true,
+    "templateRef": {
+      "id": "prop_mine_lamp",
+      "version": 1
+    }
+  },
+  {
+    "id": "underground_mine_001.lamp3",
+    "type": "prop_mine_lamp",
+    "name": "Lampa górnicza",
+    "geometry": {
+      "type": "rect",
+      "x": 20,
+      "y": 21,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false,
+    "underground": true,
+    "templateRef": {
+      "id": "prop_mine_lamp",
+      "version": 1
+    }
+  },
+  {
+    "id": "underground_mine_001.lamp4",
+    "type": "prop_mine_lamp",
+    "name": "Lampa górnicza",
+    "geometry": {
+      "type": "rect",
+      "x": 27,
+      "y": 13,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false,
+    "underground": true,
+    "templateRef": {
+      "id": "prop_mine_lamp",
+      "version": 1
+    }
+  },
+  {
+    "id": "underground_mine_001.lamp5",
+    "type": "prop_mine_lamp",
+    "name": "Lampa górnicza",
+    "geometry": {
+      "type": "rect",
+      "x": 36,
+      "y": 20,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false,
+    "underground": true,
+    "templateRef": {
+      "id": "prop_mine_lamp",
+      "version": 1
+    }
+  },
+  {
+    "id": "underground_mine_001.lamp6",
+    "type": "prop_mine_lamp",
+    "name": "Lampa górnicza",
+    "geometry": {
+      "type": "rect",
+      "x": 41,
+      "y": 8,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false,
+    "underground": true,
+    "templateRef": {
+      "id": "prop_mine_lamp",
+      "version": 1
+    }
+  }
+]

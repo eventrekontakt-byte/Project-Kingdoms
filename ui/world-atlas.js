@@ -2,7 +2,7 @@ import {validateAtlas,validateAtlasRegistry,atlasContext,atlasPreview,atlasMatch
 import {AtlasCamera} from "../engine/atlas-camera.js?v=1.0.0";
 import {validateWorldAreas,hitWorldArea,areaBounds} from "../engine/atlas-areas.js?v=1.0.0";
 import {validateDetailView,projectRegional,regionalPolyline,cameraPose,interpolatePose,screenProjection} from "../engine/atlas-projection.js?v=1.0.0";
-import {ITEMS} from "../assets/catalogs/items/item-catalog.js?v=1.3.6";
+import {ITEMS} from "../assets/catalogs/items/item-catalog.js?v=1.3.7";
 import {FAUNA_SPECIES} from "../assets/catalogs/fauna/fauna-catalog.js?v=1.0.0";
 import {regional as regionalSpecies} from "../systems/frontier.js?v=1.0.0";
 const species={...FAUNA_SPECIES,...regionalSpecies};

@@ -141,5 +141,13 @@ try{
  await page.evaluate(()=>document.querySelector("#interactMobile").click());await at(40,46);assert.equal((await snapshot()).map,"watchtower_001");assert.equal((await snapshot()).profile,"forest-deciduous");await save();
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-catacomb-v1")),standaloneCrypt);assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-cave-route-v1")),approachState);
  assert.deepEqual(await slots(),beforeWatchtower);await page.screenshot({path:"qa-artifacts/ages-wild/13-western-route-return.png"});
+ await back();const westBeforeMine=await page.evaluate(()=>localStorage.getItem("kingdoms-side-route-v1"));
+ await launch("underground_mine_001","#mainAges");await at(4,26);
+ assert.equal((await snapshot()).profile,"alpine");assert.equal((await snapshot()).seed,"48261");await save();
+ const mine=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-side-iron-ridge-v1")));
+ assert.equal(mine.state.player.map,"underground_mine_001");assert.ok(mine.state.inventory.some(r=>r.itemId==="pickaxe"));assert.ok(mine.state.inventory.some(r=>r.itemId==="sword"));assert.equal(mine.state.objects["fauna:underground_mine_001:v1"].actors.length,3);assert.ok(mine.state.exploration["underground_mine_001:0"]);
+ await page.screenshot({path:"qa-artifacts/ages-wild/14-iron-ridge.png"});
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await launch("underground_mine_001","#mainAgesResume");await at(4,26);
+ assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-route-v1")),westBeforeMine);assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-catacomb-v1")),standaloneCrypt);assert.deepEqual(await slots(),beforeWatchtower);
  assert.deepEqual(errors,[]);console.log("AGES-007B WILD browser PASS",JSON.stringify({first,alpine,bridgeSteps:route.length}));
 }finally{await browser.close();}

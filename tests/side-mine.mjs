@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {loadAgesDev,SIDE_MINE_ID,isSidePilot,isAgesDevMap} from "../engine/mfs/ages-dev-r050010.js";
+import {registerMfs} from "../engine/mfs/core.js?v=0.3.29";
+import {registerCaveMining,caveAgesOptions,caveDepositCells,MINE_KEYS} from "../engine/side-cave.js";
+import {isUndergroundSide} from "../engine/side-catacomb.js";
+import {planSideResources} from "../engine/side-resources.js";
+import {planBrzezina} from "../engine/brzezina-artwork.js";
+import {agesOptions} from "../engine/ages-visual.js";
+import {ensureFauna,hitFauna} from "../systems/fauna.js";
+import {miningNodes,mineOre,remainingOre} from "../systems/mining.js?v=1.0.0";
+import {nearbyObjects,containerItems,useObject,isContainer} from "../systems/interactions.js";
+import {gatherResource,resourceAt} from "../systems/world-items.js";
+import {normalizeInventory,definition} from "../systems/inventory.js?v=1.2.0";
+import {normalizeVitals} from "../systems/vitals.js?v=1.3.4";
+import {outdoorMap,createExplorer} from "../systems/environment.js";
+import {serializeGame,loadGame} from "../save/storage.js";
+const read=async p=>JSON.parse(await readFile(new URL(p,import.meta.url),"utf8"));
+const input=await loadAgesDev(new URL("../maps/",import.meta.url).href,async u=>({ok:true,json:async()=>JSON.parse(await readFile(new URL(u),"utf8"))}),SIDE_MINE_ID);
+const {bundle,report}=input,s=bundle.scenes.get(SIDE_MINE_ID);
+assert.equal(report.counts.ERROR,0);assert.equal(report.counts.WARNING,0);assert.ok(bundle.devOnly&&isSidePilot(s.id)&&isAgesDevMap(s.id)&&isUndergroundSide(s.id));assert.equal(outdoorMap(s.id),false);
+assert.ok(!(await read("../maps/world.json")).locations.some(l=>l.mapId===s.id));assert.equal((await read("../maps/atlas-region-v1.json")).locations.find(l=>l.mapId===s.id).status,"planned");assert.equal(MINE_KEYS.save,"kingdoms-side-iron-ridge-v1");
+registerMfs(bundle);
+const [atl,ntl,otl]=await Promise.all([read("../assets/catalogs/architecture/ATL_1.0.json"),read("../assets/catalogs/nature/NTL_1.0.json"),read("../assets/catalogs/objects/OTL_1.0.json")]);
+const resources=planSideResources(input,ntl);assert.equal(resources.instances.length,8);assert.equal(resources.reachable.size,723);assert.equal(s.tiles.filter((_,k)=>!s.blocked(k%s.width,Math.floor(k/s.width))).length,resources.reachable.size);
+assert.equal(registerCaveMining(input),6);
+const plan=planBrzezina(input.data,s.width,s.height,{atl,ntl,otl},{...caveAgesOptions(agesOptions(bundle.manifest,input.config,input.config.seed)),mine:true,resourceCells:new Set([...resources.cells,...caveDepositCells(input)])});
+assert.ok(plan.terrain.complete&&plan.terrain.hydroAssets.complete);assert.ok(plan.props.every(x=>x.b));assert.equal(plan.props.length,10);assert.equal(plan.dressing.details.length,0);
+assert.ok(plan.terrain.materials.get("wall").every(x=>x.includes("/terrain/rock/")));
+for(const path of [...resources.needed,...plan.paths,...plan.terrain.paths,...plan.dressing.paths])assert.ok((await readFile(new URL("../"+path,import.meta.url),"utf8")).includes("<svg"));
+const nodes=miningNodes(s);assert.deepEqual([...new Set(nodes.map(d=>d.itemId))],["iron-ore","copper-ore","silver-ore"]);assert.equal(nodes.reduce((n,d)=>n+d.capacity,0),88);
+for(const id of ["copper-ore","silver-ore"]){const d=definition(id);assert.equal(d.category,"raw");assert.equal((await readFile(new URL("../"+d.icon,import.meta.url))).subarray(1,4).toString(),"PNG");}
+const p={...bundle.spawn},state={player:p,clock:{day:1,hour:8,minute:0},inventory:normalizeInventory([{itemId:"pickaxe"}]),equipment:{},objects:{},doors:{},exploration:{},encounter:{version:1,members:[],actors:{}}};p.vitals=normalizeVitals({},p);
+const enemies=ensureFauna(state,s).actors;assert.equal(enemies.length,3);assert.ok(enemies.every(a=>a.species==="skeleton"&&resources.reachable.has(a.y*s.width+a.x)));hitFauna(enemies[0],enemies[0].hp,state);
+const selected=nodes.filter((d,i)=>i%2===0);
+for(const d of selected){Object.assign(p,{x:d.x,y:d.y});assert.ok(nearbyObjects(p,state).some(r=>r.id===d.id));state.equipment={};assert.equal(mineOre(state,d).ok,false);state.equipment.mainHand=state.inventory.find(r=>r.itemId==="pickaxe").uid;const mined=mineOre(state,d);assert.ok(mined.ok,mined.message);assert.equal(remainingOre(state,d),d.capacity-mined.quantity);assert.ok(state.inventory.some(r=>r.itemId===d.itemId));}
+const last=selected.at(-1);state.objects[last.id].miningRemaining=1;assert.equal(mineOre(state,last).quantity,1);assert.equal(remainingOre(state,last),0);assert.equal(mineOre(state,last).ok,false);
+const r=resources.instances[0],pos={map:s.id,floor:0,x:r.x,y:r.y},art={plan:resources,images:new Map([...resources.needed].map(path=>[path,{}]))};Object.assign(p,pos);assert.ok(gatherResource(state,pos,art).ok);assert.equal(resourceAt(state,pos,art),null);
+const containers=input.data.infrastructure.filter(o=>o.container);assert.equal(containers.length,2);
+for(const o of containers){Object.assign(p,o.stations[0].approach);const c=nearbyObjects(p,state).find(a=>a.id===o.id);assert.ok(isContainer(c));useObject(state,c,"open");assert.equal(containerItems(state,c).length,o.loot.length);useObject(state,c,"take");assert.equal(containerItems(state,c).length,0);}
+createExplorer().observe({memory:state.exploration,map:s.id,floor:0,w:s.width,h:s.height,x:p.x,y:p.y,radius:7,opaque:(x,y)=>s.tile(x,y)==="wall"});
+const restored=loadGame(JSON.stringify(serializeGame(state)));assert.ok(restored);assert.equal(remainingOre(restored,last),0);assert.equal(resourceAt(restored,pos,art),null);assert.equal(ensureFauna(restored,s).actors[0].hp,0);assert.ok(restored.exploration[s.id+":0"]);for(const o of containers)assert.equal(containerItems(restored,o).length,0);
+console.log("PASS Iron Ridge: 723 reachable cells, AGES rock, 6 deposits/88 units, 3 ore types, 3 skeletons, 8 resources, 2 finite containers and persistent state");

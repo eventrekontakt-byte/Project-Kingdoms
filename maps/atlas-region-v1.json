@@ -692,6 +692,8 @@
         ],
         "resources": [
           "iron-ore",
+          "copper-ore",
+          "silver-ore",
           "nature.rock_small"
         ],
         "risk": "moderate",

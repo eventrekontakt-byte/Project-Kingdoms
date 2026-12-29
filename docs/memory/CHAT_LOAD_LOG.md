@@ -668,3 +668,6 @@ Checkpoint fizycznych katakumb oraz zarządzanych grafik FTL. Ocena kontekstu: w
 
 ### 2026-12-29 — 0.5.0.9
 Checkpoint połączenia Strażnicy z Katakumbami oraz regresji zapisu. Ocena kontekstu: umiarkowane, pojemność nieustalona; przed kontynuacją odczytać handover.
+
+### 2026-12-29 — 0.5.0.10
+Checkpoint kopalni i nowych rud; kontekst umiarkowany, pojemność nieustalona. Przed kontynuacją odczytać handover.

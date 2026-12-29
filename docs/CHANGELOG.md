@@ -1,3 +1,6 @@
+# Alpha 0.5.0.10 — World Expansion: Kopalnia Żelaznego Grzbietu (DEV)
+Adaptacja prototypu 46×32 do AGES v9, 723 dostępne kratki, 6 złóż/88 jednostek trzech rud, 3 szkielety, 8 zasobów, 2 pojemniki, 6 wariantów OTL i 2 nowe ikony przedmiotów. Niezależny zapis DEV. [Raport](WORLD-EXPANSION-0.5.0.10.md).
+
 # Alpha 0.5.0.9 — World Expansion: Zachodni szlak (DEV)
 Las Zachodni ↔ Stara Strażnica ↔ Katakumby Zapomnianych: 3 mapy AGES v9, 4 bramy, kompatybilny wspólny zapis, zachowanie łupów i drużyny; poprawka normalizacji położenia towarzyszy. [Raport](WORLD-EXPANSION-0.5.0.9.md).
 
