@@ -1,3 +1,7 @@
+# Alpha 0.5.0.17 — Podróże i wydarzenia na szlaku
+
+Bohater kampanii maszeruje po mapie Doliny z aktualnym wyglądem CTL. Wybór „Pomiń marsz” skraca animację, lecz zatrzymuje podróż przy spotkaniu. Droga do Starego Młyna korzysta ze szkicu, ponieważ młyn nie ma punktu w atlasie.
+
 # Alpha 0.5.0.16 — Wyprawy w kampanii
 
 Po przebudzeniu bohatera otwórz atlas (M), wybierz Dolinę Koronną, następnie cel i Wyrusz. W terenie powrót odbywa się przez wskazanie miejsca rozpoczęcia wyprawy. Gra zapisuje podróż w aktywnej kampanii. Poligon zachowuje własne zapisy.
