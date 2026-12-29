@@ -49,10 +49,10 @@ import {loadBrzezinaDev,isBrzezinaDevMap} from "./mfs/brzezina-dev.js?v=1.0.0";
 import {prepareBrzezinaArtwork,drawBrzezina} from "./brzezina-artwork.js?v=2.5.0";
 import {prepareBrzezinaResources} from "./brzezina-resources.js?v=1.0.0";
 import {prepareBrzezinaAges} from "./ages-brzezina.js?v=1.3.0";
-import {CATACOMB_KEYS,catacombAgesOptions,isUndergroundSide} from "./side-catacomb.js?v=1.0.0";
+import {HIDEOUT_KEYS,CATACOMB_KEYS,catacombAgesOptions,isUndergroundSide} from "./side-catacomb.js?v=1.0.0";
 import {CAVE_KEYS,MINE_KEYS,caveAgesOptions,registerCaveMining,caveDepositCells} from "./side-cave.js?v=1.0.0";
 import {MINE_ROUTE_ID,MINE_ROUTE_MAPS,MINE_ROUTE_KEYS,SIDE_ROUTE_ID,SIDE_ROUTE_MAPS,SIDE_ROUTE_KEYS,CAVE_ROUTE_ID,CAVE_ROUTE_MAPS,CAVE_ROUTE_KEYS,isCaveRouteMap,buildCaveRouteLinks,isSideRouteMap,buildWesternRouteLinks,sideRouteGate,sideRouteExit,planSideRouteTravel} from "./side-route.js?v=1.0.0";
-import {loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID,SIDE_RIVER_ID,SIDE_WATCHTOWER_ID,SIDE_CAVE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID,MINE_APPROACH,isSidePilot} from "./mfs/ages-dev-r050011.js?v=050011";
+import {loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID,SIDE_RIVER_ID,SIDE_WATCHTOWER_ID,SIDE_CAVE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID,MINE_APPROACH,HIDEOUT_ID,isSidePilot} from "./mfs/ages-dev-r050012.js?v=050012";
 import {prepareAgesArtwork,drawAges,newAgesSeed,agesOptions} from "./ages-visual.js?v=1.9.0";
 import {isBiomeId} from "./ages-biomes.js?v=1.2.0";
 import {setupTutorial,enqueueTutorial,pumpTutorial,tutorialActive,resetTutorialQueue} from "../ui/tutorial.js?v=1.0.1";
@@ -148,7 +148,7 @@ let millInput=null,millArt=null,millPromise=null;
 let agesInput=null,agesArt=null,sideResources=null,agesSeed=null,agesFXTime=0,agesWaterVisible=false,activeAgesSession=false;
 const agesInputs=new Map(),sideRouteVisuals=new Map();
 let agesSessionId=null,sideRouteLinks=null;
-const agesKeys=id=>id===MINE_ROUTE_ID?MINE_ROUTE_KEYS:id===SIDE_MINE_ID?MINE_KEYS:id===SIDE_CATACOMB_ID?CATACOMB_KEYS:id===CAVE_ROUTE_ID?CAVE_ROUTE_KEYS:id===SIDE_CAVE_ID?CAVE_KEYS:id===SIDE_ROUTE_ID?SIDE_ROUTE_KEYS:id===SIDE_WATCHTOWER_ID?{save:"kingdoms-side-watchtower-v1",seed:"kingdoms-side-watchtower-seed-v1",profile:"kingdoms-side-watchtower-profile-v1"}:id===SIDE_RIVER_ID?{save:"kingdoms-side-nyra-east-v1",seed:"kingdoms-side-nyra-east-seed-v1",profile:"kingdoms-side-nyra-east-profile-v1"}:id===SIDE_FOREST_ID?{save:"kingdoms-side-forest-west-v1",seed:"kingdoms-side-forest-west-seed-v1",profile:"kingdoms-side-forest-west-profile-v1"}:id===AGES_WILD_ID?{save:"kingdoms-ages-test-002-v1",seed:"kingdoms-ages-test-002-seed-v1",profile:"kingdoms-ages-test-002-profile-v1"}:{save:"kingdoms-ages-test-001-v1",seed:"kingdoms-ages-test-seed-v1",profile:"kingdoms-ages-test-profile-v1"};
+const agesKeys=id=>id===HIDEOUT_ID?HIDEOUT_KEYS:id===MINE_ROUTE_ID?MINE_ROUTE_KEYS:id===SIDE_MINE_ID?MINE_KEYS:id===SIDE_CATACOMB_ID?CATACOMB_KEYS:id===CAVE_ROUTE_ID?CAVE_ROUTE_KEYS:id===SIDE_CAVE_ID?CAVE_KEYS:id===SIDE_ROUTE_ID?SIDE_ROUTE_KEYS:id===SIDE_WATCHTOWER_ID?{save:"kingdoms-side-watchtower-v1",seed:"kingdoms-side-watchtower-seed-v1",profile:"kingdoms-side-watchtower-profile-v1"}:id===SIDE_RIVER_ID?{save:"kingdoms-side-nyra-east-v1",seed:"kingdoms-side-nyra-east-seed-v1",profile:"kingdoms-side-nyra-east-profile-v1"}:id===SIDE_FOREST_ID?{save:"kingdoms-side-forest-west-v1",seed:"kingdoms-side-forest-west-seed-v1",profile:"kingdoms-side-forest-west-profile-v1"}:id===AGES_WILD_ID?{save:"kingdoms-ages-test-002-v1",seed:"kingdoms-ages-test-002-seed-v1",profile:"kingdoms-ages-test-002-profile-v1"}:{save:"kingdoms-ages-test-001-v1",seed:"kingdoms-ages-test-seed-v1",profile:"kingdoms-ages-test-profile-v1"};
 const currentAgesId=()=>agesSessionId||agesInput?.bundle.manifest.mapId||AGES_TEST_ID;
 const sideRouteActive=()=>activeAgesSession&&[SIDE_ROUTE_ID,CAVE_ROUTE_ID,MINE_ROUTE_ID].includes(agesSessionId)&&!activeCampaignId;
 const activeRouteMap=id=>agesSessionId===MINE_ROUTE_ID?MINE_ROUTE_MAPS.includes(id):agesSessionId===CAVE_ROUTE_ID?isCaveRouteMap(id):isSideRouteMap(id);
@@ -1857,7 +1857,7 @@ async function prepareAgesVisual(input,config,seed){
  $("campaignLoadingDetail").textContent="AGES: generowanie grafiki · seed "+seed;
  const base=new URL("../",import.meta.url),resources=input.resources?await prepareSideResources(input,base):null;
  const options=agesOptions(input.bundle.manifest,config,seed),isMine=input.bundle.manifest.mapId===SIDE_MINE_ID,isCave=input.bundle.manifest.mapId===SIDE_CAVE_ID||isMine;
- const art=resources?{...await prepareBrzezinaArtwork(input.data,input.bundle.manifest.width,input.bundle.manifest.height,base,{...(isCave?{...caveAgesOptions(options),mine:isMine}:input.bundle.manifest.mapId===SIDE_CATACOMB_ID?catacombAgesOptions(options):[MINE_APPROACH,SIDE_CAVE_APPROACH_ID].includes(input.bundle.manifest.mapId)?{...options,naturalWalls:true}:options),resourceCells:isCave?new Set([...resources.plan.cells,...caveDepositCells(input)]):resources.plan.cells}),seed,profileId:config.profileId,profileVersion:config.profileVersion}:await prepareAgesArtwork(input.bundle.manifest,input.data,base,config,seed);
+ const art=resources?{...await prepareBrzezinaArtwork(input.data,input.bundle.manifest.width,input.bundle.manifest.height,base,{...(isCave?{...caveAgesOptions(options),mine:isMine}:[SIDE_CATACOMB_ID,HIDEOUT_ID].includes(input.bundle.manifest.mapId)?catacombAgesOptions(options):[MINE_APPROACH,SIDE_CAVE_APPROACH_ID].includes(input.bundle.manifest.mapId)?{...options,naturalWalls:true}:options),resourceCells:isCave?new Set([...resources.plan.cells,...caveDepositCells(input)]):resources.plan.cells}),seed,profileId:config.profileId,profileVersion:config.profileVersion}:await prepareAgesArtwork(input.bundle.manifest,input.data,base,config,seed);
  return {input,resources,art,seed};
 }
 function selectAgesVisual(v){agesInput=v.input;agesArt=v.art;sideResources=v.resources;agesSeed=v.seed;agesFXTime=0;agesWaterVisible=false;}
@@ -1902,7 +1902,7 @@ async function startAgesPreview(same=false,resume=false,mapId=$("agesMap").value
  if(!raw){const payload=freshPayload(),spawn=input.bundle.spawn;
   Object.assign(payload.state.player,spawn,{z:elevationAt(spawn.map,spawn.x,spawn.y,spawn.floor)});
   payload.state.camera={x:spawn.x+.5,y:spawn.y+.5,zoom:1};payload.state.worldMode=false;payload.state.paused=false;
-  if(mapId===SIDE_CATACOMB_ID)addItems(payload.state.inventory,[{itemId:"sword",quantity:1},{itemId:"bandage",quantity:2}],{owner:"gracz",origin:"dev.catacomb-kit",legal:"legal"});
+  if([SIDE_CATACOMB_ID,HIDEOUT_ID].includes(mapId))addItems(payload.state.inventory,[{itemId:"sword",quantity:1},{itemId:"bandage",quantity:2}],{owner:"gracz",origin:mapId===HIDEOUT_ID?"dev.hideout-kit":"dev.catacomb-kit",legal:"legal"});
   if(mapId===SIDE_MINE_ID)addItems(payload.state.inventory,[{itemId:"pickaxe",quantity:1},{itemId:"sword",quantity:1},{itemId:"bandage",quantity:2}],{owner:"gracz",origin:"dev.mine-kit",legal:"legal"});
   if(mapId===SIDE_CAVE_ID)addItems(payload.state.inventory,[{itemId:"pickaxe",quantity:1}],{owner:"gracz",origin:"dev.cave-kit",legal:"legal"});
   if(mapId===SIDE_RIVER_ID){addItems(payload.state.inventory,[{itemId:"fishing-rod",quantity:1},{itemId:"grain",quantity:12}],{owner:"gracz",origin:"dev.fishing-kit",legal:"legal"});}
@@ -1912,7 +1912,7 @@ async function startAgesPreview(same=false,resume=false,mapId=$("agesMap").value
  selectAgesVisual(visual);agesSessionId=mapId;localStorage.setItem(keys.seed,String(seed));$("agesMap").value=mapId;activeCampaignId=null;activeAgesSession=true;ensureFauna(data,mfsScene(data.player.map));applyCampaign(data);
  $("activeCampaign").textContent=input.bundle.manifest.name+" · DEV";$("saveStatus").textContent="Osobny zapis AGES";notify(input.bundle.manifest.name+" · seed "+seed);
 }
-$("agesMap").addEventListener("change",()=>{const wild=$("agesMap").value===AGES_WILD_ID;$("agesRegionalOption").disabled=!wild;$("agesRegionalOption").hidden=!wild;$("agesBiome").value=wild?"regional":[MINE_ROUTE_ID,MINE_APPROACH,SIDE_CAVE_ID,CAVE_ROUTE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID].includes($("agesMap").value)?"alpine":[SIDE_FOREST_ID,SIDE_WATCHTOWER_ID,SIDE_ROUTE_ID].includes($("agesMap").value)?"forest-deciduous":$("agesMap").value===SIDE_RIVER_ID?"wetland":"rural-temperate";$("agesBiome").disabled=isSidePilot($("agesMap").value)||[SIDE_ROUTE_ID,CAVE_ROUTE_ID,MINE_ROUTE_ID].includes($("agesMap").value);});
+$("agesMap").addEventListener("change",()=>{const wild=$("agesMap").value===AGES_WILD_ID;$("agesRegionalOption").disabled=!wild;$("agesRegionalOption").hidden=!wild;$("agesBiome").value=wild?"regional":[MINE_ROUTE_ID,MINE_APPROACH,SIDE_CAVE_ID,CAVE_ROUTE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID,HIDEOUT_ID].includes($("agesMap").value)?"alpine":[SIDE_FOREST_ID,SIDE_WATCHTOWER_ID,SIDE_ROUTE_ID].includes($("agesMap").value)?"forest-deciduous":$("agesMap").value===SIDE_RIVER_ID?"wetland":"rural-temperate";$("agesBiome").disabled=isSidePilot($("agesMap").value)||[SIDE_ROUTE_ID,CAVE_ROUTE_ID,MINE_ROUTE_ID].includes($("agesMap").value);});
 for(const [id,same] of [["agesNewSeedBtn",false],["agesSameSeedBtn",true]])$(id).addEventListener("click",()=>{
  if(activeCampaignId!==null||combatActive(state)){notify("Test AGES jest dostępny poza walką w DEV.");return;}
  if(activeAgesSession)$("agesMap").value=currentAgesId();

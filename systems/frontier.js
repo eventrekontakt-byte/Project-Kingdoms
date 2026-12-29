@@ -12,6 +12,7 @@ export const regional={
 };
 const populations={
  underground_cave_001:"wolf wolf",
+ underground_hideout_001:"cutthroat cutthroat raider",
  underground_mine_001:"skeleton skeleton skeleton",
  underground_catacomb_001:"skeleton skeleton skeleton skeleton",
  iron_ridge_approach_001:"rabbit roe wolf",
@@ -30,6 +31,7 @@ export const regionalMap=id=>Object.hasOwn(populations,id);
 export function population(scene){
  if(scene.id==="iron_ridge_approach_001")return [[10,32,"rabbit"],[34,26,"roe"],[42,21,"wolf"]].map(([x,y,species],i)=>({id:"fauna."+scene.id+"."+species+"."+i,species,x,y}));
  if(scene.id==="spring_cave_approach_001")return [[8,29,"rabbit"],[14,33,"roe"],[39,30,"fox"],[40,14,"wolf"]].map(([x,y,species],i)=>({id:"fauna."+scene.id+"."+species+"."+i,species,x,y}));
+ if(scene.id==="underground_hideout_001")return [[8,8,"cutthroat"],[18,18,"cutthroat"],[23,6,"raider"]].map(([x,y,species],i)=>({id:"fauna."+scene.id+"."+species+"."+i,species,x,y}));
  if(scene.id==="underground_mine_001")return [[12,8],[30,7],[37,25]].map(([x,y],i)=>({id:"fauna."+scene.id+".skeleton."+i,species:"skeleton",x,y}));
  if(scene.id==="underground_catacomb_001")return [[8,17],[21,16],[34,16],[34,5]].map(([x,y],i)=>({id:"fauna."+scene.id+".skeleton."+i,species:"skeleton",x,y}));
  if(scene.id==="underground_cave_001")return [[27,20],[11,8]].map(([x,y],i)=>({id:"fauna."+scene.id+".wolf."+i,species:"wolf",x,y}));

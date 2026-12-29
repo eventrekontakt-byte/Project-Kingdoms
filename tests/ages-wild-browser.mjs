@@ -161,5 +161,13 @@ try{
  await page.keyboard.press("ArrowLeft");await at(4,26);assert.equal(await page.locator("#world").getAttribute("data-side-route-gate"),"iron_ridge_approach_001");
  await page.evaluate(()=>document.querySelector("#interactMobile").click());await at(18,9);assert.equal((await snapshot()).map,"iron_ridge_approach_001");await save();
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-iron-ridge-v1")),mineSlot);
+ await back();const ridgeSlot=await page.evaluate(()=>localStorage.getItem("kingdoms-mine-route-v1"));
+ await launch("underground_hideout_001","#mainAges");await at(4,19);await save();
+ const hideout=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-hideout-v1")));
+ assert.equal(hideout.state.objects["fauna:underground_hideout_001:v1"].actors.length,3);
+ assert.ok(hideout.state.exploration["underground_hideout_001:0"]);
+ await page.screenshot({path:"qa-artifacts/ages-wild/15-hideout.png"});
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await launch("underground_hideout_001","#mainAgesResume");await at(4,19);
+ assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-mine-route-v1")),ridgeSlot);
  assert.deepEqual(errors,[]);console.log("AGES-007B WILD browser PASS",JSON.stringify({first,alpine,bridgeSteps:route.length}));
 }finally{await browser.close();}

@@ -1,11 +1,12 @@
-# Aktywny backlog — 0.5.0.11 / D029–D030 · 2026-12-29
+# Aktywny backlog — 0.5.0.12 / D029–D030 · 2026-12-29
 
 Kolejność i zakres przyszłych wersji: [PRODUCTION-ROADMAP-1.0](../PRODUCTION-ROADMAP-1.0.md). Wersja 0.4.2.20 istnieje; nie powtarzać wdrożenia tablicy/zakupu/remontów. Zawsze porównać aktywną implementację (w tym wersjonowane importy) ze stanem poniżej.
 
 | Priorytet | Zadanie |
 |---|---|
 | P0, przed rozbudową | Sprawdzić HEAD, CI i regresje aktywnego wydania; ręczny odbiór PC/Android/offline ścieżki fabularnej do Gogosa oraz 0.4.2.19 remontów i 0.4.2.20 tablicy. Krytyczne błędy pierwsze. |
-| P0, 0.5.0.11 | Przedpole kopalni, wspólna trasa DEV. Sprawdzić CI, MDS i kryjówkę. |
+| P0, 0.5.0.12 | Kryjówka DEV, odbiór CI, MDS i połączenie z traktem. |
+| P0, 0.5.0.11 | Przedpole kopalni, wspólna trasa DEV. 12/12 CI PASS. Odbiór MDS otwarty. |
 | P0, 0.5.0.10 | Kopalnia DEV AGES, 6 złóż, 3 szkielety; CI/grafika/MDS, dalsze połączenia i kryjówka. |
 | P0, 0.5.0.9 | Zachodni szlak 3 mapy, 4 bramy, 12/12 CI PASS; odbiór grafiki/MDS. |
 | P0, 0.5.0.8 | Katakumby DEV AGES, 12/12 CI PASS; odbiór grafiki/MDS. |
