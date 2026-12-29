@@ -17,6 +17,7 @@ import {interactionProfile,interactionAppearance,interactionTarget,sameInteracti
 import {normalizeSpecializations} from "../systems/specializations.js?v=1.0.0";
 import {trainingLessons,trainSkill} from "../systems/training.js?v=1.0.0";
 import {developedAttributes,awardGeneralXP,normalizeProgression} from "../systems/progression.js?v=1.0.0";
+import {excursionRoute,excursionContext} from "./world-atlas.js?v=2.0.0";
 import {openAtlas} from "../ui/world-atlas.js?v=2.0.0";
 import {syncEstateProduction} from "../systems/estate-production.js?v=1.0.0";
 import {openTradeWindow,closeTradeWindow} from "../ui/trade.js?v=1.0.0";
@@ -49,8 +50,11 @@ import {loadBrzezinaDev,isBrzezinaDevMap} from "./mfs/brzezina-dev.js?v=1.0.0";
 import {prepareBrzezinaArtwork,drawBrzezina} from "./brzezina-artwork.js?v=2.5.0";
 import {prepareBrzezinaResources} from "./brzezina-resources.js?v=1.0.0";
 import {prepareBrzezinaAges} from "./ages-brzezina.js?v=1.3.0";
-import {loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS} from "./mfs/ages-dev.js?v=1.9.0";
-import {prepareAgesArtwork,drawAges,newAgesSeed} from "./ages-visual.js?v=1.9.0";
+import {HIDEOUT_KEYS,CATACOMB_KEYS,catacombAgesOptions,isUndergroundSide} from "./side-catacomb.js?v=1.0.0";
+import {CAVE_KEYS,MINE_KEYS,caveAgesOptions,registerCaveMining,caveDepositCells} from "./side-cave.js?v=1.0.0";
+import {valleyRoutes,buildValleyLinks,valleyGuide,HIDE_ROUTE_ID,HIDE_ROUTE_KEYS,HIDE_ROUTE_MAPS,MINE_ROUTE_ID,MINE_ROUTE_MAPS,MINE_ROUTE_KEYS,SIDE_ROUTE_ID,SIDE_ROUTE_MAPS,SIDE_ROUTE_KEYS,CAVE_ROUTE_ID,CAVE_ROUTE_MAPS,CAVE_ROUTE_KEYS,isCaveRouteMap,buildCaveRouteLinks,isSideRouteMap,buildWesternRouteLinks,sideRouteGate,sideRouteExit,planSideRouteTravel} from "./side-route.js?v=1.0.0";
+import {VALLEY_PROFILES,loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID,SIDE_RIVER_ID,SIDE_WATCHTOWER_ID,SIDE_CAVE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID,MINE_APPROACH,HIDEOUT_ID,HIDEOUT_APPROACH,isSidePilot} from "./mfs/ages-dev-r050016.js?v=050016";
+import {prepareAgesArtwork,drawAges,newAgesSeed,agesOptions} from "./ages-visual.js?v=1.9.0";
 import {isBiomeId} from "./ages-biomes.js?v=1.2.0";
 import {setupTutorial,enqueueTutorial,pumpTutorial,tutorialActive,resetTutorialQueue} from "../ui/tutorial.js?v=1.0.1";
 import {chooseActiveTask} from "../systems/quest-feedback.js?v=1.1.0";
@@ -78,12 +82,13 @@ import {newPrologue,needsPrologue,completePrologue,needsAwakening,completeAwaken
 import {awakeningFrame,AWAKENING_MS,BLACK_OUT_MS,BLACK_IN_MS} from "../story/awakening.js?v=1.0.0";
 import {setupInterface} from "../ui/interface.js?v=1.0.0";
 import {drawCityArtwork,cityDepthItems,clampCityZoom,stepCityZoom,cityFitZoom} from "./city-artwork.js?v=0.3.53";
+import {prepareSideResources} from "./side-resources.js?v=1.0.0";
 import {prepareNature} from "./nature-artwork.js?v=0.3.80";
 import {createCharacterArtwork,actorAppearance,facingFromStep,depthOrder} from "./character-artwork.js?v=0.3.193";
 import {createInteriorArtwork,drawInteriorArtwork} from "./mfs/interior-assets.js?v=0.3.55";
 import {validateWorld} from "./mfs/validator.js?v=0.3.35";
 import {PROLOGUE_VIEWS,stagingAppearance} from "./prologue-composition.js?v=1.1.0";
-import {faunaActors,FAUNA_SPECIES} from "../systems/fauna.js?v=1.2.0";
+import {ensureFauna,faunaActors,FAUNA_SPECIES} from "../systems/fauna.js?v=1.2.0";
 import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.9.2";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
@@ -141,10 +146,14 @@ let brzezinaBundle=null,brzezinaInput=null,brzezinaArt=null,brzezinaResources=nu
 const BRZEZINA_RENDERER_KEY="kingdoms-brzezina-renderer-v1";
 try{$("brzezinaRenderer").value=localStorage.getItem(BRZEZINA_RENDERER_KEY)==="legacy"?"legacy":"ages";}catch{}
 let millInput=null,millArt=null,millPromise=null;
-let agesInput=null,agesArt=null,agesSeed=null,agesFXTime=0,agesWaterVisible=false,activeAgesSession=false;
-const agesInputs=new Map();
-const agesKeys=id=>id===AGES_WILD_ID?{save:"kingdoms-ages-test-002-v1",seed:"kingdoms-ages-test-002-seed-v1",profile:"kingdoms-ages-test-002-profile-v1"}:{save:"kingdoms-ages-test-001-v1",seed:"kingdoms-ages-test-seed-v1",profile:"kingdoms-ages-test-profile-v1"};
-const currentAgesId=()=>agesInput?.bundle.manifest.mapId||AGES_TEST_ID;
+let agesInput=null,agesArt=null,sideResources=null,agesSeed=null,agesFXTime=0,agesWaterVisible=false,activeAgesSession=false;
+const agesInputs=new Map(),sideRouteVisuals=new Map();
+let agesSessionId=null,sideRouteLinks=null;
+const fishingPilot=id=>[SIDE_RIVER_ID,"crossing_001","river_nyra_west_001"].includes(id);
+const agesKeys=id=>valleyRoutes.has(id)?valleyRoutes.get(id).keys:Object.hasOwn(VALLEY_PROFILES,id)?{save:`kingdoms-side-${id}-v1`,seed:`kingdoms-side-${id}-seed-v1`,profile:`kingdoms-side-${id}-profile-v1`}:id===HIDE_ROUTE_ID?HIDE_ROUTE_KEYS:id===HIDEOUT_ID?HIDEOUT_KEYS:id===MINE_ROUTE_ID?MINE_ROUTE_KEYS:id===SIDE_MINE_ID?MINE_KEYS:id===SIDE_CATACOMB_ID?CATACOMB_KEYS:id===CAVE_ROUTE_ID?CAVE_ROUTE_KEYS:id===SIDE_CAVE_ID?CAVE_KEYS:id===SIDE_ROUTE_ID?SIDE_ROUTE_KEYS:id===SIDE_WATCHTOWER_ID?{save:"kingdoms-side-watchtower-v1",seed:"kingdoms-side-watchtower-seed-v1",profile:"kingdoms-side-watchtower-profile-v1"}:id===SIDE_RIVER_ID?{save:"kingdoms-side-nyra-east-v1",seed:"kingdoms-side-nyra-east-seed-v1",profile:"kingdoms-side-nyra-east-profile-v1"}:id===SIDE_FOREST_ID?{save:"kingdoms-side-forest-west-v1",seed:"kingdoms-side-forest-west-seed-v1",profile:"kingdoms-side-forest-west-profile-v1"}:id===AGES_WILD_ID?{save:"kingdoms-ages-test-002-v1",seed:"kingdoms-ages-test-002-seed-v1",profile:"kingdoms-ages-test-002-profile-v1"}:{save:"kingdoms-ages-test-001-v1",seed:"kingdoms-ages-test-seed-v1",profile:"kingdoms-ages-test-profile-v1"};
+const currentAgesId=()=>agesSessionId||agesInput?.bundle.manifest.mapId||AGES_TEST_ID;
+const sideRouteActive=()=>activeAgesSession&&[...valleyRoutes.keys(),SIDE_ROUTE_ID,CAVE_ROUTE_ID,MINE_ROUTE_ID,HIDE_ROUTE_ID].includes(agesSessionId)&&!activeCampaignId;
+const activeRouteMap=id=>valleyRoutes.has(agesSessionId)?valleyRoutes.get(agesSessionId).maps.includes(id):agesSessionId===HIDE_ROUTE_ID?HIDE_ROUTE_MAPS.includes(id):agesSessionId===MINE_ROUTE_ID?MINE_ROUTE_MAPS.includes(id):agesSessionId===CAVE_ROUTE_ID?isCaveRouteMap(id):isSideRouteMap(id);
 const npcWorld=createNpcWorld();
 const mapsBase=new URL("../maps/",import.meta.url).href;
 try{const results=await validateWorld(mapsBase,await registryFetcher(mapsBase,false));for(const {report,bundle} of results){mfsReports.push(report);if(bundle){registerMfs(bundle);npcWorld.register(bundle);if(bundle.manifest.mapId==="mfs_test_001")mfsTest=bundle;if(bundle.manifest.mapId==="prologue_001")prologueBundle=bundle;}else if(report.mapId==="mfs_test_001")mfsError=new Error("Walidacja: "+report.counts.ERROR+" błędów");}}catch(error){mfsError=error;console.error("MFS Validator",error);}
@@ -367,10 +376,10 @@ function environmentWeather(){
  return cachedWeather;
 }
 function localExploration(committedMove=false){
- if(strategic?.active()||!activeCampaignId&&!outdoorMap(state.player.map))return null;
+ if(strategic?.active()||!activeCampaignId&&!outdoorMap(state.player.map)&&!isUndergroundSide(state.player.map))return null;
  const p=state.player,{w,h}=mapSize(p.map),weather=environmentWeather(),outside=outdoorMap(p.map);
  const opaque=(x,y)=>{const t=tileAt(p.map,p.floor,x,y);if(["wall","rock","rampart","void"].includes(t))return true;if(t==="door"){const d=doorAt(p.map,p.floor,x,y);return !!d&&(state.doors[d.id]||d.initial)!=="open";}return false;};
- const memory=state.exploration??={},base=observationRadius(state.clock,weather,outside),scout=outside&&!combatActive(state)?partySupportCandidate(state,"scout"):null;
+ const memory=state.exploration??={},base=isUndergroundSide(p.map)?7:observationRadius(state.clock,weather,outside),scout=outside&&!combatActive(state)?partySupportCandidate(state,"scout"):null;
  const prior=memory[p.map+":"+p.floor],observed=explorer.observe({memory,map:p.map,floor:p.floor,w,h,x:p.x,y:p.y,radius:base+(scout?2:0),revision:(mfsScene(p.map)?.geometryRevision||0)+"|"+JSON.stringify(state.doors||{}),opaque});
  if(committedMove&&scout&&memory[p.map+":"+p.floor]!==prior&&memory[p.map+":"+p.floor]===observed?.record)recordScoutDiscovery(state,scout,prior,observed,base);
  return observed;
@@ -448,7 +457,7 @@ let mouseGuardHeld=false;
 function releaseMouseGuard(){if(!mouseGuardHeld)return;mouseGuardHeld=false;releaseCombatBlock(state);}
 const autonomyNotices=new Map();
 function encounterHud(){
- const v=combatView(state,mfsScene(state.player.map)),host=$("encounterHud"),local=(state.player.map==="prologue_001"||labActive())&&!strategic?.active();
+ const v=combatView(state,mfsScene(state.player.map)),host=$("encounterHud"),local=(state.player.map==="prologue_001"||isSidePilot(state.player.map)||labActive())&&!strategic?.active();
  const fighting=!strategic?.active()&&v.active&&!!v.enemy,wasFighting=document.body.dataset.combat==="true";document.body.dataset.combat=String(fighting);
  const musicMap=strategic?.active()?"world":state.player.map;if(document.body.dataset.musicMap!==musicMap)document.body.dataset.musicMap=musicMap;
  if(fighting&&!wasFighting){
@@ -614,8 +623,12 @@ function hud(){refreshQuickHud();refreshNeedWarnings();
  syncEstateProduction(state);
  state.worldMode=Boolean(strategic?.active());
  syncCityNeeds();refreshCityNpcNeeds();refreshMarketStation();updateJournalHud();encounterHud();
- refreshMovementPace();const p=state.player,weather=environmentWeather();const mana=normalizeMagic(p.magic,p),manaHud=$("playerMana");manaHud.hidden=!mana;if(mana)manaHud.textContent="✧ Mana "+Math.ceil(mana.mp)+" / "+Math.ceil(maxMana(p));$("location").textContent=mapName(p.map,p.floor);
+ refreshMovementPace();const p=state.player,weather=environmentWeather();const mana=normalizeMagic(p.magic,p),manaHud=$("playerMana");manaHud.hidden=!mana;if(mana)manaHud.textContent="✧ Mana "+Math.ceil(mana.mp)+" / "+Math.ceil(maxMana(p));$("location").textContent=activeCampaignId&&isSidePilot(p.map)?agesInput.bundle.manifest.name.split(" — ")[0]:mapName(p.map,p.floor);
  $("coordinates").textContent=strategic?.active()?`Świat: ${state.worldPosition.x}, ${state.worldPosition.y}`:`Pozycja: ${p.x}, ${p.y} • ${(siteForMap(p.map)||p.map==="prologue_001"||p.map==="brzezina_001"||p.map===OLD_MILL||isAgesExterior(p.map))?"Lokacja":"Wnętrze"}`;
+ canvas.dataset.sideRoute=String(sideRouteActive());
+ const routeGate=sideRouteActive()?sideRouteGate(sideRouteLinks,p):null;
+ canvas.dataset.sideRouteGate=routeGate?.dest.map||"";
+ if(routeGate)$("coordinates").textContent+=" • E / Zbadaj: "+sideRouteVisuals.get(routeGate.dest.map).input.bundle.manifest.name;
  if(p.map==="prologue_001")$("coordinates").textContent+=` • wysokość ${(p.z*.5).toFixed(1)} m`;
  if(p.map==="city_001")$("coordinates").textContent+=` • wysokość ${(p.z*.5).toFixed(1)} m`;
  if(p.map==="site-city1")$("coordinates").textContent+=` • poziom Z=${(p.z??elevationAt(p.map,p.x,p.y,p.floor))} (${((p.z??elevationAt(p.map,p.x,p.y,p.floor))*ELEVATION_UNIT_METERS).toFixed(1)} m)`;
@@ -677,7 +690,7 @@ function warmNearbyInterior(now){
  if(!nearest){lastWarmKey="";return;}if(lastWarmKey===nearest.map)return;
  if(interiorArt.warm(mfsScene(nearest.map),interiorTypes.get(nearest.map)))lastWarmKey=nearest.map;
 }
-function activeNature(){return state.player.map==="prologue_001"?prologueArt?.nature:state.player.map==="city_001"?natureArt:state.player.map==="brzezina_001"?brzezinaResources:null;}
+function activeNature(){return state.player.map==="prologue_001"?prologueArt?.nature:state.player.map==="city_001"?natureArt:state.player.map==="brzezina_001"?brzezinaResources:isSidePilot(state.player.map)?sideResources:null;}
 const groundImages=new Map();
 function groundImage(row){const def=itemDefinition(row.itemId),src=def?.sprite||itemIconPath(def);if(!src)return null;if(!groundImages.has(src)){if(groundImages.size>=48)groundImages.delete(groundImages.keys().next().value);const im=new Image();im.onload=()=>{characterRedraw=true;};im.src=new URL("../"+src,import.meta.url).href;groundImages.set(src,im);}const im=groundImages.get(src);return im.complete&&im.naturalWidth?im:null;}
 function drawWorldItems(cx,cy,w,h,size,left,right,top,bottom,depth,fog=null){
@@ -866,7 +879,7 @@ function draw(animationOnly=false){
  const {x:cx,y:cy}=state.camera,{w:mw,h:mh}=mapSize(p.map);
  const left=Math.max(0,Math.floor(cx-w/(2*size))-1),right=Math.min(mw-1,Math.ceil(cx+w/(2*size))+1);
  const top=Math.max(0,Math.floor(cy-h/(2*size))-1),bottom=Math.min(mh-1,Math.ceil(cy+h/(2*size))+1);
- const fog=outdoorMap(p.map)&&p.floor===0&&(activeCampaignId||p.map!=="prologue_001")?localExploration():null;lastPrologueFog=fog;
+ const fog=(outdoorMap(p.map)||isUndergroundSide(p.map))&&p.floor===0&&(activeCampaignId||p.map!=="prologue_001")?localExploration():null;lastPrologueFog=fog;
  const depth=[],now=performance.now(),cityDrawnProfiles=new Set();characterVisible=false;let drawnNPCs=0,prologueOverview=false;
  const mfsInterior=mfsScene(p.map),isInterior=!!mfsInterior?.floorTile;
  if(lastDrawMap!==p.map){lastDrawMap=p.map;clearTimeout(interiorTimer);interiorTransitionUntil=0;if(isInterior||p.map.startsWith("interior-")){interiorTransitionUntil=performance.now()+300;interiorTimer=setTimeout(()=>draw(),320);}}
@@ -971,7 +984,8 @@ function draw(animationOnly=false){
  if(!prologueOverview&&size>=10){ctx.save();ctx.textAlign="center";ctx.font="bold "+Math.max(10,Math.min(16,size*.42))+"px system-ui";ctx.lineWidth=3;ctx.strokeStyle="#151812";for(const [i,l] of fxLabels.entries()){const a=l.target==="player"?{x:visual.x,y:visual.y}:state.encounter?.actors?.[l.target];if(!a)continue;const pos=l.target==="player"?a:actorMotion.update(a,now),x=(pos.x+(l.target==="player"?0:.5)-cx)*size+w/2,y=(pos.y+(l.target==="player"?0:.5)-cy)*size+h/2-size*(.8+.65*l.t)-i%3*9;ctx.globalAlpha=1-l.t*.85;ctx.fillStyle=l.kind==="critical"?"#ffd35c":l.kind==="hit"?"#ffd2a3":"#d4e5e3";ctx.strokeText(l.text,x,y);ctx.fillText(l.text,x,y);}ctx.restore();}
  if(p.map===MILL_ROOM){const g=mfsInterior?.records.get(MILL_CRATE)?.geometry;if(g&&!(state.objects?.[MILL_CRATE]?.opened)){const x=(g.x+.5-cx)*size+w/2,y=(g.y+.5-cy)*size+h/2;if(isObserved(fog,g)){ctx.save();ctx.strokeStyle="#b7e5ff";ctx.lineWidth=Math.max(1,size*.04);ctx.beginPath();ctx.arc(x,y,size*.24,0,Math.PI*2);ctx.stroke();ctx.restore();}}}
  const weather=environmentWeather();canvas.dataset.season=weather.season;canvas.dataset.weather=weather.kind;
- if(outdoorMap(p.map)&&p.floor===0)drawAtmosphere(ctx,w,h,weather,state.clock.hour*60+state.clock.minute,state.paused?0:now,{x:px,y:sy,size});
+ if(isUndergroundSide(p.map)){ctx.save();const light=ctx.createRadialGradient(px,sy,Math.max(1,size*.8),px,sy,Math.max(2,size*8));light.addColorStop(0,"rgba(4,8,18,.10)");light.addColorStop(.55,"rgba(9,13,22,.30)");light.addColorStop(1,"rgba(3,6,14,.82)");ctx.fillStyle=light;ctx.fillRect(0,0,w,h);ctx.restore();}
+ else if(outdoorMap(p.map)&&p.floor===0)drawAtmosphere(ctx,w,h,weather,state.clock.hour*60+state.clock.minute,state.paused?0:now,{x:px,y:sy,size});
  else if(darkInterior(state.clock,p.map,!outdoorMap(p.map)||p.floor!==0)){ctx.save();ctx.fillStyle=p.map==="brzezina_001.b001.f0"?"rgba(8,12,25,.50)":"rgba(8,12,25,.73)";ctx.fillRect(0,0,w,h);ctx.restore();}
  const fogStats=fogRenderer.draw(ctx,fog,{cx,cy,w,h,size});
  if(spellFX&&spellFX.map===p.map&&spellFX.floor===p.floor&&isObserved(fog,spellFX.target)){
@@ -1473,9 +1487,22 @@ function enterWithParty(previous,dest){
  const actors=[...npcWorld.actors(state,dest.map),...(dest.map===CITY_MAP?cityCrowd.actors.map(a=>({...a,map:CITY_MAP,floor:0})):[]),...faunaActors({...state,player:dest}).filter(a=>FAUNA_SPECIES[a.species]?.damage).map(a=>({...a,map:dest.map,floor:dest.floor}))];
  const arrivals=planPartyPortal(state,previous,dest,scene,actors,carry);
  if(!arrivals){path=[];notify("Przejście zablokowane lub brak wolnego miejsca dla drużyny.");return false;}
+ return applyPortalArrival(dest,arrivals);
+}
+function applyPortalArrival(dest,arrivals){
+ const p=state.player;
  for(const a of arrivals)Object.assign(state.encounter.actors[a.id],a);
  Object.assign(p,dest);p.z=elevationAt(p.map,p.x,p.y,p.floor);
  state.cityTask=null;standUp(state);cancelObjectMotion();path=[];clearNotices();cancelWorldInput();closeObjectPanel();localExploration();refreshQuests(false);return true;
+}
+function crossSideRoute(link){
+ if(!sideRouteActive()||menuActive()||state.paused||activeNpc||combatActive(state)||interiorLoading||strategic.active()||heroDefeated()||!movementBurden().movable)return false;
+ const visual=sideRouteVisuals.get(link.dest.map);
+ if(!visual||visual.art.status!=="ready")return false;
+ const plan=planSideRouteTravel(state,link,mfsScene(link.dest.map),npcWorld.actors(state,link.dest.map));
+ if(!plan){path=[];notify("Przejście zablokowane lub brak wolnego miejsca dla drużyny.");return false;}
+ state.objects=plan.objects;selectAgesVisual(visual);minimap.resetTarget();applyPortalArrival(plan.dest,plan.arrivals);
+ playerFacing=state.encounter.playerFacing=link.facing||(link.dx>0?"east":"west");snapVisual();lastLocalStep=performance.now();nextLocalStep=lastLocalStep+VIS.stepMs;refreshMinimap(true);draw();notify(visual.input.bundle.manifest.name);return true;
 }
 function move(dir,fromPath=false){
  if(menuActive()||state.paused||document.body.dataset.panelOpen==="true")return false;
@@ -1493,6 +1520,7 @@ function move(dir,fromPath=false){
  const door=doorAt(p.map,p.floor,nx,ny);if(door&&(state.doors[door.id]||door.initial)!=="open"){if(!fromPath)notify(door.name+": użyj Zbadaj / Otwórz (E)");path=[];draw();return false;}
  if(p.map==="site-city1"){const gate=cityGateBarrierAt(nx,ny);if(gate&&state.gateStates[gate.id]==="closed"){if(!fromPath)notify(gate.name+": krata zamknięta — podejdź i użyj Zbadaj");path=[];draw();return false;}}
  const bounds=mapSize(p.map);
+ if(isSidePilot(p.map)&&(nx<0||ny<0||nx>=bounds.w||ny>=bounds.h)){const link=sideRouteActive()?sideRouteExit(sideRouteLinks,p,d[0],d[1]):null;if(link)return crossSideRoute(link);if(!fromPath)notify("Wyjście — oczekuje na odbiór mapy i połączenia.");return false;}
  if(siteForMap(p.map)&&(nx<0||ny<0||nx>=bounds.w||ny>=bounds.h)){
   if(p.map==="prologue_001"||activeCampaignId&&(isBrzezinaDevMap(p.map)||isOldMillMap(p.map))){if(!fromPath)notify("Dalsza podróż zostanie odblokowana wraz z zadaniem głównym.");return false;}
   if(activeCampaignId&&p.map===CITY_MAP){if(nx<0&&canCityTravel(state,"brzezina_001"))void travelCity("brzezina_001");else if(!fromPath)notify("Do Brzeziny prowadzi zachodnia brama. Pozostałe drogi zostaną odblokowane później.");return false;}
@@ -1599,8 +1627,8 @@ function saveCurrent(quiet=false){
  if(openingTreatment){if(!quiet)notify("Najpierw zakończ ćwiczenie z bandażem.");return false;}
  if(heroDefeated()){if(!quiet)notify("Nie można zapisać gry po śmierci bohatera.");return false;}
  try{
-  if(activeCampaignId){if(isAgesDevMap(state.player.map)||isBrzezinaDevMap(state.player.map)&&!admittedBrzezina(state)||isOldMillMap(state.player.map)&&!admittedMill(state))throw Error("Nie można zapisać mapy roboczej do kampanii.");const payload=captureCampaign();const prior=registry.get(activeCampaignId);if(!cityBundle&&prior?.payload?.state?.player?.map?.startsWith("city_001"))throw Error("Brak zgodnej mapy — istniejący zapis jest chroniony.");registry.save(activeCampaignId,payload);}
-  else{if(isOldMillMap(state.player.map))throw Error("Stary młyn jest dostępny wyłącznie w kampanii.");captureCampaign();if(!saveGame({...state,camera:dialogueView?.camera||state.camera},labActive()?LAB_KEY:activeAgesSession?agesKeys(currentAgesId()).save:DEV_SAVE_KEY))throw Error("Nie udało się zapisać środowiska DEV.");if(activeAgesSession&&agesArt)localStorage.setItem(agesKeys(currentAgesId()).profile,JSON.stringify({profileId:agesArt.profileId,seed:agesSeed}));}
+  if(activeCampaignId){if(isAgesDevMap(state.player.map)&&!excursionHome(state)||isBrzezinaDevMap(state.player.map)&&!admittedBrzezina(state)||isOldMillMap(state.player.map)&&!admittedMill(state))throw Error("Nie można zapisać mapy roboczej do kampanii.");const payload=captureCampaign();const prior=registry.get(activeCampaignId);if(!cityBundle&&prior?.payload?.state?.player?.map?.startsWith("city_001"))throw Error("Brak zgodnej mapy — istniejący zapis jest chroniony.");registry.save(activeCampaignId,payload);}
+  else{if(sideRouteActive()&&(!activeRouteMap(state.player.map)||strategic.active()))throw Error("Zapis poza szlakiem DEV jest niedozwolony.");if(activeAgesSession&&isUndergroundSide(agesSessionId)&&(state.player.map!==agesSessionId||strategic.active()))throw Error("Zapis poza podziemiem DEV jest niedozwolony.");if(isOldMillMap(state.player.map))throw Error("Stary młyn jest dostępny wyłącznie w kampanii.");captureCampaign();if(!saveGame({...state,camera:dialogueView?.camera||state.camera},labActive()?LAB_KEY:activeAgesSession?agesKeys(currentAgesId()).save:DEV_SAVE_KEY))throw Error("Nie udało się zapisać środowiska DEV.");if(activeAgesSession&&agesArt)localStorage.setItem(agesKeys(currentAgesId()).profile,JSON.stringify({profileId:agesArt.profileId,seed:agesSeed}));}
   activeSeconds=0;$("saveStatus").textContent=activeCampaignId?"Zapisano kampanię lokalnie":"Zapisano środowisko DEV";if(!quiet)notify("Gra zapisana");return true;
  }catch(e){$("saveStatus").textContent=e.message||"Nie udało się zapisać";notify("Błąd zapisu");return false;}
 }
@@ -1638,8 +1666,16 @@ function applyCampaign(data){
 }
 function freshPayload(){const payload=structuredClone(initialPayload);payload.savedAt=new Date().toISOString();payload.state.controlMode=$("mainControlMode").value;return payload;}
 async function loadNamed(id){
- const slot=registry.get(id);if(!slot)throw Error("Nie znaleziono kampanii.");if(isAgesDevMap(slot.payload?.state?.player?.map)||isBrzezinaDevMap(slot.payload?.state?.player?.map)&&!admittedBrzezina(slot.payload.state)||isOldMillMap(slot.payload?.state?.player?.map)&&!admittedMill(slot.payload.state))throw Error("Mapa robocza jest dostępna wyłącznie w DEV. Zapis zachowany.");if(isBrzezinaDevMap(slot.payload.state.player.map)||isOldMillMap(slot.payload.state.player.map))await ensureBrzezinaDev();if(isOldMillMap(slot.payload.state.player.map))await ensureMill();const data=loadWithEstates(slot.payload);if(!data)throw Error("Zapis kampanii nie jest zgodny z bieżącą mapą. Oryginał zachowany.");
- registry.select(id);activeCampaignId=id;activeAgesSession=false;applyCampaign(data);$("activeCampaign").textContent=slot.name;$("saveStatus").textContent="Wczytano kampanię";notify("Kampania: "+slot.name);
+ const slot=registry.get(id);if(!slot)throw Error("Nie znaleziono kampanii.");if(isAgesDevMap(slot.payload?.state?.player?.map)){
+  const s=slot.payload.state,home=excursionHome(s);
+  if(!home||!excursionContext(await valleyAtlas(),s.player.map,home))throw Error("Nieprawidłowy zapis wyprawy. Oryginał zachowany.");
+  if(home==="brzezina_001")await ensureBrzezinaDev();
+  const back=s.objects[TRIP_KEY];
+  if(blocked(home,0,back.x,back.y))throw Error("Nieprawidłowy punkt powrotu.");
+  selectAgesVisual(await excursionVisual(s.player.map));
+ }
+ if(isBrzezinaDevMap(slot.payload?.state?.player?.map)&&!admittedBrzezina(slot.payload.state)||isOldMillMap(slot.payload?.state?.player?.map)&&!admittedMill(slot.payload.state))throw Error("Mapa robocza jest dostępna wyłącznie w DEV. Zapis zachowany.");if(isBrzezinaDevMap(slot.payload.state.player.map)||isOldMillMap(slot.payload.state.player.map))await ensureBrzezinaDev();if(isOldMillMap(slot.payload.state.player.map))await ensureMill();const data=loadWithEstates(slot.payload);if(!data)throw Error("Zapis kampanii nie jest zgodny z bieżącą mapą. Oryginał zachowany.");
+ if(isSidePilot(data.player.map))ensureFauna(data,mfsScene(data.player.map));registry.select(id);activeCampaignId=id;activeAgesSession=false;applyCampaign(data);$("activeCampaign").textContent=slot.name;$("saveStatus").textContent="Wczytano kampanię";notify("Kampania: "+slot.name);
 }
 function createNamed(name,hero,profile){
  if(!prologueBundle?.spawn)throw Error(prologueError());
@@ -1796,7 +1832,7 @@ function loadPrologueArt(){
  const pending=preparePrologueArtwork(prologueBundle,{base:new URL("../",import.meta.url),renderer:mode}).then(art=>{if(prologueArtPromise===pending){prologueArt=art;if(state.player.map==="prologue_001")draw();}return art;}).catch(e=>{if(prologueArtPromise===pending){prologueArtPromise=null;prologueArtMode=null;notify("Grafika Przesmyku: "+e.message);}return null;});
  prologueArtPromise=pending;return pending;
 }
-function travelMfs(point,label){if(activeCampaignId&&(state.player.map==="prologue_001"||isBrzezinaDevMap(state.player.map)||isOldMillMap(state.player.map)||(isBrzezinaDevMap(point.map)||isAgesDevMap(point.map)||isOldMillMap(point.map)))){notify("Podróże testowe są dostępne w osobnym środowisku DEV.");return;}closeNPCDialogue(true);minimap.resetTarget();
+function travelMfs(point,label){if(sideRouteActive()||activeAgesSession&&isUndergroundSide(agesSessionId)){notify("Wybierz inne środowisko z menu DEV.");return;}if(activeCampaignId&&(isSidePilot(state.player.map)||state.player.map==="prologue_001"||isBrzezinaDevMap(state.player.map)||isOldMillMap(state.player.map)||(isBrzezinaDevMap(point.map)||isAgesDevMap(point.map)||isOldMillMap(point.map)))){notify("Podróże testowe są dostępne w osobnym środowisku DEV.");return;}closeNPCDialogue(true);minimap.resetTarget();
  if($("objectPanel")?.dataset.villager)closeObjectPanel();
  if(state.brzezina)state.brzezina.fight=null;
  state.worldMode=false;Object.assign(state.player,point,{z:elevationAt(point.map,point.x,point.y,point.floor)});path=[];if(strategic.active())strategic.close();interfaceUI.closeOnOverlay();snapVisual();primePopulation();draw();notify(label);}
@@ -1816,33 +1852,81 @@ function resetProloguePreview(){
  $("activeCampaign").textContent="Środowisko testowe DEV";$("saveStatus").textContent="Zresetowano zapis DEV";$("prologuePreviewStatus").textContent="Nowy test · dzień 1, 08:00";notify("Rozpoczęto czysty test Skalistego Przesmyku");
 }
 async function startProloguePreview(){if(!prologueBundle)throw Error(prologueError());await startDev();enterProloguePreview();}
-async function startAgesPreview(same=false,resume=false,mapId=$("agesMap").value){
+async function ensureAgesInput(mapId){
  if(!isAgesExterior(mapId))throw Error("Nieznana mapa AGES.");
  let input=agesInputs.get(mapId);
  if(!input){input=await loadAgesDev(mapsBase,fetch,mapId);registerMfs(input.bundle);npcWorld.register(input.bundle);
   for(const building of input.bundle.buildings.values())for(const id of building.floorIds)interiorTypes.set(id,building.type);
+  if(fishingPilot(mapId))registerFishing(input.bundle,input.data);
+  if([SIDE_CAVE_ID,SIDE_MINE_ID,"cave_grotto_001"].includes(mapId))registerCaveMining(input);
   agesInputs.set(mapId,input);
  }
+ return input;
+}
+async function prepareAgesVisual(input,config,seed){
+ $("campaignLoadingDetail").textContent="AGES: generowanie grafiki · seed "+seed;
+ const base=new URL("../",import.meta.url),resources=input.resources?await prepareSideResources(input,base):null;
+ const options=agesOptions(input.bundle.manifest,config,seed),isMine=input.bundle.manifest.mapId===SIDE_MINE_ID,isCave=[SIDE_CAVE_ID,"cave_grotto_001"].includes(input.bundle.manifest.mapId)||isMine;
+ const art=resources?{...await prepareBrzezinaArtwork(input.data,input.bundle.manifest.width,input.bundle.manifest.height,base,{...(isCave?{...caveAgesOptions(options),mine:isMine}:[SIDE_CATACOMB_ID,HIDEOUT_ID].includes(input.bundle.manifest.mapId)?catacombAgesOptions(options):[HIDEOUT_APPROACH,MINE_APPROACH,SIDE_CAVE_APPROACH_ID].includes(input.bundle.manifest.mapId)?{...options,naturalWalls:true}:options),resourceCells:isCave?new Set([...resources.plan.cells,...caveDepositCells(input)]):resources.plan.cells}),seed,profileId:config.profileId,profileVersion:config.profileVersion}:await prepareAgesArtwork(input.bundle.manifest,input.data,base,config,seed);
+ return {input,resources,art,seed};
+}
+function selectAgesVisual(v){agesInput=v.input;agesArt=v.art;sideResources=v.resources;agesSeed=v.seed;agesFXTime=0;agesWaterVisible=false;}
+async function startSideRoutePreview(resume,id=SIDE_ROUTE_ID){
+ const regional=valleyRoutes.get(id),hideRoute=id===HIDE_ROUTE_ID,mineRoute=id===MINE_ROUTE_ID,caveRoute=mineRoute||id===CAVE_ROUTE_ID,maps=regional?regional.maps:hideRoute?HIDE_ROUTE_MAPS:mineRoute?MINE_ROUTE_MAPS:caveRoute?CAVE_ROUTE_MAPS:SIDE_ROUTE_MAPS,keys=agesKeys(id);
+ const inputs=await Promise.all(maps.map(ensureAgesInput)),first=inputs[0];
+ const links=regional?buildValleyLinks(id,inputs.map((input,i)=>input.bundle.scenes.get(maps[i])),await fetch(mapsBase+"atlas-region-v1.json").then(r=>r.json())):(hideRoute||caveRoute?buildCaveRouteLinks:buildWesternRouteLinks)(...inputs.map((input,i)=>input.bundle.scenes.get(maps[i])));
+ for(const input of inputs){
+  const map=input.bundle.manifest.mapId;
+  if(!sideRouteVisuals.has(map)){
+   const visual=await prepareAgesVisual(input,input.config,input.config.seed);
+   if(visual.art.status!=="ready")throw Error("AGES: niekompletna grafika szlaku DEV.");
+   sideRouteVisuals.set(map,visual);
+  }
+ }
+ let raw=resume?localStorage.getItem(keys.save):null;
+ if(!raw){const payload=freshPayload(),spawn=first.bundle.spawn;Object.assign(payload.state.player,spawn,{z:elevationAt(spawn.map,spawn.x,spawn.y,spawn.floor)});payload.state.camera={x:spawn.x+.5,y:spawn.y+.5,zoom:1};payload.state.worldMode=false;payload.state.paused=false;
+  if(regional)addItems(payload.state.inventory,[{itemId:"sword"},{itemId:"bandage",quantity:3},...(id==="nyra_route_dev"?[{itemId:"fishing-rod"},{itemId:"grain",quantity:12}]:[{itemId:"pickaxe"}])],{owner:"gracz",origin:"dev.valley-route",legal:"legal"});
+  if(mineRoute||hideRoute)addItems(payload.state.inventory,[{itemId:"sword",quantity:1},{itemId:"bandage",quantity:2}],{owner:"gracz",origin:hideRoute?"dev.hideout-kit":"dev.mine-kit",legal:"legal"});
+  if(caveRoute)addItems(payload.state.inventory,[{itemId:"pickaxe",quantity:1}],{owner:"gracz",origin:"dev.cave-route-kit",legal:"legal"});
+  raw=JSON.stringify(payload);}
+ const data=loadGame(raw);
+ if(!data||!maps.includes(data.player.map)||data.player.floor!==0||data.worldMode||blocked(data.player.map,0,data.player.x,data.player.y))throw Error("Niezgodny zapis szlaku DEV. Oryginał zachowany.");
+ sideRouteLinks=links;selectAgesVisual(sideRouteVisuals.get(data.player.map));agesSessionId=id;
+ $("agesMap").value=id;$("agesBiome").value=caveRoute?"alpine":"forest-deciduous";$("agesBiome").disabled=true;
+ activeCampaignId=null;activeAgesSession=true;ensureFauna(data,mfsScene(data.player.map));applyCampaign(data);
+ $("activeCampaign").textContent=regional?regional.name+" · DEV":hideRoute?"Trakt ↔ Kryjówka · DEV":mineRoute?"Przedpole ↔ Kopalnia · DEV":caveRoute?"Przedpole ↔ Jaskinia Źródeł · DEV":"Las Zachodni ↔ Stara Strażnica ↔ Katakumby · DEV";$("saveStatus").textContent="Wspólny zapis szlaku DEV";notify(regional?"Atlas wskazuje wyjścia. Na miejscu użyj E lub Zbadaj.":hideRoute||caveRoute?"Szlak DEV · E / Zbadaj przy wejściu":"Szlak DEV · bramy i E / Zbadaj przy wyjściu");
+}
+async function startAgesPreview(same=false,resume=false,mapId=$("agesMap").value){
+ if(valleyRoutes.has(mapId))return startSideRoutePreview(resume,mapId);
+ if(mapId===HIDEOUT_APPROACH||mapId===HIDE_ROUTE_ID)return startSideRoutePreview(resume,HIDE_ROUTE_ID);
+ if(mapId===MINE_APPROACH||mapId===MINE_ROUTE_ID)return startSideRoutePreview(resume,MINE_ROUTE_ID);
+ if([SIDE_ROUTE_ID,CAVE_ROUTE_ID,SIDE_CAVE_APPROACH_ID].includes(mapId))return startSideRoutePreview(resume,mapId===SIDE_CAVE_APPROACH_ID?CAVE_ROUTE_ID:mapId);
+ const input=await ensureAgesInput(mapId);
  const keys=agesKeys(mapId),stored=localStorage.getItem(keys.seed),previous=stored!==null?Number(stored):null;
  const valid=Number.isInteger(previous)&&previous>=0&&previous<=0xffffffff;
  let savedVisual=null;if(resume)try{savedVisual=JSON.parse(localStorage.getItem(keys.profile)||"null");}catch{}
  const allowed=id=>isBiomeId(id)||id==="regional"&&!!input.config.regional;
  const selected=$("agesBiome").value,profileId=resume?(allowed(savedVisual?.profileId)?savedVisual.profileId:input.config.profileId):(allowed(selected)?selected:input.config.profileId);
- const seed=resume&&Number.isInteger(savedVisual?.seed)&&savedVisual.seed>=0&&savedVisual.seed<=0xffffffff?savedVisual.seed:same?(valid?previous:input.config.seed):newAgesSeed(valid?previous:null);
- const config={...input.config,profileId};$("agesBiome").value=profileId;
- $("campaignLoadingDetail").textContent="AGES: generowanie grafiki · seed "+seed;
- const art=await prepareAgesArtwork(input.bundle.manifest,input.data,new URL("../",import.meta.url),config,seed);
+ const seed=isSidePilot(mapId)?input.config.seed:resume&&Number.isInteger(savedVisual?.seed)&&savedVisual.seed>=0&&savedVisual.seed<=0xffffffff?savedVisual.seed:same?(valid?previous:input.config.seed):newAgesSeed(valid?previous:null);
+ const config={...input.config,profileId:isSidePilot(mapId)?input.config.profileId:profileId};$("agesBiome").value=config.profileId;
+ const visual=await prepareAgesVisual(input,config,seed);
+ if(isUndergroundSide(mapId)&&visual.art.status!=="ready")throw Error("AGES: niekompletna grafika podziemia.");
  let raw=resume?localStorage.getItem(keys.save):null;
  if(!raw){const payload=freshPayload(),spawn=input.bundle.spawn;
   Object.assign(payload.state.player,spawn,{z:elevationAt(spawn.map,spawn.x,spawn.y,spawn.floor)});
   payload.state.camera={x:spawn.x+.5,y:spawn.y+.5,zoom:1};payload.state.worldMode=false;payload.state.paused=false;
+  if([SIDE_CATACOMB_ID,HIDEOUT_ID].includes(mapId))addItems(payload.state.inventory,[{itemId:"sword",quantity:1},{itemId:"bandage",quantity:2}],{owner:"gracz",origin:mapId===HIDEOUT_ID?"dev.hideout-kit":"dev.catacomb-kit",legal:"legal"});
+  if(mapId===SIDE_MINE_ID)addItems(payload.state.inventory,[{itemId:"pickaxe",quantity:1},{itemId:"sword",quantity:1},{itemId:"bandage",quantity:2}],{owner:"gracz",origin:"dev.mine-kit",legal:"legal"});
+  if(Object.hasOwn(VALLEY_PROFILES,mapId))addItems(payload.state.inventory,[{itemId:"sword",quantity:1},{itemId:"bandage",quantity:2}],{owner:"gracz",origin:"dev.valley-kit",legal:"legal"});
+  if([SIDE_CAVE_ID,"cave_grotto_001"].includes(mapId))addItems(payload.state.inventory,[{itemId:"pickaxe",quantity:1}],{owner:"gracz",origin:"dev.cave-kit",legal:"legal"});
+  if(fishingPilot(mapId)){addItems(payload.state.inventory,[{itemId:"fishing-rod",quantity:1},{itemId:"grain",quantity:12}],{owner:"gracz",origin:"dev.fishing-kit",legal:"legal"});}
   raw=JSON.stringify(payload);
  }
- const data=loadGame(raw);if(!data||!(data.player.map===mapId||data.player.map.startsWith(mapId+".")))throw Error("Zapis Test AGES niezgodny. Oryginał zachowany.");
- agesInput=input;agesArt=art;agesSeed=seed;agesFXTime=0;localStorage.setItem(keys.seed,String(seed));$("agesMap").value=mapId;activeCampaignId=null;activeAgesSession=true;applyCampaign(data);
+ const data=loadGame(raw);if(!data||!(data.player.map===mapId||data.player.map.startsWith(mapId+"."))||isUndergroundSide(mapId)&&(data.worldMode||data.player.floor!==0||data.player.map!==mapId||blocked(mapId,0,data.player.x,data.player.y)))throw Error("Zapis Test AGES niezgodny. Oryginał zachowany.");
+ selectAgesVisual(visual);agesSessionId=mapId;localStorage.setItem(keys.seed,String(seed));$("agesMap").value=mapId;activeCampaignId=null;activeAgesSession=true;ensureFauna(data,mfsScene(data.player.map));applyCampaign(data);
  $("activeCampaign").textContent=input.bundle.manifest.name+" · DEV";$("saveStatus").textContent="Osobny zapis AGES";notify(input.bundle.manifest.name+" · seed "+seed);
 }
-$("agesMap").addEventListener("change",()=>{const wild=$("agesMap").value===AGES_WILD_ID;$("agesRegionalOption").disabled=!wild;$("agesRegionalOption").hidden=!wild;$("agesBiome").value=wild?"regional":"rural-temperate";});
+$("agesMap").addEventListener("change",()=>{const wild=$("agesMap").value===AGES_WILD_ID;$("agesRegionalOption").disabled=!wild;$("agesRegionalOption").hidden=!wild;$("agesBiome").value=wild?"regional":VALLEY_PROFILES[$("agesMap").value]??([MINE_ROUTE_ID,MINE_APPROACH,SIDE_CAVE_ID,CAVE_ROUTE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID,HIDEOUT_ID].includes($("agesMap").value)?"alpine":[HIDE_ROUTE_ID,SIDE_FOREST_ID,SIDE_WATCHTOWER_ID,SIDE_ROUTE_ID].includes($("agesMap").value)?"forest-deciduous":$("agesMap").value===SIDE_RIVER_ID?"wetland":"rural-temperate");$("agesBiome").disabled=isSidePilot($("agesMap").value)||[...valleyRoutes.keys(),SIDE_ROUTE_ID,CAVE_ROUTE_ID,MINE_ROUTE_ID,HIDE_ROUTE_ID].includes($("agesMap").value);});
 for(const [id,same] of [["agesNewSeedBtn",false],["agesSameSeedBtn",true]])$(id).addEventListener("click",()=>{
  if(activeCampaignId!==null||combatActive(state)){notify("Test AGES jest dostępny poza walką w DEV.");return;}
  if(activeAgesSession)$("agesMap").value=currentAgesId();
@@ -1904,7 +1988,7 @@ $("prologueResetBtn").addEventListener("click",()=>{
  if(!returnToMenu())return;mainMenuUI.resetPreview();
 });
  $("mfsReturnBtn").addEventListener("click",()=>travelMfs(START,"Koronogród"));
-$("fastTravelTavern").addEventListener("click",()=>{if(activeCampaignId&&(state.player.map==="prologue_001"||isBrzezinaDevMap(state.player.map)||isOldMillMap(state.player.map))){notify("Użyj osobnego środowiska DEV.");return;}
+$("fastTravelTavern").addEventListener("click",()=>{if(activeCampaignId&&(isSidePilot(state.player.map)||state.player.map==="prologue_001"||isBrzezinaDevMap(state.player.map)||isOldMillMap(state.player.map))){notify("Użyj osobnego środowiska DEV.");return;}
  if(cityBundle?.tavern){travelMfs(cityBundle.tavern,"Karczma — Koronogród");return;}
  Object.assign(state.player,{map:TAVERN_MAP,floor:0,x:16,y:25,z:0});
  path=[];state.camera.x=16.5;state.camera.y=25.5;state.camera.zoom=clampZoom(state.camera.zoom);
@@ -1913,7 +1997,7 @@ $("fastTravelTavern").addEventListener("click",()=>{if(activeCampaignId&&(state.
 });
 const visitPoints={keep:{x:24,y:21},house:{x:34,y:12},inn:{x:38,y:23},warehouse:{x:10,y:31}};
 document.querySelectorAll("[data-visit]").forEach(button=>button.addEventListener("click",()=>{
- if(activeCampaignId&&(state.player.map==="prologue_001"||isBrzezinaDevMap(state.player.map)||isOldMillMap(state.player.map))){notify("Użyj osobnego środowiska DEV.");return;}
+ if(activeCampaignId&&(isSidePilot(state.player.map)||state.player.map==="prologue_001"||isBrzezinaDevMap(state.player.map)||isOldMillMap(state.player.map))){notify("Użyj osobnego środowiska DEV.");return;}
  const point=visitPoints[button.dataset.visit];if(!point)return;
  Object.assign(state.player,{map:"overworld",floor:0,...point});path=[];snapVisual();draw();
  interfaceUI.closeOnOverlay();notify("Podejdź do żółtych drzwi, aby wejść.");
@@ -2502,6 +2586,7 @@ function performInteraction(){if(menuActive()||activeNpc)return;
  }
  if(activeCampaignId&&canCityTravel(state,"brzezina_001")&&state.player.x<=7){void travelCity("brzezina_001");return;}
  if(activeSeat(state)){const seat=activeSeat(state);standUp(state);startObjectMotion("stand",{id:seat.objectId},seat);notify("Wstajesz.");draw();return;}if(combatActive(state)){notify("Najpierw zakończ starcie lub wycofaj się.");return;}if(interiorLoading&&!strategic.active())return;if(strategic.active()){if(!strategic.interact())notify("Podejdź do oznaczonej lokacji, aby wejść.");return;}
+ const routeGate=sideRouteActive()?sideRouteGate(sideRouteLinks,state.player):null;if(routeGate){crossSideRoute(routeGate);return;}
  if(state.cityTask){state.cityTask=null;notify("Przerwano czynność.");draw();return;}
  const board=nearbyObjects(state.player,state).find(o=>isNoticeBoard(o.id));if(board){showObjectPanel(board);return;}
  const bar=nearbyObjects(state.player,state).find(o=>isInnCounter(o)&&mealAccess(state,o).ok);if(bar){showObjectPanel(bar);return;}
@@ -2531,7 +2616,7 @@ function performInteraction(){if(menuActive()||activeNpc)return;
  const rescue=nearbyObjects(state.player,state).find(o=>o.kind==="rescue_survivor"||o.id==="prologue_001.obj.cage"&&objectActions(o,state).some(a=>a.id==="free_hostages"));if(rescue){showObjectPanel(rescue);return;}
  const surrendered=nearbyObjects(state.player,state).find(o=>o.kind==="surrendered");if(surrendered){showObjectPanel(surrendered);return;}
  const deposit=nearbyObjects(state.player,state).find(o=>o.kind==="mining");if(deposit){showObjectPanel(deposit);return;}
- const worldNearby=nearbyWorldItems(state,activeNature(),mapSize(state.player.map));if(worldNearby.some(e=>e.items.length)||isBrzezinaDevMap(state.player.map)&&worldNearby.some(e=>e.resource)){showWorldItems();return;}
+ const worldNearby=nearbyWorldItems(state,activeNature(),mapSize(state.player.map));if(worldNearby.some(e=>e.items.length)||(isBrzezinaDevMap(state.player.map)||isSidePilot(state.player.map))&&worldNearby.some(e=>e.resource)){showWorldItems();return;}
  const well=nearbyObjects(state.player,state).find(o=>isBrzezinaWell(o)&&wellAccess(state,o.id,{drinkOnly:true}).ok);if(well){showWaterPanel("",well.id);return;}
  const workshop=nearbyObjects(state.player,state).find(o=>craftActions(state,o).length);if(workshop){showObjectPanel(workshop);return;}
  const dining=nearbyObjects(state.player,state).find(o=>(isDiningTable(o)||isInnCounter(o))&&mealAccess(state,o).ok);if(dining){showObjectPanel(dining);return;}
@@ -2574,11 +2659,76 @@ const strategic=setupWorldMap({
  onStep:minutes=>{updateClock(minutes);hud();}
 });
 $("openWorldMap").addEventListener("click",()=>interfaceUI.closeOnOverlay());
+const TRIP_KEY="valley.return.v1";
+function excursionHome(s){
+ const p=s.player,away=isSidePilot(p.map),back=s.objects?.[TRIP_KEY];
+ if(p.floor!==0||s.worldMode||away&&(!back||back.floor!==0||!Number.isInteger(back.x)||!Number.isInteger(back.y)))return null;
+ const hub=away?back.map:p.map;
+ if(hub==="prologue_001"&&p.prologue?.awakening==="complete")return hub;
+ if(hub==="brzezina_001"&&admittedBrzezina(s)||hub==="city_001"&&admittedCity(s))return hub;
+ return null;
+}
+async function valleyAtlas(){
+ const response=await fetch(mapsBase+"atlas-region-v1.json");
+ if(!response.ok)throw Error("Nie udało się odczytać atlasu Doliny.");
+ return response.json();
+}
+async function excursionVisual(map){
+ const input=await ensureAgesInput(map);
+ const visual=await prepareAgesVisual(input,input.config,input.config.seed);
+ if(visual.art.status!=="ready")throw Error("Brak pełnej grafiki lokacji.");
+ return visual;
+}
+async function travelExcursion(to){
+ const id=activeCampaignId,home=excursionHome(state),from=state.player.map;
+ if(!id||!home||storyTravelBusy||combatActive(state)||heroDefeated()||activeNpc||openingTreatment||state.paused||!canTravel())return;
+ const returning=home===to;
+ if(!returning&&!isSidePilot(to))return;
+ storyTravelBusy=true;
+ const overlay=$("campaignLoading");
+ $("campaignLoadingTitle").textContent=returning?"Powrót z wyprawy":"Wyprawa po Dolinie Koronnej";
+ $("campaignLoadingDetail").textContent="Przygotowanie trasy";overlay.hidden=false;
+ cancelWorldInput();path=[];controls.stop();pressedMoveKeys.clear();keyboardQueued=keyboardDirection=null;
+ try{
+  const route=excursionRoute(await valleyAtlas(),from,home,to);
+  if(!route)throw Error("Ta droga jest zamknięta.");
+  const visual=returning?null:await excursionVisual(to);
+  if(id!==activeCampaignId||state.player.map!==from||combatActive(state)||heroDefeated()||state.paused||home!==excursionHome(state))throw Error("Warunki podróży uległy zmianie.");
+  const payload=structuredClone(captureCampaign()),s=payload.state,p=s.player;
+  if(from===home)s.objects[TRIP_KEY]={map:home,floor:0,x:p.x,y:p.y};
+  const point=returning?s.objects[TRIP_KEY]:visual.input.bundle.spawn,scene=mfsScene(to);
+  if(!scene||!point||point.map!==to||point.floor!==0)throw Error("Brak dostępnej mapy docelowej.");
+  const fauna=returning?[]:ensureFauna({...s,player:{...p,...point}},scene).actors.filter(a=>a.hp>0).map(a=>({...a,map:to,floor:0}));
+  const actors=[...fauna,...npcWorld.actors(state,to),...(to===CITY_MAP?cityCrowd.actors.map(a=>({...a,map:to,floor:0})):[])];
+  let dest,arrivals;
+  for(const [dx,dy] of [[0,0],[1,0],[0,1],[-1,0],[0,-1]]){
+   dest={map:to,x:point.x+dx,y:point.y+dy,floor:0};
+   if(scene.blocked(dest.x,dest.y))continue;
+   arrivals=planPartyPortal(s,p,dest,scene,actors,true);
+   if(arrivals)break;
+  }
+  if(!arrivals)throw Error("Brak miejsca dla drużyny na końcu trasy.");
+  for(const actor of arrivals)Object.assign(s.encounter.actors[actor.id],actor);
+  Object.assign(p,dest,{z:elevationAt(to,dest.x,dest.y,0)});
+  if(returning)delete s.objects[TRIP_KEY];
+  s.camera={x:p.x+.5,y:p.y+.5,zoom:1};
+  if(!advanceEncounterClock(s,route.minutes,"normal",route.minutes*60)||p.vitals.hp<=0)throw Error("Odpocznij przed podróżą.");
+  syncDynamicContracts(s);updateQuests(s,questCatalog(s));
+  const loaded=loadGame(JSON.stringify(payload));
+  if(!loaded||loaded.player.map!==to)throw Error("Nie udało się potwierdzić zapisu wyprawy.");
+  registry.save(id,payload);
+  if(visual){selectAgesVisual(visual);ensureFauna(loaded,scene);}
+  applyCampaign(loaded);$("saveStatus").textContent="Zapisano podróż";
+  notify($("location").textContent+" · "+route.minutes+" min");
+ }catch(error){console.error("Valley travel",error);notify(error.message);}
+ finally{overlay.hidden=true;storyTravelBusy=false;draw();}
+}
+
 function openGameAtlas(){
  const canOpen=()=>!menuActive()&&!activeNpc&&!interiorLoading&&!combatActive(state)&&!strategic.active();
  if(!canOpen()){notify("Atlas jest dostępny poza rozmową, walką i ekranami gry.");return;}
  interfaceUI.closeOnOverlay();
- openAtlas({mapId:state.player.map,canOpen,onOpen:()=>{path=[];drag=null;keyboardQueued=null;keyboardDirection=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();},onError:notify});
+ openAtlas({getContext:()=>({excursion:activeCampaignId&&!openingTreatment&&excursionHome(state)?{home:excursionHome(state),travel:travelExcursion}:null,guide:sideRouteActive()&&valleyRoutes.has(agesSessionId)?valleyGuide(sideRouteLinks,state.player.map):null,mapId:state.player.map,campaign:!!activeCampaignId,exploration:state.exploration,knownMapIds:activeCampaignId?["prologue_001",...(admittedBrzezina(state)?["brzezina_001"]:[]),...(admittedCity(state)?["city_001"]:[])]:[]}),canOpen,onOpen:()=>{path=[];drag=null;keyboardQueued=null;keyboardDirection=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();},onError:notify});
 }
 $("openWorldAtlas").addEventListener("click",openGameAtlas);
 $("worldMapMobile").addEventListener("click",()=>{if(strategic.active())strategic.close();else openGameAtlas();});
@@ -2731,7 +2881,7 @@ setInterval(()=>{if(!menuActive()&&!activeNpc&&!state.paused&&!document.hidden&&
   }
  }},25);
 setInterval(()=>{if(!menuActive()&&!interiorLoading&&!state.paused&&!document.hidden){const minutes=encounterSecond(state,{playerExerting:performance.now()-lastFastStep<1050});if(minutes)advanceEncounterClock(state,minutes,combatActive(state)?"high":"normal");syncPlayerGear();characterRedraw=true;refreshQuests();tryJasonReaction();hud();if(!interiorLoading&&++activeSeconds>=300){if(!saveCurrent(true))activeSeconds=240;}}},1000);
-setInterval(()=>{if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active()||document.hidden){queuedCombatAction=null;return;}const guardChanged=mouseGuardHeld&&combatActive(state)&&!combatDefense(state).blocking&&!combatDefense(state).guard&&!state.encounter.playerCooldown&&playerCombatAction(state,"block",mfsScene(state.player.map)).ok;const r=stepEncounter(state,mfsScene(state.player.map),{moveCompanion:false,storyCamp:!!activeCampaignId,queuedAction:queuedCombatAction});if(resolveVillageEncounter(state)){refreshQuests();r.changed=true;}if(r.queuedResult||!combatActive(state))queuedCombatAction=null;acceptCombatFeedback(r.feedback);if(r.queuedResult)applyCombatInputResult(r.queuedResult,false);const regional=stepRegionalCombat(state,mfsScene(state.player.map));acceptCombatFeedback(regional.feedback);if(r.changed||guardChanged||regional.changed){syncPlayerGear();const messages=[...r.events,...regional.events];if(messages.length)notify(messages.at(-1));if(!quietPrologueOverview()||messages.length||guardChanged||regional.changed)draw();encounterHud();}},250);
+setInterval(()=>{if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active()||document.hidden){queuedCombatAction=null;return;}const guardChanged=mouseGuardHeld&&combatActive(state)&&!combatDefense(state).blocking&&!combatDefense(state).guard&&!state.encounter.playerCooldown&&playerCombatAction(state,"block",mfsScene(state.player.map)).ok;const r=stepEncounter(state,mfsScene(state.player.map),{moveCompanion:false,storyCamp:!!activeCampaignId,queuedAction:queuedCombatAction});if(resolveVillageEncounter(state)){refreshQuests();r.changed=true;}if(r.queuedResult||!combatActive(state))queuedCombatAction=null;acceptCombatFeedback(r.feedback);if(r.queuedResult)applyCombatInputResult(r.queuedResult,false);const regional=stepRegionalCombat(state,mfsScene(state.player.map));acceptCombatFeedback(regional.feedback);if(r.changed||guardChanged||regional.changed){syncPlayerGear();const messages=[...r.events,...regional.events];if(messages.length)notify(messages.at(-1));if(!quietPrologueOverview()||messages.length||guardChanged)draw();encounterHud();}},250);
 let lastNpcTick=-Infinity,lastNpcMap=null;
 setInterval(()=>{
  if(menuActive()||interiorLoading||state.paused||strategic.active()||document.hidden)return;
@@ -2742,7 +2892,7 @@ setInterval(()=>{
  const panel=$("objectPanel"),focus=activeNpc?.id||panel?.dataset.villager||(panel?.querySelector("#cityNpcGreet")?panel.dataset.speaker:null);
  const refugees=activeCampaignId&&admittedBrzezina(state)&&isBrzezinaDevMap(state.player.map)&&stepRefugees(state,brzezinaBundle,npcWorld.actors(state),now);
  const changed=npcWorld.tick(state,now,focus,path);
- if(changed!==null){if(changed||refugees)characterRedraw=true;return;}
+ if(changed!==null){if((changed||refugees)&&!quietPrologueOverview())characterRedraw=true;return;}
   const changedFixed=stepNPCs(npcs,state.player,state.clock,now,state.gateStates,ambient.actors);
  let changedAmbient=false;
  if(state.player.map==="site-city1"||state.player.map.startsWith("interior-city1-")){
@@ -2752,7 +2902,7 @@ setInterval(()=>{
   const walked=moveAmbientPopulation(ambient,state.player,state.camera,view,state.clock,now,npcs,state.gateStates);
   changedAmbient=created||observed||walked;
  }
- if(changedFixed||changedAmbient)characterRedraw=true;
+ if((changedFixed||changedAmbient)&&!quietPrologueOverview())characterRedraw=true;
 },40);
 new ResizeObserver(resize).observe(canvas);
 setupTutorial({canAuto:()=>!!activeCampaignId&&!heroDefeated()&&!awakeningLocked&&!document.hidden&&document.body.dataset.mainMenu!=="true"&&$("campaignLoading").hidden&&$("narrativeScreen").hidden});

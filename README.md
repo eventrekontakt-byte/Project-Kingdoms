@@ -1,3 +1,59 @@
+# Alpha 0.5.0.16 — Wyprawy w kampanii
+
+Po przebudzeniu bohatera otwórz atlas (M), wybierz Dolinę Koronną, następnie cel i Wyrusz. W terenie powrót odbywa się przez wskazanie miejsca rozpoczęcia wyprawy. Gra zapisuje podróż w aktywnej kampanii. Poligon zachowuje własne zapisy.
+
+# Alpha 0.5.0.15 — Szlaki Doliny Koronnej
+
+Poligon DEV otrzymał dwa szlaki z niezależnymi zapisami. Łącznie 9 lokacji atlasu, 2 przedpola i 18 wyjść. M otwiera atlas regionalny ze wskazaniem pierwszego wyjścia. Podejdź do podanych współrzędnych i użyj E lub Zbadaj. Odległość i czas są orientacyjne.
+
+# Alpha 0.5.0.14 — Siedem map Doliny Koronnej
+
+Poligon DEV zawiera teraz prototypy 14/14 planowanych lokacji pobocznych. Siedem nowych map ma własne zapisy, profile AGES v9 i ręcznie zaprojektowany teren MFS. Kampania i graf atlasu pozostają bez zmian.
+
+# Alpha 0.5.0.13 — Trakt pod skarpą ↔ Kryjówka (DEV)
+
+Trakt 48×40 korzysta z AGES v9. Obie mapy dzielą zapis kingdoms-hideout-route-v1. Kampania i samodzielna kryjówka zachowują własne zapisy.
+
+
+# Alpha 0.5.0.12 — Kryjówka przy trakcie (DEV)
+Prototyp MFS 30×24, 359 dostępnych pól, AGES v9, dwóch rzezimieszków i bandyta z toporem, trzy skrzynie. Osobny zapis kingdoms-hideout-v1. [Raport](docs/WORLD-EXPANSION-0.5.0.12.md).
+
+# Alpha 0.5.0.11 — Przedpole i Kopalnia Żelaznego Grzbietu (DEV)
+Dwukierunkowe wejście, wspólny zapis, AGES v9, inicjalizacja fauny i korekta testu OTL. [Raport](docs/WORLD-EXPANSION-0.5.0.11.md).
+
+# Alpha 0.5.0.10 — World Expansion: Kopalnia Żelaznego Grzbietu (DEV)
+Adaptacja prototypu 46×32 do AGES v9, 723 dostępne kratki, 6 złóż/88 jednostek trzech rud, 3 szkielety, 8 zasobów, 2 pojemniki, 6 wariantów OTL i 2 nowe ikony przedmiotów. Niezależny zapis DEV. [Raport](docs/WORLD-EXPANSION-0.5.0.10.md).
+
+# Alpha 0.5.0.9 — World Expansion: Zachodni szlak (DEV)
+Las Zachodni ↔ Stara Strażnica ↔ Katakumby Zapomnianych: 3 mapy AGES v9, 4 bramy, kompatybilny wspólny zapis, zachowanie łupów i drużyny; poprawka normalizacji położenia towarzyszy. [Raport](docs/WORLD-EXPANSION-0.5.0.9.md).
+
+# Alpha 0.5.0.8 — World Expansion: Katakumby Zapomnianych (DEV)
+Adaptacja prototypu 42×32 do AGES v9: kamienne komory, 3 sarkofagi, relikwiarz, urna, 5 lamp, 4 szkielety, 8 zasobów, skończone łupy i mgła. 6 wariantów zarządzanych FTL, niezależny zapis DEV. [Raport](docs/WORLD-EXPANSION-0.5.0.8.md).
+
+# Alpha 0.5.0.7 — World Expansion: przedpole i wejście Jaskini Źródeł (DEV)
+Nowa mapa 48×40, AGES v9, 21 sosen, 182 detale, 10 zasobów, 4 zwierzęta; dwukierunkowe wejście E/Zbadaj, wspólny izolowany zapis powierzchni i podziemia. Korekta postoju widoku Skalistego Przesmyku. [Raport](docs/WORLD-EXPANSION-0.5.0.7.md).
+
+# Alpha 0.5.0.6 — World Expansion: Jaskinia Źródeł (DEV)
+Adaptacja istniejącego prototypu podziemia 38×28 do AGES v9, dwa zbiorniki, 6 zasobów, 3 wyczerpywalne złoża żelaza, 2 wilki, skrytka, mgła i własny zapis DEV. Bez aktywacji kampanii. [Raport](docs/WORLD-EXPANSION-0.5.0.6.md).
+
+# Alpha 0.5.0.5 — World Expansion: połączony szlak DEV
+Dwukierunkowe przejścia piesze Las Zachodni ↔ Stara Strażnica, istniejące MFS/AGES, wspólny stan obu map i niezależny slot zapisu. Brak aktywacji w kampanii. [Raport](docs/WORLD-EXPANSION-0.5.0.5.md).
+
+# Alpha 0.5.0.4 — World Expansion: Stara Strażnica (DEV)
+Trzecia fizyczna mapa MFS (48×48), AGES v9, 10 fragmentów ruin, 31 drzew, 3 bandytów, 10 zasobów, 2 pojemniki z jednorazowym łupem, 4 zarezerwowane kierunki wyjścia. Korekta wiązań NTL Łęgów Nyry. [Raport](docs/WORLD-EXPANSION-0.5.0.4.md).
+
+# Alpha 0.5.0.3 — World Expansion: Łęgi Nyry (DEV)
+Druga fizyczna mapa MFS (112×80), AGES v9 Mokradła, 91 drzew, 24 zasoby, 6 zwierząt, 88 punktów połowu w 4 niezależnych odcinkach. Wspólne zbieractwo, hydrologia i rybołówstwo, bez nowej przeprawy. [Raport](docs/WORLD-EXPANSION-0.5.0.3.md).
+
+# Alpha 0.5.0.2 — World Expansion: Las Zachodni (DEV)
+Pierwsza fizyczna mapa poboczna w MFS (128×112), 305 drzew, 5 polan, 18 stabilnych zasobów, 9 zwierząt, wydzielony zapis DEV, mgła i odnawianie części zasobów. Rezerwacja atlasu pozostaje planowana do odbioru mapy. [Raport](docs/WORLD-EXPANSION-0.5.0.2.md).
+
+# Alpha 0.5.0.1 — World Expansion: lokacje poboczne
+11 nowych punktów Doliny Koronnej, 12 profili aktywności (wraz ze Starą strażnicą), 4 istniejące prototypy podziemi, 11 odgałęzień bez skrótów fabularnych, filtrowanie atlasu. Wszystkie nowe punkty pozostają rezerwacjami, nie grywalnymi mapami. [Raport](docs/WORLD-EXPANSION-0.5.0.1.md).
+
+# Alpha 0.5.0.0 — World Expansion: atlas kampanii
+Rzeczywista pozycja bohatera, znane i odwiedzone lokacje, rozdzielenie podglądu DEV od kampanii, blokada roboczych traktów i nazwa Koronogród. [Raport](docs/WORLD-EXPANSION-0.5.0.0.md).
+
 # Alpha 0.4.9.6 — RPG Integration: wydajność renderowania i audio
 Wspólna pętla renderowania dla NPC i drużyny, ograniczenie pracy HUD i prefetchu pod overlayem, leniwa kolekcja aktorów audio i jednolity moduł dźwięku. Zachowano inkrementalną mgłę 0.4.9.5. [Raport](docs/INTEGRATION-0.4.9.6.md).
 

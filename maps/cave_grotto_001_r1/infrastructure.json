@@ -1,0 +1,1 @@
+[{"id":"cave_grotto_001.obj0","type":"wood_crates_outdoor","name":"Skrzynia górnika","geometry":{"type":"rect","x":6,"y":9,"w":2,"h":1},"blocking":true,"container":true,"loot":[{"itemId":"bandage","quantity":3}]},{"id":"cave_grotto_001.obj1","type":"outdoor_campfire","name":"Ognisko","geometry":{"type":"rect","x":7,"y":32,"w":1,"h":1},"blocking":false}]

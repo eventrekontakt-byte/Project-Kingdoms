@@ -1,0 +1,50 @@
+[
+  {
+    "id": "underground_catacomb_001.resource.01",
+    "x": 9,
+    "y": 27,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "underground_catacomb_001.resource.02",
+    "x": 4,
+    "y": 18,
+    "assetId": "gather_moss"
+  },
+  {
+    "id": "underground_catacomb_001.resource.03",
+    "x": 16,
+    "y": 18,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "underground_catacomb_001.resource.04",
+    "x": 25,
+    "y": 18,
+    "assetId": "gather_moss"
+  },
+  {
+    "id": "underground_catacomb_001.resource.05",
+    "x": 37,
+    "y": 18,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "underground_catacomb_001.resource.06",
+    "x": 24,
+    "y": 7,
+    "assetId": "gather_moss"
+  },
+  {
+    "id": "underground_catacomb_001.resource.07",
+    "x": 37,
+    "y": 7,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "underground_catacomb_001.resource.08",
+    "x": 33,
+    "y": 5,
+    "assetId": "gather_moss"
+  }
+]

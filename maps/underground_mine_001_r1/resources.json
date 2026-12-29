@@ -1,0 +1,50 @@
+[
+  {
+    "id": "underground_mine_001.resource.01",
+    "x": 9,
+    "y": 28,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "underground_mine_001.resource.02",
+    "x": 5,
+    "y": 9,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "underground_mine_001.resource.03",
+    "x": 13,
+    "y": 8,
+    "assetId": "gather_moss"
+  },
+  {
+    "id": "underground_mine_001.resource.04",
+    "x": 23,
+    "y": 8,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "underground_mine_001.resource.05",
+    "x": 30,
+    "y": 11,
+    "assetId": "gather_moss"
+  },
+  {
+    "id": "underground_mine_001.resource.06",
+    "x": 36,
+    "y": 7,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "underground_mine_001.resource.07",
+    "x": 31,
+    "y": 26,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "underground_mine_001.resource.08",
+    "x": 41,
+    "y": 25,
+    "assetId": "gather_moss"
+  }
+]

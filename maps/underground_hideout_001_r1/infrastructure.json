@@ -1,0 +1,234 @@
+[
+  {
+    "id": "underground_hideout_001.o1",
+    "type": "bed_single",
+    "name": "Prycza wartownika",
+    "geometry": {
+      "type": "rect",
+      "x": 14,
+      "y": 16,
+      "w": 1,
+      "h": 2
+    },
+    "blocking": true,
+    "underground": true,
+    "templateRef": {
+      "id": "bed_single",
+      "version": 2
+    }
+  },
+  {
+    "id": "underground_hideout_001.o2",
+    "type": "chest",
+    "name": "Zapasy na drogę",
+    "geometry": {
+      "type": "rect",
+      "x": 24,
+      "y": 15,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": true,
+    "underground": true,
+    "templateRef": {
+      "id": "chest",
+      "version": 2
+    },
+    "container": true,
+    "loot": [
+      {
+        "itemId": "road-ration",
+        "quantity": 2
+      },
+      {
+        "itemId": "bandage",
+        "quantity": 2
+      }
+    ],
+    "stations": [
+      {
+        "id": "underground_hideout_001.o2.s1",
+        "action": "open",
+        "capacity": 1,
+        "approach": {
+          "x": 24,
+          "y": 16
+        }
+      }
+    ]
+  },
+  {
+    "id": "underground_hideout_001.o3",
+    "type": "table_large",
+    "name": "Stół narad",
+    "geometry": {
+      "type": "rect",
+      "x": 18,
+      "y": 5,
+      "w": 2,
+      "h": 3
+    },
+    "blocking": true,
+    "underground": true,
+    "templateRef": {
+      "id": "table_large",
+      "version": 2
+    }
+  },
+  {
+    "id": "underground_hideout_001.o4",
+    "type": "prop_mine_lamp",
+    "name": "Lampa",
+    "geometry": {
+      "type": "rect",
+      "x": 4,
+      "y": 4,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false,
+    "underground": true,
+    "templateRef": {
+      "id": "prop_mine_lamp",
+      "version": 1
+    }
+  },
+  {
+    "id": "underground_hideout_001.o5",
+    "type": "chest",
+    "name": "Skradziona sakwa",
+    "geometry": {
+      "type": "rect",
+      "x": 5,
+      "y": 5,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": true,
+    "underground": true,
+    "templateRef": {
+      "id": "chest",
+      "version": 2
+    },
+    "container": true,
+    "loot": [
+      {
+        "itemId": "coins",
+        "quantity": 13
+      },
+      {
+        "itemId": "bronze-clasp",
+        "quantity": 1
+      }
+    ],
+    "stations": [
+      {
+        "id": "underground_hideout_001.o5.s1",
+        "action": "open",
+        "capacity": 1,
+        "approach": {
+          "x": 5,
+          "y": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "underground_hideout_001.o6",
+    "type": "chest",
+    "name": "Kufer herszta",
+    "geometry": {
+      "type": "rect",
+      "x": 25,
+      "y": 4,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": true,
+    "underground": true,
+    "templateRef": {
+      "id": "chest",
+      "version": 2
+    },
+    "container": true,
+    "loot": [
+      {
+        "itemId": "coins",
+        "quantity": 21
+      },
+      {
+        "itemId": "dagger",
+        "quantity": 1
+      },
+      {
+        "itemId": "pilfered-letter",
+        "quantity": 1
+      }
+    ],
+    "stations": [
+      {
+        "id": "underground_hideout_001.o6.s1",
+        "action": "open",
+        "capacity": 1,
+        "approach": {
+          "x": 25,
+          "y": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "underground_hideout_001.o7",
+    "type": "prop_mine_lamp",
+    "name": "Lampa",
+    "geometry": {
+      "type": "rect",
+      "x": 8,
+      "y": 20,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false,
+    "underground": true,
+    "templateRef": {
+      "id": "prop_mine_lamp",
+      "version": 1
+    }
+  },
+  {
+    "id": "underground_hideout_001.o8",
+    "type": "prop_mine_lamp",
+    "name": "Lampa",
+    "geometry": {
+      "type": "rect",
+      "x": 23,
+      "y": 10,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false,
+    "underground": true,
+    "templateRef": {
+      "id": "prop_mine_lamp",
+      "version": 1
+    }
+  },
+  {
+    "id": "underground_hideout_001.o9",
+    "type": "prop_mine_lamp",
+    "name": "Lampa",
+    "geometry": {
+      "type": "rect",
+      "x": 16,
+      "y": 19,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false,
+    "underground": true,
+    "templateRef": {
+      "id": "prop_mine_lamp",
+      "version": 1
+    }
+  }
+]

@@ -1,0 +1,43 @@
+[
+  {
+    "id": "river_nyra_east_001.trail",
+    "name": "Ścieżka od Brzeziny",
+    "class": "R5",
+    "width": 1,
+    "surface": "dirt",
+    "geometry": {
+      "type": "polyline",
+      "width": 1,
+      "points": [
+        {
+          "x": 42,
+          "y": 0
+        },
+        {
+          "x": 42,
+          "y": 23
+        },
+        {
+          "x": 36,
+          "y": 23
+        },
+        {
+          "x": 36,
+          "y": 44
+        },
+        {
+          "x": 40,
+          "y": 44
+        },
+        {
+          "x": 40,
+          "y": 66
+        },
+        {
+          "x": 32,
+          "y": 66
+        }
+      ]
+    }
+  }
+]

@@ -32,7 +32,27 @@ async function files(dir){
 }
 const villageDir="maps/brzezina_001_r7",villageManifest=JSON.parse(await read(villageDir+"/manifest.json"));
 for(const p of ["manifest.json",...Object.values(villageManifest.files),...villageManifest.interiors])add(villageDir+"/"+p);
+await files("maps/forest_west_001_r1");
+await files("maps/river_nyra_east_001_r1");
+await files("maps/watchtower_001_r1");
+await files("maps/underground_cave_001_r1");
+await files("maps/spring_cave_approach_001_r1");
+await files("maps/underground_catacomb_001_r1");
+await files("maps/iron_ridge_approach_001_r1");
+await files("maps/forest_crown_001_r1");
+await files("maps/forest_south_001_r1");
+await files("maps/forest_city_001_r1");
+await files("maps/river_nyra_west_001_r1");
+await files("maps/cave_grotto_001_r1");
+await files("maps/farm_001_r1");
+await files("maps/crossing_001_r1");
+await files("maps/hideout_approach_001_r1");
+await files("maps/underground_hideout_001_r1");
+await files("maps/underground_mine_001_r1");
+for(const id of ["mine_cart","mine_support"])for(const style of ["plain","artisan","ornate"])add("assets/sprites/objects/"+id+"/v1/"+style+".svg");
+for(const id of ["stone_sarcophagus","relic_pedestal"])for(const style of ["plain","artisan","ornate"])add("assets/sprites/furniture/"+id+"/v1/"+style+".svg");
 await files("assets/sprites/items/icons-r03231");
+for(const path of ["assets/sprites/furniture/bed_single/v2/r2/plain.svg", "assets/sprites/furniture/table_large/v2/r2/plain.svg", "assets/sprites/furniture/chest/v2/r2/plain.svg"])add(path);
 add("index.html");add("manifest.json");
 const list=["./",...[...seen].sort().map(p=>"./"+p)];
 const output="// BEGIN ACTIVE SHELL\nconst ACTIVE_SHELL="+JSON.stringify(list,null,1)+";\n// END ACTIVE SHELL";

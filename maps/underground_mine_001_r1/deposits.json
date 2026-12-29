@@ -1,0 +1,62 @@
+[
+  {
+    "id": "underground_mine_001.deposit.iron1",
+    "map": "underground_mine_001",
+    "x": 8,
+    "y": 5,
+    "capacity": 18,
+    "richness": 1,
+    "itemId": "iron-ore",
+    "name": "Złoże rudy żelaza"
+  },
+  {
+    "id": "underground_mine_001.deposit.iron2",
+    "map": "underground_mine_001",
+    "x": 22,
+    "y": 24,
+    "capacity": 24,
+    "richness": 2,
+    "itemId": "iron-ore",
+    "name": "Złoże rudy żelaza"
+  },
+  {
+    "id": "underground_mine_001.deposit.copper3",
+    "map": "underground_mine_001",
+    "x": 25,
+    "y": 5,
+    "capacity": 12,
+    "richness": 1,
+    "itemId": "copper-ore",
+    "name": "Złoże rudy miedzi"
+  },
+  {
+    "id": "underground_mine_001.deposit.copper4",
+    "map": "underground_mine_001",
+    "x": 33,
+    "y": 21,
+    "capacity": 16,
+    "richness": 2,
+    "itemId": "copper-ore",
+    "name": "Złoże rudy miedzi"
+  },
+  {
+    "id": "underground_mine_001.deposit.silver5",
+    "map": "underground_mine_001",
+    "x": 38,
+    "y": 5,
+    "capacity": 8,
+    "richness": 1,
+    "itemId": "silver-ore",
+    "name": "Złoże rudy srebra"
+  },
+  {
+    "id": "underground_mine_001.deposit.silver6",
+    "map": "underground_mine_001",
+    "x": 40,
+    "y": 23,
+    "capacity": 10,
+    "richness": 2,
+    "itemId": "silver-ore",
+    "name": "Złoże rudy srebra"
+  }
+]

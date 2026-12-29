@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {atlasRoute,validateAtlas,validateAtlasRegistry,connectionMetrics} from "../engine/world-atlas.js";
+import {atlasRoute,validateAtlas,validateAtlasRegistry,connectionMetrics,atlasLocationForMap,atlasContext,atlasPreview,atlasMatchesFilter,SIDE_KINDS} from "../engine/world-atlas.js";
 const json=async path=>JSON.parse(await readFile(new URL("../"+path,import.meta.url),"utf8"));
 const data=await json("maps/atlas-region-v1.json"),world=await json("maps/world.json");
 assert.equal(validateAtlas(data),data);
-assert.equal(data.locations.length,6);assert.equal(data.connections.length,7);
-assert.equal(data.locations.filter(x=>x.status==="planned").length,3);
+assert.equal(data.locations.length,17);assert.equal(data.connections.length,18);
+assert.equal(data.locations.filter(x=>x.status==="planned").length,14);
 const manifests={};
 for(const l of data.locations.filter(l=>l.manifest&&l.id!=="rocky-pass"))manifests[l.id]=await json("maps/"+l.manifest);
 assert.equal(validateAtlasRegistry(data,world,manifests),true);
@@ -40,7 +40,7 @@ cam.pan(1e6,-1e6);assert.equal(cam.x,0);assert.equal(cam.y,cam.h-cam.height*cam.
 cam.zoomAt(1e9);assert.equal(cam.zoom,8);cam.zoomAt(.0001);assert.equal(cam.zoom,1);
 cam.resize(350,500);assert.equal(cam.zoom,1);assert.ok(cam.y>0);cam.zoomAt(2);cam.reset();assert.equal(cam.zoom,1);
 console.log("PASS Valden, banks of Nyra; camera focus, clamping, min/max zoom, resize");
-console.log("PASS six atlas locations, three proposed maps, seven connected tracts; shortest paths, crossing gate, duplicate/unregistered validation");
+console.log("PASS 17 atlas locations, 14 proposed maps, 18 connected tracts; shortest paths, crossing gate, duplicate/unregistered validation");
 
 const {validateWorldAreas,hitWorldArea,containsArea,areaBounds}=await import("../engine/atlas-areas.js");
 const areas=validateWorldAreas(await json("maps/atlas-world-regions-v1.json"));
@@ -98,3 +98,88 @@ assert.ok(Math.abs(regionScreen.x+detail.source[0]*regionScreen.scale-regionCam.
 assert.ok(Math.abs(regionScreen.y+detail.source[1]*regionScreen.scale-regionCam.y)<1e-10);
 const badView=structuredClone(data);badView.detailView.source[0]=1500;assert.throws(()=>validateDetailView(badView));
 console.log("PASS physical-plate crop, Nyra registration, all route geometry, continuous reversible camera projection");
+
+
+// Campaign information is scoped to the real map and known/visited locations,
+// never to the draft graph's suggested locations.
+assert.equal(atlasLocationForMap(data,"city_001.b007.f0").id,"city");
+assert.equal(atlasLocationForMap(data,"brzezina_001.b001.f0").id,"brzezina");
+assert.equal(atlasLocationForMap(data,"city_001_fake"),null);
+assert.equal(atlasLocationForMap(data,"old_mill_001"),null);
+assert.equal(atlasLocationForMap(data,"farm_001"),null);
+const first=atlasContext(data,{mapId:"prologue_001",campaign:true});
+assert.equal(first.currentId,"rocky-pass");assert.deepEqual([...first.visibleIds],["rocky-pass"]);
+assert.equal(atlasPreview(data,"rocky-pass","brzezina",first),null);
+const exploration={"prologue_001:0":{}, "brzezina_001.b001.f0:0":{}, "farm_001:0":{}};
+const before=JSON.stringify(exploration);
+const village=atlasContext(data,{mapId:"brzezina_001.b001.f0",campaign:true,exploration,knownMapIds:["city_001"]});
+assert.equal(village.currentId,"brzezina");assert.deepEqual([...village.visibleIds],["rocky-pass","brzezina","city"]);
+assert.equal(village.visitedIds.has("city"),false);assert.equal(village.visitedIds.has("brzezina"),true);
+assert.equal(atlasPreview(data,"brzezina","city",village),null,"cannot traverse unknown/proposed crossing");
+assert.ok(atlasPreview(data,"brzezina","rocky-pass",village));
+assert.equal(JSON.stringify(exploration),before,"atlas is read-only");
+const dev=atlasContext(data,{mapId:"old_mill_001",campaign:false});
+assert.equal(dev.currentId,null);assert.equal(dev.visibleIds.size,17);assert.ok(atlasPreview(data,"brzezina","city",dev).planned);
+const offmap=atlasContext(data,{mapId:"old_mill_001",campaign:true,exploration});
+assert.equal(offmap.currentId,null);assert.equal(offmap.visibleIds.has("brzezina"),true);
+assert.equal(atlasContext(data,{campaign:true}).originId,null);
+assert.equal(data.locations.find(l=>l.id==="city").name,"Koronogród");
+console.log("PASS campaign atlas: known/visited/current, MFS interiors, draft route guard, no save mutation");
+
+
+// Side-location production reservations: no fake playable map, unique IDs,
+// legal local geometry and existing item/enemy catalogue references.
+const {ITEMS}=await import("../assets/catalogs/items/item-catalog.js");
+const {FAUNA_SPECIES}=await import("../assets/catalogs/fauna/fauna-catalog.js");
+const {regional}=await import("../systems/frontier.js");
+const species={...FAUNA_SPECIES,...regional},side=data.locations.filter(l=>SIDE_KINDS.includes(l.kind));
+assert.equal(side.length,12);
+assert.equal(side.filter(l=>l.kind==="forest").length,4);
+assert.equal(side.filter(l=>l.kind==="river").length,2);
+assert.equal(side.filter(l=>l.kind==="cave").length,2);
+assert.equal(side.filter(l=>l.profile.prototype).length,4);
+for(const l of side){
+ assert.equal(l.status,"planned");assert.equal(atlasLocationForMap(data,l.mapId),null);
+ assert.ok(!world.locations.some(row=>row.mapId===l.mapId));
+ assert.ok(atlasMatchesFilter(l,"side")&&atlasMatchesFilter(l,l.kind)&&!atlasMatchesFilter(l,"settlements"));
+ for(const id of l.profile.fauna)assert.ok(species[id]&&!species[id].damage,l.id+" "+id);
+ for(const id of l.profile.hostiles)assert.ok(species[id]?.damage>0,l.id+" "+id);
+ for(const id of l.profile.resources)assert.ok(ITEMS[id],l.id+" "+id);
+ if(l.profile.prototype){const m=await json("maps/"+l.profile.prototype);assert.equal(m.mapId,l.mapId);assert.equal(m.status,"review");assert.deepEqual(l.size,[m.width,m.height]);}
+ const route=atlasPreview(data,"brzezina",l.id,dev);assert.ok(route?.planned);
+ assert.equal(atlasPreview(data,"brzezina",l.id,village),null);
+}
+for(const alter of [
+ d=>d.locations.find(l=>l.id==="western-forest").profile.activities.push("teleport"),
+ d=>d.locations.find(l=>l.id==="western-forest").profile.activities.push("hunt"),
+ d=>d.locations.find(l=>l.id==="nyra-wetlands").profile.resources=[],
+ d=>d.locations.find(l=>l.id==="spring-cave").profile.prototype="underground_mine_001/manifest.json",
+ d=>d.locations.find(l=>l.id==="city-grove").profile.hostiles=["wolf"],
+ d=>d.locations.find(l=>l.id==="western-forest").profile=null
+]){const bad=structuredClone(data);alter(bad);assert.throws(()=>validateAtlas(bad));}
+assert.equal(data.locations.filter(l=>atlasMatchesFilter(l,"settlements")).length,5);
+assert.equal(data.locations.filter(l=>atlasMatchesFilter(l,"side")).length,12);
+console.log("PASS side reservations: 12 profiles, 4 reused prototypes, item/foe IDs, filters, route isolation");
+{
+ const {excursionContext,excursionRoute}=await import("../engine/world-atlas.js");
+ const {isSidePilot}=await import("../engine/mfs/ages-dev-r050016.js");
+ const hubs=data.locations.filter(l=>l.status!=="planned"),covered=new Set();
+ for(const hub of hubs){
+  const home=hub.mapId,trip=excursionContext(data,home,home);
+  for(const other of hubs)assert.equal(excursionRoute(data,home,home,other.mapId),null);
+  for(const goal of data.locations.filter(l=>trip.reachable.has(l.id)&&l!==hub)){
+   assert.ok(isSidePilot(goal.mapId));covered.add(goal.id);
+   const there=excursionRoute(data,home,home,goal.mapId);
+   assert.ok(there.minutes>0);
+   const ctx=atlasContext(data,{campaign:true,mapId:goal.mapId,excursion:{home}});
+   assert.equal(ctx.currentId,goal.id);assert.ok(ctx.visitedIds.has(goal.id));
+   const back=atlasPreview(data,goal.id,hub.id,ctx);
+   assert.ok(back.excursion);assert.equal(back.minutes,there.minutes);
+   assert.ok(back.legs.every(l=>trip.reachable.has(l.to)));
+  }
+ }
+ assert.equal(covered.size,14);
+ assert.equal(excursionContext(data,"ages_test_001","prologue_001"),null);
+ assert.equal(excursionContext(data,"farm_001","prologue_001"),null);
+ console.log("PASS campaign excursions",covered.size);
+}

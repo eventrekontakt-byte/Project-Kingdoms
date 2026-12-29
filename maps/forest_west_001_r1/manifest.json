@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "mdsVersion": "1.0",
+  "mapId": "forest_west_001",
+  "mapRevision": 1,
+  "kind": "test",
+  "name": "Las Zachodni — pilotaż DEV",
+  "sourceType": "manual",
+  "status": "review",
+  "previewOnly": true,
+  "width": 128,
+  "height": 112,
+  "tileMeters": 1,
+  "baseTilePixels": 32,
+  "elevationStepMeters": 0.5,
+  "interiorScale": 2,
+  "sectorSize": 16,
+  "files": {
+    "terrain": "terrain.json",
+    "parcels": "parcels.json",
+    "roads": "roads.json",
+    "fortifications": "fortifications.json",
+    "buildings": "buildings.json",
+    "infrastructure": "infrastructure.json",
+    "npcZones": "npc_zones.json",
+    "portals": "portals.json"
+  },
+  "interiors": [],
+  "spawnPoints": [
+    {
+      "id": "forest_west_001.spawn.default",
+      "sceneId": "forest_west_001",
+      "x": 123,
+      "y": 63,
+      "role": "default"
+    }
+  ],
+  "worldExits": [
+    {
+      "direction": "east",
+      "x": 127,
+      "y": 63,
+      "status": "world-map",
+      "siteId": "watchtower"
+    }
+  ]
+}

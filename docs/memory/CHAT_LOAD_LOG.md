@@ -638,3 +638,48 @@ Checkpoint M13 Koronogrodu i regresji. Brak pomiaru limitu rozmowy.
 
 ### 2026-12-28 — odbiór CI 0.4.9.6
 - Weryfikacja 11/11 różnych workflow PASS na a95ec67 (push + pull_request), dokumentacja i checkpoint. Monitor niski (orientacyjnie); nie wymaga zmiany czatu. Ręczne urządzenia otwarte.
+
+### 2026-12-28 — 0.5.0.0
+- Scalenie PR #3, audyt D029/GMS M15/MFS i atlasu/strategicznego świata/PMG; atlas kampanii, 22 Node PASS, 95 modułów, offline PASS; Chromium niedostępny, CI oczekuje. Monitor umiarkowany (orientacyjnie), checkpoint. Kontynuacja możliwa w bieżącej rozmowie.
+
+### 2026-12-28 — 0.5.0.1
+Checkpoint atlasu z 11 rezerwacjami. Testy lokalne zakończone; zdalny odbiór otwarty. Szacunek kontekstu: wysokie, pozostała pojemność nieustalona; przed kolejną obszerną partią odczytać CHAT_HANDOVER.
+
+### 2026-12-28 — 0.5.0.2
+Checkpoint fizycznej mapy DEV. Ocena kontekstu: wysokie, pojemność nieustalona; przed kolejną partią odczytać handover.
+
+### 2026-12-28 — 0.5.0.3
+Checkpoint fizycznej mapy nadrzecznej DEV i regresji testu przeglądarkowego. Ocena kontekstu: wysokie, pojemność nieustalona; przed kolejną partią odczytać handover.
+
+### 2026-12-28 — 0.5.0.4
+Checkpoint fizycznej Strażnicy DEV oraz korekty regresji AGES. Ocena kontekstu: wysokie, pojemność nieustalona; przed kolejną partią odczytać handover.
+
+### 2026-12-28 — 0.5.0.5
+Checkpoint połączenia dwóch map DEV. Ocena kontekstu: wysokie, pojemność nieustalona; przed kolejną partią odczytać handover.
+
+### 2026-12-28 — 0.5.0.6
+Checkpoint adaptacji istniejącego prototypu podziemia. Ocena kontekstu: wysokie, pojemność nieustalona; przed kolejną partią odczytać handover.
+
+### 2026-12-28 — 0.5.0.7
+Checkpoint fizycznego przedpola, połączenia DEV oraz korekty regresji overview. Ocena kontekstu: wysokie, pojemność nieustalona; przed kolejną partią odczytać handover.
+
+### 2026-12-28 — 0.5.0.8
+Checkpoint fizycznych katakumb oraz zarządzanych grafik FTL. Ocena kontekstu: wysokie, pojemność nieustalona; przed kolejną partią odczytać handover.
+
+### 2026-12-29 — 0.5.0.9
+Checkpoint połączenia Strażnicy z Katakumbami oraz regresji zapisu. Ocena kontekstu: umiarkowane, pojemność nieustalona; przed kontynuacją odczytać handover.
+
+### 2026-12-29 — 0.5.0.10
+Checkpoint kopalni i nowych rud; kontekst umiarkowany, pojemność nieustalona. Przed kontynuacją odczytać handover.
+
+2026-12-29 · 0.5.0.11 · Dwukierunkowe wejście, wspólny zapis, AGES v9, inicjalizacja fauny i korekta testu OTL. Checkpoint, kontekst umiarkowany.
+
+2026-12-29 · 0.5.0.12 · Kryjówka przy trakcie DEV. Checkpoint, kontekst umiarkowany.
+
+2026-12-29 · 0.5.0.13 · Trakt ↔ Kryjówka DEV. 11 testów Node OK. Odbiór CI i Android otwarty. Obciążenie kontekstu umiarkowane.
+
+2026-12-29 · 0.5.0.14 · Atlas r4, AGES v9, 7 nowych prototypów DEV. Sprawdzono 117 zbiorów, zapis i dostępność. Odbiór przeglądarkowy w CI. Obciążenie umiarkowane.
+
+2026-12-29 · 0.5.0.15 · Dwa szlaki DEV, atlas r4, test 18 wyjść i zapisów. 14 zestawów Node OK. Obciążenie umiarkowane.
+
+2026-12-29 · 0.5.0.16 · Atlas i zapisy kampanii, 14 lokacji. Naprawiono test DEV z 0.5.0.15. Obciążenie umiarkowane.

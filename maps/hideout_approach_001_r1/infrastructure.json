@@ -1,0 +1,369 @@
+[
+  {
+    "id": "hideout_approach_001.entrance",
+    "type": "outdoor_rock_recess",
+    "name": "Wejście do kryjówki",
+    "geometry": {
+      "type": "rect",
+      "x": 29,
+      "y": 6,
+      "w": 2,
+      "h": 2
+    },
+    "blocking": false
+  },
+  {
+    "id": "hideout_approach_001.camp",
+    "type": "outdoor_campfire",
+    "name": "Ognisko na przedpolu",
+    "geometry": {
+      "type": "rect",
+      "x": 26,
+      "y": 16,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false
+  },
+  {
+    "id": "hideout_approach_001.tree0",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 2,
+      "y": 4
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree1",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 5,
+      "y": 7
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree2",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 9,
+      "y": 9
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree3",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 14,
+      "y": 6
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree4",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 17,
+      "y": 3
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree5",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 18,
+      "y": 9
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree6",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 21,
+      "y": 13
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree7",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 24,
+      "y": 12
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree8",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 27,
+      "y": 14
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree9",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 33,
+      "y": 11
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree10",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 36,
+      "y": 15
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree11",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 39,
+      "y": 16
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree12",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 43,
+      "y": 7
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree13",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 45,
+      "y": 10
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree14",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 44,
+      "y": 14
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree15",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 41,
+      "y": 19
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree16",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 34,
+      "y": 21
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree17",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 32,
+      "y": 23
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree18",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 37,
+      "y": 24
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree19",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 12,
+      "y": 22
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree20",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 8,
+      "y": 23
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree21",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 5,
+      "y": 24
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree22",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 17,
+      "y": 17
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree23",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 15,
+      "y": 19
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree24",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 19,
+      "y": 22
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree25",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 3,
+      "y": 34
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree26",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 8,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree27",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 17,
+      "y": 34
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree28",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 35,
+      "y": 34
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree29",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 41,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "hideout_approach_001.tree30",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 46,
+      "y": 33
+    },
+    "blocking": true
+  }
+]

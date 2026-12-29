@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 2,
+  "revision": 4,
   "status": "draft",
   "dimension": "Minarol",
   "region": "Dolina Koronna",
@@ -309,18 +309,396 @@
         48,
         48
       ],
-      "description": "Propozycja opuszczonej placówki. Eksploracja, ślady przeszłości i możliwy wątek poboczny."
+      "description": "Propozycja opuszczonej placówki. Eksploracja, ślady przeszłości i możliwy wątek poboczny.",
+      "profile": {
+        "activities": [
+          "explore",
+          "fight",
+          "gather"
+        ],
+        "fauna": [],
+        "hostiles": [
+          "cutthroat"
+        ],
+        "resources": [
+          "nature.rock_small",
+          "nature.gather_branches"
+        ],
+        "risk": "moderate"
+      }
     },
     {
       "id": "city",
-      "name": "Miasto 1",
+      "name": "Koronogród",
       "mapId": "city_001",
       "kind": "city",
       "status": "review",
       "x": 22,
       "y": 48,
       "manifest": "city_001_r2/manifest.json",
-      "description": "Na zachód od Nyry. Rozbudowany prototyp miasta z własną gospodarką i mieszkańcami; nazwa robocza."
+      "description": "Na zachód od Nyry. Miasto z własną gospodarką, mieszkańcami i murami miejskimi."
+    },
+    {
+      "id": "western-forest",
+      "name": "Las Zachodni",
+      "mapId": "forest_west_001",
+      "kind": "forest",
+      "status": "planned",
+      "x": 15,
+      "y": 20,
+      "size": [
+        128,
+        112
+      ],
+      "description": "Rozległy las po zachodniej stronie Nyry, połączony ze starą strażnicą. Polowanie i leśne surowce.",
+      "profile": {
+        "activities": [
+          "hunt",
+          "gather",
+          "fight",
+          "explore"
+        ],
+        "fauna": [
+          "roe",
+          "rabbit",
+          "fox"
+        ],
+        "hostiles": [
+          "wolf"
+        ],
+        "resources": [
+          "nature.gather_mushrooms",
+          "nature.gather_blueberries",
+          "nature.gather_branches",
+          "wood"
+        ],
+        "risk": "moderate"
+      }
+    },
+    {
+      "id": "crown-forest",
+      "name": "Bór Koronny",
+      "mapId": "forest_crown_001",
+      "kind": "forest",
+      "status": "planned",
+      "x": 64,
+      "y": 10,
+      "size": [
+        112,
+        96
+      ],
+      "description": "Północny bór u podnóża Gór Koronnych, z polanami i ścieżkami zwierzyny.",
+      "profile": {
+        "activities": [
+          "hunt",
+          "gather",
+          "fight"
+        ],
+        "fauna": [
+          "roe",
+          "rabbit",
+          "fox"
+        ],
+        "hostiles": [
+          "boar",
+          "wolf"
+        ],
+        "resources": [
+          "nature.gather_mushrooms",
+          "nature.gather_branches",
+          "nature.herb_yarrow",
+          "wood"
+        ],
+        "risk": "moderate"
+      }
+    },
+    {
+      "id": "southern-forest",
+      "name": "Las Południowy",
+      "mapId": "forest_south_001",
+      "kind": "forest",
+      "status": "planned",
+      "x": 61,
+      "y": 55,
+      "size": [
+        144,
+        112
+      ],
+      "description": "Głębszy las na południe od Brzeziny: gęstwina, leśne polany i naturalne siedliska.",
+      "profile": {
+        "activities": [
+          "hunt",
+          "gather",
+          "fight",
+          "explore"
+        ],
+        "fauna": [
+          "roe",
+          "fox",
+          "rabbit"
+        ],
+        "hostiles": [
+          "wolf",
+          "boar"
+        ],
+        "resources": [
+          "nature.gather_raspberries",
+          "nature.gather_mushrooms",
+          "nature.gather_branches",
+          "wood"
+        ],
+        "risk": "moderate"
+      }
+    },
+    {
+      "id": "city-grove",
+      "name": "Zagajnik Podmiejski",
+      "mapId": "forest_city_001",
+      "kind": "forest",
+      "status": "planned",
+      "x": 13,
+      "y": 55,
+      "size": [
+        80,
+        80
+      ],
+      "description": "Niewielki las niedaleko Koronogrodu. Przewidziany do spokojniejszych zbiorów i polowań.",
+      "profile": {
+        "activities": [
+          "hunt",
+          "gather"
+        ],
+        "fauna": [
+          "rabbit",
+          "roe"
+        ],
+        "hostiles": [],
+        "resources": [
+          "nature.gather_blueberries",
+          "nature.gather_mushrooms",
+          "nature.herb_chamomile",
+          "nature.gather_sticks"
+        ],
+        "risk": "low"
+      }
+    },
+    {
+      "id": "nyra-wetlands",
+      "name": "Łęgi Nyry",
+      "mapId": "river_nyra_east_001",
+      "kind": "river",
+      "status": "planned",
+      "x": 44,
+      "y": 47,
+      "size": [
+        112,
+        80
+      ],
+      "description": "Wschodni brzeg Nyry: łęgi, płytkie zatoczki i miejsca do połowu. Nie jest przeprawą.",
+      "profile": {
+        "activities": [
+          "fish",
+          "gather",
+          "hunt"
+        ],
+        "fauna": [
+          "rabbit",
+          "roe"
+        ],
+        "hostiles": [],
+        "resources": [
+          "river-fish",
+          "nature.gather_reed",
+          "nature.herb_mint",
+          "nature.gather_wild_flax"
+        ],
+        "risk": "low"
+      }
+    },
+    {
+      "id": "nyra-bend",
+      "name": "Zakole Nyry",
+      "mapId": "river_nyra_west_001",
+      "kind": "river",
+      "status": "planned",
+      "x": 32,
+      "y": 51,
+      "size": [
+        96,
+        80
+      ],
+      "description": "Zachodni brzeg rzeki z łowiskami i kamienistą plażą. Bez przejścia przez rzekę.",
+      "profile": {
+        "activities": [
+          "fish",
+          "gather",
+          "hunt"
+        ],
+        "fauna": [
+          "rabbit"
+        ],
+        "hostiles": [],
+        "resources": [
+          "river-fish",
+          "nature.gather_reed",
+          "nature.rock_small",
+          "nature.herb_horsetail"
+        ],
+        "risk": "low"
+      }
+    },
+    {
+      "id": "spring-cave",
+      "name": "Jaskinia Źródeł",
+      "mapId": "underground_cave_001",
+      "kind": "cave",
+      "status": "planned",
+      "x": 88,
+      "y": 29,
+      "size": [
+        38,
+        28
+      ],
+      "description": "Wejście w Górach Koronnych. Istniejący prototyp wymaga odbioru i włączenia do świata.",
+      "profile": {
+        "activities": [
+          "explore",
+          "gather",
+          "fight"
+        ],
+        "fauna": [],
+        "hostiles": [
+          "wolf"
+        ],
+        "resources": [
+          "nature.rock_small",
+          "nature.gather_moss"
+        ],
+        "risk": "moderate",
+        "prototype": "underground_cave_001/manifest.json"
+      }
+    },
+    {
+      "id": "rock-grotto",
+      "name": "Skalna Grota",
+      "mapId": "cave_grotto_001",
+      "kind": "cave",
+      "status": "planned",
+      "x": 83,
+      "y": 51,
+      "size": [
+        48,
+        40
+      ],
+      "description": "Niewielka grota na południowych przedgórzach, na końcu leśnego szlaku.",
+      "profile": {
+        "activities": [
+          "explore",
+          "mine",
+          "fight"
+        ],
+        "fauna": [],
+        "hostiles": [
+          "wolf"
+        ],
+        "resources": [
+          "iron-ore",
+          "nature.rock_small"
+        ],
+        "risk": "moderate"
+      }
+    },
+    {
+      "id": "forgotten-ruins",
+      "name": "Katakumby Zapomnianych",
+      "mapId": "underground_catacomb_001",
+      "kind": "ruin",
+      "status": "planned",
+      "x": 29,
+      "y": 31,
+      "size": [
+        42,
+        32
+      ],
+      "description": "Pozostałości dawnej budowli z wejściem do podziemi. Prototyp katakumb oczekuje na odbiór.",
+      "profile": {
+        "activities": [
+          "explore",
+          "fight",
+          "gather"
+        ],
+        "fauna": [],
+        "hostiles": [
+          "skeleton"
+        ],
+        "resources": [
+          "nature.rock_small",
+          "nature.gather_moss"
+        ],
+        "risk": "moderate",
+        "prototype": "underground_catacomb_001/manifest.json"
+      }
+    },
+    {
+      "id": "bandit-hideout",
+      "name": "Kryjówka przy trakcie",
+      "mapId": "underground_hideout_001",
+      "kind": "camp",
+      "status": "planned",
+      "x": 74,
+      "y": 37,
+      "size": [
+        30,
+        24
+      ],
+      "description": "Kandydat na niewielką kryjówkę z prostymi przeciwnikami; wstępnie przeznaczony do eksploracji i walki.",
+      "profile": {
+        "activities": [
+          "explore",
+          "fight"
+        ],
+        "fauna": [],
+        "hostiles": [
+          "cutthroat",
+          "raider"
+        ],
+        "resources": [],
+        "risk": "moderate",
+        "prototype": "underground_hideout_001/manifest.json"
+      }
+    },
+    {
+      "id": "iron-ridge",
+      "name": "Kopalnia Żelaznego Grzbietu",
+      "mapId": "underground_mine_001",
+      "kind": "mine",
+      "status": "planned",
+      "x": 92,
+      "y": 48,
+      "size": [
+        46,
+        32
+      ],
+      "description": "Złoża na wschodnich stokach Gór Koronnych. Istniejący prototyp kopalni do przyszłego odbioru.",
+      "profile": {
+        "activities": [
+          "explore",
+          "mine",
+          "fight"
+        ],
+        "fauna": [],
+        "hostiles": [
+          "skeleton"
+        ],
+        "resources": [
+          "iron-ore",
+          "copper-ore",
+          "silver-ore",
+          "nature.rock_small"
+        ],
+        "risk": "moderate",
+        "prototype": "underground_mine_001/manifest.json"
+      }
     }
   ],
   "connections": [
@@ -469,6 +847,215 @@
         ],
         [
           22,
+          48
+        ]
+      ]
+    },
+    {
+      "from": "watchtower",
+      "to": "western-forest",
+      "kind": "trail",
+      "points": [
+        [
+          24,
+          17
+        ],
+        [
+          19,
+          18
+        ],
+        [
+          15,
+          20
+        ]
+      ]
+    },
+    {
+      "from": "rocky-pass",
+      "to": "crown-forest",
+      "kind": "trail",
+      "points": [
+        [
+          80,
+          14
+        ],
+        [
+          73,
+          10
+        ],
+        [
+          64,
+          10
+        ]
+      ]
+    },
+    {
+      "from": "brzezina",
+      "to": "southern-forest",
+      "kind": "trail",
+      "points": [
+        [
+          51,
+          36
+        ],
+        [
+          57,
+          45
+        ],
+        [
+          61,
+          55
+        ]
+      ]
+    },
+    {
+      "from": "city",
+      "to": "city-grove",
+      "kind": "trail",
+      "points": [
+        [
+          22,
+          48
+        ],
+        [
+          17,
+          50
+        ],
+        [
+          13,
+          55
+        ]
+      ]
+    },
+    {
+      "from": "brzezina",
+      "to": "nyra-wetlands",
+      "kind": "trail",
+      "points": [
+        [
+          51,
+          36
+        ],
+        [
+          49,
+          40
+        ],
+        [
+          44,
+          47
+        ]
+      ]
+    },
+    {
+      "from": "city",
+      "to": "nyra-bend",
+      "kind": "trail",
+      "points": [
+        [
+          22,
+          48
+        ],
+        [
+          27,
+          50
+        ],
+        [
+          32,
+          51
+        ]
+      ]
+    },
+    {
+      "from": "rocky-pass",
+      "to": "spring-cave",
+      "kind": "trail",
+      "points": [
+        [
+          80,
+          14
+        ],
+        [
+          82,
+          21
+        ],
+        [
+          88,
+          29
+        ]
+      ]
+    },
+    {
+      "from": "southern-forest",
+      "to": "rock-grotto",
+      "kind": "trail",
+      "points": [
+        [
+          61,
+          55
+        ],
+        [
+          74,
+          51
+        ],
+        [
+          83,
+          51
+        ]
+      ]
+    },
+    {
+      "from": "watchtower",
+      "to": "forgotten-ruins",
+      "kind": "trail",
+      "points": [
+        [
+          24,
+          17
+        ],
+        [
+          27,
+          26
+        ],
+        [
+          29,
+          31
+        ]
+      ]
+    },
+    {
+      "from": "farm",
+      "to": "bandit-hideout",
+      "kind": "trail",
+      "points": [
+        [
+          69,
+          23
+        ],
+        [
+          73,
+          30
+        ],
+        [
+          74,
+          37
+        ]
+      ]
+    },
+    {
+      "from": "rock-grotto",
+      "to": "iron-ridge",
+      "kind": "trail",
+      "points": [
+        [
+          83,
+          51
+        ],
+        [
+          87,
+          49
+        ],
+        [
+          92,
           48
         ]
       ]

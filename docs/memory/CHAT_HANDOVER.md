@@ -1,6 +1,7 @@
-# Alpha 0.4.9.6 — RPG Integration | checkpoint 2026-12-28
+# Alpha 0.5.0.16 — Wyprawy w kampanii
 
-- Release 040081: wspólne renderowanie ruchu NPC/drużyny, ograniczenie HUD w ładowaniu wnętrza, prefetchu w pauzie i menu, leniwa kolekcja aktorów SFX, jedna instancja audio. [Raport](../INTEGRATION-0.4.9.6.md). Schemat zapisu 10.
-- Bazowy commit 027b757 (040080): inkrementalna mgła, minimapa, rewizje geometrii i 138 Node PASS według poprzedniego raportu; CI 10 PASS / 1 anulowany na 040080; Brzezina live NPC zaliczona na 040081. 040079: 11/11 CI PASS. 040081: 39/39 Node PASS, 716 URL / 95 modułów; release/offline PASS; 11/11 różnych workflow CI PASS na a95ec67. Chromium lokalnie niedostępny; brak pomiaru FPS i ręcznego odbioru Android/PC.
-- Następne: zakres automatyczny 0.4.9 zamknięty; scalenie PR #3 i weryfikacja publikacji; profil wydajności oraz ręczne PC/Android/PWA (kampania do Gogosa, remonty, tablica, F8, flyout, offline) pozostają otwarte. Po publikacji 0.5.0 World Expansion według D029; najpierw sprawdzić istniejący atlas, podróże i PMG. Nie rozszerzać fabuły.
-- Obowiązuje [D029](../PRODUCTION-ROADMAP-1.0.md), [BACKLOG](BACKLOG.md), [WORK_RULES](WORK_RULES.md). 0.9.X wyłącznie QA, poprawki, balans i optymalizacja.
+Po przebudzeniu bohatera otwórz atlas (M), wybierz Dolinę Koronną, następnie cel i Wyrusz. W terenie powrót odbywa się przez wskazanie miejsca rozpoczęcia wyprawy. Gra zapisuje podróż w aktywnej kampanii. Poligon zachowuje własne zapisy.
+
+Wszystkie 14 lokacji z atlasu r4 korzysta z istniejących danych MFS i AGES. Atlas udostępnia wyłącznie trasy osiągalne z aktualnej mapy fabularnej przez punkty poboczne. Przesmyk prowadzi do Boru i Jaskini Źródeł. Brzezina udostępnia też Las Południowy, grotę, kopalnię i Łęgi. Koronogród udostępnia Zakole i Zagajnik. Oba ośrodki łączy sieć bocznych dróg przez przeprawę, strażnicę i zagrodę. Wyprawa nie przenosi do innej mapy fabularnej.
+
+Trasa zużywa czas według atlasu. Pole powrotu zapisuje się w objects pod valley.return.v1. Przed wczytaniem odtwarzane są mapa, zasoby i grafika. Schemat zapisu pozostaje bez zmian. Test world-atlas obejmuje zasięg, powrót i blokadę skrótów. Test campaign-browser sprawdza podróż z Jasonem, wczytanie i powrót do Przesmyku. W valley-browser poprawiono odczyt textContent(). Pozostaje ręczny odbiór grafiki i obsługi na Androidzie.

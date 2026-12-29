@@ -1,0 +1,259 @@
+[
+  {
+    "id": "spring_cave_approach_001.entrance",
+    "type": "outdoor_rock_recess",
+    "name": "Wejście do Jaskini Źródeł",
+    "geometry": {
+      "type": "rect",
+      "x": 23,
+      "y": 6,
+      "w": 2,
+      "h": 2
+    },
+    "blocking": false
+  },
+  {
+    "id": "spring_cave_approach_001.camp",
+    "type": "outdoor_campfire",
+    "name": "Ognisko na przedpolu",
+    "geometry": {
+      "type": "rect",
+      "x": 20,
+      "y": 14,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false
+  },
+  {
+    "id": "spring_cave_approach_001.tree.01",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 4,
+      "y": 26
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.02",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 8,
+      "y": 28
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.03",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 12,
+      "y": 26
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.04",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 16,
+      "y": 28
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.05",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 5,
+      "y": 32
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.06",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 9,
+      "y": 35
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.07",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 14,
+      "y": 33
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.08",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 17,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.09",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 3,
+      "y": 35
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.10",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 32,
+      "y": 26
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.11",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 36,
+      "y": 28
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.12",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 40,
+      "y": 26
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.13",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 44,
+      "y": 29
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.14",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 31,
+      "y": 33
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.15",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 35,
+      "y": 35
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.16",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 40,
+      "y": 33
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.17",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 45,
+      "y": 36
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.18",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 8,
+      "y": 19
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.19",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 14,
+      "y": 16
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.20",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 41,
+      "y": 15
+    },
+    "blocking": true
+  },
+  {
+    "id": "spring_cave_approach_001.tree.21",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 44,
+      "y": 23
+    },
+    "blocking": true
+  }
+]

@@ -1,0 +1,408 @@
+[
+  {
+    "id": "watchtower_001.tree.001",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 2,
+      "y": 3
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.002",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 7,
+      "y": 3
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.003",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 19,
+      "y": 2
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.004",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 34,
+      "y": 4
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.005",
+    "type": "tree",
+    "name": "Dąb",
+    "geometry": {
+      "type": "point",
+      "x": 38,
+      "y": 4
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.006",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 44,
+      "y": 3
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.007",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 7,
+      "y": 9
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.008",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 13,
+      "y": 7
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.009",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 18,
+      "y": 7
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.010",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 23,
+      "y": 8
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.011",
+    "type": "tree",
+    "name": "Dąb",
+    "geometry": {
+      "type": "point",
+      "x": 34,
+      "y": 8
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.012",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 39,
+      "y": 8
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.013",
+    "type": "tree",
+    "name": "Dąb",
+    "geometry": {
+      "type": "point",
+      "x": 44,
+      "y": 7
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.014",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 39,
+      "y": 12
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.015",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 44,
+      "y": 13
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.016",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 4,
+      "y": 19
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.017",
+    "type": "tree",
+    "name": "Dąb",
+    "geometry": {
+      "type": "point",
+      "x": 7,
+      "y": 18
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.018",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 38,
+      "y": 19
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.019",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 43,
+      "y": 17
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.020",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 44,
+      "y": 29
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.021",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 37,
+      "y": 33
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.022",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 43,
+      "y": 32
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.023",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 14,
+      "y": 38
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.024",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 17,
+      "y": 39
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.025",
+    "type": "tree",
+    "name": "Dąb",
+    "geometry": {
+      "type": "point",
+      "x": 29,
+      "y": 38
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.026",
+    "type": "tree",
+    "name": "Dąb",
+    "geometry": {
+      "type": "point",
+      "x": 44,
+      "y": 39
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.027",
+    "type": "tree",
+    "name": "Klon",
+    "geometry": {
+      "type": "point",
+      "x": 14,
+      "y": 44
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.028",
+    "type": "tree",
+    "name": "Sosna",
+    "geometry": {
+      "type": "point",
+      "x": 27,
+      "y": 42
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.029",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 32,
+      "y": 43
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.030",
+    "type": "tree",
+    "name": "Dąb",
+    "geometry": {
+      "type": "point",
+      "x": 37,
+      "y": 42
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.tree.031",
+    "type": "tree",
+    "name": "Brzoza",
+    "geometry": {
+      "type": "point",
+      "x": 44,
+      "y": 43
+    },
+    "blocking": true
+  },
+  {
+    "id": "watchtower_001.crate.01",
+    "type": "wood_crates_outdoor",
+    "name": "Skrzynie porzuconych zapasów",
+    "geometry": {
+      "type": "rect",
+      "x": 18,
+      "y": 17,
+      "w": 2,
+      "h": 1
+    },
+    "blocking": true,
+    "container": true,
+    "loot": [
+      {
+        "itemId": "coins",
+        "quantity": 8
+      },
+      {
+        "itemId": "bandage",
+        "quantity": 1
+      },
+      {
+        "itemId": "road-ration",
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "id": "watchtower_001.crate.02",
+    "type": "wood_crates_outdoor",
+    "name": "Skrzynie przy uszkodzonym murze",
+    "geometry": {
+      "type": "rect",
+      "x": 29,
+      "y": 29,
+      "w": 2,
+      "h": 1
+    },
+    "blocking": true,
+    "container": true,
+    "loot": [
+      {
+        "itemId": "coins",
+        "quantity": 4
+      },
+      {
+        "itemId": "rope",
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "id": "watchtower_001.campfire",
+    "type": "outdoor_campfire",
+    "name": "Wygasłe ognisko",
+    "geometry": {
+      "type": "rect",
+      "x": 21,
+      "y": 27,
+      "w": 1,
+      "h": 1
+    },
+    "blocking": false
+  }
+]

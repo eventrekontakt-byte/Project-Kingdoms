@@ -661,3 +661,37 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-28 | 0.4.9.6 | Render/HUD/SFX na bazie mgły 040080, 39/39 Node PASS, 95 modułów / 716 URL; pomiar FPS i Android otwarte | ../INTEGRATION-0.4.9.6.md |
 
 | 2026-12-28 | 0.4.9.6 | CI a95ec67: 11/11 różnych workflow PASS, w tym City r2 runtime PR; automatyczny odbiór 0.4.9 zamknięty, urządzenia otwarte | ../INTEGRATION-0.4.9.6.md |
+
+| 2026-12-28 | 0.5.0.0 | Main 0.4.9.6 scalona; atlas kampanii pozycja/odkrycie, izolacja planowanego grafu, 22/22 Node PASS, 95 modułów / 716 URL | ../WORLD-EXPANSION-0.5.0.0.md |
+
+| 2026-12-28 | 0.5.0.1 | 11 rezerwacji, 12 profili, filtry; 22/22 Node PASS, CI otwarte | ../WORLD-EXPANSION-0.5.0.1.md |
+
+| 2026-12-28 | 0.5.0.2 | Las Zachodni MFS review/DEV, zasoby i fauna; testy lokalne | ../WORLD-EXPANSION-0.5.0.2.md |
+
+| 2026-12-28 | 0.5.0.3 | Łęgi Nyry MFS/AGES, współdzielone rybołówstwo, 29/29 Node PASS; D030 | ../WORLD-EXPANSION-0.5.0.3.md |
+
+| 2026-12-28 | 0.5.0.4 | Strażnica MFS/AGES, 2 kontenery, bandyci, 4 wyjścia, poprawa Łęgów; 31/31 Node PASS | ../WORLD-EXPANSION-0.5.0.4.md |
+
+| 2026-12-28 | 0.5.0.5 | Szlak Las–Strażnica DEV, wspólny zapis, atomowe przejścia, AGES; 32/32 Node PASS; CI otwarte | ../WORLD-EXPANSION-0.5.0.5.md |
+
+| 2026-12-28 | 0.5.0.6 | Jaskinia Źródeł DEV, AGES, złoża, wilki, mgła i izolowany zapis; 34/34 Node PASS, CI otwarte | ../WORLD-EXPANSION-0.5.0.6.md |
+
+| 2026-12-28 | 0.5.0.7 | Przedpole–Jaskinia wspólny DEV, AGES, regresja overview; 39/39 Node PASS; CI otwarte | ../WORLD-EXPANSION-0.5.0.7.md |
+
+| 2026-12-28 | 0.5.0.8 | Katakumby DEV, AGES, FTL, szkielety, łupy i eksploracja; 40/40 Node PASS; CI otwarte | ../WORLD-EXPANSION-0.5.0.8.md |
+
+| 2026-12-29 | 0.5.0.9 | Zachodni szlak (3 mapy, 4 bramy), zapis drużyny, 43/43 Node PASS; CI otwarte | ../WORLD-EXPANSION-0.5.0.9.md |
+
+| 2026-12-29 | 0.5.0.10 | Kopalnia AGES, 6 złóż/3 rudy, 3 szkielety, 2 pojemniki; 47/47 Node PASS; CI otwarte | ../WORLD-EXPANSION-0.5.0.10.md |
+
+2026-12-29 · 0.5.0.11 · Dwukierunkowe wejście, wspólny zapis, AGES v9, inicjalizacja fauny i korekta testu OTL. Checkpoint, kontekst umiarkowany.
+
+2026-12-29 · 0.5.0.12 · Kryjówka przy trakcie DEV. Checkpoint, kontekst umiarkowany.
+
+2026-12-29 · 0.5.0.13 · Trakt ↔ Kryjówka DEV. 11 testów Node OK. Odbiór CI i Android otwarty. Obciążenie kontekstu umiarkowane.
+
+2026-12-29 · 0.5.0.14 · Atlas r4, AGES v9, 7 nowych prototypów DEV. Sprawdzono 117 zbiorów, zapis i dostępność. Odbiór przeglądarkowy w CI. Obciążenie umiarkowane.
+
+2026-12-29 · 0.5.0.15 · Dwa szlaki DEV, atlas r4, test 18 wyjść i zapisów. 14 zestawów Node OK. Obciążenie umiarkowane.
+
+2026-12-29 · 0.5.0.16 · Atlas i zapisy kampanii, 14 lokacji. Naprawiono test DEV z 0.5.0.15. Obciążenie umiarkowane.

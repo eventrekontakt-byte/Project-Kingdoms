@@ -1,23 +1,7 @@
-# Alpha 0.4.9.6 — RPG Integration | 2026-12-28
+# Alpha 0.5.0.16 — Wyprawy w kampanii
 
-- Release 040081: wspólna pętla renderowania NPC/drużyny, HUD, prefetch, leniwy SFX i singleton audio; 39/39 Node PASS, 716 URL / 95 modułów; 11/11 różnych workflow CI PASS, brak lokalnego Chromium i pomiaru FPS. [Raport](../INTEGRATION-0.4.9.6.md).
-- Release 040080: inkrementalna mgła/minimapa, rewizje, zapis wnętrz; 138/138 Node PASS, 716 URL / 92 moduły; 10 PASS / 1 anulowany; brakujący workflow zaliczony na 040081. [Raport](../INTEGRATION-0.4.9.5.md).
-- Release 040079: F8, sterowanie, bufor, flyout; 34/34 Node PASS, 716 URL / 91 modułów; 11/11 CI PASS, lokalna przeglądarka niedostępna. [Raport](../INTEGRATION-0.4.9.4.md).
-- Release 040078: granice MFS, wspólny plan przejścia drużyny, aktualizacja eksploracji i zadań; 31/31 Node PASS, 370 miejsc przybycia, offline 715 URL / 89 modułów PASS; 9 PASS, 1 FAIL (F8), 1 oczekuje przy odczycie. [Raport](../INTEGRATION-0.4.9.3.md).
-- Release 040077: resolver wyposażenia, ochrony wymiany drużyny, regeneracja offline 714 URL / 87 modułów; 34/34 Node PASS; 11/11 CI PASS. [Raport](../INTEGRATION-0.4.9.2.md).
-- Release 040076: atomowe dialogi i szkolenie, blokada zawieszonych zadań, 100 XP jednorazowo, czyszczenie śledzenia; 34/34 Node PASS; 10/11 CI PASS, offline FAIL naprawiony lokalnie w 040077. [Raport](../INTEGRATION-0.4.9.1.md).
-- Release 040075: izolacja kampanii, zapis jako odłączona migawka, ochrona przy błędzie i walidacja zegara; schemat 10, CI integracji 11/11 PASS. [Raport](../INTEGRATION-0.4.9.0.md).
-- Release 040074: zakres implementacyjny i automatyczny odbiór Interaction 2.0 zamknięte (11/11 CI PASS); warstwy pozostałych slotów, aktualny dostęp RRS, korekta QA; [raport](../INTERACTION-0.4.8.4.md). Odbiór całości 0.4.X w RPG Integration.
-- Release 040073: warstwy wyposażenia CTL, wędka, narzędzia akcji, animacje młyna/pieca, cache wyglądu; [raport](../INTERACTION-0.4.8.3.md).
-- Release 040072: rezerwacja fizycznych stanowisk produkcyjnych Koronogrodu, koniec animacji po przerwaniu, regresje; [raport](../INTERACTION-0.4.8.2.md).
-- Release 040071: rezerwacje stanowisk Koronogrodu, atomowe rozpoczęcie i przerwanie, kontrola żywego MFS, bez dodatkowego ledgeru; [raport](../INTERACTION-0.4.8.1.md).
-- Release 040070: wspólne stanowiska, zajętość/rezerwacja, ochrona siedzenia, regresje; [raport](../INTERACTION-0.4.8.0.md).
-- Release 040069: rzeczywista praktyka pozabojowa, powrót Marka, poprawki baru, diagnostyki NPC i offline testu; [raport](../PARTY-0.4.7.9.md).
-- Release 040068: indywidualne XP i atrybuty, tryb ręczny/auto, rzeczywista walka i pomoc; [raport](../PARTY-0.4.7.8.md).
-- Release 040067: odmowa rozkazów, ostrzeżenie, odbudowa zaufania i dobrowolne odejścia opcjonalnych towarzyszy. [Raport](../PARTY-0.4.7.7.md).
-- M11: dziesięć aktywnych ról — wojownik, obrońca, strzelec, medyk, logistyk, dowódca, zwiadowca, negocjator, mag, specjalista. Indywidualne rozkazy, potrzeby, ekwipunek, relacje, morale, reakcje, dwóch towarzyszy DEV. Pierwsze osobiste zadania. Otwarte: zdrada, następcy i pozostałe kategorie towarzyszy; odroczone.
-- 0.4.6: nauczyciele, atuty (18 w 9 grupach), lektury, profesje (18), akord (8 pracodawców); 0.4.5: wspólne starcia, obrona, AI, morale i amunicja; 0.4.4: 125 przedmiotów, 58 receptur; 0.4.3: M13, alternatywy, terminy, tablice w dwóch osadach; 0.4.2.19/20: remonty i tablica.
-- Istnieją m.in. dialogi, DNS, ekwipunek, walka, rozwój, handel, rzemiosło, rolnictwo, budowanie, warsztaty, remonty, atlas, pogoda, fauna, Poligon DEV.
-- Główna fabuła kończy się u Gogosa. Nie rozszerzać bez zgody.
-- Node PASS: M11, kampania, rozmowy i wydobycie. CI 040074: wszystkie 11 workflow PASS, w tym legacy/AGES browser i offline. Ręczny odbiór PC/Android/PWA pozostaje otwarty.
-- Następna partia: publikacja PR #3 (040081), odbiór automatyczny 0.4.9 zakończony; potem 0.5.0 World Expansion według D029; fizyczny odbiór urządzeń pozostaje otwarty. Zob. [checkpoint](CHAT_HANDOVER.md) i [backlog](BACKLOG.md).
+Po przebudzeniu bohatera otwórz atlas (M), wybierz Dolinę Koronną, następnie cel i Wyrusz. W terenie powrót odbywa się przez wskazanie miejsca rozpoczęcia wyprawy. Gra zapisuje podróż w aktywnej kampanii. Poligon zachowuje własne zapisy.
+
+Wszystkie 14 lokacji z atlasu r4 korzysta z istniejących danych MFS i AGES. Atlas udostępnia wyłącznie trasy osiągalne z aktualnej mapy fabularnej przez punkty poboczne. Przesmyk prowadzi do Boru i Jaskini Źródeł. Brzezina udostępnia też Las Południowy, grotę, kopalnię i Łęgi. Koronogród udostępnia Zakole i Zagajnik. Oba ośrodki łączy sieć bocznych dróg przez przeprawę, strażnicę i zagrodę. Wyprawa nie przenosi do innej mapy fabularnej.
+
+Trasa zużywa czas według atlasu. Pole powrotu zapisuje się w objects pod valley.return.v1. Przed wczytaniem odtwarzane są mapa, zasoby i grafika. Schemat zapisu pozostaje bez zmian. Test world-atlas obejmuje zasięg, powrót i blokadę skrótów. Test campaign-browser sprawdza podróż z Jasonem, wczytanie i powrót do Przesmyku. W valley-browser poprawiono odczyt textContent(). Pozostaje ręczny odbiór grafiki i obsługi na Androidzie.

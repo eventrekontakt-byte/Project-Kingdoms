@@ -1,0 +1,114 @@
+{
+  "defaultTile": "meadow",
+  "regions": [
+    {
+      "id": "spring_cave_approach_001.cliff.north",
+      "name": "cliff.north",
+      "tile": "wall",
+      "geometry": {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 7
+      }
+    },
+    {
+      "id": "spring_cave_approach_001.cliff.west",
+      "name": "cliff.west",
+      "tile": "wall",
+      "geometry": {
+        "type": "rect",
+        "x": 0,
+        "y": 7,
+        "w": 17,
+        "h": 5
+      }
+    },
+    {
+      "id": "spring_cave_approach_001.cliff.east",
+      "name": "cliff.east",
+      "tile": "wall",
+      "geometry": {
+        "type": "rect",
+        "x": 31,
+        "y": 7,
+        "w": 17,
+        "h": 5
+      }
+    },
+    {
+      "id": "spring_cave_approach_001.recess",
+      "name": "recess",
+      "tile": "stone",
+      "geometry": {
+        "type": "rect",
+        "x": 22,
+        "y": 5,
+        "w": 4,
+        "h": 5
+      }
+    },
+    {
+      "id": "spring_cave_approach_001.scree.west",
+      "name": "scree.west",
+      "tile": "hill",
+      "geometry": {
+        "type": "rect",
+        "x": 2,
+        "y": 13,
+        "w": 16,
+        "h": 10
+      }
+    },
+    {
+      "id": "spring_cave_approach_001.scree.east",
+      "name": "scree.east",
+      "tile": "hill",
+      "geometry": {
+        "type": "rect",
+        "x": 30,
+        "y": 13,
+        "w": 16,
+        "h": 10
+      }
+    },
+    {
+      "id": "spring_cave_approach_001.grove.west",
+      "name": "grove.west",
+      "tile": "forest-floor",
+      "geometry": {
+        "type": "rect",
+        "x": 2,
+        "y": 25,
+        "w": 17,
+        "h": 12
+      }
+    },
+    {
+      "id": "spring_cave_approach_001.grove.east",
+      "name": "grove.east",
+      "tile": "forest-floor",
+      "geometry": {
+        "type": "rect",
+        "x": 30,
+        "y": 25,
+        "w": 16,
+        "h": 12
+      }
+    },
+    {
+      "id": "spring_cave_approach_001.pool",
+      "name": "pool",
+      "tile": "water",
+      "geometry": {
+        "type": "rect",
+        "x": 34,
+        "y": 18,
+        "w": 6,
+        "h": 4
+      }
+    }
+  ],
+  "elevations": []
+}

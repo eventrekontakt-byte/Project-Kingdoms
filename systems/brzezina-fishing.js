@@ -7,8 +7,10 @@ import {advanceEncounterClock} from "./party-combat.js?v=1.8.30";
 export const FISHING=Object.freeze({minutes:30,capacity:3,renew:1440,wear:2,minEnergy:10,energy:5,bait:"grain",rod:"fishing-rod",catch:"river-fish"});
 const registered=new WeakMap(),dirs=[[1,0],[-1,0],[0,1],[0,-1]];
 export function registerFishing(bundle,data){
- const s=bundle.scenes.get("brzezina_001");if(!s)return [];
- const river=data.terrain.regions.find(r=>r.id==="brzezina_001.terrain.river"&&r.tile==="water");
+ const id=bundle.manifest?.mapId||bundle.spawn?.map;
+ if(!["brzezina_001","river_nyra_east_001","crossing_001","river_nyra_west_001"].includes(id))return [];
+ const s=bundle.scenes.get(id);if(!s||bundle.spawn?.map!==id)return [];
+ const river=data.terrain.regions.find(r=>r.id===id+".terrain.river"&&r.tile==="water");
  if(!river)return [];
  const water=new Set(rasterize(river.geometry,s.width,s.height)),reserved=new Set([...bundle.parcels.values()].flatMap(p=>[...p.cells]));
  for(const r of data.terrain.regions)if(r.rural)for(const k of rasterize(r.geometry,s.width,s.height))reserved.add(k);
@@ -17,14 +19,14 @@ export function registerFishing(bundle,data){
  for(let i=0;i<q.length;i++){const n=q[i],x=n%s.width,y=Math.floor(n/s.width);
   if(!reserved.has(n)&&!s.objects.has(n)&&["grass","meadow","forest-floor"].includes(s.tile(x,y))){
    const adjacent=dirs.map(([dx,dy])=>({x:x+dx,y:y+dy})).filter(p=>inside(p.x,p.y)&&water.has(k(p.x,p.y))&&s.tile(p.x,p.y)==="water"&&!reserved.has(k(p.x,p.y)));
-   if(adjacent.length){const p=adjacent[0],reach=Math.floor(p.y/20);spots.set(n,{x,y,waterX:p.x,waterY:p.y,id:"fish:brzezina_001:reach:"+reach});}
+   if(adjacent.length){const p=adjacent[0],reach=Math.floor(p.y/20);spots.set(n,{x,y,waterX:p.x,waterY:p.y,id:"fish:"+id+":reach:"+reach});}
   }
   for(const [dx,dy] of dirs){const xx=x+dx,yy=y+dy,nn=k(xx,yy);if(!inside(xx,yy)||seen.has(nn)||s.blocked(xx,yy)||s.portals.has(nn)||s.doors.has(nn))continue;seen.add(nn);q.push(nn);}
  }
  registered.set(s,spots);return [...spots.values()];
 }
 export function fishingSpot(state){
- const p=state?.player;if(p?.map!=="brzezina_001"||p.floor!==0||!Number.isInteger(p.x)||!Number.isInteger(p.y))return null;
+ const p=state?.player;if(!p||p.floor!==0||!Number.isInteger(p.x)||!Number.isInteger(p.y))return null;
  const s=mfsScene(p.map);if(!s||p.x<0||p.y<0||p.x>=s.width||p.y>=s.height||s.blocked(p.x,p.y))return null;
  const spot=registered.get(s)?.get(p.y*s.width+p.x);return spot&&s.tile(spot.waterX,spot.waterY)==="water"?spot:null;
 }
@@ -46,6 +48,6 @@ export function fishAt(state,id){
  const after=normalizeVitals(p.vitals,p);if(after.hp<=0)return fail("Połów przerwany: stan krytyczny.");
  after.energy=Math.max(0,after.energy-FISHING.energy);p.vitals=after;rod.condition=Math.max(0,rod.condition-FISHING.wear);bait.quantity--;if(!bait.quantity)state.inventory.splice(state.inventory.indexOf(bait),1);
  const end=campaignMinute(state.clock);state.objects||={};const rec=state.objects[id]||={};rec.renewAt=[...readyList(state,id,end),end+FISHING.renew];
- addItems(state.inventory,[{itemId:FISHING.catch}],{owner:"gracz",origin:"brzezina.fishing",legal:"legal"});
+ addItems(state.inventory,[{itemId:FISHING.catch}],{owner:"gracz",origin:p.map==="brzezina_001"?"brzezina.fishing":p.map+".fishing",legal:"legal"});
  grantGathering(p,"fishing");return {ok:true,message:"Złowiono rybę ×1. Zużyto ziarno i 2 pkt trwałości wędki."};
 }

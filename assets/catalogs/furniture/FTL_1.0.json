@@ -4493,7 +4493,26 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/stone_sarcophagus/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/stone_sarcophagus/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/stone_sarcophagus/v1/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
@@ -4831,7 +4850,26 @@
         180,
         270
       ],
-      "variants": [],
+      "variants": [
+        {
+          "id": "plain",
+          "style": "plain",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/relic_pedestal/v1/plain.svg"
+        },
+        {
+          "id": "artisan",
+          "style": "artisan",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/relic_pedestal/v1/artisan.svg"
+        },
+        {
+          "id": "ornate",
+          "style": "ornate",
+          "status": "review",
+          "sprite": "assets/sprites/furniture/relic_pedestal/v1/ornate.svg"
+        }
+      ],
       "fallback": "existing-interior-renderer"
     },
     {
