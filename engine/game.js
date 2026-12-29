@@ -18,6 +18,7 @@ import {normalizeSpecializations} from "../systems/specializations.js?v=1.0.0";
 import {trainingLessons,trainSkill} from "../systems/training.js?v=1.0.0";
 import {developedAttributes,awardGeneralXP,normalizeProgression} from "../systems/progression.js?v=1.0.0";
 import {excursionRoute,excursionContext} from "./world-atlas.js?v=2.0.0";
+import {playJourney} from "../ui/journey.js?v=1.0.0";
 import {openAtlas} from "../ui/world-atlas.js?v=2.0.0";
 import {syncEstateProduction} from "../systems/estate-production.js?v=1.0.0";
 import {openTradeWindow,closeTradeWindow} from "../ui/trade.js?v=1.0.0";
@@ -53,7 +54,7 @@ import {prepareBrzezinaAges} from "./ages-brzezina.js?v=1.3.0";
 import {HIDEOUT_KEYS,CATACOMB_KEYS,catacombAgesOptions,isUndergroundSide} from "./side-catacomb.js?v=1.0.0";
 import {CAVE_KEYS,MINE_KEYS,caveAgesOptions,registerCaveMining,caveDepositCells} from "./side-cave.js?v=1.0.0";
 import {valleyRoutes,buildValleyLinks,valleyGuide,HIDE_ROUTE_ID,HIDE_ROUTE_KEYS,HIDE_ROUTE_MAPS,MINE_ROUTE_ID,MINE_ROUTE_MAPS,MINE_ROUTE_KEYS,SIDE_ROUTE_ID,SIDE_ROUTE_MAPS,SIDE_ROUTE_KEYS,CAVE_ROUTE_ID,CAVE_ROUTE_MAPS,CAVE_ROUTE_KEYS,isCaveRouteMap,buildCaveRouteLinks,isSideRouteMap,buildWesternRouteLinks,sideRouteGate,sideRouteExit,planSideRouteTravel} from "./side-route.js?v=1.0.0";
-import {VALLEY_PROFILES,loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID,SIDE_RIVER_ID,SIDE_WATCHTOWER_ID,SIDE_CAVE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID,MINE_APPROACH,HIDEOUT_ID,HIDEOUT_APPROACH,isSidePilot} from "./mfs/ages-dev-r050016.js?v=050016";
+import {VALLEY_PROFILES,loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID,SIDE_RIVER_ID,SIDE_WATCHTOWER_ID,SIDE_CAVE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID,MINE_APPROACH,HIDEOUT_ID,HIDEOUT_APPROACH,isSidePilot} from "./mfs/ages-dev-r050017.js?v=050017";
 import {prepareAgesArtwork,drawAges,newAgesSeed,agesOptions} from "./ages-visual.js?v=1.9.0";
 import {isBiomeId} from "./ages-biomes.js?v=1.2.0";
 import {setupTutorial,enqueueTutorial,pumpTutorial,tutorialActive,resetTutorialQueue} from "../ui/tutorial.js?v=1.0.1";
@@ -1715,6 +1716,16 @@ async function ensureMill(){
  try{return await millPromise;}finally{millPromise=null;}
 }
 let storyTravelBusy=false;
+// Commit the choice only on the proposed save, together with the journey.
+async function walkRoad(proposed,minutes,route=null,atlas=null){
+ const hero=playerAppearance;
+ const choice=await playJourney({
+  atlas:atlas||await valleyAtlas(),from:state.player.map,to:proposed.player.map,minutes,route,
+  drawHero:(ctx,dir,x,y,size,elapsed)=>characterArt.draw(ctx,hero,dir,true,x,y,size,elapsed,0)
+ });
+ if(choice?.item)addItems(proposed.inventory,[{itemId:choice.item,quantity:choice.qty}],{owner:"gracz",origin:"journey",legal:"legal"});
+ return minutes+(choice?.cost||0);
+}
 async function travelMill(destination){
  if(storyTravelBusy||!activeCampaignId||!canMillTravel(state,destination)){notify("Podejdź do Jasona; podróż nie jest teraz dostępna.");return;}
  storyTravelBusy=true;const id=activeCampaignId;closeNPCDialogue(true);path=[];controls.stop();pressedMoveKeys.clear();keyboardQueued=keyboardDirection=null;pendingJasonReactions=[];
@@ -1729,7 +1740,8 @@ async function travelMill(destination){
    if(member===JASON||!followsPortal(a,before.state.player))continue;
    if(!followThroughDoor(moved,a,before.state.player,moved.player,scene,reserved.map(n=>({...n,map:destination}))))throw Error("Brak wolnego miejsca dla drużyny.");
   }
-  if(!advanceEncounterClock(moved,30,"normal",1800)||moved.player.vitals.hp<=0||moved.encounter.actors[JASON].vitals.hp<=0)throw Error("Nie możecie dokończyć podróży. Odpocznijcie.");
+  const duration=await walkRoad(moved,30);
+  if(!advanceEncounterClock(moved,duration,"normal",duration*60)||moved.player.vitals.hp<=0||moved.encounter.actors[JASON].vitals.hp<=0)throw Error("Nie możecie dokończyć podróży. Odpocznijcie.");
   syncDynamicContracts(moved);updateQuests(moved,questCatalog(moved));const payload={...before,savedAt:new Date().toISOString(),state:moved},data=loadGame(JSON.stringify(payload));if(!data)throw Error("Nie udało się potwierdzić zapisu podróży.");
   registry.save(id,payload);applyCampaign(data);$("saveStatus").textContent="Zapisano podróż";notify(destination===OLD_MILL?"Stary młyn nad Nyrą":"Powrót do Brzeziny");
  }catch(error){console.error("Mill travel",error);notify(error.message||"Podróż nie powiodła się. Zapis zachowany.");}finally{overlay.hidden=true;storyTravelBusy=false;draw();}
@@ -1742,7 +1754,8 @@ async function travelCity(destination){
   const bundle=destination===CITY_MAP?cityBundle:await ensureBrzezinaDev();if(!bundle||activeCampaignId!==id||!canCityTravel(state,destination))throw Error("Nie można teraz wyruszyć.");
   const reserved=destination===CITY_MAP?cityBackground.filter(a=>a.map===CITY_MAP):brzezinaRoster.map(n=>n.anchor).filter(Boolean);
   const before=captureCampaign(),moved=planCityTravel(before.state,bundle.spawn,bundle.scenes.get(destination),reserved);
-  if(!advanceEncounterClock(moved,CITY_TRAVEL_MINUTES,"normal",CITY_TRAVEL_MINUTES*60)||moved.player.vitals.hp<=0)throw Error("Stan bohatera nie pozwala dokończyć podróży.");
+  const duration=await walkRoad(moved,CITY_TRAVEL_MINUTES);
+  if(!advanceEncounterClock(moved,duration,"normal",duration*60)||moved.player.vitals.hp<=0)throw Error("Stan bohatera nie pozwala dokończyć podróży.");
   syncDynamicContracts(moved);updateQuests(moved,questCatalog(moved));moved.journal=normalizeJournal(moved.journal);if(destination===CITY_MAP&&["discovered","accepted","in_progress"].includes(moved.quests[GOGOS_ID]?.status))moved.journal.tracked=GOGOS_ID;
   const payload={...before,savedAt:new Date().toISOString(),state:moved},data=loadGame(JSON.stringify(payload));if(!data)throw Error("Nie udało się potwierdzić zapisu podróży.");
   registry.save(id,payload);applyCampaign(data);$("saveStatus").textContent="Zapisano podróż";notify(destination===CITY_MAP?"Koronogród · Rozdział I":"Powrót do Brzeziny");
@@ -1757,7 +1770,8 @@ async function departToBrzezina(){
   const before=captureCampaign(),scene=bundle.scenes.get("brzezina_001"),reserved=brzezinaRoster.map(n=>n.anchor).filter(Boolean);
   // Approx. 10 km by the current draft atlas; four hours with the injured group.
   const moved=planArrival(before.state,bundle.spawn,scene,reserved,questConditionMet);
-  advanceEncounterClock(moved,240,"normal");
+  const duration=await walkRoad(moved,240);
+  if(!advanceEncounterClock(moved,duration,"normal"))throw Error("Podróż została przerwana.");
   if(!questConditionMet(FINALE_READY,moved))throw Error("Stan grupy nie pozwala dokończyć podróży. Odpocznij i spróbuj ponownie.");
   syncDynamicContracts(moved);updateQuests(moved,questCatalog(moved));if(!admittedBrzezina(moved))throw Error("Nie ukończono wszystkich wymaganych celów prologu.");
   closePrologueSideQuests(moved);moved.journal=normalizeJournal(moved.journal);if(["discovered","accepted","in_progress"].includes(moved.quests[SHELTER_ID]?.status))moved.journal.tracked=SHELTER_ID;
@@ -2690,7 +2704,7 @@ async function travelExcursion(to){
  $("campaignLoadingDetail").textContent="Przygotowanie trasy";overlay.hidden=false;
  cancelWorldInput();path=[];controls.stop();pressedMoveKeys.clear();keyboardQueued=keyboardDirection=null;
  try{
-  const route=excursionRoute(await valleyAtlas(),from,home,to);
+  const atlas=await valleyAtlas(),route=excursionRoute(atlas,from,home,to);
   if(!route)throw Error("Ta droga jest zamknięta.");
   const visual=returning?null:await excursionVisual(to);
   if(id!==activeCampaignId||state.player.map!==from||combatActive(state)||heroDefeated()||state.paused||home!==excursionHome(state))throw Error("Warunki podróży uległy zmianie.");
@@ -2712,14 +2726,15 @@ async function travelExcursion(to){
   Object.assign(p,dest,{z:elevationAt(to,dest.x,dest.y,0)});
   if(returning)delete s.objects[TRIP_KEY];
   s.camera={x:p.x+.5,y:p.y+.5,zoom:1};
-  if(!advanceEncounterClock(s,route.minutes,"normal",route.minutes*60)||p.vitals.hp<=0)throw Error("Odpocznij przed podróżą.");
+  const duration=await walkRoad(s,route.minutes,route,atlas);
+  if(!advanceEncounterClock(s,duration,"normal",duration*60)||p.vitals.hp<=0)throw Error("Odpocznij przed podróżą.");
   syncDynamicContracts(s);updateQuests(s,questCatalog(s));
   const loaded=loadGame(JSON.stringify(payload));
   if(!loaded||loaded.player.map!==to)throw Error("Nie udało się potwierdzić zapisu wyprawy.");
   registry.save(id,payload);
   if(visual){selectAgesVisual(visual);ensureFauna(loaded,scene);}
   applyCampaign(loaded);$("saveStatus").textContent="Zapisano podróż";
-  notify($("location").textContent+" · "+route.minutes+" min");
+  notify($("location").textContent+" · "+duration+" min");
  }catch(error){console.error("Valley travel",error);notify(error.message);}
  finally{overlay.hidden=true;storyTravelBusy=false;draw();}
 }

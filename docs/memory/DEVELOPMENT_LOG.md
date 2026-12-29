@@ -695,3 +695,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 2026-12-29 · 0.5.0.15 · Dwa szlaki DEV, atlas r4, test 18 wyjść i zapisów. 14 zestawów Node OK. Obciążenie umiarkowane.
 
 2026-12-29 · 0.5.0.16 · Atlas i zapisy kampanii, 14 lokacji. Naprawiono test DEV z 0.5.0.15. Obciążenie umiarkowane.
+
+2026-12-29 · 0.5.0.17 · Animacja CTL, atlas i sześć wydarzeń. Wznowiono po przerwaniu, testy w CI. Obciążenie umiarkowane.
