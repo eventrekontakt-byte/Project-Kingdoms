@@ -1,3 +1,7 @@
+# Alpha 0.5.0.18 — Spotkania na drodze
+
+Pula wzrosła z 6 do 24 wydarzeń. Losowanie pomija ostatnie cztery spotkania w danej kampanii, także te odrzucone. Częstotliwość spotkań i limit jednego na podróż pozostają bez zmian.
+
 # Alpha 0.5.0.17 — Podróże i wydarzenia na szlaku
 
 Bohater kampanii maszeruje po mapie Doliny z aktualnym wyglądem CTL. Wybór „Pomiń marsz” skraca animację, lecz zatrzymuje podróż przy spotkaniu. Droga do Starego Młyna korzysta ze szkicu, ponieważ młyn nie ma punktu w atlasie.

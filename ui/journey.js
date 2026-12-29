@@ -2,20 +2,42 @@ import {atlasRoute} from "../engine/world-atlas.js?v=2.0.0";
 import {regionalPolyline} from "../engine/atlas-projection.js?v=1.0.0";
 
 const stories=[
- {title:"Koło w koleinie",body:"Wóz utknął w błocie. Woźnica obiecuje zapłatę, jeśli pomożesz podnieść oś.",action:"Pomóż wyciągnąć wóz",cost:20,reward:"8 monet",item:"coins",qty:8},
- {title:"Ślad na mchu",body:"Między korzeniami widać odciski racic. Za grzbietem wzgórza leży myśliwski szałas. Dym wciąż unosi się nad paleniskiem.",action:"Wymień wieści z myśliwym",cost:12,reward:"racja podróżna",item:"road-ration",qty:1},
- {title:"Znaki na korze",body:"Na pniu ktoś wyciął strzałkę. Ścieżka skręca za skalną półkę i wraca na trakt daleko za zakrętem.",action:"Skorzystaj ze skrótu",cost:-15},
- {title:"Wędrowna zielarka",body:"Starsza kobieta zbiera krwawnik na skraju drogi. Brakuje jej kilku pęczków do wieczornej dostawy.",action:"Pomóż w zbiorach",cost:15,reward:"2 bandaże",item:"bandage",qty:2},
- {title:"Ławica przy brzegu",body:"Rybak próbuje wyciągnąć sieć zaplątaną w przybrzeżne korzenie. Zawołał cię z pomostu.",action:"Uwolnij sieć",cost:10,reward:"2 ryby",item:"river-fish",qty:2},
- {title:"Zgaszona latarnia",body:"Górnicy szukają rozsypanych bryłek wśród kamieni na drodze. Brygadzista proponuje podział znaleziska.",action:"Przeszukaj pobocze",cost:18,reward:"2 sztuki rudy żelaza",item:"iron-ore",qty:2}
+ {id:"wagon",title:"Koło w koleinie",body:"Wóz utknął w błocie. Woźnica obiecuje zapłatę, jeśli pomożesz podnieść oś.",action:"Pomóż wyciągnąć wóz",cost:20,reward:"8 monet",item:"coins",qty:8},
+ {id:"hunter",terrain:"forest",title:"Ślad na mchu",body:"Między korzeniami widać odciski racic. Za grzbietem wzgórza leży myśliwski szałas. Dym wciąż unosi się nad paleniskiem.",action:"Wymień wieści z myśliwym",cost:12,reward:"racja podróżna",item:"road-ration",qty:1},
+ {id:"marks",title:"Znaki na korze",body:"Na pniu ktoś wyciął strzałkę. Ścieżka skręca za skalną półkę i wraca na trakt daleko za zakrętem.",action:"Skorzystaj ze skrótu",cost:-15},
+ {id:"healer",when:"day",title:"Wędrowna zielarka",body:"Starsza kobieta zbiera krwawnik na skraju drogi. Brakuje jej kilku pęczków do wieczornej dostawy.",action:"Pomóż w zbiorach",cost:15,reward:"2 bandaże",item:"bandage",qty:2},
+ {id:"net",terrain:"water",title:"Ławica przy brzegu",body:"Rybak próbuje wyciągnąć sieć zaplątaną w przybrzeżne korzenie. Zawołał cię z pomostu.",action:"Uwolnij sieć",cost:10,reward:"2 ryby",item:"river-fish",qty:2},
+ {id:"lantern",terrain:"rock",title:"Zgaszona latarnia",body:"Górnicy szukają rozsypanych bryłek wśród kamieni na drodze. Brygadzista proponuje podział znaleziska.",action:"Przeszukaj pobocze",cost:18,reward:"2 sztuki rudy żelaza",item:"iron-ore",qty:2},
+ {id:"bees",terrain:"forest",when:"day",title:"Rój na rozstaju",body:"Bartnik rozłożył płótno pod bukiem. Potrzebuje drugiej pary rąk, żeby strząsnąć rój do kosza.",action:"Przytrzymaj kosz",cost:14,reward:"6 monet",item:"coins",qty:6},
+ {id:"archer",terrain:"forest",title:"Pióra w paprociach",body:"Łuczniczka zgubiła kołczan, gdy spłoszony koń zrzucił ją w paprocie. Za pomoc odda ci część strzał.",action:"Przeczesz zarośla",cost:12,reward:"4 strzały",item:"arrow",qty:4},
+ {id:"basket",terrain:"forest",when:"day",title:"Grzybiarz bez okularów",body:"Staruszek na kolanach rozgarnia igliwie. Zgubił okulary przy kępie borowików. Proponuje podzielić się zbiorem.",action:"Poszukaj okularów",cost:9,reward:"3 grzyby",item:"nature.gather_mushrooms",qty:3},
+ {id:"charcoal",terrain:"forest",title:"Dym nad polaną",body:"Węglarz pilnuje tlącego się kopca. Kijem rysuje w popiele krótszą drogę między wypalonymi pniami.",action:"Idź ścieżką węglarzy",cost:-12},
+ {id:"ferry",terrain:"water",title:"Ostatnia łódź",body:"Przewoźniczka odbija od brzegu. Ma wolne miejsce i może wysadzić cię za zakolem Nyry.",action:"Wsiądź do łodzi",cost:-20},
+ {id:"rafts",terrain:"water",when:"day",title:"Tratwy na mieliźnie",body:"Pień zaklinował się między kamieniami. Flisacy proszą, żebyś na ich znak pociągnął za linę z brzegu.",action:"Pomóż flisakom",cost:22,reward:"10 monet",item:"coins",qty:10},
+ {id:"mint",terrain:"water",title:"Zalany ogródek",body:"Woda podmyła grządki przy chacie. Gospodyni rozdaje miętę każdemu, kto pomoże przenieść sadzonki wyżej.",action:"Uratuj sadzonki",cost:8,reward:"3 porcje mięty",item:"nature.herb_mint",qty:3},
+ {id:"mule",terrain:"rock",title:"Uparty muł",body:"Muł handlarza stanął w poprzek ścieżki. Zwierzę boi się stukotu garnków obijających się o skałę.",action:"Przenieś garnki za zakręt",cost:11,reward:"suszone mięso",item:"dried-meat",qty:1},
+ {id:"cairn",terrain:"rock",when:"day",title:"Kamienne kopczyki",body:"Pasterka wskazuje rząd kamiennych kopczyków. Dawny szlak omija długie serpentyny.",action:"Podążaj za znakami",cost:-18},
+ {id:"rope",terrain:"rock",title:"Lina nad urwiskiem",body:"Zbieracz ziół utknął na półce skalnej. Jego siostra trzyma linę, ale sama nie zdoła go wciągnąć.",action:"Chwyć za linę",cost:17,reward:"3 bandaże",item:"bandage",qty:3},
+ {id:"oven",terrain:"land",when:"day",title:"Chleb na drogę",body:"Piekarka wyjmuje bochny z pieca. Wóz na targ zaraz odjedzie, a kosze wciąż stoją pod ścianą.",action:"Zanieś kosze na wóz",cost:10,reward:"2 bochenki chleba",item:"bread",qty:2},
+ {id:"sack",terrain:"land",title:"Dziurawy worek",body:"Za wozem ciągnie się smuga ziarna. Woźnica nie słyszy twojego wołania. Na poboczu leży porzucona płachta.",action:"Zbierz rozsypane ziarno",cost:7,reward:"4 porcje ziarna",item:"grain",qty:4},
+ {id:"bell",when:"night",title:"Dzwonek w ciemności",body:"Z mgły dobiega brzęk dzwonka. Chłopiec z latarnią szuka kozy, która uciekła z zagrody.",action:"Pomóż zagonić kozę",cost:15,reward:"5 monet",item:"coins",qty:5},
+ {id:"watch",when:"night",title:"Warta przy ognisku",body:"Kupcy podzielą się kolacją, jeśli zastąpisz wartownika na czas naprawy jego przemoczonych butów.",action:"Obejmij wartę",cost:25,reward:"2 racje podróżne",item:"road-ration",qty:2},
+ {id:"lights",when:"night",title:"Latarnie straży",body:"Na zboczu migają trzy światła. Dowódca patrolu proponuje wspólny marsz drogą służbową.",action:"Dołącz do patrolu",cost:-14},
+ {id:"scribe",when:"day",title:"Listy na wietrze",body:"Podmuch zerwał rzemień torby posłańca. Zapieczętowane listy wirują nad rowem.",action:"Pozbieraj listy",cost:8,reward:"4 monety",item:"coins",qty:4},
+ {id:"pilgrims",title:"Pęknięte nosidła",body:"Pielgrzymi niosą chorego na prowizorycznych noszach. Jeden z drążków pękł. W pobliżu rośnie młoda leszczyna.",action:"Napraw nosze",cost:16,reward:"chleb i podziękowanie",item:"bread",qty:1},
+ {id:"scout",title:"Zwiadowczyni na trakcie",body:"Zwiadowczyni zawraca podróżnych sprzed osuwiska. Zna przejście, którego jeszcze nie ma na mapach.",action:"Rusz za zwiadowczynią",cost:-10}
 ];
-export function rollRoadEvent(minutes,terrain,random=Math.random){
+export function rollRoadEvent(minutes,terrain,random=Math.random,clock={hour:12,minute:0},recent=[]){
  if(random()>=Math.min(.72,.26+minutes/360))return null;
- const pool=stories.slice(0,4);
- if(terrain==="water")pool.push(stories[4],stories[4]);
- if(terrain==="rock")pool.push(stories[5],stories[5]);
- const event=pool[Math.floor(random()*pool.length)];
- return {...event,cost:Math.max(event.cost,-Math.floor(minutes*.25)),at:.32+.32*random()};
+ const at=.32+.32*random(),time=(clock.hour*60+clock.minute+Math.floor(minutes*at))%1440;
+ const period=time<360||time>=1200?"night":"day";
+ const pool=stories.filter(e=>(!e.terrain||e.terrain===terrain)&&(!e.when||e.when===period)&&!recent.includes(e.id));
+ const weighted=pool.concat(pool.filter(e=>e.terrain));
+ const event=weighted[Math.floor(random()*weighted.length)];
+ return {...event,cost:Math.max(event.cost,-Math.floor(minutes*.25)),at};
+}
+export function rememberRoadEvent(recent,id){
+ return [...recent.filter(x=>x!==id),id].slice(-4);
 }
 export function journeyPath(atlas,from,to,route){
  const site=id=>atlas.locations.find(l=>l.mapId===id||id.startsWith(l.mapId+"."));
@@ -32,7 +54,7 @@ export function journeyPath(atlas,from,to,route){
   points.push(...segment.slice(points.length?1:0));
  }
  const kinds=[start,end,...trip.legs.map(l=>atlas.locations.find(s=>s.id===l.to))].map(l=>l.kind);
- const terrain=kinds.some(k=>["river","crossing"].includes(k))?"water":kinds.some(k=>["mine","cave"].includes(k))?"rock":"land";
+ const terrain=kinds.some(k=>["river","crossing"].includes(k))?"water":kinds.some(k=>["mine","cave"].includes(k))?"rock":kinds.includes("forest")?"forest":"land";
  return {start:start.name,end:end.name,points,terrain};
 }
 export function measurePath(points){
@@ -79,9 +101,9 @@ function drawMap(c,w,h,path,image,position,drawHero,elapsed){
  if(!frame){c.fillStyle="#fff1ba";c.beginPath();c.arc(x,y,6,0,Math.PI*2);c.fill();}
  return frame;
 }
-export async function playJourney({atlas,from,to,route,minutes,drawHero,random=Math.random}){
+export async function playJourney({atlas,from,to,route,minutes,drawHero,clock,recent,onEncounter,random=Math.random}){
  const path=journeyPath(atlas,from,to,route),sample=measurePath(path.points);
- const event=rollRoadEvent(minutes,path.terrain,random);
+ const event=rollRoadEvent(minutes,path.terrain,random,clock,recent);
  const image=new Image();
  image.src=new URL("../"+atlas.worldViews.geographic.image,import.meta.url);
  const panel=document.createElement("dialog");panel.id="roadJourney";panel.setAttribute("aria-label","Podróż");
@@ -123,7 +145,7 @@ export async function playJourney({atlas,from,to,route,minutes,drawHero,random=M
       };
       accept.onclick=()=>resume(event);pass.onclick=()=>resume(null);pass.focus();return;
      }
-     if(progress>=1){resolve(choice);return;}
+     if(progress>=1){if(event)onEncounter?.(event.id);resolve(choice);return;}
      frame=requestAnimationFrame(tick);
     }catch(error){reject(error);}
    }
