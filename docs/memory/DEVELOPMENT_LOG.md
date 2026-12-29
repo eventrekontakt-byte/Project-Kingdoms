@@ -679,3 +679,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-28 | 0.5.0.7 | Przedpole–Jaskinia wspólny DEV, AGES, regresja overview; 39/39 Node PASS; CI otwarte | ../WORLD-EXPANSION-0.5.0.7.md |
 
 | 2026-12-28 | 0.5.0.8 | Katakumby DEV, AGES, FTL, szkielety, łupy i eksploracja; 40/40 Node PASS; CI otwarte | ../WORLD-EXPANSION-0.5.0.8.md |
+
+| 2026-12-29 | 0.5.0.9 | Zachodni szlak (3 mapy, 4 bramy), zapis drużyny, 43/43 Node PASS; CI otwarte | ../WORLD-EXPANSION-0.5.0.9.md |

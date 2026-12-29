@@ -1,3 +1,6 @@
+# Alpha 0.5.0.9 — World Expansion: Zachodni szlak (DEV)
+Las Zachodni ↔ Stara Strażnica ↔ Katakumby Zapomnianych: 3 mapy AGES v9, 4 bramy, kompatybilny wspólny zapis, zachowanie łupów i drużyny; poprawka normalizacji położenia towarzyszy. [Raport](docs/WORLD-EXPANSION-0.5.0.9.md).
+
 # Alpha 0.5.0.8 — World Expansion: Katakumby Zapomnianych (DEV)
 Adaptacja prototypu 42×32 do AGES v9: kamienne komory, 3 sarkofagi, relikwiarz, urna, 5 lamp, 4 szkielety, 8 zasobów, skończone łupy i mgła. 6 wariantów zarządzanych FTL, niezależny zapis DEV. [Raport](docs/WORLD-EXPANSION-0.5.0.8.md).
 

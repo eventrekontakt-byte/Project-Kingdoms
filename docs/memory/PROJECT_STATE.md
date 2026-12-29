@@ -1,6 +1,8 @@
-# Alpha 0.5.0.8 — World Expansion: Katakumby Zapomnianych (DEV)
+# Alpha 0.5.0.9 — World Expansion: Zachodni szlak (DEV)
 
-- Release 050008: Adaptacja prototypu 42×32 do AGES v9: kamienne komory, 3 sarkofagi, relikwiarz, urna, 5 lamp, 4 szkielety, 8 zasobów, skończone łupy i mgła. 6 wariantów zarządzanych FTL, niezależny zapis DEV. 40/40 Node PASS, 101 modułów/796 URL offline, CI otwarte. [Raport](../WORLD-EXPANSION-0.5.0.8.md).
+- Release 050009: Las Zachodni ↔ Stara Strażnica ↔ Katakumby Zapomnianych: 3 mapy AGES v9, 4 bramy, kompatybilny wspólny zapis, zachowanie łupów i drużyny; poprawka normalizacji położenia towarzyszy. 43/43 Node PASS, 101 modułów/796 URL offline, CI otwarte. [Raport](../WORLD-EXPANSION-0.5.0.9.md).
+
+- Release 050008: Adaptacja prototypu 42×32 do AGES v9: kamienne komory, 3 sarkofagi, relikwiarz, urna, 5 lamp, 4 szkielety, 8 zasobów, skończone łupy i mgła. 6 wariantów zarządzanych FTL, niezależny zapis DEV. 40/40 Node PASS, 101 modułów/796 URL offline, 12/12 CI PASS. [Raport](../WORLD-EXPANSION-0.5.0.8.md).
 
 - Release 050007: Nowa mapa 48×40, AGES v9, 21 sosen, 182 detale, 10 zasobów, 4 zwierzęta; dwukierunkowe wejście E/Zbadaj, wspólny izolowany zapis powierzchni i podziemia. Korekta postoju widoku Skalistego Przesmyku. 39/39 Node PASS, 100 modułów/777 URL offline, 12/12 CI PASS. [Raport](../WORLD-EXPANSION-0.5.0.7.md).
 

@@ -665,3 +665,6 @@ Checkpoint fizycznego przedpola, połączenia DEV oraz korekty regresji overview
 
 ### 2026-12-28 — 0.5.0.8
 Checkpoint fizycznych katakumb oraz zarządzanych grafik FTL. Ocena kontekstu: wysokie, pojemność nieustalona; przed kolejną partią odczytać handover.
+
+### 2026-12-29 — 0.5.0.9
+Checkpoint połączenia Strażnicy z Katakumbami oraz regresji zapisu. Ocena kontekstu: umiarkowane, pojemność nieustalona; przed kontynuacją odczytać handover.

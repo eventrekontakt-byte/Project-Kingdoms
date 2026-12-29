@@ -123,5 +123,23 @@ try{
  await page.reload({waitUntil:"domcontentloaded"});await menu();await launch("underground_catacomb_001","#mainAgesResume");await at(5,26);
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-cave-route-v1")),approachState);
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-spring-cave-v1")),standaloneCave);
+ // Focused fixture: resume the existing western-route save one step before its
+ // authored southern exit, rather than running past unrelated outlaw combat.
+ await back();const standaloneCrypt=await page.evaluate(()=>localStorage.getItem("kingdoms-side-catacomb-v1"));
+ const routeBeforeCrypt=await page.evaluate(()=>{const key="kingdoms-side-route-v1",payload=JSON.parse(localStorage.getItem(key));Object.assign(payload.state.player,{map:"watchtower_001",floor:0,x:40,y:46});localStorage.setItem(key,JSON.stringify(payload));return payload.state.objects;});
+ await launch("side_route_dev","#mainAgesResume",null,"watchtower_001");await at(40,46);
+ await page.keyboard.press("ArrowDown");await at(40,47);
+ assert.equal(await page.locator("#world").getAttribute("data-side-route-gate"),"underground_catacomb_001");
+ await page.keyboard.press("ArrowDown");await at(5,26);assert.equal((await snapshot()).map,"underground_catacomb_001");assert.equal((await snapshot()).profile,"alpine");assert.equal(await page.locator("#world").getAttribute("data-ages-art"),"ready");
+ await save();const westernCrypt=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-side-route-v1")));
+ assert.equal(westernCrypt.state.player.map,"underground_catacomb_001");
+ for(const map of ["forest_west_001","watchtower_001","underground_catacomb_001"])assert.ok(westernCrypt.state.objects["fauna:"+map+":v1"]);
+ assert.ok(routeBeforeCrypt["fauna:forest_west_001:v1"]);assert.ok(westernCrypt.state.exploration["underground_catacomb_001:0"]);
+ await page.screenshot({path:"qa-artifacts/ages-wild/12-western-route-crypt.png"});
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await launch("side_route_dev","#mainAgesResume",null,"underground_catacomb_001");await at(5,26);
+ await page.keyboard.press("ArrowLeft");await at(4,26);assert.equal(await page.locator("#world").getAttribute("data-side-route-gate"),"watchtower_001");
+ await page.evaluate(()=>document.querySelector("#interactMobile").click());await at(40,46);assert.equal((await snapshot()).map,"watchtower_001");assert.equal((await snapshot()).profile,"forest-deciduous");await save();
+ assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-catacomb-v1")),standaloneCrypt);assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-cave-route-v1")),approachState);
+ assert.deepEqual(await slots(),beforeWatchtower);await page.screenshot({path:"qa-artifacts/ages-wild/13-western-route-return.png"});
  assert.deepEqual(errors,[]);console.log("AGES-007B WILD browser PASS",JSON.stringify({first,alpine,bridgeSteps:route.length}));
 }finally{await browser.close();}

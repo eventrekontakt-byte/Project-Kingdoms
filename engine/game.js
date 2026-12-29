@@ -51,7 +51,7 @@ import {prepareBrzezinaResources} from "./brzezina-resources.js?v=1.0.0";
 import {prepareBrzezinaAges} from "./ages-brzezina.js?v=1.3.0";
 import {CATACOMB_KEYS,catacombAgesOptions,isUndergroundSide} from "./side-catacomb.js?v=1.0.0";
 import {CAVE_KEYS,caveAgesOptions,registerCaveMining,caveDepositCells} from "./side-cave.js?v=1.0.0";
-import {SIDE_ROUTE_ID,SIDE_ROUTE_MAPS,SIDE_ROUTE_KEYS,CAVE_ROUTE_ID,CAVE_ROUTE_MAPS,CAVE_ROUTE_KEYS,isCaveRouteMap,buildCaveRouteLinks,isSideRouteMap,buildSideRouteLinks,sideRouteGate,sideRouteExit,planSideRouteTravel} from "./side-route.js?v=1.0.0";
+import {SIDE_ROUTE_ID,SIDE_ROUTE_MAPS,SIDE_ROUTE_KEYS,CAVE_ROUTE_ID,CAVE_ROUTE_MAPS,CAVE_ROUTE_KEYS,isCaveRouteMap,buildCaveRouteLinks,isSideRouteMap,buildWesternRouteLinks,sideRouteGate,sideRouteExit,planSideRouteTravel} from "./side-route.js?v=1.0.0";
 import {loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID,SIDE_RIVER_ID,SIDE_WATCHTOWER_ID,SIDE_CAVE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,isSidePilot} from "./mfs/ages-dev-r050008.js?v=050008";
 import {prepareAgesArtwork,drawAges,newAgesSeed,agesOptions} from "./ages-visual.js?v=1.9.0";
 import {isBiomeId} from "./ages-biomes.js?v=1.2.0";
@@ -1863,9 +1863,9 @@ async function prepareAgesVisual(input,config,seed){
 function selectAgesVisual(v){agesInput=v.input;agesArt=v.art;sideResources=v.resources;agesSeed=v.seed;agesFXTime=0;agesWaterVisible=false;}
 async function startSideRoutePreview(resume,id=SIDE_ROUTE_ID){
  const caveRoute=id===CAVE_ROUTE_ID,maps=caveRoute?CAVE_ROUTE_MAPS:SIDE_ROUTE_MAPS,keys=caveRoute?CAVE_ROUTE_KEYS:SIDE_ROUTE_KEYS;
- const [first,second]=await Promise.all(maps.map(ensureAgesInput));
- const links=(caveRoute?buildCaveRouteLinks:buildSideRouteLinks)(first.bundle.scenes.get(maps[0]),second.bundle.scenes.get(maps[1]));
- for(const input of [first,second]){
+ const inputs=await Promise.all(maps.map(ensureAgesInput)),first=inputs[0];
+ const links=(caveRoute?buildCaveRouteLinks:buildWesternRouteLinks)(...inputs.map((input,i)=>input.bundle.scenes.get(maps[i])));
+ for(const input of inputs){
   const map=input.bundle.manifest.mapId;
   if(!sideRouteVisuals.has(map)){
    const visual=await prepareAgesVisual(input,input.config,input.config.seed);
@@ -1882,7 +1882,7 @@ async function startSideRoutePreview(resume,id=SIDE_ROUTE_ID){
  sideRouteLinks=links;selectAgesVisual(sideRouteVisuals.get(data.player.map));agesSessionId=id;
  $("agesMap").value=id;$("agesBiome").value=caveRoute?"alpine":"forest-deciduous";$("agesBiome").disabled=true;
  activeCampaignId=null;activeAgesSession=true;applyCampaign(data);
- $("activeCampaign").textContent=caveRoute?"Przedpole ↔ Jaskinia Źródeł · DEV":"Las Zachodni ↔ Stara Strażnica · DEV";$("saveStatus").textContent="Wspólny zapis szlaku DEV";notify(caveRoute?"Szlak DEV · E / Zbadaj przy wejściu":"Szlak DEV · przejście przez bramy");
+ $("activeCampaign").textContent=caveRoute?"Przedpole ↔ Jaskinia Źródeł · DEV":"Las Zachodni ↔ Stara Strażnica ↔ Katakumby · DEV";$("saveStatus").textContent="Wspólny zapis szlaku DEV";notify(caveRoute?"Szlak DEV · E / Zbadaj przy wejściu":"Szlak DEV · bramy i E / Zbadaj przy wyjściu");
 }
 async function startAgesPreview(same=false,resume=false,mapId=$("agesMap").value){
  if([SIDE_ROUTE_ID,CAVE_ROUTE_ID,SIDE_CAVE_APPROACH_ID].includes(mapId))return startSideRoutePreview(resume,mapId===SIDE_CAVE_APPROACH_ID?CAVE_ROUTE_ID:mapId);

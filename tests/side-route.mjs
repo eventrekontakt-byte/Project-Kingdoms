@@ -8,7 +8,7 @@ import {serializeGame,loadGame} from "../save/storage.js";
 import {planSideResources} from "../engine/side-resources.js";
 import {gatherResource,resourceAt} from "../systems/world-items.js";
 const base=new URL("../maps/",import.meta.url).href,fetcher=async u=>({ok:true,json:async()=>JSON.parse(await readFile(new URL(u),"utf8"))});
-const inputs=await Promise.all(SIDE_ROUTE_MAPS.map(id=>loadAgesDev(base,fetcher,id)));
+const inputs=await Promise.all(SIDE_ROUTE_MAPS.slice(0,2).map(id=>loadAgesDev(base,fetcher,id)));
 for(const input of inputs)registerMfs(input.bundle);
 const [forest,tower]=inputs.map(i=>i.bundle.scenes.get(i.bundle.manifest.mapId));
 const links=buildSideRouteLinks(forest,tower),east=links.get(forest.id),west=links.get(tower.id);
