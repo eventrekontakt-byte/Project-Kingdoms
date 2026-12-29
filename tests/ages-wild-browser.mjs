@@ -149,5 +149,17 @@ try{
  await page.screenshot({path:"qa-artifacts/ages-wild/14-iron-ridge.png"});
  await page.reload({waitUntil:"domcontentloaded"});await menu();await launch("underground_mine_001","#mainAgesResume");await at(4,26);
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-route-v1")),westBeforeMine);assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-catacomb-v1")),standaloneCrypt);assert.deepEqual(await slots(),beforeWatchtower);
+ await back();const mineSlot=await page.evaluate(()=>localStorage.getItem("kingdoms-side-iron-ridge-v1"));
+ await launch("mine_route_dev","#mainAges",null,"iron_ridge_approach_001");await at(18,12);
+ for(let y=11;y>=8;y--){await page.keyboard.press("ArrowUp");await at(18,y);}
+ assert.equal(await page.locator("#world").getAttribute("data-side-route-gate"),"underground_mine_001");
+ await page.keyboard.press("KeyE");await at(5,26);assert.equal((await snapshot()).map,"underground_mine_001");
+ await page.waitForFunction(()=>document.querySelector("#world").dataset.faunaVisible!==undefined);await save();
+ const linkedMine=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-mine-route-v1")));
+ assert.equal(linkedMine.state.player.map,"underground_mine_001");assert.ok(linkedMine.state.objects["fauna:iron_ridge_approach_001:v1"]);assert.ok(linkedMine.state.objects["fauna:underground_mine_001:v1"]);assert.ok(linkedMine.state.inventory.some(r=>r.itemId==="pickaxe"));
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await launch("mine_route_dev","#mainAgesResume",null,"underground_mine_001");await at(5,26);
+ await page.keyboard.press("ArrowLeft");await at(4,26);assert.equal(await page.locator("#world").getAttribute("data-side-route-gate"),"iron_ridge_approach_001");
+ await page.evaluate(()=>document.querySelector("#interactMobile").click());await at(18,9);assert.equal((await snapshot()).map,"iron_ridge_approach_001");await save();
+ assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-side-iron-ridge-v1")),mineSlot);
  assert.deepEqual(errors,[]);console.log("AGES-007B WILD browser PASS",JSON.stringify({first,alpine,bridgeSteps:route.length}));
 }finally{await browser.close();}

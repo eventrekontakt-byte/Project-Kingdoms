@@ -1,6 +1,9 @@
+# Alpha 0.5.0.11 — Przedpole i Kopalnia Żelaznego Grzbietu (DEV)
+Dwukierunkowe wejście, wspólny zapis, AGES v9, inicjalizacja fauny i korekta testu OTL. [Raport](../WORLD-EXPANSION-0.5.0.11.md).
+
 # Alpha 0.5.0.10 — World Expansion: Kopalnia Żelaznego Grzbietu (DEV)
 
-- Release 050010: Adaptacja prototypu 46×32 do AGES v9, 723 dostępne kratki, 6 złóż/88 jednostek trzech rud, 3 szkielety, 8 zasobów, 2 pojemniki, 6 wariantów OTL i 2 nowe ikony przedmiotów. Niezależny zapis DEV. 47/47 Node PASS, 101 modułów/816 URL offline, CI otwarte. [Raport](../WORLD-EXPANSION-0.5.0.10.md).
+- Release 050010: Adaptacja prototypu 46×32 do AGES v9, 723 dostępne kratki, 6 złóż/88 jednostek trzech rud, 3 szkielety, 8 zasobów, 2 pojemniki, 6 wariantów OTL i 2 nowe ikony przedmiotów. Niezależny zapis DEV. 47/47 Node PASS, 101 modułów/816 URL offline, 2 awarie CI. [Raport](../WORLD-EXPANSION-0.5.0.10.md).
 
 - Release 050009: Las Zachodni ↔ Stara Strażnica ↔ Katakumby Zapomnianych: 3 mapy AGES v9, 4 bramy, kompatybilny wspólny zapis, zachowanie łupów i drużyny; poprawka normalizacji położenia towarzyszy. 43/43 Node PASS, 101 modułów/796 URL offline, 12/12 CI PASS. [Raport](../WORLD-EXPANSION-0.5.0.9.md).
 

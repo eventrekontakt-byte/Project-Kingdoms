@@ -683,3 +683,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 | 2026-12-29 | 0.5.0.9 | Zachodni szlak (3 mapy, 4 bramy), zapis drużyny, 43/43 Node PASS; CI otwarte | ../WORLD-EXPANSION-0.5.0.9.md |
 
 | 2026-12-29 | 0.5.0.10 | Kopalnia AGES, 6 złóż/3 rudy, 3 szkielety, 2 pojemniki; 47/47 Node PASS; CI otwarte | ../WORLD-EXPANSION-0.5.0.10.md |
+
+2026-12-29 · 0.5.0.11 · Dwukierunkowe wejście, wspólny zapis, AGES v9, inicjalizacja fauny i korekta testu OTL. Checkpoint, kontekst umiarkowany.

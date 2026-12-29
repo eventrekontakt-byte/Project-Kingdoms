@@ -1,0 +1,39 @@
+[
+  {
+    "id": "iron_ridge_approach_001.trail",
+    "name": "Droga transportowa",
+    "class": "R5",
+    "width": 1,
+    "surface": "dirt",
+    "geometry": {
+      "type": "polyline",
+      "width": 1,
+      "points": [
+        {
+          "x": 18,
+          "y": 8
+        },
+        {
+          "x": 18,
+          "y": 18
+        },
+        {
+          "x": 23,
+          "y": 18
+        },
+        {
+          "x": 23,
+          "y": 29
+        },
+        {
+          "x": 26,
+          "y": 29
+        },
+        {
+          "x": 26,
+          "y": 39
+        }
+      ]
+    }
+  }
+]

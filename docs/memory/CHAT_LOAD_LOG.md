@@ -671,3 +671,5 @@ Checkpoint połączenia Strażnicy z Katakumbami oraz regresji zapisu. Ocena kon
 
 ### 2026-12-29 — 0.5.0.10
 Checkpoint kopalni i nowych rud; kontekst umiarkowany, pojemność nieustalona. Przed kontynuacją odczytać handover.
+
+2026-12-29 · 0.5.0.11 · Dwukierunkowe wejście, wspólny zapis, AGES v9, inicjalizacja fauny i korekta testu OTL. Checkpoint, kontekst umiarkowany.

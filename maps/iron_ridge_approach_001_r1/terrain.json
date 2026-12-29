@@ -1,0 +1,162 @@
+{
+  "defaultTile": "meadow",
+  "regions": [
+    {
+      "id": "iron_ridge_approach_001.cliff.north",
+      "name": "cliff.north",
+      "tile": "wall",
+      "geometry": {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 7
+      }
+    },
+    {
+      "id": "iron_ridge_approach_001.cliff.west",
+      "name": "cliff.west",
+      "tile": "wall",
+      "geometry": {
+        "type": "rect",
+        "x": 0,
+        "y": 7,
+        "w": 13,
+        "h": 5
+      }
+    },
+    {
+      "id": "iron_ridge_approach_001.cliff.east",
+      "name": "cliff.east",
+      "tile": "wall",
+      "geometry": {
+        "type": "rect",
+        "x": 31,
+        "y": 7,
+        "w": 17,
+        "h": 5
+      }
+    },
+    {
+      "id": "iron_ridge_approach_001.recess",
+      "name": "recess",
+      "tile": "stone",
+      "geometry": {
+        "type": "rect",
+        "x": 16,
+        "y": 5,
+        "w": 4,
+        "h": 5
+      }
+    },
+    {
+      "id": "iron_ridge_approach_001.scree.west",
+      "name": "scree.west",
+      "tile": "hill",
+      "geometry": {
+        "type": "rect",
+        "x": 2,
+        "y": 13,
+        "w": 16,
+        "h": 10
+      }
+    },
+    {
+      "id": "iron_ridge_approach_001.scree.east",
+      "name": "scree.east",
+      "tile": "hill",
+      "geometry": {
+        "type": "rect",
+        "x": 30,
+        "y": 13,
+        "w": 16,
+        "h": 10
+      }
+    },
+    {
+      "id": "iron_ridge_approach_001.grove.west",
+      "name": "grove.west",
+      "tile": "forest-floor",
+      "geometry": {
+        "type": "rect",
+        "x": 2,
+        "y": 25,
+        "w": 17,
+        "h": 12
+      }
+    },
+    {
+      "id": "iron_ridge_approach_001.grove.east",
+      "name": "grove.east",
+      "tile": "forest-floor",
+      "geometry": {
+        "type": "rect",
+        "x": 30,
+        "y": 25,
+        "w": 16,
+        "h": 12
+      }
+    },
+    {
+      "id": "iron_ridge_approach_001.slope0",
+      "tile": "wall",
+      "name": "Zbocze",
+      "geometry": {
+        "type": "rect",
+        "x": 30,
+        "y": 12,
+        "w": 8,
+        "h": 4
+      }
+    },
+    {
+      "id": "iron_ridge_approach_001.slope1",
+      "tile": "wall",
+      "name": "Zbocze",
+      "geometry": {
+        "type": "rect",
+        "x": 36,
+        "y": 16,
+        "w": 6,
+        "h": 2
+      }
+    },
+    {
+      "id": "iron_ridge_approach_001.slope2",
+      "tile": "wall",
+      "name": "Zbocze",
+      "geometry": {
+        "type": "rect",
+        "x": 3,
+        "y": 15,
+        "w": 5,
+        "h": 4
+      }
+    },
+    {
+      "id": "iron_ridge_approach_001.slope3",
+      "tile": "stone",
+      "name": "Zbocze",
+      "geometry": {
+        "type": "rect",
+        "x": 14,
+        "y": 15,
+        "w": 15,
+        "h": 6
+      }
+    },
+    {
+      "id": "iron_ridge_approach_001.slope4",
+      "tile": "hill",
+      "name": "Zbocze",
+      "geometry": {
+        "type": "rect",
+        "x": 27,
+        "y": 27,
+        "w": 6,
+        "h": 6
+      }
+    }
+  ],
+  "elevations": []
+}
