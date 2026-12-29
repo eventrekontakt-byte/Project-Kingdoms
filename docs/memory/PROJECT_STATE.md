@@ -1,9 +1,7 @@
-# Alpha 0.5.0.17 — Podróże i wydarzenia na szlaku
+# Alpha 0.5.0.18 — Spotkania na drodze
 
-Bohater kampanii maszeruje po mapie Doliny z aktualnym wyglądem CTL. Wybór „Pomiń marsz” skraca animację, lecz zatrzymuje podróż przy spotkaniu. Droga do Starego Młyna korzysta ze szkicu, ponieważ młyn nie ma punktu w atlasie.
+Pula wzrosła z 6 do 24 wydarzeń. Losowanie pomija ostatnie cztery spotkania w danej kampanii, także te odrzucone. Częstotliwość spotkań i limit jednego na podróż pozostają bez zmian.
 
-Wyprawy z atlasu i przejścia fabularne między Przesmykiem, Brzeziną, młynem i Koronogrodem korzystają z ui/journey.js. Poligon i wejścia do budynków zachowują dotychczasowe przejścia.
+W lesie można pomóc bartnikowi, łuczniczce lub grzybiarzowi i skorzystać ze wskazówek węglarza. Nad wodą czekają przewoźniczka, flisacy i gospodyni z zalanego ogrodu. Na skalistych drogach można spotkać handlarza z mułem, pasterkę oraz zbieracza ziół. Na pozostałych trasach pojawiają się piekarka i wóz z dziurawym workiem. Nocą słychać dzwonek kozy, kupcy szukają wartownika, a patrol wskazuje skrót. Wspólne spotkania obejmują posłańca, pielgrzymów i zwiadowczynię.
 
-Na podróż przypada najwyżej jedno spotkanie. Szansa wynosi 26% plus jeden punkt procentowy na 3,6 minuty marszu, do 72%. Można pójść dalej bez zmiany czasu. Pomoc woźnicy, zielarce, rybakowi lub górnikom oraz spotkanie z myśliwym dają przedmioty za czas. Skrót oszczędza do 15 minut, najwyżej ćwierć drogi. Gra rozlicza decyzję w kopii stanu zapisywanej po dotarciu. Zamknięcie gry przed przybyciem pozostawia poprzedni zapis.
-
-Test journey sprawdza 272 kierunki, szkic młyna i losowanie sześciu zdarzeń. Test campaign-browser sprawdza przerwanie marszu przy pomijaniu, obie decyzje i animację gracza w kampanii. Do ręcznego odbioru na urządzeniu pozostają czytelność i płynność.
+Noc trwa od 20 do 6 według czasu dotarcia do zdarzenia. Priorytet terenu na trasie mieszanej to woda, skały, las, pozostałe drogi. Wydarzenia regionalne mają podwójną wagę. Gra przechowuje identyfikatory w objects pod valley.roadEvents.v1. Wcześniejsze zapisy startują z pustą historią. Zapis następuje po dotarciu. Test journey obejmuje wszystkie zdarzenia, zmianę pory dnia i serię 100 spotkań. Test campaign-browser sprawdza pomijanie, odmowę i podwójne kliknięcie.
