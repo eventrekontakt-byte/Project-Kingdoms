@@ -1,0 +1,114 @@
+{
+  "defaultTile": "meadow",
+  "regions": [
+    {
+      "id": "hideout_approach_001.region0",
+      "tile": "forest-floor",
+      "name": "Pod skarpą",
+      "geometry": {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 26
+      }
+    },
+    {
+      "id": "hideout_approach_001.region1",
+      "tile": "wall",
+      "name": "Pod skarpą",
+      "geometry": {
+        "type": "rect",
+        "x": 20,
+        "y": 0,
+        "w": 22,
+        "h": 7
+      }
+    },
+    {
+      "id": "hideout_approach_001.region2",
+      "tile": "wall",
+      "name": "Pod skarpą",
+      "geometry": {
+        "type": "rect",
+        "x": 24,
+        "y": 7,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": "hideout_approach_001.region3",
+      "tile": "wall",
+      "name": "Pod skarpą",
+      "geometry": {
+        "type": "rect",
+        "x": 34,
+        "y": 7,
+        "w": 6,
+        "h": 6
+      }
+    },
+    {
+      "id": "hideout_approach_001.region4",
+      "tile": "stone",
+      "name": "Pod skarpą",
+      "geometry": {
+        "type": "rect",
+        "x": 29,
+        "y": 6,
+        "w": 2,
+        "h": 2
+      }
+    },
+    {
+      "id": "hideout_approach_001.region5",
+      "tile": "hill",
+      "name": "Pod skarpą",
+      "geometry": {
+        "type": "rect",
+        "x": 4,
+        "y": 4,
+        "w": 11,
+        "h": 8
+      }
+    },
+    {
+      "id": "hideout_approach_001.region6",
+      "tile": "water",
+      "name": "Pod skarpą",
+      "geometry": {
+        "type": "rect",
+        "x": 6,
+        "y": 16,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "id": "hideout_approach_001.region7",
+      "tile": "forest-floor",
+      "name": "Pod skarpą",
+      "geometry": {
+        "type": "rect",
+        "x": 1,
+        "y": 32,
+        "w": 20,
+        "h": 7
+      }
+    },
+    {
+      "id": "hideout_approach_001.region8",
+      "tile": "forest-floor",
+      "name": "Pod skarpą",
+      "geometry": {
+        "type": "rect",
+        "x": 34,
+        "y": 31,
+        "w": 14,
+        "h": 9
+      }
+    }
+  ],
+  "elevations": []
+}

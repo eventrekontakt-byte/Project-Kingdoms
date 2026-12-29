@@ -169,5 +169,18 @@ try{
  await page.screenshot({path:"qa-artifacts/ages-wild/15-hideout.png"});
  await page.reload({waitUntil:"domcontentloaded"});await menu();await launch("underground_hideout_001","#mainAgesResume");await at(4,19);
  assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-mine-route-v1")),ridgeSlot);
+ await back();const hideBefore=await page.evaluate(()=>localStorage.getItem("kingdoms-hideout-v1"));
+ await launch("hideout_route_dev","#mainAges",null,"hideout_approach_001");await at(30,13);
+ for(let y=12;y>=8;y--){await page.keyboard.press("ArrowUp");await at(30,y);}
+ assert.equal(await page.locator("#world").getAttribute("data-side-route-gate"),"underground_hideout_001");
+ await page.keyboard.press("KeyE");await at(5,19);assert.equal((await snapshot()).map,"underground_hideout_001");
+ await page.waitForFunction(()=>document.querySelector("#world").dataset.faunaVisible!==undefined);await save();
+ const linkedHide=await page.evaluate(()=>JSON.parse(localStorage.getItem("kingdoms-hideout-route-v1")));
+ assert.equal(linkedHide.state.player.map,"underground_hideout_001");assert.ok(linkedHide.state.objects["fauna:hideout_approach_001:v1"]);assert.ok(linkedHide.state.objects["fauna:underground_hideout_001:v1"]);assert.ok(linkedHide.state.inventory.some(r=>r.itemId==="sword"));
+ await page.reload({waitUntil:"domcontentloaded"});await menu();await launch("hideout_route_dev","#mainAgesResume",null,"underground_hideout_001");await at(5,19);
+ await page.keyboard.press("ArrowLeft");await at(4,19);assert.equal(await page.locator("#world").getAttribute("data-side-route-gate"),"hideout_approach_001");
+ await page.evaluate(()=>document.querySelector("#interactMobile").click());await at(30,9);assert.equal((await snapshot()).map,"hideout_approach_001");await save();
+ assert.equal(await page.evaluate(()=>localStorage.getItem("kingdoms-hideout-v1")),hideBefore);
+ assert.deepEqual(await slots(),beforeWatchtower);
  assert.deepEqual(errors,[]);console.log("AGES-007B WILD browser PASS",JSON.stringify({first,alpine,bridgeSteps:route.length}));
 }finally{await browser.close();}

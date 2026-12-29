@@ -12,8 +12,11 @@ export const isCaveRouteMap=id=>CAVE_ROUTE_MAPS.includes(id);
 export const MINE_ROUTE_ID="mine_route_dev";
 export const MINE_ROUTE_MAPS=Object.freeze(["iron_ridge_approach_001","underground_mine_001"]);
 export const MINE_ROUTE_KEYS=Object.freeze({save:"kingdoms-mine-route-v1",profile:"kingdoms-mine-route-profile-v1",seed:"kingdoms-mine-route-seed-v1"});
+export const HIDE_ROUTE_ID="hideout_route_dev";
+export const HIDE_ROUTE_MAPS=Object.freeze(["hideout_approach_001","underground_hideout_001"]);
+export const HIDE_ROUTE_KEYS=Object.freeze({save:"kingdoms-hideout-route-v1",profile:"kingdoms-hideout-route-profile-v1",seed:"kingdoms-hideout-route-seed-v1"});
 export function buildCaveRouteLinks(surface,cave){
- const mine=surface?.id===MINE_ROUTE_MAPS[0],maps=mine?MINE_ROUTE_MAPS:CAVE_ROUTE_MAPS,x=mine?18:24,y=mine?26:23;
+ const mine=surface?.id===MINE_ROUTE_MAPS[0],hide=surface?.id===HIDE_ROUTE_MAPS[0],maps=hide?HIDE_ROUTE_MAPS:mine?MINE_ROUTE_MAPS:CAVE_ROUTE_MAPS,x=hide?30:mine?18:24,y=hide?19:mine?26:23;
  const opening=surface?.records.get(maps[0]+".entrance");
  if(surface?.id!==maps[0]||cave?.id!==maps[1]||opening?.type!=="outdoor_rock_recess"||opening.geometry.x!==x-1||opening.geometry.y!==6||opening.geometry.w!==2||opening.geometry.h!==2)throw Error("Nieprawidłowe wejście do jaskini DEV.");
  const gate=(s,x,y,landX,landY,arrivalFacing)=>{
@@ -62,7 +65,7 @@ export function sideRouteExit(links,p,dx,dy){
 }
 export function planSideRouteTravel(state,link,scene,actors=[]){
  const p=state.player;
- const paired=(a,b)=>Math.abs(SIDE_ROUTE_MAPS.indexOf(a)-SIDE_ROUTE_MAPS.indexOf(b))===1&&isSideRouteMap(a)&&isSideRouteMap(b)||isCaveRouteMap(a)&&isCaveRouteMap(b)||MINE_ROUTE_MAPS.includes(a)&&MINE_ROUTE_MAPS.includes(b);
+ const paired=(a,b)=>Math.abs(SIDE_ROUTE_MAPS.indexOf(a)-SIDE_ROUTE_MAPS.indexOf(b))===1&&isSideRouteMap(a)&&isSideRouteMap(b)||isCaveRouteMap(a)&&isCaveRouteMap(b)||MINE_ROUTE_MAPS.includes(a)&&MINE_ROUTE_MAPS.includes(b)||HIDE_ROUTE_MAPS.includes(a)&&HIDE_ROUTE_MAPS.includes(b);
  if(!link||!link.dest||!paired(p.map,link.dest.map)||p.map===link.dest.map||p.map!==link.map||p.floor!==0||p.x!==link.x||p.y!==link.y||state.paused||state.worldMode||state.encounter?.active||p.vitals?.hp<=0||scene?.id!==link.dest.map||scene.blocked(link.dest.x,link.dest.y))return null;
  const dest={...link.dest},shadow={...state,objects:{...state.objects},player:{...p,...dest}};
  const record=ensureFauna(shadow,scene);

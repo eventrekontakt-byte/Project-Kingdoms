@@ -1,0 +1,62 @@
+[
+  {
+    "id": "hideout_approach_001.resource.01",
+    "x": 16,
+    "y": 12,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "hideout_approach_001.resource.02",
+    "x": 32,
+    "y": 10,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "hideout_approach_001.resource.03",
+    "x": 22,
+    "y": 18,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "hideout_approach_001.resource.04",
+    "x": 14,
+    "y": 22,
+    "assetId": "gather_moss"
+  },
+  {
+    "id": "hideout_approach_001.resource.05",
+    "x": 41,
+    "y": 21,
+    "assetId": "gather_moss"
+  },
+  {
+    "id": "hideout_approach_001.resource.06",
+    "x": 9,
+    "y": 30,
+    "assetId": "gather_branches"
+  },
+  {
+    "id": "hideout_approach_001.resource.07",
+    "x": 15,
+    "y": 35,
+    "assetId": "gather_moss"
+  },
+  {
+    "id": "hideout_approach_001.resource.08",
+    "x": 38,
+    "y": 30,
+    "assetId": "gather_branches"
+  },
+  {
+    "id": "hideout_approach_001.resource.09",
+    "x": 30,
+    "y": 29,
+    "assetId": "rock_small"
+  },
+  {
+    "id": "hideout_approach_001.resource.10",
+    "x": 21,
+    "y": 27,
+    "assetId": "gather_moss"
+  }
+]

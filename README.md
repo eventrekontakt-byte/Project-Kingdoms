@@ -1,3 +1,8 @@
+# Alpha 0.5.0.13 — Trakt pod skarpą ↔ Kryjówka (DEV)
+
+Trakt 48×40 korzysta z AGES v9. Obie mapy dzielą zapis kingdoms-hideout-route-v1. Kampania i samodzielna kryjówka zachowują własne zapisy.
+
+
 # Alpha 0.5.0.12 — Kryjówka przy trakcie (DEV)
 Prototyp MFS 30×24, 359 dostępnych pól, AGES v9, dwóch rzezimieszków i bandyta z toporem, trzy skrzynie. Osobny zapis kingdoms-hideout-v1. [Raport](docs/WORLD-EXPANSION-0.5.0.12.md).
 

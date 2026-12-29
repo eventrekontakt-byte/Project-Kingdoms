@@ -1,3 +1,11 @@
+# Alpha 0.5.0.13 — Trakt pod skarpą ↔ Kryjówka (DEV)
+
+Trakt 48×40 korzysta z AGES v9. Obie mapy dzielą zapis kingdoms-hideout-route-v1. Kampania i samodzielna kryjówka zachowują własne zapisy.
+
+W Poligonie DEV wybierz trasę, przejdź pięć pól na północ i użyj E. Po wejściu przesuń się o pole w lewo i użyj Zbadaj, aby wrócić. Sprawdź też wznowienie po zapisie w podziemiu.
+
+Test hideout-route wykazał 1661 osiągalnych pól i 31 drzew. Sprawdza zebranie surowca, opróżnienie skrzyni, pokonanie przeciwnika, przejście z towarzyszem i odtworzenie zapisu. Lokalnie przeszło 11 zestawów Node. Do sprawdzenia w CI pozostaje scenariusz przeglądarkowy, a na urządzeniu sterowanie dotykowe i wygląd według MDS.
+
 # Aktywny backlog — 0.5.0.12 / D029–D030 · 2026-12-29
 
 Kolejność i zakres przyszłych wersji: [PRODUCTION-ROADMAP-1.0](../PRODUCTION-ROADMAP-1.0.md). Wersja 0.4.2.20 istnieje; nie powtarzać wdrożenia tablicy/zakupu/remontów. Zawsze porównać aktywną implementację (w tym wersjonowane importy) ze stanem poniżej.

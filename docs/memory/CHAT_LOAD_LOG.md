@@ -675,3 +675,5 @@ Checkpoint kopalni i nowych rud; kontekst umiarkowany, pojemność nieustalona. 
 2026-12-29 · 0.5.0.11 · Dwukierunkowe wejście, wspólny zapis, AGES v9, inicjalizacja fauny i korekta testu OTL. Checkpoint, kontekst umiarkowany.
 
 2026-12-29 · 0.5.0.12 · Kryjówka przy trakcie DEV. Checkpoint, kontekst umiarkowany.
+
+2026-12-29 · 0.5.0.13 · Trakt ↔ Kryjówka DEV. 11 testów Node OK. Odbiór CI i Android otwarty. Obciążenie kontekstu umiarkowane.

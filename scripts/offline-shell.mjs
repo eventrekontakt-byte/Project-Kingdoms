@@ -39,6 +39,7 @@ await files("maps/underground_cave_001_r1");
 await files("maps/spring_cave_approach_001_r1");
 await files("maps/underground_catacomb_001_r1");
 await files("maps/iron_ridge_approach_001_r1");
+await files("maps/hideout_approach_001_r1");
 await files("maps/underground_hideout_001_r1");
 await files("maps/underground_mine_001_r1");
 for(const id of ["mine_cart","mine_support"])for(const style of ["plain","artisan","ornate"])add("assets/sprites/objects/"+id+"/v1/"+style+".svg");
