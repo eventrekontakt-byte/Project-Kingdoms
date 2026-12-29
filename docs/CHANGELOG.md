@@ -1,3 +1,7 @@
+# Alpha 0.5.0.15 — Szlaki Doliny Koronnej
+
+Poligon DEV otrzymał dwa szlaki z niezależnymi zapisami. Łącznie 9 lokacji atlasu, 2 przedpola i 18 wyjść. M otwiera atlas regionalny ze wskazaniem pierwszego wyjścia. Podejdź do podanych współrzędnych i użyj E lub Zbadaj. Odległość i czas są orientacyjne.
+
 # Alpha 0.5.0.14 — Siedem map Doliny Koronnej
 
 Poligon DEV zawiera teraz prototypy 14/14 planowanych lokacji pobocznych. Siedem nowych map ma własne zapisy, profile AGES v9 i ręcznie zaprojektowany teren MFS. Kampania i graf atlasu pozostają bez zmian.

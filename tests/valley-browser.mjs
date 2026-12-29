@@ -33,6 +33,20 @@ try{
   assert.equal((await snapshot()).seed,first.seed);
   await back();saves.set(key,await page.evaluate(key=>localStorage.getItem(key),key));
  }
+ await launch("nyra_route_dev","#mainAges",null,"farm_001");await at(4,22);
+ await page.evaluate(()=>document.querySelector("#worldMapMobile").click());
+ await page.locator('[data-loc="western-forest"]').click();
+ assert.match(await page.locator("#atlasRoute").textContent,/Pierwsze wyjście \(0, 22\)/);
+ await page.locator("#atlasClose").click();
+ for(let x=3;x>=0;x--){await page.keyboard.press("ArrowLeft");await at(x,22);}
+ await page.keyboard.press("KeyE");await at(46,25);assert.equal((await snapshot()).map,"crossing_001");
+ await save();await back();
+ await launch("nyra_route_dev","#mainAgesResume",null,"crossing_001");await at(46,25);
+ await page.keyboard.press("ArrowRight");await at(47,25);
+ await page.evaluate(()=>document.querySelector("#interactMobile").click());await at(1,22);
+ assert.equal((await snapshot()).map,"farm_001");await back();
+ await launch("ridge_route_dev","#mainAges",null,"forest_south_001");await at(91,4);
+ await save();await back();
  for(const [key,value] of saves)assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),value);
  assert.deepEqual(await slots(),before);assert.deepEqual(errors,[]);console.log("PASS valley seven browser");
 }finally{await browser.close();}

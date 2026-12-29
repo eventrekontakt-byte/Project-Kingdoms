@@ -679,3 +679,5 @@ Checkpoint kopalni i nowych rud; kontekst umiarkowany, pojemność nieustalona. 
 2026-12-29 · 0.5.0.13 · Trakt ↔ Kryjówka DEV. 11 testów Node OK. Odbiór CI i Android otwarty. Obciążenie kontekstu umiarkowane.
 
 2026-12-29 · 0.5.0.14 · Atlas r4, AGES v9, 7 nowych prototypów DEV. Sprawdzono 117 zbiorów, zapis i dostępność. Odbiór przeglądarkowy w CI. Obciążenie umiarkowane.
+
+2026-12-29 · 0.5.0.15 · Dwa szlaki DEV, atlas r4, test 18 wyjść i zapisów. 14 zestawów Node OK. Obciążenie umiarkowane.

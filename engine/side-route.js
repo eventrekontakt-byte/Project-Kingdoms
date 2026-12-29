@@ -65,11 +65,66 @@ export function sideRouteExit(links,p,dx,dy){
 }
 export function planSideRouteTravel(state,link,scene,actors=[]){
  const p=state.player;
- const paired=(a,b)=>Math.abs(SIDE_ROUTE_MAPS.indexOf(a)-SIDE_ROUTE_MAPS.indexOf(b))===1&&isSideRouteMap(a)&&isSideRouteMap(b)||isCaveRouteMap(a)&&isCaveRouteMap(b)||MINE_ROUTE_MAPS.includes(a)&&MINE_ROUTE_MAPS.includes(b)||HIDE_ROUTE_MAPS.includes(a)&&HIDE_ROUTE_MAPS.includes(b);
+ const paired=(a,b)=>regionalPair(a,b)||Math.abs(SIDE_ROUTE_MAPS.indexOf(a)-SIDE_ROUTE_MAPS.indexOf(b))===1&&isSideRouteMap(a)&&isSideRouteMap(b)||isCaveRouteMap(a)&&isCaveRouteMap(b)||MINE_ROUTE_MAPS.includes(a)&&MINE_ROUTE_MAPS.includes(b)||HIDE_ROUTE_MAPS.includes(a)&&HIDE_ROUTE_MAPS.includes(b);
  if(!link||!link.dest||!paired(p.map,link.dest.map)||p.map===link.dest.map||p.map!==link.map||p.floor!==0||p.x!==link.x||p.y!==link.y||state.paused||state.worldMode||state.encounter?.active||p.vitals?.hp<=0||scene?.id!==link.dest.map||scene.blocked(link.dest.x,link.dest.y))return null;
  const dest={...link.dest},shadow={...state,objects:{...state.objects},player:{...p,...dest}};
  const record=ensureFauna(shadow,scene);
  const fauna=(record?.actors||[]).filter(a=>a.hp>0&&FAUNA_SPECIES[a.species]?.damage).map(a=>({...a,map:dest.map,floor:0}));
  const arrivals=planPartyPortal(state,p,dest,scene,[...actors,...fauna],true);
  return arrivals?{dest,arrivals,objects:shadow.objects}:null;
+}
+
+// Both itineraries use atlas connections. An approach and its dungeon share one pin.
+const farm="farm_001",ford="crossing_001",south="forest_south_001",grotto="cave_grotto_001";
+const itinerary=(name,maps,slot)=>({name,maps,keys:{save:slot+"-v1",seed:slot+"-seed-v1",profile:slot+"-profile-v1"}});
+export const valleyRoutes=new Map([
+ ["nyra_route_dev",itinerary("Szlak Nyry",[farm,ford,...SIDE_ROUTE_MAPS,...HIDE_ROUTE_MAPS],"kingdoms-route-nyra")],
+ ["ridge_route_dev",itinerary("Szlak Żelaznego Grzbietu",[south,grotto,...MINE_ROUTE_MAPS],"kingdoms-route-ridge")]
+]);
+const regionalPairs=[
+ [farm,ford],[ford,SIDE_ROUTE_MAPS[1]],[farm,HIDE_ROUTE_MAPS[0]],
+ [south,grotto],[grotto,MINE_ROUTE_MAPS[0]]
+];
+function regionalPair(a,b){return regionalPairs.some(pair=>pair.includes(a)&&pair.includes(b)&&a!==b);}
+const pinFor=id=>id===HIDE_ROUTE_MAPS[0]?HIDE_ROUTE_MAPS[1]:id===MINE_ROUTE_MAPS[0]?MINE_ROUTE_MAPS[1]:id;
+export function buildValleyLinks(id,scenes,atlas){
+ const route=valleyRoutes.get(id);
+ if(!route||route.maps.some((m,i)=>scenes[i]?.id!==m))throw Error("Niepełny szlak Doliny.");
+ const links=buildCaveRouteLinks(...scenes.slice(-2));
+ const byId=new Map(scenes.map(s=>[s.id,s]));
+ function gate(map,x,y,dx,dy){
+  const scene=byId.get(map),landing={map,floor:0,x:x-dx,y:y-dy};
+  for(const p of [{x,y},landing]){
+   if(scene.blocked(p.x,p.y)||scene.objects.has(p.y*scene.width+p.x)||scene.tile(p.x,p.y)!==(map===grotto?"stone":"road"))throw Error("Niedostępna brama "+map+" "+p.x+","+p.y);
+  }
+  return {map,x,y,dx,dy,landing};
+ }
+ function connect(a,b){
+  for(const [src,target] of [[a,b],[b,a]]){
+   const facing=target.dx===1?"west":target.dx===-1?"east":target.dy===1?"north":"south";
+   links.set(src.map+":"+target.map,{...src,dest:target.landing,facing});
+  }
+ }
+ if(id==="nyra_route_dev"){
+  for(const [k,v] of buildWesternRouteLinks(...scenes.slice(2,5)))links.set(k,v);
+  connect(gate(farm,0,22,-1,0),gate(ford,47,25,1,0));
+  connect(gate(ford,0,25,-1,0),gate(SIDE_ROUTE_MAPS[1],47,25,1,0));
+  connect(gate(farm,35,22,1,0),gate(HIDE_ROUTE_MAPS[0],0,28,-1,0));
+ }else{
+  connect(gate(south,115,80,0,1),gate(grotto,4,34,-1,0));
+  connect(gate(grotto,44,29,1,0),gate(MINE_ROUTE_MAPS[0],26,39,0,1));
+ }
+ const pin=m=>atlas.locations.find(l=>l.mapId===pinFor(m))?.id;
+ for(const link of links.values()){
+  const a=pin(link.map),b=pin(link.dest.map);
+  if(!a||!b||a!==b&&!atlas.connections.some(c=>c.from===a&&c.to===b||c.from===b&&c.to===a))throw Error("Brak połączenia w atlasie Doliny.");
+ }
+ return links;
+}
+export function valleyGuide(links,map){
+ const steps=new Map([[map,null]]);
+ for(const [current,first] of steps){
+  for(const link of links.values())if(link.map===current&&!steps.has(link.dest.map))steps.set(link.dest.map,first||link);
+ }
+ return {current:pinFor(map),steps};
 }

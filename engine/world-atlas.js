@@ -123,7 +123,11 @@ export function atlasLocationForMap(data,mapId){
  if(typeof mapId!=="string")return null;
  return data.locations.find(l=>l.status!=="planned"&&(mapId===l.mapId||mapId.startsWith(l.mapId+".")))||null;
 }
-export function atlasContext(data,{mapId=null,campaign=false,exploration={},knownMapIds=[]}={}){
+export function atlasContext(data,{guide=null,mapId=null,campaign=false,exploration={},knownMapIds=[]}={}){
+ if(guide&&!campaign){
+  const visible=data.locations.filter(l=>guide.steps.has(l.mapId)),currentId=visible.find(l=>l.mapId===guide.current)?.id;
+  if(currentId)return {guide,currentId,originId:currentId,visibleIds:new Set(visible.map(l=>l.id)),visitedIds:new Set([currentId]),campaign:false};
+ }
  const currentId=atlasLocationForMap(data,mapId)?.id||null,visitedIds=new Set(),knownIds=new Set();
  const resolve=(map,set)=>{const l=atlasLocationForMap(data,map);if(l)set.add(l.id);};
  for(const key of Object.keys(exploration||{})){
