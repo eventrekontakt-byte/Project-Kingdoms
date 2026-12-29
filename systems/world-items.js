@@ -25,7 +25,7 @@ export function regrowthMinutes(assetId){
  if(typeof assetId!=="string")return 0;
  return (assetId.startsWith("herb_")||["gather_reed","gather_wild_flax"].includes(assetId))?2880:assetId==="gather_mushrooms"?1440:(assetId.startsWith("berry_bush_")||assetId==="gather_blueberries")?4320:0;
 }
-const isRenewable=(p,e)=>["brzezina_001","forest_west_001","river_nyra_east_001"].includes(p.map)&&p.floor===0&&e.resource===true&&regrowthMinutes(e.assetId)>0;
+const isRenewable=(p,e)=>["brzezina_001","forest_crown_001", "forest_south_001", "forest_city_001", "river_nyra_west_001", "farm_001", "crossing_001","forest_west_001","river_nyra_east_001"].includes(p.map)&&p.floor===0&&e.resource===true&&regrowthMinutes(e.assetId)>0;
 // Old R1A records had no harvest time. Conservatively start one cooldown at load,
 // once only, on the campaign clock (never infer elapsed real time).
 export function initializeBrzezinaRegrowth(state){

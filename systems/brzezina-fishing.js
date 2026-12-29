@@ -8,7 +8,7 @@ export const FISHING=Object.freeze({minutes:30,capacity:3,renew:1440,wear:2,minE
 const registered=new WeakMap(),dirs=[[1,0],[-1,0],[0,1],[0,-1]];
 export function registerFishing(bundle,data){
  const id=bundle.manifest?.mapId||bundle.spawn?.map;
- if(!["brzezina_001","river_nyra_east_001"].includes(id))return [];
+ if(!["brzezina_001","river_nyra_east_001","crossing_001","river_nyra_west_001"].includes(id))return [];
  const s=bundle.scenes.get(id);if(!s||bundle.spawn?.map!==id)return [];
  const river=data.terrain.regions.find(r=>r.id===id+".terrain.river"&&r.tile==="water");
  if(!river)return [];

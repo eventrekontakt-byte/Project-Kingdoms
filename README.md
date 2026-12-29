@@ -1,3 +1,7 @@
+# Alpha 0.5.0.14 — Siedem map Doliny Koronnej
+
+Poligon DEV zawiera teraz prototypy 14/14 planowanych lokacji pobocznych. Siedem nowych map ma własne zapisy, profile AGES v9 i ręcznie zaprojektowany teren MFS. Kampania i graf atlasu pozostają bez zmian.
+
 # Alpha 0.5.0.13 — Trakt pod skarpą ↔ Kryjówka (DEV)
 
 Trakt 48×40 korzysta z AGES v9. Obie mapy dzielą zapis kingdoms-hideout-route-v1. Kampania i samodzielna kryjówka zachowują własne zapisy.

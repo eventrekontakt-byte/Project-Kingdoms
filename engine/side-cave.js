@@ -10,7 +10,7 @@ export function caveAgesOptions(options){
 }
 export function registerCaveMining(input){
  const {bundle,deposits,resources}=input,id=bundle.manifest.mapId,s=bundle.scenes.get(id),start=bundle.spawn;
- if(!s||!Array.isArray(deposits)||!Array.isArray(resources)||start?.map!==id||![CAVE_ID,MINE_ID].includes(id))throw Error("Nieprawidłowa jaskinia DEV.");
+ if(!s||!Array.isArray(deposits)||!Array.isArray(resources)||start?.map!==id||![CAVE_ID,MINE_ID,"cave_grotto_001"].includes(id))throw Error("Nieprawidłowa jaskinia DEV.");
  const available=new Set(),q=[start.y*s.width+start.x],reserved=new Set(resources.map(r=>r.y*s.width+r.x));
  available.add(q[0]);for(let i=0;i<q.length;i++){const k=q[i],x=k%s.width,y=Math.floor(k/s.width);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy,n=Y*s.width+X;if(X<0||Y<0||X>=s.width||Y>=s.height||available.has(n)||s.blocked(X,Y))continue;available.add(n);q.push(n);}}
  for(const d of deposits)if(d.map!==id||s.tile(d.x,d.y)!=="stone"||!available.has(d.y*s.width+d.x)||Math.abs(d.x-start.x)+Math.abs(d.y-start.y)<3)throw Error("Niedostępne złoże jaskini: "+d.id);

@@ -1,19 +1,16 @@
-# Alpha 0.5.0.13 — Trakt pod skarpą ↔ Kryjówka (DEV)
+# Alpha 0.5.0.14 — Siedem map Doliny Koronnej
 
-Trakt 48×40 korzysta z AGES v9. Obie mapy dzielą zapis kingdoms-hideout-route-v1. Kampania i samodzielna kryjówka zachowują własne zapisy.
+Poligon DEV zawiera teraz prototypy 14/14 planowanych lokacji pobocznych. Siedem nowych map ma własne zapisy, profile AGES v9 i ręcznie zaprojektowany teren MFS. Kampania i graf atlasu pozostają bez zmian.
 
-W Poligonie DEV wybierz trasę, przejdź pięć pól na północ i użyj E. Po wejściu przesuń się o pole w lewo i użyj Zbadaj, aby wrócić. Sprawdź też wznowienie po zapisie w podziemiu.
+Lokalnie przeszło 36 zestawów integracyjnych Node oraz world-atlas i offline-shell. Test valley-seven sprawdza m.in. kompletność powiązań drzew i rekwizytów, zbieranie, pokonanie aktora, połów, wydobycie i ponowne wczytanie stanu. Walidator MFS nie zgłosił błędów ani ostrzeżeń. Lokalny Chromium nie ma binarnego pliku przeglądarki. Sprawdzić wynik AGES Wild Valley w CI, obrazy, czytelność i sterowanie na PC oraz Androidzie. Następnie odbiór MDS, bramy i połączenia z kampanią według D029/D030. Nie odblokowywać automatycznie planowanych punktów atlasu.
 
-Test hideout-route wykazał 1661 osiągalnych pól i 31 drzew. Sprawdza zebranie surowca, opróżnienie skrzyni, pokonanie przeciwnika, przejście z towarzyszem i odtworzenie zapisu. Lokalnie przeszło 11 zestawów Node. Do sprawdzenia w CI pozostaje scenariusz przeglądarkowy, a na urządzeniu sterowanie dotykowe i wygląd według MDS.
-
-# Aktywny backlog — 0.5.0.12 / D029–D030 · 2026-12-29
 
 Kolejność i zakres przyszłych wersji: [PRODUCTION-ROADMAP-1.0](../PRODUCTION-ROADMAP-1.0.md). Wersja 0.4.2.20 istnieje; nie powtarzać wdrożenia tablicy/zakupu/remontów. Zawsze porównać aktywną implementację (w tym wersjonowane importy) ze stanem poniżej.
 
 | Priorytet | Zadanie |
 |---|---|
 | P0, przed rozbudową | Sprawdzić HEAD, CI i regresje aktywnego wydania; ręczny odbiór PC/Android/offline ścieżki fabularnej do Gogosa oraz 0.4.2.19 remontów i 0.4.2.20 tablicy. Krytyczne błędy pierwsze. |
-| P0, 0.5.0.12 | Kryjówka DEV, odbiór CI, MDS i połączenie z traktem. |
+| P0, 0.5.0.13 | Trakt i kryjówka połączone w DEV. Odbiór MDS i CI. |
 | P0, 0.5.0.11 | Przedpole kopalni, wspólna trasa DEV. 12/12 CI PASS. Odbiór MDS otwarty. |
 | P0, 0.5.0.10 | Kopalnia DEV AGES, 6 złóż, 3 szkielety; CI/grafika/MDS, dalsze połączenia i kryjówka. |
 | P0, 0.5.0.9 | Zachodni szlak 3 mapy, 4 bramy, 12/12 CI PASS; odbiór grafiki/MDS. |

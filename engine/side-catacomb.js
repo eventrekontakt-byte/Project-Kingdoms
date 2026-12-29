@@ -3,7 +3,7 @@ import {chooseVariant,validSprite} from "./asset-overrides.js?v=0.3.50";
 export const CATACOMB_ID="underground_catacomb_001";
 export const HIDEOUT_KEYS=Object.freeze({save:"kingdoms-hideout-v1",seed:"kingdoms-hideout-seed-v1",profile:"kingdoms-hideout-profile-v1"});
 export const CATACOMB_KEYS=Object.freeze({save:"kingdoms-side-catacomb-v1",seed:"kingdoms-side-catacomb-seed-v1",profile:"kingdoms-side-catacomb-profile-v1"});
-export const isUndergroundSide=id=>["underground_cave_001","underground_mine_001","underground_hideout_001",CATACOMB_ID].includes(id);
+export const isUndergroundSide=id=>["cave_grotto_001","underground_cave_001","underground_mine_001","underground_hideout_001",CATACOMB_ID].includes(id);
 export const catacombAgesOptions=options=>({...options,vegetation:false,settlement:false,topography:false,masonry:true,catacomb:true});
 export function resolveCatacombObject(o,ftl,otl){
  const hideout=o?.id?.startsWith("underground_hideout_001.");
