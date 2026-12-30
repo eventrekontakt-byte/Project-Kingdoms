@@ -69,7 +69,7 @@ try{
  await create("Alpha","elf","slender","long","forest");
  // Deterministic encounter, including skipping, duplicate clicks and declining.
  const encounters=await page.evaluate(async()=>{
-  const {playJourney}=await import("/ui/journey-r050018.js?v=050018");
+  const {playJourney}=await import("/ui/journey-r050019.js?v=050019");
   const atlas=await (await fetch("/maps/atlas-region-v1.json")).json();
   const results=[],seen=[];
   for(const accept of [true,false]){
@@ -84,6 +84,27 @@ try{
   return [...results,seen];
  });
  assert.equal(encounters[0].item,"coins");assert.equal(encounters[0].cost,20);assert.equal(encounters[1],null);assert.deepEqual(encounters[2],["wagon","marks"]);
+ const danger=await page.evaluate(async()=>{
+  const {playJourney,rollRoadEvent,journeyPath}=await import("/ui/journey-r050019.js?v=050019");
+  const atlas=await (await fetch("/maps/atlas-region-v1.json")).json();
+  const from="brzezina_001",to="city_001",terrain=journeyPath(atlas,from,to).terrain;
+  let pick=0;
+  for(let i=0;i<100;i++){
+   const seq=[0,.5,i/100];
+   if(rollRoadEvent(120,terrain,()=>seq.shift()).id==="falseToll"){pick=i/100;break;}
+  }
+  const player={vitals:{hp:30}},rolls=[0,.5,pick,.9999];
+  const pending=playJourney({atlas,from,to,minutes:120,player,random:()=>rolls.shift(),drawHero:()=>null});
+  const root=document.querySelector("#roadJourney");
+  root.querySelector("footer button").click();
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+  const alt=root.querySelector("#roadAlt");
+  if(!alt?.textContent.includes("%"))throw Error("Missing check odds");
+  alt.click();alt.click();root.querySelector("#roadContinue").click();
+  const result=await pending;
+  return [player.vitals.hp,result.cost,result.damage];
+ });
+ assert.deepEqual(danger,[24,15,6]);
  await page.waitForFunction(()=>document.querySelector("#world").dataset.fog==="active");const initialFog=await page.locator("#world").evaluate(el=>({visible:Number(el.dataset.fogVisible),explored:Number(el.dataset.fogExplored)}));assert.ok(initialFog.visible>0&&initialFog.explored<96*96);await page.waitForFunction(()=>document.querySelector("#world").dataset.prologueArt==="ready");assert.ok(await page.locator("#world").evaluate(el=>Number.isFinite(Number(el.dataset.prologueDrawnChunks))&&Number(el.dataset.prologueDrawnChunks)>0&&Number(el.dataset.prologueDrawnChunks)<=12));assert.match(await page.locator("#location").textContent(),/Skalisty Przesmyk/);assert.match(await page.locator("#coordinates").textContent(),/81, 85/);await page.keyboard.press("KeyM");await page.locator("#worldAtlas").waitFor({state:"visible"});assert.ok(await page.locator("#worldMapOverlay").isHidden());await page.locator("#atlasRegion").click();await page.waitForFunction(()=>document.querySelector("#atlasCanvas").dataset.view==="region"&&!document.querySelector("#atlasCanvas").dataset.transition);assert.equal(await page.locator("#atlasCanvas").getAttribute("data-current-location"),"rocky-pass");assert.match(await page.locator("#atlasCurrentLocation").textContent(),/Skalisty Przesmyk/);assert.equal(await page.locator('[data-loc="farm"]').count(),0);assert.equal(await page.locator('[data-loc="crossing"]').count(),0);assert.equal(await page.locator('[data-loc="western-forest"]').count(),0);assert.equal(await page.locator('[data-loc="spring-cave"]').count(),1);await page.keyboard.press("KeyM");await page.locator("#worldAtlas").waitFor({state:"hidden"});await page.waitForFunction(()=>document.querySelector("#world").dataset.playerSprite==="ctl");await page.evaluate(()=>{window.firstMoveSprites=[];new MutationObserver(()=>window.firstMoveSprites.push(document.querySelector("#world").dataset.playerSprite)).observe(document.querySelector("#world"),{attributes:true,attributeFilter:["data-player-sprite"]});});await page.keyboard.press("ArrowUp");await page.waitForFunction(()=>document.querySelector("#coordinates").textContent.includes("81, 84"));await page.waitForTimeout(250);assert.ok((await page.evaluate(()=>window.firstMoveSprites)).every(v=>v==="ctl"));await page.keyboard.press("ArrowUp");try{await page.waitForFunction(()=>document.querySelector("#coordinates").textContent.includes("81, 83"));}catch(e){console.error("Second prologue step diagnostics",await page.evaluate(()=>({coordinates:document.querySelector("#coordinates")?.textContent,atlasOpen:document.querySelector("#worldAtlas")?.open,toast:document.querySelector("#toast")?.textContent,dialogue:!document.querySelector("#npcDialoguePanel")?.hidden,world:document.querySelector("#world")?.dataset})));throw e;}await page.waitForTimeout(900);const previousView=await page.locator("#world").getAttribute("data-prologue-view");const previousZoom=await page.locator("#zoomLabel").textContent();await page.locator("#partyIcon").click();await page.locator("#partyTalk").click({timeout:15000});await page.locator("#npcDialoguePanel").waitFor({state:"visible"});for(const id of ["touchControls","interactMobile","worldMapMobile","minimapPanel"])assert.equal(await page.locator("#"+id).isVisible(),false,id);await page.waitForFunction(()=>parseInt(document.querySelector("#zoomLabel").textContent)>150);await page.keyboard.press("ArrowDown");assert.match(await page.locator("#coordinates").textContent(),/81, 83/);assert.match(await page.locator("#npcDialoguePanel").textContent(),/Jason Woolf/);await page.waitForFunction(()=>document.querySelector("#dialoguePortrait")?.dataset.ready==="true",{},{timeout:20000});assert.equal(await page.locator(".dialogue-choice-number").first().textContent(),"1.");assert.ok(await page.locator("#dialogueContent").evaluate(el=>el.scrollWidth<=el.clientWidth+2));await mkdir("qa-artifacts/ui",{recursive:true});await page.screenshot({path:"qa-artifacts/ui/dialogue-landscape.png"});const repeat=page.locator("#npcDialoguePanel");assert.equal(await repeat.locator('[data-dialogue-choice="world"]').getAttribute("data-discussed"),"true");assert.equal(await repeat.locator('[data-dialogue-choice="pact"]').getAttribute("data-discussed"),"true");assert.equal(await repeat.locator('[data-dialogue-choice="jason"]').getAttribute("data-discussed"),"false");assert.equal(await repeat.locator('[data-dialogue-choice="recruit"]').count(),0);
  await repeat.locator('[data-dialogue-choice="world"]').click();assert.match(await repeat.textContent(),/Minarol/);for(let i=0;i<2;i++)await repeat.locator('[data-dialogue-choice="continue"]').click();await repeat.locator('[data-dialogue-choice="back"]').click();
  await repeat.locator('[data-dialogue-choice="name"]').click();assert.match(await repeat.textContent(),/Podróżuję przez Minarol/);await repeat.locator('[data-dialogue-choice="continue"]').click();await repeat.getByRole("button",{name:"Mam jeszcze pytanie."}).click();await page.locator("#npcDialoguePanel").getByRole("button",{name:"Zakończ rozmowę"}).click();assert.equal(await page.locator("#npcDialoguePanel").count(),0);await page.waitForFunction(([zoom,view])=>document.querySelector("#zoomLabel").textContent===zoom&&document.querySelector("#world").dataset.prologueView===view,[previousZoom,previousView]);assert.ok(await page.locator("#touchControls").isVisible());await page.keyboard.press("ArrowDown");await page.waitForFunction(()=>document.querySelector("#coordinates").textContent.includes("81, 84"));await page.keyboard.press("ArrowDown");await page.waitForFunction(()=>document.querySelector("#coordinates").textContent.includes("81, 85"));await page.evaluate(()=>document.querySelector("#mfsReturnBtn").click());assert.match(await page.locator("#location").textContent(),/Skalisty Przesmyk/);await page.keyboard.press("ArrowRight");await page.waitForFunction(()=>document.querySelector("#coordinates").textContent.includes("82, 85"));
@@ -106,6 +127,7 @@ try{
   await page.waitForFunction(()=>{
    const pass=document.querySelector("#roadPass");
    if(pass?.offsetWidth)pass.click();
+   document.querySelector("#roadContinue")?.click();
    return !document.querySelector("#roadJourney");
   });
   await page.waitForFunction(()=>document.querySelector("#campaignLoading").hidden,null,{timeout:90000});

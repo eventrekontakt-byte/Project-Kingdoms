@@ -1,3 +1,7 @@
+# Alpha 0.5.0.19 — Zagrożenia na szlaku
+
+Pula obejmuje 30 spotkań. Fałszywi poborcy, szarża dzika, wataha, zasadzka na brodzie, głazy nad traktem i nocny napad dają po dwie opcje zależne od postaci oraz bezpieczne obejście za 25 minut.
+
 # Alpha 0.5.0.18 — Spotkania na drodze
 
 Pula wzrosła z 6 do 24 wydarzeń. Losowanie pomija ostatnie cztery spotkania w danej kampanii, także te odrzucone. Częstotliwość spotkań i limit jednego na podróż pozostają bez zmian.

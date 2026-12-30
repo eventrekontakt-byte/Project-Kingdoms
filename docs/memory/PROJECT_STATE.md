@@ -1,7 +1,7 @@
-# Alpha 0.5.0.18 — Spotkania na drodze
+# Alpha 0.5.0.19 — Zagrożenia na szlaku
 
-Pula wzrosła z 6 do 24 wydarzeń. Losowanie pomija ostatnie cztery spotkania w danej kampanii, także te odrzucone. Częstotliwość spotkań i limit jednego na podróż pozostają bez zmian.
+Pula obejmuje 30 spotkań. Fałszywi poborcy, szarża dzika, wataha, zasadzka na brodzie, głazy nad traktem i nocny napad dają po dwie opcje zależne od postaci oraz bezpieczne obejście za 25 minut.
 
-W lesie można pomóc bartnikowi, łuczniczce lub grzybiarzowi i skorzystać ze wskazówek węglarza. Nad wodą czekają przewoźniczka, flisacy i gospodyni z zalanego ogrodu. Na skalistych drogach można spotkać handlarza z mułem, pasterkę oraz zbieracza ziół. Na pozostałych trasach pojawiają się piekarka i wóz z dziurawym workiem. Nocą słychać dzwonek kozy, kupcy szukają wartownika, a patrol wskazuje skrót. Wspólne spotkania obejmują posłańca, pielgrzymów i zwiadowczynię.
+Sceny decyzyjne korzystają z efektywnych cech, kondycji i istniejących testów społecznych. Wynik widać przed wznowieniem marszu. Sukces daje nagrodę za 5 minut postoju. Porażka oznacza 15 minut i 6–10 PŻ z zachowaniem minimum 1 PŻ przy bezpośrednim trafieniu. Standardowe potrzeby nadal zależą od czasu drogi. Rozliczenie następuje w kopii stanu kampanii. Poligon i schemat zapisów pozostają bez zmian.
 
-Noc trwa od 20 do 6 według czasu dotarcia do zdarzenia. Priorytet terenu na trasie mieszanej to woda, skały, las, pozostałe drogi. Wydarzenia regionalne mają podwójną wagę. Gra przechowuje identyfikatory w objects pod valley.roadEvents.v1. Wcześniejsze zapisy startują z pustą historią. Zapis następuje po dotarciu. Test journey obejmuje wszystkie zdarzenia, zmianę pory dnia i serię 100 spotkań. Test campaign-browser sprawdza pomijanie, odmowę i podwójne kliknięcie.
+Lokalnie 41 zestawów Node OK. Test journey obejmuje 12 wariantów testów i obejście. Test campaign-browser sprawdza jednorazowe obrażenia przy ponownym kliknięciu. Sprawdzić CI i ręcznie ocenić czytelność na Androidzie.
