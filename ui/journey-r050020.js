@@ -248,10 +248,10 @@ function playRoadFight(panel,canvas,{fight,render}){
   function update(message){
    const hp=fight.battle.player.vitals;
    output.textContent="PŻ "+Math.ceil(hp.hp)+" · Energia "+Math.floor(hp.energy)+" · "+message;
-   for(const b of buttons.children)b.disabled=!fight.ready&&b.dataset.action!=="escape"&&b.dataset.action!=="wait";
+   for(const b of buttons.children)b.disabled=!fight.ready&&b.dataset.roadAction!=="escape"&&b.dataset.roadAction!=="wait";
   }
   for(const [action,label] of [["light","Cios"],["heavy","Silny cios"],["block","Blok"],["wait","Odczekaj"],["escape","Ucieczka +25 min"]]){
-   const b=document.createElement("button");b.type="button";b.dataset.action=action;b.textContent=label;buttons.append(b);
+   const b=document.createElement("button");b.type="button";b.dataset.roadAction=action;b.textContent=label;buttons.append(b);
    b.onclick=()=>{
     if(done||busy)return;
     busy=true;

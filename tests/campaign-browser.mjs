@@ -133,9 +133,9 @@ try{
   if(target==="crown-forest"){
    await page.locator("#roadFight").click();
    await page.locator("#roadFightControls").waitFor({state:"visible"});
-   await page.locator('[data-action="light"]').click();
+   await page.locator('[data-road-action="light"]').click();
    await page.waitForTimeout(400);
-   const escape=page.locator('#roadFightControls [data-action="escape"]');
+   const escape=page.locator('#roadFightControls [data-road-action="escape"]');
    if(await escape.isVisible())await escape.click();
    await page.locator("#roadContinue").click();
   }
