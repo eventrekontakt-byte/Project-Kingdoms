@@ -8,7 +8,7 @@ import {personalityFor} from "./city-relations.js?v=1.0.0";
 import {restorePlayerMemory,greetResident,offerSupply} from "./city-player.js?v=1.3.0";
 import {restoreReputation,checkDeadline,reputation} from "./city-reputation.js?v=1.2.0";
 import {cityNpcProfile} from "./city-npc-appearance.js?v=1.0.0";
-import {createCityBackground,exportCityBackground,stepCityBackground,advanceCityBackgroundRoutines} from "./city-runtime.js?v=0.3.215";
+import {createCityBackground,exportCityBackground,stepCityBackground,advanceCityBackgroundRoutines,advanceCityAway} from "./city-runtime.js?v=0.3.215";
 
 import {advanceNeeds} from "../systems/vitals.js?v=1.3.4";
 
@@ -53,13 +53,15 @@ function seedFor(id){
  let s=0;for(const c of id)s=(Math.imul(s,31)+c.codePointAt(0))>>>0;
  return s;
 }
-function district(bundle,count,saved,state){
- const actors=createCityBackground(bundle,count,saved,state.player,state.clock),timer=createCityNeedsClock();
+function district(bundle,count,saved,state,cursor){
+ const restoreClock=validCursor(cursor,gameMinute(state.clock))?clockAt(cursor):state.clock;
+ const actors=createCityBackground(bundle,count,saved,state.player,restoreClock),timer=createCityNeedsClock();
  if(actors.length!==count)throw Error("Brak dostępnych stref lub domów dla profilu miejskiego");
  return {actors:()=>actors,
   crime:(s,a,confirm)=>a.map===bundle.manifest.mapId&&actors.includes(a)&&canRob(s,a)&&
    (confirm?robBread(s,actors,a,bundle.scenes.get(a.map)):true),
   save:()=>exportCityBackground(bundle,actors),reset:()=>timer.reset(),
+  away:(from,to,s)=>advanceCityAway(bundle,actors,from,to,{doors:s.doors,player:s.player}),
   tick({player,clock,doors},now,focus){
    const elapsed=timer.sync(actors,clock,{active:true,player});
    if(elapsed)advanceCityBackgroundRoutines(bundle,actors,elapsed,clock);
@@ -159,7 +161,7 @@ export function createNpcWorld(){
      if(e.rows!=null||!Number.isInteger(e.count)||e.count<1||e.count>24)throw Error("Błędny profil miejski "+e.id);
     }else if(!Array.isArray(e.rows))throw Error("Błędna lista NPC "+e.id);
    }
-   const api=e.adapter?e.adapter(state,saved?.data):e.count?district(e.bundle,e.count,saved?.data,state):fromData(e.bundle,e.rows,saved?.data,state);
+   const api=e.adapter?e.adapter(state,saved?.data):e.count?district(e.bundle,e.count,saved?.data,state,saved?.simMinute):fromData(e.bundle,e.rows,saved?.data,state);
    const life=!e.count&&!api.urban?personalLife(api.residents?.()||api.actors(),saved?.people,state.clock,!!api.localMeals,saved?.social):null;
    e.instance={api,life};
    const now=gameMinute(state.clock);
@@ -173,7 +175,7 @@ export function createNpcWorld(){
   if(!instance||now===null||!validCursor(e.cursor,now)){if(instance)e.cursor=now;return true;}
   if(e.cursor===now)return true;
   const {api,life}=instance,away=api.away||(api.scheduled&&life?((from,to)=>life.away(from,to,api.background)):null);
-  e.cursor=away?away(e.cursor,now):now;
+  e.cursor=away?away(e.cursor,now,state):now;
   e.pending=e.cursor!==now;
   return !e.pending;
  }

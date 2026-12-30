@@ -56,7 +56,7 @@ import {prepareBrzezinaAges} from "./ages-brzezina.js?v=1.3.0";
 import {HIDEOUT_KEYS,CATACOMB_KEYS,catacombAgesOptions,isUndergroundSide} from "./side-catacomb.js?v=1.0.0";
 import {CAVE_KEYS,MINE_KEYS,caveAgesOptions,registerCaveMining,caveDepositCells} from "./side-cave.js?v=1.0.0";
 import {valleyRoutes,buildValleyLinks,valleyGuide,HIDE_ROUTE_ID,HIDE_ROUTE_KEYS,HIDE_ROUTE_MAPS,MINE_ROUTE_ID,MINE_ROUTE_MAPS,MINE_ROUTE_KEYS,SIDE_ROUTE_ID,SIDE_ROUTE_MAPS,SIDE_ROUTE_KEYS,CAVE_ROUTE_ID,CAVE_ROUTE_MAPS,CAVE_ROUTE_KEYS,isCaveRouteMap,buildCaveRouteLinks,isSideRouteMap,buildWesternRouteLinks,sideRouteGate,sideRouteExit,planSideRouteTravel} from "./side-route.js?v=1.0.0";
-import {VALLEY_PROFILES,loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID,SIDE_RIVER_ID,SIDE_WATCHTOWER_ID,SIDE_CAVE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID,MINE_APPROACH,HIDEOUT_ID,HIDEOUT_APPROACH,isSidePilot} from "./mfs/ages-dev-r050100.js?v=050100";
+import {VALLEY_PROFILES,loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID,SIDE_RIVER_ID,SIDE_WATCHTOWER_ID,SIDE_CAVE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID,MINE_APPROACH,HIDEOUT_ID,HIDEOUT_APPROACH,isSidePilot} from "./mfs/ages-dev-r050101.js?v=050101";
 import {prepareAgesArtwork,drawAges,newAgesSeed,agesOptions} from "./ages-visual.js?v=1.9.0";
 import {isBiomeId} from "./ages-biomes.js?v=1.2.0";
 import {setupTutorial,enqueueTutorial,pumpTutorial,tutorialActive,resetTutorialQueue} from "../ui/tutorial.js?v=1.0.1";
@@ -95,7 +95,7 @@ import {ensureFauna,faunaActors,FAUNA_SPECIES} from "../systems/fauna.js?v=1.2.0
 import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.9.2";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
-import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundSummary,exportCityBackground,advanceCityBackgroundRoutines,cityPublicNavigation} from "./city-runtime.js?v=0.3.215";
+import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundSummary,exportCityBackground,createCityBackgroundClock,cityBackgroundRestoreClock,cityPublicNavigation} from "./city-runtime.js?v=0.3.215";
 import {workshopPose} from "./city-workshop.js?v=1.2.0";
 import {stationLabel,localStation,stationOptions,beginStationTask,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.5";
 import {relationshipView} from "./city-relations.js?v=1.0.0";
@@ -103,7 +103,7 @@ import {socialView} from "./city-social.js?v=1.7.0";
 import {cityNpcRoutineView} from "./city-npc-routine.js?v=1.2.0";
 import {QUESTIONS,askResident} from "./city-dialogue.js?v=1.9.0";
 import {canGreet,greetResident,offerSupply,playerMemoryView} from "./city-player.js?v=1.3.0";
-import {gameMinute,createCityNeedsClock,cityNpcNeedsView,canSupplyCityNpc,cityNpcSupplies} from "./city-npc-needs.js?v=1.1.0";
+import {gameMinute,cityNpcNeedsView,canSupplyCityNpc,cityNpcSupplies} from "./city-npc-needs.js?v=1.1.0";
 import {clampZoom} from "../ui/minimap.js?v=0.3.29";
 import {setupMinimap} from "../ui/minimap-controls.js?v=0.3.140";
 import {createNPCs,stepNPCs,visibleNPCs,nearestNPC,npcDialogue,npcMoving,exportNPCState,restoreNPCState} from "./npcs.js?v=0.3.29";
@@ -167,7 +167,7 @@ const activePlots=()=>cityBundle?.plots||CITY_PLOTS;
 const activePlotAt=(x,y)=>activePlots().find(p=>x>=p.bounds[0]&&x<=p.bounds[2]&&y>=p.bounds[1]&&y<=p.bounds[3])||null;
 const activePlotSummary=edits=>activePlots().reduce((a,p)=>{const s=plotStatus(p,edits).status;a[s]=(a[s]||0)+1;return a;},{total:activePlots().length});
 if(cityBundle)cityBundle.namedHomeIds=CITY_HOME_IDS;
-const marketGraph=cityPublicNavigation(cityBundle),cityBackground=createCityBackground(cityBundle),cityNeedsClock=createCityNeedsClock(),cityCrowd=createCityCrowd();
+const marketGraph=cityPublicNavigation(cityBundle),cityBackground=createCityBackground(cityBundle),cityNeedsClock=createCityBackgroundClock(),cityCrowd=createCityCrowd();
 let namedCityRuntime=null,cityUrbanTick=-Infinity;
 const state={player:{...START,z:elevationAt(START.map,START.x,START.y,START.floor)},camera:{x:START.x,y:START.y,zoom:1},clock:{day:1,hour:8,minute:0},controlMode:"joystick",paused:false,objects:defaultObjects(),doors:defaultDoors(),worldRegion:"pogranicze",worldPosition:{...WORLD_START},worldTravelMinutes:0,inventory:[],equipment:{},dialogueMemory:{},quests:{},journal:normalizeJournal(),encounter:normalizeEncounter(),buildingEdits:{},plotEdits:{},plotMode:false,selectedPlot:null,gateStates:{},crimes:0,reputation:0};
 if(cityBundle)npcWorld.register(cityBundle,(s,saved)=>{
@@ -176,7 +176,7 @@ if(cityBundle)npcWorld.register(cityBundle,(s,saved)=>{
   tick(s,now,focus,path){
    const party=runtimeActors().filter(a=>a.vitals.hp>0&&!a.escaped);
    const namedChanged=named.tick(s,now,focus,path,[...cityBackground,...cityCrowd.actors,...party]);
-   let urbanChanged=false;if(now-cityUrbanTick>=200){cityUrbanTick=now;urbanChanged=stepCityBackground(cityBundle,cityBackground,s.player,s.doors,now,s.clock,cityBackground.find(n=>n.id===focus),cityIncident(),[...named.actors(),...party],checkedStationTask(marketGraph,cityBackground,s,s.cityTask));}
+   let urbanChanged=false;if(!cityNeedsClock.pending()&&now-cityUrbanTick>=200){cityUrbanTick=now;urbanChanged=stepCityBackground(cityBundle,cityBackground,s.player,s.doors,now,s.clock,cityBackground.find(n=>n.id===focus),cityIncident(),[...named.actors(),...party],checkedStationTask(marketGraph,cityBackground,s,s.cityTask));}
    const crowdChanged=stepCityCrowd(cityCrowd,marketGraph,s.player,s.clock,s.player.map===CITY_MAP?localExploration():null,[...cityBackground,...named.actors(),...party],now);
    return namedChanged||urbanChanged||crowdChanged;
   }};
@@ -526,7 +526,13 @@ function cityIncident(){
  if(p.map!=="city_001"||p.floor!==0||activeCampaignId!==null||gameMinute(state.clock)>=cityDrill?.until)cityDrill=null;
  return combatActive(state)?p:cityDrill;
 }
-function syncCityNeeds(){if(cityBundle){const elapsed=cityNeedsClock.sync(cityBackground,state.clock,{active:isNewCity(state.player.map)&&!state.paused&&!strategic?.active(),player:state.player});if(elapsed)advanceCityBackgroundRoutines(cityBundle,cityBackground,elapsed,state.clock,cityIncident(),checkedStationTask(marketGraph,cityBackground,state,state.cityTask));if(state.cityTask){const msg=tickStation(marketGraph,cityBackground,state,elapsed);if(msg)notify(msg);}}}
+function syncCityNeeds(){if(cityBundle){
+ const active=isNewCity(state.player.map)&&!strategic?.active(),task=checkedStationTask(marketGraph,cityBackground,state,state.cityTask);
+ const {elapsed,pending}=cityNeedsClock.sync(cityBundle,cityBackground,state.clock,{active,player:state.player,doors:state.doors,external:namedCityRuntime?.actors()||[],incident:active?cityIncident():null,playerTask:task});
+ if(state.cityTask&&!pending){const msg=tickStation(marketGraph,cityBackground,state,elapsed);if(msg)notify(msg);}
+ return pending;
+}return false;}
+
 function refreshCityNpcNeeds(){
  const panel=$("objectPanel"),id=panel?.dataset.npcId,block=$("cityNpcNeeds");if(!id||!block)return;
  const n=cityBackground.find(a=>a.id===id);if(!n||state.player.map!==n.map){closeObjectPanel();return;}
@@ -1625,7 +1631,7 @@ $("plotReserveBtn").addEventListener("click",()=>{
  refreshPlotPanel();draw();notify(current==="reserved"?"Zwolniono działkę":"Zarezerwowano działkę");
 });
 $("zoomIn").addEventListener("click",()=>zoom(1));$("zoomOut").addEventListener("click",()=>zoom(-1));$("centerCamera").addEventListener("click",()=>{if(state.player.map==="prologue_001"){state.camera.zoom=1;state.camera.x=state.player.x+.5;state.camera.y=state.player.y+.5;}visual.manualPan=false;visual.recenter=false;visual.cameraTargetX=state.player.x+.5;visual.cameraTargetY=state.player.y+.5;draw();refreshMinimap(true);});
-function captureCampaign(){estates?.age();syncEstateProduction(state);syncCityNeeds();localExploration();state.worldMode=strategic.active();refreshQuests(false);state.npcPopulations=npcWorld.save(state);state.ambientState=exportAmbientState(ambient,performance.now());if(cityBundle){state.cityBackgroundState=exportCityBackground(cityBundle,cityBackground);if(state.cityTask)state.cityBackgroundState.playerTask={...state.cityTask};}return serializeGame({...state,camera:dialogueView?.camera||state.camera});}
+function captureCampaign(){estates?.age();syncEstateProduction(state);syncCityNeeds();localExploration();state.worldMode=strategic.active();refreshQuests(false);state.npcPopulations=npcWorld.save(state);state.ambientState=exportAmbientState(ambient,performance.now());if(cityBundle){state.cityBackgroundState=exportCityBackground(cityBundle,cityBackground);state.cityBackgroundState.simMinute=cityNeedsClock.checkpoint();if(state.cityTask)state.cityBackgroundState.playerTask={...state.cityTask};}return serializeGame({...state,camera:dialogueView?.camera||state.camera});}
 function saveCurrent(quiet=false){
  if(openingTreatment){if(!quiet)notify("Najpierw zakończ ćwiczenie z bandażem.");return false;}
  if(heroDefeated()){if(!quiet)notify("Nie można zapisać gry po śmierci bohatera.");return false;}
@@ -1659,7 +1665,7 @@ function applyCampaign(data){
  npcs.splice(0,npcs.length,...createNPCs());restoreNPCState(npcs,data.npcState);
  state.cityEconomy=normalizeCityEconomy(data.cityEconomy);npcWorld.restore(data.npcPopulations);namedCityRuntime=null;cityCrowd.actors=[];cityCrowd.map=null;cityCrowd.last=-Infinity;state.npcPopulations=null;
  villageRuntime=null;state.brzezina=data.brzezina?villageState(data.brzezina):null;
- cityDrill=null;cityBackground.splice(0,cityBackground.length,...createCityBackground(cityBundle,24,data.cityBackgroundState,data.player,data.clock));state.cityBackgroundState=data.cityBackgroundState??null;cityNeedsClock.reset();playerFacing="south";
+ cityDrill=null;cityBackground.splice(0,cityBackground.length,...createCityBackground(cityBundle,24,data.cityBackgroundState,data.player,cityBackgroundRestoreClock(cityBundle,data.cityBackgroundState,data.clock)));state.cityBackgroundState=data.cityBackgroundState??null;cityNeedsClock.restore(cityBundle,data.cityBackgroundState,data.clock);playerFacing="south";
  restoreSavedRecord(state.player,data.player);state.player.progression=normalizeProgression(state.player.progression,state.player);state.player.craftingSkills=normalizeCraftingSkills(state.player);state.player.socialSkills=normalizeSocialSkills(state.player);state.player.gatheringSkills=normalizeGatheringSkills(state.player);state.player.specializations=normalizeSpecializations(state.player.specializations,state.player);state.player.vitals=normalizeVitals(state.player.vitals,state.player);state.player.z=elevationAt(state.player.map,state.player.x,state.player.y,state.player.floor);restoreSavedRecord(state.clock,data.clock);state.exploration=data.exploration||{};explorer.reset();state.buildingEdits=data.buildingEdits||{};state.objects=data.objects||defaultObjects();initializeBrzezinaRegrowth(state);state.inventory=data.inventory||[];state.inventoryLayout=data.inventoryLayout||{};state.equipment=data.equipment||{};syncPlayerGear(true);state.dialogueMemory=data.dialogueMemory||{};state.quests=data.quests||{};state.journal=normalizeJournal(data.journal);state.encounter=normalizeEncounter(data.encounter);playerFacing=state.encounter.playerFacing;state.plotEdits=data.plotEdits||{};state.gateStates=data.gateStates||{};state.plotMode=false;state.selectedPlot=null;refreshPlotPanel();state.crimes=data.crimes||0;state.reputation=data.reputation||0;state.doors=data.doors||defaultDoors();state.worldRegion="pogranicze";state.worldPosition=data.worldPosition&&Number.isInteger(data.worldPosition.x)&&Number.isInteger(data.worldPosition.y)?{...data.worldPosition}:{...WORLD_START};state.worldTravelMinutes=data.worldTravelMinutes||0;
  state.camera.zoom=["city_001","brzezina_001",...AGES_TEST_IDS].includes(state.player.map)?clampCityZoom(data.camera?.zoom):clampZoom(data.camera?.zoom);
  restoreAmbientState(ambient,data.ambientState,performance.now(),state.player,npcs,state.gateStates);
@@ -2213,6 +2219,8 @@ function showDoorPanel(id,message=""){
 }
 function showCityNpcInspection(n){
  if(!n?.visualProfile||state.player.map!==n.map)return;
+ if(syncCityNeeds()){notify("Mieszkańcy kończą rozliczanie czasu. Spróbuj za chwilę.");return;}
+ if(state.player.map!==n.map)return;
  path=[];drag=null;keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();interfaceUI.closeOnOverlay();
  let panel=$("objectPanel");if(!panel){panel=document.createElement("div");panel.id="objectPanel";panel.setAttribute("role","dialog");$("gameShell").appendChild(panel);}
  const make=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el;};
@@ -2549,8 +2557,8 @@ function showNPCDialogue(n,topic="hello",page=0,message=""){
  if(!n||combatActive(state))return;
  if(!awakeningDialogue&&n.map===state.player.map&&n.dialogue&&Number.isInteger(n.x)&&Number.isInteger(n.y)&&!canSpeakTo(n))return;
  const resident=npcWorld.actors(state).includes(n);
+ if(resident&&(!npcWorld.canContact(state)||isNewCity(state.player.map)&&syncCityNeeds())){notify("Mieszkańcy kończą rozliczanie upływu czasu. Spróbuj za chwilę.");return;}
  if(resident&&!npcWorld.adjacent(state).includes(n))return;
- if(resident&&!npcWorld.canContact(state)){notify("Mieszkańcy kończą rozliczanie upływu czasu. Spróbuj za chwilę.");return;}
  if(!awakeningDialogue)enqueueTutorial("dialogue");
  if(n.captiveDialogue&&!captiveDialogueActor(state,n.id)){closeNPCDialogue();return;}
  if(activeNpc!==n){if(activeNpc)closeNPCDialogue(true);if(resident){topic="hello";page=0;message="";}if(activeCampaignId&&n.id==="prologue_001.obj.survivor"&&state.player.map==="prologue_001"&&state.player.prologue?.awakening==="complete"){n.dialogue=survivorDialogue;topic=n.dialogue.start;page=0;}if(!n.reactionDialogue&&!awakeningDialogue&&n.id===JASON&&activeCampaignId&&admittedBrzezina(state)&&(isBrzezinaDevMap(state.player.map)||state.player.map===OLD_MILL)){n.dialogue=withJasonHistory(state.player.map===OLD_MILL?millJasonGraph(state):villageJasonGraph(state));topic=n.dialogue.start;page=0;}else if(!n.reactionDialogue&&!awakeningDialogue&&n.id===JASON&&activeCampaignId&&(state.player.prologue?.awakening==="complete"||state.encounter?.members?.includes(JASON))){n.dialogue=jasonFollowup(!!state.encounter?.members?.includes(JASON),questConditionMet(FINALE_READY,state),canDepart(state,questConditionMet));topic=n.dialogue.start;page=0;}activeNpc=n;activeDialogueMemory=resident?null:beginDialogue(state.dialogueMemory,n.id,state.clock.day);dialogueCamera(n);if(resident)npcWorld.interrupt(state,n);n.talking=true;n.met=Math.min(999,(n.met||0)+1);if(n.simulationClass==="ambient")rememberAmbient(ambient,n,performance.now());}
@@ -2596,6 +2604,7 @@ function refreshMarketStation(){
  renderMarketOptions(box,st);
 }
 function showMarketStation(st){
+ if(syncCityNeeds()){notify("Stanowiska kończą rozliczanie czasu. Spróbuj za chwilę.");return;}
  path=[];drag=null;controls.stop();keyboardDirection=null;keyboardQueued=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);interfaceUI.closeOnOverlay();
  const panel=$("objectPanel")||document.createElement("div");panel.id="objectPanel";panel.setAttribute("role","dialog");panel.setAttribute("aria-label",st.name);panel.replaceChildren();
  const el=(tag,label)=>{const e=document.createElement(tag);e.textContent=label;return e;};
@@ -2928,8 +2937,11 @@ setInterval(()=>{if(!menuActive()&&!activeNpc&&!state.paused&&!document.hidden&&
  }},25);
 setInterval(()=>{if(!menuActive()&&!interiorLoading&&!state.paused&&!document.hidden){const minutes=encounterSecond(state,{playerExerting:performance.now()-lastFastStep<1050});if(minutes)advanceEncounterClock(state,minutes,combatActive(state)?"high":"normal");syncPlayerGear();characterRedraw=true;refreshQuests();tryJasonReaction();hud();if(!interiorLoading&&++activeSeconds>=300){if(!saveCurrent(true))activeSeconds=240;}}},1000);
 setInterval(()=>{if(menuActive()||activeNpc||interiorLoading||state.paused||strategic.active()||document.hidden){queuedCombatAction=null;return;}const guardChanged=mouseGuardHeld&&combatActive(state)&&!combatDefense(state).blocking&&!combatDefense(state).guard&&!state.encounter.playerCooldown&&playerCombatAction(state,"block",mfsScene(state.player.map)).ok;const r=stepEncounter(state,mfsScene(state.player.map),{moveCompanion:false,storyCamp:!!activeCampaignId,queuedAction:queuedCombatAction});if(resolveVillageEncounter(state)){refreshQuests();r.changed=true;}if(r.queuedResult||!combatActive(state))queuedCombatAction=null;acceptCombatFeedback(r.feedback);if(r.queuedResult)applyCombatInputResult(r.queuedResult,false);const regional=stepRegionalCombat(state,mfsScene(state.player.map));acceptCombatFeedback(regional.feedback);if(r.changed||guardChanged||regional.changed){syncPlayerGear();const messages=[...r.events,...regional.events];if(messages.length)notify(messages.at(-1));if(!quietPrologueOverview()||messages.length||guardChanged)draw();encounterHud();}},250);
-let lastNpcTick=-Infinity,lastNpcMap=null;
+let lastNpcTick=-Infinity,lastNpcMap=null,lastCityCatchUp=-Infinity;
 setInterval(()=>{
+ // A saved backlog is campaign time already elapsed; finish it in bounded
+ // batches even when the player is paused, without advancing the clock.
+ if(cityNeedsClock.pending()&&!document.hidden&&performance.now()-lastCityCatchUp>=200){lastCityCatchUp=performance.now();syncCityNeeds();if(isNewCity(state.player.map))characterRedraw=true;}
  if(menuActive()||interiorLoading||state.paused||strategic.active()||document.hidden)return;
  if(activeNpc&&!npcWorld.actors(state).includes(activeNpc))return;
  const now=performance.now(),cadence=npcWorld.cadence(state);

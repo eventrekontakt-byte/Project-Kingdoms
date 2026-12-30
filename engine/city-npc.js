@@ -1,3 +1,4 @@
+import {advanceNeeds} from "../systems/vitals.js?v=1.3.4";
 import {needsWorkshop,startWorkshop,restoreWorkshop,saveWorkshop,advanceWorkshop,stepWorkshop} from "./city-workshop.js?v=1.2.0";
 import {canEnter,enterRoom,restoreRoom,interiorSave,stepRoom} from "./city-interior.js?v=1.1.0";
 import {localIncident,restoreDanger,react,exposed,unsafeCell,directExit,escapeStep} from "./city-danger.js?v=1.1.0";
@@ -168,7 +169,7 @@ export function advanceCityBackgroundRoutines(bundle,actors,elapsed,clock,incide
  advanceTalks(graph,actors,elapsed,clock);
  return advanceCityRoutineActions(graph,actors,elapsed,clock,playerTask);
 }
-export function stepCityBackground(bundle,actors,player,doors,now,clock=null,speaker=null,incident=null,external=[],playerTask=null){
+export function stepCityBackground(bundle,actors,player,doors,now,clock=null,speaker=null,incident=null,external=[],playerTask=null,coarse=false){
  if(!bundle||!player||!bundle.scenes.has(player.map)||player.floor||!Number.isFinite(now)||!actors.length)return false;
  const graph=cityPublicNavigation(bundle),s=graph.scene,used=new Set(actors.filter(a=>!a.home.sleep&&!a.work).map(a=>key(s,a.x,a.y)));
  for(const a of external)if(a.map===s.id&&isPoint(s,a.x,a.y))used.add(key(s,a.x,a.y));
@@ -178,25 +179,41 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
  const focus=outdoors?player:{x:-1000,y:-1000};
  const minute=gameMinute(clock),routines=minute!==null?cityRoutineIndex(graph):null;
  const event=localIncident(s,incident);
- const start=cursors.get(actors)||0;let changed=react(actors,minute,event,releaseCityRoutine),plans=0,steps=0;
+ const start=coarse?Math.floor(minute/15)%actors.length:cursors.get(actors)||0;
+ const stepLimit=coarse?actors.length:CITY_NPC_RULES.stepsPerTick,planLimit=coarse?actors.length:CITY_NPC_RULES.plansPerTick;
+ let changed=react(actors,minute,event,releaseCityRoutine),plans=0,steps=0;
  if(routines&&validateCityClaims(graph,actors,clock,playerTask))changed=true;
  if(routines)updateLabor(actors,clock,minute,depots(bundle,graph));
  // A distant unfinished journey cannot monopolize a public approach.
- if(routines)for(const a of actors)if(a.routine?.phase==="travel"&&!nearSector(a,focus)){releaseCityRoutine(a,minute,5);changed=true;}
+ if(routines&&!coarse)for(const a of actors)if(a.routine?.phase==="travel"&&!nearSector(a,focus)){releaseCityRoutine(a,minute,5);changed=true;}
  // Only an active face-to-face exchange can briefly pause an idle walker.
  const listening=a=>a===speaker&&!a.routine&&minute!==null&&minute<a.listenUntil&&
   Math.abs(a.x-player.x)+Math.abs(a.y-player.y)<=1&&Math.min(a.vitals.rest,a.vitals.hydration,a.vitals.satiety)>25;
- if(routines&&meetNeighbors(graph,actors,clock,now,a=>!a.work&&!a.danger&&!a.home.sleep&&!a.returning&&!a.delivery&&nearSector(a,focus)&&!listening(a),used))changed=true;
+ if(routines&&!coarse&&meetNeighbors(graph,actors,clock,now,a=>!a.work&&!a.danger&&!a.home.sleep&&!a.returning&&!a.delivery&&nearSector(a,focus)&&!listening(a),used))changed=true;
  for(let i=0;i<actors.length;i++){
   const a=actors[(start+i)%actors.length];
-  if(a.talk||listening(a)||now<a.nextMove||a.routine?.phase==="perform")continue;
+  if(a.talk||listening(a)||!coarse&&now<a.nextMove||a.routine?.phase==="perform")continue;
   if(a.work){
-   if(routines&&steps<CITY_NPC_RULES.stepsPerTick&&stepWorkshop(bundle,a,[...actors,...external],player,doors,minute,now,used,depots(bundle,graph),clock)){steps++;changed=true;}
+   if(routines&&steps<stepLimit){
+    let moved=false;
+    for(let j=0;j<(coarse?10:1)&&a.work;j++){
+     if(!stepWorkshop(bundle,a,[...actors,...external],player,doors,minute,now,used,depots(bundle,graph),clock))break;
+     moved=true;
+    }
+    if(moved){steps++;changed=true;}
+   }
    continue;
   }
   if(a.home.sleep){
    if(a.indoor){
-    if(steps<CITY_NPC_RULES.stepsPerTick&&stepRoom(bundle,a,actors,player,doors,minute,now,used)){steps++;changed=true;}
+    if(steps<stepLimit){
+     let moved=false;
+     for(let j=0;j<(coarse?10:1)&&a.home.sleep;j++){
+      if(!stepRoom(bundle,a,coarse?[...actors,...external]:actors,player,doors,minute,now,used))break;
+      moved=true;
+     }
+     if(moved){steps++;changed=true;}
+    }
     continue;
    }
    const at=key(s,a.x,a.y);
@@ -215,7 +232,7 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
   const points=routines?depots(bundle,graph):null;
   const job=!fleeing&&points&&courier(a,clock.day,clock.hour,points,key(s,a.x,a.y),actors);
   if((a.delivery||null)!==(job?.name||null)){a.path=[];a.goal=null;a.goalName=null;a.delivery=job?.name||null;}
-  const remote=!fleeing&&!returning&&!job&&!nearSector(a,focus);
+  const remote=!coarse&&!fleeing&&!returning&&!job&&!nearSector(a,focus);
   if(remote&&(!routines||a.lastDistantStep===minute||(minute+(start+i)%actors.length)%3!==0))continue;
   // Keep the last three steps clear for the departing worker. A single
   // approaching customer gets the lane, including on cached path segments.
@@ -235,14 +252,14 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
   const occupied={has:k=>used.has(k)||reserved.has(k)||(!fleeing&&event&&unsafeCell(s,k,a,event))||Boolean(routines&&actors.some(other=>
    other!==a&&other.routine&&routines.byId.get(other.routine.stationId)?.cell===k))};
   if(fleeing){
-   if(steps>=CITY_NPC_RULES.stepsPerTick)continue;
+   if(steps>=stepLimit)continue;
    let next=a.escapeRoute?.shift();
    if(next===undefined||occupied.has(next)||!graph.neighbors(key(s,a.x,a.y)).includes(next)){
     delete a.escapeRoute;
     next=directExit(graph,a,occupied);
    }
    if(next===undefined){
-    if(plans>=CITY_NPC_RULES.plansPerTick)continue;
+    if(plans>=planLimit)continue;
     plans++;next=escapeStep(graph,a,occupied);
    }
    if(next===null){a.nextMove=now+800;continue;}
@@ -254,7 +271,7 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
    joinHouse(a);
    const home=homesFor(bundle,graph).find(h=>h.id===a.home.id);
    if(home.cell===key(s,a.x,a.y)){
-    if(steps>=CITY_NPC_RULES.stepsPerTick||!canEnter(bundle,a,actors,player,doors))continue;
+    if(steps>=stepLimit||!canEnter(bundle,a,coarse?[...actors,...external]:actors,player,doors))continue;
     steps++;
     for(const kin of a.family?.kin||[]){
      const peer=actors.find(p=>p.id===kin.id);
@@ -264,7 +281,7 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
     reviewGoals(a,career(a).score);enterHome(a,minute);enterRoom(bundle,a);checkDeadline(a,minute);a.returning=false;used.delete(home.cell);changed=true;continue;
    }
    if(!a.path.length){
-    if(plans>=CITY_NPC_RULES.plansPerTick)continue;
+    if(plans>=planLimit)continue;
     plans++;a.path=cityRoutineSegment(graph,a,home,occupied,CITY_NPC_RULES);
     if(!a.path.length){a.nextMove=now+800;continue;}
    }
@@ -273,7 +290,7 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
    const at=key(s,a.x,a.y);
    if(at===job.cell){
     if(needsWorkshop(a)){
-     if(steps>=CITY_NPC_RULES.stepsPerTick)continue;
+     if(steps>=stepLimit)continue;
      if(startWorkshop(bundle,a,job,[...actors,...external],player,doors,now)){
       steps++;used.delete(at);reserved.add(at);changed=true;
      }else a.nextMove=now+880;
@@ -282,13 +299,13 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
     deliver(a,clock.day,clock.hour,points,at,a.market,actors);a.delivery=null;a.nextMove=now+800;changed=true;continue;
    }
    if(!a.path.length){
-    if(plans>=CITY_NPC_RULES.plansPerTick)continue;
+    if(plans>=planLimit)continue;
     plans++;a.path=cityRoutineSegment(graph,a,job,occupied,CITY_NPC_RULES);
     if(!a.path.length){a.nextMove=now+800;continue;}
    }
   }
   if(remote){
-   if(steps>=CITY_NPC_RULES.stepsPerTick)continue;
+   if(steps>=stepLimit)continue;
    a.lastDistantStep=minute;
    const at=key(s,a.x,a.y);
    const target=routines.stations.find(st=>st.kind==="drink"&&a.vitals.hydration<=50&&st.distances[at]>2);
@@ -298,7 +315,7 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
    a.path=[next];a.goal=null;a.goalName=null;
   }
   if(!a.path.length){
-   if(plans>=CITY_NPC_RULES.plansPerTick)continue;plans++;
+   if(plans>=planLimit)continue;plans++;
    if(routines){
     if(a.routine&&!cityRoutineWanted(a,clock))releaseCityRoutine(a);
     const candidate=chooseCityRoutine(graph,a,actors,clock,occupied,playerTask);
@@ -319,19 +336,91 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
    }
    if(!a.path.length&&!plan(graph,a,occupied)){a.nextMove=now+800;continue;}
   }
-  if(steps>=CITY_NPC_RULES.stepsPerTick)continue;
-  const old=key(s,a.x,a.y),next=a.path[0];
+  if(steps>=stepLimit)continue;
+  const old=key(s,a.x,a.y);let next=a.path[0];
   if(occupied.has(next)||!graph.neighbors(old).includes(next)){
    a.nextMove=now+450;
    if(++a.blockedAttempts>=2){a.path=[];a.goal=null;if(a.routine&&routines){releaseCityRoutine(a,minute);changed=true;}else{a.goalName=null;a.blockedAttempts=0;}}
    continue;
   }
-  const p=coords(s,next);if(!outdoors||old!==key(s,player.x,player.y))used.delete(old);used.add(next);
-  a.fromX=a.x;a.fromY=a.y;a.x=p.x;a.y=p.y;a.direction=dirs.find(([dx,dy])=>dx===a.x-a.fromX&&dy===a.y-a.fromY)[2];
-  a.started=now;a.duration=Math.round(380/a.needPace);a.path.shift();a.blockedAttempts=0;a.seed=roll(a.seed);
+  // S2 crosses only a bounded legal segment per quarter-hour, not a rendered
+  // sequence of footsteps. Every edge and occupied cell is still checked.
+  let prior=old,walked=0;
+  const budget=coarse?Math.max(1,Math.floor(10*a.needPace)):1;
+  while(walked<budget&&a.path.length){
+   const cell=a.path[0];
+   if(occupied.has(cell)||!graph.neighbors(prior).includes(cell))break;
+   const from=coords(s,prior),p=coords(s,cell);
+   a.fromX=from.x;a.fromY=from.y;a.x=p.x;a.y=p.y;
+   a.direction=dirs.find(([dx,dy])=>dx===a.x-a.fromX&&dy===a.y-a.fromY)[2];
+   a.path.shift();prior=cell;next=cell;walked++;a.seed=roll(a.seed);
+  }
+  if(!outdoors||old!==key(s,player.x,player.y))used.delete(old);used.add(next);
+  a.started=coarse?-1:now;a.duration=Math.round(380/a.needPace);a.blockedAttempts=0;
   if(!a.path.length){a.goal=null;const st=a.routine&&routines?.byId.get(a.routine.stationId);if(st&&next===st.cell)arriveCityRoutine(graph,a,st);else if(!st)a.goalName=null;a.nextMove=now+Math.round((700+a.seed%1100+(routines&&!st&&cityDayPhase(clock)==="night"?400:0))/a.needPace);}else a.nextMove=now+Math.round((430+a.seed%160)/a.needPace);
   if(fleeing)a.nextMove=now+a.duration+30;
   steps++;changed=true;
  }
  cursors.set(actors,(start+1)%actors.length);return changed;
+}
+
+// DNS 3.0 S2: one campaign clock, existing city economy and physical station
+// claims. No wall-clock progression and no second population or market.
+export const CITY_AWAY_BATCH=360;
+export function cityClockAt(minute){return {day:Math.floor(minute/1440)+1,hour:Math.floor(minute%1440/60),minute:minute%60};}
+function validSimMinute(value,now){return Number.isSafeInteger(value)&&value>=0&&now!==null&&value<=now;}
+function savedCursor(bundle,saved,clock){
+ const now=gameMinute(clock);
+ return bundle&&saved?.version===CITY_NPC_RULES.version&&saved.map===bundle.manifest.mapId&&saved.mapRevision===bundle.manifest.mapRevision&&validSimMinute(saved.simMinute,now)?saved.simMinute:null;
+}
+export function cityBackgroundRestoreClock(bundle,saved,clock){
+ const cursor=savedCursor(bundle,saved,clock);return cursor===null?clock:cityClockAt(cursor);
+}
+function advanceCityNeeds(actors,elapsed,player=null){
+ for(const a of actors){
+  const local=player?.map===a.map&&!player.floor&&nearSector(a,player);
+  advanceNeeds(a,elapsed,local&&a.path.length?"normal":"low");a.needPace=cityNpcNeedPace(a.vitals);
+ }
+}
+export function advanceCityAway(bundle,actors,from,to,{doors={},player=null,external=[],playerTask=null}={}){
+ if(!bundle||!validSimMinute(from,to)||!Number.isSafeInteger(to))return from;
+ const end=Math.min(to,from+CITY_AWAY_BATCH);
+ // A virtual focus has no collision cell and cannot reserve a station. For
+ // actual arrival, keep the hero's tile free while replaying the past.
+ const focus=bundle.scenes.has(player?.map)?player:{map:bundle.manifest.mapId,floor:0,x:-1000,y:-1000};
+ for(let t=from;t<end;){
+  const next=Math.min(end,t+15-t%15),elapsed=next-t,clock=cityClockAt(next);
+  advanceCityNeeds(actors,elapsed);
+  advanceCityBackgroundRoutines(bundle,actors,elapsed,clock,null,playerTask);
+  if(next%15===0)stepCityBackground(bundle,actors,focus,doors,0,clock,null,null,external,playerTask,true);
+  t=next;
+ }
+ // Real-time movement timers from S1/S2 must never delay re-entry.
+ for(const a of actors){a.started=-1;a.nextMove=0;a.fromX=a.x;a.fromY=a.y;}
+ return end;
+}
+export function createCityBackgroundClock(){
+ let cursor=null,wasActive=false,pending=false;
+ return {
+  restore(bundle,saved,clock){cursor=savedCursor(bundle,saved,clock);wasActive=false;pending=false;},
+  checkpoint(){return cursor;},
+  pending(){return pending;},
+  sync(bundle,actors,clock,{active=false,player=null,doors={},external=[],incident=null,playerTask=null}={}){
+   const now=gameMinute(clock);
+   if(!bundle||now===null)return {elapsed:0,pending:false};
+   if(cursor!==null&&!validSimMinute(cursor,now)){cursor=now;wasActive=false;}
+   // Start an unvisited city's simulation at first visit (old saves migrate
+   // without inventing wages or deliveries before the recorded time).
+   if(cursor===null){if(active)cursor=now;wasActive=Boolean(active);pending=false;return {elapsed:0,pending};}
+   let elapsed=0;
+   if(active&&wasActive&&!pending){
+    elapsed=now-cursor;
+    if(elapsed){advanceCityNeeds(actors,elapsed,player);advanceCityBackgroundRoutines(bundle,actors,elapsed,clock,incident,playerTask);}
+    cursor=now;
+   }else if(cursor<now)cursor=advanceCityAway(bundle,actors,cursor,now,{doors,player,external,playerTask:active?playerTask:null});
+   pending=cursor!==now;
+   wasActive=Boolean(active&&!pending);
+   return {elapsed,pending};
+  }
+ };
 }
