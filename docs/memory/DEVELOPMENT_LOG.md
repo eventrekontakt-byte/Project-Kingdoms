@@ -699,3 +699,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 2026-12-29 · 0.5.0.17 · Animacja CTL, atlas i sześć wydarzeń. Wznowiono po przerwaniu, testy w CI. Obciążenie umiarkowane.
 
 2026-12-29 · 0.5.0.18 · 24 spotkania w podróży, historia i czas dotarcia. Testy losowania oraz kampanii. Obciążenie umiarkowane.
+
+2026-12-30 · 0.5.0.19 · Zagrożenia, 30 spotkań, testy cech. 41 zestawów Node OK. Obciążenie umiarkowane.

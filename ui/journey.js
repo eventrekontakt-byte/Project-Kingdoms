@@ -1,3 +1,7 @@
+import {developedAttributes} from "../systems/progression.js?v=1.0.0";
+import {conditionAttributes} from "../systems/vitals.js?v=1.3.4";
+import {socialChance,resolveSocialCheck,SOCIAL_SKILLS} from "../systems/social-checks.js?v=1.0.0";
+import {ATTRIBUTES} from "../systems/hero-profile.js?v=1.2.0";
 import {atlasRoute} from "../engine/world-atlas.js?v=2.0.0";
 import {regionalPolyline} from "../engine/atlas-projection.js?v=1.0.0";
 
@@ -25,8 +29,32 @@ const stories=[
  {id:"lights",when:"night",title:"Latarnie straży",body:"Na zboczu migają trzy światła. Dowódca patrolu proponuje wspólny marsz drogą służbową.",action:"Dołącz do patrolu",cost:-14},
  {id:"scribe",when:"day",title:"Listy na wietrze",body:"Podmuch zerwał rzemień torby posłańca. Zapieczętowane listy wirują nad rowem.",action:"Pozbieraj listy",cost:8,reward:"4 monety",item:"coins",qty:4},
  {id:"pilgrims",title:"Pęknięte nosidła",body:"Pielgrzymi niosą chorego na prowizorycznych noszach. Jeden z drążków pękł. W pobliżu rośnie młoda leszczyna.",action:"Napraw nosze",cost:16,reward:"chleb i podziękowanie",item:"bread",qty:1},
- {id:"scout",title:"Zwiadowczyni na trakcie",body:"Zwiadowczyni zawraca podróżnych sprzed osuwiska. Zna przejście, którego jeszcze nie ma na mapach.",action:"Rusz za zwiadowczynią",cost:-10}
+ {id:"scout",title:"Zwiadowczyni na trakcie",body:"Zwiadowczyni zawraca podróżnych sprzed osuwiska. Zna przejście, którego jeszcze nie ma na mapach.",action:"Rusz za zwiadowczynią",cost:-10},
+ {id:"falseToll",title:"Fałszywi poborcy",body:"Dwaj uzbrojeni ludzie żądają myta. Na ich pieczęci brakuje korony. Za wozem widać związanego kupca.",action:"Zdemaskuj oszustów",stat:"CHA",skill:"persuasion",other:"Przetnij więzy ukradkiem",alt:"DEX",win:"Kupiec odzyskuje wolność i płaci ci za ratunek.",loss:"Bandyci zauważają twój ruch. Jeden uderza cię rękojeścią, zanim znikasz w zaroślach.",damage:6,item:"coins",qty:14,reward:"14 monet"},
+ {id:"wolfPack",terrain:"forest",title:"Wataha na przecince",body:"Wilki odcinają odwrót rannemu łucznikowi. Największy z nich już szykuje się do skoku.",action:"Zasłoń łucznika konarem",stat:"STR",other:"Znajdź lukę w okrążeniu",alt:"PER",win:"Łucznik uchodzi cało. Na pożegnanie oddaje ci zapas strzał.",loss:"Wilk chwyta cię za łydkę. Łucznik odpędza go ostatnią strzałą.",damage:9,item:"arrow",qty:8,reward:"8 strzał"},
+ {id:"boarCharge",title:"Szarża dzika",body:"Z pobocza wypada dzik. Za tobą stoi myśliwy z nogą uwięzioną w sidłach.",action:"Zwab dzika za drzewo",stat:"DEX",other:"Rozegnij sidła",alt:"STR",win:"Myśliwy wdrapuje się na drzewo i dzieli się z tobą prowiantem.",loss:"Kieł rozcina ci bok, zanim udaje się schronić na skarpie.",damage:8,item:"dried-meat",qty:2,reward:"2 porcje suszonego mięsa"},
+ {id:"fordRaid",terrain:"water",title:"Zasadzka na brodzie",body:"Z trzcin lecą strzały. Przewoźnik leży za burtą łodzi, a na brzegu napastnicy odcinają drogę do liny.",action:"Zastrasz napastników",stat:"STR",skill:"intimidation",other:"Przemknij pod osłoną burty",alt:"DEX",win:"Łódź odbija od brzegu. Przewoźnik wypłaca ci część utargu.",loss:"Strzała muska ci ramię. Przez mokradła wracasz na trakt.",damage:7,item:"coins",qty:12,reward:"12 monet"},
+ {id:"ridgeAmbush",terrain:"rock",title:"Głazy nad traktem",body:"Na zboczu rozbójnicy podważają głazy. Karawana pod tobą wciąż jedzie prosto w pułapkę.",action:"Wypatrz bezpieczny przesmyk",stat:"PER",other:"Pokieruj odwrotem",alt:"LDR",win:"Wozy kryją się pod nawisem. Górnicy zostawiają ci część ładunku.",loss:"Odłamek skały trafia cię w bark. Przeczekujesz osuwisko za wozem.",damage:10,item:"iron-ore",qty:3,reward:"3 sztuki rudy żelaza"},
+ {id:"nightBlades",when:"night",title:"Ostrza w ciemności",body:"Ktoś przewrócił latarnię przed obozem. W ciemności słychać kroki i szczęk wyciąganych noży.",action:"Zaalarmuj straż",stat:"LDR",other:"Odszukaj napastnika po śladach",alt:"PER",win:"Strażnicy przeganiają rabusiów. Medyk uzupełnia twoje zapasy.",loss:"W zamieszaniu ostrze rozcina ci przedramię. Straż nadchodzi chwilę później.",damage:7,item:"bandage",qty:3,reward:"3 bandaże"}
 ];
+export function roadOptions(player,event){
+ const values=conditionAttributes(developedAttributes(player),player);
+ return [event.stat,event.alt].map((attribute,i)=>{
+  const skill=i===0&&event.skill;
+  const social=skill?{attribute,skill,difficulty:5}:null;
+  const chance=social?socialChance(player,social).chance:Math.max(10,Math.min(95,Math.round(50+4*(values[attribute]-10))));
+  return {label:i?event.other:event.action,stat:skill?SOCIAL_SKILLS[skill]:ATTRIBUTES[attribute],chance,social};
+ });
+}
+export function resolveDanger(player,event,index,random=Math.random){
+ if(index===2)return {cost:25,message:"Omijasz niebezpieczeństwo boczną drogą. Tracisz 25 minut."};
+ const option=roadOptions(player,event)[index];
+ const success=option.social?resolveSocialCheck(player,option.social,random).success:random()*100<option.chance;
+ if(success)return {cost:5,item:event.item,qty:event.qty,message:event.win+" Zyskujesz "+event.reward+". Postój trwa 5 minut."};
+ const damage=Math.max(0,Math.min(event.damage,player.vitals.hp-1));
+ player.vitals.hp-=damage;
+ return {cost:15,damage,message:event.loss+" Tracisz "+damage+" PŻ i 15 minut."};
+}
 export function rollRoadEvent(minutes,terrain,random=Math.random,clock={hour:12,minute:0},recent=[]){
  if(random()>=Math.min(.72,.26+minutes/360))return null;
  const at=.32+.32*random(),time=(clock.hour*60+clock.minute+Math.floor(minutes*at))%1440;
@@ -34,7 +62,7 @@ export function rollRoadEvent(minutes,terrain,random=Math.random,clock={hour:12,
  const pool=stories.filter(e=>(!e.terrain||e.terrain===terrain)&&(!e.when||e.when===period)&&!recent.includes(e.id));
  const weighted=pool.concat(pool.filter(e=>e.terrain));
  const event=weighted[Math.floor(random()*weighted.length)];
- return {...event,cost:Math.max(event.cost,-Math.floor(minutes*.25)),at};
+ return {...event,cost:Math.max(event.cost??0,-Math.floor(minutes*.25)),at};
 }
 export function rememberRoadEvent(recent,id){
  return [...recent.filter(x=>x!==id),id].slice(-4);
@@ -101,7 +129,7 @@ function drawMap(c,w,h,path,image,position,drawHero,elapsed){
  if(!frame){c.fillStyle="#fff1ba";c.beginPath();c.arc(x,y,6,0,Math.PI*2);c.fill();}
  return frame;
 }
-export async function playJourney({atlas,from,to,route,minutes,drawHero,clock,recent,onEncounter,random=Math.random}){
+export async function playJourney({atlas,from,to,route,minutes,drawHero,player={vitals:{hp:100}},clock,recent,onEncounter,random=Math.random}){
  const path=journeyPath(atlas,from,to,route),sample=measurePath(path.points);
  const event=rollRoadEvent(minutes,path.terrain,random,clock,recent);
  const image=new Image();
@@ -143,6 +171,27 @@ export async function playJourney({atlas,from,to,route,minutes,drawHero,clock,re
        if(answered)return;answered=true;choice=selected;box.hidden=true;skip.disabled=false;previous=null;elapsed=duration*event.at;
        skip.focus();frame=requestAnimationFrame(tick);
       };
+      if(event.damage){
+       el("section small").textContent="ZAGROŻENIE NA SZLAKU";
+       el("p").textContent+=" Sukces daje "+event.reward+" (+5 min). Porażka kosztuje do "+event.damage+" PŻ i 15 min.";
+       const alt=document.createElement("button");alt.type="button";alt.id="roadAlt";pass.before(alt);
+       const options=roadOptions(player,event);
+       let decided=false;
+       [accept,alt,pass].forEach((b,index)=>{
+        const opt=options[index];
+        b.textContent=opt?opt.label+" · "+opt.stat+" "+opt.chance+"%":"Bezpieczne obejście · +25 min";
+        b.onclick=()=>{
+         if(decided)return;
+         decided=true;
+         const result=resolveDanger(player,event,index,random);
+         el("p").textContent=result.message;
+         accept.remove();alt.remove();pass.remove();
+         const next=document.createElement("button");next.type="button";next.id="roadContinue";next.textContent="Kontynuuj podróż";
+         next.onclick=()=>resume(result);box.append(next);next.focus();
+        };
+       });
+       pass.focus();return;
+      }
       accept.onclick=()=>resume(event);pass.onclick=()=>resume(null);pass.focus();return;
      }
      if(progress>=1){if(event)onEncounter?.(event.id);resolve(choice);return;}
