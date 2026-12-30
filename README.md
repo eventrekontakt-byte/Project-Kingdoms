@@ -1,3 +1,7 @@
+# Alpha 0.5.1.0 — Dynamic NPC System 3.0: życie poza mapą
+
+Imienni mieszkańcy Brzeziny, Koronogrodu i osad danych rozliczają czas kampanii poza aktualną mapą. S2 korzysta z istniejących harmonogramów, produkcji, płac, dostaw, zasobów, posiłków i potrzeb. Po powrocie przechodzi do normalnej symulacji lokalnej. Zapis zachowuje ostatnią rozliczoną minutę; starszy zapis działa bez retroaktywnego naliczania. Pilot obejmuje imiennych mieszkańców, a nie całą populację. [Raport](docs/DNS-3-0-0510.md).
+
 # Alpha 0.5.0.20 — Walka na szlaku
 
 W sześciu zagrożeniach gracz może stanąć do walki. Na fragmencie mapy AGES walczy z jednym napastnikiem. Może użyć ciosu, silnego ciosu, bloku, odczekać lub wycofać się. Przed atakiem nadal może wybrać próbę cechy lub obejście.

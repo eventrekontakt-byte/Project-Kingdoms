@@ -691,3 +691,5 @@ Checkpoint kopalni i nowych rud; kontekst umiarkowany, pojemność nieustalona. 
 2026-12-30 · 0.5.0.19 · Zagrożenia, 30 spotkań, testy cech. 41 zestawów Node OK. Obciążenie umiarkowane.
 
 2026-12-30 · 0.5.0.20 · Grywalne zasadzki na szlaku. 42 zestawy Node OK. Obciążenie umiarkowane.
+
+2026-12-30 · 0.5.1.0 · DNS 3.0 S2 imiennych mieszkańców, wspólne harmonogramy/rynek, zapis kursora. 48 zestawów Node PASS. CI przed odbiorem. Obciążenie wysokie.

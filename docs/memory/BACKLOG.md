@@ -1,3 +1,9 @@
+# Alpha 0.5.1.0 — DNS 3.0
+
+- P0: CI i odbiór ręczny 0.5.1.0, zachować bramki 0.5.0.
+- 0.5.1.1: proceduralni mieszkańcy Koronogrodu (24), S2 z faktycznymi zapasami i rezerwacjami, zapis/odtworzenie, zachowanie tożsamości. Następnie dostęp do stanowisk poza mapą, zmiany zawodów/pracodawców, przeprowadzki, podróże, kontrakty, S3.
+- Nie duplikować imiennego S2 wdrożonego w 0.5.1.0. [Raport](../DNS-3-0-0510.md).
+
 # Alpha 0.5.0.20 — Walka na szlaku
 
 W sześciu zagrożeniach gracz może stanąć do walki. Na fragmencie mapy AGES walczy z jednym napastnikiem. Może użyć ciosu, silnego ciosu, bloku, odczekać lub wycofać się. Przed atakiem nadal może wybrać próbę cechy lub obejście.

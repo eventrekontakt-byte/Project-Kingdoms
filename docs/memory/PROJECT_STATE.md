@@ -1,7 +1,9 @@
-# Alpha 0.5.0.20 — Walka na szlaku
+# Alpha 0.5.1.0 — DNS 3.0, pierwsza partia S2
 
-W sześciu zagrożeniach gracz może stanąć do walki. Na fragmencie mapy AGES walczy z jednym napastnikiem. Może użyć ciosu, silnego ciosu, bloku, odczekać lub wycofać się. Przed atakiem nadal może wybrać próbę cechy lub obejście.
+Zakończono partię 0.5.0 (14 lokacji, atlas, 30 spotkań i walka na drodze; ręczny odbiór map nadal otwarty). Zgodnie z D029 rozpoczęto 0.5.1.
 
-Starcie wykorzystuje regionalny system walki. Pole bitwy powstaje na jednej z pięciu istniejących map w oddzielnej kopii stanu. Pojedynczy przeciwnik reprezentuje zagrożenie. Aktywni towarzysze pomagają według rozkazów. Pozycje podróży i populacje map pozostają osobne. Zużycie wyposażenia, zdrowie i energia przechodzą do zapisu po dotarciu. Zwycięstwo lub przepędzenie wroga daje nagrodę za 10 minut. Odwrót kosztuje 25 minut, porażka 45 minut i pozostawia bohatera z 1 PŻ przed rozliczeniem czasu.
+Imienne populacje Brzeziny, Koronogrodu i osad MFS: czas kampanii poza mapą, siatka S2 15 min, istniejące harmonogramy, potrzeby, rynek, produkcja, płace, dostawy i posiłki. Wspólny znacznik simMinute per osada w zapisie wersji 1; stare zapisy bez naliczania wstecz. W pamięci osady aktualizują się poza mapą, z archiwum — przy odtworzeniu. Zaległość dzielona na doby; bez zdalnego chodzenia, z zachowaniem pozycji, tożsamości i pamięci.
 
-Lokalnie 42 zestawy Node OK. Test road-fight obejmuje wszystkie sześć zagrożeń. Test kampanii wymusza zasadzkę w drodze do Boru i sprawdza wznowienie. Do ręcznego odbioru na urządzeniach pozostają sterowanie i czytelność.
+48 zestawów Node PASS, generator release/offline --check PASS (103 moduły, 933 URL). [Raport](../DNS-3-0-0510.md). CI i ręczny odbiór PC/Android jeszcze niepotwierdzone dla tej partii.
+
+Następne: 0.5.1.1 — S2 dla proceduralnych mieszkańców miasta, rzeczywiste zasoby i stanowiska, testy powrotu. Potem zmiany pracy/pracodawcy, podróże i przeprowadzki, umowy i dalszy S3 zgodnie z D029. Nie rozszerzać głównej fabuły poza Gogosa.

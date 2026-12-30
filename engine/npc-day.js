@@ -30,6 +30,13 @@ function timetable(a,clock,market){
  if(t<1200+offset)return "supper";
  return "rest";
 }
+// S2: evaluate the existing authored schedule without moving the rendered actor.
+export function residentAwayPhase(a,clock,market){
+ if(!a.bed||!a.job||!Number.isInteger(a.offset))return null;
+ const phase=timetable(a,clock,market),target=destination(a,phase);
+ if(!target)return null;
+ return {...a,...target,phase,activity:status[phase],arrived:true,waiting:false,errandReady:phase==="errand",justAte:false};
+}
 export function onDuty(a,clock){
  const t=clock.hour*60+clock.minute,offset=a.offset||0;
  return a.phase==="work"&&a.working&&same(a,a.job)&&t>=405+offset&&t<1050+offset&&!(t>=720+offset&&t<780+offset);
