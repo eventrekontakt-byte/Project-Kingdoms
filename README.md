@@ -1,3 +1,7 @@
+# Alpha 0.5.0.20 — Walka na szlaku
+
+W sześciu zagrożeniach gracz może stanąć do walki. Na fragmencie mapy AGES walczy z jednym napastnikiem. Może użyć ciosu, silnego ciosu, bloku, odczekać lub wycofać się. Przed atakiem nadal może wybrać próbę cechy lub obejście.
+
 # Alpha 0.5.0.19 — Zagrożenia na szlaku
 
 Pula obejmuje 30 spotkań. Fałszywi poborcy, szarża dzika, wataha, zasadzka na brodzie, głazy nad traktem i nocny napad dają po dwie opcje zależne od postaci oraz bezpieczne obejście za 25 minut.

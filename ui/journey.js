@@ -129,7 +129,7 @@ function drawMap(c,w,h,path,image,position,drawHero,elapsed){
  if(!frame){c.fillStyle="#fff1ba";c.beginPath();c.arc(x,y,6,0,Math.PI*2);c.fill();}
  return frame;
 }
-export async function playJourney({atlas,from,to,route,minutes,drawHero,player={vitals:{hp:100}},clock,recent,onEncounter,random=Math.random}){
+export async function playJourney({atlas,from,to,route,minutes,drawHero,battle,player={vitals:{hp:100}},clock,recent,onEncounter,random=Math.random}){
  const path=journeyPath(atlas,from,to,route),sample=measurePath(path.points);
  const event=rollRoadEvent(minutes,path.terrain,random,clock,recent);
  const image=new Image();
@@ -177,17 +177,33 @@ export async function playJourney({atlas,from,to,route,minutes,drawHero,player={
        const alt=document.createElement("button");alt.type="button";alt.id="roadAlt";pass.before(alt);
        const options=roadOptions(player,event);
        let decided=false;
+       const fightButton=document.createElement("button");fightButton.type="button";fightButton.id="roadFight";fightButton.textContent="Stań do walki · odwrót możliwy";
+       if(battle)pass.before(fightButton);
+       const showResult=result=>{
+        el("p").textContent=result.message;
+        accept.remove();alt.remove();pass.remove();fightButton.remove();
+        const next=document.createElement("button");next.type="button";next.id="roadContinue";next.textContent="Kontynuuj podróż";
+        next.onclick=()=>resume(result);box.append(next);next.focus();
+       };
+       fightButton.onclick=async()=>{
+        if(decided)return;
+        decided=true;fightButton.textContent="Przygotowanie terenu…";
+        try{
+         const arena=await battle(event);
+         const result=await playRoadFight(panel,canvas,arena);
+         showResult(result);
+        }catch(error){
+         decided=false;fightButton.remove();el("p").textContent="Nie udało się przygotować starcia. Wybierz inną drogę.";
+         console.error(error);
+        }
+       };
        [accept,alt,pass].forEach((b,index)=>{
         const opt=options[index];
         b.textContent=opt?opt.label+" · "+opt.stat+" "+opt.chance+"%":"Bezpieczne obejście · +25 min";
         b.onclick=()=>{
          if(decided)return;
          decided=true;
-         const result=resolveDanger(player,event,index,random);
-         el("p").textContent=result.message;
-         accept.remove();alt.remove();pass.remove();
-         const next=document.createElement("button");next.type="button";next.id="roadContinue";next.textContent="Kontynuuj podróż";
-         next.onclick=()=>resume(result);box.append(next);next.focus();
+         showResult(resolveDanger(player,event,index,random));
         };
        });
        pass.focus();return;
@@ -201,4 +217,52 @@ export async function playJourney({atlas,from,to,route,minutes,drawHero,player={
    frame=requestAnimationFrame(tick);
   });
  }finally{cancelAnimationFrame(frame);panel.close();panel.remove();}
+}
+
+function playRoadFight(panel,canvas,{fight,render}){
+ const section=panel.querySelector("section"),bar=panel.querySelector("footer"),heading=panel.querySelector("strong");
+ const title=heading.textContent;
+ const controls=document.createElement("div");controls.id="roadFightControls";
+ controls.innerHTML='<output aria-live="polite"></output><div></div>';
+ bar.hidden=true;section.hidden=true;panel.append(controls);
+ const output=controls.querySelector("output"),buttons=controls.querySelector("div");
+ heading.textContent=fight.name+" · Starcie na szlaku";
+ const ctx=canvas.getContext("2d");
+ let frame,done=false,busy=false;
+ return new Promise((resolve,reject)=>{
+  function finish(result,error){
+   if(done)return;
+   done=true;cancelAnimationFrame(frame);controls.remove();bar.hidden=false;section.hidden=false;heading.textContent=title;
+   if(error)reject(error);else resolve(result);
+  }
+  function draw(now){
+   if(done)return;
+   try{
+    const w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(devicePixelRatio||1,2);
+    if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);}
+    ctx.setTransform(r,0,0,r,0,0);render(ctx,w,h,now);
+    frame=requestAnimationFrame(draw);
+   }catch(error){finish(null,error);}
+  }
+  function update(message){
+   const hp=fight.battle.player.vitals;
+   output.textContent="PŻ "+Math.ceil(hp.hp)+" · Energia "+Math.floor(hp.energy)+" · "+message;
+   for(const b of buttons.children)b.disabled=!fight.ready&&b.dataset.action!=="escape"&&b.dataset.action!=="wait";
+  }
+  for(const [action,label] of [["light","Cios"],["heavy","Silny cios"],["block","Blok"],["wait","Odczekaj"],["escape","Ucieczka +25 min"]]){
+   const b=document.createElement("button");b.type="button";b.dataset.action=action;b.textContent=label;buttons.append(b);
+   b.onclick=()=>{
+    if(done||busy)return;
+    busy=true;
+    try{
+     const {message,result}=fight.act(action);
+     if(result){finish(result);return;}
+     update(message||"Obserwujesz przeciwnika.");
+     setTimeout(()=>{busy=false;},250);
+    }catch(error){finish(null,error);}
+   };
+  }
+  update("Wybierz akcję. Odczekaj, aby odzyskać gotowość.");
+  draw(performance.now());
+ });
 }

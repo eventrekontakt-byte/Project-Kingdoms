@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {loadAgesDev} from "../engine/mfs/ages-dev-r050020.js";
+import {registerMfs,mfsScene} from "../engine/mfs/core.js?v=0.3.29";
+import {battleMap,threats,createRoadFight} from "../systems/road-fight.js";
+import {normalizeEncounter,JASON} from "../systems/party-combat.js";
+import {normalizeVitals} from "../systems/vitals.js";
+import {normalizeInventory} from "../systems/inventory.js";
+import {defaultProfile} from "../systems/hero-profile.js";
+const base=new URL("../maps/",import.meta.url).href;
+for(const id of Object.keys(threats)){
+ const event={id,item:"coins",qty:5,reward:"5 monet"},map=battleMap(event);
+ const {bundle}=await loadAgesDev(base,async u=>({ok:true,json:async()=>JSON.parse(await readFile(new URL(u),"utf8"))}),map);
+ if(!mfsScene(map))registerMfs(bundle);
+ const scene=bundle.scenes.get(map),player={map:"prologue_001",floor:0,x:10,y:11,heroProfile:defaultProfile()};
+ player.vitals=normalizeVitals({},player);
+ const inventory=normalizeInventory([{itemId:"sword"}]);
+ const s={player,inventory,equipment:{mainHand:inventory[0].uid},clock:{day:1,hour:11,minute:0},objects:{untouched:true},encounter:normalizeEncounter({version:1,members:[JASON],actors:{[JASON]:{map:player.map,x:11,y:11,order:"assist"}}})};
+ const f=createRoadFight(s,scene,event);
+ assert.equal(f.party.length,1);assert.equal(f.enemy.species,threats[id]);
+ let result;
+ for(let i=0;i<50&&!result;i++)({result}=f.act(f.ready?"light":"wait"));
+ assert.ok(result?.item,id);assert.equal(f.act("escape").result,result);
+ assert.equal(player.x,10);assert.equal(s.encounter.actors[JASON].map,"prologue_001");assert.deepEqual(s.objects,{untouched:true});
+ s.encounter.members=[];
+ const solo=createRoadFight(s,scene,event);assert.equal(solo.party.length,0);
+ assert.equal(solo.act("escape").result.cost,25);
+ const down=createRoadFight(s,scene,event);down.battle.player.vitals.hp=1;
+ let loss;for(let i=0;i<40&&!loss;i++)loss=down.act("wait").result;
+ assert.equal(loss?.cost,45);assert.equal(player.vitals.hp,1);
+ console.log("PASS",id,map);
+}

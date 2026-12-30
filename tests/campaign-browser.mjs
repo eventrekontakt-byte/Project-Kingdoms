@@ -14,6 +14,12 @@ try{
  const legacy=JSON.stringify({schema:10,savedAt:"2026-01-01T00:00:00Z",state:{player:{map:"city_001",floor:0,x:6,y:75,isolationProbe:"legacy-only",prologue:{id:"prl-caravan-v1",intro:"complete"}},clock:{day:4,hour:9,minute:0},inventory:["legacy"]}});
  await page.addInitScript(()=>localStorage.setItem("kingdoms-tutorial-v1",JSON.stringify({enabled:false,seen:[]})));
  await page.addInitScript(raw=>{if(!localStorage.getItem("project-kingdoms-alpha-01"))localStorage.setItem("project-kingdoms-alpha-01",raw);},legacy);
+ // Fix just the outbound encounter type. Keep the actual AGES renderer, combat and save path.
+ await page.route("**/ui/journey-r050020.js?v=050020",async route=>{
+  const response=await route.fetch();
+  const body=(await response.text()).replace("const event=rollRoadEvent(minutes,path.terrain,random,clock,recent);",'const event=to==="forest_crown_001"?{...stories.find(e=>e.id==="falseToll"),at:.55}:rollRoadEvent(minutes,path.terrain,random,clock,recent);');
+  await route.fulfill({response,body});
+ });
  let releaseBoot;const bootGate=new Promise(r=>{releaseBoot=r;});await page.route("**/maps/world.json",async route=>{await bootGate;await route.continue();});
  await page.goto("http://127.0.0.1:8000/",{waitUntil:"commit"});await page.locator("#bootLoading").waitFor({state:"visible"});assert.ok(await page.locator("#bootContinue").isHidden());assert.ok(await page.locator("#narrativeScreen").isHidden());assert.match(await page.locator("#bootLoading").textContent(),/Krzysztof Linde Production/);releaseBoot();await page.locator("#bootContinueButton").waitFor({state:"visible",timeout:120000});assert.equal(await page.locator("#bootContinueButton").innerText(),"Dotknij aby kontynuować");assert.ok(await page.locator("#bootContinue .boot-logo").isVisible());assert.match(await page.locator("#bootContinue .startup-wordmark").innerText(),/Project\s+Kingdoms/i);for(const size of [{width:1280,height:800},{width:394,height:853},{width:853,height:394}]){await page.setViewportSize(size);assert.ok(await page.locator("#bootContinue .loading-inner").evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.left>=0&&r.bottom<=innerHeight+1&&r.right<=innerWidth+1;}));}assert.ok(await page.locator("#mainMenu").isHidden());await page.locator("#bootContinueButton").click();await page.locator("#narrativeScreen").waitFor({state:"visible"});assert.equal(await page.locator("#narrativeCount").textContent(),"1 / 6");assert.match(await page.locator("#narrativeScreen").getAttribute("data-art"),/creation\.webp/);assert.ok(await page.locator("#narrativeVoice").isHidden());assert.ok(await page.locator("#narrativeScreen").evaluate(async el=>{const img=new Image();img.src=el.dataset.art;await img.decode();return img.naturalWidth===1600&&img.naturalHeight===900;}));await page.click("#narrativeNext");assert.equal(await page.locator("#narrativeCount").textContent(),"2 / 6");await page.click("#narrativeSkip");
  await page.waitForFunction(()=>!document.querySelector("#mainNew").disabled,{},{timeout:60000});
@@ -69,7 +75,7 @@ try{
  await create("Alpha","elf","slender","long","forest");
  // Deterministic encounter, including skipping, duplicate clicks and declining.
  const encounters=await page.evaluate(async()=>{
-  const {playJourney}=await import("/ui/journey-r050019.js?v=050019");
+  const {playJourney}=await import("/ui/journey-r050020.js?v=050020");
   const atlas=await (await fetch("/maps/atlas-region-v1.json")).json();
   const results=[],seen=[];
   for(const accept of [true,false]){
@@ -85,7 +91,7 @@ try{
  });
  assert.equal(encounters[0].item,"coins");assert.equal(encounters[0].cost,20);assert.equal(encounters[1],null);assert.deepEqual(encounters[2],["wagon","marks"]);
  const danger=await page.evaluate(async()=>{
-  const {playJourney,rollRoadEvent,journeyPath}=await import("/ui/journey-r050019.js?v=050019");
+  const {playJourney,rollRoadEvent,journeyPath}=await import("/ui/journey-r050020.js?v=050020");
   const atlas=await (await fetch("/maps/atlas-region-v1.json")).json();
   const from="brzezina_001",to="city_001",terrain=journeyPath(atlas,from,to).terrain;
   let pick=0;
@@ -124,6 +130,15 @@ try{
   await page.locator('[data-loc="'+target+'"]').click();
   await page.locator("#atlasTravel").click();
   await page.waitForFunction(()=>document.querySelector("#roadJourney")?.dataset.clip==="walk",null,{timeout:30000});
+  if(target==="crown-forest"){
+   await page.locator("#roadFight").click();
+   await page.locator("#roadFightControls").waitFor({state:"visible"});
+   await page.locator('[data-action="light"]').click();
+   await page.waitForTimeout(400);
+   const escape=page.locator('#roadFightControls [data-action="escape"]');
+   if(await escape.isVisible())await escape.click();
+   await page.locator("#roadContinue").click();
+  }
   await page.waitForFunction(()=>{
    const pass=document.querySelector("#roadPass");
    if(pass?.offsetWidth)pass.click();

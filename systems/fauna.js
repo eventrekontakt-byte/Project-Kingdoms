@@ -43,7 +43,7 @@ function findHome(scene,spec,used,player){
   }if(best)break;}if(best)break;
  }return best;
 }
-function makeActor(spec,home){const p=FAUNA_SPECIES[spec.species];return {id:spec.id,species:spec.species,x:home.x,y:home.y,homeX:home.x,homeY:home.y,hp:p.hp,direction:"south",mode:"idle",cooldown:0,turn:0,loot:normalizeInventory(p.loot.map(v=>({...v,origin:spec.id,owner:null,legal:"unknown"})))};}
+export function makeActor(spec,home){const p=FAUNA_SPECIES[spec.species];return {id:spec.id,species:spec.species,x:home.x,y:home.y,homeX:home.x,homeY:home.y,hp:p.hp,direction:"south",mode:"idle",cooldown:0,turn:0,loot:normalizeInventory(p.loot.map(v=>({...v,origin:spec.id,owner:null,legal:"unknown"})))};}
 // Lazy campaign-local initialization, never refresh a dead animal or reroll its resources.
 export function ensureFauna(state,scene){
  if(!active(state,scene))return null;
