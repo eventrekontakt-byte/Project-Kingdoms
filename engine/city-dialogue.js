@@ -1,7 +1,7 @@
 import {goalReply} from "./city-goals.js?v=1.0.0";
 import {opinion,reputation,checkDeadline} from "./city-reputation.js?v=1.1.0";
 import {bond} from "./city-bonds.js?v=1.0.0";
-import {career} from "./city-trade.js?v=1.7.0";
+import {career,role} from "./city-trade.js?v=1.7.0";
 import {heardNews} from "./city-rumors.js?v=1.0.0";
 // R9. Answers are derived from the speaker's own records, never the other NPC's attitude.
 import {canGreet,greetResident} from "./city-player.js?v=1.2.0";
@@ -54,7 +54,7 @@ export function askResident(state,n,actors,topic){
  if(topic==="work"){
   if(!n.account||!n.home)return answer("Dopiero rozglądam się za pracą.");
   const a=n.account,profile=career(n),{hour,day}=state.clock;
-  const trade=["Roznoszę przesyłki.","Wożę zboże do spichlerza.","Mielę zboże na mąkę.","Piekę chleb.","Zaopatruję halę targową w chleb.","Dowożę wodę na targ."][Number(n.id.slice(8))%6];
+  const trade=["Roznoszę przesyłki.","Wożę zboże do spichlerza.","Mielę zboże na mąkę.","Piekę chleb.","Zaopatruję halę targową w chleb.","Dowożę wodę na targ."][role(n)];
   let news;
   if(a.paid===day)news="Na dziś praca skończona. Zapłata już w kieszeni.";
   else if(a.parcel?.day===day&&hour<18)news=["Dziś niosę przesyłkę.","Wiozę zboże do spichlerza.","Z ziarnem idę do młyna.","Niosę mąkę do piekarni.","Niosę świeży chleb na targ.","Wiozę wodę do hali targowej."][a.parcel.kind];
@@ -67,7 +67,7 @@ export function askResident(state,n,actors,topic){
   else if(hour<profile.start)news="Zaczynam o "+profile.start+".00.";
   else if(profile.wait&&hour<12)news="Do południa wolę poczekać na pracę w swoim fachu.";
   else news="Jeśli trzeba, podejmę się też zwykłej dostawy.";
-  return answer(trade+" "+news+(privateDetails?" Mój stopień w zawodzie to "+profile.title.toLowerCase()+".":""));
+  return answer(trade+(n.employerName?" Moje miejsce pracy: "+n.employerName+".":"")+" "+news+(privateDetails?" Mój stopień w zawodzie to "+profile.title.toLowerCase()+".":""));
  }
  if(topic==="needs"){
   const key=cityNpcNeedsView(n).priority;

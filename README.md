@@ -1,3 +1,7 @@
+# Alpha 0.5.1.2 — DNS 3.0: autonomiczna kariera NPC
+
+NPC proceduralni wybierają zawód i miejsce pracy na podstawie realnych zapasów, konkurencji, kwalifikacji i portfela. Dotychczasowe doświadczenie pozostaje przypisane do właściwego fachu. Decyzje są ograniczane przez aktywne umowy i odstęp czasowy; nie powstaje drugi rynek ani fikcyjna płaca. [Raport](docs/DNS-3-0-0512.md).
+
 # Alpha 0.5.1.1 — Dynamic NPC System 3.0: żyjący Koronogród
 
 24 proceduralnych mieszkańców miasta i profile dzielnic MFS kontynuują pracę, dostawy, produkcję, zakup zapasów oraz odpoczynek poza aktualną mapą. S2 korzysta z istniejącej gospodarki, dostępów, stanowisk i prawdziwych zapasów. Zachowuje tożsamość i zapis czasu; przy powrocie przywraca lokalne zachowania. [Raport](docs/DNS-3-0-0511.md).

@@ -1,8 +1,8 @@
-# Alpha 0.5.1.1 — DNS 3.0
+# Alpha 0.5.1.2 — DNS 3.0: autonomiczna kariera NPC
 
-- P0: CI i odbiór ręczny 0.5.1.1, zachować bramki 0.5.0/0.5.1.0. 0.5.1.0: main 5e0a91c, 13/13 CI PASS.
-- 0.5.1.2: autonomiczne zatrudnienie i zmiana zawodu/pracodawcy na podstawie realnych kwalifikacji, zapotrzebowania i stanu kont. Współdzielić istniejący DNS i umowy. Dalsze przeprowadzki/podróże, firmy, kontrakty, S3 według D029.
-- S2 imiennych i proceduralnych NPC już wdrożone w 0.5.1.0–0.5.1.1. [Raport](../DNS-3-0-0511.md). Nie powielać rynku ani populacji.
+- P0: CI i odbiór ręczny 0.5.1.2. 0.5.1.1: main 11f2126, 13/13 CI PASS.
+- 0.5.1.3: autonomiczne podróże i przeprowadzki NPC: wspólne ID, majątek, rodzina i umowy; następnie firmy, kontrakty, wspólne stanowiska i S3 wg D029.
+- S2 i autonomiczne kariery proceduralne wdrożone w 0.5.1.0–0.5.1.2; nie powielać rynku, umów, populacji i pętli czasu.
 
 # Alpha 0.5.0.20 — Walka na szlaku
 
