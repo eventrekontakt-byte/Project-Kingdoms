@@ -1,9 +1,9 @@
-# Alpha 0.5.1.0 — DNS 3.0, pierwsza partia S2
+# Alpha 0.5.1.1 — DNS 3.0, proceduralne miasto S2
 
-Zakończono partię 0.5.0 (14 lokacji, atlas, 30 spotkań i walka na drodze; ręczny odbiór map nadal otwarty). Zgodnie z D029 rozpoczęto 0.5.1.
+0.5.1.0 scalono (main 5e0a91c, 13/13 CI PASS po ponowieniu AGES Wild). Imienne populacje Brzeziny, Koronogrodu i MFS zachowują S2, rynek i kursor.
 
-Imienne populacje Brzeziny, Koronogrodu i osad MFS: czas kampanii poza mapą, siatka S2 15 min, istniejące harmonogramy, potrzeby, rynek, produkcja, płace, dostawy i posiłki. Wspólny znacznik simMinute per osada w zapisie wersji 1; stare zapisy bez naliczania wstecz. W pamięci osady aktualizują się poza mapą, z archiwum — przy odtworzeniu. Zaległość dzielona na doby; bez zdalnego chodzenia, z zachowaniem pozycji, tożsamości i pamięci.
+0.5.1.1: proceduralni mieszkańcy miasta (24) i dzielnice npcDistrict. S2 korzysta z istniejącego DNS-CITY R1–R24, realnych tras, przechodniości, drzwi, zasobów, rezerwacji i rynku. Krok kwartalny, uproszczone odcinki ruchu bez animacji; zachowane domy, rodziny, tożsamości i pamięć. Zapis cityBackgroundState.simMinute, stary zapis bez naliczania wstecz; symulacja po pierwszej wizycie, odtworzenie aktora w chwili kursora, porcje 360 min. Normalne S1 po rozliczeniu. [Raport](../DNS-3-0-0511.md).
 
-48 zestawów Node PASS, generator release/offline --check PASS (103 moduły, 933 URL). [Raport](../DNS-3-0-0510.md). CI i ręczny odbiór PC/Android jeszcze niepotwierdzone dla tej partii.
+74 zestawy Node PASS, release/offline --check PASS (103 moduły, 933 URL). Nowy test city-away i test viewportu city-r2-browser. CI tej partii do sprawdzenia; ręczny odbiór PC/Android pozostaje otwarty.
 
-Następne: 0.5.1.1 — S2 dla proceduralnych mieszkańców miasta, rzeczywiste zasoby i stanowiska, testy powrotu. Potem zmiany pracy/pracodawcy, podróże i przeprowadzki, umowy i dalszy S3 zgodnie z D029. Nie rozszerzać głównej fabuły poza Gogosa.
+Następne 0.5.1.2: autonomiczne decyzje o zatrudnieniu i zmiana zawodu/pracodawcy, istniejące konto/umowy/kompetencje, zachować zasoby i kwalifikacje. Potem podróże/przeprowadzki, wspólne stanowiska i firmy, S3 zgodnie z D029. Nie rozszerzać fabuły poza Gogosa.

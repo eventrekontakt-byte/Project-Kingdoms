@@ -145,7 +145,24 @@ try{
  await page.waitForFunction(()=>!document.querySelector("#clock").textContent.includes("Napełnij"),{},{timeout:12000});
  await page.evaluate(()=>document.querySelector("#saveBtn").click());
  const filled=await readDev();assert.equal(filled.inventory.find(r=>r.itemId==="water-flask").waterPortions,3);assert.ok(!filled.cityBackgroundState.playerTask);
- assert.deepEqual(errors,[]);console.log("Mobile viewport browser smoke: startup, movement, tavern, return, save, MFS test");
+ // Simulate the save received on arrival after a six-hour journey. The
+ // saved population cursor remains at departure while the campaign clock advances.
+ const stamp=filled.cityBackgroundState.simMinute;assert.ok(Number.isSafeInteger(stamp));
+ const totalCash=bg=>bg.market.cash+bg.actors.reduce((sum,n)=>sum+n.account.cash+n.account.reserve,0);
+ const cashBefore=totalCash(filled.cityBackgroundState),end=stamp+360;
+ await page.evaluate(({end})=>{
+  const key="kingdoms-dev-sandbox-v1",payload=JSON.parse(localStorage.getItem(key));
+  payload.state.clock={day:Math.floor(end/1440)+1,hour:Math.floor(end%1440/60),minute:end%60};
+  payload.state.paused=true;localStorage.setItem(key,JSON.stringify(payload));
+ },{end});
+ await resumeDev();await page.evaluate(()=>document.querySelector("#saveBtn").click());
+ const returned=await readDev(),bg=returned.cityBackgroundState;
+ assert.equal(bg.simMinute,end);assert.equal(bg.actors.length,24);
+ assert.deepEqual(bg.actors.map(n=>n.id),filled.cityBackgroundState.actors.map(n=>n.id));
+ assert.notDeepEqual(bg.actors,filled.cityBackgroundState.actors);
+ assert.equal(totalCash(bg),cashBefore);
+ assert.equal(returned.player.x,95);assert.equal(returned.player.y,95);
+ assert.deepEqual(errors,[]);console.log("Mobile viewport browser smoke: startup, movement, tavern, return, save, MFS test and city S2 catch-up");
 }finally{await browser.close();}
 
 

@@ -1,8 +1,8 @@
-# Alpha 0.5.1.0 — DNS 3.0
+# Alpha 0.5.1.1 — DNS 3.0
 
-- P0: CI i odbiór ręczny 0.5.1.0, zachować bramki 0.5.0.
-- 0.5.1.1: proceduralni mieszkańcy Koronogrodu (24), S2 z faktycznymi zapasami i rezerwacjami, zapis/odtworzenie, zachowanie tożsamości. Następnie dostęp do stanowisk poza mapą, zmiany zawodów/pracodawców, przeprowadzki, podróże, kontrakty, S3.
-- Nie duplikować imiennego S2 wdrożonego w 0.5.1.0. [Raport](../DNS-3-0-0510.md).
+- P0: CI i odbiór ręczny 0.5.1.1, zachować bramki 0.5.0/0.5.1.0. 0.5.1.0: main 5e0a91c, 13/13 CI PASS.
+- 0.5.1.2: autonomiczne zatrudnienie i zmiana zawodu/pracodawcy na podstawie realnych kwalifikacji, zapotrzebowania i stanu kont. Współdzielić istniejący DNS i umowy. Dalsze przeprowadzki/podróże, firmy, kontrakty, S3 według D029.
+- S2 imiennych i proceduralnych NPC już wdrożone w 0.5.1.0–0.5.1.1. [Raport](../DNS-3-0-0511.md). Nie powielać rynku ani populacji.
 
 # Alpha 0.5.0.20 — Walka na szlaku
 

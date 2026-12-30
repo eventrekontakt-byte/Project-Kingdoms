@@ -693,3 +693,5 @@ Checkpoint kopalni i nowych rud; kontekst umiarkowany, pojemność nieustalona. 
 2026-12-30 · 0.5.0.20 · Grywalne zasadzki na szlaku. 42 zestawy Node OK. Obciążenie umiarkowane.
 
 2026-12-30 · 0.5.1.0 · DNS 3.0 S2 imiennych mieszkańców, wspólne harmonogramy/rynek, zapis kursora. 48 zestawów Node PASS. CI przed odbiorem. Obciążenie wysokie.
+
+2026-12-30 · 0.5.1.1 · proceduralny DNS S2 (24 NPC, dzielnice MFS): potrzeby, realne stanowiska i gospodarka, zapis kursora i bezpieczny powrót. 74 zestawy Node PASS. CI przed odbiorem. Obciążenie wysokie.
