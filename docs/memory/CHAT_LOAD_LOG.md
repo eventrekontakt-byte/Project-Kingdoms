@@ -689,3 +689,5 @@ Checkpoint kopalni i nowych rud; kontekst umiarkowany, pojemność nieustalona. 
 2026-12-29 · 0.5.0.18 · 24 spotkania w podróży, historia i czas dotarcia. Testy losowania oraz kampanii. Obciążenie umiarkowane.
 
 2026-12-30 · 0.5.0.19 · Zagrożenia, 30 spotkań, testy cech. 41 zestawów Node OK. Obciążenie umiarkowane.
+
+2026-12-30 · 0.5.0.20 · Grywalne zasadzki na szlaku. 42 zestawy Node OK. Obciążenie umiarkowane.

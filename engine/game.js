@@ -18,6 +18,7 @@ import {normalizeSpecializations} from "../systems/specializations.js?v=1.0.0";
 import {trainingLessons,trainSkill} from "../systems/training.js?v=1.0.0";
 import {developedAttributes,awardGeneralXP,normalizeProgression} from "../systems/progression.js?v=1.0.0";
 import {excursionRoute,excursionContext} from "./world-atlas.js?v=2.0.0";
+import {battleMap,createRoadFight} from "../systems/road-fight.js?v=1.0.0";
 import {playJourney,rememberRoadEvent} from "../ui/journey.js?v=1.0.0";
 import {openAtlas} from "../ui/world-atlas.js?v=2.0.0";
 import {syncEstateProduction} from "../systems/estate-production.js?v=1.0.0";
@@ -54,7 +55,7 @@ import {prepareBrzezinaAges} from "./ages-brzezina.js?v=1.3.0";
 import {HIDEOUT_KEYS,CATACOMB_KEYS,catacombAgesOptions,isUndergroundSide} from "./side-catacomb.js?v=1.0.0";
 import {CAVE_KEYS,MINE_KEYS,caveAgesOptions,registerCaveMining,caveDepositCells} from "./side-cave.js?v=1.0.0";
 import {valleyRoutes,buildValleyLinks,valleyGuide,HIDE_ROUTE_ID,HIDE_ROUTE_KEYS,HIDE_ROUTE_MAPS,MINE_ROUTE_ID,MINE_ROUTE_MAPS,MINE_ROUTE_KEYS,SIDE_ROUTE_ID,SIDE_ROUTE_MAPS,SIDE_ROUTE_KEYS,CAVE_ROUTE_ID,CAVE_ROUTE_MAPS,CAVE_ROUTE_KEYS,isCaveRouteMap,buildCaveRouteLinks,isSideRouteMap,buildWesternRouteLinks,sideRouteGate,sideRouteExit,planSideRouteTravel} from "./side-route.js?v=1.0.0";
-import {VALLEY_PROFILES,loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID,SIDE_RIVER_ID,SIDE_WATCHTOWER_ID,SIDE_CAVE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID,MINE_APPROACH,HIDEOUT_ID,HIDEOUT_APPROACH,isSidePilot} from "./mfs/ages-dev-r050019.js?v=050019";
+import {VALLEY_PROFILES,loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID,SIDE_RIVER_ID,SIDE_WATCHTOWER_ID,SIDE_CAVE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID,MINE_APPROACH,HIDEOUT_ID,HIDEOUT_APPROACH,isSidePilot} from "./mfs/ages-dev-r050020.js?v=050020";
 import {prepareAgesArtwork,drawAges,newAgesSeed,agesOptions} from "./ages-visual.js?v=1.9.0";
 import {isBiomeId} from "./ages-biomes.js?v=1.2.0";
 import {setupTutorial,enqueueTutorial,pumpTutorial,tutorialActive,resetTutorialQueue} from "../ui/tutorial.js?v=1.0.1";
@@ -1717,12 +1718,36 @@ async function ensureMill(){
 }
 let storyTravelBusy=false;
 // Commit the choice only on the proposed save, together with the journey.
+async function roadBattle(proposed,event){
+ const map=battleMap(event),visual=await excursionVisual(map),scene=mfsScene(map);
+ const fight=createRoadFight(proposed,scene,event),{battle,party,enemy}=fight;
+ function render(c,w,h,time){
+  const p=battle.player,size=Math.min(64,w/7,h/4),cx=p.x+.75,cy=p.y+.35,depth=[];
+  const view={cx,cy,w,h,size,left:Math.max(0,Math.floor(cx-w/size/2)),right:Math.min(scene.width-1,Math.ceil(cx+w/size/2)),top:Math.max(0,Math.floor(cy-h/size/2)),bottom:Math.min(scene.height-1,Math.ceil(cy+h/size/2))};
+  drawAges(c,visual.art,scene,view,depth,battle.doors,time);
+  enqueueFauna(c,[enemy],view,depth,time);
+  for(const a of [p,...party]){
+   const hero=a===p,skin=hero?playerAppearance:appearance(a);
+   const x=(a.x+.5-cx)*size+w/2,y=(a.y+.5-cy)*size+h/2;
+   depth.push({depth:a.y+.7,priority:2,draw:()=>characterArt.draw(c,skin,hero?battle.encounter.playerFacing:a.direction,false,x,y,size,time)});
+  }
+  for(const layer of depthOrder(depth))layer.draw();
+  c.save();c.font="bold 13px system-ui";c.textAlign="center";
+  for(const a of [p,...party,enemy]){
+   const x=(a.x+.5-cx)*size+w/2,y=(a.y-.55-cy)*size+h/2;
+   c.fillStyle="#130f0ad9";c.fillRect(x-18,y-12,36,18);
+   c.fillStyle=a===enemy?"#ffac82":"#cfeeba";c.fillText(Math.ceil(a===enemy?a.hp:a.vitals.hp),x,y+2);
+  }
+  c.restore();
+ }
+ return {fight,render};
+}
 async function walkRoad(proposed,minutes,route=null,atlas=null){
  const hero=playerAppearance;
  const key="valley.roadEvents.v1",history=proposed.objects[key]?.recent;
  const recent=Array.isArray(history)?history.slice(-4):[];
  const choice=await playJourney({
-  player:proposed.player,clock:proposed.clock,recent,onEncounter:id=>{proposed.objects[key]={recent:rememberRoadEvent(recent,id)};},
+  battle:event=>roadBattle(proposed,event),player:proposed.player,clock:proposed.clock,recent,onEncounter:id=>{proposed.objects[key]={recent:rememberRoadEvent(recent,id)};},
   atlas:atlas||await valleyAtlas(),from:state.player.map,to:proposed.player.map,minutes,route,
   drawHero:(ctx,dir,x,y,size,elapsed)=>characterArt.draw(ctx,hero,dir,true,x,y,size,elapsed,0)
  });
