@@ -1,3 +1,9 @@
+# Alpha 0.5.1.5 — DNS 3.0: rozpoznanie warunków migracji
+
+- P0: CI i odbiór ręczny 0.5.1.5. PR #29 (0.5.1.4) scalony po poprawce testu, main 54790ad.
+- 0.5.1.6: udzielanie zgody gospodarstwa na zakwaterowanie oraz finansowana umowa pracy, atomowa rezerwacja łóżka i pracy, trwały transfer adresu i zasobów, bez duplikacji ID. Rutyny wielokondygnacyjne, potem firmy, kontrakty, wspólne stanowiska i S3.
+- Podróże i rozpoznanie migracji bazują na jednej populacji i istniejącym rynku; nie pozorować trwałej migracji do prywatnego domu bez zgody ani finansowania płac z drugiej kasy.
+
 # Alpha 0.5.1.4 — DNS 3.0: autonomiczne podróże NPC
 
 - P0: PR #29, 11/13 CI PASS, poprawiono kontekst VM i dodano regresję gościa w brzezina-npc-visibility (lokalny PASS); ponowny CI i odbiór ręczny 0.5.1.4. PR #28 (0.5.1.3) scalony, 13/13 CI PASS.

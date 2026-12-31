@@ -7,12 +7,13 @@ import {village,villageState,populate,present,walk,placeReturningInnGuest} from 
 import {syncInnAdventurerPresence,INN_ADVENTURER,VILLAGE_HOSTILES} from "../systems/party-combat.js?v=1.8.30";
 import {createNpcWorld} from "../engine/npc-world.js";
 import {visibleNPCs} from "../engine/npcs.js";
+import {considerMigration} from "../engine/migration-admission.js";
 import {visibleCityVisitors,cityJourneyResidents,TRIP_TRANSIT} from "../engine/city-journeys.js";
 const {bundle}=await loadBrzezinaDev("maps/",async path=>({ok:true,json:async()=>JSON.parse(await readFile(path,"utf8"))}));
 registerMfs(bundle);
 const code=await readFile("engine/game.js","utf8");
 const state={player:{map:"overworld",floor:0,x:12,y:12},clock:{day:1,hour:8,minute:0},inventory:[],equipment:{},doors:{}};
-const world=createNpcWorld(),runtime={brzezinaBundle:bundle,bundle,state,villageState,populate,present,walk,villageRuntime:null,npcWorld:world,syncInnAdventurerPresence,placeReturningInnGuest,INN_ADVENTURER,VILLAGE_HOSTILES,visibleCityVisitors,cityBackground:[],storyVillageActors:()=>[]};
+const world=createNpcWorld(),runtime={brzezinaBundle:bundle,bundle,state,villageState,populate,present,walk,villageRuntime:null,npcWorld:world,syncInnAdventurerPresence,placeReturningInnGuest,INN_ADVENTURER,VILLAGE_HOSTILES,visibleCityVisitors,considerMigration,cityBackground:[],storyVillageActors:()=>[]};
 runInNewContext(code.slice(code.indexOf("function cityVisitors("),code.indexOf("function villageDistanceFrom(")),runtime);
 const registration=code.slice(code.indexOf("npcWorld.register(bundle,()=>{"),code.indexOf("registerBrzezinaMining(bundle,data)"));
 runInNewContext(registration,runtime);
@@ -44,12 +45,14 @@ console.log("PASS actual registry adapter before arrival, outdoor residents and 
 // The adapter is responsible for adding the very same visiting city NPC to
 // the village registry. It must not add permanent village residents or a copy.
 Object.assign(state.player,bundle.spawn);
-const visitor={id:"city-bg-10",map:TRIP_TRANSIT,name:"Tadeusz",travel:{phase:"visiting"},color:"#685a43",skin:"#d2ac87"};
+const visitor={id:"city-bg-10",map:TRIP_TRANSIT,name:"Tadeusz",travel:{phase:"visiting",due:570},account:{cash:75,jobs:3,career:{role:0},labor:{permit:false}},home:{food:3,water:3},vitals:{hp:100,rest:90,hydration:90,satiety:90},color:"#685a43",skin:"#d2ac87"};
 runtime.cityBackground.push(visitor);
 const withVisitor=world.actors(state);
 assert.equal(withVisitor.length,24);
 assert.equal(withVisitor.find(a=>a.id===visitor.id),visitor);
 assert.equal(visitor.map,village);
+assert.ok(visitor.travel.prospect?.home,"actual village registry triggers the autonomous survey");
+const firstProspect=visitor.travel.prospect;world.actors(state);assert.equal(visitor.travel.prospect,firstProspect,"subsequent registry reads do not re-assess");
 assert.ok(!cityJourneyResidents(runtime.cityBackground).includes(visitor));
 assert.ok(!withVisitor.some(a=>a!==visitor&&a.map===visitor.map&&a.x===visitor.x&&a.y===visitor.y));
 depth=[];

@@ -75,10 +75,32 @@ function manufacture(m,id){
   }
  }
 }
+function dispatchQuantity(m,id){
+ if(!routes[id])return 0;
+ const [buyer,k,limit,unit]=routes[id],source=m.shops[id],target=m.shops[buyer];
+ if(!source||!target)return 0;
+ return Math.min(limit,source.stock[k],Math.max(0,shops[buyer][1][k]*2-target.stock[k]),Math.floor(target.cash/unit));
+}
+// Read-only view for migration/employment. A funded delivery is commercial
+// demand, not a vacant job: the existing carrier still owns their assignment.
+function deliveryProspects(m){
+ if(!m?.shops||!m?.people)return [];
+ return Object.entries(routes).map(([id,[buyer,item,limit,unit]])=>{
+  const source=m.shops[id],target=m.shops[buyer],carrier=m.people[id];
+  if(!source||!target||!carrier)return null;
+  const pending=Object.entries(routes).filter(([,route])=>route[0]===buyer&&route[1]===item)
+   .reduce((n,[worker])=>n+count(m.people[worker]?.cargo,routes[worker][2]),0);
+  const committedCash=Object.entries(routes).filter(([,route])=>route[0]===buyer).reduce((n,[worker,route])=>n+count(m.people[worker]?.cargo,route[2])*route[3],0);
+  const targetBudget=Math.max(0,Math.floor((count(target.cash)-committedCash)/unit));
+  const demand=Math.max(0,shops[buyer][1][item]*2-count(target.stock?.[item],99)-pending);
+  const quantity=Math.max(0,Math.min(count(dispatchQuantity(m,id),limit),targetBudget,demand));
+  return {source:id,recipient:buyer,sourceName:shops[id][0],recipientName:shops[buyer][0],item,limit,unit,quantity,pending,carrierCargo:count(carrier.cargo,limit),sourceCash:count(source.cash),targetCash:count(target.cash),contractRequired:true};
+ }).filter(Boolean);
+}
 function dispatch(m,id,r){
  if(!routes[id]||r.cargo)return;
- const [buyer,k,limit,unit]=routes[id],source=m.shops[id],target=m.shops[buyer];
- r.cargo=Math.min(limit,source.stock[k],Math.max(0,shops[buyer][1][k]*2-target.stock[k]),Math.floor(target.cash/unit));
+ const [,k]=routes[id],source=m.shops[id];
+ r.cargo=dispatchQuantity(m,id);
  r.cargoLots=takeStock(source,k,r.cargo).lots;
 }
 function deliver(m,id,r){
@@ -310,7 +332,7 @@ function marketPanel(panel,make,button,state,v,a,trade){
  if(empty.length)panel.append(make("p","Braki · "+empty.map(name).join(", ")));
 }
 
- return {marketState,settle,supplyNeeds,quote,openShop,offers,exchange,exchangeBasket,tradeInfo,marketPanel};
+ return {marketState,settle,supplyNeeds,quote,openShop,offers,exchange,exchangeBasket,tradeInfo,marketPanel,deliveryProspects};
 }
 
 export function marketFor(rows,kitchen,origin,ledger){

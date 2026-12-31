@@ -15,7 +15,7 @@ try{
  await page.addInitScript(()=>localStorage.setItem("kingdoms-tutorial-v1",JSON.stringify({enabled:false,seen:[]})));
  await page.addInitScript(raw=>{if(!localStorage.getItem("project-kingdoms-alpha-01"))localStorage.setItem("project-kingdoms-alpha-01",raw);},legacy);
  // Fix just the outbound encounter type. Keep the actual AGES renderer, combat and save path.
- await page.route("**/ui/journey-r050104.js?v=050104",async route=>{
+ await page.route("**/ui/journey-r050105.js?v=050105",async route=>{
   const response=await route.fetch();
   const body=(await response.text()).replace("const event=rollRoadEvent(minutes,path.terrain,random,clock,recent);",'const event=to==="forest_crown_001"?{...stories.find(e=>e.id==="falseToll"),at:.55}:rollRoadEvent(minutes,path.terrain,random,clock,recent);');
   await route.fulfill({response,body});
@@ -75,7 +75,7 @@ try{
  await create("Alpha","elf","slender","long","forest");
  // Deterministic encounter, including skipping, duplicate clicks and declining.
  const encounters=await page.evaluate(async()=>{
-  const {playJourney}=await import("/ui/journey-r050104.js?v=050104");
+  const {playJourney}=await import("/ui/journey-r050105.js?v=050105");
   const atlas=await (await fetch("/maps/atlas-region-v1.json")).json();
   const results=[],seen=[];
   for(const accept of [true,false]){
@@ -91,7 +91,7 @@ try{
  });
  assert.equal(encounters[0].item,"coins");assert.equal(encounters[0].cost,20);assert.equal(encounters[1],null);assert.deepEqual(encounters[2],["wagon","marks"]);
  const danger=await page.evaluate(async()=>{
-  const {playJourney,rollRoadEvent,journeyPath}=await import("/ui/journey-r050104.js?v=050104");
+  const {playJourney,rollRoadEvent,journeyPath}=await import("/ui/journey-r050105.js?v=050105");
   const atlas=await (await fetch("/maps/atlas-region-v1.json")).json();
   const from="brzezina_001",to="city_001",terrain=journeyPath(atlas,from,to).terrain;
   let pick=0;

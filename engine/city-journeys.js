@@ -53,6 +53,14 @@ export function restoreJourney(raw,graph,minute,bundle){
  if(raw.phase!=="departing"&&!excusedDay)return idle;
  const trip={lastDay,excusedDay,phase:raw.phase,start:raw.start,due:raw.due,duration:raw.duration,gate:raw.gate};
  if(raw.phase==="visiting"&&whole(raw.visit?.x,0,447)&&whole(raw.visit?.y,0,447))trip.visit={x:raw.visit.x,y:raw.visit.y};
+ // A migration prospect is a read-only lead, not permission to move. Reject
+ // malformed/time-inconsistent records and never use them to grant a resource.
+ if(raw.phase==="visiting"&&whole(raw.prospect?.minute,raw.due-TRIP_RULES.visitMinutes,Math.min(max,raw.due-1))){
+  const p=raw.prospect;
+  if(p.home===undefined&&p.bed===undefined&&p.source===undefined&&p.recipient===undefined)trip.prospect={minute:p.minute};
+  else if(typeof p.home==="string"&&/^brzezina_001\.b[0-9]{3}$/.test(p.home)&&typeof p.bed==="string"&&/^brzezina_001\.b[0-9]{3}\.f[0-9]+\.o[0-9]+$/.test(p.bed)&&p.bed.startsWith(p.home+".")&&typeof p.source==="string"&&/^local[0-9]{1,2}$/.test(p.source)&&typeof p.recipient==="string"&&/^(local[0-9]{1,2}|inn|herbal|saw)$/.test(p.recipient)&&p.source!==p.recipient)
+   trip.prospect={minute:p.minute,home:p.home,bed:p.bed,source:p.source,recipient:p.recipient};
+ }
  return trip;
 }
 export function installJourney(n,trip,graph){
@@ -101,7 +109,7 @@ function changePhase(n,graph,actors,at,player,external){
   t.phase="visiting";t.due+=TRIP_RULES.visitMinutes;n.map=TRIP_TRANSIT;return true;
  }
  if(t.phase==="visiting"){
-  t.phase="inbound";t.due+=t.duration;delete t.visit;delete n.activity;
+  t.phase="inbound";t.due+=t.duration;delete t.visit;delete t.prospect;delete n.activity;
   Object.assign(n,xy(graph,t.gate),{map:TRIP_TRANSIT,started:-1});return true;
  }
  const arrival=returnCell(graph,actors,n,player,external);

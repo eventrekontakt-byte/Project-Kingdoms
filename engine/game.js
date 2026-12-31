@@ -56,7 +56,7 @@ import {prepareBrzezinaAges} from "./ages-brzezina.js?v=1.3.0";
 import {HIDEOUT_KEYS,CATACOMB_KEYS,catacombAgesOptions,isUndergroundSide} from "./side-catacomb.js?v=1.0.0";
 import {CAVE_KEYS,MINE_KEYS,caveAgesOptions,registerCaveMining,caveDepositCells} from "./side-cave.js?v=1.0.0";
 import {valleyRoutes,buildValleyLinks,valleyGuide,HIDE_ROUTE_ID,HIDE_ROUTE_KEYS,HIDE_ROUTE_MAPS,MINE_ROUTE_ID,MINE_ROUTE_MAPS,MINE_ROUTE_KEYS,SIDE_ROUTE_ID,SIDE_ROUTE_MAPS,SIDE_ROUTE_KEYS,CAVE_ROUTE_ID,CAVE_ROUTE_MAPS,CAVE_ROUTE_KEYS,isCaveRouteMap,buildCaveRouteLinks,isSideRouteMap,buildWesternRouteLinks,sideRouteGate,sideRouteExit,planSideRouteTravel} from "./side-route.js?v=1.0.0";
-import {VALLEY_PROFILES,loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID,SIDE_RIVER_ID,SIDE_WATCHTOWER_ID,SIDE_CAVE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID,MINE_APPROACH,HIDEOUT_ID,HIDEOUT_APPROACH,isSidePilot} from "./mfs/ages-dev-r050104.js?v=050104";
+import {VALLEY_PROFILES,loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID,SIDE_RIVER_ID,SIDE_WATCHTOWER_ID,SIDE_CAVE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID,MINE_APPROACH,HIDEOUT_ID,HIDEOUT_APPROACH,isSidePilot} from "./mfs/ages-dev-r050105.js?v=050105";
 import {prepareAgesArtwork,drawAges,newAgesSeed,agesOptions} from "./ages-visual.js?v=1.9.0";
 import {isBiomeId} from "./ages-biomes.js?v=1.2.0";
 import {setupTutorial,enqueueTutorial,pumpTutorial,tutorialActive,resetTutorialQueue} from "../ui/tutorial.js?v=1.0.1";
@@ -96,6 +96,7 @@ import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.9.2";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
 import {buildCityTripPlan,cityJourneyResidents,visibleCityVisitors} from "./city-journeys.js?v=1.0.0";
+import {assessMigration,considerMigration,migrationReply} from "./migration-admission.js?v=1.0.0";
 import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundSummary,exportCityBackground,createCityBackgroundClock,cityBackgroundRestoreClock,cityPublicNavigation} from "./city-runtime.js?v=0.3.215";
 import {workshopPose} from "./city-workshop.js?v=1.2.0";
 import {stationLabel,localStation,stationOptions,beginStationTask,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.5";
@@ -2077,7 +2078,11 @@ function openResident(a){
  if(npcWorld.adjacent(state).includes(a))return showNPCDialogue(a,"hello");
  approachResident(a);
 }
-function cityVisitors(bundle,residents){return visibleCityVisitors(bundle,cityBackground,[...residents,...Object.values(state.encounter?.actors||{}).filter(a=>!a.escaped&&!a.departed),...storyVillageActors()],state.player);}
+function cityVisitors(bundle,residents){
+ const external=[...Object.values(state.encounter?.actors||{}).filter(a=>!a.escaped&&!a.departed),...storyVillageActors()],visitors=visibleCityVisitors(bundle,cityBackground,[...residents,...external],state.player);
+ for(const visitor of visitors)considerMigration(bundle,villageRuntime,state.brzezina?.market,visitor,state.clock,state.doors,[state.player,...external]);
+ return visitors;
+}
 function villageActors(){
  if(!brzezinaBundle)return [];
  if(!villageRuntime){
@@ -2506,6 +2511,7 @@ function renderResidentDialogue(n,topic,message,speech,add){
   if(urban){
    const replyFor=result=>(result.message||result.reply)+(result.hearsay&&document.body?.dataset.interface==="dev"?" [wiarygodność "+result.confidence+"/100, przekazania: "+result.hops+"]":"");
    for(const [key,label] of Object.entries(QUESTIONS))choice(label,()=>go("social",replyFor(askResident(state,n,npcWorld.actors(state),key))),key);
+   if(n.travel?.phase==="visiting"&&n.map===village&&brzezinaBundle&&villageRuntime)choice("Myślisz o osiedleniu się w Brzezinie?",()=>{const result=assessMigration(brzezinaBundle,villageRuntime,state.brzezina?.market,n,state.doors,[state.player,...runtimeActors()]);go("social",migrationReply(result));},"migration-plans");
   }else{
    choice("Czym się zajmujesz?",()=>go("social-work",residentWork(n,villageNpc)),"work");
    if(topic==="social-work")choice("Co jest najtrudniejsze w twojej pracy?",()=>go("social-work",residentWorkDifficulty(n,villageNpc)),"difficulty");
