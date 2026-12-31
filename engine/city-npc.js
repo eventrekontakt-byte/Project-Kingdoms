@@ -1,3 +1,4 @@
+import {restoreMigrationAgreement,migrationReserved} from "./migration-agreement.js?v=1.0.0";
 import {advanceJourneys,awayOnTrip,cancelDeparture,cityJourneyResidents,installJourney,journeySave,leaveCity,restoreJourney,reviewJourneys,tripGate} from "./city-journeys.js?v=1.0.0";
 import {reviewHousing,restoreRelocation} from "./city-relocation.js?v=1.0.0";
 import {advanceNeeds} from "../systems/vitals.js?v=1.3.4";
@@ -69,7 +70,7 @@ function makeActor(s,i,k,saved){
  const id="city-bg-"+i,visualProfile=cityNpcProfile(id),vitals=cityNpcVitals(id,saved?.vitals);
  return {id,map:s.id,...coords(s,k),direction:directions.has(saved?.direction)?saved.direction:"down",name:names[i],role:"Przechodzień",simulationClass:"ambient",simulationLevel:0,appearanceId:visualProfile.id,visualProfile,personality:personalityFor(id,saved?.personality),color:visualProfile.fallback.color,skin:visualProfile.fallback.skin,vitals,needPace:cityNpcNeedPace(vitals),started:-1,duration:380,seed,nextMove:0,path:[],goal:null,goalName:null,blockedAttempts:0};
 }
-export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved=null,player=null,clock=null){
+export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved=null,player=null,clock=null,agreementClock=clock){
  const graph=cityPublicNavigation(bundle);if(!graph)return [];
  const {scene:s,pool}=graph,limit=Math.min(CITY_NPC_RULES.maxActors,pool.length,Math.max(0,Number.isInteger(count)?count:0));
  const valid=saved?.version===CITY_NPC_RULES.version&&saved?.map===s.id&&saved?.mapRevision===bundle.manifest.mapRevision&&Array.isArray(saved.actors);
@@ -125,6 +126,8 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
   }
   restoreDanger(s,actor,a?.danger,minute);
   installJourney(actor,trip,graph);
+  const agreement=restoreMigrationAgreement(a?.migrationAgreement,gameMinute(agreementClock));
+  if(agreement&&!migrationReserved(actors,{map:agreement.home,bed:agreement.bed},{source:agreement.source}))actor.migrationAgreement=agreement;
   actors.push(actor);
  }
  bindFamilies(actors,homes,!valid);
@@ -139,7 +142,7 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
  return actors;
 }
 export function exportCityBackground(bundle,actors){
- if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,market:market(actors[0]?.market),social:saveMeetings(actors),actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,...(a.danger?{danger:{...a.danger}}:{}),reputation:structuredClone(a.reputation),returning:Boolean(a.returning),account:structuredClone(a.account),home:structuredClone(a.home),...saveWorkshop(a),...interiorSave(a),...journeySave(a,cityPublicNavigation(bundle)),...(a.travel?{travel:structuredClone(a.travel)}:{}),direction:a.direction,appearanceId:a.appearanceId,personality:{...a.personality},playerMemory:restorePlayerMemory(a.playerMemory),rumors:a.rumors.map(r=>({...r,route:[...r.route]})),vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
+ if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,market:market(actors[0]?.market),social:saveMeetings(actors),actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,...(a.danger?{danger:{...a.danger}}:{}),reputation:structuredClone(a.reputation),returning:Boolean(a.returning),account:structuredClone(a.account),home:structuredClone(a.home),...saveWorkshop(a),...interiorSave(a),...journeySave(a,cityPublicNavigation(bundle)),...(a.travel?{travel:structuredClone(a.travel)}:{}),...(a.migrationAgreement?{migrationAgreement:structuredClone(a.migrationAgreement)}:{}),direction:a.direction,appearanceId:a.appearanceId,personality:{...a.personality},playerMemory:restorePlayerMemory(a.playerMemory),rumors:a.rumors.map(r=>({...r,route:[...r.route]})),vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
 }
 export function cityBackgroundAt(actors,player,x,y){
  if(!player||player.floor)return null;
