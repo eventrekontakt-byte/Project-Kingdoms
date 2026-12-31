@@ -1,3 +1,7 @@
+# Alpha 0.5.1.5 — DNS 3.0: rozpoznanie warunków migracji
+
+Przyjezdny z Koronogrodu samodzielnie sprawdza realne łóżka, dostęp i finansowane dostawy w Brzezinie; wybiera perspektywę mieszkania i pracy, mówi o niej graczowi i zachowuje ją w zapisie wizyty. Nie zajmuje cudzych domów i nie przejmuje umów. To etap przygotowania trwałej migracji. [Raport](DNS-3-0-0515.md).
+
 # Alpha 0.5.1.4 — DNS 3.0: autonomiczne podróże NPC
 
 Mieszkańcy Koronogrodu samodzielnie wybierają się do Brzeziny i wracają, korzystając z istniejących połączeń atlasu, fizycznego dojścia, czasu kampanii i własnego prowiantu. Ta sama tożsamość w obu osadach; brak fikcyjnych dniówek, duplikacji postaci i utraty domu. Pilotaż S1/S2. [Raport](DNS-3-0-0514.md).

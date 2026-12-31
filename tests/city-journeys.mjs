@@ -45,12 +45,16 @@ const occupied={map:candidate.map,x:candidate.x,y:candidate.y};visitors=visibleC
 const talkState={clock:cityClockAt(end),player:{map:candidate.map,x:candidate.x+1,y:candidate.y,floor:0,vitals:{hp:100}}};
 assert.equal(greetResident(talkState,candidate).ok,true);
 assert.match(askResident(talkState,candidate,actors,"plans").message,/Koronogrodu/);
+candidate.travel.prospect={minute:end,home:"brzezina_001.b033",bed:"brzezina_001.b033.f0.o2",source:"local9",recipient:"saw"};
 const visitingSave=exportCityBackground(city,actors),visitCopy=createCityBackground(city,24,visitingSave,hero,cityClockAt(end)).find(n=>n.id===candidate.id);
 assert.deepEqual(visitCopy.travel,candidate.travel);
+assert.deepEqual(visitCopy.travel.prospect,candidate.travel.prospect);
+const invalidLead=structuredClone(visitingSave);invalidLead.actors.find(n=>n.id===candidate.id).travel.prospect.home="city_001.b001";
+assert.equal(createCityBackground(city,24,invalidLead,hero,cityClockAt(end)).find(n=>n.id===candidate.id).travel.prospect,undefined);
 assert.equal(visitCopy.map,"brzezina_001");
 assert.deepEqual(visibleCityVisitors(village,[visitCopy],[],village.spawn),[visitCopy]);
 const visitEnd=end+TRIP_RULES.visitMinutes;
-advanceJourneys(graph,actors,end,visitEnd);assert.equal(candidate.travel.phase,"inbound");assert.equal(visibleCityVisitors(village,actors).length,0);
+advanceJourneys(graph,actors,end,visitEnd);assert.equal(candidate.travel.phase,"inbound");assert.equal(candidate.travel.prospect,undefined);assert.equal(visibleCityVisitors(village,actors).length,0);
 const arrival=candidate.travel.due,blockers=[plan.gate.cell,...graph.neighbors(plan.gate.cell)].map(pos);
 advanceJourneys(graph,actors,visitEnd,arrival,hero,blockers);
 assert.equal(candidate.travel.phase,"inbound","blocked return delays re-entry");
