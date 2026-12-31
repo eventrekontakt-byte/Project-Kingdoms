@@ -23,7 +23,7 @@ export function hire(actors,clock,minute,basePay,specialty){
  for(const n of actors){
   const a=n.account,r=a.labor;
   if(r.applied<day||hour>=18)closeShift(a);
-  if(hour<8||hour>=18||a.paid>=day||!n.home.nights)continue;
+  if(n.travel?.phase||n.travel?.excusedDay===day||hour<8||hour>=18||a.paid>=day||!n.home.nights)continue;
   const contract=a.parcel?.day===day;
   const ready=!n.home.sleep&&!n.danger&&Math.min(n.vitals.rest,n.vitals.hydration,n.vitals.satiety)>=25;
   if(!contract&&!ready){r.permit=false;continue;}
@@ -44,6 +44,7 @@ export function hire(actors,clock,minute,basePay,specialty){
 export function laborStatus(n,clock){
  const a=n.account,r=a?.labor;
  if(!r)return "";
+ if(n.travel?.phase||n.travel?.excusedDay===clock.day)return "Podróż · poza zmianą";
  if(a.paid===clock.day)return "Rozliczono dniówkę";
  if(clock.hour>=18||r.applied!==clock.day)return r.missed?"Bez dniówki · "+r.missed+" zmian":"Poza naborem";
  if(a.parcel?.day===clock.day)return a.parcel.kind?"Praca w zawodzie":"Przesyłka";

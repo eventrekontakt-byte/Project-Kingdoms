@@ -122,7 +122,7 @@ function reviewCareers(actors,clock,points){
  if(hour<8||hour>=18)return;
  const applicants=actors.filter(n=>{
   const a=n.account,c=a.career;
-  return c&&c.reviewed<day&&a.paid<day&&a.labor.applied!==day&&!a.parcel&&!n.work&&!n.delivery&&!n.routine&&!n.danger&&!n.home.sleep&&n.home.nights&&Math.min(n.vitals.rest,n.vitals.hydration,n.vitals.satiety)>=25&&n.market.cash>=wage(n.market);
+  return !n.travel?.phase&&n.travel?.excusedDay!==day&&c&&c.reviewed<day&&a.paid<day&&a.labor.applied!==day&&!a.parcel&&!n.work&&!n.delivery&&!n.routine&&!n.danger&&!n.home.sleep&&n.home.nights&&Math.min(n.vitals.rest,n.vitals.hydration,n.vitals.satiety)>=25&&n.market.cash>=wage(n.market);
  });
  if(!applicants.length)return;
  const counts=roleIds.map(id=>actors.filter(n=>role(n)===id).length);
@@ -168,6 +168,7 @@ export function updateLabor(actors,clock,minute,points){
  hire(actors,clock,minute,wage(actors[0].market),n=>!!route(n,points,clock.day,actors));
 }
 export function courier(n,day,hour,points,k,actors=null){
+ if(n.travel?.phase||n.travel?.excusedDay===day)return null;
  const a=n.account;
  if(a.parcel&&(a.parcel.day!==day||hour>=18))a.parcel=null;
  if(!n.home.nights||n.market.cash<wage(n.market)||hour>=18||a.paid>=day||n.routine||points.length<2||Math.min(n.vitals.hydration,n.vitals.satiety,n.vitals.rest)<25)return null;

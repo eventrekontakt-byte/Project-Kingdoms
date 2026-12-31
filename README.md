@@ -1,3 +1,7 @@
+# Alpha 0.5.1.4 — DNS 3.0: autonomiczne podróże NPC
+
+Mieszkańcy Koronogrodu samodzielnie wybierają się do Brzeziny i wracają, korzystając z istniejących połączeń atlasu, fizycznego dojścia, czasu kampanii i własnego prowiantu. Ta sama tożsamość w obu osadach; brak fikcyjnych dniówek, duplikacji postaci i utraty domu. Pilotaż S1/S2. [Raport](docs/DNS-3-0-0514.md).
+
 # Alpha 0.5.1.3 — DNS 3.0: przeprowadzki NPC
 
 Proceduralni mieszkańcy mogą samodzielnie zmieniać adres zamieszkania na podstawie dostępnych domów, oszczędności i drogi do pracy. Rodziny rezerwują nowy dom razem, zachowują zasoby oraz tożsamość. NPC docierają do nowego domu istniejącym systemem nawigacji. Reguła działa w S1/S2. [Raport](docs/DNS-3-0-0513.md).

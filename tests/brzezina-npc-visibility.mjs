@@ -7,12 +7,13 @@ import {village,villageState,populate,present,walk,placeReturningInnGuest} from 
 import {syncInnAdventurerPresence,INN_ADVENTURER,VILLAGE_HOSTILES} from "../systems/party-combat.js?v=1.8.30";
 import {createNpcWorld} from "../engine/npc-world.js";
 import {visibleNPCs} from "../engine/npcs.js";
+import {visibleCityVisitors,cityJourneyResidents,TRIP_TRANSIT} from "../engine/city-journeys.js";
 const {bundle}=await loadBrzezinaDev("maps/",async path=>({ok:true,json:async()=>JSON.parse(await readFile(path,"utf8"))}));
 registerMfs(bundle);
 const code=await readFile("engine/game.js","utf8");
 const state={player:{map:"overworld",floor:0,x:12,y:12},clock:{day:1,hour:8,minute:0},inventory:[],equipment:{},doors:{}};
-const world=createNpcWorld(),runtime={brzezinaBundle:bundle,bundle,state,villageState,populate,present,walk,villageRuntime:null,npcWorld:world,syncInnAdventurerPresence,placeReturningInnGuest,INN_ADVENTURER,VILLAGE_HOSTILES};
-runInNewContext(code.slice(code.indexOf("function villageActors()"),code.indexOf("function villageDistanceFrom(")),runtime);
+const world=createNpcWorld(),runtime={brzezinaBundle:bundle,bundle,state,villageState,populate,present,walk,villageRuntime:null,npcWorld:world,syncInnAdventurerPresence,placeReturningInnGuest,INN_ADVENTURER,VILLAGE_HOSTILES,visibleCityVisitors,cityBackground:[],storyVillageActors:()=>[]};
+runInNewContext(code.slice(code.indexOf("function cityVisitors("),code.indexOf("function villageDistanceFrom(")),runtime);
 const registration=code.slice(code.indexOf("npcWorld.register(bundle,()=>{"),code.indexOf("registerBrzezinaMining(bundle,data)"));
 runInNewContext(registration,runtime);
 assert.equal(world.actors(state,village).length,23,"first registry query before entering");
@@ -40,6 +41,24 @@ state.player.map=room;depth=[];
 assert.ok(draw.drawNPCs(6,6,480,480,16,actors,depth)>0);
 assert.ok(depth.every(r=>actors.find(a=>a.id===r.id).map===room));
 console.log("PASS actual registry adapter before arrival, outdoor residents and frame-based drawing, nearby and distant NPCs, room isolation");
+// The adapter is responsible for adding the very same visiting city NPC to
+// the village registry. It must not add permanent village residents or a copy.
+Object.assign(state.player,bundle.spawn);
+const visitor={id:"city-bg-10",map:TRIP_TRANSIT,name:"Tadeusz",travel:{phase:"visiting"},color:"#685a43",skin:"#d2ac87"};
+runtime.cityBackground.push(visitor);
+const withVisitor=world.actors(state);
+assert.equal(withVisitor.length,24);
+assert.equal(withVisitor.find(a=>a.id===visitor.id),visitor);
+assert.equal(visitor.map,village);
+assert.ok(!cityJourneyResidents(runtime.cityBackground).includes(visitor));
+assert.ok(!withVisitor.some(a=>a!==visitor&&a.map===visitor.map&&a.x===visitor.x&&a.y===visitor.y));
+depth=[];
+assert.equal(draw.drawNPCs(60,60,480,480,4,withVisitor,depth),9);
+assert.ok(depth.some(row=>row.id===visitor.id));
+visitor.travel.phase="inbound";visitor.map=TRIP_TRANSIT;
+assert.equal(world.actors(state).length,23);
+assert.ok(!world.actors(state).includes(visitor));
+console.log("PASS actual registry and draw adapter for one city visitor and removal on departure");
 // Verify the observed schedule without changing it: residents exist indoors at night.
 for(const [hour,expected] of [[0,0],[6,0],[8,8],[10,15],[15,15],[19,0],[23,0]]){
  const q=villageState(),r=populate(bundle,q,bundle.spawn,{day:1,hour,minute:0});
