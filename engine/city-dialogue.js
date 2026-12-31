@@ -50,7 +50,10 @@ export function askResident(state,n,actors,topic){
  greetResident(state,n);
  if(topic==="reputation")return answer(opinion(n,now));
  if(topic==="rumors")return heardNews(n,actors,now,names);
- if(topic==="plans")return answer(goalReply(n,privateDetails));
+ if(topic==="plans"){
+  if(n.home?.relocation?.pending)return answer("Przeprowadzam się. Teraz będę mieszkać bliżej pracy.");
+  return answer(goalReply(n,privateDetails));
+ }
  if(topic==="work"){
   if(!n.account||!n.home)return answer("Dopiero rozglądam się za pracą.");
   const a=n.account,profile=career(n),{hour,day}=state.clock;

@@ -60,8 +60,8 @@ export function advanceHousehold(n,elapsed,minute){
 }
 export function homeView(n,dev){
  const h=n.home;if(!h)return "";
- return (n.returning?"W drodze do domu. ":"")+"Prowiant · chleb "+h.food+" · woda "+h.water+
-  (dev?"\n"+h.id+" · zapasy w domu "+h.pantry+" / "+h.cistern+" · przespane noce "+h.nights:"");
+ return (h.relocation?.pending?"Przeprowadzka do nowego domu w toku. ":n.returning?"W drodze do domu. ":"")+"Prowiant · chleb "+h.food+" · woda "+h.water+
+  (dev?"\n"+h.id+" · zapasy w domu "+h.pantry+" / "+h.cistern+" · przespane noce "+h.nights+(h.relocation?.day?"\nPrzeprowadzka · dzień "+h.relocation.day+" · z "+h.relocation.from:""):"");
 }
 
 // Provisions are separate from immediate aid. They never award trust.

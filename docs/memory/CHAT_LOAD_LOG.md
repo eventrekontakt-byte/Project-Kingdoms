@@ -697,3 +697,5 @@ Checkpoint kopalni i nowych rud; kontekst umiarkowany, pojemność nieustalona. 
 2026-12-30 · 0.5.1.1 · proceduralny DNS S2 (24 NPC, dzielnice MFS): potrzeby, realne stanowiska i gospodarka, zapis kursora i bezpieczny powrót. 74 zestawy Node PASS. CI przed odbiorem. Obciążenie wysokie.
 
 2026-12-30 · 0.5.1.2 · autonomiczna kariera proceduralnych NPC w S1/S2: realne placówki, kwalifikacje per zawód, decyzje wg rynku i portfela. 75 zestawów Node PASS, CI przed odbiorem. Obciążenie wysokie; zalecany nowy czat przed obszernym etapem.
+
+2026-12-31 · 0.5.1.3 · przeprowadzki NPC w obrębie osady, prawdziwe wolne domy, relacje, oszczędności, trasy i zapis S1/S2. 76 zestawów Node PASS. 21 dni S2: 17/24 przeprowadzki, 282 zlecenia, zachowane 6960 monet/24 łóżka. CI przed odbiorem. Obciążenie wysokie, zalecany nowy czat przed obszernym etapem.

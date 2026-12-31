@@ -1,8 +1,8 @@
-# Alpha 0.5.1.2 — DNS 3.0: autonomiczna kariera NPC
+# Alpha 0.5.1.3 — DNS 3.0: przeprowadzki NPC
 
-- P0: CI i odbiór ręczny 0.5.1.2. 0.5.1.1: main 11f2126, 13/13 CI PASS.
-- 0.5.1.3: autonomiczne podróże i przeprowadzki NPC: wspólne ID, majątek, rodzina i umowy; następnie firmy, kontrakty, wspólne stanowiska i S3 wg D029.
-- S2 i autonomiczne kariery proceduralne wdrożone w 0.5.1.0–0.5.1.2; nie powielać rynku, umów, populacji i pętli czasu.
+- P0: CI i odbiór ręczny 0.5.1.3. 0.5.1.2 scalono PR #27 (main fb9c94b, 13 wymaganych przebiegów CI PASS).
+- 0.5.1.4: autonomiczne podróże między istniejącymi osadami, trasa atlasu/czas/prowiant, absencja, zachowanie ID, potem przeprowadzki między osadami, firmy, umowy, wspólne stanowiska i S3.
+- S2, autonomiczne kariery i przeprowadzki w obrębie osady wdrożone w 0.5.1.0–0.5.1.3. Nie powielać rynku, umów, populacji i pętli czasu.
 
 # Alpha 0.5.0.20 — Walka na szlaku
 

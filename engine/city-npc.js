@@ -1,3 +1,4 @@
+import {reviewHousing,restoreRelocation} from "./city-relocation.js?v=1.0.0";
 import {advanceNeeds} from "../systems/vitals.js?v=1.3.4";
 import {needsWorkshop,startWorkshop,restoreWorkshop,saveWorkshop,advanceWorkshop,stepWorkshop} from "./city-workshop.js?v=1.2.0";
 import {canEnter,enterRoom,restoreRoom,interiorSave,stepRoom} from "./city-interior.js?v=1.1.0";
@@ -103,6 +104,8 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
   home??=homes.filter(v=>!assigned.has(v)&&v.distances[k]>=0).sort((a,b)=>a.distances[k]-b.distances[k])[0];
   if(!home)continue;
   assigned.add(home);actor.home=household(home,a?.home,minute);
+  const relocation=restoreRelocation(a?.home?.relocation,home,homes,minute);
+  if(relocation){if(a?.home?.sleep)relocation.pending=false;actor.home.relocation=relocation;}
   if(reserved.has(i)&&!recovered.has(i))actor.home.bed=a.home.bed;
   if(sleeping.has(i)){actor.home.sleep={since:a.home.sleep.since,minutes:a.home.sleep.minutes};actor.map=home.id+".sleep";}
   if(actor.home.sleep)restoreRoom(bundle,actor,a.room,actors,player);
@@ -183,7 +186,11 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
  const stepLimit=coarse?actors.length:CITY_NPC_RULES.stepsPerTick,planLimit=coarse?actors.length:CITY_NPC_RULES.plansPerTick;
  let changed=react(actors,minute,event,releaseCityRoutine),plans=0,steps=0;
  if(routines&&validateCityClaims(graph,actors,clock,playerTask))changed=true;
- if(routines)updateLabor(actors,clock,minute,depots(bundle,graph));
+ if(routines){
+  const points=depots(bundle,graph);
+  updateLabor(actors,clock,minute,points);
+  if(reviewHousing(bundle,graph,actors,clock,homesFor(bundle,graph),points,{doors,external,player}))changed=true;
+ }
  // A distant unfinished journey cannot monopolize a public approach.
  if(routines&&!coarse)for(const a of actors)if(a.routine?.phase==="travel"&&!nearSector(a,focus)){releaseCityRoutine(a,minute,5);changed=true;}
  // Only an active face-to-face exchange can briefly pause an idle walker.
@@ -226,7 +233,7 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
   if(fleeing&&!exposed(a,actors))continue;
   const night=!fleeing&&routines&&(clock.hour>=20||clock.hour<5);
   // Crossing a service approach on the walk home must not restart a bench visit.
-  const returning=night&&!a.routine&&(a.returning||((a.vitals.rest<80||clock.hour>=20)&&
+  const returning=night&&!a.routine&&(a.home.relocation?.pending||a.returning||((a.vitals.rest<80||clock.hour>=20)&&
    (a.lastStop?.kind==="rest"||!routines.stations.some(st=>st.cell===key(s,a.x,a.y)))));
   if(Boolean(a.returning)!==Boolean(returning)){a.path=[];a.goal=null;a.goalName=null;a.returning=Boolean(returning);}
   const points=routines?depots(bundle,graph):null;
@@ -278,7 +285,7 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
      if(peer?.home.sleep&&peer.home.id===a.home.id)exchangeAccounts(a,peer,minute);
     }
     order(a,clock.day,a.market,prepareHouse(a,actors,clock.day));
-    reviewGoals(a,career(a).score);enterHome(a,minute);enterRoom(bundle,a);checkDeadline(a,minute);a.returning=false;used.delete(home.cell);changed=true;continue;
+    reviewGoals(a,career(a).score);enterHome(a,minute);enterRoom(bundle,a);if(a.home.relocation)a.home.relocation.pending=false;checkDeadline(a,minute);a.returning=false;used.delete(home.cell);changed=true;continue;
    }
    if(!a.path.length){
     if(plans>=planLimit)continue;

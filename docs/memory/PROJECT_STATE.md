@@ -1,9 +1,9 @@
-# Alpha 0.5.1.2 — DNS 3.0: autonomiczna kariera NPC
+# Alpha 0.5.1.3 — DNS 3.0: przeprowadzki NPC
 
-0.5.1.1 scalono (main 11f2126, 13/13 CI PASS). S1/S2 imiennych i proceduralnych NPC, wspólny rynek, kursory i dzielnice MFS.
+0.5.1.2 scalono PR #27 (main fb9c94b, 13 wymaganych przebiegów CI PASS: 10 na aktualnej poprawce i 3 wcześniejsze nieuruchomione ponownie; anulowany przebieg Brzezina zastąpiony PASS). Proceduralne kariery, kwalifikacje per zawód, rzeczywiste placówki, wspólny rynek.
 
-0.5.1.2: proceduralne kariery Koronogrodu i dzielnic npcDistrict. Stan konta: zawód, archiwalna praktyka per fach, rzeczywiste miejsce pracy, dzień przeglądu i zmiany. Zdolność do zatrudnienia wg realnej podaży, popytu, środków, konkurencji i kwalifikacji. Brak darmowego transferu doświadczenia, rotacja max co trzy dni, zachowane umowy, praca i wypłaty. Dialog/DEV odzwierciedla stan. [Raport](../DNS-3-0-0512.md).
+0.5.1.3: autonomiczne przeprowadzki w obrębie osady. Cotygodniowy przegląd wg oszczędności i rzeczywistej trasy do pracy; wolne domy, wykluczenie imiennych domów, drzwi i łóżka, 14 dni odstępu. Cała rodzina rezerwuje dom, zachowuje pieniądze, zapasy, kariery, pamięć i relacje, następnie idzie fizycznie do nowej siedziby. S1/S2, zapis home.relocation, status/dialog. [Raport](../DNS-3-0-0513.md).
 
-75 zestawów Node PASS, release/offline --check PASS (105 modułów, 933 URL). CI do potwierdzenia przed scaleniem. Ręczny odbiór PC/Android otwarty. Placówki dzielą wspólną kasę rynku, nie są jeszcze odrębnymi firmami. Imienne NPC zachowują zawody fabularne.
+76 zestawów Node PASS, aktywne moduły 050103 PASS, release/offline --check PASS (107 modułów, 933 URL). 21 dni w scenariuszu S2: 17/24 przeprowadziło się, 282 zlecenia, 6960 monet przed/po, 24 unikatowe łóżka. CI do potwierdzenia przed scaleniem; ręczny odbiór PC/Android otwarty. Brak odrębnego najmu/własności oraz interregionalnej migracji.
 
-Następne 0.5.1.3: autonomiczne podróże i przeprowadzki NPC, z zachowaniem ID, rodziny, majątku i zobowiązań. Potem firmy, kontrakty, współdzielone stanowiska i S3 zgodnie z D029. Nie rozszerzać głównej fabuły poza Gogosa.
+Następne 0.5.1.4: autonomiczne podróże między istniejącymi osadami, trasa atlasu, czas, prowiant, absencja, bez duplikacji ID, potem przeprowadzki między osadami, firmy, kontrakty, wspólne stanowiska i S3 zgodnie z D029. Nie rozszerzać głównej fabuły poza Gogosa.
