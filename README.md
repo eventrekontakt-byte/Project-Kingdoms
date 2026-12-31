@@ -1,3 +1,7 @@
+# Alpha 0.5.1.3 — DNS 3.0: przeprowadzki NPC
+
+Proceduralni mieszkańcy mogą samodzielnie zmieniać adres zamieszkania na podstawie dostępnych domów, oszczędności i drogi do pracy. Rodziny rezerwują nowy dom razem, zachowują zasoby oraz tożsamość. NPC docierają do nowego domu istniejącym systemem nawigacji. Reguła działa w S1/S2. [Raport](docs/DNS-3-0-0513.md).
+
 # Alpha 0.5.1.2 — DNS 3.0: autonomiczna kariera NPC
 
 NPC proceduralni wybierają zawód i miejsce pracy na podstawie realnych zapasów, konkurencji, kwalifikacji i portfela. Dotychczasowe doświadczenie pozostaje przypisane do właściwego fachu. Decyzje są ograniczane przez aktywne umowy i odstęp czasowy; nie powstaje drugi rynek ani fikcyjna płaca. [Raport](docs/DNS-3-0-0512.md).
