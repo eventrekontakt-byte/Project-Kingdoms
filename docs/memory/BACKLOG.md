@@ -1,6 +1,6 @@
 # Alpha 0.5.1.4 — DNS 3.0: autonomiczne podróże NPC
 
-- P0: CI i odbiór ręczny 0.5.1.4. PR #28 (0.5.1.3) scalony, 13/13 CI PASS.
+- P0: PR #29, 11/13 CI PASS, poprawiono kontekst VM i dodano regresję gościa w brzezina-npc-visibility (lokalny PASS); ponowny CI i odbiór ręczny 0.5.1.4. PR #28 (0.5.1.3) scalony, 13/13 CI PASS.
 - 0.5.1.5: migracja między osadami, rzeczywiste miejsca pracy i domy, rezerwacja łóżek, transfer zasobów, bez duplikacji ID; potem firmy, kontrakty, wspólne stanowiska i S3.
 - S2, kariery, przeprowadzki w obrębie osady i pilot podróży wdrożone w 0.5.1.0–0.5.1.4. Nie powielać rynku, umów, populacji i pętli czasu.
 
