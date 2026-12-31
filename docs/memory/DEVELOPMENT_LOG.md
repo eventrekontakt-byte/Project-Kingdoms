@@ -707,3 +707,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 2026-12-30 · 0.5.1.0 · DNS 3.0 S2 imiennych mieszkańców, wspólne harmonogramy/rynek, zapis kursora. 48 zestawów Node PASS. CI przed odbiorem. Obciążenie wysokie.
 
 2026-12-30 · 0.5.1.1 · proceduralny DNS S2 (24 NPC, dzielnice MFS): potrzeby, realne stanowiska i gospodarka, zapis kursora i bezpieczny powrót. 74 zestawy Node PASS. CI przed odbiorem. Obciążenie wysokie.
+
+2026-12-30 · 0.5.1.2 · autonomiczna kariera proceduralnych NPC w S1/S2: realne placówki, kwalifikacje per zawód, decyzje wg rynku i portfela. 75 zestawów Node PASS, CI przed odbiorem. Obciążenie wysokie; zalecany nowy czat przed obszernym etapem.
