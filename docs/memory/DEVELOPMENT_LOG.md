@@ -711,3 +711,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 2026-12-30 · 0.5.1.2 · autonomiczna kariera proceduralnych NPC w S1/S2: realne placówki, kwalifikacje per zawód, decyzje wg rynku i portfela. 75 zestawów Node PASS, CI przed odbiorem. Obciążenie wysokie; zalecany nowy czat przed obszernym etapem.
 
 2026-12-31 · 0.5.1.3 · przeprowadzki NPC w obrębie osady, prawdziwe wolne domy, relacje, oszczędności, trasy i zapis S1/S2. 76 zestawów Node PASS. 21 dni S2: 17/24 przeprowadzki, 282 zlecenia, zachowane 6960 monet/24 łóżka. CI przed odbiorem. Obciążenie wysokie, zalecany nowy czat przed obszernym etapem.
+
+2026-12-31 · 0.5.1.4 · pilot autonomicznych podróży między osadami: rzeczywisty atlas, 121+90+121 minut, legalne chodzenie, widoczny gość, zapis faz i realny prowiant, absencja bez pensji. Naturalne 8 dni S2: 4 wyjazdy/4 powroty, 6960 monet, 24 ID. 0.5.1.3 scalono PR #28 i 13/13 CI PASS. 0.5.1.4 oczekuje weryfikacji CI przed scaleniem.

@@ -1,3 +1,9 @@
+# Alpha 0.5.1.4 — DNS 3.0: autonomiczne podróże NPC
+
+- P0: CI i odbiór ręczny 0.5.1.4. PR #28 (0.5.1.3) scalony, 13/13 CI PASS.
+- 0.5.1.5: migracja między osadami, rzeczywiste miejsca pracy i domy, rezerwacja łóżek, transfer zasobów, bez duplikacji ID; potem firmy, kontrakty, wspólne stanowiska i S3.
+- S2, kariery, przeprowadzki w obrębie osady i pilot podróży wdrożone w 0.5.1.0–0.5.1.4. Nie powielać rynku, umów, populacji i pętli czasu.
+
 # Alpha 0.5.1.3 — DNS 3.0: przeprowadzki NPC
 
 - P0: CI i odbiór ręczny 0.5.1.3. 0.5.1.2 scalono PR #27 (main fb9c94b, 13 wymaganych przebiegów CI PASS).

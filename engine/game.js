@@ -56,7 +56,7 @@ import {prepareBrzezinaAges} from "./ages-brzezina.js?v=1.3.0";
 import {HIDEOUT_KEYS,CATACOMB_KEYS,catacombAgesOptions,isUndergroundSide} from "./side-catacomb.js?v=1.0.0";
 import {CAVE_KEYS,MINE_KEYS,caveAgesOptions,registerCaveMining,caveDepositCells} from "./side-cave.js?v=1.0.0";
 import {valleyRoutes,buildValleyLinks,valleyGuide,HIDE_ROUTE_ID,HIDE_ROUTE_KEYS,HIDE_ROUTE_MAPS,MINE_ROUTE_ID,MINE_ROUTE_MAPS,MINE_ROUTE_KEYS,SIDE_ROUTE_ID,SIDE_ROUTE_MAPS,SIDE_ROUTE_KEYS,CAVE_ROUTE_ID,CAVE_ROUTE_MAPS,CAVE_ROUTE_KEYS,isCaveRouteMap,buildCaveRouteLinks,isSideRouteMap,buildWesternRouteLinks,sideRouteGate,sideRouteExit,planSideRouteTravel} from "./side-route.js?v=1.0.0";
-import {VALLEY_PROFILES,loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID,SIDE_RIVER_ID,SIDE_WATCHTOWER_ID,SIDE_CAVE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID,MINE_APPROACH,HIDEOUT_ID,HIDEOUT_APPROACH,isSidePilot} from "./mfs/ages-dev-r050103.js?v=050103";
+import {VALLEY_PROFILES,loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID,SIDE_RIVER_ID,SIDE_WATCHTOWER_ID,SIDE_CAVE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID,MINE_APPROACH,HIDEOUT_ID,HIDEOUT_APPROACH,isSidePilot} from "./mfs/ages-dev-r050104.js?v=050104";
 import {prepareAgesArtwork,drawAges,newAgesSeed,agesOptions} from "./ages-visual.js?v=1.9.0";
 import {isBiomeId} from "./ages-biomes.js?v=1.2.0";
 import {setupTutorial,enqueueTutorial,pumpTutorial,tutorialActive,resetTutorialQueue} from "../ui/tutorial.js?v=1.0.1";
@@ -95,6 +95,7 @@ import {ensureFauna,faunaActors,FAUNA_SPECIES} from "../systems/fauna.js?v=1.2.0
 import {enqueueFauna,faunaArtReady} from "./fauna-artwork.js?v=1.2.0";
 import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./prologue-artwork.js?v=1.9.2";
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
+import {buildCityTripPlan,cityJourneyResidents,visibleCityVisitors} from "./city-journeys.js?v=1.0.0";
 import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundSummary,exportCityBackground,createCityBackgroundClock,cityBackgroundRestoreClock,cityPublicNavigation} from "./city-runtime.js?v=0.3.215";
 import {workshopPose} from "./city-workshop.js?v=1.2.0";
 import {stationLabel,localStation,stationOptions,beginStationTask,checkedStationTask,tickStation,stationPose} from "./city-stations.js?v=1.0.5";
@@ -168,16 +169,18 @@ const activePlotAt=(x,y)=>activePlots().find(p=>x>=p.bounds[0]&&x<=p.bounds[2]&&
 const activePlotSummary=edits=>activePlots().reduce((a,p)=>{const s=plotStatus(p,edits).status;a[s]=(a[s]||0)+1;return a;},{total:activePlots().length});
 if(cityBundle)cityBundle.namedHomeIds=CITY_HOME_IDS;
 const marketGraph=cityPublicNavigation(cityBundle),cityBackground=createCityBackground(cityBundle),cityNeedsClock=createCityBackgroundClock(),cityCrowd=createCityCrowd();
+let cityTripPlan=null; if(cityBundle)try{cityTripPlan=buildCityTripPlan(await valleyAtlas(),cityBundle,marketGraph);}catch(error){console.warn("NPC atlas trip unavailable",error);}
+ const travelPlanFor=s=>s.brzezina?cityTripPlan:null;
 let namedCityRuntime=null,cityUrbanTick=-Infinity;
 const state={player:{...START,z:elevationAt(START.map,START.x,START.y,START.floor)},camera:{x:START.x,y:START.y,zoom:1},clock:{day:1,hour:8,minute:0},controlMode:"joystick",paused:false,objects:defaultObjects(),doors:defaultDoors(),worldRegion:"pogranicze",worldPosition:{...WORLD_START},worldTravelMinutes:0,inventory:[],equipment:{},dialogueMemory:{},quests:{},journal:normalizeJournal(),encounter:normalizeEncounter(),buildingEdits:{},plotEdits:{},plotMode:false,selectedPlot:null,gateStates:{},crimes:0,reputation:0};
 if(cityBundle)npcWorld.register(cityBundle,(s,saved)=>{
  const named=createNamedPopulation(cityBundle,CITY_RESIDENTS,saved,s);namedCityRuntime=named;cityUrbanTick=-Infinity;
- return {urban:true,scheduled:true,actors:()=>[...cityBackground,...named.actors()],trade:named.trade,interrupt:named.interrupt,save:named.save,reset:named.reset,away:named.away,
+ return {urban:true,scheduled:true,actors:()=>[...cityJourneyResidents(cityBackground),...named.actors()],trade:named.trade,interrupt:named.interrupt,save:named.save,reset:named.reset,away:named.away,
   tick(s,now,focus,path){
    const party=runtimeActors().filter(a=>a.vitals.hp>0&&!a.escaped);
-   const namedChanged=named.tick(s,now,focus,path,[...cityBackground,...cityCrowd.actors,...party]);
-   let urbanChanged=false;if(!cityNeedsClock.pending()&&now-cityUrbanTick>=200){cityUrbanTick=now;urbanChanged=stepCityBackground(cityBundle,cityBackground,s.player,s.doors,now,s.clock,cityBackground.find(n=>n.id===focus),cityIncident(),[...named.actors(),...party],checkedStationTask(marketGraph,cityBackground,s,s.cityTask));}
-   const crowdChanged=stepCityCrowd(cityCrowd,marketGraph,s.player,s.clock,s.player.map===CITY_MAP?localExploration():null,[...cityBackground,...named.actors(),...party],now);
+   const namedChanged=named.tick(s,now,focus,path,[...cityJourneyResidents(cityBackground),...cityCrowd.actors,...party]);
+   let urbanChanged=false;if(!cityNeedsClock.pending()&&now-cityUrbanTick>=200){cityUrbanTick=now;urbanChanged=stepCityBackground(cityBundle,cityBackground,s.player,s.doors,now,s.clock,cityBackground.find(n=>n.id===focus),cityIncident(),[...named.actors(),...party],checkedStationTask(marketGraph,cityBackground,s,s.cityTask),false,travelPlanFor(s));}
+   const crowdChanged=stepCityCrowd(cityCrowd,marketGraph,s.player,s.clock,s.player.map===CITY_MAP?localExploration():null,[...cityJourneyResidents(cityBackground),...named.actors(),...party],now);
    return namedChanged||urbanChanged||crowdChanged;
   }};
 });
@@ -528,7 +531,7 @@ function cityIncident(){
 }
 function syncCityNeeds(){if(cityBundle){
  const active=isNewCity(state.player.map)&&!strategic?.active(),task=checkedStationTask(marketGraph,cityBackground,state,state.cityTask);
- const {elapsed,pending}=cityNeedsClock.sync(cityBundle,cityBackground,state.clock,{active,player:state.player,doors:state.doors,external:namedCityRuntime?.actors()||[],incident:active?cityIncident():null,playerTask:task});
+ const {elapsed,pending}=cityNeedsClock.sync(cityBundle,cityBackground,state.clock,{active,player:state.player,doors:state.doors,external:[...(namedCityRuntime?.actors()||[]),...cityCrowd.actors,...Object.values(state.encounter?.actors||{}).filter(a=>!a.escaped&&!a.departed)],travelPlan:travelPlanFor(state),incident:active?cityIncident():null,playerTask:task});
  if(state.cityTask&&!pending){const msg=tickStation(marketGraph,cityBackground,state,elapsed);if(msg)notify(msg);}
  return pending;
 }return false;}
@@ -1708,9 +1711,9 @@ async function ensureBrzezinaDev(){
    estates.sync();
    npcWorld.register(bundle,()=>{
     villageActors();
-    return {scheduled:true,localMeals:true,available:s=>!combatActive(s),actors:villageActors,residents:()=>villageRuntime.day.residents,
+    return {scheduled:true,localMeals:true,available:s=>!combatActive(s),actors:()=>{const residents=villageActors();return [...residents,...cityVisitors(bundle,residents)];},residents:()=>villageRuntime.day.residents,
      background:(actors,clock)=>{const q=state.brzezina,rows=actors.map(a=>residentAwayPhase(a,clock,q.market)).filter(Boolean);settleVillage(q.market,rows,clock);return rows;},
-     tick:({brzezina,player,clock,doors},now,focus,path)=>walk(villageRuntime,brzezina,player,clock,now,focus,path,doors,activeSeat(state))};
+     tick:({brzezina,player,clock,doors},now,focus,path)=>walk(villageRuntime,brzezina,player,clock,now,focus,path,doors,activeSeat(state),cityVisitors(bundle,villageActors()))};
    });
    registerBrzezinaMining(bundle,data);labTrees=[...registerForestry(bundle,data)];registerFarming(bundle,data);labFish=registerFishing(bundle,data);
    for(const building of bundle.buildings.values())for(const id of building.floorIds)interiorTypes.set(id,building.type);}
@@ -1789,7 +1792,7 @@ async function travelCity(destination){
  const overlay=$("campaignLoading");$("campaignLoadingTitle").textContent=destination===CITY_MAP?"Droga do Koronogrodu":"Powrót do Brzeziny";$("campaignLoadingDetail").textContent="Podróż królewskim traktem · 120 min";overlay.hidden=false;
  try{
   const bundle=destination===CITY_MAP?cityBundle:await ensureBrzezinaDev();if(!bundle||activeCampaignId!==id||!canCityTravel(state,destination))throw Error("Nie można teraz wyruszyć.");
-  const reserved=destination===CITY_MAP?cityBackground.filter(a=>a.map===CITY_MAP):brzezinaRoster.map(n=>n.anchor).filter(Boolean);
+  const reserved=destination===CITY_MAP?cityBackground.filter(a=>a.map===CITY_MAP):[...brzezinaRoster.map(n=>n.anchor).filter(Boolean),...cityBackground.filter(a=>a.map===destination)];
   const before=captureCampaign(),moved=planCityTravel(before.state,bundle.spawn,bundle.scenes.get(destination),reserved);
   const duration=await walkRoad(moved,CITY_TRAVEL_MINUTES);
   if(!advanceEncounterClock(moved,duration,"normal",duration*60)||moved.player.vitals.hp<=0)throw Error("Stan bohatera nie pozwala dokończyć podróży.");
@@ -2074,6 +2077,7 @@ function openResident(a){
  if(npcWorld.adjacent(state).includes(a))return showNPCDialogue(a,"hello");
  approachResident(a);
 }
+function cityVisitors(bundle,residents){return visibleCityVisitors(bundle,cityBackground,[...residents,...Object.values(state.encounter?.actors||{}).filter(a=>!a.escaped&&!a.departed),...storyVillageActors()],state.player);}
 function villageActors(){
  if(!brzezinaBundle)return [];
  if(!villageRuntime){
@@ -2371,7 +2375,7 @@ function closeNPCDialogue(immediate=false,completed=false){
 }
 function renderResidentDialogue(n,topic,message,speech,add){
  const trader=n.labSteve?{actors:[n],day:{residents:[n]}}:null;
- const villageNpc=isBrzezinaDevMap(n.map),urban=cityBackground.includes(n)||Boolean(n.account&&n.visualProfile),q=villageNpc?state.brzezina:null;
+ const urban=cityBackground.includes(n)||Boolean(n.account&&n.visualProfile),villageNpc=isBrzezinaDevMap(n.map)&&!urban,q=villageNpc?state.brzezina:null;
  const make=(tag,label)=>{const el=document.createElement(tag);if(label!==undefined)el.textContent=label;return el;};
  const valid=()=>activeNpc===n&&npcWorld.adjacent(state).includes(n)&&!strategic.active()&&!menuActive(true);
  const say=text=>{for(const paragraph of String(text||"").split(/\n\s*\n/).filter(Boolean)){const line=make("p",paragraph);line.className="dialogue-line";speech.append(line);}};

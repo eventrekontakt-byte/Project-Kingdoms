@@ -51,10 +51,13 @@ export function askResident(state,n,actors,topic){
  if(topic==="reputation")return answer(opinion(n,now));
  if(topic==="rumors")return heardNews(n,actors,now,names);
  if(topic==="plans"){
+  if(n.travel?.phase==="departing")return answer("Wybieram się do Brzeziny królewskim traktem. Wieczorem chcę wrócić do domu.");
+  if(n.travel?.phase==="visiting")return answer("Przyjechałem z Koronogrodu. Rozejrzę się po osadzie i wrócę do domu.");
   if(n.home?.relocation?.pending)return answer("Przeprowadzam się. Teraz będę mieszkać bliżej pracy.");
   return answer(goalReply(n,privateDetails));
  }
  if(topic==="work"){
+  if(n.travel?.phase)return answer("Dzisiaj nie biorę zleceń w mieście. Jestem w podróży.");
   if(!n.account||!n.home)return answer("Dopiero rozglądam się za pracą.");
   const a=n.account,profile=career(n),{hour,day}=state.clock;
   const trade=["Roznoszę przesyłki.","Wożę zboże do spichlerza.","Mielę zboże na mąkę.","Piekę chleb.","Zaopatruję halę targową w chleb.","Dowożę wodę na targ."][role(n)];

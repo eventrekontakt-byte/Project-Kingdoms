@@ -235,9 +235,9 @@ export function playerSeatBlocks(a,phase,seat){
  const pose=phase==="rest"?a.seatFurniture:["breakfast","lunch","supper"].includes(phase)?a.mealFurniture:null;
  return !!(seat&&pose&&seat.map===pose.map&&seat.objectId===pose.objectId&&(seat.stationId===pose.stationId||Math.floor(seat.x)===Math.floor(pose.x)&&Math.floor(seat.y)===Math.floor(pose.y)));
 }
-export function stepDay(v,q,p,clock,now,focus,path=[],doors={},playerSeat=null){
+export function stepDay(v,q,p,clock,now,focus,path=[],doors={},playerSeat=null,external=[]){
  const {residents,entries,scenes,outside}=v.day;
- const used=new Set(v.actors.map(cell));used.add(cell(p));
+ const used=new Set([...v.actors,...external].map(cell));used.add(cell(p));
  for(const a of residents)if(a.started>=0&&now<a.started+a.duration){
   used.add(cell({map:a.map,x:a.fromX,y:a.fromY}));
   if(a.fromX!==a.x&&a.fromY!==a.y){used.add(cell({map:a.map,x:a.fromX,y:a.y}));used.add(cell({map:a.map,x:a.x,y:a.fromY}));}

@@ -25,7 +25,7 @@ function membersOf(n,actors,old){
  return members.sort((a,b)=>old.beds.indexOf(a.home.bed)-old.beds.indexOf(b.home.bed));
 }
 function ready(n,street,day){
- return n.map===street.id&&n.home.nights>0&&(n.vitals.hp??1)>0&&!n.departed&&!n.escaped&&!n.home.sleep&&!n.work&&!n.routine&&!n.talk&&!n.danger&&!n.indoor&&!n.delivery&&!n.account.parcel&&!n.account.labor.permit&&
+ return !n.travel?.phase&&n.travel?.excusedDay!==day&&n.map===street.id&&n.home.nights>0&&(n.vitals.hp??1)>0&&!n.departed&&!n.escaped&&!n.home.sleep&&!n.work&&!n.routine&&!n.talk&&!n.danger&&!n.indoor&&!n.delivery&&!n.account.parcel&&!n.account.labor.permit&&
   !n.home.relocation?.pending&&(!n.home.relocation?.day||day-n.home.relocation.day>=HOUSING_RULES.minResidenceDays)&&
   Math.min(n.vitals.hydration,n.vitals.satiety,n.vitals.rest)>=25;
 }

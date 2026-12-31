@@ -1,9 +1,9 @@
-# Alpha 0.5.1.3 — DNS 3.0: przeprowadzki NPC
+# Alpha 0.5.1.4 — DNS 3.0: autonomiczne podróże NPC
 
-0.5.1.2 scalono PR #27 (main fb9c94b, 13 wymaganych przebiegów CI PASS: 10 na aktualnej poprawce i 3 wcześniejsze nieuruchomione ponownie; anulowany przebieg Brzezina zastąpiony PASS). Proceduralne kariery, kwalifikacje per zawód, rzeczywiste placówki, wspólny rynek.
+0.5.1.3 scalono PR #28 (main 07516cf, 13/13 CI PASS, zgodność drzewa). Przeprowadzki wewnątrz osady są zakończone.
 
-0.5.1.3: autonomiczne przeprowadzki w obrębie osady. Cotygodniowy przegląd wg oszczędności i rzeczywistej trasy do pracy; wolne domy, wykluczenie imiennych domów, drzwi i łóżka, 14 dni odstępu. Cała rodzina rezerwuje dom, zachowuje pieniądze, zapasy, kariery, pamięć i relacje, następnie idzie fizycznie do nowej siedziby. S1/S2, zapis home.relocation, status/dialog. [Raport](../DNS-3-0-0513.md).
+0.5.1.4: pilot podróży NPC Koronogród–przeprawa–Brzezina (121 min w każdą stronę + 90 min wizyty). Kurierzy i dostawcy samodzielnie decydują o wyjeździe; maksymalnie jeden wyjazd naraz; fizyczne dojście do wyjścia, realne zapasy, absencja w pracy, zachowana tożsamość i adres, ten sam obiekt w Brzezinie, dialog i zapis faz. Gość pozostaje przy wejściu, bez roamingu i handlu. Po poznaniu Brzeziny działa także przy niezaładowanej mapie. [Raport](../DNS-3-0-0514.md).
 
-76 zestawów Node PASS, aktywne moduły 050103 PASS, release/offline --check PASS (107 modułów, 933 URL). 21 dni w scenariuszu S2: 17/24 przeprowadziło się, 282 zlecenia, 6960 monet przed/po, 24 unikatowe łóżka. CI do potwierdzenia przed scaleniem; ręczny odbiór PC/Android otwarty. Brak odrębnego najmu/własności oraz interregionalnej migracji.
+Test dedykowany PASS: S1/S2, zapis w tranzycie i podczas wizyty, zator, brak duplikacji; naturalne 8 dni S2: 4 wyjazdy, 4 powroty, 6960 monet, 24 niezmienne ID. Release/offline --check PASS (109 modułów, 934 URL). PR do weryfikacji CI przed scaleniem, ręczny odbiór PC/Android otwarty.
 
-Następne 0.5.1.4: autonomiczne podróże między istniejącymi osadami, trasa atlasu, czas, prowiant, absencja, bez duplikacji ID, potem przeprowadzki między osadami, firmy, kontrakty, wspólne stanowiska i S3 zgodnie z D029. Nie rozszerzać głównej fabuły poza Gogosa.
+Następne: międzyosadowe przeprowadzki z rzeczywistym mieszkaniem, miejscem pracy i transferem zasobów; rozszerzyć wizyty na lokalną aktywność dopiero po integracji. Następnie firmy, kontrakty, wspólne stanowiska i S3. D029; nie rozszerzać fabuły poza Gogosa.

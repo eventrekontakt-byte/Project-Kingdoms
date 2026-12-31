@@ -93,14 +93,14 @@ export function present(a,q){
  if(a.id==="chief")return q.stage===3;
  return true;
 }
-export function walk(v,q,p,clock,now,focus,path=[],doors={},playerSeat=null){
+export function walk(v,q,p,clock,now,focus,path=[],doors={},playerSeat=null,external=[]){
  if(v?.day){
-  const moved=stepDay(v,q,p,clock,now,focus,path,doors,playerSeat);
+  const moved=stepDay(v,q,p,clock,now,focus,path,doors,playerSeat,external);
   settle(q.market,v.day.residents,clock,focus);
   return moved;
  }
  if(!v||p.map!==village)return false;
- const used=new Set(v.actors.map(v.key));used.add(v.key(p));
+ const used=new Set([...v.actors,...external].filter(a=>a.map===village).map(v.key));used.add(v.key(p));
  // Leave room for the hero, including both sides of a diagonal step.
  let prev=p;
  for(const step of path.slice(0,6)){
