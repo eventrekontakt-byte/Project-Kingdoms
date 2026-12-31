@@ -1,3 +1,7 @@
+# Alpha 0.5.1.6 — DNS 3.0: warunkowe umowy migracyjne
+
+Przyjezdny z Koronogrodu może uzyskać warunkową zgodę gospodarza i zarezerwować finansowaną dostawę w Brzezinie. Zaliczka 6 monet i zabezpieczenie płacy 3 monety pochodzą z rzeczywistych kas, są zapisane przy tym samym NPC i wracają jednokrotnie po 7 dniach, jeśli umowa nie została zrealizowana. Rezerwacja nie jest jeszcze trwałą migracją. [Raport](DNS-3-0-0516.md).
+
 # Alpha 0.5.1.5 — DNS 3.0: rozpoznanie warunków migracji
 
 Przyjezdny z Koronogrodu samodzielnie sprawdza realne łóżka, dostęp i finansowane dostawy w Brzezinie; wybiera perspektywę mieszkania i pracy, mówi o niej graczowi i zachowuje ją w zapisie wizyty. Nie zajmuje cudzych domów i nie przejmuje umów. To etap przygotowania trwałej migracji. [Raport](DNS-3-0-0515.md).

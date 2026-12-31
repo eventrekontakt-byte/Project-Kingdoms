@@ -1,6 +1,7 @@
 // M21/M22/M19: eligibility and opportunity discovery for an actual visitor.
 // No address or market ownership is changed by a prospect. A vacant physical
 // bed is not permission to move in, and demand is not a signed employment offer.
+import {migrationReserved,reserveMigrationAgreement} from "./migration-agreement.js?v=1.0.0";
 import {roster} from "./brzezina-residents.js?v=1.1.0";
 import {deliveryProspects} from "./brzezina-market.js?v=1.3.0";
 import {findRoute} from "./pathfinding.js?v=0.3.31";
@@ -80,11 +81,12 @@ export function migrationWork(bundle,runtime,market,doors={}){
  }
  return out.sort((a,b)=>Number(b.viable)-Number(a.viable)||(a.routeSteps??Infinity)-(b.routeSteps??Infinity)||a.source.localeCompare(b.source));
 }
-export function assessMigration(bundle,runtime,market,actor,doors={},external=[]){
+export function assessMigration(bundle,runtime,market,actor,doors={},external=[],agreements=[]){
  const eligible=actor?.map===TRIP_VILLAGE&&actor.travel?.phase==="visiting"&&!actor.family&&[0,4].includes(actor.account?.career?.role)&&
   (actor.vitals?.hp??0)>0&&actor.home?.food>0&&actor.home?.water>0&&actor.account.cash>=TRIP_RULES.minCash&&actor.account.jobs>0&&!actor.danger&&!actor.work&&!actor.account.parcel&&!actor.account.labor?.permit&&
   Math.min(actor.vitals?.hydration,actor.vitals?.satiety,actor.vitals?.rest)>=TRIP_RULES.minNeeds;
- const housing=migrationHousing(bundle,runtime,doors,external),work=migrationWork(bundle,runtime,market,doors);
+ const housing=migrationHousing(bundle,runtime,doors,external).map(h=>migrationReserved(agreements,h,null)?{...h,reachable:false,reason:"agreement-reserved"}:h),
+  work=migrationWork(bundle,runtime,market,doors).map(w=>migrationReserved(agreements,null,w)?{...w,viable:false,reason:"agreement-reserved"}:w);
  const pairs=[];
  if(eligible)for(const home of housing.filter(s=>s.reachable))for(const job of work.filter(s=>s.viable)){
   const commute=distance(bundle,home.street,job.street,doors);
@@ -106,11 +108,20 @@ export function migrationReply(result){
 // The visitor independently surveys the loaded settlement once per visit.
 // Persist IDs, not copied objects, money or a claimed dwelling. On the next
 // visit the lead must be evaluated anew against current state.
-export function considerMigration(bundle,runtime,market,actor,clock,doors={},external=[]){
+export function considerMigration(bundle,runtime,market,actor,clock,doors={},external=[],agreements=[]){
  const t=actor?.travel,minute=gameMinute(clock);
  if(!runtime?.day||!market||t?.phase!=="visiting"||actor.map!==TRIP_VILLAGE||!Number.isSafeInteger(t.due)||
     minute===null||minute<t.due-TRIP_RULES.visitMinutes||minute>=t.due||t.prospect)return false;
- const result=assessMigration(bundle,runtime,market,actor,doors,external),p=result.proposal;
+ const result=assessMigration(bundle,runtime,market,actor,doors,external,agreements),p=result.proposal;
  t.prospect=p?{minute,home:p.home.building,bed:p.home.bed,source:p.job.source,recipient:p.job.recipient}:{minute};
  return true;
+}
+
+// Separate the read-only survey from negotiation; only visits can sign.
+export function negotiateMigration(bundle,runtime,market,actor,actors,residents,clock,doors={},external=[]){
+ const minute=gameMinute(clock);
+ if(actor.migrationAgreement||minute===null||actor.travel?.phase!=="visiting"||
+    !Number.isSafeInteger(actor.travel.due)||minute<actor.travel.due-TRIP_RULES.visitMinutes||minute>=actor.travel.due)return false;
+ const result=assessMigration(bundle,runtime,market,actor,doors,external,actors);
+ return result.pairs.some(pair=>reserveMigrationAgreement(actor,actors,market,pair,residents,minute));
 }

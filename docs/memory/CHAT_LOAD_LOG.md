@@ -705,3 +705,6 @@ Checkpoint kopalni i nowych rud; kontekst umiarkowany, pojemność nieustalona. 
 2026-12-31 · 0.5.1.4 · PR #29: 11/13 CI PASS; oba Brzezina r7 błąd kontekstu VM cityVisitors. Naprawiono rzeczywisty test rejestru i widoczności oraz sprawdzono przyjezdnego (Node PASS). Ponowny CI przed scaleniem.
 
 2026-12-31 · 0.5.1.5 · 0.5.1.4 PR #29 scalono po poprawce VM i CI PASS, main 54790ad. Rozpoznanie migracji w trakcie wizyty: 5 rzeczywistych wolnych łóżek (2 parter, 3 piętro), 6 aktualnych tras dostaw, środki i towar, dostęp MFS, plan w zapisie, dialog, bez fikcyjnego zatrudnienia lub zmiany adresu. Test dedykowany i aktywna wersja PASS; CI przed scaleniem.
+
+### 2026-12-31 — 0.5.1.6
+Kolejny checkpoint DNS: 0.5.1.5 scalono po 13 przebiegach CI, wykonano umowy i depozyty. Obciążenie wysokie (ocena orientacyjna, bez pomiaru limitu). Zalecana nowa rozmowa przed dużą integracją trwałego transferu; dopuszczalny mały checkpoint CI.

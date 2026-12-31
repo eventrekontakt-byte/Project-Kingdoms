@@ -717,3 +717,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 2026-12-31 · 0.5.1.4 · PR #29: 11/13 CI PASS; oba Brzezina r7 błąd kontekstu VM cityVisitors. Naprawiono rzeczywisty test rejestru i widoczności oraz sprawdzono przyjezdnego (Node PASS). Ponowny CI przed scaleniem.
 
 2026-12-31 · 0.5.1.5 · 0.5.1.4 PR #29 scalono po poprawce VM i CI PASS, main 54790ad. Rozpoznanie migracji w trakcie wizyty: 5 rzeczywistych wolnych łóżek (2 parter, 3 piętro), 6 aktualnych tras dostaw, środki i towar, dostęp MFS, plan w zapisie, dialog, bez fikcyjnego zatrudnienia lub zmiany adresu. Test dedykowany i aktywna wersja PASS; CI przed scaleniem.
+
+| 2026-12-31 | 0.5.1.6 | Warunkowa rezerwacja mieszkania i finansowanej dostawy, rzeczywiste depozyty i zwrot; trwała migracja otwarta | ../DNS-3-0-0516.md |
