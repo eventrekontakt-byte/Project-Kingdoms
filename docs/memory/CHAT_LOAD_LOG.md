@@ -708,3 +708,6 @@ Checkpoint kopalni i nowych rud; kontekst umiarkowany, pojemność nieustalona. 
 
 ### 2026-12-31 — 0.5.1.6
 Kolejny checkpoint DNS: 0.5.1.5 scalono po 13 przebiegach CI, wykonano umowy i depozyty. Obciążenie wysokie (ocena orientacyjna, bez pomiaru limitu). Zalecana nowa rozmowa przed dużą integracją trwałego transferu; dopuszczalny mały checkpoint CI.
+
+### 2027-01-01 — 0.5.1.7
+Weryfikacja main/PR #31, implementacja pilotażu, regression i offline. Obciążenie wysokie (orientacyjne). Kolejny etap po checkpointcie.

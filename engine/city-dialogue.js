@@ -51,12 +51,14 @@ export function askResident(state,n,actors,topic){
  if(topic==="reputation")return answer(opinion(n,now));
  if(topic==="rumors")return heardNews(n,actors,now,names);
  if(topic==="plans"){
+  if(n.settlement)return answer("Przeprowadziłem się do Brzeziny. Mam zarezerwowane łóżko i tutaj układam sobie życie.");
   if(n.travel?.phase==="departing")return answer("Wybieram się do Brzeziny królewskim traktem. Wieczorem chcę wrócić do domu.");
   if(n.travel?.phase==="visiting")return answer("Przyjechałem z Koronogrodu. Rozejrzę się po osadzie i wrócę do domu.");
   if(n.home?.relocation?.pending)return answer("Przeprowadzam się. Teraz będę mieszkać bliżej pracy.");
   return answer(goalReply(n,privateDetails));
  }
  if(topic==="work"){
+  if(n.settlement)return answer(n.settlement.complete?"Ukończyłem pierwszą dostawę w Brzezinie.":"Mam do wykonania dodatkową dostawę w Brzezinie.");
   if(n.travel?.phase)return answer("Dzisiaj nie biorę zleceń w mieście. Jestem w podróży.");
   if(!n.account||!n.home)return answer("Dopiero rozglądam się za pracą.");
   const a=n.account,profile=career(n),{hour,day}=state.clock;

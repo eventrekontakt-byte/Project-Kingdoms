@@ -1,3 +1,7 @@
+# Alpha 0.5.1.7 — DNS 3.0: przeprowadzka i pierwsza dostawa
+
+Pilotaż trwałej migracji jednego mieszkańca Koronogrodu do Brzeziny. NPC zachowuje tożsamość i zasoby, zwalnia stare łóżko, podejmuje fizyczną dostawę i rozlicza prawdziwe środki. Dalsza automatyzacja poza mapą i odnawialne kontrakty pozostają otwarte. [Raport](docs/DNS-3-0-0517.md).
+
 # Alpha 0.5.1.6 — DNS 3.0: warunkowe umowy migracyjne
 
 Przyjezdny z Koronogrodu może uzyskać warunkową zgodę gospodarza i zarezerwować finansowaną dostawę w Brzezinie. Zaliczka 6 monet i zabezpieczenie płacy 3 monety pochodzą z rzeczywistych kas, są zapisane przy tym samym NPC i wracają jednokrotnie po 7 dniach, jeśli umowa nie została zrealizowana. Rezerwacja nie jest jeszcze trwałą migracją. [Raport](docs/DNS-3-0-0516.md).

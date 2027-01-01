@@ -1,8 +1,7 @@
-# Alpha 0.5.1.6 — DNS 3.0: warunkowe umowy migracyjne
+# Alpha 0.5.1.7 — DNS 3.0: przeprowadzka i pierwsza dostawa
 
-- P0: CI i odbiór ręczny 0.5.1.6; 0.5.1.5 PR #30 scalony po 13/13 CI PASS.
-- 0.5.1.7: trwały transfer adresu, jednego ID i zasobów, zmiana populacji źródła/docelowej, rzeczywiste wykonanie zarezerwowanej dostawy i rozliczenie zaliczki/płacy. Rewalidacja dostępności przy przeprowadzce, brak podwójnej symulacji.
-- Następnie harmonogram wielokondygnacyjny, firmy, kontrakty, wspólne stanowiska i S3. Nie powielać systemów rynku, czasu ani NPC.
+- P0: CI i odbiór ręczny 0.5.1.7. 0.5.1.6: 13/13 workflow runs SUCCESS, PR #31 scalony.
+- 0.5.1.8: pełne rozliczanie migracji/dostawy poza mapą (S2), odnawialne kontrakty i zaopatrzenie z realnego rynku; następnie wielokondygnacyjność, firmy, wspólne stanowiska i S3.
 
 ## Pozostałe bramki i wymagania
 - Ręczny pełny odbiór kampanii do Gogosa oraz remontów i tablicy zadań (0.4.2.19/20), na PC/Android/offline. Regresje krytyczne najpierw.

@@ -1,3 +1,4 @@
+import {restoreSettlement,restoreVillageResident,settlementSave,advanceMigrantNeeds} from "./migration-settlement.js?v=1.0.0";
 import {restoreMigrationAgreement,migrationReserved} from "./migration-agreement.js?v=1.0.0";
 import {advanceJourneys,awayOnTrip,cancelDeparture,cityJourneyResidents,installJourney,journeySave,leaveCity,restoreJourney,reviewJourneys,tripGate} from "./city-journeys.js?v=1.0.0";
 import {reviewHousing,restoreRelocation} from "./city-relocation.js?v=1.0.0";
@@ -79,8 +80,10 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
  if(valid)for(const a of saved.actors.slice(0,CITY_NPC_RULES.maxActors))if(a&&typeof a.id==="string"&&!byId.has(a.id))byId.set(a.id,a);
  const homes=homesFor(bundle,graph),assigned=new Set(),sleeping=new Map(),minute=gameMinute(clock);
  if(!homes.length)return [];
+ const settlements=new Map();
+ for(const [id,a] of byId){const m=restoreSettlement(a.settlement,gameMinute(agreementClock));if(m&&!settlements.size)settlements.set(id,m);}
  const trips=new Map();
- for(const [id,a] of byId){let t=restoreJourney(a.travel,graph,minute,bundle);if(t?.phase&&(a.home?.sleep||a.work||a.account?.parcel||a.account?.labor?.permit))t={lastDay:t.lastDay,excusedDay:t.excusedDay,phase:null};if(t)trips.set(id,t);}
+ for(const [id,a] of byId){let t=restoreJourney(a.travel,graph,minute,bundle);if(t?.phase&&(a.home?.sleep||a.work||a.account?.parcel||a.account?.labor?.permit))t={lastDay:t.lastDay,excusedDay:t.excusedDay,phase:null};if(t&&!settlements.has(id))trips.set(id,t);}
  // A damaged save cannot create multiple concurrent trips.
  let activeTrip=false;for(const [id,t] of trips)if(t.phase){if(activeTrip)trips.set(id,{lastDay:t.lastDay,excusedDay:t.excusedDay,phase:null});else activeTrip=true;}
  const accepted=new Map(),recovered=recoverHomes(byId,homes,limit),reserved=new Map(recovered),beds=new Set();
@@ -95,10 +98,10 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
   sleeping.set(i,home);
  }
  // Reserve valid saved positions first, so repairing an invalid row cannot displace another identity.
- for(let i=0;i<limit;i++){const a=byId.get("city-bg-"+i);if(!a||sleeping.has(i)||awayOnTrip({travel:trips.get(a.id)})||!graph.allowed(a.x,a.y))continue;const k=key(s,a.x,a.y);if(used.has(k)||!graph.neighbors(k).length)continue;accepted.set(i,k);used.add(k);}
+ for(let i=0;i<limit;i++){const a=byId.get("city-bg-"+i);if(!a||settlements.has(a.id)||sleeping.has(i)||awayOnTrip({travel:trips.get(a.id)})||!graph.allowed(a.x,a.y))continue;const k=key(s,a.x,a.y);if(used.has(k)||!graph.neighbors(k).length)continue;accepted.set(i,k);used.add(k);}
  const actors=[],trade=market(valid?saved.market:undefined),points=depots(bundle,graph);
  for(let i=0;i<limit;i++){
-  const a=byId.get("city-bg-"+i);const trip=trips.get("city-bg-"+i),away=awayOnTrip({travel:trip});let k=away?trip.gate:sleeping.get(i)?.cell??accepted.get(i);
+  const a=byId.get("city-bg-"+i);const settlement=settlements.get(a?.id);const trip=trips.get("city-bg-"+i),away=awayOnTrip({travel:trip});let k=away?trip.gate:sleeping.get(i)?.cell??accepted.get(i);
   if(k===undefined){const base=Math.floor((i+.5)*pool.length/limit);for(let n=0;n<pool.length;n++){const q=pool[(base+n)%pool.length];if(!used.has(q)&&homes[0].distances[q]>=0){k=q;used.add(k);break;}}}
   if(k===undefined)continue;const actor=makeActor(s,i,k,a);
   let home=reserved.get(i);
@@ -107,30 +110,32 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
    if(replacement===undefined)continue;
    used.delete(k);k=replacement;used.add(k);accepted.delete(i);Object.assign(actor,coords(s,k));
   }
+  if(settlement)home={id:settlement.terms.home,bed:settlement.terms.bed};
   home??=homes.filter(v=>!assigned.has(v)&&v.distances[k]>=0).sort((a,b)=>a.distances[k]-b.distances[k])[0];
   if(!home)continue;
-  assigned.add(home);actor.home=household(home,a?.home,minute);
-  const relocation=restoreRelocation(a?.home?.relocation,home,homes,minute);
+  if(!settlement)assigned.add(home);actor.home=household(home,a?.home,settlement?gameMinute(agreementClock):minute);
+  const relocation=settlement?null:restoreRelocation(a?.home?.relocation,home,homes,minute);
   if(relocation){if(a?.home?.sleep)relocation.pending=false;actor.home.relocation=relocation;}
   if(reserved.has(i)&&!recovered.has(i))actor.home.bed=a.home.bed;
   if(sleeping.has(i)){actor.home.sleep={since:a.home.sleep.since,minutes:a.home.sleep.minutes};actor.map=home.id+".sleep";}
   if(actor.home.sleep)restoreRoom(bundle,actor,a.room,actors,player);
-  actor.market=trade;actor.account=account(a?.account,clock?.day,points,actor);syncProfession(actor,points);
+  actor.market=trade;actor.account=account(a?.account,settlement?agreementClock?.day:clock?.day,points,actor);syncProfession(actor,points);
   actor.playerMemory=restorePlayerMemory(a?.playerMemory,gameMinute(clock));
   if(Number.isInteger(a?.goal)&&graph.legal[a.goal]&&a.goal!==k&&accepted.has(i)){actor.goal=a.goal;actor.goalName=graph.zoneByCell.get(a.goal)?.name||null;}
   restoreCityRoutine(graph,actor,accepted.has(i)?a?.dayPlan:{lastStop:a?.dayPlan?.lastStop,marketAfter:a?.dayPlan?.marketAfter,retryAfter:a?.dayPlan?.retryAfter},claimed,gameMinute(clock));
   if(a?.returning===true&&accepted.has(i)&&!actor.routine&&(!clock||clock.hour>=20||clock.hour<5))actor.returning=true;
-  if(a?.work){
+  if(a?.work&&!settlement){
    restoreWorkshop(bundle,actor,a.work,points,actors,player,minute,a);
    if(actor.work)accepted.delete(i);
   }
-  restoreDanger(s,actor,a?.danger,minute);
+  if(!settlement)restoreDanger(s,actor,a?.danger,minute);
   installJourney(actor,trip,graph);
   const agreement=restoreMigrationAgreement(a?.migrationAgreement,gameMinute(agreementClock));
   if(agreement&&!migrationReserved(actors,{map:agreement.home,bed:agreement.bed},{source:agreement.source}))actor.migrationAgreement=agreement;
+  if(settlement){if(!actor.migrationAgreement)delete settlement.cargo;restoreVillageResident(actor,settlement);}
   actors.push(actor);
  }
- bindFamilies(actors,homes,!valid);
+ bindFamilies(actors.filter(a=>!a.settlement),homes,!valid);
  const ids=new Set(actors.map(a=>a.id));
  for(const a of actors){
   a.reputation=restoreReputation(byId.get(a.id)?.reputation,a.id,ids,minute);
@@ -142,7 +147,7 @@ export function createCityBackground(bundle,count=CITY_NPC_RULES.maxActors,saved
  return actors;
 }
 export function exportCityBackground(bundle,actors){
- if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,market:market(actors[0]?.market),social:saveMeetings(actors),actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,...(a.danger?{danger:{...a.danger}}:{}),reputation:structuredClone(a.reputation),returning:Boolean(a.returning),account:structuredClone(a.account),home:structuredClone(a.home),...saveWorkshop(a),...interiorSave(a),...journeySave(a,cityPublicNavigation(bundle)),...(a.travel?{travel:structuredClone(a.travel)}:{}),...(a.migrationAgreement?{migrationAgreement:structuredClone(a.migrationAgreement)}:{}),direction:a.direction,appearanceId:a.appearanceId,personality:{...a.personality},playerMemory:restorePlayerMemory(a.playerMemory),rumors:a.rumors.map(r=>({...r,route:[...r.route]})),vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
+ if(!bundle)return null;return {version:CITY_NPC_RULES.version,map:bundle.manifest.mapId,mapRevision:bundle.manifest.mapRevision,market:market(actors[0]?.market),social:saveMeetings(actors),actors:actors.slice(0,CITY_NPC_RULES.maxActors).map(a=>({id:a.id,...(a.danger?{danger:{...a.danger}}:{}),reputation:structuredClone(a.reputation),returning:Boolean(a.returning),account:structuredClone(a.account),home:structuredClone(a.home),...saveWorkshop(a),...interiorSave(a),...journeySave(a,cityPublicNavigation(bundle)),...(a.travel?{travel:structuredClone(a.travel)}:{}),...(a.migrationAgreement?{migrationAgreement:structuredClone(a.migrationAgreement)}:{}),...(a.settlement?{settlement:settlementSave(a)}:{}),direction:a.direction,appearanceId:a.appearanceId,personality:{...a.personality},playerMemory:restorePlayerMemory(a.playerMemory),rumors:a.rumors.map(r=>({...r,route:[...r.route]})),vitals:{...a.vitals},dayPlan:exportCityRoutine(a),seed:a.seed,goal:Number.isInteger(a.goal)?a.goal:null}))};
 }
 export function cityBackgroundAt(actors,player,x,y){
  if(!player||player.floor)return null;
@@ -150,7 +155,7 @@ export function cityBackgroundAt(actors,player,x,y){
 }
 export function cityBackgroundSummary(bundle,actors,player){
  const local=bundle&&bundle.scenes.has(player?.map)?actors.filter(a=>a.map===player.map&&nearSector(a,player)):[];
- return {total:actors.length,local:local.length,routing:local.filter(a=>a.path.length>0).length,performing:actors.filter(a=>a.routine?.phase==="perform").length,planned:actors.filter(a=>a.routine?.phase==="travel").length};
+ return {total:actors.filter(a=>!a.settlement).length,local:local.length,routing:local.filter(a=>a.path.length>0).length,performing:actors.filter(a=>a.routine?.phase==="perform").length,planned:actors.filter(a=>a.routine?.phase==="travel").length};
 }
 function plan(graph,a,occupied){
  const s=graph.scene,start=key(s,a.x,a.y),queue=[start],parent=new Map([[start,-1]]),distance=new Map([[start,0]]),targets=[];
@@ -199,8 +204,8 @@ export function stepCityBackground(bundle,actors,player,doors,now,clock=null,spe
  if(routines){
   const points=depots(bundle,graph);
   if(reviewJourneys(all,graph,clock,minute,travelPlan,speaker))changed=true;
-  updateLabor(all,clock,minute,points);
-  if(reviewHousing(bundle,graph,all,clock,homesFor(bundle,graph),points,{doors,external,player}))changed=true;
+  updateLabor(all.filter(a=>!a.settlement),clock,minute,points);
+  if(reviewHousing(bundle,graph,all.filter(a=>!a.settlement),clock,homesFor(bundle,graph),points,{doors,external,player}))changed=true;
  }
  // A distant unfinished journey cannot monopolize a public approach.
  if(routines&&!coarse)for(const a of actors)if(a.routine?.phase==="travel"&&!nearSector(a,focus)){releaseCityRoutine(a,minute,5);changed=true;}
@@ -431,6 +436,7 @@ export function advanceCityAway(bundle,actors,from,to,{doors={},player=null,exte
   advanceCityNeeds(cityJourneyResidents(actors),elapsed);
   advanceCityBackgroundRoutines(bundle,actors,elapsed,clock,null,playerTask);
   advanceJourneys(cityPublicNavigation(bundle),actors,t,next,player,external);
+  advanceMigrantNeeds(actors,t,next);
   if(next%15===0)stepCityBackground(bundle,actors,focus,doors,0,clock,null,null,external,playerTask,true,travelPlan);
   t=next;
  }
@@ -454,7 +460,7 @@ export function createCityBackgroundClock(){
    let elapsed=0;
    if(active&&wasActive&&!pending){
     elapsed=now-cursor;
-    if(elapsed){advanceCityNeeds(cityJourneyResidents(actors),elapsed,player);advanceCityBackgroundRoutines(bundle,actors,elapsed,clock,incident,playerTask);advanceJourneys(cityPublicNavigation(bundle),actors,cursor,now,player,external);}
+    if(elapsed){advanceCityNeeds(cityJourneyResidents(actors),elapsed,player);advanceCityBackgroundRoutines(bundle,actors,elapsed,clock,incident,playerTask);advanceJourneys(cityPublicNavigation(bundle),actors,cursor,now,player,external);advanceMigrantNeeds(actors,cursor,now);}
     cursor=now;
    }else if(cursor<now)cursor=advanceCityAway(bundle,actors,cursor,now,{doors,player,external,playerTask:active?playerTask:null,travelPlan});
    pending=cursor!==now;

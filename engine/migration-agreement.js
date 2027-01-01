@@ -15,7 +15,7 @@ export function restoreMigrationAgreement(raw,minute=null){
  return {version:1,home:raw.home,bed:raw.bed,host:raw.host,source:raw.source,recipient:raw.recipient,signed:raw.signed,expires:raw.expires,deposit:t.deposit,wage:t.wage};
 }
 export function migrationReserved(actors,home,job){
- return actors.some(n=>{const a=n.migrationAgreement;return a&&(a.bed===home?.bed||a.home===home?.map||a.source===job?.source);});
+ return actors.some(n=>{const a=n.migrationAgreement||n.settlement?.terms;return a&&(a.bed===home?.bed||a.home===home?.map||a.source===job?.source);});
 }
 // A single-owner household in this pilot can accept a lodger if resources
 // permit; employers can commit only a supplemental paid slot, not the
@@ -46,7 +46,7 @@ export function expireMigrationAgreements(actors,market,minute){
  let count=0;
  for(const actor of actors){
   const a=actor.migrationAgreement;
-  if(!a||minute<a.expires)continue;
+  if(!a||minute<a.expires||actor.settlement?.cargo)continue;
   const shop=market.shops?.[a.source],wallet=actor.account;
   if(!coins(shop?.cash)||!coins(shop.cash+a.wage)||!coins(wallet?.cash,10000000)||!coins(wallet.cash+a.deposit,10000000))continue;
   wallet.cash+=a.deposit;shop.cash+=a.wage;delete actor.migrationAgreement;count++;
