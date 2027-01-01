@@ -11,11 +11,11 @@ const phases=new Set(["departing","outbound","visiting","inbound"]);
 const dayAt=minute=>Math.floor(minute/1440)+1;
 const whole=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 export const awayOnTrip=n=>["outbound","visiting","inbound"].includes(n.travel?.phase);
-export const excusedFromWork=(n,day)=>!!n.travel?.phase||n.travel?.excusedDay===day;
+export const excusedFromWork=(n,day)=>!!n.migrationResidence||!!n.travel?.phase||n.travel?.excusedDay===day;
 const localCache=new WeakMap();
 export function cityJourneyResidents(actors){
- if(!actors.some(awayOnTrip))return actors;
- const local=actors.filter(n=>!awayOnTrip(n)),old=localCache.get(actors);
+ if(!actors.some(n=>awayOnTrip(n)||n.migrationResidence))return actors;
+ const local=actors.filter(n=>!awayOnTrip(n)&&!n.migrationResidence),old=localCache.get(actors);
  if(old?.length===local.length&&old.every((n,i)=>n===local[i]))return old;
  localCache.set(actors,local);return local;
 }
@@ -77,9 +77,9 @@ export function reviewJourneys(actors,graph,clock,minute,plan,speaker=null){
  if(!plan||graph.scene.id!==TRIP_CITY||clock.day<TRIP_RULES.firstDay||clock.hour<7||clock.hour>=10||actors.some(n=>n.travel?.phase||n.travel?.lastDay===clock.day))return false;
  const ready=n=>{
   const a=n.account,t=n.travel;
-  return n.map===TRIP_CITY&&!n.family&&[0,4].includes(a.career?.role)&&a.jobs>0&&a.cash>=TRIP_RULES.minCash&&a.paid<clock.day&&a.labor.applied!==clock.day&&!a.labor.permit&&!a.parcel&&!n.work&&!n.routine&&!n.talk&&!n.danger&&!n.indoor&&!n.delivery&&!n.returning&&!n.home.sleep&&!n.home.relocation?.pending&&n.home.nights>=2&&n.home.food>=TRIP_RULES.minProvisions&&n.home.water>=TRIP_RULES.minProvisions&&n!==speaker&&!(n.listenUntil>minute)&&(n.vitals.hp??1)>0&&Math.min(n.vitals.hydration,n.vitals.satiety,n.vitals.rest)>=TRIP_RULES.minNeeds&&(!t?.lastDay||clock.day-t.lastDay>=TRIP_RULES.cooldown)&&plan.gate.distances[cell(graph,n)]>=0;
+  return !n.migrationResidence&&n.map===TRIP_CITY&&!n.family&&[0,4].includes(a.career?.role)&&a.jobs>0&&a.cash>=TRIP_RULES.minCash&&a.paid<clock.day&&a.labor.applied!==clock.day&&!a.labor.permit&&!a.parcel&&!n.work&&!n.routine&&!n.talk&&!n.danger&&!n.indoor&&!n.delivery&&!n.returning&&!n.home.sleep&&!n.home.relocation?.pending&&n.home.nights>=2&&n.home.food>=TRIP_RULES.minProvisions&&n.home.water>=TRIP_RULES.minProvisions&&n!==speaker&&!(n.listenUntil>minute)&&(n.vitals.hp??1)>0&&Math.min(n.vitals.hydration,n.vitals.satiety,n.vitals.rest)>=TRIP_RULES.minNeeds&&(!t?.lastDay||clock.day-t.lastDay>=TRIP_RULES.cooldown||n.migrationAgreement?.expires>minute+plan.minutes+TRIP_RULES.maxApproach&&clock.day>t.lastDay)&&plan.gate.distances[cell(graph,n)]>=0;
  };
- const candidates=actors.filter(ready).sort((a,b)=>b.account.labor.missed-a.account.labor.missed||b.personality.ambition-a.personality.ambition||a.id.localeCompare(b.id));
+ const candidates=actors.filter(ready).sort((a,b)=>Number(!!b.migrationAgreement)-Number(!!a.migrationAgreement)||b.account.labor.missed-a.account.labor.missed||b.personality.ambition-a.personality.ambition||a.id.localeCompare(b.id));
  const n=candidates[0];if(!n)return false;
  n.travel={lastDay:clock.day,excusedDay:n.travel?.excusedDay??0,phase:"departing",start:minute,due:minute+TRIP_RULES.maxApproach,duration:plan.minutes,gate:plan.gate.cell};
  n.path=[];n.goal=null;n.goalName=plan.gate.name;n.blockedAttempts=0;n.nextMove=0;

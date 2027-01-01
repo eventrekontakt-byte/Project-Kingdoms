@@ -1,7 +1,9 @@
+import {startSchedule} from "./npc-day.js?v=1.2.0";
+import {migrationProfession} from "./migration-residence.js?v=1.0.0";
 // M21/M22/M19: eligibility and opportunity discovery for an actual visitor.
 // No address or market ownership is changed by a prospect. A vacant physical
 // bed is not permission to move in, and demand is not a signed employment offer.
-import {migrationReserved,reserveMigrationAgreement} from "./migration-agreement.js?v=1.0.0";
+import {MIGRATION_TERMS,migrationReserved,reserveMigrationAgreement} from "./migration-agreement.js?v=1.0.0";
 import {roster} from "./brzezina-residents.js?v=1.1.0";
 import {deliveryProspects} from "./brzezina-market.js?v=1.3.0";
 import {findRoute} from "./pathfinding.js?v=0.3.31";
@@ -124,4 +126,55 @@ export function negotiateMigration(bundle,runtime,market,actor,actors,residents,
     !Number.isSafeInteger(actor.travel.due)||minute<actor.travel.due-TRIP_RULES.visitMinutes||minute>=actor.travel.due)return false;
  const result=assessMigration(bundle,runtime,market,actor,doors,external,actors);
  return result.pairs.some(pair=>reserveMigrationAgreement(actor,actors,market,pair,residents,minute));
+}
+
+// Prepare the named settlement scheduler transactionally. Existing stations,
+// routes, positions and routines remain untouched if the new allocation fails.
+export function attachMigrant(bundle,runtime,q,actor,player,clock,doors={},external=[],strict=false){
+ if(!actor.migrationResidence||!runtime?.day)return false;
+ if(runtime.actors.includes(actor))return true;
+ const r=actor.migrationResidence,source=runtime.day.residents.find(n=>n.id===r.source),recipient=runtime.day.residents.find(n=>n.id===r.recipient);
+ const room=bundle.scenes.get(r.home),bedIndex=room?[...room.records.values()].filter(o=>o.type==="bed_single").findIndex(o=>o.id===r.bed):-1;
+ if(!source?.job||!recipient?.job||bedIndex<0)return false;
+ const draft={...actor},current=r.position||{map:actor.map,x:actor.x,y:actor.y};
+ const staging={...runtime,actors:[...runtime.actors,...external.filter(n=>n&&n!==actor&&!runtime.actors.some(a=>a.id===n.id)),draft]};
+ const tmp={...q,routines:{...q.routines,[actor.id]:current}};
+ const profile={home:r.home,bed:bedIndex,job:source.job,offset:17,errand:{x:recipient.job.x,y:recipient.job.y},shop:{delivery:[recipient.id]}};
+ try{startSchedule(staging,bundle,tmp,player,clock,new Map([[actor.id,profile]]),{append:true});}catch{return false;}
+ if(strict&&!same(draft,current))return false;
+ // Real accessibility of the assigned approaches, independent of temporary
+ // occupancy. Doors and dynamic obstacles still govern each actual step.
+ for(const p of [draft.bed,draft.seat,draft.table,draft.job,draft.errand]){
+  if(p.map===TRIP_VILLAGE){if(distance(bundle,bundle.spawn,p,doors)===null)return false;}
+  else {const entry=staging.day.entries.get(p.map);if(!entry||!accessibleFront(bundle,entry,doors)||distance(bundle,entry.inside,p,doors)===null)return false;}
+ }
+ Object.assign(actor,draft,{index:24,path:[],important:false});migrationProfession(actor);
+ runtime.actors.push(actor);runtime.day.residents.push(actor);q.routines[actor.id]=pointForMigration(actor);
+ r.position=pointForMigration(actor);
+ return true;
+}
+const pointForMigration=a=>({map:a.map,x:a.x,y:a.y});
+export function settleMigration(bundle,runtime,q,actor,actors,residents,player,clock,doors={},external=[]){
+ const a=actor.migrationAgreement,minute=gameMinute(clock);
+ if(!a||minute===null||minute>=a.expires||actor.migrationResidence||actors.some(n=>n.migrationResidence)||
+    actor.map!==TRIP_VILLAGE||actor.travel?.phase!=="visiting"||minute>=actor.travel.due||actor.family||actor.danger||actor.work||
+    actor.account?.parcel||actor.account?.labor?.permit||!actor.home?.id?.startsWith("city_001.")||!q?.market||
+    ![0,4].includes(actor.account?.career?.role)||actor.account.cash<MIGRATION_TERMS.visitorReserve||actor.home.food<1||actor.home.water<1||
+    (actor.vitals?.hp??0)<=0||Math.min(actor.vitals?.hydration,actor.vitals?.satiety,actor.vitals?.rest)<25)return false;
+ const market=q.market,host=residents.find(n=>n.id===a.host),employer=residents.find(n=>n.id===a.source),recipient=residents.find(n=>n.id===a.recipient),owner=market.people?.[a.host];
+ const available=n=>n&&n.map?.startsWith(TRIP_VILLAGE)&&!n.danger&&!n.hostile&&(n.vitals?.hp??1)>0&&Math.min(n.vitals?.hydration??100,n.vitals?.satiety??100,n.vitals?.rest??100)>=25;
+ if(!available(host)||!available(employer)||!available(recipient)||!Number.isSafeInteger(owner?.cash)||owner.cash<MIGRATION_TERMS.hostReserve||owner.cash+a.deposit>1000000)return false;
+ const housing=migrationHousing(bundle,runtime,doors,[player,...external]).find(h=>h.bed===a.bed&&h.map===a.home&&h.reachable&&h.owners.includes(a.host));
+ const job=migrationWork(bundle,runtime,market,doors).find(w=>w.source===a.source&&w.recipient===a.recipient&&w.viable);
+ if(!housing||!job)return false;
+ const r={version:1,home:a.home,bed:a.bed,host:a.host,source:a.source,recipient:a.recipient,moved:minute,from:actor.home.id,wage:a.wage,cargo:0,cargoLots:[],paidDay:0,expires:a.expires,lastMeal:"",position:pointForMigration(actor)};
+ actor.migrationResidence=r;
+ if(!attachMigrant(bundle,runtime,q,actor,player,clock,doors,external,true)){delete actor.migrationResidence;return false;}
+ // No resource duplication: release the old address only after successful
+ // physical arrival and scheduling, transfer the deposit, retain escrow.
+ owner.cash+=a.deposit;
+ actor.home={...actor.home,id:r.home,bed:r.bed,sleep:null};delete actor.home.relocation;
+ delete actor.migrationAgreement;delete actor.travel;delete actor.indoor;delete actor.routine;delete actor.delivery;delete actor.talk;
+ Object.assign(actor,{returning:false,goal:null,goalName:null,path:[],floor:0});
+ return true;
 }

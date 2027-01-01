@@ -24,7 +24,7 @@ function timetable(a,clock,market){
  if(t<345+offset||t>=1290+offset)return "sleep";
  if(t<405+offset)return "breakfast";
  if(t>=720+offset&&t<780+offset)return "lunch";
- if(errandPending(a,clock,market))return "errand";
+ if(a.migrationResidence?(a.migrationResidence.cargo>0&&t<1050+offset):errandPending(a,clock,market))return "errand";
  if(t<1050+offset)return "work";
  if(t<1140+offset)return "rest";
  if(t<1200+offset)return "supper";
@@ -68,10 +68,10 @@ function describe(a,phase,now=Infinity){
  a.working=arrived&&!a.waiting&&phase==="work";
 }
 function point(scene,k){return {map:scene.id,x:k%scene.width,y:Math.floor(k/scene.width)};}
-export function startSchedule(v,bundle,q,p,clock,profiles){
+export function startSchedule(v,bundle,q,p,clock,profiles,{append=false}={}){
  const outside=bundle.manifest.mapId;
  const scenes=bundle.scenes,street=scenes.get(outside),entries=new Map(),claimed=new Set(),taken=new Set([cell(p)]);
- const residents=v.actors.filter(a=>profiles.has(a.id));
+ const residents=v.actors.filter(a=>profiles.has(a.id)),prior=append?v.day?.residents||[]:[];
  const excluded=new Set([cell(bundle.spawn)]);
  for(const e of street.worldExits||[])excluded.add(cell(onMap(outside,e)));
  for(const z of street.records.values())if(z.type==="N0"){
@@ -150,6 +150,10 @@ export function startSchedule(v,bundle,q,p,clock,profiles){
   if(!profiles.has(a.id))taken.add(cell(a));
   if(!profiles.has(a.id)||a.important)claimed.add(cell(a));
  }
+ for(const a of prior){
+  for(const t of [a.bed,a.seat,a.table,a.job,a.errand,a.breakSpot].filter(Boolean))claimed.add(cell(t));
+  for(const t of [a.seatFurniture,a.mealFurniture].filter(Boolean))claimed.add(cell({map:t.map,x:Math.floor(t.x),y:Math.floor(t.y)}));
+ }
  for(const a of residents){
   const {home,bed:index=0,familyId}=profiles.get(a.id);
   if(familyId!=null){
@@ -173,7 +177,7 @@ export function startSchedule(v,bundle,q,p,clock,profiles){
   a.bed=onMap(map,bed.stations[0].approach);claimed.add(cell(a.bed));
  }
  const previous=q.routines||{};
- q.routines={};
+ q.routines=append?{...previous}:{};
  residents.forEach((a,i)=>{
   const {job,station,offset}=profiles.get(a.id),map=a.bed.map;
   a.offset=offset??i*13%46;a.outside=outside;
@@ -195,7 +199,7 @@ export function startSchedule(v,bundle,q,p,clock,profiles){
   }
   a.breakSpot=a.table;
  });
- const byId=new Map(residents.map(a=>[a.id,a]));
+ const byId=new Map([...prior,...residents].map(a=>[a.id,a]));
  for(const a of residents){
   const profile=profiles.get(a.id),recipientId=profile.shop?.delivery?.[0]||profile.errandShop;
   if(!profile.errand)continue;
@@ -204,7 +208,7 @@ export function startSchedule(v,bundle,q,p,clock,profiles){
   if(recipient){
    a.errand=spot(recipient.job.map,[],recipient.job);
    a.errandKind=profile.shop?.delivery?"delivery":"purchase";
-   a.errandLabel=profiles.get(recipientId).shop?.name||recipient.name;
+   a.errandLabel=profiles.get(recipientId)?.shop?.name||recipient.name;
    a.errandRecipient=recipient.id;
    a.errandTargetJob=recipient.job;
   }else{
@@ -219,7 +223,7 @@ export function startSchedule(v,bundle,q,p,clock,profiles){
   Object.assign(a,pos(initial),{floor:0,route:[],started:-1,wait:0});
   taken.add(cell(a));describe(a,phase);q.routines[a.id]=pos(a);
  });
- v.day={entries,residents,scenes,outside};
+ v.day={entries,residents:append?[...prior,...residents]:residents,scenes,outside};
 }
 export function whereabouts(v,a){
  const room=v.day?.entries.get(a.map);

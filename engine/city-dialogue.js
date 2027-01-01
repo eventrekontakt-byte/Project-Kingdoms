@@ -1,3 +1,4 @@
+import {settledReply} from "./migration-residence.js?v=1.0.0";
 import {goalReply} from "./city-goals.js?v=1.0.0";
 import {opinion,reputation,checkDeadline} from "./city-reputation.js?v=1.1.0";
 import {bond} from "./city-bonds.js?v=1.0.0";
@@ -51,12 +52,15 @@ export function askResident(state,n,actors,topic){
  if(topic==="reputation")return answer(opinion(n,now));
  if(topic==="rumors")return heardNews(n,actors,now,names);
  if(topic==="plans"){
+  if(n.migrationResidence)return answer(settledReply(n));
   if(n.travel?.phase==="departing")return answer("Wybieram się do Brzeziny królewskim traktem. Wieczorem chcę wrócić do domu.");
   if(n.travel?.phase==="visiting")return answer("Przyjechałem z Koronogrodu. Rozejrzę się po osadzie i wrócę do domu.");
   if(n.home?.relocation?.pending)return answer("Przeprowadzam się. Teraz będę mieszkać bliżej pracy.");
   return answer(goalReply(n,privateDetails));
  }
  if(topic==="work"){
+  const r=n.migrationResidence;
+  if(r)return answer("Pracuję przy dostawach dla: "+n.employerName+". "+(r.cargo?"Mam ładunek i idę do odbiorcy.":r.paidDay===state.clock.day?"Dzisiejsza dostawa została opłacona.":"Sprawdzam, czy jest towar i środki na następną dostawę."));
   if(n.travel?.phase)return answer("Dzisiaj nie biorę zleceń w mieście. Jestem w podróży.");
   if(!n.account||!n.home)return answer("Dopiero rozglądam się za pracą.");
   const a=n.account,profile=career(n),{hour,day}=state.clock;

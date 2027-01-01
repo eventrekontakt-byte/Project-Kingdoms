@@ -15,7 +15,7 @@ export function restoreMigrationAgreement(raw,minute=null){
  return {version:1,home:raw.home,bed:raw.bed,host:raw.host,source:raw.source,recipient:raw.recipient,signed:raw.signed,expires:raw.expires,deposit:t.deposit,wage:t.wage};
 }
 export function migrationReserved(actors,home,job){
- return actors.some(n=>{const a=n.migrationAgreement;return a&&(a.bed===home?.bed||a.home===home?.map||a.source===job?.source);});
+ return actors.some(n=>{const a=n.migrationAgreement||n.migrationResidence;return a&&(a.bed===home?.bed||a.home===home?.map||a.source===job?.source);});
 }
 // A single-owner household in this pilot can accept a lodger if resources
 // permit; employers can commit only a supplemental paid slot, not the
@@ -23,7 +23,7 @@ export function migrationReserved(actors,home,job){
 export function reserveMigrationAgreement(actor,actors,market,pair,residents,minute){
  const t=MIGRATION_TERMS,{home,job}=pair||{};
  if(!home?.reachable||!job?.viable||!Number.isSafeInteger(minute)||minute<0||
-    actor.migrationAgreement||!actors.includes(actor)||actor.travel?.phase!=="visiting"||
+    (actor.migrationAgreement||actor.migrationResidence)||!actors.includes(actor)||actor.travel?.phase!=="visiting"||
     home.owners?.length!==1||migrationReserved(actors,home,job))return false;
  const host=residents.find(n=>n.id===home.owners[0]),employer=residents.find(n=>n.id===job.source);
  const available=n=>n&&typeof n.map==="string"&&n.map.startsWith("brzezina_001")&&!n.danger&&!n.hostile&&

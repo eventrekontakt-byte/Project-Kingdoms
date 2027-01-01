@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: '22'
       - run: |
-          for test in migration-agreement migration-admission city-journeys city-relocation city-career city-away npc-away road-fight journey valley-links valley-seven hideout-route side-hideout mine-approach side-mine western-route side-catacomb cave-approach side-cave side-route side-forest side-river side-watchtower sfx performance-integration input-integration world-integration equipment-integration save-integration campaigns chapter-one city-chapter campaign-polish narrative-transitions prologue tutorial quest-system-2 quest-deadlines social-quests estate-renovation city-notice-board progression party-progression party-autonomy object-use station-access; do
+          for test in migration-residence migration-agreement migration-admission city-journeys city-relocation city-career city-away npc-away road-fight journey valley-links valley-seven hideout-route side-hideout mine-approach side-mine western-route side-catacomb cave-approach side-cave side-route side-forest side-river side-watchtower sfx performance-integration input-integration world-integration equipment-integration save-integration campaigns chapter-one city-chapter campaign-polish narrative-transitions prologue tutorial quest-system-2 quest-deadlines social-quests estate-renovation city-notice-board progression party-progression party-autonomy object-use station-access; do
             node "tests/$test.mjs" || exit 1
           done
   campaign-browser:
