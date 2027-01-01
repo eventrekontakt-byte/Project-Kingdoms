@@ -56,7 +56,7 @@ import {prepareBrzezinaAges} from "./ages-brzezina.js?v=1.3.0";
 import {HIDEOUT_KEYS,CATACOMB_KEYS,catacombAgesOptions,isUndergroundSide} from "./side-catacomb.js?v=1.0.0";
 import {CAVE_KEYS,MINE_KEYS,caveAgesOptions,registerCaveMining,caveDepositCells} from "./side-cave.js?v=1.0.0";
 import {valleyRoutes,buildValleyLinks,valleyGuide,HIDE_ROUTE_ID,HIDE_ROUTE_KEYS,HIDE_ROUTE_MAPS,MINE_ROUTE_ID,MINE_ROUTE_MAPS,MINE_ROUTE_KEYS,SIDE_ROUTE_ID,SIDE_ROUTE_MAPS,SIDE_ROUTE_KEYS,CAVE_ROUTE_ID,CAVE_ROUTE_MAPS,CAVE_ROUTE_KEYS,isCaveRouteMap,buildCaveRouteLinks,isSideRouteMap,buildWesternRouteLinks,sideRouteGate,sideRouteExit,planSideRouteTravel} from "./side-route.js?v=1.0.0";
-import {VALLEY_PROFILES,loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID,SIDE_RIVER_ID,SIDE_WATCHTOWER_ID,SIDE_CAVE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID,MINE_APPROACH,HIDEOUT_ID,HIDEOUT_APPROACH,isSidePilot} from "./mfs/ages-dev-r050107.js?v=050107";
+import {VALLEY_PROFILES,loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID,SIDE_RIVER_ID,SIDE_WATCHTOWER_ID,SIDE_CAVE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID,MINE_APPROACH,HIDEOUT_ID,HIDEOUT_APPROACH,isSidePilot} from "./mfs/ages-dev-r050108.js?v=050108";
 import {prepareAgesArtwork,drawAges,newAgesSeed,agesOptions} from "./ages-visual.js?v=1.9.0";
 import {isBiomeId} from "./ages-biomes.js?v=1.2.0";
 import {setupTutorial,enqueueTutorial,pumpTutorial,tutorialActive,resetTutorialQueue} from "../ui/tutorial.js?v=1.0.1";
@@ -97,7 +97,7 @@ import {drawPrologue,preparePrologueArtwork,preparePrologueOverview} from "./pro
 import {registerMfs,mfsScene} from "./mfs/core.js?v=0.3.29";
 import {buildCityTripPlan,cityJourneyResidents,visibleCityVisitors} from "./city-journeys.js?v=1.0.0";
 import {expireMigrationAgreements,migrationAgreementReply} from "./migration-agreement.js?v=1.0.0";
-import {settleVisitor,villageMigrants,stepVillageMigrants} from "./migration-settlement.js?v=1.0.0";
+import {settleVisitor,villageMigrants,stepVillageMigrants,advanceVillageMigrantsAway} from "./migration-settlement.js?v=1.0.0";
 import {assessMigration,considerMigration,migrationReply,negotiateMigration} from "./migration-admission.js?v=1.0.0";
 import {loadCityR2,registryFetcher,isNewCity,createCityBackground,stepCityBackground,cityBackgroundSummary,exportCityBackground,createCityBackgroundClock,cityBackgroundRestoreClock,cityPublicNavigation} from "./city-runtime.js?v=0.3.215";
 import {workshopPose} from "./city-workshop.js?v=1.2.0";
@@ -149,7 +149,7 @@ let prologueBundle=null,mfsTest=null,mfsError=null,mfsReports=[],cityBundle=null
 const PROLOGUE_RENDERER_KEY="kingdoms-prologue-renderer-v1";
 try{$("prologueRenderer").value=localStorage.getItem(PROLOGUE_RENDERER_KEY)==="legacy"?"legacy":"ages";}catch{}
 let villageRuntime=null;
-let brzezinaBundle=null,brzezinaInput=null,brzezinaArt=null,brzezinaResources=null,brzezinaPromise=null,brzezinaRenderer=null;
+let brzezinaBundle=null,brzezinaInput=null,brzezinaArt=null,brzezinaResources=null,brzezinaPromise=null,brzezinaWorldPromise=null,brzezinaRenderer=null;
 const BRZEZINA_RENDERER_KEY="kingdoms-brzezina-renderer-v1";
 try{$("brzezinaRenderer").value=localStorage.getItem(BRZEZINA_RENDERER_KEY)==="legacy"?"legacy":"ages";}catch{}
 let millInput=null,millArt=null,millPromise=null;
@@ -187,7 +187,7 @@ if(cityBundle)npcWorld.register(cityBundle,(s,saved)=>{
    return namedChanged||urbanChanged||crowdChanged;
   }};
 });
-const npcs=createNPCs();state.npcs=npcs;setStationActors(state,()=>npcWorld.actors(state));
+const npcs=createNPCs();state.npcs=npcs;setStationActors(state,()=>[...npcWorld.actors(state),...cityBackground.filter(a=>a.settlement)]);
 state.exploration={};
 const explorer=createExplorer(),fogRenderer=createFogRenderer();
 const initialPayload=serializeGame(state),DEV_SAVE_KEY="kingdoms-dev-sandbox-v1",registry=createCampaignRegistry();
@@ -535,7 +535,7 @@ function cityIncident(){
 function syncCityNeeds(){if(cityBundle){
  const active=isNewCity(state.player.map)&&!strategic?.active(),task=checkedStationTask(marketGraph,cityBackground,state,state.cityTask);
  const {elapsed,pending}=cityNeedsClock.sync(cityBundle,cityBackground,state.clock,{active,player:state.player,doors:state.doors,external:[...(namedCityRuntime?.actors()||[]),...cityCrowd.actors,...Object.values(state.encounter?.actors||{}).filter(a=>!a.escaped&&!a.departed)],travelPlan:travelPlanFor(state),incident:active?cityIncident():null,playerTask:task});
- if(!pending)expireMigrationAgreements(cityBackground,state.brzezina?.market,gameMinute(state.clock));
+ if(!pending)expireMigrationAgreements(cityBackground.filter(a=>!a.settlement),state.brzezina?.market,gameMinute(state.clock));
  if(state.cityTask&&!pending){const msg=tickStation(marketGraph,cityBackground,state,elapsed);if(msg)notify(msg);}
  return pending;
 }return false;}
@@ -1679,7 +1679,7 @@ function applyCampaign(data){
  restoreAmbientState(ambient,data.ambientState,performance.now(),state.player,npcs,state.gateStates);
  state.controlMode=data.controlMode==="dpad"?"dpad":"joystick";state.paused=Boolean(data.paused);
  const bg=data.cityBackgroundState;state.cityTask=!data.worldMode&&bg?.version===1&&bg.map==='city_001'&&bg.mapRevision===2?checkedStationTask(marketGraph,cityBackground,state,bg.playerTask):null;
- lastLocalStep=-Infinity;nextPathStep=0;snapVisual();controls.setMode(state.controlMode);path=[];drag=null;primePopulation();if(data.worldMode)strategic.open();else strategic.close();refreshQuests(false);draw();activeSeconds=0;
+ lastLocalStep=-Infinity;nextPathStep=0;snapVisual();controls.setMode(state.controlMode);path=[];drag=null;if(brzezinaBundle&&cityBackground.some(a=>a.settlement))npcWorld.initialize(state,brzezinaBundle.manifest.mapId);primePopulation();if(data.worldMode)strategic.open();else strategic.close();refreshQuests(false);draw();activeSeconds=0;
 }
 function freshPayload(){const payload=structuredClone(initialPayload);payload.savedAt=new Date().toISOString();payload.state.controlMode=$("mainControlMode").value;return payload;}
 async function loadNamed(id){
@@ -1691,7 +1691,7 @@ async function loadNamed(id){
   if(blocked(home,0,back.x,back.y))throw Error("Nieprawidłowy punkt powrotu.");
   selectAgesVisual(await excursionVisual(s.player.map));
  }
- if(isBrzezinaDevMap(slot.payload?.state?.player?.map)&&!admittedBrzezina(slot.payload.state)||isOldMillMap(slot.payload?.state?.player?.map)&&!admittedMill(slot.payload.state))throw Error("Mapa robocza jest dostępna wyłącznie w DEV. Zapis zachowany.");if(isBrzezinaDevMap(slot.payload.state.player.map)||isOldMillMap(slot.payload.state.player.map))await ensureBrzezinaDev();if(isOldMillMap(slot.payload.state.player.map))await ensureMill();const data=loadWithEstates(slot.payload);if(!data)throw Error("Zapis kampanii nie jest zgodny z bieżącą mapą. Oryginał zachowany.");
+ if(isBrzezinaDevMap(slot.payload?.state?.player?.map)&&!admittedBrzezina(slot.payload.state)||isOldMillMap(slot.payload?.state?.player?.map)&&!admittedMill(slot.payload.state))throw Error("Mapa robocza jest dostępna wyłącznie w DEV. Zapis zachowany.");if(isBrzezinaDevMap(slot.payload.state.player.map)||isOldMillMap(slot.payload.state.player.map))await ensureBrzezinaDev();if(isOldMillMap(slot.payload.state.player.map))await ensureMill();if(slot.payload.state.cityBackgroundState?.actors?.some(a=>a?.settlement))await ensureBrzezinaWorld();const data=loadWithEstates(slot.payload);if(!data)throw Error("Zapis kampanii nie jest zgodny z bieżącą mapą. Oryginał zachowany.");
  if(isSidePilot(data.player.map))ensureFauna(data,mfsScene(data.player.map));registry.select(id);activeCampaignId=id;activeAgesSession=false;applyCampaign(data);$("activeCampaign").textContent=slot.name;$("saveStatus").textContent="Wczytano kampanię";notify("Kampania: "+slot.name);
 }
 function createNamed(name,hero,profile){
@@ -1700,28 +1700,41 @@ function createNamed(name,hero,profile){
  Object.assign(payload.state.player,spawn,{z:elevationAt(spawn.map,spawn.x,spawn.y,spawn.floor)});payload.state.camera={x:spawn.x+.5,y:spawn.y+.5,zoom:1};payload.state.worldMode=false;payload.state.player.hero=hero;payload.state.player.heroProfile=profile;payload.state.player.vitals=normalizeVitals(undefined,payload.state.player);payload.state.player.prologue=newPrologue();if(!prologueBundle.scenes.get(spawn.map)?.records.has(BAGGAGE_ID)||!initializeStartingBaggage(payload.state))throw Error("Nie można przygotować osobistego bagażu.");const data=loadGame(JSON.stringify(payload));if(!data)throw Error("Nie można rozpocząć kampanii na bieżącej mapie.");
  const id=registry.create(name,payload);return loadNamed(id);
 }
+// The simulation can be instantiated without decoding the village artwork.
+async function ensureBrzezinaWorld(){
+ if(brzezinaBundle)return brzezinaBundle;
+ if(brzezinaWorldPromise)return brzezinaWorldPromise;
+ brzezinaWorldPromise=(async()=>{
+  const input=await loadBrzezinaDev(mapsBase),{bundle,data}=input;
+  registerNoticeBoard(bundle);registerMfs(bundle);
+  estates=estateManager(bundle,state,()=>[...villageActors(),...cityBackground.filter(a=>a.settlement),...Object.values(state.encounter?.actors||{})]);
+  estates.sync();
+  npcWorld.register(bundle,()=>{
+   villageActors();
+   const eligible=minute=>cityBackground.filter(a=>a.settlement&&(a.settlement.simMinute??a.settlement.since)<=minute);
+   return {scheduled:true,localMeals:true,available:s=>!combatActive(s),actors:()=>{const residents=villageActors();return [...residents,...cityVisitors(bundle,residents)];},residents:()=>villageRuntime.day.residents,
+    background:(actors,clock)=>{const q=state.brzezina,minute=gameMinute(clock),rows=actors.map(a=>residentAwayPhase(a,clock,q.market)).filter(Boolean);expireMigrationAgreements(eligible(minute),q.market,minute);settleVillage(q.market,rows,clock);return rows;},
+    afterAway:(from,to,rows,s)=>advanceVillageMigrantsAway(bundle,villageRuntime,s.brzezina.market,cityBackground,from,to,s.doors,rows,[...storyVillageActors(),...Object.values(s.encounter?.actors||{}).filter(a=>!a.escaped&&!a.departed)],s.player),
+    tick:({brzezina,player,clock,doors},now,focus,path)=>{const visitors=cityVisitors(bundle,villageActors()),minute=gameMinute(clock);expireMigrationAgreements(eligible(minute),brzezina.market,minute);const moved=walk(villageRuntime,brzezina,player,clock,now,focus,path,doors,activeSeat(state),visitors);const extra=[...visitors.filter(n=>!n.settlement),...storyVillageActors(),...runtimeActors()];const migrated=stepVillageMigrants(bundle,villageRuntime,brzezina.market,cityBackground,player,clock,now,focus,path,doors,extra);expireMigrationAgreements(eligible(minute),brzezina.market,minute);return migrated||moved;}};
+  });
+  registerBrzezinaMining(bundle,data);labTrees=[...registerForestry(bundle,data)];registerFarming(bundle,data);labFish=registerFishing(bundle,data);
+  for(const building of bundle.buildings.values())for(const id of building.floorIds)interiorTypes.set(id,building.type);
+  brzezinaInput=input;brzezinaBundle=bundle;
+  return bundle;
+ })();
+ try{return await brzezinaWorldPromise;}finally{brzezinaWorldPromise=null;}
+}
 async function ensureBrzezinaDev(){
  const mode=$("brzezinaRenderer").value==="legacy"?"legacy":"ages";
  if(brzezinaBundle&&brzezinaRenderer===mode)return brzezinaBundle;
  if(brzezinaPromise){await brzezinaPromise;return ensureBrzezinaDev();}
  brzezinaPromise=(async()=>{
-  const input=brzezinaInput||await loadBrzezinaDev(mapsBase),{bundle,data}=input,base=new URL("../",import.meta.url);
+  const bundle=await ensureBrzezinaWorld(),input=brzezinaInput,{data}=input,base=new URL("../",import.meta.url);
   $("campaignLoadingDetail").textContent=mode==="ages"?"Brzezina · AGES: generowanie otoczenia":"Brzezina · renderer klasyczny";
   const resources=brzezinaResources||await prepareBrzezinaResources(input,base);
   const resourceCells=new Set([...resources.plan.cells,...depositCells(bundle.scenes.get("brzezina_001"))]);
   const art=mode==="ages"?await prepareBrzezinaAges(input,base,resourceCells):await prepareBrzezinaArtwork(data,bundle.manifest.width,bundle.manifest.height,base,{resourceCells});
-  if(!brzezinaBundle){registerNoticeBoard(bundle);registerMfs(bundle);
-   estates=estateManager(bundle,state,()=>[...villageActors(),...cityBackground.filter(a=>a.settlement),...Object.values(state.encounter?.actors||{})]);
-   estates.sync();
-   npcWorld.register(bundle,()=>{
-    villageActors();
-    return {scheduled:true,localMeals:true,available:s=>!combatActive(s),actors:()=>{const residents=villageActors();return [...residents,...cityVisitors(bundle,residents)];},residents:()=>villageRuntime.day.residents,
-     background:(actors,clock)=>{const q=state.brzezina,rows=actors.map(a=>residentAwayPhase(a,clock,q.market)).filter(Boolean);settleVillage(q.market,rows,clock);return rows;},
-     tick:({brzezina,player,clock,doors},now,focus,path)=>{const visitors=cityVisitors(bundle,villageActors());const moved=walk(villageRuntime,brzezina,player,clock,now,focus,path,doors,activeSeat(state),visitors);const extra=[...visitors.filter(n=>!n.settlement),...storyVillageActors(),...runtimeActors()];return stepVillageMigrants(bundle,villageRuntime,brzezina.market,cityBackground,player,clock,now,focus,path,doors,extra)||moved;}};
-   });
-   registerBrzezinaMining(bundle,data);labTrees=[...registerForestry(bundle,data)];registerFarming(bundle,data);labFish=registerFishing(bundle,data);
-   for(const building of bundle.buildings.values())for(const id of building.floorIds)interiorTypes.set(id,building.type);}
-  brzezinaInput=input;brzezinaBundle=bundle;brzezinaArt=art;brzezinaResources=resources;brzezinaRenderer=mode;brzezinaFXTime=0;
+  brzezinaArt=art;brzezinaResources=resources;brzezinaRenderer=mode;brzezinaFXTime=0;
   try{localStorage.setItem(BRZEZINA_RENDERER_KEY,mode);}catch{}
   return bundle;
  })();

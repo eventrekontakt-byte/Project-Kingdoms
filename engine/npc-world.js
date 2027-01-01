@@ -17,7 +17,7 @@ import {advanceNeeds} from "../systems/vitals.js?v=1.3.4";
 const AWAY_BATCH=1440;
 const clockAt=n=>({day:Math.floor(n/1440)+1,hour:Math.floor(n%1440/60),minute:n%60});
 const validCursor=(n,now)=>Number.isSafeInteger(n)&&n>=0&&n<=now;
-export function advanceNamedAway(actors,from,to,localMeals,background){
+export function advanceNamedAway(actors,from,to,localMeals,background,afterSegment){
  if(!validCursor(from,to)||!Number.isSafeInteger(to))return from;
  const end=Math.min(to,from+AWAY_BATCH);
  for(let t=from;t<end;){
@@ -32,8 +32,9 @@ export function advanceNamedAway(actors,from,to,localMeals,background){
   }
   // Resource-bearing events execute on a fixed campaign-time grid, not wall time.
   // Existing market marks make work, pay, meal and delivery transactions idempotent.
+  let rows=null;
   if(next%15===0){
-   const moment=clockAt(next),rows=background?.(actors,moment)||actors.map(a=>residentAwayPhase(a,moment)).filter(Boolean);
+   const moment=clockAt(next);rows=background?.(actors,moment)||actors.map(a=>residentAwayPhase(a,moment)).filter(Boolean);
    for(const row of rows){
     const a=actors.find(a=>a.id===row.id),meal=moment.day+"."+row.phase;
     if(!a||!["breakfast","lunch","supper"].includes(row.phase)||a.lastMeal===meal)continue;
@@ -43,6 +44,7 @@ export function advanceNamedAway(actors,from,to,localMeals,background){
     }
    }
   }
+  afterSegment?.(t,next,rows);
   t=next;
  }
  return end;
@@ -118,7 +120,7 @@ function personalLife(actors,saved,clock,localMeals,social){
  const meetings=createMeetings(actors,social,clock);
  return {
   meetings,reset:()=>timer.reset(),
-  away(from,to,background){for(const a of actors)meetings.interrupt(a);return advanceNamedAway(actors,from,to,localMeals,background);},
+  away(from,to,background,afterSegment){for(const a of actors)meetings.interrupt(a);return advanceNamedAway(actors,from,to,localMeals,background,afterSegment);},
   tick({player,clock},focus){
    for(const a of actors)a.path=a.route||[];
    const dt=timer.sync(actors,clock,{active:true,player});
@@ -174,7 +176,7 @@ export function createNpcWorld(){
   const now=gameMinute(state.clock),instance=e?.instance;
   if(!instance||now===null||!validCursor(e.cursor,now)){if(instance)e.cursor=now;return true;}
   if(e.cursor===now)return true;
-  const {api,life}=instance,away=api.away||(api.scheduled&&life?((from,to)=>life.away(from,to,api.background)):null);
+  const {api,life}=instance,away=api.away||(api.scheduled&&life?((from,to)=>life.away(from,to,api.background,(a,b,rows)=>api.afterAway?.(a,b,rows,state))):null);
   e.cursor=away?away(e.cursor,now,state):now;
   e.pending=e.cursor!==now;
   return !e.pending;
@@ -187,7 +189,7 @@ export function createNpcWorld(){
   }
  }
  function actors(state,map=state.player.map){return get(state,map)?.api.actors()||[];}
- return {register,actors,cadence:state=>get(state)?.api.scheduled?40:220,crime:(state,a,confirm=false)=>get(state)?.api.crime?.(state,a,confirm),interrupt:(state,a)=>get(state)?.life?.meetings.interrupt(a)??get(state)?.api.interrupt?.(a),canContact:state=>{const e=maps.get(state.player.map),i=get(state);return (!e||!i||previous===i&&!e.pending||e.cursor===gameMinute(state.clock))&&(i?.api.available?.(state)??true);} ,trade:state=>{const i=get(state),e=maps.get(state.player.map);return e?.pending&&e.cursor!==gameMinute(state.clock)?null:i?.api.trade;},error:map=>maps.get(map)?.error,
+ return {register,initialize:(state,map)=>!!get(state,map),actors,cadence:state=>get(state)?.api.scheduled?40:220,crime:(state,a,confirm=false)=>get(state)?.api.crime?.(state,a,confirm),interrupt:(state,a)=>get(state)?.life?.meetings.interrupt(a)??get(state)?.api.interrupt?.(a),canContact:state=>{const e=maps.get(state.player.map),i=get(state);return (!e||!i||previous===i&&!e.pending||e.cursor===gameMinute(state.clock))&&(i?.api.available?.(state)??true);} ,trade:state=>{const i=get(state),e=maps.get(state.player.map);return e?.pending&&e.cursor!==gameMinute(state.clock)?null:i?.api.trade;},error:map=>maps.get(map)?.error,
   at(state,p,x,y){return !p.floor&&actors(state,p.map).find(n=>n.map===p.map&&n.x===x&&n.y===y);},
   adjacent(state){return actors(state).filter(n=>near(state.player,n));},
   tick(state,now,focus,path=[]){

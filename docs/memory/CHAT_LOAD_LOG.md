@@ -711,3 +711,6 @@ Kolejny checkpoint DNS: 0.5.1.5 scalono po 13 przebiegach CI, wykonano umowy i d
 
 ### 2027-01-01 — 0.5.1.7
 Weryfikacja main/PR #31, implementacja pilotażu, regression i offline. Obciążenie wysokie (orientacyjne). Kolejny etap po checkpointcie.
+
+### 2027-01-01 — 0.5.1.8
+Pakiet z równoległą realizacją trzech obszarów; integracja i checkpoint wydania. Obciążenie wysokie (ocena orientacyjna, bez pomiaru limitu). Zalecana nowa rozmowa przed kolejnym rozległym pakietem.

@@ -6,7 +6,7 @@ const cell=p=>p.map+":"+p.x+","+p.y;
 const same=(a,b)=>a.map===b.map&&a.x===b.x&&a.y===b.y;
 const pos=({map,x,y})=>({map,x,y});
 const onMap=(map,p)=>({map,x:p.x,y:p.y});
-const status={errand:"zaopatrzenie",sleep:"sen",breakfast:"śniadanie",work:"praca",lunch:"obiad",rest:"odpoczynek",supper:"kolacja"};
+const status={supply:"zaopatrzenie",errand:"zaopatrzenie",sleep:"sen",breakfast:"śniadanie",work:"praca",lunch:"obiad",rest:"odpoczynek",supper:"kolacja"};
 export function errandWindow(a,clock){
  if(!a.errand)return null;
  const t=clock.hour*60+clock.minute,index=a.index??0,start=495+(index*17)%125,second=790+(index*23)%130;
@@ -35,7 +35,7 @@ export function residentAwayPhase(a,clock,market){
  if(!a.bed||!a.job||!Number.isInteger(a.offset))return null;
  const phase=timetable(a,clock,market),target=destination(a,phase);
  if(!target)return null;
- return {...a,...target,phase,activity:status[phase],arrived:true,waiting:false,errandReady:phase==="errand",justAte:false};
+ return {...a,...target,phase,activity:status[phase],working:phase==="work",sleeping:phase==="sleep",arrived:true,waiting:false,errandReady:phase==="errand",justAte:false};
 }
 export function onDuty(a,clock){
  const t=clock.hour*60+clock.minute,offset=a.offset||0;
@@ -45,6 +45,7 @@ function destination(a,phase){
  if(phase==="sleep")return a.bed;
  if(phase==="work")return a.job;
  if(phase==="errand")return a.errand;
+ if(phase==="supply")return a.supplyTarget;
  if(phase==="lunch")return a.breakSpot;
  if(phase==="rest")return a.seat;
  return a.table;

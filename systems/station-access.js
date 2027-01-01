@@ -6,7 +6,7 @@ const sources=new WeakMap(),dirs=[[1,0],[-1,0],[0,1],[0,-1]];
 export function setStationActors(state,source){if(typeof source==="function")sources.set(state,source);else sources.delete(state);}
 const active=a=>a&&!a.escaped&&!a.departed&&(a.vitals?.hp??1)>0;
 const same=(a,b)=>a?.map===b?.map&&(a.floor??0)===(b.floor??0)&&a.x===b.x&&a.y===b.y;
-const targetFor=a=>a.phase==="sleep"?[a.bed,a.bedFurniture]:a.phase==="rest"?[a.seat,a.seatFurniture]:["breakfast","lunch","supper"].includes(a.phase)?[a.phase==="lunch"?a.breakSpot:a.table,a.mealFurniture]:a.phase==="work"?[a.job,null]:[];
+const targetFor=a=>a.phase==="sleep"?[a.bed,a.bedFurniture]:a.phase==="rest"?[a.seat,a.seatFurniture]:["breakfast","lunch","supper"].includes(a.phase)?[a.phase==="lunch"?a.breakSpot:a.table,a.mealFurniture]:a.phase==="work"?[a.job,null]:a.phase==="errand"?[a.errand,null]:a.phase==="supply"?[a.supplyTarget,null]:[];
 const nearest=(g,p)=>({x:Math.max(g.x,Math.min(p.x,g.x+g.w-1)),y:Math.max(g.y,Math.min(p.y,g.y+g.h-1))});
 // A station owns its approach and, for furniture, the actual seat cell.
 export function stationResourceKeys(o,st){
@@ -37,6 +37,9 @@ export function stationClaim(state,scene,o,st){
  for(const a of actors){if(!active(a))continue;
   if(same(a,at)||matchesPose(a.furniturePose,o,st,scene)||routineMatches(a,scene,st,"perform")||workMatches(a,scene,o,st)&&a.work.phase==="perform")return {status:"occupied",actorId:a.id};
  }
+ // A permanent migrant has an authored bed, even while working elsewhere.
+ // This is a household assignment, not a fictional second physical occupant.
+ for(const a of actors){if(active(a)&&a.settlement&&st.action==="sleep"&&a.home?.id===scene.id&&a.home.bed===o.id)return {status:"reserved",actorId:a.id};}
  for(const a of actors){if(!active(a)||a.waiting)continue;
   const [target,pose]=targetFor(a);
   if(target?.map===pose?.map&&matchesPose(pose,o,st,scene)||same(target,at)||routineMatches(a,scene,st,"travel")||workMatches(a,scene,o,st)&&a.work.phase==="enter")return {status:"reserved",actorId:a.id};

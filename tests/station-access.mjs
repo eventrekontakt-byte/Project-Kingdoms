@@ -31,3 +31,21 @@ bench.owner="npc";assert.equal(activeSeat(state),null);bench.owner="publiczny";a
 scene.doors.set(3*8+3,{id:"seat-door",initial:"closed"});assert.equal(activeSeat(state),null);scene.doors.clear();
 assert.ok(activeSeat(state));const stations=bench.stations;bench.stations=[];assert.equal(activeSeat(state),null);bench.stations=stations;standUp(state);
 console.log("PASS active seat: pause preserves, lost access and removed station invalidate");
+
+// Residents keep the single assigned bed when outside the rendered map, and
+// delivery couriers reserve their actual approach only while heading there.
+p.x=2;p.y=6;
+const migrant={id:"migrant",map:"road",x:1,y:1,phase:"work",home:{id:map,bed:bed.id},settlement:{complete:false},vitals:{hp:100}};
+actors.push(migrant);
+assert.equal(stationAccess(state,bed,"sleep").status,"reserved");
+migrant.waiting=true;assert.equal(stationAccess(state,bed,"sleep").status,"reserved");
+migrant.vitals.hp=0;assert.equal(stationAccess(state,bed,"sleep").status,"free");
+migrant.vitals.hp=100;migrant.waiting=false;migrant.phase="errand";migrant.errand={map,x:2,y:3};
+p.y=3;assert.equal(stationAccess(state,bench,"sit").status,"reserved");
+migrant.waiting=true;assert.equal(stationAccess(state,bench,"sit").status,"free");
+migrant.waiting=false;migrant.map=map;migrant.x=2;migrant.y=3;assert.equal(stationAccess(state,bench,"sit").status,"occupied");
+console.log("PASS migrant permanent bed and delivery approach claims; release on death/wait");
+migrant.phase="supply";migrant.supplyTarget={map,x:3,y:3};p.x=3;
+assert.equal(stationAccess(state,bench,"sit").status,"reserved");
+migrant.waiting=true;assert.equal(stationAccess(state,bench,"sit").status,"free");
+console.log("PASS supply route reserves its actual destination, not unrelated work target");
