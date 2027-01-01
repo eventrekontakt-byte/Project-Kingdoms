@@ -1,3 +1,7 @@
+# Alpha 0.5.1.7 — DNS 3.0: trwała migracja NPC i wykonywanie pracy
+
+Mieszkaniec Koronogrodu może osiedlić się w Brzezinie po podpisaniu i weryfikacji umowy. Zwalnia miejskie mieszkanie, zachowuje ID, portfel i zapasy, korzysta z istniejącego harmonogramu oraz otrzymuje płacę za rzeczywiście wykonaną dostawę. Pilotaż jednego migranta; dalsza wielokondygnacyjność i firmy w kolejnych partiach. [Raport](docs/DNS-3-0-0517.md).
+
 # Alpha 0.5.1.6 — DNS 3.0: warunkowe umowy migracyjne
 
 Przyjezdny z Koronogrodu może uzyskać warunkową zgodę gospodarza i zarezerwować finansowaną dostawę w Brzezinie. Zaliczka 6 monet i zabezpieczenie płacy 3 monety pochodzą z rzeczywistych kas, są zapisane przy tym samym NPC i wracają jednokrotnie po 7 dniach, jeśli umowa nie została zrealizowana. Rezerwacja nie jest jeszcze trwałą migracją. [Raport](docs/DNS-3-0-0516.md).

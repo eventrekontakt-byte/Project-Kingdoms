@@ -97,10 +97,10 @@ function deliveryProspects(m){
   return {source:id,recipient:buyer,sourceName:shops[id][0],recipientName:shops[buyer][0],item,limit,unit,quantity,pending,carrierCargo:count(carrier.cargo,limit),sourceCash:count(source.cash),targetCash:count(target.cash),contractRequired:true};
  }).filter(Boolean);
 }
-function dispatch(m,id,r){
+function dispatch(m,id,r,limit=99){
  if(!routes[id]||r.cargo)return;
  const [,k]=routes[id],source=m.shops[id];
- r.cargo=dispatchQuantity(m,id);
+ r.cargo=Math.min(limit,dispatchQuantity(m,id));
  r.cargoLots=takeStock(source,k,r.cargo).lots;
 }
 function deliver(m,id,r){
@@ -157,6 +157,37 @@ function settle(m,residents,clock,focus){
    else if(purchases[a.id])purchase(m,a.id,r,a);
   }else eat(m,r,a);
  }
+}
+// Supplemental migrant courier: a single item from the existing stock, the
+// existing route and buyer's real money. No separate merchant or wage ledger.
+function migrantMarketStep(m,a,clock,focus=null,virtual=null){
+ const r=a.migrationResidence,n=virtual||a,minute=(clock.day-1)*1440+clock.hour*60+clock.minute;
+ if(!r||clock.day<m.day||minute<r.moved||a.id===focus||!n.arrived||n.waiting||n.activity?.startsWith("w drodze")||!routes[r.source]||routes[r.source][0]!==r.recipient)return false;
+ const s=m.shops?.[r.source],b=m.shops?.[r.recipient];
+ if(!s||!b)return false;
+ if(r.wage&&!r.cargo&&minute>=r.expires&&s.cash+r.wage<=1000000){s.cash+=r.wage;r.wage=0;}
+ if(n.phase==="work"&&n.map===a.job?.map&&n.x===a.job.x&&n.y===a.job.y&&!r.cargo&&r.paidDay<clock.day){
+  const offer=deliveryProspects(m).find(p=>p.source===r.source&&p.recipient===r.recipient);
+  if(!offer?.quantity||!r.wage&&s.cash<9)return false;
+  dispatch(m,r.source,r,1);
+  if(!r.cargo)return false;
+  if(!r.wage){s.cash-=3;r.wage=3;r.expires=minute+7*1440;}
+  return true;
+ }
+ if(n.phase==="errand"&&n.errandReady&&r.cargo===1&&r.wage===3&&a.account.cash<=9999997&&n.map===a.errand?.map&&n.x===a.errand.x&&n.y===a.errand.y){
+  deliver(m,r.source,r);
+  if(r.cargo)return false;
+  a.account.cash+=r.wage;a.account.jobs=Math.min(10000000,a.account.jobs+1);a.account.earned=Math.min(10000000,(a.account.earned||0)+r.wage);r.wage=0;r.paidDay=clock.day;
+  return true;
+ }
+ if(["breakfast","lunch","supper"].includes(n.phase)){
+  const mark=clock.day+"."+n.phase;if(r.lastMeal===mark)return false;
+  r.lastMeal=mark;
+  if(a.vitals.satiety>=80&&a.vitals.hydration>=80)return false;
+  const purse={cash:a.account.cash,provisions:0,missed:0},meal={name:a.name};eat(m,purse,meal);a.account.cash=purse.cash;
+  if(meal.justAte){a.vitals.satiety=Math.min(100,a.vitals.satiety+30);a.vitals.hydration=Math.min(100,a.vitals.hydration+45);return true;}
+ }
+ return false;
 }
 function pricing(m,id,k,buy,variant,rate=100){
  const shop=m.shops[id];if(!shop||!Object.hasOwn(shop.stock,k))return null;
@@ -332,7 +363,7 @@ function marketPanel(panel,make,button,state,v,a,trade){
  if(empty.length)panel.append(make("p","Braki · "+empty.map(name).join(", ")));
 }
 
- return {marketState,settle,supplyNeeds,quote,openShop,offers,exchange,exchangeBasket,tradeInfo,marketPanel,deliveryProspects};
+ return {marketState,settle,supplyNeeds,quote,openShop,offers,exchange,exchangeBasket,tradeInfo,marketPanel,deliveryProspects,migrantMarketStep};
 }
 
 export function marketFor(rows,kitchen,origin,ledger){
