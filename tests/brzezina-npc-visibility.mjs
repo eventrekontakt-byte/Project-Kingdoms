@@ -1,3 +1,4 @@
+import {settleVisitor,villageMigrants,stepVillageMigrants} from "../engine/migration-settlement.js";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {runInNewContext} from "node:vm";
@@ -13,7 +14,7 @@ const {bundle}=await loadBrzezinaDev("maps/",async path=>({ok:true,json:async()=
 registerMfs(bundle);
 const code=await readFile("engine/game.js","utf8");
 const state={player:{map:"overworld",floor:0,x:12,y:12},clock:{day:1,hour:8,minute:0},inventory:[],equipment:{},doors:{}};
-const world=createNpcWorld(),runtime={brzezinaBundle:bundle,bundle,state,villageState,populate,present,walk,villageRuntime:null,npcWorld:world,syncInnAdventurerPresence,placeReturningInnGuest,INN_ADVENTURER,VILLAGE_HOSTILES,visibleCityVisitors,considerMigration,negotiateMigration,cityBackground:[],storyVillageActors:()=>[]};
+const world=createNpcWorld(),runtime={brzezinaBundle:bundle,bundle,state,villageState,populate,present,walk,villageRuntime:null,npcWorld:world,syncInnAdventurerPresence,placeReturningInnGuest,INN_ADVENTURER,VILLAGE_HOSTILES,visibleCityVisitors,considerMigration,negotiateMigration,settleVisitor,villageMigrants,stepVillageMigrants,cityBackground:[],storyVillageActors:()=>[]};
 runInNewContext(code.slice(code.indexOf("function cityVisitors("),code.indexOf("function villageDistanceFrom(")),runtime);
 const registration=code.slice(code.indexOf("npcWorld.register(bundle,()=>{"),code.indexOf("registerBrzezinaMining(bundle,data)"));
 runInNewContext(registration,runtime);

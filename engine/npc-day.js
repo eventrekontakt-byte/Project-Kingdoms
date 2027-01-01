@@ -235,7 +235,7 @@ export function playerSeatBlocks(a,phase,seat){
  const pose=phase==="rest"?a.seatFurniture:["breakfast","lunch","supper"].includes(phase)?a.mealFurniture:null;
  return !!(seat&&pose&&seat.map===pose.map&&seat.objectId===pose.objectId&&(seat.stationId===pose.stationId||Math.floor(seat.x)===Math.floor(pose.x)&&Math.floor(seat.y)===Math.floor(pose.y)));
 }
-export function stepDay(v,q,p,clock,now,focus,path=[],doors={},playerSeat=null,external=[]){
+export function stepDay(v,q,p,clock,now,focus,path=[],doors={},playerSeat=null,external=[],phaseFor=null){
  const {residents,entries,scenes,outside}=v.day;
  const used=new Set([...v.actors,...external].map(cell));used.add(cell(p));
  for(const a of residents)if(a.started>=0&&now<a.started+a.duration){
@@ -249,7 +249,7 @@ export function stepDay(v,q,p,clock,now,focus,path=[],doors={},playerSeat=null,e
  let changed=false;
  for(const a of residents){
   if(a.id===focus||a.talk||a.wait>now)continue;
-  const phase=timetable(a,clock,q.market),target=destination(a,phase),oldActivity=a.activity;
+  const phase=phaseFor?.(a)||timetable(a,clock,q.market),target=destination(a,phase),oldActivity=a.activity;
   if(phase!==a.phase){a.route=[];a.waiting=false;a.errandStarted=null;a.errandReady=false;changed=true;}
   if(playerSeatBlocks(a,phase,playerSeat)){if(!a.waiting)changed=true;a.waiting=true;a.route=[];a.wait=now+400;describe(a,phase,now);continue;}
   describe(a,phase,now);
