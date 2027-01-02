@@ -12,8 +12,8 @@ const snapshot=JSON.stringify(q),actorBefore=structuredClone(visitor);
 const rows=migrationHousing(bundle,runtime);
 console.log("housing",rows.map(r=>[r.bed,r.reason,r.approachSteps]));
 assert.equal(rows.length,5,"all actual unassigned beds, not including inn or guardhouse");
-assert.equal(rows.filter(r=>r.reason==="stairs-not-supported").length,3);
-assert.equal(rows.filter(r=>r.reachable).length,2,"only direct street floors are usable");
+assert.equal(rows.filter(r=>r.map.endsWith(".f1")&&r.reachable).length,3,"three authored upstairs beds have real stair routes");
+assert.equal(rows.filter(r=>r.reachable).length,5,"all five existing free beds are reachable");
 assert.equal(new Set(rows.map(r=>r.bed)).size,rows.length);
 for(const row of rows){
  assert.ok(row.owners.length,"existing private households require permission");
@@ -43,7 +43,7 @@ const loaded=structuredClone(q.market),job=work.find(w=>w.viable);loaded.people[
 assert.equal(migrationWork(bundle,runtime,loaded).find(w=>w.source===job.source).reason,"carrier-already-loaded");
 const lacking=structuredClone(q.market);lacking.shops[job.source].stock[job.item]=0;
 assert.equal(migrationWork(bundle,runtime,lacking).find(w=>w.source===job.source).viable,false);
-console.log("PASS migration admission · five free beds, two direct floor candidates, six existing routes, funded demand, real routes, private consent, no mutation");
+console.log("PASS migration admission · five free beds, two ground and three upper floor candidates, six existing routes, funded demand, real routes, private consent, no mutation");
 
 const clock={day:7,hour:10,minute:0},minute=6*1440+600;
 visitor.travel.due=minute+90;

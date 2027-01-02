@@ -1,3 +1,7 @@
+# Alpha 0.5.1.9 — DNS 3.0: piętra, warsztaty, przedsiębiorstwa i S3
+
+Migranci korzystają z rzeczywistych schodów i łóżek w pięciu zweryfikowanych miejscach. Wspólne rezerwacje stanowisk chronią przed konfliktem pracy i błędną wypłatą. Piekarnia Gai samodzielnie podejmuje dodatkowy wypiek na podstawie realnego popytu i środków. Atlas DEV pokazuje odczytową agregację istniejącej populacji, kas i czasu symulacji; odległe regiony nadal bez autonomicznej symulacji. [Raport](docs/DNS-3-0-0519.md).
+
 # Alpha 0.5.1.8 — DNS 3.0: życie migranta poza mapą i powtarzalna praca
 
 Migrant kontynuuje rzeczywisty ruch, transport, odpoczynek i potrzeby w S1/S2. Może odnawiać finansowaną umowę, kupować prowiant od czynnego sprzedawcy i pobierać wodę ze studni. Nowy proces produkcyjny grupuje zadania, testy i wydania; nie redukuje bramek. [Raport](docs/DNS-3-0-0518.md).

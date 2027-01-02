@@ -1,6 +1,6 @@
 import {layout,walkInside,open,free} from "./city-interior.js?v=1.1.0";
 import {courier,deliver} from "./city-trade.js?v=1.7.0";
-import {stationResourceKeys} from "../systems/station-access.js?v=1.0.0";
+import {stationResourceKeys,stationClaimFor} from "../systems/station-access.js?v=1.0.0";
 const recipes={
  mill:{kind:2,type:"millstone",action:"mill",duration:12,direction:"up",name:"Przemiał zboża"},
  bakery:{kind:3,type:"stove",action:"cook",duration:18,direction:"down",name:"Wypiek chleba"}
@@ -30,9 +30,10 @@ export function liveWorkshop(city,site){
  const {x,y}=site.target;
  return x>=0&&y>=0&&x<f.width&&y<f.height&&!f.blocked(x,y)&&!f.portals.has(y*f.width+x)&&stationResourceKeys(o,st).every(k=>site.resourceKeys.includes(k));
 }
-function competing(site,n,actors){
- return actors.some(a=>a!==n&&a.work&&(a.work.id===site.stop.id||
-  a.work.phase!=="exit"&&!a.danger&&!a.departed&&!a.escaped&&(a.vitals?.hp??1)>0&&a.work.target?.map===site.target.map&&a.work.resourceKeys?.some(k=>site.resourceKeys.includes(k))));
+function competing(city,site,n,actors){
+ const scene=city.scenes.get(site.target.map),object=scene?.records.get(site.objectId),station=object?.stations?.find(st=>st.id===site.station);
+ if(!station)return true;
+ return stationClaimFor(actors,scene,object,station,{exclude:n}).status!=="free";
 }
 export function needsWorkshop(n){
  return [2,3].includes(n.account.parcel?.kind);
@@ -47,7 +48,7 @@ export function workshopPose(city,n){
 }
 export function startWorkshop(city,n,stop,actors,player,doors,now){
  const site=workshop(city,stop,true);
- if(!liveWorkshop(city,site)||n.danger||n.departed||n.escaped||(n.vitals?.hp??1)<=0||site.kind!==n.account.parcel?.kind||n.account.parcel.to!==stop.id||competing(site,n,actors))return false;
+ if(!liveWorkshop(city,site)||n.danger||n.departed||n.escaped||(n.vitals?.hp??1)<=0||site.kind!==n.account.parcel?.kind||n.account.parcel.to!==stop.id||competing(city,site,n,actors))return false;
  if(!open(site.house,doors)||!free(site.house.entry,n,actors,player))return false;
  n.indoor={x:n.x,y:n.y};n.work=job(site);
  Object.assign(n,site.house.entry,{started:-1,nextMove:now+440,path:[],delivery:null,goal:null,goalName:null});
@@ -62,7 +63,7 @@ export function restoreWorkshop(city,n,raw,points,actors,player,minute,anchor){
  if(!raw||n.home.sleep||n.routine)return;
  const stop=points.find(p=>p.id===raw.id),site=workshop(city,stop);
  const street=city.scenes.get(city.manifest.mapId);
- if(!site||competing(site,n,actors)||anchor.x!==stop.cell%street.width||anchor.y!==Math.floor(stop.cell/street.width))return;
+ if(!site||competing(city,site,n,actors)||anchor.x!==stop.cell%street.width||anchor.y!==Math.floor(stop.cell/street.width))return;
  const f=site.house.floors.includes(raw.map)&&city.scenes.get(raw.map);
  if(!f||!Number.isInteger(raw.x)||!Number.isInteger(raw.y)||f.blocked(raw.x,raw.y)||f.portals.has(raw.y*f.width+raw.x)||!free(raw,n,actors,player))return;
  const parcel=n.account.parcel;
@@ -81,14 +82,14 @@ function finish(n){
 function valid(n,points,clock){
  return !n.danger&&!n.departed&&!n.escaped&&(n.vitals?.hp??1)>0&&n.account.parcel?.to===n.work.id&&courier(n,clock.day,clock.hour,points)?.id===n.work.id;
 }
-export function advanceWorkshop(city,n,points,clock,minute,elapsed){
+export function advanceWorkshop(city,n,points,clock,minute,elapsed,actors=[]){
  const w=n.work;
  if(!w||w.phase==="exit"||minute===null)return;
  if(!valid(n,points,clock)){finish(n);return;}
  if(!liveWorkshop(city,w)){finish(n);return;}
  if(w.phase!=="perform")return;
  const stop=points.find(p=>p.id===w.id),site=workshop(city,stop);
- if(!liveWorkshop(city,site)||!at(n,w.target)||w.station!==site.station){finish(n);return;}
+ if(!liveWorkshop(city,site)||!at(n,w.target)||w.station!==site.station||competing(city,site,n,actors)){finish(n);return;}
  const delta=Math.min(elapsed,minute-w.since);
  if(delta<=0)return;
  w.since=minute;w.remaining=Math.max(0,w.remaining-delta);
@@ -101,7 +102,7 @@ export function advanceWorkshop(city,n,points,clock,minute,elapsed){
 export function stepWorkshop(city,n,actors,player,doors,minute,now,used,points,clock){
  const w=n.work,stop=points.find(p=>p.id===w.id),site=workshop(city,stop);
  if(!site)return false;
- if(w.phase!=="exit"&&(!valid(n,points,clock)||!liveWorkshop(city,w)||competing(site,n,actors)))finish(n);
+ if(w.phase!=="exit"&&(!valid(n,points,clock)||!liveWorkshop(city,w)||competing(city,site,n,actors)))finish(n);
  if(w.phase==="perform")return false;
  const target=w.phase==="exit"?site.house.entry:w.target;
  if(!at(n,target))return walkInside(city,site.house,n,target,actors,player,now);

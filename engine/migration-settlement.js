@@ -21,7 +21,7 @@ export function restoreSettlement(raw,minute,legacyMinute=minute){
  if(!terms||!count(raw.since,Number.MAX_SAFE_INTEGER)||raw.since<terms.signed||raw.since>=terms.expires||minute!==null&&raw.since>minute||
    typeof raw.from!=="string"||!/^city_001\.b\d+$/.test(raw.from))return null;
  const p=raw.position;
- const pos=p&&typeof p.map==="string"&&/^brzezina_001(?:\.b\d{3}\.f0)?$/.test(p.map)&&count(p.x,447)&&count(p.y,447)?position(p):null;
+ const pos=p&&typeof p.map==="string"&&/^brzezina_001(?:\.b\d{3}\.f[01])?$/.test(p.map)&&(!p.map.endsWith(".f1")||p.map===terms.home)&&count(p.x,447)&&count(p.y,447)?position(p):null;
  // v0.5.1.7 had city-owned needs, and did not store a separate migrant
  // cursor. Preserve the needs already processed; never invent past deliveries.
  const simMinute=count(raw.simMinute,Number.MAX_SAFE_INTEGER)&&raw.simMinute>=raw.since&&(minute===null||raw.simMinute<=minute)
@@ -53,7 +53,7 @@ export function settleVisitor(bundle,runtime,market,n,actors,clock,doors={},exte
    !n.home.food||!n.home.water||!available(n)||actors.some(o=>o!==n&&o.settlement))return false;
  const home=migrationHousing(bundle,runtime,doors,external).find(h=>h.map===a.home&&h.bed===a.bed&&h.reachable);
  const job=migrationWork(bundle,runtime,market,doors).find(w=>w.source===a.source&&w.recipient===a.recipient&&w.viable);
- if(!home||!job||![a.host,a.source,a.recipient].every(id=>available(runtime.day.residents.find(p=>p.id===id))))return false;
+ if(!home||home.owners.length!==1||home.owners[0]!==a.host||!job||![a.host,a.source,a.recipient].every(id=>available(runtime.day.residents.find(p=>p.id===id))))return false;
  const old=n.home.id;
  restoreVillageResident(n,{terms:{...a},since:at,from:old,position:position(n),complete:false,simMinute:at});
  return true;

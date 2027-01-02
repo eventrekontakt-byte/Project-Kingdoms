@@ -189,3 +189,18 @@ assert.equal(startWorkshop(city,newcomer.n,newcomer.stop,[newcomer.n],newcomer.p
 movingObject.stations=movingStations;
 assert.ok(startWorkshop(city,newcomer.n,newcomer.stop,[newcomer.n],newcomer.player,{},0),"worksite becomes available again");
 console.log("RRS production PASS: interrupted journey and restored furniture availability");
+
+// An NPC already occupying the actual station blocks a new worker even if
+// it is another type of resident. A departing/dead worker no longer keeps
+// an invisible room-wide lock; physical occupancy still wins.
+const shared=prepare(2),rival=shared.group[7];Object.assign(rival,shared.site.target,{floor:0});
+assert.equal(startWorkshop(city,shared.n,shared.stop,[shared.n,rival],shared.player,{},0),false);
+Object.assign(rival,{map:shared.player.map,x:shared.player.x,y:shared.player.y,work:{id:shared.stop.id,phase:"exit",target:shared.site.target,resourceKeys:shared.site.resourceKeys}});
+assert.equal(startWorkshop(city,shared.n,shared.stop,[shared.n,rival],shared.player,{},0),true);
+for(let j=1;j<65&&shared.n.work.phase!=="perform";j++)stepCityBackground(city,[shared.n],shared.player,{},j*1000,time());
+assert.equal(shared.n.work.phase,"perform");
+const balance=shared.n.market.cash,finished=shared.n.account.jobs;
+Object.assign(rival,shared.site.target);rival.work=undefined;
+advanceCityBackgroundRoutines(city,[shared.n],12,time(12),null,null,[rival]);
+assert.equal(shared.n.work.phase,"exit");assert.equal(shared.n.market.cash,balance);assert.equal(shared.n.account.jobs,finished);
+console.log("PASS common physical worker claim; no payroll on newly conflicting station");

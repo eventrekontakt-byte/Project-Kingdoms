@@ -10,7 +10,7 @@ const generated=p=>/-r\d{6}\.(?:js|css)$/.test(p);
 export function suggestSuites(paths){
  const suite=new Set();
  for(const p of paths.filter(p=>!generated(p)&&!p.startsWith("docs/")&&!["AGENTS.md","README.md"].includes(p))){
-  if(/^(?:engine\/migration-|engine\/city-|engine\/npc-|engine\/brzezina-|systems\/station-access)/.test(p)){suite.add("dns");suite.add("npc");}
+  if(/^(?:engine\/dns-|engine\/migration-|engine\/city-|engine\/npc-|engine\/brzezina-|systems\/station-access)/.test(p)){suite.add("dns");suite.add("npc");}
   if(/^(?:maps\/|engine\/(?:world|atlas|side-|mfs\/)|ui\/journey|systems\/road-fight)/.test(p))suite.add("world");
   if(/^(?:systems\/(?:inventory|market-goods|crafting|brzezina-crafting|world-items)|ui\/(?:inventory|trade|item-))/.test(p))suite.add("inventory");
   if(/(?:combat|party-|vitals)/.test(p))suite.add("combat");

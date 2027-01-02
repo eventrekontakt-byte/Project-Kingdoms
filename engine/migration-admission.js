@@ -5,6 +5,7 @@ import {migrationReserved,reserveMigrationAgreement} from "./migration-agreement
 import {roster} from "./brzezina-residents.js?v=1.1.0";
 import {deliveryProspects} from "./brzezina-market.js?v=1.3.0";
 import {findRoute} from "./pathfinding.js?v=0.3.31";
+import {scheduleHops} from "./npc-day.js?v=1.2.0";
 import {TRIP_RULES,TRIP_VILLAGE} from "./city-journeys.js?v=1.0.0";
 import {gameMinute} from "./city-npc-needs.js?v=1.0.0";
 import {definition} from "../systems/inventory.js?v=1.2.0";
@@ -17,20 +18,38 @@ function legal(bundle,p){
  const k=p.y*s.width+p.x;
  return !s.blocked(p.x,p.y)&&!s.portals.has(k)&&!s.doors.has(k)&&!s.objects.has(k);
 }
-function distance(bundle,a,b,doors){
- if(!legal(bundle,a)||!legal(bundle,b)||a.map!==b.map)return null;
+function distance(bundle,a,b,doors,portalGoal=false){
+ if(!legal(bundle,a)||(!portalGoal&&!legal(bundle,b))||a.map!==b.map)return null;
  if(same(a,b))return 0;
  const r=findRoute({...a,floor:0},b,doors,{}, {localOnly:true});
  return same({...r.path.at(-1),map:a.map},b)?r.path.length:null;
 }
 function accessibleFront(bundle,entry,doors){
- if(!entry||doors?.[entry.door]&&doors[entry.door]!=="open")return null;
- const p=entry.front;
+ if(!entry)return null;
+ const p=entry.front,street=bundle.scenes.get(p.map),d=street.doors.get(p.y*street.width+p.x);
+ if(d&&(doors[d.id]||d.initial)!=="open")return null;
  const candidates=[[0,-1],[1,0],[0,1],[-1,0]].map(([dx,dy])=>({map:p.map,x:p.x+dx,y:p.y+dy}));
  return candidates.map(c=>({point:c,steps:distance(bundle,bundle.spawn,c,doors)})).filter(c=>c.steps!==null).sort((a,b)=>a.steps-b.steps||a.point.y-b.point.y||a.point.x-b.point.x)[0]??null;
 }
-// Count authored beds only; upstairs beds cannot be used by the current
-// village daily scheduler (it only has direct street entries).
+// Measure all interior legs in both directions. Stair goals are real portal
+// triggers; each local path ends there and resumes at its authored landing.
+function interiorDistance(bundle,runtime,p,doors,external=[]){
+ const hops=scheduleHops(runtime,runtime.day.outside,p.map),returnHops=scheduleHops(runtime,p.map,runtime.day.outside);
+ if(!hops?.length||!returnHops?.length||[...hops,...returnHops].some(h=>external.some(n=>same(n,h.arrival))))return null;
+ const walk=(start,route,end=null)=>{
+  let at=start,total=0;
+  for(const hop of route){
+   if(hop.door&&(doors[hop.door.id]||hop.door.initial)!=="open")return null;
+   const d=distance(bundle,at,hop.trigger,doors,true);if(d===null)return null;
+   total+=d;at=hop.arrival;
+  }
+  if(end){const d=distance(bundle,at,end,doors);if(d===null)return null;total+=d;}
+  return total;
+ };
+ const steps=walk(hops[0].arrival,hops.slice(1),p);
+ return steps!==null&&walk(p,returnHops)!==null?steps:null;
+}
+// Count authored free beds only, including the actual accessible upper floors.
 export function migrationHousing(bundle,runtime,doors={},external=[]){
  if(bundle?.manifest.mapId!==TRIP_VILLAGE||!runtime?.day)return [];
  const residents=runtime.day.residents,occupied=new Set(residents.map(n=>n.bedFurniture?.objectId).filter(Boolean));
@@ -39,20 +58,22 @@ export function migrationHousing(bundle,runtime,doors={},external=[]){
  for(const building of bundle.buildings.values()){
   if(!residential.has(building.type))continue;
   const owners=roster.filter(r=>building.floorIds.includes(r.home)).map(r=>r.id);
+  let front;
   for(const map of building.floorIds){
-   const room=bundle.scenes.get(map),entry=runtime.day.entries.get(map),front=accessibleFront(bundle,entry,doors);
+   const room=bundle.scenes.get(map),entry=runtime.day.entries.get(map);
    const beds=[...room.records.values()].filter(o=>o.type==="bed_single");
    for(const [index,bed] of beds.entries()){
     if(occupied.has(bed.id)||roster.some(r=>r.home===map&&(r.bed??0)===index))continue;
     const station=bed.stations?.find(t=>t.action==="sleep"&&t.capacity>0);
     if(!station?.approach)continue;
+    if(front===undefined&&entry)front=accessibleFront(bundle,entry,doors);
     const approach={map,...station.approach};
     const reserved=reservedPositions.has(key(map,approach.x,approach.y))||external.some(a=>same(a,approach));
-    const steps=entry&&front?distance(bundle,entry.inside,approach,doors):null;
+    const steps=entry&&front?interiorDistance(bundle,runtime,approach,doors,external):null;
     const reachable=!reserved&&steps!==null;
     rows.push({building:building.id,name:building.name,map,bed:bed.id,station:station.id,approach,owners,reachable,
      approachSteps:reachable?front.steps+steps:null,insideSteps:reachable?steps:null,street:reachable?front.point:null,
-     reason:!entry?"stairs-not-supported":!front?"door-or-route":reserved?"occupied-approach":steps===null?"interior-route":"consent-required"});
+     reason:!entry?"no-entry":!front?"door-or-route":reserved?"occupied-approach":steps===null?"interior-route":"consent-required"});
    }
   }
  }
@@ -87,8 +108,8 @@ export function assessMigration(bundle,runtime,market,actor,doors={},external=[]
   Math.min(actor.vitals?.hydration,actor.vitals?.satiety,actor.vitals?.rest)>=TRIP_RULES.minNeeds;
  const housing=migrationHousing(bundle,runtime,doors,external).map(h=>migrationReserved(agreements,h,null)?{...h,reachable:false,reason:"agreement-reserved"}:h),
   work=migrationWork(bundle,runtime,market,doors).map(w=>migrationReserved(agreements,null,w)?{...w,viable:false,reason:"agreement-reserved"}:w);
- const pairs=[];
- if(eligible)for(const home of housing.filter(s=>s.reachable))for(const job of work.filter(s=>s.viable)){
+ const pairs=[],occupiedPilot=agreements.some(n=>n!==actor&&(n.migrationAgreement||n.settlement));
+ if(eligible&&!occupiedPilot)for(const home of housing.filter(s=>s.reachable))for(const job of work.filter(s=>s.viable)){
   const commute=distance(bundle,home.street,job.street,doors);
   if(commute!==null)pairs.push({home,job,commute:commute+home.insideSteps+job.insideSteps});
  }

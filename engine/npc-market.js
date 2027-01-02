@@ -1,3 +1,4 @@
+import {enterprisePilot} from "./npc-enterprise.js?v=1.0.0";
 import {awardGeneralXP,perkBonus} from "../systems/progression.js?v=1.0.0";
 import {craftQuality,materialScore} from "../systems/brzezina-crafting.js?v=1.0.0";
 import {marketRecipe,missingMaterial} from "../systems/crafting-catalog.js?v=1.0.0";
@@ -9,7 +10,7 @@ import {definition,addItems,inventorySummary,itemName,normalizeInventory} from "
 import {bulkQuantity,itemTradable,coinTradable,inventoryTradeGroups,lotOfferId,restoreLots,firstStock,takeStock,putStock,quoteModel,unitPrice,pricedBasket,tradeIdentity,quoteToken,tradeDetails} from "../systems/market-goods.js?v=1.0.0";
 
 // Configured once per settlement. Item definitions and inventory transactions stay global.
-export function createMarket({shops,recipes={},routes={},purchases={},ids,guests=[],kitchen,origin,ledger}){
+export function createMarket({shops,recipes={},routes={},purchases={},ids,guests=[],kitchen,origin,ledger,enterprise=null}){
  recipes=Object.fromEntries(Object.entries(recipes).map(([id,raw])=>{
   const steps=raw?.steps??[raw];if(!Array.isArray(steps)||!steps.length||steps.length>12)throw Error("Nieprawidłowa produkcja "+id);
   return [id,steps.map(step=>{const spec=marketRecipe(step),level=step?.level??null;if(!spec||level!==null&&(!Number.isInteger(level)||level<0||level>100))throw Error("Nieznana receptura "+id);return {spec,level};})];
@@ -33,6 +34,7 @@ export function createMarket({shops,recipes={},routes={},purchases={},ids,guests
  for(const [id,buyer] of Object.entries(purchases))
   if(!ids.includes(id)||id===buyer||!shops[buyer]?.[1]?.bread||routes[id])throw Error("Niepoprawne zaopatrzenie "+id);
  if(kitchen&&!shops[kitchen])throw Error("Nieznana kuchnia");
+const pilot=enterprisePilot(enterprise,{shops,recipes,routes,origin,note});
 const count=(n,max=1000000)=>Number.isSafeInteger(n)&&n>=0&&n<=max?n:0;
 const phases=["work0","work1","errand0","errand1","breakfast","lunch","supper"];
 function marketState(raw){
@@ -51,6 +53,7 @@ function marketState(raw){
   m.people[id].cargoLots=routes[id]?restoreLots(r?.cargoLots,{[routes[id][1]]:m.people[id].cargo}):[];
  });
  if(saved)for(const [id,[buyer,item]] of Object.entries(routes)){const k=buyer+":"+item,r=raw?.deliveries?.[k];if(r?.npc===id&&count(r.serial)&&r.serial<=m.deliverySerial)m.deliveries[k]={npc:id,serial:r.serial,stockAfter:count(r.stockAfter,99)};}
+ if(pilot)m.enterprise=pilot.state(saved?raw.enterprise:null,m.day);
  if(saved&&Array.isArray(raw.log))m.log=raw.log.filter(t=>typeof t==="string"&&t.length<180).slice(0,8);
  return m;
 }
@@ -133,7 +136,7 @@ function eat(m,r,a){
  if(r.cash&&m.portions){a.justAte=true;m.portions--;r.cash--;inn.cash++;}
  else {r.missed++;note(m,a.name+" · brak posiłku ("+(r.cash?"pusta spiżarnia":"brak monet")+")");}
 }
-function settle(m,residents,clock,focus){
+function settle(m,residents,clock,focus,stationActors=residents){
  const day=count(clock?.day);if(!day||day<m.day)return;
  m.day=day;
  for(const a of residents){
@@ -157,6 +160,7 @@ function settle(m,residents,clock,focus){
    else if(purchases[a.id])purchase(m,a.id,r,a);
   }else eat(m,r,a);
  }
+ pilot?.settle(m,stationActors,clock,focus);
 }
 function pricing(m,id,k,buy,variant,rate=100){
  const shop=m.shops[id];if(!shop||!Object.hasOwn(shop.stock,k))return null;
@@ -192,12 +196,13 @@ function offers(state,a){
  }
  return rows;
 }
+function enterpriseStatus(m){return pilot?.status(m)||null;}
 function tradeInfo(state,a){
  const m=ledger(state)?.market,s=m?.shops[a.id],{rate,label}=terms(a,state.clock);
- const open=!!s&&openShop(a,state.clock),allowed=open&&rate>0;
+ const open=!!s&&openShop(a,state.clock),allowed=open&&rate>0,commercial=a.id===enterprise?.owner?enterpriseStatus(m):null;
  return {shop:shops[a.id]?.[0]||a.name,wallet:amount(state),cash:s?.cash||0,allowed,
-  message:!open?"Sklep jest zamknięty. Handel jest dostępny podczas pracy kupca.":[label,allowed&&perkBonus(state.player,"buyDiscount")?"Atuty handlowe · rabat "+perkBonus(state.player,"buyDiscount")+"%":""].filter(Boolean).join(" · "),
-  stock:{...s?.stock},offers:allowed?offers(state,a):[],canSteal:open&&canRob(state,a,s.stock)};
+  message:!open?"Sklep jest zamknięty. Handel jest dostępny podczas pracy kupca.":[label,commercial?.label,allowed&&perkBonus(state.player,"buyDiscount")?"Atuty handlowe · rabat "+perkBonus(state.player,"buyDiscount")+"%":""].filter(Boolean).join(" · "),
+  ...(commercial?{enterprise:commercial}:{}),stock:{...s?.stock},offers:allowed?offers(state,a):[],canSteal:open&&canRob(state,a,s.stock)};
 }
 function available(state,v,a){
  const p=state.player,q=ledger(state);
@@ -305,6 +310,7 @@ function marketPanel(panel,make,button,state,v,a,trade){
    for(const [k,n] of Object.entries(inputs))if(stock[k]<n)missing.push(shops[id][0]+" · "+name(k)+" ×"+(n-stock[k]));
   }
   if(missing.length)panel.append(make("p","Do wznowienia produkcji potrzeba"),...missing.map(text=>make("p",text)));
+  const commercial=enterpriseStatus(m);if(commercial)panel.append(make("p",commercial.label));
   for(const t of m.log.slice(0,4))panel.append(make("p",t));
   return;
  }
@@ -312,6 +318,7 @@ function marketPanel(panel,make,button,state,v,a,trade){
  if(!r||a.sleeping)return;
  panel.append(make("p","Oszczędności · "+r.cash+" monet"+(r.cargo?" · W drodze "+name(routes[a.id][1])+" ×"+r.cargo:"")+(r.provisions?" · Zapasy osobiste: chleb ×"+r.provisions:"")));
  if(!s)return;
+ if(a.id===enterprise?.owner){const commercial=enterpriseStatus(m);if(commercial)panel.append(make("p",commercial.label));}
  if(!openShop(a,state.clock)){panel.append(make("p",shops[a.id][0]+" · handel tylko przy pracy"));return;}
  if(canRob(state,a,s.stock)){
   const warning=make("details","");
@@ -332,10 +339,10 @@ function marketPanel(panel,make,button,state,v,a,trade){
  if(empty.length)panel.append(make("p","Braki · "+empty.map(name).join(", ")));
 }
 
- return {marketState,settle,supplyNeeds,quote,openShop,offers,exchange,exchangeBasket,tradeInfo,marketPanel,deliveryProspects};
+ return {marketState,settle,supplyNeeds,quote,openShop,offers,exchange,exchangeBasket,tradeInfo,marketPanel,deliveryProspects,enterpriseStatus};
 }
 
-export function marketFor(rows,kitchen,origin,ledger){
+export function marketFor(rows,kitchen,origin,ledger,enterprise=null){
  const shops={},recipes={},routes={},purchases={};
  for(const r of rows)if(r.errandShop){
   if(!r.errand)throw Error("Zakup bez trasy "+r.id);
@@ -351,5 +358,5 @@ export function marketFor(rows,kitchen,origin,ledger){
   }
  }
  if(!Object.keys(shops).length)return null;
- return createMarket({ids:rows.map(r=>r.id),guests:rows.filter(r=>r.innGuest).map(r=>r.id),shops,recipes,routes,purchases,kitchen,origin,ledger});
+ return createMarket({ids:rows.map(r=>r.id),guests:rows.filter(r=>r.innGuest).map(r=>r.id),shops,recipes,routes,purchases,kitchen,origin,ledger,enterprise});
 }

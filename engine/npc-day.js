@@ -85,9 +85,24 @@ export function startSchedule(v,bundle,q,p,clock,profiles){
   const exit=[...scene.portals].find(([,e])=>e.map===outside);
   if(!exit)continue;
   const [back,landing]=exit;
-  entries.set(to.map,{front:point(street,k),back:point(scene,back),landing,inside:to,
+  entries.set(to.map,{parent:outside,up:point(street,k),front:point(street,k),back:point(scene,back),landing,inside:to,
    door:street.doors.get(k)?.id,name:bundle.buildings.get(to.map.split(".f")[0])?.name||to.map});
   claimed.add(cell(to));claimed.add(cell(landing));
+ }
+ // MFS interiors are separate scenes. Build a deterministic tree from the
+ // authored reciprocal stair portals, not a synthetic floor/coordinate jump.
+ for(const [map,entry] of entries){
+  const scene=scenes.get(map),building=map.split(".f")[0];
+  for(const [k,to] of scene.portals){
+   const upper=scenes.get(to.map),up=point(scene,k);
+   if(!upper||entries.has(to.map)||to.map.split(".f")[0]!==building||upper.level!==scene.level+1||scene.tile(up.x,up.y)!=="stairs-up")continue;
+   const exit=[...upper.portals].find(([j,e])=>e.map===map&&upper.tile(j%upper.width,Math.floor(j/upper.width))==="stairs-down"&&
+     Math.abs(e.x-up.x)+Math.abs(e.y-up.y)===1&&Math.abs(to.x-j%upper.width)+Math.abs(to.y-Math.floor(j/upper.width))===1);
+   if(!exit)continue;
+   const [back,landing]=exit;
+   entries.set(to.map,{parent:map,up,front:entry.front,back:point(upper,back),landing,inside:to,door:entry.door,name:upper.name});
+   claimed.add(cell(to));claimed.add(cell(landing));
+  }
  }
  function free(t){
   const s=scenes.get(t?.map);
@@ -226,9 +241,37 @@ export function whereabouts(v,a){
  const room=v.day?.entries.get(a.map);
  return (room?room.name:"("+a.x+", "+a.y+")")+(a.activity?" · "+a.activity:"");
 }
+// Physical, directed hops between rooms. Every hop must still refer to the
+// actual scene portal, and its landing must be a real walkable non-portal tile.
+export function scheduleHops(v,from,to){
+ if(!v.day)return null;
+ const {entries,scenes,outside}=v.day;
+ const chain=map=>{
+  const result=[map];
+  while(map!==outside){
+   map=entries.get(map)?.parent;
+   if(!map||result.includes(map))return null;
+   result.push(map);
+  }
+  return result;
+ };
+ const a=chain(from),b=chain(to);
+ if(!a||!b)return null;
+ const common=a.find(map=>b.includes(map)),maps=[...a.slice(0,a.indexOf(common)+1),...b.slice(0,b.indexOf(common)).reverse()],hops=[];
+ for(let i=0;i<maps.length-1;i++){
+  const map=maps[i],dest=maps[i+1],entry=entries.get(map),child=entries.get(dest),down=entry?.parent===dest,
+    trigger=down?entry.back:child?.parent===map?child.up:null,expected=down?entry?.landing:child?.inside;
+  const scene=scenes.get(map),room=scenes.get(dest);
+  if(!trigger||!expected||!scene||!room)return null;
+  const k=trigger.y*scene.width+trigger.x,arrival=scene.portals.get(k),j=arrival?.y*room.width+arrival?.x;
+  if(!arrival||!same(arrival,expected)||arrival.floor!==0||arrival.map!==dest||scene.blocked(trigger.x,trigger.y)||room.blocked(arrival.x,arrival.y)||
+     scene.objects.has(k)||room.portals.has(j)||room.doors.has(j)||room.objects.has(j))return null;
+  hops.push({trigger,arrival,door:scene.doors.get(k)});
+ }
+ return hops;
+}
 export function threshold(v,from,to){
- if(from===to)return null;
- return from===v.day.outside?v.day.entries.get(to)?.front:v.day.entries.get(from)?.back;
+ return scheduleHops(v,from,to)?.[0]?.trigger??null;
 }
 // A visit is a short interaction at a real destination, rather than an 85-minute
 // idle pose. Economic settlement is performed by the market only when ready.
@@ -237,7 +280,7 @@ export function playerSeatBlocks(a,phase,seat){
  return !!(seat&&pose&&seat.map===pose.map&&seat.objectId===pose.objectId&&(seat.stationId===pose.stationId||Math.floor(seat.x)===Math.floor(pose.x)&&Math.floor(seat.y)===Math.floor(pose.y)));
 }
 export function stepDay(v,q,p,clock,now,focus,path=[],doors={},playerSeat=null,external=[],phaseFor=null){
- const {residents,entries,scenes,outside}=v.day;
+ const {residents,scenes}=v.day;
  const used=new Set([...v.actors,...external].map(cell));used.add(cell(p));
  for(const a of residents)if(a.started>=0&&now<a.started+a.duration){
   used.add(cell({map:a.map,x:a.fromX,y:a.fromY}));
@@ -272,26 +315,27 @@ export function stepDay(v,q,p,clock,now,focus,path=[],doors={},playerSeat=null,e
    continue;
   }
   a.errandStarted=null;a.errandReady=false;
-  const door=threshold(v,a.map,target.map),goal=door||target;
-  const entry=door&&entries.get(a.map===outside?target.map:a.map);
   const delay=()=>{if(!a.waiting)changed=true;a.waiting=true;a.route=[];a.wait=now+400;describe(a,phase,now);};
-  const closed=entry&&doors[entry.door]&&doors[entry.door]!=="open";
+  const hop=a.map===target.map?null:scheduleHops(v,a.map,target.map)?.[0];
+  if(a.map!==target.map&&!hop){delay();continue;}
+  const goal=hop?.trigger||target,door=hop?.door;
+  const closed=door&&(doors[door.id]||door.initial)!=="open";
   if(closed&&Math.abs(goal.x-a.x)+Math.abs(goal.y-a.y)===1){delay();continue;}
   const extraBlocked=(x,y)=>(x!==a.x||y!==a.y)&&used.has(cell({map:a.map,x,y}));
   if(!a.route.length){
-   const r=findRoute(a,goal,closed?{...doors,[entry.door]:"open"}:doors,{},{extraBlocked,localOnly:true});
+   const r=findRoute(a,goal,closed?{...doors,[door.id]:"open"}:doors,{},{extraBlocked,localOnly:true});
    const last=r.path.at(-1);
    if(!last||last.x!==goal.x||last.y!==goal.y){delay();continue;}
    a.route=r.path;
   }
   const t=onMap(a.map,a.route[0]),s=scenes.get(a.map),k=t.y*s.width+t.x,dx=t.x-a.x,dy=t.y-a.y;
   const portal=s.portals.get(k),next=portal?pos(portal):t,stepDoor=s.doors.get(k);
-  if((stepDoor&&(doors[stepDoor.id]||stepDoor.initial)!=="open")||s.blocked(t.x,t.y)||used.has(cell(next))||used.has(cell(t))||
+  if((!dx&&!dy)||Math.abs(dx)>1||Math.abs(dy)>1||(portal&&(!hop||!same(hop.trigger,t)||!same(hop.arrival,portal)))||(stepDoor&&(doors[stepDoor.id]||stepDoor.initial)!=="open")||s.blocked(t.x,t.y)||used.has(cell(next))||used.has(cell(t))||
      dx&&dy&&!localDiagonalClear(a,dx,dy,doors,{},extraBlocked)){delay();continue;}
   // Keep the same cadence and geometric diagonal speed as the player. A
   // slight timer overshoot is absorbed rather than pausing each tile.
   const duration=localStepDuration(dx,dy,a.needPace??1),started=a.started>=0&&a.wait<=now&&now-a.wait<=65?a.wait:now;
-  a.route.shift();used.add(cell(next));
+  a.route.shift();if(portal)a.route=[];used.add(cell(next));
   if(dx&&dy){used.add(cell({map:a.map,x:t.x,y:a.y}));used.add(cell({map:a.map,x:a.x,y:t.y}));}
   a.direction=dx>0?"right":dx<0?"left":dy>0?"down":"up";
   Object.assign(a,{fromX:a.x,fromY:a.y,started:portal?-1:started,duration,wait:started+duration,waiting:false,...next});

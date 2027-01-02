@@ -2,12 +2,20 @@
 // not an additional market or duplicate actor. No wages are earned before work.
 import {roster} from "./brzezina-residents.js?v=1.1.0";
 export const MIGRATION_TERMS=Object.freeze({deposit:6,wage:3,duration:7*1440,visitorReserve:24,shopReserve:6,hostReserve:4});
-const household="brzezina_001.b033.f0",pilotBeds=new Set([household+".o2",household+".o3"]);
+// Authored free single beds in the four verified private households.
+const pilotHomes=Object.freeze({
+ "brzezina_001.b033.f0":{host:"smith",beds:["o2","o3"]},
+ "brzezina_001.b013.f1":{host:"local1",beds:["o2"]},
+ "brzezina_001.b017.f1":{host:"local9",beds:["o2"]},
+ "brzezina_001.b021.f1":{host:"local7",beds:["o2"]}
+});
+const householdOf=map=>map?.replace(/\.f\d+$/,"");
+const allowedHome=a=>Object.hasOwn(pilotHomes,a?.home)&&pilotHomes[a.home].host===a.host&&pilotHomes[a.home].beds.some(b=>a.bed===a.home+"."+b);
 const routeOf=id=>roster.find(r=>r.id===id)?.shop?.delivery;
 const coins=(v,max=1000000)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
 export function restoreMigrationAgreement(raw,minute=null){
  const t=MIGRATION_TERMS;
- if(!raw||raw.version!==1||raw.home!==household||!pilotBeds.has(raw.bed)||raw.host!=="smith"||
+ if(!raw||raw.version!==1||!allowedHome(raw)||
     !routeOf(raw.source)||routeOf(raw.source)[0]!==raw.recipient||
     raw.deposit!==t.deposit||raw.wage!==t.wage||
     !Number.isSafeInteger(raw.signed)||raw.signed<0||!Number.isSafeInteger(raw.expires)||raw.expires!==raw.signed+t.duration||
@@ -15,7 +23,7 @@ export function restoreMigrationAgreement(raw,minute=null){
  return {version:1,home:raw.home,bed:raw.bed,host:raw.host,source:raw.source,recipient:raw.recipient,signed:raw.signed,expires:raw.expires,deposit:t.deposit,wage:t.wage};
 }
 export function migrationReserved(actors,home,job){
- return actors.some(n=>{const a=n.migrationAgreement||n.settlement?.terms;return a&&(a.bed===home?.bed||a.home===home?.map||a.source===job?.source);});
+ return actors.some(n=>{const a=n.migrationAgreement||n.settlement?.terms;return a&&(a.bed===home?.bed||home&&householdOf(a.home)===householdOf(home.map)||a.source===job?.source);});
 }
 // A single-owner household in this pilot can accept a lodger if resources
 // permit; employers can commit only a supplemental paid slot, not the
@@ -23,7 +31,7 @@ export function migrationReserved(actors,home,job){
 export function reserveMigrationAgreement(actor,actors,market,pair,residents,minute){
  const t=MIGRATION_TERMS,{home,job}=pair||{};
  if(!home?.reachable||!job?.viable||!Number.isSafeInteger(minute)||minute<0||
-    actor.migrationAgreement||!actors.includes(actor)||actor.travel?.phase!=="visiting"||
+    actor.migrationAgreement||actor.settlement||actors.some(n=>n!==actor&&(n.migrationAgreement||n.settlement))||!actors.includes(actor)||actor.travel?.phase!=="visiting"||
     home.owners?.length!==1||migrationReserved(actors,home,job))return false;
  const host=residents.find(n=>n.id===home.owners[0]),employer=residents.find(n=>n.id===job.source);
  const available=n=>n&&typeof n.map==="string"&&n.map.startsWith("brzezina_001")&&!n.danger&&!n.hostile&&

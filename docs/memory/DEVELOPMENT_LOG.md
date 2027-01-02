@@ -725,3 +725,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 2027-01-01 · 0.5.1.8 · Migrant S1/S2, ponowna dostawa, źródła zaopatrzenia i rezerwacje; proces D031. Testy celowane i release/offline PASS; CI przed scaleniem. [Raport](../DNS-3-0-0518.md).
 
 2027-01-02 · D032 bez bumpu · PR #34 12/12 CI PASS i scalony. Kompaktowy generator, QA shards, cache Chromium, szybki status. Próba izolowana i --check PASS. CI narzędzi przed scaleniem.
+
+2027-01-02 · 0.5.1.9 · PR #35 (D032) 13/13 CI PASS i scalony. Wydanie DNS: piętra MFS, wspólne stanowiska, pilot piekarni, agregacja regionalna S3; 56/56 lokalnych testów i 941 URL offline. CI przed scaleniem. [Raport](../DNS-3-0-0519.md).

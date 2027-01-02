@@ -21,6 +21,7 @@ import {excursionRoute,excursionContext} from "./world-atlas.js?v=2.0.0";
 import {battleMap,createRoadFight} from "../systems/road-fight.js?v=1.0.0";
 import {playJourney,rememberRoadEvent} from "../ui/journey.js?v=1.0.0";
 import {openAtlas} from "../ui/world-atlas.js?v=2.0.0";
+import {regionalDnsSnapshot} from "./dns-regional.js?v=1.0.0";
 import {syncEstateProduction} from "../systems/estate-production.js?v=1.0.0";
 import {openTradeWindow,closeTradeWindow} from "../ui/trade.js?v=1.0.0";
 import {itemIconPath,itemIcon} from "../ui/item-art.js?v=1.0.0";
@@ -56,7 +57,7 @@ import {prepareBrzezinaAges} from "./ages-brzezina.js?v=1.3.0";
 import {HIDEOUT_KEYS,CATACOMB_KEYS,catacombAgesOptions,isUndergroundSide} from "./side-catacomb.js?v=1.0.0";
 import {CAVE_KEYS,MINE_KEYS,caveAgesOptions,registerCaveMining,caveDepositCells} from "./side-cave.js?v=1.0.0";
 import {valleyRoutes,buildValleyLinks,valleyGuide,HIDE_ROUTE_ID,HIDE_ROUTE_KEYS,HIDE_ROUTE_MAPS,MINE_ROUTE_ID,MINE_ROUTE_MAPS,MINE_ROUTE_KEYS,SIDE_ROUTE_ID,SIDE_ROUTE_MAPS,SIDE_ROUTE_KEYS,CAVE_ROUTE_ID,CAVE_ROUTE_MAPS,CAVE_ROUTE_KEYS,isCaveRouteMap,buildCaveRouteLinks,isSideRouteMap,buildWesternRouteLinks,sideRouteGate,sideRouteExit,planSideRouteTravel} from "./side-route.js?v=1.0.0";
-import {VALLEY_PROFILES,loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID,SIDE_RIVER_ID,SIDE_WATCHTOWER_ID,SIDE_CAVE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID,MINE_APPROACH,HIDEOUT_ID,HIDEOUT_APPROACH,isSidePilot} from "./mfs/ages-dev-r050108.js?v=050108";
+import {VALLEY_PROFILES,loadAgesDev,isAgesDevMap,isAgesExterior,AGES_TEST_ID,AGES_WILD_ID,AGES_TEST_IDS,SIDE_FOREST_ID,SIDE_RIVER_ID,SIDE_WATCHTOWER_ID,SIDE_CAVE_ID,SIDE_CAVE_APPROACH_ID,SIDE_CATACOMB_ID,SIDE_MINE_ID,MINE_APPROACH,HIDEOUT_ID,HIDEOUT_APPROACH,isSidePilot} from "./mfs/ages-dev-r050109.js?v=050109";
 import {prepareAgesArtwork,drawAges,newAgesSeed,agesOptions} from "./ages-visual.js?v=1.9.0";
 import {isBiomeId} from "./ages-biomes.js?v=1.2.0";
 import {setupTutorial,enqueueTutorial,pumpTutorial,tutorialActive,resetTutorialQueue} from "../ui/tutorial.js?v=1.0.1";
@@ -187,7 +188,7 @@ if(cityBundle)npcWorld.register(cityBundle,(s,saved)=>{
    return namedChanged||urbanChanged||crowdChanged;
   }};
 });
-const npcs=createNPCs();state.npcs=npcs;setStationActors(state,()=>[...npcWorld.actors(state),...cityBackground.filter(a=>a.settlement)]);
+const npcs=createNPCs();state.npcs=npcs;setStationActors(state,()=>[...npcWorld.actors(state),...cityBackground.filter(a=>a.settlement||a.migrationAgreement)]);
 state.exploration={};
 const explorer=createExplorer(),fogRenderer=createFogRenderer();
 const initialPayload=serializeGame(state),DEV_SAVE_KEY="kingdoms-dev-sandbox-v1",registry=createCampaignRegistry();
@@ -2817,7 +2818,7 @@ function openGameAtlas(){
  const canOpen=()=>!menuActive()&&!activeNpc&&!interiorLoading&&!combatActive(state)&&!strategic.active();
  if(!canOpen()){notify("Atlas jest dostępny poza rozmową, walką i ekranami gry.");return;}
  interfaceUI.closeOnOverlay();
- openAtlas({getContext:()=>({excursion:activeCampaignId&&!openingTreatment&&excursionHome(state)?{home:excursionHome(state),travel:travelExcursion}:null,guide:sideRouteActive()&&valleyRoutes.has(agesSessionId)?valleyGuide(sideRouteLinks,state.player.map):null,mapId:state.player.map,campaign:!!activeCampaignId,exploration:state.exploration,knownMapIds:activeCampaignId?["prologue_001",...(admittedBrzezina(state)?["brzezina_001"]:[]),...(admittedCity(state)?["city_001"]:[])]:[]}),canOpen,onOpen:()=>{path=[];drag=null;keyboardQueued=null;keyboardDirection=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();},onError:notify});
+ openAtlas({getDnsSnapshot:({atlas,areas})=>regionalDnsSnapshot(atlas,areas,{playerMap:state.player.map,clock:state.clock,cityActors:cityBundle?cityBackground:null,cityNamed:namedCityRuntime?.actors()??null,villageActors:villageRuntime?.actors??null,villageMarket:state.brzezina?.market??null,cityNamedMarket:state.cityEconomy?.market??null,cityCursor:cityNeedsClock.checkpoint(),villageCursor:npcWorld.readOnlyCursor("brzezina_001")}),getContext:()=>({excursion:activeCampaignId&&!openingTreatment&&excursionHome(state)?{home:excursionHome(state),travel:travelExcursion}:null,guide:sideRouteActive()&&valleyRoutes.has(agesSessionId)?valleyGuide(sideRouteLinks,state.player.map):null,mapId:state.player.map,campaign:!!activeCampaignId,exploration:state.exploration,knownMapIds:activeCampaignId?["prologue_001",...(admittedBrzezina(state)?["brzezina_001"]:[]),...(admittedCity(state)?["city_001"]:[])]:[]}),canOpen,onOpen:()=>{path=[];drag=null;keyboardQueued=null;keyboardDirection=null;pressedMoveKeys.clear();clearInterval(keyboardTimer);controls.stop();},onError:notify});
 }
 $("openWorldAtlas").addEventListener("click",openGameAtlas);
 $("worldMapMobile").addEventListener("click",()=>{if(strategic.active())strategic.close();else openGameAtlas();});

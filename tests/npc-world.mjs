@@ -17,9 +17,19 @@ function outpost(id,config){
 }
 const w=createNpcWorld(),one=outpost("outpost",spec),two=outpost("quay",spec);
 w.register(one);w.register(two);
+// S3 clock observation must never initialize a previously unloaded settlement.
+assert.equal(w.readOnlyCursor("outpost"),null);
+assert.equal(w.readOnlyCursor("quay"),null);
+assert.equal(w.readOnlyCursor("unknown"),null);
+assert.deepEqual(w.save().maps,{});
+
 const state={player:{...one.spawn,vitals:{hp:30}},clock:{day:1,hour:8,minute:0},inventory:normalizeInventory([{itemId:"coins",quantity:25}]),equipment:{},camera:{zoom:1},doors:{}};
 const p=state.player;
 w.tick(state,0);
+assert.equal(w.readOnlyCursor("outpost"),480);
+assert.equal(w.readOnlyCursor("quay"),null);
+assert.equal(w.save().maps.quay,undefined);
+
 let [marta,jan]=w.actors(state);
 assert.equal(w.error(p.map),undefined);
 assert.equal(marta.name,"Marta");assert.equal(marta.dialogueProfile.welcome,"Witaj w przystani. Jestem Marta.");assert.ok(marta.working);
@@ -45,6 +55,10 @@ assert.equal(w.save().maps.quay.data.market.shops.marta.stock.bread,4);
 assert.ok(!contact(w,state,marta).includes("Witaj"));
 const copy=loadGame(JSON.stringify(serializeGame({...state,npcPopulations:w.save()})));
 w.restore(copy.npcPopulations);
+// Reading a stored timestamp also leaves the archived population untouched.
+assert.equal(w.readOnlyCursor("outpost"),copy.npcPopulations.maps.outpost.simMinute);
+assert.deepEqual(w.save(),copy.npcPopulations);
+
 Object.assign(p,one.spawn);
 [marta,jan]=w.actors(state);
 assert.ok(marta.playerMemory.trust>0);
@@ -113,16 +127,19 @@ import {runInNewContext} from "node:vm";
 import {dialogueHarness} from "./fixtures/npc-dialogue-dom.mjs";
 import {residentInfo} from "../engine/npc-world.js";
 const code=await readFile("engine/game.js","utf8");
-const shell=await readFile("service-worker.js","utf8");
+const shell=(await readFile("service-worker.js","utf8")).split("// BEGIN ACTIVE SHELL")[1].split("// END ACTIVE SHELL")[0];
+const {readReleaseRegistry,moduleUrl}=await import("../scripts/release-graph.mjs");
+const {revisions}=readReleaseRegistry(await readFile("scripts/release-engine.mjs","utf8"));
 const sourceFiles=new Set(["game.js"]);
 for(const f of sourceFiles){
  const source=await readFile("engine/"+f,"utf8");
- for(const [,file,version] of source.matchAll(/from "\.\/((?:npc-|brzezina-(?:life|market|day|residents)|city-(?:social|player|home|crime|reputation|npc-needs))[a-z-]*\.js)\?v=([.0-9]+)"/g)){
-  assert.ok(shell.includes('"./engine/'+file+'?v='+version+'"'),file+" "+version);
+ for(const [,file,version] of source.matchAll(/from "\.\/((?:npc-|dns-regional|brzezina-(?:life|market|day|residents)|city-(?:social|player|home|crime|reputation|npc-needs))[a-z-]*\.js)\?v=([.0-9]+)"/g)){
+  const key="engine/"+file.slice(0,-3),url=revisions[key]?moduleUrl(key,revisions[key]):key+".js?v="+version;
+  assert.ok(shell.includes('"./'+url+'"'),url);
   sourceFiles.add(file);
  }
 }
-for(const f of ["npc-world","npc-day","npc-social","npc-market","brzezina-residents"])assert.ok(sourceFiles.has(f+".js"));
+for(const f of ["npc-world","npc-day","npc-social","npc-market","npc-enterprise","dns-regional","brzezina-residents"])assert.ok(sourceFiles.has(f+".js"));
 const dom={};
 function element(tag){
  return {tag,children:[],dataset:{},append(...nodes){
