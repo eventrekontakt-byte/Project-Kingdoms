@@ -12,6 +12,8 @@ Przy każdej aktualizacji sprawdzić aktualny HEAD, aktywne importy/runtime, tes
 
 **D031 (2027-01-01):** przyspieszenie realizacji bez zmiany kolejności D029 ani bramek. Pakiet tematyczny realizować równolegle w niezależnych obszarach, integrować w jednym checkpointcie; pełne wydanie i aliasy PWA tworzyć po integracji, nie po każdej drobnej zmianie. Testować celowo w trakcie, pełnym CI przy odbiorze. Szczegóły: [przyspieszony proces produkcyjny](PRODUCTION-WORKFLOW-FAST.md).
 
+**D032 (2027-01-02):** dalsza optymalizacja procesu (kompaktowe aliasy, rozłączne grupy CI, cache Chromium i krótki start sesji); nie zmienia kolejności ani wymagań D029. [Procedura](PRODUCTION-WORKFLOW-FAST.md).
+
 ## 2. Stan wyjściowy 0.4.2.20
 
 - 0.4.2.18: kampania kończy się pierwszą rozmową z Gogosem w Koronogrodzie; nauka Iskry i Opatrzenia opcjonalna. [Raport](POLISH_0.4.2.18.md).

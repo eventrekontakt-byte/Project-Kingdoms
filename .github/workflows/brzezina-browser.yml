@@ -2,6 +2,7 @@ name: Brzezina DEV browser QA
 on:
   push:
     paths:
+      - '.github/actions/playwright/**'
       - '.github/workflows/brzezina-browser.yml'
       - 'tests/brzezina-browser.mjs'
       - 'engine/brzezina-artwork.js'
@@ -13,6 +14,10 @@ on:
       - 'index.html'
       - 'maps/brzezina_001_r7/**'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   browser:
     runs-on: ubuntu-24.04
@@ -28,8 +33,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --no-package-lock playwright
-      - run: npx playwright install --with-deps chromium
+      - uses: ./.github/actions/playwright
       - run: |
           python3 -m http.server 8000 > /tmp/kingdoms-http.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/ > /dev/null && break; sleep 1; done

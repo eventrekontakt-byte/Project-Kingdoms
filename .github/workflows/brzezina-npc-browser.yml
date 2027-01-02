@@ -2,6 +2,7 @@ name: Brzezina live NPC browser QA
 on:
   push:
     paths:
+      - '.github/actions/playwright/**'
       - '.github/workflows/brzezina-npc-browser.yml'
       - 'tests/brzezina-npc-browser.mjs'
       - 'engine/game.js'
@@ -29,6 +30,10 @@ on:
       - 'index.html'
       - 'service-worker.js'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   live-npcs:
     runs-on: ubuntu-24.04
@@ -51,8 +56,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --no-package-lock playwright
-      - run: npx playwright install --with-deps chromium
+      - uses: ./.github/actions/playwright
       - run: |
           mkdir -p /tmp/kingdoms-pages-root
           ln -s "$PWD/_prior_release" /tmp/kingdoms-pages-root/Project-Kingdoms

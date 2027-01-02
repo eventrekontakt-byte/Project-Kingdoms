@@ -1,0 +1,20 @@
+name: Setup Playwright Chromium
+description: Shared browser setup with version-specific browser binary cache; retain OS dependency checks.
+runs:
+  using: composite
+  steps:
+    - name: Install Playwright
+      shell: bash
+      run: npm install --no-save --no-package-lock playwright
+    - name: Determine installed Playwright version
+      id: version
+      shell: bash
+      run: echo "value=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+    - name: Restore Chromium binaries
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: kingdoms-playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.version.outputs.value }}
+    - name: Ensure Chromium and system dependencies
+      shell: bash
+      run: npx playwright install --with-deps chromium

@@ -6,6 +6,10 @@ on:
     branches: [main]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   runtime:
     runs-on: ubuntu-24.04
@@ -44,8 +48,7 @@ jobs:
       - run: node tests/mfs-validator.mjs
       - run: node tests/asset-catalogs.mjs
       - run: node --check engine/game.js
-      - run: npm install --no-save --no-package-lock playwright
-      - run: npx playwright install --with-deps chromium
+      - uses: ./.github/actions/playwright
       - run: node tests/inventory-grid-browser.mjs
       - run: |
           python3 -m http.server 8000 > /tmp/kingdoms-http.log 2>&1 &

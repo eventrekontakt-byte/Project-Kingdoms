@@ -1,6 +1,6 @@
 // Fast source-level QA; browser/manual/release gates are separate.
 import {spawn} from "node:child_process";
-import {readFile,access} from "node:fs/promises";
+import {access} from "node:fs/promises";
 import {availableParallelism} from "node:os";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {performance} from "node:perf_hooks";
@@ -15,17 +15,17 @@ export const suites=Object.freeze({
  quests:["quest-system-2","quest-deadlines","quest-feedback","dynamic-contracts","social-quests","notice-board","resident-dialogue"],
  save:["save-integration","campaigns","chapter-one","city-chapter","narrative-transitions"],
  pwa:["offline-shell","world-atlas","polish-002","polish-003"],
- // 'rpg-ci' is read from the current workflow instead of duplicating its list.
- "rpg-ci":[]
+ // Single canonical roster for all CI shards and local full regression.
+ "rpg-ci":["migration-settlement","migration-s2","migration-village-economy","migration-repeat-integration","production-workflow","release-compact","migration-agreement","migration-admission","city-journeys","city-relocation","city-career","city-away","npc-away","road-fight","journey","valley-links","valley-seven","hideout-route","side-hideout","mine-approach","side-mine","western-route","side-catacomb","cave-approach","side-cave","side-route","side-forest","side-river","side-watchtower","sfx","performance-integration","input-integration","world-integration","equipment-integration","save-integration","campaigns","chapter-one","city-chapter","campaign-polish","narrative-transitions","prologue","tutorial","quest-system-2","quest-deadlines","social-quests","estate-renovation","city-notice-board","progression","party-progression","party-autonomy","object-use","station-access"]
 });
 const validTest=/^[a-z0-9][a-z0-9-]*$/;
-const HELP=`Usage: node scripts/qa.mjs --suite dns [--suite npc] [--test migration-new] [--tests a,b] [--jobs 3] [--timeout 180] [--plan]
+const HELP=`Usage: node scripts/qa.mjs --suite dns [--suite npc] [--test migration-new] [--tests a,b] [--jobs 3] [--timeout 180] [--shard 1/3] [--plan]
        node scripts/qa.mjs --jobs 3 migration-admission migration-agreement
        node scripts/qa.mjs --list
 Source/Node tests only. Browser, manual and immutable release checks remain separate.`;
 
 export function parseArgs(args){
- const opts={suites:[],tests:[],jobs:Math.max(1,Math.min(3,availableParallelism())),timeout:180,plan:false,list:false,help:false};
+ const opts={suites:[],tests:[],jobs:Math.max(1,Math.min(3,availableParallelism())),timeout:180,plan:false,list:false,help:false,shard:null};
  const argValue=(i,flag)=>{if(!args[i+1]||args[i+1].startsWith("--"))throw Error("Missing value for "+flag);return args[i+1];};
  for(let i=0;i<args.length;i++){
   const arg=args[i];
@@ -34,6 +34,7 @@ export function parseArgs(args){
   else if(arg==="--tests"){opts.tests.push(...argValue(i,arg).split(","));i++;}
   else if(arg==="--jobs"){opts.jobs=Number(argValue(i,arg));i++;}
   else if(arg==="--timeout"){opts.timeout=Number(argValue(i,arg));i++;}
+  else if(arg==="--shard"){const match=argValue(i,arg).match(/^([1-9]\d*)\/([1-9]\d*)$/);if(!match||+match[1]>+match[2]||+match[2]>16)throw Error("--shard must be INDEX/COUNT, 1 ≤ INDEX ≤ COUNT ≤ 16");opts.shard={index:+match[1],count:+match[2]};i++;}
   else if(arg==="--plan")opts.plan=true;
   else if(arg==="--list")opts.list=true;
   else if(arg==="--help"||arg==="-h")opts.help=true;
@@ -45,21 +46,17 @@ export function parseArgs(args){
  if(!opts.suites.length&&!opts.tests.length&&!opts.list&&!opts.help)throw Error("Select at least one --suite or --test");
  return opts;
 }
-export async function selectTests(opts,workflowFile=new URL("../.github/workflows/rpg-integration.yml",import.meta.url)){
+// Round-robin deterministic partition of the validated, de-duplicated list.
+export function shardTests(tests,shard){
+ if(!shard)return tests;
+ if(shard.count>tests.length)throw Error("More shards than tests");
+ return tests.filter((_,i)=>i%shard.count===shard.index-1);
+}
+export async function selectTests(opts){
  const selected=[];
  for(const name of opts.suites){
   if(!Object.hasOwn(suites,name))throw Error("Unknown suite: "+name);
-  if(name==="rpg-ci"){
-   const workflow=await readFile(workflowFile,"utf8");
-   const old=workflow.match(/for test in ([a-z0-9\s-]+?); do\r?\n/);
-   const call=workflow.match(/node scripts\/qa\.mjs ([a-z0-9 ,\t-]+)(?:\r?\n|$)/);
-   if(old)selected.push(...old[1].trim().split(/\s+/));
-   else if(call){
-    const ci=parseArgs(call[1].trim().split(/\s+/));
-    if(ci.suites.length||!ci.tests.length)throw Error("RPG CI needs an explicit test list.");
-    selected.push(...ci.tests);
-   }else throw Error("Cannot identify the RPG CI test list; update QA runner instead of skipping tests.");
-  } else selected.push(...suites[name]);
+  selected.push(...suites[name]);
  }
  selected.push(...opts.tests);
  const result=[...new Set(selected)];
@@ -67,7 +64,7 @@ export async function selectTests(opts,workflowFile=new URL("../.github/workflow
   if(!validTest.test(name)||name.endsWith("-browser"))throw Error("Not an isolated Node test: "+name);
   await access(new URL("../tests/"+name+".mjs",import.meta.url));
  }
- return result;
+ return shardTests(result,opts.shard);
 }
 async function runOne(name,timeout){
  const started=performance.now();
@@ -102,7 +99,7 @@ export async function runTests(tests,{jobs,timeout}){
 async function main(){
  const opts=parseArgs(process.argv.slice(2));
  if(opts.help){console.log(HELP);return;}
- if(opts.list){for(const [name,list] of Object.entries(suites))console.log(name+": "+(name==="rpg-ci"?"current RPG campaign-state workflow":list.join(", ")));return;}
+ if(opts.list){for(const [name,list] of Object.entries(suites))console.log(name+": "+list.join(", "));return;}
  const tests=await selectTests(opts);
  if(!tests.length)throw Error("No tests selected.");
  console.log(`QA Node: ${tests.length} testów · ${opts.jobs} procesy · ${opts.timeout}s/test\n${tests.join(", ")}`);
