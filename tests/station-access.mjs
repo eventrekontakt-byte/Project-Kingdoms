@@ -49,3 +49,21 @@ migrant.phase="supply";migrant.supplyTarget={map,x:3,y:3};p.x=3;
 assert.equal(stationAccess(state,bench,"sit").status,"reserved");
 migrant.waiting=true;assert.equal(stationAccess(state,bench,"sit").status,"free");
 console.log("PASS supply route reserves its actual destination, not unrelated work target");
+
+// A signed room reservation is shared before the migrant physically moves.
+// Scene IDs keep equal coordinates on different floors independent.
+import {stationClaimFor} from "../systems/station-access.js?v=1.0.0";
+migrant.waiting=false;migrant.vitals.hp=0;p.x=2;p.y=6;
+const future={id:"future",map:"city_001",x:2,y:6,migrationAgreement:{home:map,bed:bed.id,signed:0,expires:100},vitals:{hp:100}};
+actors.push(future);state.clock={day:1,hour:1,minute:0};
+assert.equal(stationAccess(state,bed,"sleep").status,"reserved");
+assert.equal(stationClaimFor([future],scene,bed,bed.stations[0],{exclude:future,minute:60}).status,"free");
+const upper={...scene,id:map+".f1"},upperBed={...bed,id:upper.id+".bed"};
+assert.equal(stationClaimFor([future],upper,upperBed,bed.stations[0],{minute:60}).status,"free");
+state.clock={day:1,hour:1,minute:40};assert.equal(stationAccess(state,bed,"sleep").status,"free");
+const worker={id:"worker",map:"other",x:1,y:1,work:{phase:"enter",target:{map,x:2,y:6},resourceKeys:["approach:2,6"]},vitals:{hp:100}};
+assert.equal(stationClaimFor([worker],scene,bed,bed.stations[0]).status,"reserved");
+worker.work.phase="exit";assert.equal(stationClaimFor([worker],scene,bed,bed.stations[0]).status,"free");
+worker.map=map;worker.x=2;worker.y=6;assert.equal(stationClaimFor([worker],scene,bed,bed.stations[0]).status,"occupied");
+worker.vitals.hp=0;assert.equal(stationClaimFor([worker],scene,bed,bed.stations[0]).status,"free");
+console.log("PASS common claims: signed lodging, expiry, scene/floor, self exclusion, exiting worker and physical occupancy");

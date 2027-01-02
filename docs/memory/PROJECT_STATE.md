@@ -1,6 +1,7 @@
-# Alpha 0.5.1.8 — DNS 3.0 i optymalizacja produkcyjna D032
+# Alpha 0.5.1.9 — DNS 3.0: piętra, warsztaty, przedsiębiorstwa i S3
 
-0.5.1.8: PR #34 scalony z main 9f1ba5a; 12/12 CI PASS (fe3aceb). S2 ruch i rozliczenia jednego migranta, zapis kursora, ponowne kontrakty na realnej trasie, zakupy i studnia, współdzielone stanowiska. [Raport](../DNS-3-0-0518.md).
-D032: kompaktowy generator, rozłączne grupy CI, cache Chromium, production-status; bez bumpu wersji i zmian gry. Próba izolowana: 52/116 fizycznych plików przy neutralnej zmianie station-access, 14/116 przy następnym niezmienionym źródle, 939 URL offline. Testy narzędzi i --check PASS; CI nowego procesu przed scaleniem. [Procedura](../PRODUCTION-WORKFLOW-FAST.md).
+D032 zakończony: PR #35, 13/13 CI PASS, main bc3912d. 0.5.1.9: pięć łóżek (2 parter, 3 piętro) i wzajemne portale MFS; jeden migrant, zgodność zapisów S1/S2. Wspólne zajęcie/rezerwacja stanowisk i ochrona wypłaty. Gaja — zapas, popyt, rzeczywiste środki, dodatkowy wypiek (25 min, najwyżej raz/dzień). Odczytowa agregacja S3 w atlasie DEV: populacja, gotówka i escrow, czas, brak fikcyjnych danych. [Raport](../DNS-3-0-0519.md).
 
-Ręczny odbiór PC/Android/PWA nadal otwarty. Kolejny pakiet DNS po CI narzędzi: współdzielenie stanowisk, wielokondygnacyjność, firmy i S3 wg harmonogramu; zachować fabułę do Gogosa. Zacząć od `node scripts/production-status.mjs`, zdalnego HEAD i CI. Pracować wg D031/D032 bez przerywania po każdym podzadaniu.
+Lokalne testy: 56/56 w 36,52 s, celowane i oba --check PASS. 55 nowych / 61 ponownie użytych modułów, 941 dokładnych URL offline. CI przed scaleniem; ręczny odbiór PC/Android/PWA otwarty.
+
+Następny etap: pełniejsza firma/zatrudnienie, migracja rodzin i alternatywne przejścia, rzeczywista makrosymulacja S3; domknąć DNS przed 0.5.2 A Living Society wg D029. Fabuła do Gogosa. Zacząć od `node scripts/production-status.mjs`, sprawdzić zdalny HEAD i otwarty PR; stosować D031/D032.

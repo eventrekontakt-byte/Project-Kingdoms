@@ -19,10 +19,11 @@ const negotiate=(n=candidate,list=runtime.actors,market=q.market,doors={})=>nego
 const proposal=assessMigration(bundle,runtime,q.market,candidate).proposal;
 assert.ok(proposal);
 const snapshot=JSON.stringify(q.market);
-assert.equal(negotiate(candidate,runtime.actors.filter(n=>n.id!=="smith")),false,"host unavailable");
-const host=runtime.actors.find(n=>n.id==="smith");host.danger={};assert.equal(negotiate(),false,"host refuses in danger");delete host.danger;
+const hostIds=new Set(assessMigration(bundle,runtime,q.market,candidate).housing.flatMap(h=>h.owners));
+assert.equal(negotiate(candidate,runtime.actors.filter(n=>!hostIds.has(n.id))),false,"all eligible hosts unavailable");
+const hosts=runtime.actors.filter(n=>hostIds.has(n.id));for(const host of hosts)host.danger={};assert.equal(negotiate(),false,"hosts refuse in danger");for(const host of hosts)delete host.danger;
 const noPayroll=structuredClone(q.market);for(const [id,s] of Object.entries(noPayroll.shops))if(runtime.day.residents.find(n=>n.id===id)?.errandKind==="delivery")s.cash=MIGRATION_TERMS.wage;assert.equal(negotiate(candidate,runtime.actors,noPayroll),false,"employer cannot pay from an empty payroll");
-const entry=runtime.day.entries.get(proposal.home.map);assert.equal(negotiate(candidate,runtime.actors,q.market,{[entry.door]:"closed"}),false);
+const closed=Object.fromEntries(assessMigration(bundle,runtime,q.market,candidate).housing.map(h=>[runtime.day.entries.get(h.map).door,"closed"]));assert.equal(negotiate(candidate,runtime.actors,q.market,closed),false);
 assert.equal(JSON.stringify(q.market),snapshot);assert.equal(candidate.account.cash,75);
 const total=(list,market)=>list.reduce((sum,n)=>sum+n.account.cash+(n.migrationAgreement?.deposit||0)+(n.migrationAgreement?.wage||0),0)+Object.values(market.shops).reduce((sum,n)=>sum+n.cash,0)+Object.values(market.people).reduce((sum,n)=>sum+n.cash,0);
 const before=total(actors,q.market);

@@ -189,7 +189,11 @@ export function createNpcWorld(){
   }
  }
  function actors(state,map=state.player.map){return get(state,map)?.api.actors()||[];}
- return {register,initialize:(state,map)=>!!get(state,map),actors,cadence:state=>get(state)?.api.scheduled?40:220,crime:(state,a,confirm=false)=>get(state)?.api.crime?.(state,a,confirm),interrupt:(state,a)=>get(state)?.life?.meetings.interrupt(a)??get(state)?.api.interrupt?.(a),canContact:state=>{const e=maps.get(state.player.map),i=get(state);return (!e||!i||previous===i&&!e.pending||e.cursor===gameMinute(state.clock))&&(i?.api.available?.(state)??true);} ,trade:state=>{const i=get(state),e=maps.get(state.player.map);return e?.pending&&e.cursor!==gameMinute(state.clock)?null:i?.api.trade;},error:map=>maps.get(map)?.error,
+ return {register,initialize:(state,map)=>!!get(state,map),readOnlyCursor(map){
+   const e=maps.get(map)||entries.get(map);if(!e)return null;
+   const raw=e.instance?e.cursor:archive[e.id]?.revision===e.bundle.manifest.mapRevision?archive[e.id].simMinute:null;
+   return Number.isSafeInteger(raw)&&raw>=0?raw:null;
+  },actors,cadence:state=>get(state)?.api.scheduled?40:220,crime:(state,a,confirm=false)=>get(state)?.api.crime?.(state,a,confirm),interrupt:(state,a)=>get(state)?.life?.meetings.interrupt(a)??get(state)?.api.interrupt?.(a),canContact:state=>{const e=maps.get(state.player.map),i=get(state);return (!e||!i||previous===i&&!e.pending||e.cursor===gameMinute(state.clock))&&(i?.api.available?.(state)??true);} ,trade:state=>{const i=get(state),e=maps.get(state.player.map);return e?.pending&&e.cursor!==gameMinute(state.clock)?null:i?.api.trade;},error:map=>maps.get(map)?.error,
   at(state,p,x,y){return !p.floor&&actors(state,p.map).find(n=>n.map===p.map&&n.x===x&&n.y===y);},
   adjacent(state){return actors(state).filter(n=>near(state.player,n));},
   tick(state,now,focus,path=[]){

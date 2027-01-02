@@ -7,7 +7,7 @@ import {performance} from "node:perf_hooks";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
 export const suites=Object.freeze({
- dns:["migration-admission","migration-agreement","migration-settlement","migration-s2","migration-village-economy","migration-repeat-integration","city-journeys","city-relocation","city-career","city-away","npc-away","brzezina-npc-visibility","station-access"],
+ dns:["migration-multifloor","npc-enterprise","dns-s3","city-npc-r21","migration-admission","migration-agreement","migration-settlement","migration-s2","migration-village-economy","migration-repeat-integration","city-journeys","city-relocation","city-career","city-away","npc-away","brzezina-npc-visibility","station-access"],
  npc:["npc-world","npc-errands","npc-social","brzezina-day","brzezina-life","brzezina-market","city-npc-r24"],
  world:["journey","world-atlas","valley-links","valley-seven","world-integration","hideout-route","mine-approach","cave-approach"],
  inventory:["inventory","item-layout","item-trade","quality-trade","crafting","equipment-integration"],
@@ -16,7 +16,7 @@ export const suites=Object.freeze({
  save:["save-integration","campaigns","chapter-one","city-chapter","narrative-transitions"],
  pwa:["offline-shell","world-atlas","polish-002","polish-003"],
  // Single canonical roster for all CI shards and local full regression.
- "rpg-ci":["migration-settlement","migration-s2","migration-village-economy","migration-repeat-integration","production-workflow","release-compact","migration-agreement","migration-admission","city-journeys","city-relocation","city-career","city-away","npc-away","road-fight","journey","valley-links","valley-seven","hideout-route","side-hideout","mine-approach","side-mine","western-route","side-catacomb","cave-approach","side-cave","side-route","side-forest","side-river","side-watchtower","sfx","performance-integration","input-integration","world-integration","equipment-integration","save-integration","campaigns","chapter-one","city-chapter","campaign-polish","narrative-transitions","prologue","tutorial","quest-system-2","quest-deadlines","social-quests","estate-renovation","city-notice-board","progression","party-progression","party-autonomy","object-use","station-access"]
+ "rpg-ci":["migration-multifloor","npc-enterprise","dns-s3","city-npc-r21","migration-settlement","migration-s2","migration-village-economy","migration-repeat-integration","production-workflow","release-compact","migration-agreement","migration-admission","city-journeys","city-relocation","city-career","city-away","npc-away","road-fight","journey","valley-links","valley-seven","hideout-route","side-hideout","mine-approach","side-mine","western-route","side-catacomb","cave-approach","side-cave","side-route","side-forest","side-river","side-watchtower","sfx","performance-integration","input-integration","world-integration","equipment-integration","save-integration","campaigns","chapter-one","city-chapter","campaign-polish","narrative-transitions","prologue","tutorial","quest-system-2","quest-deadlines","social-quests","estate-renovation","city-notice-board","progression","party-progression","party-autonomy","object-use","station-access"]
 });
 const validTest=/^[a-z0-9][a-z0-9-]*$/;
 const HELP=`Usage: node scripts/qa.mjs --suite dns [--suite npc] [--test migration-new] [--tests a,b] [--jobs 3] [--timeout 180] [--shard 1/3] [--plan]

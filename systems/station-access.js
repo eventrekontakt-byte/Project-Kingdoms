@@ -31,20 +31,34 @@ function workMatches(a,scene,o,st){
  return Array.isArray(w.resourceKeys)?w.resourceKeys.some(k=>keys.includes(k)):w.station===st.id;
 }
 const routineMatches=(a,scene,st,phase)=>a.map===scene.id&&a.routine?.stationId===st.id&&a.routine.phase===phase;
-export function stationClaim(state,scene,o,st){
- const actors=new Set([...(state.npcs||[]),...Object.values(state.encounter?.actors||{}),...(sources.get(state)?.()||[])]);
+// The same claim query serves player actions and procedural NPC workplaces.
+// A scene ID, not numeric floor alone, identifies the actual room.
+export function stationClaimFor(actors,scene,o,st,{exclude=null,minute=null}={}){
+ const candidates=[...new Set(actors)].filter(a=>active(a)&&a!==exclude&&(!exclude?.id||a.id!==exclude.id));
  const at={...st.approach,map:scene.id,floor:0};
- for(const a of actors){if(!active(a))continue;
+ for(const a of candidates){
   if(same(a,at)||matchesPose(a.furniturePose,o,st,scene)||routineMatches(a,scene,st,"perform")||workMatches(a,scene,o,st)&&a.work.phase==="perform")return {status:"occupied",actorId:a.id};
  }
- // A permanent migrant has an authored bed, even while working elsewhere.
- // This is a household assignment, not a fictional second physical occupant.
- for(const a of actors){if(active(a)&&a.settlement&&st.action==="sleep"&&a.home?.id===scene.id&&a.home.bed===o.id)return {status:"reserved",actorId:a.id};}
- for(const a of actors){if(!active(a)||a.waiting)continue;
+ for(const a of candidates){
+  // The permanent residence stays assigned while its owner is elsewhere.
+  // Signed but uncompleted lodging is also a claim, until its actual expiry.
+  // A separate physical bed in another floor/room is unaffected.
+  if(st.action!=="sleep")continue;
+  const agreement=a.migrationAgreement;
+  if(a.settlement&&a.home?.id===scene.id&&a.home.bed===o.id)return {status:"reserved",actorId:a.id};
+  if(!a.settlement&&agreement?.home===scene.id&&agreement.bed===o.id&&Number.isSafeInteger(agreement.expires)&&(minute===null||minute<agreement.expires))return {status:"reserved",actorId:a.id};
+ }
+ for(const a of candidates){
+  if(a.waiting||a.danger||a.hostile)continue;
   const [target,pose]=targetFor(a);
   if(target?.map===pose?.map&&matchesPose(pose,o,st,scene)||same(target,at)||routineMatches(a,scene,st,"travel")||workMatches(a,scene,o,st)&&a.work.phase==="enter")return {status:"reserved",actorId:a.id};
  }
  return {status:"free"};
+}
+export function stationClaim(state,scene,o,st){
+ const {day,hour,minute}=state.clock||{};
+ const now=Number.isSafeInteger(day)&&day>=1&&Number.isInteger(hour)&&hour>=0&&hour<24&&Number.isInteger(minute)&&minute>=0&&minute<60?(day-1)*1440+hour*60+minute:null;
+ return stationClaimFor([...(state.npcs||[]),...Object.values(state.encounter?.actors||{}),...(sources.get(state)?.()||[])],scene,o,st,{minute:now});
 }
 export function stationAccess(state,object,action,scene=mfsScene(state?.player?.map),stationId=null){
  const p=state?.player,fail=(status,message)=>({ok:false,status,message});

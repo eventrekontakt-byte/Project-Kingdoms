@@ -96,7 +96,7 @@ export function present(a,q){
 export function walk(v,q,p,clock,now,focus,path=[],doors={},playerSeat=null,external=[]){
  if(v?.day){
   const moved=stepDay(v,q,p,clock,now,focus,path,doors,playerSeat,external);
-  settle(q.market,v.day.residents,clock,focus);
+  settle(q.market,v.day.residents,clock,focus,[...v.actors,...external,p]);
   return moved;
  }
  if(!v||p.map!==village)return false;

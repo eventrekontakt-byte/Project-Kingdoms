@@ -177,12 +177,12 @@ function plan(graph,a,occupied){
  const path=[];for(let k=target;k!==start;k=parent.get(k))path.push(k);
  a.path=path.reverse();a.goal=target;a.goalName=graph.zoneByCell.get(target)?.name||null;return true;
 }
-export function advanceCityBackgroundRoutines(bundle,actors,elapsed,clock,incident=null,playerTask=null){
+export function advanceCityBackgroundRoutines(bundle,actors,elapsed,clock,incident=null,playerTask=null,external=[]){
  const minute=gameMinute(clock);
  if(!bundle||minute===null||!Number.isSafeInteger(elapsed)||elapsed<1)return 0;
- const graph=cityPublicNavigation(bundle);actors=cityJourneyResidents(actors);
+ const graph=cityPublicNavigation(bundle);actors=cityJourneyResidents(actors);const stationActors=[...actors,...external];
  react(actors,minute,localIncident(graph.scene,incident),releaseCityRoutine);
- for(const n of actors){if(n.work)advanceWorkshop(bundle,n,depots(bundle,graph),clock,minute,elapsed);checkDeadline(n,minute);advanceHousehold(n,elapsed,minute);}
+ for(const n of actors){if(n.work)advanceWorkshop(bundle,n,depots(bundle,graph),clock,minute,elapsed,stationActors);checkDeadline(n,minute);advanceHousehold(n,elapsed,minute);}
  advanceTalks(graph,actors,elapsed,clock);
  return advanceCityRoutineActions(graph,actors,elapsed,clock,playerTask);
 }
@@ -434,7 +434,7 @@ export function advanceCityAway(bundle,actors,from,to,{doors={},player=null,exte
  for(let t=from;t<end;){
   const next=Math.min(end,t+15-t%15),elapsed=next-t,clock=cityClockAt(next);
   advanceCityNeeds(cityJourneyResidents(actors),elapsed);
-  advanceCityBackgroundRoutines(bundle,actors,elapsed,clock,null,playerTask);
+  advanceCityBackgroundRoutines(bundle,actors,elapsed,clock,null,playerTask,external);
   advanceJourneys(cityPublicNavigation(bundle),actors,t,next,player,external);
   if(next%15===0)stepCityBackground(bundle,actors,focus,doors,0,clock,null,null,external,playerTask,true,travelPlan);
   t=next;
@@ -459,7 +459,7 @@ export function createCityBackgroundClock(){
    let elapsed=0;
    if(active&&wasActive&&!pending){
     elapsed=now-cursor;
-    if(elapsed){advanceCityNeeds(cityJourneyResidents(actors),elapsed,player);advanceCityBackgroundRoutines(bundle,actors,elapsed,clock,incident,playerTask);advanceJourneys(cityPublicNavigation(bundle),actors,cursor,now,player,external);}
+    if(elapsed){advanceCityNeeds(cityJourneyResidents(actors),elapsed,player);advanceCityBackgroundRoutines(bundle,actors,elapsed,clock,incident,playerTask,[...external,player]);advanceJourneys(cityPublicNavigation(bundle),actors,cursor,now,player,external);}
     cursor=now;
    }else if(cursor<now)cursor=advanceCityAway(bundle,actors,cursor,now,{doors,player,external,playerTask:active?playerTask:null,travelPlan});
    pending=cursor!==now;

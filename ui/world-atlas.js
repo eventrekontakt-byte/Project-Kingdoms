@@ -13,7 +13,7 @@ const status={campaign:"Kampania",review:"Mapa DEV / odbiór",planned:"Planowana
 const kind={story:"Przesmyk",village:"Wieś",city:"Miasto",farm:"Gospodarstwo",crossing:"Przeprawa",ruin:"Ruiny",forest:"Las",river:"Rzeka",cave:"Jaskinia",camp:"Kryjówka",mine:"Kopalnia"};
 const color={campaign:"#a8552b",review:"#446c52",planned:"#9a784a"};
 let loading=null,atlas=null,dialog=null,observer=null,trigger=null,images=null,worldAreas=null;
-let areaSelection={geographic:null,political:null},hoverArea=null;
+let areaSelection={geographic:null,political:null},hoverArea=null,dnsSnapshot=null;
 const areaPaths=new WeakMap();
 let flight=null,flightFrame=0,savedWorldCamera=null,regionalTargets=[];
 let locationFilter="all",context=null,selected="brzezina",origin="rocky-pass",canvas=null,camera=null,view="world",layer="geographic";
@@ -29,7 +29,7 @@ async function getAtlas(){
  validateDetailView(data,areas.width,areas.height);
  return {data,images:Object.fromEntries(art),areas};
 }
-export async function openAtlas({mapId=null,campaign=false,exploration={},knownMapIds=[],getContext=null,canOpen=()=>true,onOpen=()=>{},onError=message=>{$("mainStatus").textContent=message;}}={}){
+export async function openAtlas({mapId=null,campaign=false,exploration={},knownMapIds=[],getContext=null,getDnsSnapshot=null,canOpen=()=>true,onOpen=()=>{},onError=message=>{$("mainStatus").textContent=message;}}={}){
  if(dialog?.open||loading||!canOpen())return false;
  trigger=document.activeElement;
  if(trigger?.tagName==="BUTTON")trigger.disabled=true;
@@ -37,6 +37,7 @@ export async function openAtlas({mapId=null,campaign=false,exploration={},knownM
   loading=atlas?Promise.resolve({data:atlas,images,areas:worldAreas}):getAtlas();const result=await loading;
   if(!canOpen())return false;atlas=result.data;images=result.images;worldAreas=result.areas;areaSelection={geographic:null,political:null};hoverArea=null;
   context=atlasContext(atlas,getContext?.()||{mapId,campaign,exploration,knownMapIds});locationFilter="all";origin=context.originId;selected=visibleLocations().find(l=>l.id===(origin==="brzezina"?"city":"brzezina"))?.id||visibleLocations().find(l=>l.id!==origin)?.id||origin;view=context.guide?"region":"world";layer="geographic";savedWorldCamera=null;flight=null;regionalTargets=[];
+  dnsSnapshot=!context.campaign&&!context.guide&&getDnsSnapshot?getDnsSnapshot({atlas,areas:worldAreas}):null;
   build();onOpen();dialog.showModal();resetCamera();render();canvas.focus({preventScroll:true});return true;
  }catch(error){onError("Atlas: "+error.message);return false;}
  finally{loading=null;if(trigger?.tagName==="BUTTON")trigger.disabled=false;}
@@ -112,6 +113,26 @@ function renderWorldInfo(){
  selection.append(el("p","atlas-area-kind",a.kind),el("p","atlas-note atlas-area-description",restricted?(layer==="geographic"?"Dolina Nyry u podnóża Gór Koronnych.":"Państwo, w którym rozpoczyna się kampania."):a.description));
  if(a.facts){const dl=el("dl","atlas-area-facts");for(const [k,v] of Object.entries(a.facts)){dl.append(el("dt","",k),el("dd","",restricted&&k==="Lokacje"?(visibleLocations().map(l=>l.name).join(", ")||"Nieodkryte"):v));}selection.append(dl);}
  if(a.regional)selection.append(button("atlasFocus","Otwórz mapę Doliny Koronnej",()=>navigate("region")));
+ const dns=dnsSnapshot?.areas?.[layer]?.[a.id];
+ if(dns)renderDnsArea(selection,dns);
+}
+// DEV snapshot, deliberately not shown to campaign players or to the main-menu
+// atlas. All counts describe loaded simulation records, not fictional totals.
+function renderDnsArea(target,dns){
+ target.append(el("h3","","DNS 3.0 · agregaty (pilotaż)"));
+ if(!dns.scope){target.append(el("p","atlas-note","S3 · brak własnej symulacji i danych liczbowych."));return;}
+ target.append(el("p","atlas-note",dns.mode+" · Dolina Koronna (nie całe państwo). Dane z działających podsystemów."));
+ const dl=el("dl","atlas-area-facts"),row=(k,v)=>dl.append(el("dt","",k),el("dd","",String(v))),num=n=>n===null?"brak danych":n.toLocaleString("pl-PL");
+ if(dns.population){
+  row("Modelowane tożsamości",num(dns.population.total)+(dns.population.complete?"":" · niepełny zestaw"));
+  if(dns.coverage.cityActors)row("Migranci osiedleni we wsi",num(dns.population.migratedToVillage));
+ }else row("Modelowane tożsamości","brak danych");
+ if(dns.money)row("Monety w sprawdzanych księgach",num(dns.money.total)+(dns.money.complete?"":" · niepełny zestaw"));
+ if(dns.cityStock)row("Zapas rynku miejskiego",["Żywność: "+num(dns.cityStock.food),"woda: "+num(dns.cityStock.water),"zboże: "+num(dns.cityStock.grain)].join(" · "));
+ if(dns.cityFlow)row("Odnotowane przepływy miejskie","Zbiory: "+num(dns.cityFlow.harvested)+" · import: "+num(dns.cityFlow.imported));
+ const age=t=>t.minute===null?"brak zegara":t.lag===0?"aktualne":"opóźnienie "+num(t.lag)+" min";
+ row("Zegary źródeł","Miasto: "+age(dns.sources.city)+" · wieś: "+age(dns.sources.village));
+ target.append(dl);
 }
 const visibleLocations=()=>atlas.locations.filter(l=>context.visibleIds.has(l.id));
 const filteredLocations=()=>visibleLocations().filter(l=>atlasMatchesFilter(l,locationFilter));

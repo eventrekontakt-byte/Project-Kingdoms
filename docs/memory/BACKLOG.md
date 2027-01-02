@@ -1,7 +1,7 @@
-# Alpha 0.5.1.8 — DNS 3.0 i optymalizacja produkcyjna D032
+# Alpha 0.5.1.9 — DNS 3.0: piętra, warsztaty, przedsiębiorstwa i S3
 
-- P0: CI D032 i odbiór ręczny 0.5.1.8. PR #34 12/12 CI PASS, scalony.
-- Następny pakiet DNS (po D032): wspólne stanowiska, piętra i firmy, S3; D029/D031/D032.
+- P0: CI i odbiór ręczny 0.5.1.9. D032 PR #35 scalony (13/13 CI PASS).
+- Dalej DNS: więcej firm i rzeczywiste zatrudnienie, wielu migrantów/rodziny, alternatywne przejścia, właściwa symulacja S3 (na razie agregacja). Po domknięciu 0.5.2 A Living Society; D029/D031/D032.
 
 ## Pozostałe bramki i wymagania
 - Ręczny pełny odbiór kampanii do Gogosa oraz remontów i tablicy zadań (0.4.2.19/20), na PC/Android/offline. Regresje krytyczne najpierw.
