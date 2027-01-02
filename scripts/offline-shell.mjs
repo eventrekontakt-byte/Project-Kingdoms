@@ -3,6 +3,7 @@
 import {readFile,readdir,writeFile} from "node:fs/promises";
 import path from "node:path";
 import assert from "node:assert/strict";
+import {readReleaseRegistry,moduleUrl} from "./release-graph.mjs";
 const root=new URL("../",import.meta.url),read=p=>readFile(new URL(p,root),"utf8");
 const index=await read("index.html"),worker=await read("service-worker.js");
 const section=/\/\/ BEGIN ACTIVE SHELL\nconst ACTIVE_SHELL=\[[\s\S]*?\];\n\/\/ END ACTIVE SHELL/;
@@ -11,7 +12,9 @@ const seen=new Set(),pending=[];
 const add=p=>{if(!seen.has(p)){seen.add(p);pending.push(p);}};
 for(const m of index.matchAll(/(?:import\(\s*["']|href=["'])\.\/([^"']+\.(?:m?js|css|json)(?:\?[^"']+)?)["']/g))add(m[1]);
 const release=index.match(/engine\/game-r(\d+)\.js\?v=\1/)?.[1];assert.ok(release,"Missing release ID");
-const activeAliases=legacy.filter(p=>p.endsWith("-r"+release+".js?v="+release));
+const registry=readReleaseRegistry(await read("scripts/release-engine.mjs"));
+assert.equal(registry.release,release,"Offline release registry mismatch");
+const activeAliases=Object.entries(registry.revisions).map(([key,id])=>moduleUrl(key,id));
 for(const p of activeAliases)add(p);
 for(let i=0;i<pending.length;i++){
  const u=pending[i],file=u.split("?")[0];

@@ -10,6 +10,10 @@ on:
       - 'engine/mfs/**'
       - 'assets/catalogs/**'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   map:
     runs-on: ubuntu-24.04

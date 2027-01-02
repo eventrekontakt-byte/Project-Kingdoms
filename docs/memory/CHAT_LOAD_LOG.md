@@ -714,3 +714,6 @@ Weryfikacja main/PR #31, implementacja pilotażu, regression i offline. Obciąż
 
 ### 2027-01-01 — 0.5.1.8
 Pakiet z równoległą realizacją trzech obszarów; integracja i checkpoint wydania. Obciążenie wysokie (ocena orientacyjna, bez pomiaru limitu). Zalecana nowa rozmowa przed kolejnym rozległym pakietem.
+
+### 2027-01-02 — D032
+Kontrola PR #34, praca nad procesem, testy izolowane i checkpoint. Obciążenie umiarkowane (orientacyjne). Kolejny pakiet po CI; nowa rozmowa opcjonalna.

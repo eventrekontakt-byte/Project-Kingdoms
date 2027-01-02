@@ -6,8 +6,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  village:
+  village-fast:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,20 +19,26 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/release-engine.mjs --check
-      - run: node tests/estate-renovation.mjs && node tests/estate-audit.mjs && node tests/estate-portals.mjs
-      - run: node --check engine/game.js && node tests/brzezina-life.mjs
-      - run: node tests/notice-board.mjs && node tests/quest-system-2.mjs && node tests/social-quests.mjs && node tests/quest-deadlines.mjs && node tests/dynamic-contracts.mjs && node tests/city-notice-board.mjs
-      - run: node tests/brzezina-day.mjs && node tests/brzezina-day.mjs 250
-      - run: node tests/brzezina-market.mjs
-      - run: node tests/progression.mjs && node tests/crafting.mjs
-      - run: node tests/estate-production.mjs
-      - run: node tests/item-trade.mjs
-      - run: node tests/quality-trade.mjs
-      - run: node tests/mining.mjs
-      - run: node tests/item-layout.mjs
-      - run: node tests/npc-errands.mjs
-      - run: node tests/resident-dialogue.mjs
-      - run: node tests/npc-world.mjs
-      - run: node tests/npc-social.mjs
-      - run: node tests/brzezina-estate.mjs
-      - run: node tests/brzezina-npc-visibility.mjs
+      - run: node --check engine/game.js
+      - run: node scripts/qa.mjs --jobs 3 --timeout 360 estate-renovation estate-audit estate-portals brzezina-life notice-board quest-system-2 social-quests quest-deadlines dynamic-contracts city-notice-board progression crafting estate-production item-trade quality-trade mining item-layout npc-errands resident-dialogue npc-world npc-social brzezina-estate brzezina-npc-visibility
+  long-simulation:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [day, market]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: matrix.test == 'day'
+        run: node tests/brzezina-day.mjs && node tests/brzezina-day.mjs 250
+      - if: matrix.test == 'market'
+        run: node tests/brzezina-market.mjs
+  village:
+    runs-on: ubuntu-latest
+    needs: [village-fast, long-simulation]
+    if: always()
+    steps:
+      - run: test "${{ needs.village-fast.result }}" = success && test "${{ needs.long-simulation.result }}" = success

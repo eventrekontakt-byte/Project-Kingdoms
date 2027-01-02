@@ -8,6 +8,10 @@ on:
       - 'tests/brzezina*.mjs'
       - '.github/workflows/brzezina-validation.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     runs-on: ubuntu-latest

@@ -723,3 +723,5 @@ M13: zależności etapów, alternatywy liczone jako grupa, migracja liczników B
 2027-01-01 · 0.5.1.7 · Pilotaż trwałego transferu i dostawy, zachowanie identyfikatora, adresu, zasobów i escrow; S2 wykonania dostawy poza mapą otwarte. [Raport](../DNS-3-0-0517.md).
 
 2027-01-01 · 0.5.1.8 · Migrant S1/S2, ponowna dostawa, źródła zaopatrzenia i rezerwacje; proces D031. Testy celowane i release/offline PASS; CI przed scaleniem. [Raport](../DNS-3-0-0518.md).
+
+2027-01-02 · D032 bez bumpu · PR #34 12/12 CI PASS i scalony. Kompaktowy generator, QA shards, cache Chromium, szybki status. Próba izolowana i --check PASS. CI narzędzi przed scaleniem.

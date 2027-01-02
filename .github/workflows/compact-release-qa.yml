@@ -1,0 +1,42 @@
+name: Compact release QA
+on:
+  push:
+    paths:
+      - 'scripts/release-graph.mjs'
+      - 'scripts/prepare-release.mjs'
+      - 'scripts/offline-shell.mjs'
+      - 'tests/release-compact.mjs'
+      - 'tests/production-workflow.mjs'
+      - '.github/workflows/compact-release-qa.yml'
+      - '.github/actions/playwright/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  candidate:
+    name: ephemeral compact candidate (${{ matrix.test }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [campaign-browser, offline-browser]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          next=$(node --input-type=module -e 'import {readFileSync} from "node:fs"; import {nextReleaseVersion} from "./scripts/prepare-release.mjs"; console.log(nextReleaseVersion(readFileSync("index.html","utf8").match(/<title>Project Kingdoms — Alpha (0\.[0-9.]+)<\/title>/)[1]))')
+          # Exercise real dependency invalidation without changing the shipped game.
+          printf '\n// Ephemeral compact release QA fixture.\n' >> systems/station-access.js
+          node scripts/prepare-release.mjs "$next" --apply
+          node scripts/qa.mjs --jobs 3 release-compact production-workflow sfx offline-shell station-access
+      - uses: ./.github/actions/playwright
+      - run: |
+          python3 -m http.server 8000 > /tmp/kingdoms-compact-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/ > /dev/null && break; sleep 1; done
+          node "tests/${{ matrix.test }}.mjs"
