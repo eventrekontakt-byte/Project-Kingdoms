@@ -1,25 +1,32 @@
 // Permanent residence belongs to the original city identity. The village
 // scheduler borrows that object, rather than constructing a second resident.
-import {restoreMigrationAgreement} from "./migration-agreement.js?v=1.0.0";
+import {restoreMigrationAgreement,expireMigrationAgreements} from "./migration-agreement.js?v=1.0.0";
 import {migrationHousing,migrationWork} from "./migration-admission.js?v=1.0.0";
 import {stepDay} from "./npc-day.js?v=1.2.0";
 import {gameMinute,cityNpcNeedPace} from "./city-npc-needs.js?v=1.0.0";
 import {advanceNeeds} from "../systems/vitals.js?v=1.3.4";
+import {checkDeadline} from "./city-reputation.js?v=1.2.0";
 import {advanceHousehold} from "./city-home.js?v=1.4.0";
 import {deliveryProspects} from "./brzezina-market.js?v=1.3.0";
 import {takeStock,putStock,restoreLots} from "../systems/market-goods.js?v=1.0.0";
 import {roster} from "./brzezina-residents.js?v=1.1.0";
+import {restoreVillageEconomy,renewVillageContract,markVillageContractFinished} from "./migration-village-economy.js?v=1.0.0";
+import {planVillageSupply,approachVillageSupply,finishVillageSupply} from "./migration-supply-routing.js?v=1.0.0";
 const village="brzezina_001",same=(a,b)=>a?.map===b?.map&&a?.x===b?.x&&a?.y===b?.y;
 const position=a=>({map:a.map,x:a.x,y:a.y});
 const count=(n,max=1000000)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
 const route=a=>roster.find(r=>r.id===a.source)?.shop.delivery;
-export function restoreSettlement(raw,minute){
+export function restoreSettlement(raw,minute,legacyMinute=minute){
  const terms=restoreMigrationAgreement(raw?.terms,minute);
  if(!terms||!count(raw.since,Number.MAX_SAFE_INTEGER)||raw.since<terms.signed||raw.since>=terms.expires||minute!==null&&raw.since>minute||
    typeof raw.from!=="string"||!/^city_001\.b\d+$/.test(raw.from))return null;
  const p=raw.position;
  const pos=p&&typeof p.map==="string"&&/^brzezina_001(?:\.b\d{3}\.f0)?$/.test(p.map)&&count(p.x,447)&&count(p.y,447)?position(p):null;
- const settled={terms,since:raw.since,from:raw.from,position:pos,complete:raw.complete===true};
+ // v0.5.1.7 had city-owned needs, and did not store a separate migrant
+ // cursor. Preserve the needs already processed; never invent past deliveries.
+ const simMinute=count(raw.simMinute,Number.MAX_SAFE_INTEGER)&&raw.simMinute>=raw.since&&(minute===null||raw.simMinute<=minute)
+   ?raw.simMinute:Math.max(raw.since,count(legacyMinute,Number.MAX_SAFE_INTEGER)&&(minute===null||legacyMinute<=minute)?legacyMinute:raw.since);
+ const settled={terms,since:raw.since,from:raw.from,position:pos,complete:raw.complete===true,simMinute,...(raw.economy?{economy:restoreVillageEconomy(raw.economy,minute)}:{})};
  if(!settled.complete&&raw.cargo){
   const [,item,,price]=route(terms),lots=restoreLots(raw.cargo.lots,{[item]:1});
   if(raw.cargo.price===price&&count(raw.cargo.bulk,1)&&raw.cargo.bulk+lots.reduce((s,n)=>s+n.quantity,0)===1)
@@ -48,7 +55,7 @@ export function settleVisitor(bundle,runtime,market,n,actors,clock,doors={},exte
  const job=migrationWork(bundle,runtime,market,doors).find(w=>w.source===a.source&&w.recipient===a.recipient&&w.viable);
  if(!home||!job||![a.host,a.source,a.recipient].every(id=>available(runtime.day.residents.find(p=>p.id===id))))return false;
  const old=n.home.id;
- restoreVillageResident(n,{terms:{...a},since:at,from:old,position:position(n),complete:false});
+ restoreVillageResident(n,{terms:{...a},since:at,from:old,position:position(n),complete:false,simMinute:at});
  return true;
 }
 function free(runtime,p,others){
@@ -73,9 +80,16 @@ export function villageMigrants(bundle,runtime,actors,external=[]){
    const source=runtime.day.residents.find(a=>a.id===t.source);
    if(!source?.job||!source.errand)continue;
    const reserved=runtime.day.residents.flatMap(a=>[a.bed,a.job,a.errand,a.table,a.seat].filter(Boolean));
-   n.job=nearSpot(runtime,source.job,[...others,...reserved]);n.errand=nearSpot(runtime,source.errand,[...others,...reserved]);
+   // Keep the choice stable across S1/S2, saves and instantaneous
+   // occupancy changes. Existing resident stations always have priority.
+   const fixed=runtime.actors.filter(a=>!runtime.day.residents.some(r=>r.id===a.id));
+   n.job=nearSpot(runtime,source.job,[...fixed,...out,...reserved]);n.errand=nearSpot(runtime,source.errand,[...fixed,...out,...reserved]);
    if(!n.job||!n.errand){delete n.bed;continue;}
-   n.seat=nearSpot(runtime,n.bed,[...others,...reserved])||n.bed;n.table=n.seat;n.breakSpot=n.bed;n.offset=0;n.outside=village;n.errandKind="delivery";n.route=[];n.wait=0;
+   n.seat=nearSpot(runtime,n.bed,[...fixed,...out,...reserved])||n.bed;n.table=n.seat;n.breakSpot=n.bed;n.offset=0;n.outside=village;n.errandKind="delivery";n.route=[];n.wait=0;
+   // Load only the physical position; a sleeping resident resumes sleeping
+   // at the actual bed without an extra period of active needs on reload.
+   const hour=Math.floor((s.simMinute??s.since)%1440/60);
+   n.sleeping=same(n,n.bed)&&(hour>=21||hour<6)&&!s.cargo;
   }
   if(!free(runtime,n,others)){
    // On a reloaded occupied tile, wait for the real position to become free.
@@ -107,18 +121,27 @@ function finish(n,market,minute){
  if(buyer.stock[item]>=99||!count(source.cash+c.price)||!count(n.account.cash+a.deposit+a.wage,10000000))return false;
  putStock(buyer,item,c,"brzezina.market."+a.recipient);source.cash+=c.price;
  n.account.cash+=a.deposit+a.wage;n.account.earned+=a.wage;n.account.jobs++;n.account.practice++;
- delete n.migrationAgreement;delete s.cargo;s.complete=true;
+ delete n.migrationAgreement;delete s.cargo;s.complete=true;markVillageContractFinished(n,minute);
  return true;
 }
 export function stepVillageMigrants(bundle,runtime,market,actors,player,clock,now,focus,path,doors,external=[]){
  const minute=gameMinute(clock);if(minute===null||!market)return false;
  const migrants=villageMigrants(bundle,runtime,actors,[player,...external]);let changed=false;
+ // A migrant uses the village cursor, even when the city has a backlog.
+ const ready=new Set(actors.filter(a=>a.settlement&&syncMigrantNeeds(a,minute)));
  for(const n of migrants){
-  const s=n.settlement,a=n.migrationAgreement,night=clock.hour>=21||clock.hour<6;
-  const phase=s.cargo&&a?(a&&minute>=a.expires?"work":"errand"):a&&!s.complete&&!night&&minute<a.expires?"work":night?"sleep":"rest";
+  if(!ready.has(n))continue;
+  const s=n.settlement,night=clock.hour>=21||clock.hour<6;
+  if(n.id!==focus&&!night)changed=renewVillageContract(n,market,minute)||changed;
+  const a=n.migrationAgreement,sellers=runtime.actors;
+  const supply=n.id!==focus&&!night&&!s.cargo?planVillageSupply(bundle,n,market,minute,clock,sellers,[player,...external,...migrants.filter(o=>o!==n)]):null;
+  if(n.id!==focus)changed=approachVillageSupply(n,supply)||changed;
+  const phase=s.cargo&&a?(minute>=a.expires?"work":"errand"):supply?"supply":a&&!s.complete&&!night&&minute<a.expires?"work":night?"sleep":"rest";
   const v={actors:[n],day:{...runtime.day,residents:[n]}},q={market,routines:{}};
   changed=stepDay(v,q,player,clock,now,focus,path,doors,null,[...runtime.actors,...external,...migrants.filter(o=>o!==n)],()=>phase)||changed;
-  if(n.id===focus||!n.arrived||!a)continue;
+  if(n.id===focus||!n.arrived)continue;
+  if(phase==="supply"){changed=finishVillageSupply(n,supply,market,minute,clock,sellers)||changed;continue;}
+  if(!a)continue;
   if(phase==="work"&&s.cargo&&minute>=a.expires)changed=finish(n,market,minute)||changed;
   else if(phase==="work")changed=pickup(n,market,minute)||changed;
   else if(phase==="errand")changed=finish(n,market,minute)||changed;
@@ -133,7 +156,48 @@ export function advanceMigrantNeeds(actors,from,to){
    if(n.sleeping){n.vitals.rest=Math.min(100,n.vitals.rest+dt*.28);
     for(const [bag,store] of [["food","pantry"],["water","cistern"]]){const amount=Math.min(5-n.home[bag],n.home[store]);n.home[bag]+=amount;n.home[store]-=amount;}
    }
-   n.needPace=cityNpcNeedPace(n.vitals);t=next;
+   n.needPace=cityNpcNeedPace(n.vitals);checkDeadline(n,next);t=next;
   }
  }
+}
+
+// The village owns a single persisted clock for this actor. Limit every
+// consumption pass, including imported saves with extreme gaps. S2 movement
+// is sampled on the same quarter-hour grid as the existing village market.
+const MIGRANT_NEEDS_BATCH=1440,MIGRANT_STEP_BUDGET=8;
+function syncMigrantNeeds(n,minute){
+ const s=n.settlement,from=s.simMinute??s.since;
+ if(!count(from,Number.MAX_SAFE_INTEGER)||from>minute)return false;
+ const end=Math.min(minute,from+MIGRANT_NEEDS_BATCH);
+ advanceMigrantNeeds([n],from,end);s.simMinute=end;
+ return end===minute;
+}
+const clockAt=n=>({day:Math.floor(n/1440)+1,hour:Math.floor(n%1440/60),minute:n%60});
+const virtualPlayer={map:"away",floor:0,x:-1,y:-1};
+// Receives actual chronological village scheduler slices, not wall time.
+// Named actors use their existing virtual schedule positions for collision;
+// their saved/visible positions remain untouched. Only migrants move here.
+export function advanceVillageMigrantsAway(bundle,runtime,market,actors,from,to,doors={},rows=null,external=[],player=virtualPlayer){
+ if(!runtime?.day||!market||!count(from,Number.MAX_SAFE_INTEGER)||!count(to,Number.MAX_SAFE_INTEGER)||to<=from||to-from>15)return false;
+ const eligible=actors.filter(n=>n.settlement&&(n.settlement.simMinute??n.settlement.since)<to);
+ if(!eligible.length)return false;
+ const named=new Set(runtime.day.residents.map(a=>a.id));
+ const virtual=rows?{...runtime,actors:[...runtime.actors.filter(a=>!named.has(a.id)),...rows]}:runtime;
+ villageMigrants(bundle,virtual,eligible,[player,...external]);
+ // Expired uncollected contracts refund before any attempted pickup.
+ expireMigrationAgreements(eligible,market,to);
+ const ready=eligible.filter(n=>syncMigrantNeeds(n,to));
+ let changed=false;
+ if(to%15===0&&ready.length){
+  // Eight real graph edges at most per quarter; each uses the original
+  // pathfinder/door/portal/occupancy checks. No target teleport or instant sale.
+  for(const n of ready){n.started=-1;n.wait=0;n.errandStarted=null;}
+  for(let i=0;i<MIGRANT_STEP_BUDGET;i++)
+   changed=stepVillageMigrants(bundle,virtual,market,ready,player,clockAt(to),(i+1)*1000,null,[],doors,external)||changed;
+  // Animation time is local-only. Preserve legal position and route, discard
+  // virtual timestamps so rendering may resume at any performance.now().
+  for(const n of ready){n.started=-1;n.wait=0;n.errandStarted=null;n.fromX=n.x;n.fromY=n.y;}
+  expireMigrationAgreements(ready,market,to);
+ }
+ return changed;
 }

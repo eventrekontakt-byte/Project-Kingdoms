@@ -10,6 +10,8 @@ Ten dokument jest nadrzędnym, aktualnym harmonogramem numeracji i kolejności p
 
 Przy każdej aktualizacji sprawdzić aktualny HEAD, aktywne importy/runtime, testy i dokumentację. Nie powtarzać istniejących mechanik: rozszerzać, integrować i poprawiać istniejące moduły. Status implementacji poniżej to migawka kodu 0.4.2.20, nie wynik ręcznego testu ani wiecznie aktualny backlog. Każdy etap podzielić na mierzalne partie; wersje 0.X.Y tematyczne, dodatkowa cyfra 0.X.Y.Z dla kolejnych partii i poprawek. Nie cofać ani przeskakiwać numeracji. Realizować zatwierdzone zadania; zmiany zasad, kanonu lub zakresu wymagają decyzji właściciela projektu.
 
+**D031 (2027-01-01):** przyspieszenie realizacji bez zmiany kolejności D029 ani bramek. Pakiet tematyczny realizować równolegle w niezależnych obszarach, integrować w jednym checkpointcie; pełne wydanie i aliasy PWA tworzyć po integracji, nie po każdej drobnej zmianie. Testować celowo w trakcie, pełnym CI przy odbiorze. Szczegóły: [przyspieszony proces produkcyjny](PRODUCTION-WORKFLOW-FAST.md).
+
 ## 2. Stan wyjściowy 0.4.2.20
 
 - 0.4.2.18: kampania kończy się pierwszą rozmową z Gogosem w Koronogrodzie; nauka Iskry i Opatrzenia opcjonalna. [Raport](POLISH_0.4.2.18.md).

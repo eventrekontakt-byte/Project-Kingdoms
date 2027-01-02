@@ -1,7 +1,7 @@
-# Alpha 0.5.1.7 — DNS 3.0: przeprowadzka i pierwsza dostawa
+# Alpha 0.5.1.8 — DNS 3.0: życie migranta poza mapą i powtarzalna praca
 
-- P0: CI i odbiór ręczny 0.5.1.7. 0.5.1.6: 13/13 workflow runs SUCCESS, PR #31 scalony.
-- 0.5.1.8: pełne rozliczanie migracji/dostawy poza mapą (S2), odnawialne kontrakty i zaopatrzenie z realnego rynku; następnie wielokondygnacyjność, firmy, wspólne stanowiska i S3.
+- P0: CI i odbiór ręczny 0.5.1.8. 0.5.1.7: 13/13 CI PASS, PR #32 scalony.
+- Następny pakiet DNS: rozbudowa wspólnych stanowisk, pięter i firm, S3; zgodnie z D029/D031.
 
 ## Pozostałe bramki i wymagania
 - Ręczny pełny odbiór kampanii do Gogosa oraz remontów i tablicy zadań (0.4.2.19/20), na PC/Android/offline. Regresje krytyczne najpierw.

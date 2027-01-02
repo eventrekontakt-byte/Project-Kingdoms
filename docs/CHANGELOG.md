@@ -1,3 +1,7 @@
+# Alpha 0.5.1.8 — DNS 3.0: życie migranta poza mapą i powtarzalna praca
+
+Migrant kontynuuje rzeczywisty ruch, transport, odpoczynek i potrzeby w S1/S2. Może odnawiać finansowaną umowę, kupować prowiant od czynnego sprzedawcy i pobierać wodę ze studni. Nowy proces produkcyjny grupuje zadania, testy i wydania; nie redukuje bramek. [Raport](DNS-3-0-0518.md).
+
 # Alpha 0.5.1.7 — DNS 3.0: przeprowadzka i pierwsza dostawa
 
 Pilotaż trwałej migracji jednego mieszkańca Koronogrodu do Brzeziny. NPC zachowuje tożsamość i zasoby, zwalnia stare łóżko, podejmuje fizyczną dostawę i rozlicza prawdziwe środki. Dalsza automatyzacja poza mapą i odnawialne kontrakty pozostają otwarte. [Raport](DNS-3-0-0517.md).

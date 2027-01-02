@@ -85,3 +85,6 @@ Data 2026-11-25; użytkownik zaakceptował skorygowane podejście po wskazaniu p
 
 ## D030 — AGES dla nowych lokacji pobocznych
 2026-12-28: właściciel polecił wykorzystanie istniejącego systemu generowania otoczenia w każdej nowej lokacji pobocznej. Obowiązuje AGES oraz istniejące katalogi i profile biomów. MFS/MDS określa stałą geometrię, przejścia i kolizje; AGES tworzy wygląd, nie zmienia mechanik. PMG pozostaje osobnym zakresem D029.
+
+## D031 — przyspieszenie produkcji i praca równoległa
+2027-01-01: właściciel zatwierdził zmianę procesu produkcyjnego: niezależne moduły rozwijać równolegle pod nadzorem koordynatora; jedno polecenie obejmuje spójny pakiet prac, nie pojedynczą mikroaktualizację. Zachowywać źródłowe checkpointy WIP, nie publikować nowych aliasów i wersji PWA dla każdej części; generować wydanie po integracji pakietu. Testy celowane podczas implementacji, integracyjne po złożeniu, pełne CI i bramki wydania przed scaleniem. Raport zbiorczy na pakiet; zapis pamięci produkcyjnej przy checkpointach. Szybkość nie uchyla wymagań GDD/GMS/MDS/MFS, kanonu, stabilności zapisów, bezpieczeństwa gospodarki, kompatybilności i odbiorów. 1.0 nadal zawiera komplet głównych mechanik w ograniczonej zawartości; 2.0 ukończony świat/fabuła, 3.0 rozwój. [Proces produkcyjny](../PRODUCTION-WORKFLOW-FAST.md).
